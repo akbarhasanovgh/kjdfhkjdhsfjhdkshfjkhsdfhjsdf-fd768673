@@ -7,6 +7,7 @@ import { LogOut, User, Menu } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTrackPageView } from "@/hooks/useAnalytics";
 import { cn } from "@/lib/utils";
+import { PageTransition } from "./PageTransition";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -76,9 +77,9 @@ export function SidebarLayout({ children }: SidebarLayoutProps) {
           
           {/* Main Content */}
           <main className="flex-1 overflow-auto">
-            <div className="animate-fade-in">
+            <PageTransition>
               {children}
-            </div>
+            </PageTransition>
           </main>
         </SidebarInset>
       </div>
