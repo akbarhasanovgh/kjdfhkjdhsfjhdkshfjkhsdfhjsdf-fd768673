@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,11 +44,42 @@ function extractPlaylistId(input: string): string | null {
 }
 
 serve(async (req) => {
+  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Authentication check - require valid user
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      console.error("Missing or invalid authorization header");
+      return new Response(
+        JSON.stringify({ error: "Authentication required" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
+    
+    if (claimsError || !claimsData?.claims) {
+      console.error("Invalid authentication token:", claimsError?.message);
+      return new Response(
+        JSON.stringify({ error: "Invalid authentication token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const userId = claimsData.claims.sub;
+    console.log(`Authenticated user: ${userId}`);
+
     const { playlistUrl } = await req.json();
     
     if (!playlistUrl) {
@@ -73,7 +105,7 @@ serve(async (req) => {
       );
     }
 
-    console.log(`Fetching playlist: ${playlistId}`);
+    console.log(`Fetching playlist: ${playlistId} for user: ${userId}`);
 
     // Fetch playlist details
     const playlistResponse = await fetch(
@@ -134,7 +166,7 @@ serve(async (req) => {
       nextPageToken = itemsData.nextPageToken || "";
     } while (nextPageToken);
 
-    console.log(`Found ${videos.length} videos in playlist`);
+    console.log(`Found ${videos.length} videos in playlist for user: ${userId}`);
 
     const result: PlaylistData = {
       title: playlistSnippet.title,
