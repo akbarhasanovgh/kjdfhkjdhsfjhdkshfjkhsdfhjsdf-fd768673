@@ -21,6 +21,7 @@ import {
   Languages,
   PlayCircle,
   ListTodo,
+  Sparkles,
 } from "lucide-react";
 import {
   Sidebar,
@@ -39,7 +40,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
-
+import { cn } from "@/lib/utils";
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -84,91 +85,193 @@ export function AppSidebar() {
   ];
 
   const renderMenuItems = (items: typeof exploreItems) =>
-    items.map((item) => (
-      <SidebarMenuItem key={item.url}>
-        <SidebarMenuButton asChild isActive={isActive(item.url)}>
-          <NavLink to={item.url} className="flex items-center gap-3">
-            <item.icon className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>{item.title}</span>}
-          </NavLink>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    ));
+    items.map((item) => {
+      const active = isActive(item.url);
+      return (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton 
+            asChild 
+            isActive={active}
+            tooltip={collapsed ? item.title : undefined}
+          >
+            <NavLink 
+              to={item.url} 
+              className={cn(
+                "flex items-center gap-3 transition-all duration-200",
+                "hover:translate-x-0.5",
+                active && "font-medium"
+              )}
+            >
+              <div className={cn(
+                "flex items-center justify-center shrink-0 transition-all duration-200",
+                active && "text-accent"
+              )}>
+                <item.icon className="h-4 w-4" />
+              </div>
+              {!collapsed && (
+                <span className="truncate">{item.title}</span>
+              )}
+            </NavLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      );
+    });
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border">
-      <SidebarHeader className="p-4">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
-            <GraduationCap className="w-5 h-5 text-primary-foreground" />
+    <Sidebar 
+      collapsible="icon" 
+      className={cn(
+        "border-r border-border/50",
+        "bg-gradient-to-b from-sidebar to-sidebar/95",
+        "transition-all duration-300 ease-out"
+      )}
+    >
+      {/* Logo Header */}
+      <SidebarHeader className="p-4 border-b border-border/30">
+        <Link 
+          to="/" 
+          className={cn(
+            "flex items-center gap-3 group",
+            "transition-all duration-200"
+          )}
+        >
+          <div className={cn(
+            "relative w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-accent/80",
+            "flex items-center justify-center shrink-0",
+            "shadow-md shadow-accent/20",
+            "transition-all duration-300",
+            "group-hover:shadow-lg group-hover:shadow-accent/30",
+            "group-hover:scale-105"
+          )}>
+            <GraduationCap className="w-5 h-5 text-accent-foreground" />
+            <Sparkles className="absolute -top-1 -right-1 w-3 h-3 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </div>
-          {!collapsed && <span className="font-semibold text-lg">UniPath</span>}
+          {!collapsed && (
+            <div className="flex flex-col">
+              <span className="font-bold text-lg tracking-tight text-foreground">
+                UniPath
+              </span>
+              <span className="text-[10px] text-muted-foreground -mt-0.5">
+                Your Future Starts Here
+              </span>
+            </div>
+          )}
         </Link>
       </SidebarHeader>
 
-      <SidebarContent>
-        {/* Search */}
+      <SidebarContent className="px-2">
+        {/* Search Button */}
         {!collapsed && (
-          <div className="px-4 mb-2">
+          <div className="px-2 py-3">
             <Link to="/search">
-              <Button variant="outline" className="w-full justify-start gap-2 text-muted-foreground">
+              <Button 
+                variant="outline" 
+                className={cn(
+                  "w-full justify-start gap-3 h-10",
+                  "border-border/50 bg-background/50",
+                  "text-muted-foreground",
+                  "hover:bg-accent/5 hover:text-accent hover:border-accent/30",
+                  "transition-all duration-200"
+                )}
+              >
                 <Search className="h-4 w-4" />
-                {t("common.search")}...
+                <span>{t("common.search")}...</span>
+                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border/50 bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                  <span className="text-xs">⌘</span>K
+                </kbd>
               </Button>
             </Link>
           </div>
         )}
 
-        {/* Explore */}
+        {/* Explore Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>{t("nav.explore")}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+            {t("nav.explore")}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderMenuItems(exploreItems)}</SidebarMenu>
+            <SidebarMenu className="space-y-0.5">
+              {renderMenuItems(exploreItems)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* AI Tools */}
+        {/* AI Tools Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>{t("nav.tools")}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+            {t("nav.tools")}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderMenuItems(toolsItems)}</SidebarMenu>
+            <SidebarMenu className="space-y-0.5">
+              {renderMenuItems(toolsItems)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Learning */}
+        {/* Learning Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>{t("nav.learning")}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+            {t("nav.learning")}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderMenuItems(learningItems)}</SidebarMenu>
+            <SidebarMenu className="space-y-0.5">
+              {renderMenuItems(learningItems)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Content */}
+        {/* Content Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>{t("nav.content")}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+            {t("nav.content")}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderMenuItems(contentItems)}</SidebarMenu>
+            <SidebarMenu className="space-y-0.5">
+              {renderMenuItems(contentItems)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Account - Only show if logged in */}
+        {/* Account Section - Only show if logged in */}
         {user && (
           <SidebarGroup>
-            <SidebarGroupLabel>{t("nav.account")}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+              {t("nav.account")}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{renderMenuItems(accountItems)}</SidebarMenu>
+              <SidebarMenu className="space-y-0.5">
+                {renderMenuItems(accountItems)}
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4 space-y-2">
-        <ThemeToggle collapsed={collapsed} />
-        {!user && !collapsed && (
-          <Link to="/auth">
-            <Button className="w-full">{t("nav.login")}</Button>
-          </Link>
-        )}
+      {/* Footer */}
+      <SidebarFooter className="p-3 border-t border-border/30 mt-auto">
+        <div className={cn(
+          "flex flex-col gap-2",
+          collapsed && "items-center"
+        )}>
+          <ThemeToggle collapsed={collapsed} />
+          
+          {!user && !collapsed && (
+            <Link to="/auth" className="w-full">
+              <Button 
+                className={cn(
+                  "w-full h-10",
+                  "bg-accent hover:bg-accent/90",
+                  "text-accent-foreground font-medium",
+                  "shadow-md shadow-accent/20",
+                  "hover:shadow-lg hover:shadow-accent/30",
+                  "transition-all duration-200"
+                )}
+              >
+                {t("nav.login")}
+              </Button>
+            </Link>
+          )}
+        </div>
       </SidebarFooter>
     </Sidebar>
   );
