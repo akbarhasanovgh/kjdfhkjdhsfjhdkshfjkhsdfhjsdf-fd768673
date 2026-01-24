@@ -81,29 +81,18 @@
     "requiredField": "This field is required"
   },
   "home": {
-    "heroTitle": "Your Path to",
-    "heroTitleHighlight": "Global Education",
-    "heroSubtitle": "Discover universities, track applications, and connect with future classmates on your journey to studying abroad",
-    "getStarted": "Get Started",
+    "heroTitle": "Navigate Your Path to",
+    "heroHighlight": "Top Universities",
+    "heroSubtitle": "Get personalized recommendations, test preparation guidance, and extracurricular suggestions—all powered by AI.",
+    "getStarted": "Get Started Free",
     "exploreUniversities": "Explore Universities",
-    "features": {
-      "universities": {
-        "title": "University Database",
-        "description": "Explore 500+ universities worldwide with detailed information"
-      },
-      "advisor": {
-        "title": "AI Advisor",
-        "description": "Get personalized guidance for your application journey"
-      },
-      "community": {
-        "title": "Student Community",
-        "description": "Connect with students applying to the same universities"
-      },
-      "tracking": {
-        "title": "Application Tracking",
-        "description": "Keep track of deadlines and application progress"
-      }
-    }
+    "aiPowered": "AI-Powered Guidance",
+    "featureMatching": "Smart Matching",
+    "featureMatchingDesc": "AI matches you with universities based on your profile",
+    "featureTestPrep": "Test Prep",
+    "featureTestPrepDesc": "Get guidance on SAT, IELTS, TOEFL requirements",
+    "featureExtracurriculars": "Extracurriculars",
+    "featureExtracurricularsDesc": "Discover activities that strengthen your application"
   },
   "universities": {
     "title": "Universities",
@@ -170,22 +159,26 @@
     "saved": "Saved"
   },
   "mates": {
-    "title": "Find Mates",
-    "subtitle": "Connect with students on a similar journey",
-    "searchPlaceholder": "Search by name or interest...",
-    "noMates": "No mates found",
+    "title": "Mates",
+    "subtitle": "Connect with students who share your goals",
+    "searchPlaceholder": "Search by name, country, major...",
+    "noMates": "No mates found. Be the first to join!",
     "connect": "Connect",
     "message": "Message",
     "targetCountry": "Target Country",
     "interests": "Interests",
-    "major": "Intended Major"
+    "major": "Intended Major",
+    "notVisible": "Your profile is not visible to other mates. Enable visibility in your profile settings.",
+    "goToProfile": "Go to Profile"
   },
   "advisor": {
-    "title": "AI Advisor",
-    "subtitle": "Get personalized guidance for your journey",
-    "placeholder": "Ask me anything about studying abroad...",
+    "title": "UniPath AI Advisor",
+    "subtitle": "Get personalized guidance",
+    "placeholder": "Ask about tests, universities, extracurriculars...",
     "send": "Send",
     "thinking": "Thinking...",
+    "emptyState": "Ask me anything about university admissions!",
+    "trySuggestion": "Try: \"What universities should I consider for Computer Science?\"",
     "suggestions": {
       "universities": "What universities should I apply to?",
       "essays": "How do I write a strong personal statement?",
@@ -195,14 +188,37 @@
   },
   "extracurriculars": {
     "title": "Extracurriculars",
-    "subtitle": "Build a strong profile with meaningful activities",
+    "subtitle": "Get AI-powered analysis and personalized university recommendations",
     "searchPlaceholder": "Search activities...",
     "noActivities": "No activities found",
     "category": "Category",
+    "categories": "Categories",
     "difficulty": "Difficulty",
     "timeCommitment": "Time Commitment",
-    "impact": "Impact Level",
-    "getStarted": "Get Started"
+    "impact": "impact",
+    "getStarted": "Get Started",
+    "aiAnalysis": "AI Analysis & Universities",
+    "activityIdeas": "Activity Ideas",
+    "yourActivities": "Your Activities",
+    "listActivities": "List your activities to get personalized university recommendations",
+    "placeholder": "Enter your extracurricular activities here...\n\nExample:\n- President of Debate Club (2 years)\n- Volunteer at local food bank (100+ hours)\n- Personal blog about technology",
+    "analyzing": "Analyzing & Finding Universities...",
+    "analyzeButton": "Analyze & Recommend Universities",
+    "aiResults": "AI Analysis & University Matches",
+    "enterActivitiesPrompt": "Enter your activities",
+    "getRecommendations": "Get personalized analysis and university recommendations",
+    "selectCategory": "Select a category to see activity ideas",
+    "resources": "Resources",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "enterActivities": "Please enter your extracurricular activities",
+    "rateLimitError": "Rate limit exceeded. Please try again later.",
+    "creditsError": "AI credits exhausted. Please try again later.",
+    "analyzeError": "Failed to analyze activities. Please try again."
   },
   "courses": {
     "title": "Courses",
@@ -230,16 +246,24 @@
   },
   "productivity": {
     "title": "Productivity",
-    "subtitle": "Track your habits and stay on course",
+    "subtitle": "Manage tasks and build habits",
     "habits": "Habits",
     "todos": "To-Dos",
-    "addHabit": "Add Habit",
-    "addTodo": "Add To-Do",
+    "addHabit": "Add a new habit...",
+    "addTask": "Add a new task...",
+    "todoList": "To-Do List",
+    "habitTracker": "Habit Tracker",
+    "tasks": "Tasks",
+    "weeklyHabits": "Weekly Habits",
     "streak": "Streak",
     "completed": "Completed",
     "pending": "Pending",
-    "noHabits": "No habits yet. Add one to get started!",
-    "noTodos": "No to-dos yet. Add one to get started!"
+    "noHabits": "No habits yet. Start building good habits!",
+    "noTasks": "No tasks yet. Add one above!",
+    "signInRequired": "Sign in to track your productivity",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
   },
   "blog": {
     "title": "Blog",
@@ -271,13 +295,20 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome back",
+    "welcome": "Welcome",
+    "subtitle": "Your university application journey starts here.",
     "overview": "Overview",
     "recentActivity": "Recent Activity",
     "savedItems": "Saved Items",
     "progress": "Your Progress",
     "upcomingDeadlines": "Upcoming Deadlines",
-    "noDeadlines": "No upcoming deadlines"
+    "noDeadlines": "No upcoming deadlines",
+    "complete": "Complete",
+    "available": "Available",
+    "target": "Target",
+    "countries": "Countries",
+    "startChat": "Start Chat",
+    "completeProfile": "Complete your profile to get personalized recommendations:"
   },
   "profile": {
     "title": "Profile",
@@ -291,15 +322,18 @@
     "age": "Age",
     "country": "Country",
     "targetCountries": "Target Countries",
+    "fieldOfStudy": "Field of Study",
     "intendedMajor": "Intended Major",
     "satScore": "SAT Score",
     "ieltsScore": "IELTS Score",
     "toeflScore": "TOEFL Score",
+    "testScores": "Test Scores",
     "gpa": "GPA",
     "bio": "Bio",
     "saveChanges": "Save Changes",
     "visibility": "Profile Visibility",
-    "visibleToMates": "Visible to other students"
+    "visibleToMates": "Visible to other students",
+    "completeProfile": "Complete Profile"
   },
   "languages": {
     "en": "English",

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
@@ -8,18 +9,19 @@ import { Brain, GraduationCap, Target, User } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const { profile, isLoading } = useProfile();
   const { data: universities } = useUniversities();
 
   if (isLoading) {
-    return <Layout><div className="flex items-center justify-center min-h-[60vh]">Loading...</div></Layout>;
+    return <Layout><div className="flex items-center justify-center min-h-[60vh]">{t("common.loading")}</div></Layout>;
   }
 
   const completionItems = [
-    { label: "Country", done: !!profile?.country },
-    { label: "Field of Study", done: !!profile?.field_of_study },
-    { label: "Target Countries", done: (profile?.target_countries?.length || 0) > 0 },
-    { label: "Test Scores", done: !!profile?.sat_score || !!profile?.ielts_score },
+    { label: t("profile.country"), done: !!profile?.country },
+    { label: t("profile.fieldOfStudy"), done: !!profile?.field_of_study },
+    { label: t("profile.targetCountries"), done: (profile?.target_countries?.length || 0) > 0 },
+    { label: t("profile.testScores"), done: !!profile?.sat_score || !!profile?.ielts_score },
   ];
   const completion = completionItems.filter(i => i.done).length / completionItems.length * 100;
 
@@ -28,56 +30,56 @@ export default function Dashboard() {
       <div className="container py-12 px-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-bold mb-2">
-            Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
+            {t("dashboard.welcome")}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
           </h1>
-          <p className="text-muted-foreground mb-8">Your university application journey starts here.</p>
+          <p className="text-muted-foreground mb-8">{t("dashboard.subtitle")}</p>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <User className="w-4 h-4" /> Profile
+                  <User className="w-4 h-4" /> {t("nav.profile")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{Math.round(completion)}%</div>
-                <p className="text-xs text-muted-foreground">Complete</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.complete")}</p>
               </CardContent>
             </Card>
             
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4" /> Universities
+                  <GraduationCap className="w-4 h-4" /> {t("nav.universities")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{universities?.length || 0}</div>
-                <p className="text-xs text-muted-foreground">Available</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.available")}</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Target className="w-4 h-4" /> Target
+                  <Target className="w-4 h-4" /> {t("dashboard.target")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{profile?.target_countries?.length || 0}</div>
-                <p className="text-xs text-muted-foreground">Countries</p>
+                <p className="text-xs text-muted-foreground">{t("dashboard.countries")}</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Brain className="w-4 h-4" /> AI Advisor
+                  <Brain className="w-4 h-4" /> {t("nav.advisor")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <Link to="/advisor">
-                  <Button size="sm" className="w-full">Start Chat</Button>
+                  <Button size="sm" className="w-full">{t("dashboard.startChat")}</Button>
                 </Link>
               </CardContent>
             </Card>
@@ -86,8 +88,8 @@ export default function Dashboard() {
           {completion < 100 && (
             <Card className="mb-8">
               <CardContent className="pt-6">
-                <p className="mb-4">Complete your profile to get personalized recommendations:</p>
-                <Link to="/profile"><Button>Complete Profile</Button></Link>
+                <p className="mb-4">{t("dashboard.completeProfile")}</p>
+                <Link to="/profile"><Button>{t("profile.completeProfile")}</Button></Link>
               </CardContent>
             </Card>
           )}

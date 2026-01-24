@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
@@ -8,6 +9,7 @@ import { Brain, Send, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Advisor() {
+  const { t } = useTranslation();
   const { profile } = useProfile();
   const { messages, isLoading, sendMessage } = useAIAdvisor(profile);
   const [input, setInput] = useState("");
@@ -27,8 +29,8 @@ export default function Advisor() {
             <Brain className="w-5 h-5 text-accent-foreground" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold">UniPath AI Advisor</h1>
-            <p className="text-sm text-muted-foreground">Get personalized guidance</p>
+            <h1 className="text-xl font-semibold">{t("advisor.title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("advisor.subtitle")}</p>
           </div>
         </div>
 
@@ -36,8 +38,8 @@ export default function Advisor() {
           {messages.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
               <Brain className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Ask me anything about university admissions!</p>
-              <p className="text-sm mt-2">Try: "What universities should I consider for Computer Science?"</p>
+              <p>{t("advisor.emptyState")}</p>
+              <p className="text-sm mt-2">{t("advisor.trySuggestion")}</p>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -52,7 +54,7 @@ export default function Advisor() {
           ))}
           {isLoading && messages[messages.length - 1]?.role === "user" && (
             <div className="flex items-center gap-2 text-muted-foreground p-4">
-              <Loader2 className="w-4 h-4 animate-spin" /> Thinking...
+              <Loader2 className="w-4 h-4 animate-spin" /> {t("advisor.thinking")}
             </div>
           )}
         </div>
@@ -61,7 +63,7 @@ export default function Advisor() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about tests, universities, extracurriculars..."
+            placeholder={t("advisor.placeholder")}
             disabled={isLoading}
           />
           <Button type="submit" disabled={isLoading || !input.trim()}>
