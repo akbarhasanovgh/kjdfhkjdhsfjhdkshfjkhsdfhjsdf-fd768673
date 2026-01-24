@@ -17,6 +17,8 @@ import {
   FileText,
   Headphones,
   Book,
+  ClipboardCheck,
+  Languages,
   ListTodo,
 } from "lucide-react";
 import {
@@ -61,6 +63,8 @@ export function AppSidebar() {
 
   const learningItems = [
     { title: t("nav.courses"), url: "/learning/courses", icon: BookOpen },
+    { title: "Mock Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
+    { title: "Dictionary", url: "/learning/dictionary", icon: Languages },
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
     { title: t("nav.productivity"), url: "/learning/productivity", icon: ListTodo },
   ];

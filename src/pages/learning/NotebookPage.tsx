@@ -2,15 +2,14 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook } from "@/hooks/useNotebooks";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
 import { Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { RichTextEditor } from "@/components/learning/RichTextEditor";
 
 export default function NotebookPage() {
   const { id } = useParams<{ id: string }>();
@@ -177,14 +176,14 @@ export default function NotebookPage() {
                   </Button>
                 </div>
               </div>
-              <Textarea
+              <RichTextEditor
                 value={content}
-                onChange={(e) => {
-                  setContent(e.target.value);
+                onChange={(val) => {
+                  setContent(val);
                   setHasChanges(true);
                 }}
                 placeholder="Start writing..."
-                className="flex-1 resize-none border-none rounded-none focus-visible:ring-0 p-4 text-base"
+                className="flex-1 border-none"
               />
             </>
           ) : (
