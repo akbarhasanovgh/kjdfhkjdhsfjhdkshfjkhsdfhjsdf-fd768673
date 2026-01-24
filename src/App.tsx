@@ -16,6 +16,7 @@ import UniversitiesPage from "./pages/explore/UniversitiesPage";
 import MajorsPage from "./pages/explore/MajorsPage";
 import ScholarshipsPage from "./pages/explore/ScholarshipsPage";
 import InternshipsPage from "./pages/explore/InternshipsPage";
+import MatesPage from "./pages/explore/MatesPage";
 
 // Tools pages
 import ExtracurricularsPage from "./pages/ExtracurricularsPage";
@@ -23,6 +24,12 @@ import ExtracurricularsPage from "./pages/ExtracurricularsPage";
 // Learning pages
 import CoursesPage from "./pages/learning/CoursesPage";
 import NotebookPage from "./pages/learning/NotebookPage";
+import ProductivityPage from "./pages/learning/ProductivityPage";
+
+// Content pages
+import BlogPage from "./pages/BlogPage";
+import PodcastsPage from "./pages/PodcastsPage";
+import BooksPage from "./pages/BooksPage";
 
 // Search
 import SearchPage from "./pages/SearchPage";
@@ -46,6 +53,7 @@ const AppRoutes = () => (
     <Route path="/explore/majors" element={<MajorsPage />} />
     <Route path="/explore/scholarships" element={<ScholarshipsPage />} />
     <Route path="/explore/internships" element={<InternshipsPage />} />
+    <Route path="/explore/mates" element={<ProtectedRoute><MatesPage /></ProtectedRoute>} />
     <Route path="/universities" element={<Navigate to="/explore/universities" replace />} />
     
     {/* Search */}
@@ -59,6 +67,12 @@ const AppRoutes = () => (
     <Route path="/learning/courses" element={<CoursesPage />} />
     <Route path="/learning/notebook" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />
     <Route path="/learning/notebook/:id" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />
+    <Route path="/learning/productivity" element={<ProtectedRoute><ProductivityPage /></ProtectedRoute>} />
+    
+    {/* Content */}
+    <Route path="/blog" element={<BlogPage />} />
+    <Route path="/podcasts" element={<PodcastsPage />} />
+    <Route path="/books" element={<BooksPage />} />
     
     {/* Account */}
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

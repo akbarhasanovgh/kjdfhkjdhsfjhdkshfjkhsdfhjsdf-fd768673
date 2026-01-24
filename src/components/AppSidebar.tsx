@@ -12,6 +12,11 @@ import {
   User,
   LayoutDashboard,
   Search,
+  Users,
+  FileText,
+  Headphones,
+  Book,
+  ListTodo,
 } from "lucide-react";
 import {
   Sidebar,
@@ -35,6 +40,7 @@ const exploreItems = [
   { title: "Majors", url: "/explore/majors", icon: GraduationCap },
   { title: "Scholarships", url: "/explore/scholarships", icon: Award },
   { title: "Internships", url: "/explore/internships", icon: Briefcase },
+  { title: "Mates", url: "/explore/mates", icon: Users },
 ];
 
 const toolsItems = [
@@ -45,6 +51,13 @@ const toolsItems = [
 const learningItems = [
   { title: "Courses", url: "/learning/courses", icon: BookOpen },
   { title: "Notebook", url: "/learning/notebook", icon: Notebook },
+  { title: "Productivity", url: "/learning/productivity", icon: ListTodo },
+];
+
+const contentItems = [
+  { title: "Blog", url: "/blog", icon: FileText },
+  { title: "Podcasts", url: "/podcasts", icon: Headphones },
+  { title: "Books", url: "/books", icon: Book },
 ];
 
 const accountItems = [
@@ -117,6 +130,14 @@ export function AppSidebar() {
           <SidebarGroupLabel>Learning</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderMenuItems(learningItems)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Content */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Content</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{renderMenuItems(contentItems)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 

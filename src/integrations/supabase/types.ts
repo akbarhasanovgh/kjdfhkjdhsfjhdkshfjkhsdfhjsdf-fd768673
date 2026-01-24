@@ -14,6 +14,108 @@ export type Database = {
   }
   public: {
     Tables: {
+      badges: {
+        Row: {
+          category: string
+          created_at: string
+          criteria: Json
+          description: string | null
+          icon: string
+          id: string
+          name: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          criteria?: Json
+          description?: string | null
+          icon: string
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          criteria?: Json
+          description?: string | null
+          icon?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      blog_posts: {
+        Row: {
+          author: string
+          category: string
+          content: string
+          cover_image: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author?: string
+          category: string
+          content: string
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          category?: string
+          content?: string
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      books: {
+        Row: {
+          author: string
+          category: string | null
+          cover_image: string | null
+          created_at: string
+          description: string | null
+          id: string
+          pdf_url: string
+          title: string
+        }
+        Insert: {
+          author: string
+          category?: string | null
+          cover_image?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          pdf_url: string
+          title: string
+        }
+        Update: {
+          author?: string
+          category?: string | null
+          cover_image?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          pdf_url?: string
+          title?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           created_at: string
@@ -124,6 +226,62 @@ export type Database = {
           },
         ]
       }
+      habit_logs: {
+        Row: {
+          completed_at: string
+          habit_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          habit_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          habit_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "habit_logs_habit_id_fkey"
+            columns: ["habit_id"]
+            isOneToOne: false
+            referencedRelation: "habits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      habits: {
+        Row: {
+          color: string | null
+          created_at: string
+          frequency: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          frequency: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          frequency?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       internships: {
         Row: {
           company: string
@@ -232,6 +390,39 @@ export type Database = {
         }
         Relationships: []
       }
+      podcasts: {
+        Row: {
+          audio_url: string
+          cover_image: string | null
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          language: string
+          title: string
+        }
+        Insert: {
+          audio_url: string
+          cover_image?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          language: string
+          title: string
+        }
+        Update: {
+          audio_url?: string
+          cover_image?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          language?: string
+          title?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           age: number | null
@@ -246,9 +437,11 @@ export type Database = {
           has_tests: boolean | null
           id: string
           ielts_score: number | null
+          is_visible_in_mates: boolean | null
           onboarding_completed: boolean | null
           sat_score: number | null
           target_countries: string[] | null
+          telegram_username: string | null
           toefl_score: number | null
           updated_at: string
           user_id: string
@@ -266,9 +459,11 @@ export type Database = {
           has_tests?: boolean | null
           id?: string
           ielts_score?: number | null
+          is_visible_in_mates?: boolean | null
           onboarding_completed?: boolean | null
           sat_score?: number | null
           target_countries?: string[] | null
+          telegram_username?: string | null
           toefl_score?: number | null
           updated_at?: string
           user_id: string
@@ -286,14 +481,51 @@ export type Database = {
           has_tests?: boolean | null
           id?: string
           ielts_score?: number | null
+          is_visible_in_mates?: boolean | null
           onboarding_completed?: boolean | null
           sat_score?: number | null
           target_countries?: string[] | null
+          telegram_username?: string | null
           toefl_score?: number | null
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      reading_progress: {
+        Row: {
+          book_id: string
+          current_page: number | null
+          id: string
+          total_pages: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          current_page?: number | null
+          id?: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          book_id?: string
+          current_page?: number | null
+          id?: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_progress_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       saved_internships: {
         Row: {
@@ -401,6 +633,39 @@ export type Database = {
         }
         Relationships: []
       }
+      todos: {
+        Row: {
+          created_at: string
+          due_date: string | null
+          id: string
+          is_completed: boolean | null
+          priority: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          is_completed?: boolean | null
+          priority?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          is_completed?: boolean | null
+          priority?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       universities: {
         Row: {
           acceptance_rate: number | null
@@ -493,6 +758,35 @@ export type Database = {
             columns: ["university_id"]
             isOneToOne: false
             referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
             referencedColumns: ["id"]
           },
         ]

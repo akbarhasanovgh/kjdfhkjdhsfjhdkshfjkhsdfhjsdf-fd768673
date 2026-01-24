@@ -20,6 +20,8 @@ export interface Profile {
   has_tests: boolean | null;
   extracurriculars: string[] | null;
   onboarding_completed: boolean | null;
+  telegram_username: string | null;
+  is_visible_in_mates: boolean | null;
   created_at: string;
   updated_at: string;
 }
