@@ -1,0 +1,51 @@
+import { Layout } from "@/components/Layout";
+import { useUniversities } from "@/hooks/useUniversities";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+
+export default function Universities() {
+  const { data: universities, isLoading } = useUniversities();
+
+  return (
+    <Layout>
+      <div className="container py-12 px-4">
+        <h1 className="text-3xl font-bold mb-2">Universities</h1>
+        <p className="text-muted-foreground mb-8">Explore top universities worldwide</p>
+
+        {isLoading ? (
+          <div className="text-center py-12">Loading...</div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {universities?.map((uni, i) => (
+              <motion.div key={uni.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                <Card className="h-full hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <CardTitle className="text-lg">{uni.name}</CardTitle>
+                      {uni.ranking && <Badge variant="secondary">#{uni.ranking}</Badge>}
+                    </div>
+                    <p className="text-sm text-muted-foreground">{uni.city}, {uni.country}</p>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex flex-wrap gap-1">
+                      {uni.popular_fields?.slice(0, 3).map(f => (
+                        <Badge key={f} variant="outline" className="text-xs">{f}</Badge>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      {uni.sat_min && <div><span className="text-muted-foreground">SAT:</span> {uni.sat_min}+</div>}
+                      {uni.ielts_min && <div><span className="text-muted-foreground">IELTS:</span> {uni.ielts_min}+</div>}
+                      {uni.acceptance_rate && <div><span className="text-muted-foreground">Accept:</span> {uni.acceptance_rate}%</div>}
+                      {uni.tuition_usd && <div><span className="text-muted-foreground">Tuition:</span> ${uni.tuition_usd.toLocaleString()}</div>}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}
