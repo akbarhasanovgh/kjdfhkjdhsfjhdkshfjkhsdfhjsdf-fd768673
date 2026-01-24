@@ -18,6 +18,8 @@ const adminNavItems = [
   { title: "Universities", url: "/admin/universities", icon: Building2 },
   { title: "Majors", url: "/admin/majors", icon: GraduationCap },
   { title: "Courses", url: "/admin/courses", icon: BookOpen },
+  { title: "Study Hub", url: "/admin/study-hub", icon: Video },
+  { title: "Mock Tests", url: "/admin/mock-tests", icon: FileText },
   { title: "Videos", url: "/admin/videos", icon: Video },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
