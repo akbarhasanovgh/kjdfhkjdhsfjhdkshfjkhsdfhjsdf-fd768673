@@ -1198,6 +1198,19 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_visible_user_badges: {
+        Args: { target_user_id: string }
+        Returns: {
+          badge_category: string
+          badge_description: string
+          badge_icon: string
+          badge_id: string
+          badge_name: string
+          earned_at: string
+          id: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
