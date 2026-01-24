@@ -1,12 +1,18 @@
 import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
+import { useUserBadges } from "@/hooks/useBadges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState, useEffect } from "react";
-import { Loader2, Check } from "lucide-react";
+import { Loader2, Check, Award, Send } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import * as Icons from "lucide-react";
+import { LucideIcon } from "lucide-react";
 
 // Complete list of world countries
 const ALL_COUNTRIES = [
@@ -70,10 +76,17 @@ const GRADES = ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Gap Year
 
 export default function Profile() {
   const { profile, isLoading, updateProfile } = useProfile();
+  const { data: userBadges } = useUserBadges();
   const [formData, setFormData] = useState({
     country: "", grade: "", field_of_study: "", target_countries: [] as string[],
     sat_score: "", ielts_score: "", toefl_score: "",
+    telegram_username: "", is_visible_in_mates: false,
   });
+
+  const getIcon = (iconName: string): LucideIcon => {
+    const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
+    return IconComponent || Award;
+  };
 
   useEffect(() => {
     if (profile) {
@@ -85,6 +98,8 @@ export default function Profile() {
         sat_score: profile.sat_score?.toString() || "",
         ielts_score: profile.ielts_score?.toString() || "",
         toefl_score: profile.toefl_score?.toString() || "",
+        telegram_username: profile.telegram_username || "",
+        is_visible_in_mates: profile.is_visible_in_mates || false,
       });
     }
   }, [profile]);
@@ -98,6 +113,8 @@ export default function Profile() {
       sat_score: formData.sat_score ? parseInt(formData.sat_score) : null,
       ielts_score: formData.ielts_score ? parseFloat(formData.ielts_score) : null,
       toefl_score: formData.toefl_score ? parseInt(formData.toefl_score) : null,
+      telegram_username: formData.telegram_username || null,
+      is_visible_in_mates: formData.is_visible_in_mates,
       onboarding_completed: true,
     });
   };
@@ -118,7 +135,63 @@ export default function Profile() {
       <div className="container max-w-2xl py-12 px-4">
         <h1 className="text-3xl font-bold mb-8">Your Profile</h1>
         
+        {/* Badges Section */}
+        {userBadges && userBadges.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Award className="h-5 w-5" />
+                Your Badges
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {userBadges.map((ub) => {
+                  const Icon = getIcon(ub.badge.icon);
+                  return (
+                    <Badge key={ub.id} variant="secondary" className="gap-1 py-1.5 px-3">
+                      <Icon className="h-4 w-4" />
+                      {ub.badge.name}
+                    </Badge>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
         <div className="space-y-6">
+          {/* Mates Visibility Toggle */}
+          <Card className="border-primary/20 bg-primary/5">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Send className="h-5 w-5 text-primary" />
+                <div>
+                  <p className="font-medium">Visible in Mates</p>
+                  <p className="text-sm text-muted-foreground">Let other students find and connect with you</p>
+                </div>
+              </div>
+              <Switch
+                checked={formData.is_visible_in_mates}
+                onCheckedChange={(checked) => setFormData(p => ({ ...p, is_visible_in_mates: checked }))}
+              />
+            </CardContent>
+          </Card>
+
+          {/* Telegram Username */}
+          <div className="space-y-2">
+            <Label>Telegram Username</Label>
+            <div className="relative">
+              <Send className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input 
+                placeholder="@username" 
+                value={formData.telegram_username} 
+                onChange={(e) => setFormData(p => ({ ...p, telegram_username: e.target.value }))}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Your Country</Label>
