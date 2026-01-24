@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
+import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -34,9 +35,22 @@ const COLORS = [
   { name: "Pink", value: "#ec4899" },
 ];
 
+// Configure DOMPurify to allow safe formatting tags only
+const ALLOWED_TAGS = ['b', 'i', 'u', 'strong', 'em', 'h1', 'h2', 'h3', 'p', 'br', 'ul', 'ol', 'li', 'blockquote', 'details', 'summary', 'div', 'span', 'font'];
+const ALLOWED_ATTR = ['class', 'style', 'color', 'open'];
+
 export function RichTextEditor({ value, onChange, placeholder, className }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
+
+  // Sanitize HTML content to prevent XSS attacks
+  const sanitizedValue = useMemo(() => {
+    return DOMPurify.sanitize(value, {
+      ALLOWED_TAGS,
+      ALLOWED_ATTR,
+      ALLOW_DATA_ATTR: false,
+    });
+  }, [value]);
 
   const execCommand = useCallback((command: string, value?: string) => {
     document.execCommand(command, false, value);
@@ -287,7 +301,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
         onInput={updateContent}
         onPaste={handlePaste}
         onKeyDown={handleKeyDown}
-        dangerouslySetInnerHTML={{ __html: value }}
+        dangerouslySetInnerHTML={{ __html: sanitizedValue }}
         data-placeholder={placeholder}
         style={{ minHeight: "200px" }}
       />
