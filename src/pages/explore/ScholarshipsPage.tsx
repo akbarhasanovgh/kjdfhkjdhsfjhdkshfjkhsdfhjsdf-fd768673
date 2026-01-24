@@ -57,13 +57,13 @@ export default function ScholarshipsPage() {
               className="pl-10"
             />
           </div>
-          <Select value={country} onValueChange={setCountry}>
+          <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="All Countries" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Countries</SelectItem>
-              {countries.map((c) => (
+              <SelectItem value="all">All Countries</SelectItem>
+              {countries.filter(Boolean).map((c) => (
                 <SelectItem key={c} value={c}>{c}</SelectItem>
               ))}
             </SelectContent>
