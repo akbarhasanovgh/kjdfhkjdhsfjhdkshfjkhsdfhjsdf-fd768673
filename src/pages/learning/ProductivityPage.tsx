@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useTodos, useCreateTodo, useUpdateTodo, useDeleteTodo } from "@/hooks/useTodos";
 import { useHabits, useHabitLogs, useCreateHabit, useToggleHabitLog, useDeleteHabit } from "@/hooks/useHabits";
@@ -15,7 +16,7 @@ import { Plus, Trash2, CheckCircle2, Circle, ListTodo, Target, Flame, X } from "
 import { format, startOfWeek, addDays, isToday } from "date-fns";
 import { Link } from "react-router-dom";
 
-function TodoList() {
+function TodoList({ t }: { t: (key: string) => string }) {
   const { data: todos } = useTodos();
   const createTodo = useCreateTodo();
   const updateTodo = useUpdateTodo();
@@ -42,7 +43,7 @@ function TodoList() {
     <div className="space-y-4">
       <div className="flex gap-2">
         <Input
-          placeholder="Add a new task..."
+          placeholder={t("productivity.addTask")}
           value={newTodo}
           onChange={(e) => setNewTodo(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}
@@ -53,9 +54,9 @@ function TodoList() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="low">Low</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="high">High</SelectItem>
+            <SelectItem value="low">{t("productivity.low")}</SelectItem>
+            <SelectItem value="medium">{t("productivity.medium")}</SelectItem>
+            <SelectItem value="high">{t("productivity.high")}</SelectItem>
           </SelectContent>
         </Select>
         <Button onClick={handleAdd} disabled={createTodo.isPending}>
@@ -102,7 +103,7 @@ function TodoList() {
         {(!todos || todos.length === 0) && (
           <div className="text-center py-8 text-muted-foreground">
             <ListTodo className="h-10 w-10 mx-auto mb-2 opacity-50" />
-            <p>No tasks yet. Add one above!</p>
+            <p>{t("productivity.noTasks")}</p>
           </div>
         )}
       </div>
@@ -110,7 +111,7 @@ function TodoList() {
   );
 }
 
-function HabitTracker() {
+function HabitTracker({ t }: { t: (key: string) => string }) {
   const { data: habits } = useHabits();
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekDays = [...Array(7)].map((_, i) => addDays(weekStart, i));
@@ -136,7 +137,7 @@ function HabitTracker() {
     <div className="space-y-4">
       <div className="flex gap-2">
         <Input
-          placeholder="Add a new habit..."
+          placeholder={t("productivity.addHabit")}
           value={newHabit}
           onChange={(e) => setNewHabit(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}
@@ -203,7 +204,7 @@ function HabitTracker() {
       ) : (
         <div className="text-center py-8 text-muted-foreground">
           <Target className="h-10 w-10 mx-auto mb-2 opacity-50" />
-          <p>No habits yet. Start building good habits!</p>
+          <p>{t("productivity.noHabits")}</p>
         </div>
       )}
     </div>
@@ -211,6 +212,7 @@ function HabitTracker() {
 }
 
 export default function ProductivityPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   if (!user) {
@@ -218,10 +220,10 @@ export default function ProductivityPage() {
       <SidebarLayout>
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
           <ListTodo className="h-12 w-12 text-muted-foreground mb-4" />
-          <h2 className="text-xl font-semibold mb-2">Sign in to track your productivity</h2>
-          <p className="text-muted-foreground mb-4">Manage tasks and build habits</p>
+          <h2 className="text-xl font-semibold mb-2">{t("productivity.signInRequired")}</h2>
+          <p className="text-muted-foreground mb-4">{t("productivity.subtitle")}</p>
           <Button asChild>
-            <Link to="/auth">Sign In</Link>
+            <Link to="/auth">{t("auth.signIn")}</Link>
           </Button>
         </div>
       </SidebarLayout>
@@ -232,29 +234,29 @@ export default function ProductivityPage() {
     <SidebarLayout>
       <div className="p-6 max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Productivity</h1>
-          <p className="text-muted-foreground">Manage tasks and build habits</p>
+          <h1 className="text-3xl font-bold mb-2">{t("productivity.title")}</h1>
+          <p className="text-muted-foreground">{t("productivity.subtitle")}</p>
         </div>
 
         <Tabs defaultValue="todos" className="w-full">
           <TabsList className="mb-6">
             <TabsTrigger value="todos" className="gap-2">
               <ListTodo className="h-4 w-4" />
-              To-Do List
+              {t("productivity.todoList")}
             </TabsTrigger>
             <TabsTrigger value="habits" className="gap-2">
               <Flame className="h-4 w-4" />
-              Habit Tracker
+              {t("productivity.habitTracker")}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="todos">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Tasks</CardTitle>
+                <CardTitle className="text-lg">{t("productivity.tasks")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <TodoList />
+                <TodoList t={t} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -262,10 +264,10 @@ export default function ProductivityPage() {
           <TabsContent value="habits">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Weekly Habits</CardTitle>
+                <CardTitle className="text-lg">{t("productivity.weeklyHabits")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <HabitTracker />
+                <HabitTracker t={t} />
               </CardContent>
             </Card>
           </TabsContent>

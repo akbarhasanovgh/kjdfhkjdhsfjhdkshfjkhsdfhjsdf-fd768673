@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useExtracurricularCategories, useExtracurricularIdeas } from "@/hooks/useExtracurriculars";
 import { useProfile } from "@/hooks/useProfile";
@@ -25,6 +26,7 @@ interface AIAnalysisResult {
 }
 
 export default function ExtracurricularsPage() {
+  const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [userActivities, setUserActivities] = useState("");
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null);
@@ -43,7 +45,7 @@ export default function ExtracurricularsPage() {
 
   const analyzeActivities = async () => {
     if (!userActivities.trim()) {
-      toast.error("Please enter your extracurricular activities");
+      toast.error(t("extracurriculars.enterActivities"));
       return;
     }
 
@@ -98,11 +100,11 @@ Format the university recommendations clearly with the university name, match re
 
       if (!response.ok) {
         if (response.status === 429) {
-          toast.error("Rate limit exceeded. Please try again later.");
+          toast.error(t("extracurriculars.rateLimitError"));
           return;
         }
         if (response.status === 402) {
-          toast.error("AI credits exhausted. Please try again later.");
+          toast.error(t("extracurriculars.creditsError"));
           return;
         }
         throw new Error("Failed to analyze");
@@ -140,7 +142,7 @@ Format the university recommendations clearly with the university name, match re
 
       setAiAnalysis({ analysis: fullResponse });
     } catch (err) {
-      toast.error("Failed to analyze activities. Please try again.");
+      toast.error(t("extracurriculars.analyzeError"));
       console.error(err);
     } finally {
       setIsAnalyzing(false);
@@ -177,9 +179,9 @@ Format the university recommendations clearly with the university name, match re
     <SidebarLayout>
       <div className="p-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Extracurriculars</h1>
+          <h1 className="text-3xl font-bold mb-2">{t("extracurriculars.title")}</h1>
           <p className="text-muted-foreground">
-            Get AI-powered analysis and personalized university recommendations
+            {t("extracurriculars.subtitle")}
           </p>
         </div>
 
@@ -187,11 +189,11 @@ Format the university recommendations clearly with the university name, match re
           <TabsList className="mb-6">
             <TabsTrigger value="analyze" className="gap-2">
               <Bot className="h-4 w-4" />
-              AI Analysis & Universities
+              {t("extracurriculars.aiAnalysis")}
             </TabsTrigger>
             <TabsTrigger value="ideas" className="gap-2">
               <Lightbulb className="h-4 w-4" />
-              Activity Ideas
+              {t("extracurriculars.activityIdeas")}
             </TabsTrigger>
           </TabsList>
 
@@ -202,23 +204,15 @@ Format the university recommendations clearly with the university name, match re
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <GraduationCap className="h-5 w-5" />
-                    Your Activities
+                    {t("extracurriculars.yourActivities")}
                   </CardTitle>
                   <CardDescription>
-                    List your activities to get personalized university recommendations
+                    {t("extracurriculars.listActivities")}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Textarea
-                    placeholder="Enter your extracurricular activities here...
-
-Example:
-- President of Debate Club (2 years)
-- Volunteer at local food bank (100+ hours)
-- Personal blog about technology
-- Varsity basketball team member
-- Founded coding club at school
-- Research project with university professor"
+                    placeholder={t("extracurriculars.placeholder")}
                     value={userActivities}
                     onChange={(e) => setUserActivities(e.target.value)}
                     className="min-h-[250px]"
@@ -232,12 +226,12 @@ Example:
                     {isAnalyzing ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Analyzing & Finding Universities...
+                        {t("extracurriculars.analyzing")}
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4" />
-                        Analyze & Recommend Universities
+                        {t("extracurriculars.analyzeButton")}
                       </>
                     )}
                   </Button>
@@ -249,7 +243,7 @@ Example:
                 <CardHeader className="bg-gradient-to-r from-primary/10 to-primary/5">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Building2 className="h-5 w-5" />
-                    AI Analysis & University Matches
+                    {t("extracurriculars.aiResults")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-4">
@@ -266,8 +260,8 @@ Example:
                   ) : (
                     <div className="text-center text-muted-foreground py-16">
                       <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                      <p className="font-medium mb-1">Enter your activities</p>
-                      <p className="text-sm">Get personalized analysis and university recommendations</p>
+                      <p className="font-medium mb-1">{t("extracurriculars.enterActivitiesPrompt")}</p>
+                      <p className="text-sm">{t("extracurriculars.getRecommendations")}</p>
                     </div>
                   )}
                 </CardContent>
@@ -279,7 +273,7 @@ Example:
             <div className="grid lg:grid-cols-4 gap-6">
               {/* Categories */}
               <div className="space-y-2">
-                <h3 className="font-medium mb-3">Categories</h3>
+                <h3 className="font-medium mb-3">{t("extracurriculars.categories")}</h3>
                 {categories?.map((cat) => {
                   const Icon = getIcon(cat.icon);
                   return (
@@ -319,13 +313,13 @@ Example:
                             <div className="flex flex-wrap gap-2">
                               {idea.difficulty && (
                                 <Badge className={getDifficultyColor(idea.difficulty)}>
-                                  {idea.difficulty}
+                                  {t(`extracurriculars.${idea.difficulty}`)}
                                 </Badge>
                               )}
                               {idea.impact_level && (
                                 <Badge className={getImpactColor(idea.impact_level)}>
                                   <TrendingUp className="h-3 w-3 mr-1" />
-                                  {idea.impact_level} impact
+                                  {t(`extracurriculars.${idea.impact_level}`)} {t("extracurriculars.impact")}
                                 </Badge>
                               )}
                             </div>
@@ -339,7 +333,7 @@ Example:
 
                             {idea.resources && idea.resources.length > 0 && (
                               <div className="text-xs">
-                                <span className="text-muted-foreground">Resources: </span>
+                                <span className="text-muted-foreground">{t("extracurriculars.resources")}: </span>
                                 {idea.resources.join(", ")}
                               </div>
                             )}
@@ -351,7 +345,7 @@ Example:
                 ) : (
                   <div className="text-center text-muted-foreground py-12">
                     <Lightbulb className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>Select a category to see activity ideas</p>
+                    <p>{t("extracurriculars.selectCategory")}</p>
                   </div>
                 )}
               </div>

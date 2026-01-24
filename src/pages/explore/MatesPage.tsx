@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSortedMates } from "@/hooks/useMates";
 import { useProfile } from "@/hooks/useProfile";
@@ -12,7 +13,7 @@ import { Users, MapPin, GraduationCap, Target, Send, Search, Award } from "lucid
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 
-function MateCard({ mate }: { mate: any }) {
+function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
   const { data: badges } = useUserBadges(mate.user_id);
 
   const getIcon = (iconName: string): LucideIcon => {
@@ -42,7 +43,7 @@ function MateCard({ mate }: { mate: any }) {
                 className="gap-1"
               >
                 <Send className="h-3 w-3" />
-                Message
+                {t("mates.message")}
               </a>
             </Button>
           )}
@@ -95,6 +96,7 @@ function MateCard({ mate }: { mate: any }) {
 }
 
 export default function MatesPage() {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const { profile } = useProfile();
   const { data: mates, isLoading } = useSortedMates({
@@ -120,16 +122,16 @@ export default function MatesPage() {
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2">
               <Users className="h-8 w-8" />
-              Mates
+              {t("mates.title")}
             </h1>
             <p className="text-muted-foreground mt-1">
-              Connect with students who share your goals
+              {t("mates.subtitle")}
             </p>
           </div>
           <div className="relative w-full md:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name, country, major..."
+              placeholder={t("mates.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -143,11 +145,11 @@ export default function MatesPage() {
               <div className="flex items-center gap-3">
                 <Users className="h-5 w-5 text-primary" />
                 <span className="text-sm">
-                  Your profile is not visible to other mates. Enable visibility in your profile settings.
+                  {t("mates.notVisible")}
                 </span>
               </div>
               <Button variant="default" size="sm" asChild>
-                <a href="/profile">Go to Profile</a>
+                <a href="/profile">{t("mates.goToProfile")}</a>
               </Button>
             </CardContent>
           </Card>
@@ -168,14 +170,14 @@ export default function MatesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
               >
-                <MateCard mate={mate} />
+                <MateCard mate={mate} t={t} />
               </motion.div>
             ))}
           </div>
         ) : (
           <div className="text-center py-16 text-muted-foreground">
             <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No mates found. Be the first to join!</p>
+            <p>{t("mates.noMates")}</p>
           </div>
         )}
       </div>

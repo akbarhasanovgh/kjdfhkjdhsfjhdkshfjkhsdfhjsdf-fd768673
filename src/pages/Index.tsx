@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
@@ -6,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { ArrowRight, Brain, GraduationCap, Target, Users } from "lucide-react";
 
 export default function Index() {
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   return (
@@ -19,29 +21,28 @@ export default function Index() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary text-sm mb-6">
               <Brain className="w-4 h-4 text-accent" />
-              AI-Powered Guidance
+              {t("home.aiPowered")}
             </div>
             
             <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-6">
-              Navigate Your Path to
-              <span className="text-gradient"> Top Universities</span>
+              {t("home.heroTitle")}
+              <span className="text-gradient"> {t("home.heroHighlight")}</span>
             </h1>
             
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-              Get personalized recommendations, test preparation guidance, and 
-              extracurricular suggestions—all powered by AI.
+              {t("home.heroSubtitle")}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <Button size="lg" className="shadow-accent">
-                  Get Started Free
+                  {t("home.getStarted")}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
               <Link to="/universities">
                 <Button size="lg" variant="outline">
-                  Explore Universities
+                  {t("home.exploreUniversities")}
                 </Button>
               </Link>
             </div>
@@ -53,20 +54,20 @@ export default function Index() {
         <div className="container px-4">
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Target, title: "Smart Matching", desc: "AI matches you with universities based on your profile" },
-              { icon: GraduationCap, title: "Test Prep", desc: "Get guidance on SAT, IELTS, TOEFL requirements" },
-              { icon: Users, title: "Extracurriculars", desc: "Discover activities that strengthen your application" },
+              { icon: Target, titleKey: "home.featureMatching", descKey: "home.featureMatchingDesc" },
+              { icon: GraduationCap, titleKey: "home.featureTestPrep", descKey: "home.featureTestPrepDesc" },
+              { icon: Users, titleKey: "home.featureExtracurriculars", descKey: "home.featureExtracurricularsDesc" },
             ].map((item, i) => (
               <motion.div
-                key={item.title}
+                key={item.titleKey}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 className="p-6 rounded-xl border border-border bg-card"
               >
                 <item.icon className="w-10 h-10 text-accent mb-4" />
-                <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
-                <p className="text-muted-foreground">{item.desc}</p>
+                <h3 className="text-lg font-semibold mb-2">{t(item.titleKey)}</h3>
+                <p className="text-muted-foreground">{t(item.descKey)}</p>
               </motion.div>
             ))}
           </div>
