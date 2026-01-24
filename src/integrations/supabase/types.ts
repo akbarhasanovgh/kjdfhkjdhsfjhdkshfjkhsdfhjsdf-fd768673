@@ -330,6 +330,182 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_courses: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          instructor: string | null
+          is_featured: boolean | null
+          level: string | null
+          thumbnail_url: string | null
+          title: string
+          total_duration: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          instructor?: string | null
+          is_featured?: boolean | null
+          level?: string | null
+          thumbnail_url?: string | null
+          title: string
+          total_duration?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          instructor?: string | null
+          is_featured?: boolean | null
+          level?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          total_duration?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      learning_notes: {
+        Row: {
+          content: string
+          course_id: string
+          created_at: string
+          id: string
+          timestamp_seconds: number | null
+          updated_at: string
+          user_id: string
+          video_id: string | null
+        }
+        Insert: {
+          content?: string
+          course_id: string
+          created_at?: string
+          id?: string
+          timestamp_seconds?: number | null
+          updated_at?: string
+          user_id: string
+          video_id?: string | null
+        }
+        Update: {
+          content?: string
+          course_id?: string
+          created_at?: string
+          id?: string
+          timestamp_seconds?: number | null
+          updated_at?: string
+          user_id?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_notes_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "learning_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_notes_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "learning_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_progress: {
+        Row: {
+          course_id: string
+          id: string
+          is_completed: boolean | null
+          last_watched_at: string | null
+          user_id: string
+          video_id: string
+          watched_seconds: number | null
+        }
+        Insert: {
+          course_id: string
+          id?: string
+          is_completed?: boolean | null
+          last_watched_at?: string | null
+          user_id: string
+          video_id: string
+          watched_seconds?: number | null
+        }
+        Update: {
+          course_id?: string
+          id?: string
+          is_completed?: boolean | null
+          last_watched_at?: string | null
+          user_id?: string
+          video_id?: string
+          watched_seconds?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_progress_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "learning_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_progress_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "learning_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_videos: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          order_index: number
+          title: string
+          youtube_video_id: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          order_index?: number
+          title: string
+          youtube_video_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          order_index?: number
+          title?: string
+          youtube_video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_videos_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "learning_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       majors: {
         Row: {
           category: string
