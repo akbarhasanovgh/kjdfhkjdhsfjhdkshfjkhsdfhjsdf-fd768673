@@ -1,15 +1,16 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useBlogPosts } from "@/hooks/useBlogPosts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { BookOpen, GraduationCap, Globe, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 
 export default function BlogPage() {
+  const { t } = useTranslation();
   const [category, setCategory] = useState<string | undefined>();
   const { data: posts, isLoading } = useBlogPosts(category);
 
@@ -19,10 +20,10 @@ export default function BlogPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold flex items-center gap-2">
             <BookOpen className="h-8 w-8" />
-            Blog
+            {t("blog.title")}
           </h1>
           <p className="text-muted-foreground mt-1">
-            Insights and guides for your journey
+            {t("blog.subtitle")}
           </p>
         </div>
 
@@ -30,15 +31,15 @@ export default function BlogPage() {
           <TabsList className="mb-6">
             <TabsTrigger value="all" className="gap-2">
               <BookOpen className="h-4 w-4" />
-              All Posts
+              {t("common.all")}
             </TabsTrigger>
             <TabsTrigger value="university" className="gap-2">
               <GraduationCap className="h-4 w-4" />
-              University
+              {t("nav.universities")}
             </TabsTrigger>
             <TabsTrigger value="world" className="gap-2">
               <Globe className="h-4 w-4" />
-              Explore World
+              {t("nav.explore")}
             </TabsTrigger>
           </TabsList>
 
@@ -74,9 +75,9 @@ export default function BlogPage() {
                             <div className="flex items-center gap-2 mb-2">
                               <Badge variant={post.category === "university" ? "default" : "secondary"}>
                                 {post.category === "university" ? (
-                                  <><GraduationCap className="h-3 w-3 mr-1" /> University</>
+                                  <><GraduationCap className="h-3 w-3 mr-1" /> {t("nav.universities")}</>
                                 ) : (
-                                  <><Globe className="h-3 w-3 mr-1" /> World</>
+                                  <><Globe className="h-3 w-3 mr-1" /> {t("nav.explore")}</>
                                 )}
                               </Badge>
                               {post.tags.slice(0, 2).map((tag) => (
@@ -113,7 +114,7 @@ export default function BlogPage() {
             ) : (
               <div className="text-center py-16 text-muted-foreground">
                 <BookOpen className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No blog posts yet. Check back soon!</p>
+                <p>{t("blog.noArticles")}</p>
               </div>
             )}
           </TabsContent>

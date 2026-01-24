@@ -1,18 +1,18 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useMajorsByCategory } from "@/hooks/useMajors";
 import { useUniversities } from "@/hooks/useUniversities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, ChevronRight, Building2 } from "lucide-react";
+import { Search, ChevronRight, Building2, GraduationCap } from "lucide-react";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 
 export default function MajorsPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedMajor, setSelectedMajor] = useState<string | null>(null);
   const { data: categorizedMajors, isLoading } = useMajorsByCategory();
@@ -46,9 +46,12 @@ export default function MajorsPage() {
     <SidebarLayout>
       <div className="p-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Explore Majors</h1>
+          <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
+            <GraduationCap className="h-8 w-8" />
+            {t("majors.title")}
+          </h1>
           <p className="text-muted-foreground">
-            Find your field of study and discover top universities
+            {t("majors.subtitle")}
           </p>
         </div>
 
@@ -56,7 +59,7 @@ export default function MajorsPage() {
         <div className="relative mb-6 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search majors..."
+            placeholder={t("majors.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10"
@@ -64,8 +67,8 @@ export default function MajorsPage() {
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
-        ) : (
+          <div className="text-center py-12">{t("common.loading")}</div>
+        ) : categories.length > 0 ? (
           <div className="grid lg:grid-cols-3 gap-6">
             {/* Majors List */}
             <div className="lg:col-span-2">
@@ -130,7 +133,7 @@ export default function MajorsPage() {
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Building2 className="h-5 w-5" />
-                    {selectedMajor ? `Top for ${selectedMajor}` : "Select a Major"}
+                    {selectedMajor ? selectedMajor : t("majors.title")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -162,19 +165,24 @@ export default function MajorsPage() {
                           ))
                         ) : (
                           <p className="text-sm text-muted-foreground text-center py-4">
-                            No universities found for this major
+                            {t("universities.noUniversities")}
                           </p>
                         )}
                       </motion.div>
                     ) : (
                       <p className="text-sm text-muted-foreground text-center py-8">
-                        Click on a major to see top universities
+                        {t("majors.overview")}
                       </p>
                     )}
                   </AnimatePresence>
                 </CardContent>
               </Card>
             </div>
+          </div>
+        ) : (
+          <div className="text-center py-16 text-muted-foreground">
+            <GraduationCap className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>{t("majors.noMajors")}</p>
           </div>
         )}
       </div>
