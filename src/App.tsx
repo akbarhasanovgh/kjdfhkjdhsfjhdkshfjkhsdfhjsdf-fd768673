@@ -36,6 +36,7 @@ import SearchPage from "./pages/SearchPage";
 
 // Admin pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminAnalyticsPage from "./pages/admin/AdminAnalyticsPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminUniversitiesPage from "./pages/admin/AdminUniversitiesPage";
 import AdminCoursesPage from "./pages/admin/AdminCoursesPage";
@@ -97,6 +98,7 @@ const AppRoutes = () => (
     
     {/* Admin Routes - Protected by AdminLayout which checks role */}
     <Route path="/admin" element={<AdminDashboard />} />
+    <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
     <Route path="/admin/users" element={<AdminUsersPage />} />
     <Route path="/admin/universities" element={<AdminUniversitiesPage />} />
     <Route path="/admin/majors" element={<AdminMajorsPage />} />

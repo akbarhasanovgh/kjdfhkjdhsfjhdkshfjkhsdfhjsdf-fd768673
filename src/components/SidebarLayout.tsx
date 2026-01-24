@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { LogOut, User } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTrackPageView } from "@/hooks/useAnalytics";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -12,6 +13,9 @@ interface SidebarLayoutProps {
 
 export function SidebarLayout({ children }: SidebarLayoutProps) {
   const { user, signOut } = useAuth();
+  
+  // Track page views for analytics
+  useTrackPageView();
 
   return (
     <SidebarProvider>
