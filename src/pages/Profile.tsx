@@ -5,11 +5,68 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useEffect } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Check } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
-const COUNTRIES = ["USA", "UK", "Canada", "Germany", "Australia", "Singapore", "Switzerland"];
-const FIELDS = ["Computer Science", "Engineering", "Business", "Medicine", "Law", "Physics", "Mathematics"];
-const GRADES = ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Gap Year"];
+// Complete list of world countries
+const ALL_COUNTRIES = [
+  "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
+  "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
+  "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon",
+  "Canada", "Cape Verde", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica",
+  "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "East Timor", "Ecuador",
+  "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France",
+  "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau",
+  "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland",
+  "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kosovo",
+  "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania",
+  "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius",
+  "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia",
+  "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway",
+  "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland",
+  "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent", "Samoa", "San Marino",
+  "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands",
+  "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland",
+  "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey",
+  "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu",
+  "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
+];
+
+// Popular target countries for studying abroad
+const TARGET_COUNTRIES = [
+  "United States", "United Kingdom", "Canada", "Germany", "Australia", "Netherlands", "Switzerland", "Singapore", 
+  "France", "Japan", "South Korea", "Sweden", "Ireland", "New Zealand", "Denmark", "Austria", "Belgium", 
+  "Norway", "Finland", "Italy", "Spain", "China", "Hong Kong", "United Arab Emirates", "Malaysia"
+];
+
+// All majors from database
+const ALL_MAJORS = [
+  // Architecture & Design
+  "Architecture", "Interior Design", "Landscape Architecture", "Urban Planning",
+  // Arts & Creative
+  "Animation", "Fashion Design", "Film & Media Production", "Fine Arts", "Graphic Design", "Music", "Photography", "Theater Arts",
+  // Business & Management
+  "Accounting", "Business Administration", "Entrepreneurship", "Finance", "Human Resources", "International Business", "Marketing", "Supply Chain Management",
+  // Education
+  "Education", "Educational Technology", "Special Education",
+  // Engineering & Technology
+  "Aerospace Engineering", "Artificial Intelligence", "Biomedical Engineering", "Chemical Engineering", "Civil Engineering", 
+  "Computer Science", "Cybersecurity", "Data Science", "Electrical Engineering", "Mechanical Engineering",
+  // Health & Medicine
+  "Dentistry", "Nursing", "Pharmacy", "Pre-Medicine", "Psychology", "Public Health",
+  // Humanities
+  "Communications", "English Literature", "History", "Journalism", "Languages", "Philosophy",
+  // Law & Government
+  "Criminal Justice", "Pre-Law", "Public Policy",
+  // Sciences
+  "Astronomy", "Biology", "Chemistry", "Environmental Science", "Mathematics", "Neuroscience", "Physics",
+  // Social Sciences
+  "Anthropology", "Economics", "International Relations", "Political Science", "Sociology",
+  // Sports & Recreation
+  "Athletic Training", "Kinesiology", "Sports Management"
+];
+
+const GRADES = ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Gap Year", "University Transfer"];
 
 export default function Profile() {
   const { profile, isLoading, updateProfile } = useProfile();
@@ -45,6 +102,15 @@ export default function Profile() {
     });
   };
 
+  const toggleTargetCountry = (country: string) => {
+    setFormData(p => ({
+      ...p,
+      target_countries: p.target_countries.includes(country)
+        ? p.target_countries.filter(x => x !== country)
+        : [...p.target_countries, country]
+    }));
+  };
+
   if (isLoading) return <Layout><div className="flex items-center justify-center min-h-[60vh]">Loading...</div></Layout>;
 
   return (
@@ -58,7 +124,13 @@ export default function Profile() {
               <Label>Your Country</Label>
               <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select country" /></SelectTrigger>
-                <SelectContent>{COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                <SelectContent>
+                  <ScrollArea className="h-[300px]">
+                    {ALL_COUNTRIES.map(c => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </ScrollArea>
+                </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
@@ -74,20 +146,28 @@ export default function Profile() {
             <Label>Field of Interest</Label>
             <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
               <SelectTrigger><SelectValue placeholder="Select field" /></SelectTrigger>
-              <SelectContent>{FIELDS.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent>
+              <SelectContent>
+                <ScrollArea className="h-[300px]">
+                  {ALL_MAJORS.map(f => (
+                    <SelectItem key={f} value={f}>{f}</SelectItem>
+                  ))}
+                </ScrollArea>
+              </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label>Target Countries</Label>
+            <Label>Target Countries ({formData.target_countries.length} selected)</Label>
             <div className="flex flex-wrap gap-2">
-              {COUNTRIES.map(c => (
-                <Button key={c} size="sm" variant={formData.target_countries.includes(c) ? "default" : "outline"}
-                  onClick={() => setFormData(p => ({
-                    ...p, target_countries: p.target_countries.includes(c) 
-                      ? p.target_countries.filter(x => x !== c) 
-                      : [...p.target_countries, c]
-                  }))}>
+              {TARGET_COUNTRIES.map(c => (
+                <Button 
+                  key={c} 
+                  size="sm" 
+                  variant={formData.target_countries.includes(c) ? "default" : "outline"}
+                  onClick={() => toggleTargetCountry(c)}
+                  className="gap-1"
+                >
+                  {formData.target_countries.includes(c) && <Check className="h-3 w-3" />}
                   {c}
                 </Button>
               ))}
