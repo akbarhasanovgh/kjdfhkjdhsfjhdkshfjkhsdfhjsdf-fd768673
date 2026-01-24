@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,94 +9,41 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 import { 
   Play, Search, Clock, BookOpen, GraduationCap, 
-  Star, Users, ChevronRight, Sparkles, ExternalLink 
+  Star, ChevronRight, Sparkles, ExternalLink, Loader2 
 } from "lucide-react";
 import { useLearningCourses, useLearningCategories } from "@/hooks/useLearningCourses";
 import { useCourses } from "@/hooks/useCourses";
+import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 
-// Sample courses data (will be replaced by database)
-const SAMPLE_COURSES = [
-  {
-    id: "math-foundations",
-    title: "Mathematics for College Admissions",
-    description: "Master SAT/ACT math concepts with comprehensive video lessons",
-    thumbnail_url: "https://img.youtube.com/vi/OmJ-4B-mS-Y/maxresdefault.jpg",
-    category: "Mathematics",
-    level: "intermediate",
-    instructor: "Professor Leonard",
-    total_duration: "12 hours",
-    is_featured: true,
-    videoCount: 24,
-  },
-  {
-    id: "english-writing",
-    title: "Academic Writing Masterclass",
-    description: "Improve your essay writing skills for college applications",
-    thumbnail_url: "https://img.youtube.com/vi/vtIzMaLkCaM/maxresdefault.jpg",
-    category: "English",
-    level: "beginner",
-    instructor: "Writing Academy",
-    total_duration: "8 hours",
-    is_featured: true,
-    videoCount: 16,
-  },
-  {
-    id: "sat-prep",
-    title: "Complete SAT Preparation",
-    description: "Full SAT prep course covering all sections with practice tests",
-    thumbnail_url: "https://img.youtube.com/vi/ePvTMCpxj34/maxresdefault.jpg",
-    category: "Test Prep",
-    level: "intermediate",
-    instructor: "Khan Academy",
-    total_duration: "20 hours",
-    is_featured: true,
-    videoCount: 45,
-  },
-  {
-    id: "physics-101",
-    title: "Physics Fundamentals",
-    description: "Essential physics concepts for science majors",
-    thumbnail_url: "https://img.youtube.com/vi/ZM8ECpBuQYE/maxresdefault.jpg",
-    category: "Science",
-    level: "beginner",
-    instructor: "Physics Girl",
-    total_duration: "15 hours",
-    is_featured: false,
-    videoCount: 30,
-  },
-  {
-    id: "toefl-speaking",
-    title: "TOEFL Speaking Practice",
-    description: "Improve your TOEFL speaking score with proven strategies",
-    thumbnail_url: "https://img.youtube.com/vi/hJKNl0epRtY/maxresdefault.jpg",
-    category: "Test Prep",
-    level: "intermediate",
-    instructor: "TST Prep",
-    total_duration: "6 hours",
-    is_featured: false,
-    videoCount: 12,
-  },
-  {
-    id: "college-essays",
-    title: "College Application Essays",
-    description: "Write compelling personal statements that stand out",
-    thumbnail_url: "https://img.youtube.com/vi/TUoJc0NPajQ/maxresdefault.jpg",
-    category: "Admissions",
-    level: "beginner",
-    instructor: "Admissions Expert",
-    total_duration: "4 hours",
-    is_featured: false,
-    videoCount: 8,
-  },
-];
+// Fetch video counts for all courses
+function useCourseVideoCounts() {
+  return useQuery({
+    queryKey: ["learning-video-counts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("learning_videos")
+        .select("course_id");
 
-const CATEGORIES = ["All", "Test Prep", "Mathematics", "English", "Science", "Admissions"];
+      if (error) throw error;
+
+      // Count videos per course
+      const counts: Record<string, number> = {};
+      data.forEach((video) => {
+        counts[video.course_id] = (counts[video.course_id] || 0) + 1;
+      });
+      return counts;
+    },
+  });
+}
 
 export default function StudyHubPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const { data: dbCourses } = useLearningCourses();
+  
+  const { data: dbCourses, isLoading: isLoadingCourses } = useLearningCourses();
+  const { data: categories } = useLearningCategories();
+  const { data: videoCounts } = useCourseVideoCounts();
   const { data: externalCourses } = useCourses();
 
   const getLevelColor = (level: string | null) => {
@@ -107,18 +55,21 @@ export default function StudyHubPage() {
     }
   };
 
-  // Use sample courses for now, will be replaced by DB courses
-  const courses = SAMPLE_COURSES;
+  // Build dynamic category list
+  const allCategories = ["All", ...(categories || [])];
 
-  const filteredCourses = courses.filter((course) => {
+  // Filter courses from database
+  const filteredCourses = (dbCourses || []).filter((course) => {
     const matchesSearch = course.title.toLowerCase().includes(search.toLowerCase()) ||
-      course.description.toLowerCase().includes(search.toLowerCase());
+      (course.description || "").toLowerCase().includes(search.toLowerCase());
     const matchesCategory = selectedCategory === "All" || course.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
   const featuredCourses = filteredCourses.filter((c) => c.is_featured);
   const regularCourses = filteredCourses.filter((c) => !c.is_featured);
+
+  const getVideoCount = (courseId: string) => videoCounts?.[courseId] || 0;
 
   return (
     <SidebarLayout>
@@ -168,7 +119,7 @@ export default function StudyHubPage() {
                 />
               </div>
               <div className="flex gap-2 flex-wrap">
-                {CATEGORIES.map((cat) => (
+                {allCategories.map((cat) => (
                   <Button
                     key={cat}
                     variant={selectedCategory === cat ? "default" : "outline"}
@@ -181,8 +132,15 @@ export default function StudyHubPage() {
               </div>
             </div>
 
+            {/* Loading State */}
+            {isLoadingCourses && (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            )}
+
             {/* Featured Courses */}
-            {featuredCourses.length > 0 && (
+            {!isLoadingCourses && featuredCourses.length > 0 && (
               <section>
                 <div className="flex items-center gap-2 mb-4">
                   <Sparkles className="h-5 w-5 text-primary" />
@@ -199,11 +157,17 @@ export default function StudyHubPage() {
                       <Link to={`/learning/study/${course.id}`}>
                         <Card className="overflow-hidden hover:shadow-xl transition-all group cursor-pointer h-full">
                           <div className="aspect-video relative overflow-hidden bg-muted">
-                            <img
-                              src={course.thumbnail_url}
-                              alt={course.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
+                            {course.thumbnail_url ? (
+                              <img
+                                src={course.thumbnail_url}
+                                alt={course.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                                <GraduationCap className="h-12 w-12 text-primary/50" />
+                              </div>
+                            )}
                             <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                               <div className="bg-white rounded-full p-4">
                                 <Play className="h-8 w-8 text-primary fill-current" />
@@ -219,22 +183,26 @@ export default function StudyHubPage() {
                               {course.title}
                             </h3>
                             <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                              {course.description}
+                              {course.description || "No description available"}
                             </p>
                             <div className="flex flex-wrap gap-2 mb-3">
-                              <Badge variant="outline" className={getLevelColor(course.level)}>
-                                {course.level}
-                              </Badge>
-                              <Badge variant="outline" className="gap-1">
-                                <Clock className="h-3 w-3" />
-                                {course.total_duration}
-                              </Badge>
+                              {course.level && (
+                                <Badge variant="outline" className={getLevelColor(course.level)}>
+                                  {course.level}
+                                </Badge>
+                              )}
+                              {course.total_duration && (
+                                <Badge variant="outline" className="gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  {course.total_duration}
+                                </Badge>
+                              )}
                               <Badge variant="secondary">
-                                {course.videoCount} videos
+                                {getVideoCount(course.id)} videos
                               </Badge>
                             </div>
                             <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">{course.instructor}</span>
+                              <span className="text-muted-foreground">{course.instructor || "Unknown"}</span>
                               <ChevronRight className="h-4 w-4 text-primary" />
                             </div>
                           </CardContent>
@@ -247,53 +215,66 @@ export default function StudyHubPage() {
             )}
 
             {/* All Courses */}
-            <section>
-              <h2 className="text-xl font-semibold mb-4">All Courses</h2>
-              {regularCourses.length > 0 ? (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {regularCourses.map((course, i) => (
-                    <motion.div
-                      key={course.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                    >
-                      <Link to={`/learning/study/${course.id}`}>
-                        <Card className="overflow-hidden hover:shadow-lg transition-all group cursor-pointer h-full">
-                          <div className="aspect-video relative overflow-hidden bg-muted">
-                            <img
-                              src={course.thumbnail_url}
-                              alt={course.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
-                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Play className="h-10 w-10 text-white" />
+            {!isLoadingCourses && (
+              <section>
+                <h2 className="text-xl font-semibold mb-4">All Courses</h2>
+                {regularCourses.length > 0 ? (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {regularCourses.map((course, i) => (
+                      <motion.div
+                        key={course.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.05 }}
+                      >
+                        <Link to={`/learning/study/${course.id}`}>
+                          <Card className="overflow-hidden hover:shadow-lg transition-all group cursor-pointer h-full">
+                            <div className="aspect-video relative overflow-hidden bg-muted">
+                              {course.thumbnail_url ? (
+                                <img
+                                  src={course.thumbnail_url}
+                                  alt={course.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+                                  <GraduationCap className="h-8 w-8 text-primary/50" />
+                                </div>
+                              )}
+                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Play className="h-10 w-10 text-white" />
+                              </div>
                             </div>
-                          </div>
-                          <CardContent className="p-3">
-                            <h3 className="font-medium text-sm mb-1 line-clamp-2 group-hover:text-primary transition-colors">
-                              {course.title}
-                            </h3>
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <span>{course.instructor}</span>
-                              <span>•</span>
-                              <span>{course.videoCount} videos</span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <Card>
-                  <CardContent className="p-12 text-center">
-                    <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                    <p className="text-muted-foreground">No courses found</p>
-                  </CardContent>
-                </Card>
-              )}
-            </section>
+                            <CardContent className="p-3">
+                              <h3 className="font-medium text-sm mb-1 line-clamp-2 group-hover:text-primary transition-colors">
+                                {course.title}
+                              </h3>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <span>{course.instructor || "Unknown"}</span>
+                                <span>•</span>
+                                <span>{getVideoCount(course.id)} videos</span>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </Link>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : filteredCourses.length === 0 && !featuredCourses.length ? (
+                  <Card>
+                    <CardContent className="p-12 text-center">
+                      <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                      <p className="text-muted-foreground">
+                        {dbCourses?.length === 0 
+                          ? "No courses added yet. Add courses from the admin panel."
+                          : "No courses found matching your search."
+                        }
+                      </p>
+                    </CardContent>
+                  </Card>
+                ) : null}
+              </section>
+            )}
 
             {/* Coming Soon Notice */}
             <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
