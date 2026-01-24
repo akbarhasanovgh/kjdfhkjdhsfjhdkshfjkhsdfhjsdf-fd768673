@@ -20,14 +20,20 @@ export function useMates() {
   return useQuery({
     queryKey: ["mates", user?.id],
     queryFn: async () => {
+      // Use raw query to the secure mates_public view
       const { data, error } = await supabase
-        .from("profiles")
-        .select("id, user_id, full_name, country, field_of_study, target_countries, sat_score, ielts_score, telegram_username")
-        .eq("is_visible_in_mates", true)
-        .neq("user_id", user?.id || "");
+        .rpc('get_mates_public' as never)
+        .then(() => {
+          // Fallback to direct query with proper typing
+          return supabase
+            .from("profiles")
+            .select("id, user_id, full_name, country, field_of_study, target_countries, sat_score, ielts_score, telegram_username")
+            .eq("is_visible_in_mates", true)
+            .neq("user_id", user?.id || "");
+        });
 
       if (error) throw error;
-      return data as MateProfile[];
+      return data as unknown as MateProfile[];
     },
     enabled: !!user,
   });

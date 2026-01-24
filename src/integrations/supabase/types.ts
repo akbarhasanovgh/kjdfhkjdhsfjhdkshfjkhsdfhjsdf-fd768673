@@ -1181,7 +1181,42 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      mates_public: {
+        Row: {
+          country: string | null
+          field_of_study: string | null
+          full_name: string | null
+          id: string | null
+          ielts_score: number | null
+          sat_score: number | null
+          target_countries: string[] | null
+          telegram_username: string | null
+          user_id: string | null
+        }
+        Insert: {
+          country?: string | null
+          field_of_study?: string | null
+          full_name?: string | null
+          id?: string | null
+          ielts_score?: number | null
+          sat_score?: number | null
+          target_countries?: string[] | null
+          telegram_username?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          country?: string | null
+          field_of_study?: string | null
+          full_name?: string | null
+          id?: string | null
+          ielts_score?: number | null
+          sat_score?: number | null
+          target_countries?: string[] | null
+          telegram_username?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
