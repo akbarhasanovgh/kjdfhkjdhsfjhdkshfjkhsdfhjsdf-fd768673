@@ -8,9 +8,24 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
-import Universities from "./pages/Universities";
 import Advisor from "./pages/Advisor";
 import NotFound from "./pages/NotFound";
+
+// Explore pages
+import UniversitiesPage from "./pages/explore/UniversitiesPage";
+import MajorsPage from "./pages/explore/MajorsPage";
+import ScholarshipsPage from "./pages/explore/ScholarshipsPage";
+import InternshipsPage from "./pages/explore/InternshipsPage";
+
+// Tools pages
+import ExtracurricularsPage from "./pages/ExtracurricularsPage";
+
+// Learning pages
+import CoursesPage from "./pages/learning/CoursesPage";
+import NotebookPage from "./pages/learning/NotebookPage";
+
+// Search
+import SearchPage from "./pages/SearchPage";
 
 const queryClient = new QueryClient();
 
@@ -25,11 +40,31 @@ const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Index />} />
     <Route path="/auth" element={<Auth />} />
-    <Route path="/universities" element={<Universities />} />
+    
+    {/* Explore routes */}
+    <Route path="/explore/universities" element={<UniversitiesPage />} />
+    <Route path="/explore/majors" element={<MajorsPage />} />
+    <Route path="/explore/scholarships" element={<ScholarshipsPage />} />
+    <Route path="/explore/internships" element={<InternshipsPage />} />
+    <Route path="/universities" element={<Navigate to="/explore/universities" replace />} />
+    
+    {/* Search */}
+    <Route path="/search" element={<SearchPage />} />
+    
+    {/* Tools */}
+    <Route path="/advisor" element={<ProtectedRoute><Advisor /></ProtectedRoute>} />
+    <Route path="/extracurriculars" element={<ExtracurricularsPage />} />
+    
+    {/* Learning */}
+    <Route path="/learning/courses" element={<CoursesPage />} />
+    <Route path="/learning/notebook" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />
+    <Route path="/learning/notebook/:id" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />
+    
+    {/* Account */}
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     <Route path="/onboarding" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-    <Route path="/advisor" element={<ProtectedRoute><Advisor /></ProtectedRoute>} />
+    
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
