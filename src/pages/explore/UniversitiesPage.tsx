@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Filter, MapPin, DollarSign, GraduationCap } from "lucide-react";
+import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2 } from "lucide-react";
 
 export default function UniversitiesPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
@@ -36,8 +38,11 @@ export default function UniversitiesPage() {
     <SidebarLayout>
       <div className="p-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Universities</h1>
-          <p className="text-muted-foreground">Explore top universities worldwide</p>
+          <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
+            <Building2 className="h-8 w-8" />
+            {t("universities.title")}
+          </h1>
+          <p className="text-muted-foreground">{t("universities.subtitle")}</p>
         </div>
 
         {/* Filters */}
@@ -45,7 +50,7 @@ export default function UniversitiesPage() {
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search universities..."
+              placeholder={t("universities.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
@@ -53,10 +58,10 @@ export default function UniversitiesPage() {
           </div>
           <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Countries" />
+              <SelectValue placeholder={t("universities.allCountries")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Countries</SelectItem>
+              <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
               {countries.filter(Boolean).map((c) => (
                 <SelectItem key={c} value={c}>{c}</SelectItem>
               ))}
@@ -64,26 +69,26 @@ export default function UniversitiesPage() {
           </Select>
           <Select value={sortBy} onValueChange={setSortBy}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Sort by" />
+              <SelectValue placeholder={t("universities.ranking")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ranking">By Ranking</SelectItem>
-              <SelectItem value="tuition">By Tuition (Low to High)</SelectItem>
-              <SelectItem value="acceptance">By Acceptance Rate</SelectItem>
+              <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
+              <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
+              <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {/* Results count */}
         <p className="text-sm text-muted-foreground mb-4">
-          {filteredUniversities?.length || 0} universities found
+          {filteredUniversities?.length || 0} {t("universities.title").toLowerCase()}
         </p>
 
         {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
-        ) : (
+          <div className="text-center py-12">{t("common.loading")}</div>
+        ) : filteredUniversities && filteredUniversities.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredUniversities?.map((uni, i) => (
+            {filteredUniversities.map((uni, i) => (
               <motion.div
                 key={uni.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -130,7 +135,7 @@ export default function UniversitiesPage() {
                       )}
                       {uni.acceptance_rate && (
                         <div>
-                          <span className="text-muted-foreground">Accept:</span> {uni.acceptance_rate}%
+                          <span className="text-muted-foreground">{t("universities.acceptanceRate")}:</span> {uni.acceptance_rate}%
                         </div>
                       )}
                       {uni.tuition_usd && (
@@ -150,7 +155,7 @@ export default function UniversitiesPage() {
                         asChild
                       >
                         <a href={uni.website} target="_blank" rel="noopener noreferrer">
-                          Visit Website <ExternalLink className="h-3 w-3 ml-1" />
+                          {t("universities.visitWebsite")} <ExternalLink className="h-3 w-3 ml-1" />
                         </a>
                       </Button>
                     )}
@@ -158,6 +163,11 @@ export default function UniversitiesPage() {
                 </Card>
               </motion.div>
             ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 text-muted-foreground">
+            <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>{t("universities.noUniversities")}</p>
           </div>
         )}
       </div>

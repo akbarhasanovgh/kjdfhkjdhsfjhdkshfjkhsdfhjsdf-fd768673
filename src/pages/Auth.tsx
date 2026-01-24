@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,15 +9,10 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { GraduationCap, Loader2, Mail, Lock, User, Send } from "lucide-react";
 import { z } from "zod";
-
-const authSchema = z.object({
-  email: z.string().email("Please enter a valid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  fullName: z.string().min(2, "Name must be at least 2 characters").optional(),
-  telegramUsername: z.string().optional(),
-});
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export default function AuthPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [isSignUp, setIsSignUp] = useState(searchParams.get("mode") === "signup");
@@ -25,6 +21,13 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [telegramUsername, setTelegramUsername] = useState("");
+
+  const authSchema = z.object({
+    email: z.string().email(t("auth.invalidEmail")),
+    password: z.string().min(6, t("auth.passwordMinLength")),
+    fullName: z.string().min(2, t("auth.requiredField")).optional(),
+    telegramUsername: z.string().optional(),
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +94,11 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      {/* Language switcher in corner */}
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher />
+      </div>
+      
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -102,12 +110,12 @@ export default function AuthPage() {
             <GraduationCap className="w-7 h-7 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-semibold">
-            {isSignUp ? "Create your account" : "Welcome back"}
+            {isSignUp ? t("auth.createAccount") : t("auth.welcomeBack")}
           </h1>
           <p className="text-muted-foreground mt-2">
             {isSignUp
-              ? "Start your journey to the right university"
-              : "Continue planning your future"}
+              ? t("auth.startJourney")
+              : t("auth.signInToContinue")}
           </p>
         </div>
 
@@ -116,12 +124,12 @@ export default function AuthPage() {
             {isSignUp && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="fullName">Full Name</Label>
+                  <Label htmlFor="fullName">{t("auth.fullName")}</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="fullName"
-                      placeholder="Enter your name"
+                      placeholder={t("auth.fullName")}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       className="pl-10"
@@ -131,7 +139,7 @@ export default function AuthPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="telegram">Telegram Username</Label>
+                  <Label htmlFor="telegram">{t("profile.telegram")}</Label>
                   <div className="relative">
                     <Send className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
@@ -142,15 +150,12 @@ export default function AuthPage() {
                       className="pl-10"
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Optional. Allows other students to connect with you.
-                  </p>
                 </div>
               </>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("auth.email")}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
@@ -166,7 +171,7 @@ export default function AuthPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
@@ -183,18 +188,18 @@ export default function AuthPage() {
 
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {isSignUp ? "Create Account" : "Sign In"}
+              {isSignUp ? t("auth.signUp") : t("auth.signIn")}
             </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+            {isSignUp ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
             <button
               type="button"
               onClick={() => setIsSignUp(!isSignUp)}
               className="text-accent hover:underline font-medium"
             >
-              {isSignUp ? "Sign in" : "Sign up"}
+              {isSignUp ? t("auth.signIn") : t("auth.signUp")}
             </button>
           </p>
         </div>

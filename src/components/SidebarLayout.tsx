@@ -6,6 +6,7 @@ import { Button } from "./ui/button";
 import { LogOut, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTrackPageView } from "@/hooks/useAnalytics";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -25,6 +26,7 @@ export function SidebarLayout({ children }: SidebarLayoutProps) {
           <header className="h-14 border-b border-border flex items-center justify-between px-4 sticky top-0 bg-background/80 backdrop-blur-sm z-40">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
+              <LanguageSwitcher variant="minimal" className="md:hidden" />
               {user && (
                 <>
                   <Link to="/profile">
