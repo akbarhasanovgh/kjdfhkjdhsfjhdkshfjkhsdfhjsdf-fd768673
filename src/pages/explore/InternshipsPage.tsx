@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useInternships, useSavedInternships, useSaveInternship } from "@/hooks/useInternships";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,12 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, MapPin, Building2, Clock, DollarSign } from "lucide-react";
+import { Search, ExternalLink, Heart, Calendar, MapPin, Building2, Clock, DollarSign, Briefcase } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
 export default function InternshipsPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [remoteOnly, setRemoteOnly] = useState(false);
   const { user } = useAuth();
@@ -27,21 +29,24 @@ export default function InternshipsPage() {
 
   const handleSave = (internshipId: string) => {
     if (!user) {
-      toast.error("Please sign in to save internships");
+      toast.error(t("auth.signIn"));
       return;
     }
     const isSaved = savedIds?.includes(internshipId);
     toggleSave({ internshipId, save: !isSaved });
-    toast.success(isSaved ? "Removed from saved" : "Saved to your list");
+    toast.success(isSaved ? t("internships.saved") : t("internships.save"));
   };
 
   return (
     <SidebarLayout>
       <div className="p-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Internships</h1>
+          <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
+            <Briefcase className="h-8 w-8" />
+            {t("internships.title")}
+          </h1>
           <p className="text-muted-foreground">
-            Find internships at top companies
+            {t("internships.subtitle")}
           </p>
         </div>
 
@@ -50,7 +55,7 @@ export default function InternshipsPage() {
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search internships..."
+              placeholder={t("internships.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
@@ -62,19 +67,19 @@ export default function InternshipsPage() {
               checked={remoteOnly}
               onCheckedChange={setRemoteOnly}
             />
-            <Label htmlFor="remote">Remote only</Label>
+            <Label htmlFor="remote">{t("internships.remote")}</Label>
           </div>
         </div>
 
         <p className="text-sm text-muted-foreground mb-4">
-          {internships?.length || 0} internships found
+          {internships?.length || 0} {t("internships.title").toLowerCase()}
         </p>
 
         {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
-        ) : (
+          <div className="text-center py-12">{t("common.loading")}</div>
+        ) : internships && internships.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {internships?.map((internship, i) => {
+            {internships.map((internship, i) => {
               const isSaved = savedIds?.includes(internship.id);
               return (
                 <motion.div
@@ -108,12 +113,12 @@ export default function InternshipsPage() {
                     <CardContent className="space-y-4">
                       <div className="flex flex-wrap gap-2">
                         {internship.is_remote && (
-                          <Badge variant="secondary">Remote</Badge>
+                          <Badge variant="secondary">{t("internships.remote")}</Badge>
                         )}
                         {internship.is_paid && (
                           <Badge variant="secondary" className="gap-1">
                             <DollarSign className="h-3 w-3" />
-                            Paid
+                            {t("internships.paid")}
                           </Badge>
                         )}
                         {internship.location && (
@@ -159,7 +164,7 @@ export default function InternshipsPage() {
                           asChild
                         >
                           <a href={internship.link} target="_blank" rel="noopener noreferrer">
-                            Apply Now <ExternalLink className="h-3 w-3 ml-1" />
+                            {t("internships.apply")} <ExternalLink className="h-3 w-3 ml-1" />
                           </a>
                         </Button>
                       )}
@@ -168,6 +173,11 @@ export default function InternshipsPage() {
                 </motion.div>
               );
             })}
+          </div>
+        ) : (
+          <div className="text-center py-16 text-muted-foreground">
+            <Briefcase className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>{t("internships.noInternships")}</p>
           </div>
         )}
       </div>

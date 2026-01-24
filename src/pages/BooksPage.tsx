@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useBooks, useBook, useReadingProgress, useUpdateReadingProgress } from "@/hooks/useBooks";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { motion } from "framer-motion";
 import { Book, BookOpen, Search, ChevronLeft, ChevronRight, X, Maximize2 } from "lucide-react";
 
 function BookReader({ bookId, onClose }: { bookId: string; onClose: () => void }) {
+  const { t } = useTranslation();
   const { data: book } = useBook(bookId);
   const { data: progress } = useReadingProgress(bookId);
   const updateProgress = useUpdateReadingProgress();
@@ -62,11 +64,11 @@ function BookReader({ bookId, onClose }: { bookId: string; onClose: () => void }
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4 mr-1" />
-              Previous
+              {t("common.previous")}
             </Button>
 
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Page</span>
+              <span className="text-sm text-muted-foreground">{t("books.page")}</span>
               <Input
                 type="number"
                 value={currentPage}
@@ -75,7 +77,7 @@ function BookReader({ bookId, onClose }: { bookId: string; onClose: () => void }
                 min={1}
                 max={totalPages}
               />
-              <span className="text-sm text-muted-foreground">of</span>
+              <span className="text-sm text-muted-foreground">{t("books.of")}</span>
               <Input
                 type="number"
                 value={totalPages}
@@ -91,7 +93,7 @@ function BookReader({ bookId, onClose }: { bookId: string; onClose: () => void }
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage >= totalPages}
             >
-              Next
+              {t("common.next")}
               <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </div>
@@ -104,6 +106,7 @@ function BookReader({ bookId, onClose }: { bookId: string; onClose: () => void }
 }
 
 export default function BooksPage() {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const { data: books, isLoading } = useBooks();
@@ -125,16 +128,16 @@ export default function BooksPage() {
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2">
               <Book className="h-8 w-8" />
-              Books
+              {t("books.title")}
             </h1>
             <p className="text-muted-foreground mt-1">
-              Read and track your progress
+              {t("books.subtitle")}
             </p>
           </div>
           <div className="relative w-full md:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search books..."
+              placeholder={t("books.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -175,7 +178,7 @@ export default function BooksPage() {
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
                       <Button size="sm" className="w-full">
-                        Read Now
+                        {t("books.readNow")}
                       </Button>
                     </div>
                   </div>
@@ -190,7 +193,7 @@ export default function BooksPage() {
         ) : (
           <div className="text-center py-16 text-muted-foreground">
             <Book className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No books available yet. Check back soon!</p>
+            <p>{t("books.noBooks")}</p>
           </div>
         )}
       </div>

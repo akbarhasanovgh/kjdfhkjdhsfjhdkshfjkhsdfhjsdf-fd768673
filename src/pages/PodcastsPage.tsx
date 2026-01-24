@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { usePodcasts, Podcast } from "@/hooks/usePodcasts";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +20,7 @@ interface PlayerState {
 }
 
 export default function PodcastsPage() {
+  const { t } = useTranslation();
   const [language, setLanguage] = useState<string | undefined>();
   const { data: podcasts, isLoading } = usePodcasts(language);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -103,10 +105,10 @@ export default function PodcastsPage() {
 
   const getLanguageLabel = (lang: string) => {
     const labels: Record<string, string> = {
-      english: "🇬🇧 English",
-      russian: "🇷🇺 Russian",
-      uzbek: "🇺🇿 Uzbek",
-      french: "🇫🇷 French",
+      english: `🇬🇧 ${t("languages.en")}`,
+      russian: `🇷🇺 ${t("languages.ru")}`,
+      uzbek: `🇺🇿 ${t("languages.uz")}`,
+      french: `🇫🇷 ${t("languages.fr")}`,
     };
     return labels[lang] || lang;
   };
@@ -118,22 +120,22 @@ export default function PodcastsPage() {
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2">
               <Headphones className="h-8 w-8" />
-              Podcasts
+              {t("podcasts.title")}
             </h1>
             <p className="text-muted-foreground mt-1">
-              Listen while you work
+              {t("podcasts.subtitle")}
             </p>
           </div>
           <Select value={language || "all"} onValueChange={(v) => setLanguage(v === "all" ? undefined : v)}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="All Languages" />
+              <SelectValue placeholder={t("podcasts.allLanguages")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Languages</SelectItem>
-              <SelectItem value="english">🇬🇧 English</SelectItem>
-              <SelectItem value="russian">🇷🇺 Russian</SelectItem>
-              <SelectItem value="uzbek">🇺🇿 Uzbek</SelectItem>
-              <SelectItem value="french">🇫🇷 French</SelectItem>
+              <SelectItem value="all">{t("podcasts.allLanguages")}</SelectItem>
+              <SelectItem value="english">🇬🇧 {t("languages.en")}</SelectItem>
+              <SelectItem value="russian">🇷🇺 {t("languages.ru")}</SelectItem>
+              <SelectItem value="uzbek">🇺🇿 {t("languages.uz")}</SelectItem>
+              <SelectItem value="french">🇫🇷 {t("languages.fr")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -217,7 +219,7 @@ export default function PodcastsPage() {
         ) : (
           <div className="text-center py-16 text-muted-foreground">
             <Headphones className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No podcasts available yet. Check back soon!</p>
+            <p>{t("podcasts.noPodcasts")}</p>
           </div>
         )}
       </div>

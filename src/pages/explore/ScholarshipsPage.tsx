@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useScholarships, useSavedScholarships, useSaveScholarship } from "@/hooks/useScholarships";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, Globe, MapPin } from "lucide-react";
+import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
 export default function ScholarshipsPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const { user } = useAuth();
@@ -26,12 +28,12 @@ export default function ScholarshipsPage() {
 
   const handleSave = (scholarshipId: string) => {
     if (!user) {
-      toast.error("Please sign in to save scholarships");
+      toast.error(t("auth.signIn"));
       return;
     }
     const isSaved = savedIds?.includes(scholarshipId);
     toggleSave({ scholarshipId, save: !isSaved });
-    toast.success(isSaved ? "Removed from saved" : "Saved to your list");
+    toast.success(isSaved ? t("scholarships.saved") : t("scholarships.save"));
   };
 
   const countries = [...new Set(scholarships?.flatMap((s) => s.countries || []))].sort();
@@ -40,9 +42,12 @@ export default function ScholarshipsPage() {
     <SidebarLayout>
       <div className="p-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Scholarships</h1>
+          <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
+            <Award className="h-8 w-8" />
+            {t("scholarships.title")}
+          </h1>
           <p className="text-muted-foreground">
-            Find scholarships to fund your education
+            {t("scholarships.subtitle")}
           </p>
         </div>
 
@@ -51,7 +56,7 @@ export default function ScholarshipsPage() {
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search scholarships..."
+              placeholder={t("scholarships.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
@@ -59,10 +64,10 @@ export default function ScholarshipsPage() {
           </div>
           <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Countries" />
+              <SelectValue placeholder={t("universities.allCountries")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Countries</SelectItem>
+              <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
               {countries.filter(Boolean).map((c) => (
                 <SelectItem key={c} value={c}>{c}</SelectItem>
               ))}
@@ -71,14 +76,14 @@ export default function ScholarshipsPage() {
         </div>
 
         <p className="text-sm text-muted-foreground mb-4">
-          {scholarships?.length || 0} scholarships found
+          {scholarships?.length || 0} {t("scholarships.title").toLowerCase()}
         </p>
 
         {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
-        ) : (
+          <div className="text-center py-12">{t("common.loading")}</div>
+        ) : scholarships && scholarships.length > 0 ? (
           <div className="grid md:grid-cols-2 gap-4">
-            {scholarships?.map((scholarship, i) => {
+            {scholarships.map((scholarship, i) => {
               const isSaved = savedIds?.includes(scholarship.id);
               return (
                 <motion.div
@@ -127,7 +132,7 @@ export default function ScholarshipsPage() {
                           </Badge>
                         )}
                         {scholarship.is_recurring && (
-                          <Badge variant="outline">Recurring</Badge>
+                          <Badge variant="outline">{t("scholarships.fullFunding")}</Badge>
                         )}
                       </div>
 
@@ -142,7 +147,7 @@ export default function ScholarshipsPage() {
 
                       {scholarship.eligibility && (
                         <div className="text-xs text-muted-foreground">
-                          <span className="font-medium">Eligibility: </span>
+                          <span className="font-medium">{t("scholarships.eligibility")}: </span>
                           {scholarship.eligibility.slice(0, 2).join(", ")}
                         </div>
                       )}
@@ -155,7 +160,7 @@ export default function ScholarshipsPage() {
                           asChild
                         >
                           <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
-                            Apply Now <ExternalLink className="h-3 w-3 ml-1" />
+                            {t("scholarships.apply")} <ExternalLink className="h-3 w-3 ml-1" />
                           </a>
                         </Button>
                       )}
@@ -164,6 +169,11 @@ export default function ScholarshipsPage() {
                 </motion.div>
               );
             })}
+          </div>
+        ) : (
+          <div className="text-center py-16 text-muted-foreground">
+            <Award className="h-12 w-12 mx-auto mb-4 opacity-50" />
+            <p>{t("scholarships.noScholarships")}</p>
           </div>
         )}
       </div>
