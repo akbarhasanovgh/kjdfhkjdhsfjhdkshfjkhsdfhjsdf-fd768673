@@ -1,0 +1,112 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+interface UserProfile {
+  country?: string;
+  grade?: string;
+  age?: number;
+  field_of_study?: string;
+  target_countries?: string[];
+  sat_score?: number;
+  ielts_score?: number;
+  toefl_score?: number;
+  has_tests?: boolean;
+  extracurriculars?: string[];
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
+    
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      throw new Error("LOVABLE_API_KEY is not configured");
+    }
+
+    const systemPrompt = `You are UniPath AI — an expert university admissions counselor with deep knowledge of global higher education.
+
+Your role is to help students navigate their path to university admission. You provide:
+- Personalized university recommendations based on student profiles
+- Guidance on standardized tests (SAT, IELTS, TOEFL)
+- Extracurricular activity suggestions
+- Application timeline planning
+- Essay and personal statement tips
+
+Communication style:
+- Clear, confident, and supportive
+- Use bullet points and structured responses
+- Be specific with recommendations
+- Acknowledge the student's current situation before advising
+- Always be encouraging but realistic
+
+${profile ? `
+Current student profile:
+- Country: ${profile.country || 'Not specified'}
+- Grade/Class: ${profile.grade || 'Not specified'}
+- Age: ${profile.age || 'Not specified'}
+- Field of Interest: ${profile.field_of_study || 'Not specified'}
+- Target Countries: ${profile.target_countries?.join(', ') || 'Not specified'}
+- SAT Score: ${profile.sat_score || 'Not taken'}
+- IELTS Score: ${profile.ielts_score || 'Not taken'}
+- TOEFL Score: ${profile.toefl_score || 'Not taken'}
+- Extracurriculars: ${profile.extracurriculars?.length ? profile.extracurriculars.join(', ') : 'None listed'}
+` : ''}
+
+Keep responses concise but comprehensive. Use markdown formatting for better readability.`;
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...messages,
+        ],
+        stream: true,
+      }),
+    });
+
+    if (!response.ok) {
+      if (response.status === 429) {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (response.status === 402) {
+        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }), {
+          status: 402,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const errorText = await response.text();
+      console.error("AI gateway error:", response.status, errorText);
+      return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(response.body, {
+      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+    });
+  } catch (error) {
+    console.error("AI advisor error:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
