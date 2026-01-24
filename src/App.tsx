@@ -23,6 +23,8 @@ import ExtracurricularsPage from "./pages/ExtracurricularsPage";
 
 // Learning pages
 import CoursesPage from "./pages/learning/CoursesPage";
+import StudyHubPage from "./pages/learning/StudyHubPage";
+import CoursePlayerPage from "./pages/learning/CoursePlayerPage";
 import NotebookPage from "./pages/learning/NotebookPage";
 import ProductivityPage from "./pages/learning/ProductivityPage";
 import MockTestsPage from "./pages/learning/MockTestsPage";
@@ -84,6 +86,8 @@ const AppRoutes = () => (
     
     {/* Learning */}
     <Route path="/learning/courses" element={<CoursesPage />} />
+    <Route path="/learning/study" element={<StudyHubPage />} />
+    <Route path="/learning/study/:courseId" element={<CoursePlayerPage />} />
     <Route path="/learning/mock-tests" element={<ProtectedRoute><MockTestsPage /></ProtectedRoute>} />
     <Route path="/learning/dictionary" element={<DictionaryPage />} />
     <Route path="/learning/notebook" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />

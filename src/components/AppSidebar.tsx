@@ -19,6 +19,7 @@ import {
   Book,
   ClipboardCheck,
   Languages,
+  PlayCircle,
   ListTodo,
 } from "lucide-react";
 import {
@@ -62,6 +63,7 @@ export function AppSidebar() {
   ];
 
   const learningItems = [
+    { title: "Study Hub", url: "/learning/study", icon: PlayCircle },
     { title: t("nav.courses"), url: "/learning/courses", icon: BookOpen },
     { title: "Mock Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: "Dictionary", url: "/learning/dictionary", icon: Languages },
