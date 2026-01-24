@@ -43,18 +43,28 @@ export function useUserBadges(userId?: string) {
     queryFn: async () => {
       if (!targetUserId) return [];
       
+      // Use secure function to get badges (respects mates visibility)
       const { data, error } = await supabase
-        .from("user_badges")
-        .select(`
-          *,
-          badge:badges(*)
-        `)
-        .eq("user_id", targetUserId)
-        .order("earned_at", { ascending: false });
+        .rpc("get_visible_user_badges", { target_user_id: targetUserId });
 
       if (error) throw error;
-      return data as (UserBadge & { badge: Badge })[];
+      
+      // Transform to match expected structure
+      return (data || []).map((item: any) => ({
+        id: item.id,
+        user_id: item.user_id,
+        badge_id: item.badge_id,
+        earned_at: item.earned_at,
+        badge: {
+          id: item.badge_id,
+          name: item.badge_name,
+          description: item.badge_description,
+          icon: item.badge_icon,
+          category: item.badge_category,
+          criteria: {},
+        },
+      })) as (UserBadge & { badge: Badge })[];
     },
-    enabled: !!targetUserId,
+    enabled: !!targetUserId && !!user,
   });
 }
