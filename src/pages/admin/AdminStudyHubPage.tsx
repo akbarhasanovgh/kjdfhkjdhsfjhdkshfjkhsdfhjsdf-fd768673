@@ -57,9 +57,9 @@ const courseFields: FieldConfig[] = [
     label: "Level", 
     type: "select",
     options: [
-      { value: "Beginner", label: "Beginner" },
-      { value: "Intermediate", label: "Intermediate" },
-      { value: "Advanced", label: "Advanced" },
+      { value: "beginner", label: "Beginner" },
+      { value: "intermediate", label: "Intermediate" },
+      { value: "advanced", label: "Advanced" },
     ]
   },
   { name: "instructor", label: "Instructor", type: "text", placeholder: "John Doe" },
