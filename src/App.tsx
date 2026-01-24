@@ -44,6 +44,8 @@ import AdminAnalyticsPage from "./pages/admin/AdminAnalyticsPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminUniversitiesPage from "./pages/admin/AdminUniversitiesPage";
 import AdminCoursesPage from "./pages/admin/AdminCoursesPage";
+import AdminStudyHubPage from "./pages/admin/AdminStudyHubPage";
+import AdminMockTestsPage from "./pages/admin/AdminMockTestsPage";
 import AdminBlogPage from "./pages/admin/AdminBlogPage";
 import AdminPodcastsPage from "./pages/admin/AdminPodcastsPage";
 import AdminBooksPage from "./pages/admin/AdminBooksPage";
@@ -111,6 +113,8 @@ const AppRoutes = () => (
     <Route path="/admin/universities" element={<AdminUniversitiesPage />} />
     <Route path="/admin/majors" element={<AdminMajorsPage />} />
     <Route path="/admin/courses" element={<AdminCoursesPage />} />
+    <Route path="/admin/study-hub" element={<AdminStudyHubPage />} />
+    <Route path="/admin/mock-tests" element={<AdminMockTestsPage />} />
     <Route path="/admin/videos" element={<AdminVideosPage />} />
     <Route path="/admin/extracurriculars" element={<AdminExtracurricularsPage />} />
     <Route path="/admin/scholarships" element={<AdminScholarshipsPage />} />

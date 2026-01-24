@@ -2,13 +2,15 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAllUsers, useUpdateUserRole, useDeleteUser } from "@/hooks/useAdmin";
 import { useAdminCrud } from "@/hooks/useAdminCrud";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Building2, BookOpen, FileText, Headphones, Book, Award, Video, Bell } from "lucide-react";
+import { Users, Building2, BookOpen, FileText, Headphones, Book, Award, Video, PlayCircle, ClipboardList } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const stats = [
   { title: "Users", icon: Users, url: "/admin/users", key: "profiles" },
   { title: "Universities", icon: Building2, url: "/admin/universities", key: "universities" },
   { title: "Courses", icon: BookOpen, url: "/admin/courses", key: "courses" },
+  { title: "Study Hub", icon: PlayCircle, url: "/admin/study-hub", key: "learning_courses" },
+  { title: "Mock Tests", icon: ClipboardList, url: "/admin/mock-tests", key: "mock_test_results" },
   { title: "Blog Posts", icon: FileText, url: "/admin/blog", key: "blog_posts" },
   { title: "Podcasts", icon: Headphones, url: "/admin/podcasts", key: "podcasts" },
   { title: "Books", icon: Book, url: "/admin/books", key: "books" },
@@ -20,6 +22,8 @@ export default function AdminDashboard() {
   const { data: users } = useAllUsers();
   const { items: universities } = useAdminCrud<any>("universities");
   const { items: courses } = useAdminCrud<any>("courses");
+  const { items: learningCourses } = useAdminCrud<any>("learning_courses");
+  const { items: mockTestResults } = useAdminCrud<any>("mock_test_results");
   const { items: blogPosts } = useAdminCrud<any>("blog_posts");
   const { items: podcasts } = useAdminCrud<any>("podcasts");
   const { items: books } = useAdminCrud<any>("books");
@@ -30,6 +34,8 @@ export default function AdminDashboard() {
     profiles: users?.length || 0,
     universities: universities.data?.length || 0,
     courses: courses.data?.length || 0,
+    learning_courses: learningCourses.data?.length || 0,
+    mock_test_results: mockTestResults.data?.length || 0,
     blog_posts: blogPosts.data?.length || 0,
     podcasts: podcasts.data?.length || 0,
     books: books.data?.length || 0,
@@ -62,7 +68,14 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <CardContent className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <Link
+              to="/admin/study-hub"
+              className="p-4 border rounded-lg text-center hover:bg-muted transition-colors"
+            >
+              <PlayCircle className="h-6 w-6 mx-auto mb-2 text-primary" />
+              <span className="text-sm font-medium">Add Study Course</span>
+            </Link>
             <Link
               to="/admin/courses"
               className="p-4 border rounded-lg text-center hover:bg-muted transition-colors"
