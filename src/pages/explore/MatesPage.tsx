@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
-import { Users, MapPin, GraduationCap, Target, Send, Search, Award } from "lucide-react";
+import { Users, MapPin, GraduationCap, Target, Send, Search, Award, Crown } from "lucide-react";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
   const { data: badges } = useUserBadges(mate.user_id);
@@ -75,12 +76,30 @@ function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
         </div>
 
         {badges && badges.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t">
+          <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t">
             {badges.slice(0, 4).map((ub) => {
-              const Icon = getIcon(ub.badge.icon);
+              const isFounder = ub.badge.name === "Founder";
+              const Icon = isFounder ? Crown : getIcon(ub.badge.icon);
+              
               return (
-                <Badge key={ub.id} variant="outline" className="gap-1 text-xs">
-                  <Icon className="h-3 w-3" />
+                <Badge 
+                  key={ub.id} 
+                  variant={isFounder ? "default" : "outline"} 
+                  className={cn(
+                    "gap-1.5 text-xs transition-all duration-200",
+                    isFounder && [
+                      "bg-gradient-to-r from-amber-500 to-orange-500",
+                      "text-white font-semibold",
+                      "border-0 shadow-md shadow-amber-500/30",
+                      "hover:shadow-lg hover:shadow-amber-500/40",
+                      "hover:scale-105"
+                    ]
+                  )}
+                >
+                  <Icon className={cn(
+                    "h-3 w-3",
+                    isFounder && "animate-pulse-soft"
+                  )} />
                   {ub.badge.name}
                 </Badge>
               );
