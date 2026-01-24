@@ -1,28 +1,25 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   Play,
   CheckCircle2,
-  Circle,
   Clock,
-  ChevronDown,
   ChevronUp,
   FileText,
   Save,
   Trash2,
-  Plus,
   Loader2,
   BookOpen,
   List,
+  Circle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -37,64 +34,6 @@ import {
 } from "@/hooks/useLearningCourses";
 import { Link } from "react-router-dom";
 
-// Sample data for demonstration
-const SAMPLE_COURSE_DATA: Record<string, { course: any; videos: any[] }> = {
-  "math-foundations": {
-    course: {
-      id: "math-foundations",
-      title: "Mathematics for College Admissions",
-      description: "Master essential math concepts for SAT, ACT, and college placement tests. This comprehensive course covers algebra, geometry, statistics, and advanced problem-solving techniques.",
-      category: "Mathematics",
-      level: "intermediate",
-      instructor: "Professor Leonard",
-      total_duration: "12 hours",
-    },
-    videos: [
-      { id: "v1", title: "Introduction to Algebra", youtube_video_id: "OmJ-4B-mS-Y", duration: "15:30", order_index: 0 },
-      { id: "v2", title: "Linear Equations Basics", youtube_video_id: "9OOrhA2iKak", duration: "22:15", order_index: 1 },
-      { id: "v3", title: "Quadratic Functions", youtube_video_id: "IlNAJl36-10", duration: "28:40", order_index: 2 },
-      { id: "v4", title: "Geometry Fundamentals", youtube_video_id: "302eJ3TzJQU", duration: "25:00", order_index: 3 },
-      { id: "v5", title: "Trigonometry Basics", youtube_video_id: "T9lt6MZKLck", duration: "30:20", order_index: 4 },
-      { id: "v6", title: "Statistics & Probability", youtube_video_id: "XZo4xyJXCak", duration: "35:10", order_index: 5 },
-    ],
-  },
-  "english-writing": {
-    course: {
-      id: "english-writing",
-      title: "Academic Writing Masterclass",
-      description: "Learn to write compelling essays for college applications. From brainstorming to final draft, master the art of academic writing.",
-      category: "English",
-      level: "beginner",
-      instructor: "Writing Academy",
-      total_duration: "8 hours",
-    },
-    videos: [
-      { id: "ew1", title: "Essay Structure Basics", youtube_video_id: "vtIzMaLkCaM", duration: "18:00", order_index: 0 },
-      { id: "ew2", title: "Writing Strong Introductions", youtube_video_id: "aFwVf5a3pZM", duration: "15:30", order_index: 1 },
-      { id: "ew3", title: "Developing Arguments", youtube_video_id: "OEbRDtCAFdU", duration: "22:00", order_index: 2 },
-      { id: "ew4", title: "Conclusion Strategies", youtube_video_id: "AWGK93U0_Mg", duration: "14:45", order_index: 3 },
-    ],
-  },
-  "sat-prep": {
-    course: {
-      id: "sat-prep",
-      title: "Complete SAT Preparation",
-      description: "Comprehensive SAT preparation covering Reading, Writing, and Math sections with proven strategies and practice problems.",
-      category: "Test Prep",
-      level: "intermediate",
-      instructor: "Khan Academy",
-      total_duration: "20 hours",
-    },
-    videos: [
-      { id: "sat1", title: "SAT Overview & Strategy", youtube_video_id: "ePvTMCpxj34", duration: "25:00", order_index: 0 },
-      { id: "sat2", title: "Reading Section Tips", youtube_video_id: "HMoHZrPcY7I", duration: "30:00", order_index: 1 },
-      { id: "sat3", title: "Writing & Language", youtube_video_id: "qZu5NIhT_dw", duration: "28:00", order_index: 2 },
-      { id: "sat4", title: "Math No-Calculator", youtube_video_id: "9YEXfzlM4Fc", duration: "35:00", order_index: 3 },
-      { id: "sat5", title: "Math Calculator Section", youtube_video_id: "Y3SLqcWLNqM", duration: "32:00", order_index: 4 },
-    ],
-  },
-};
-
 export default function CoursePlayerPage() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
@@ -106,8 +45,8 @@ export default function CoursePlayerPage() {
   const [noteContent, setNoteContent] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
 
-  // Use sample data for now
-  const courseData = courseId ? SAMPLE_COURSE_DATA[courseId] : null;
+  // Fetch course and videos from database
+  const { data: courseData, isLoading, error } = useLearningCourse(courseId || "");
   const course = courseData?.course;
   const videos = courseData?.videos || [];
 
@@ -186,12 +125,45 @@ export default function CoursePlayerPage() {
     );
   };
 
-  if (!courseData) {
+  // Loading state
+  if (isLoading) {
+    return (
+      <SidebarLayout>
+        <div className="flex items-center justify-center h-[calc(100vh-3.5rem)]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  // Error or not found state
+  if (error || !course) {
     return (
       <SidebarLayout>
         <div className="p-6 text-center py-20">
           <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
           <h2 className="text-xl font-semibold mb-2">Course not found</h2>
+          <p className="text-muted-foreground mb-4">
+            This course may have been removed or doesn't exist.
+          </p>
+          <Link to="/learning/study">
+            <Button>Back to Study Hub</Button>
+          </Link>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  // No videos state
+  if (videos.length === 0) {
+    return (
+      <SidebarLayout>
+        <div className="p-6 text-center py-20">
+          <Play className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h2 className="text-xl font-semibold mb-2">{course.title}</h2>
+          <p className="text-muted-foreground mb-4">
+            No videos have been added to this course yet.
+          </p>
           <Link to="/learning/study">
             <Button>Back to Study Hub</Button>
           </Link>
@@ -257,10 +229,12 @@ export default function CoursePlayerPage() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 className="font-semibold text-lg">{currentVideo?.title}</h2>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Clock className="h-4 w-4" />
-                    {currentVideo?.duration}
-                  </div>
+                  {currentVideo?.duration && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Clock className="h-4 w-4" />
+                      {currentVideo.duration}
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
@@ -444,30 +418,36 @@ export default function CoursePlayerPage() {
                           setNoteContent("");
                           setEditingNoteId(null);
                         }}
-                        className={`w-full text-left p-3 rounded-lg mb-1 flex items-start gap-3 transition-colors ${
+                        className={`w-full text-left p-3 rounded-lg mb-1 transition-all ${
                           isCurrent
                             ? "bg-primary/10 border border-primary/20"
                             : "hover:bg-muted"
                         }`}
                       >
-                        <div className="mt-0.5">
-                          {isCompleted ? (
-                            <CheckCircle2 className="h-5 w-5 text-green-500" />
-                          ) : isCurrent ? (
-                            <Play className="h-5 w-5 text-primary fill-current" />
-                          ) : (
-                            <Circle className="h-5 w-5 text-muted-foreground" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium line-clamp-2 ${
-                            isCurrent ? "text-primary" : ""
-                          }`}>
-                            {index + 1}. {video.title}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {video.duration}
-                          </p>
+                        <div className="flex items-start gap-3">
+                          <div className="mt-0.5">
+                            {isCompleted ? (
+                              <CheckCircle2 className="h-5 w-5 text-green-500" />
+                            ) : isCurrent ? (
+                              <Play className="h-5 w-5 text-primary fill-current" />
+                            ) : (
+                              <Circle className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p
+                              className={`text-sm font-medium line-clamp-2 ${
+                                isCurrent ? "text-primary" : ""
+                              }`}
+                            >
+                              {video.title}
+                            </p>
+                            {video.duration && (
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {video.duration}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </button>
                     );

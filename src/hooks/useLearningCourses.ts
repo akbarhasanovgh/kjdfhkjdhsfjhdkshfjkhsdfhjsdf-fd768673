@@ -79,9 +79,10 @@ export function useLearningCourse(courseId: string) {
         .from("learning_courses")
         .select("*")
         .eq("id", courseId)
-        .single();
+        .maybeSingle();
 
       if (courseError) throw courseError;
+      if (!course) return null;
 
       const { data: videos, error: videosError } = await supabase
         .from("learning_videos")
