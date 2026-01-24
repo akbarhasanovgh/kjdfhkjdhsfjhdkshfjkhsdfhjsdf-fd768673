@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { 
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
   Video, Award, Bell, FileText, Headphones, Book, GraduationCap,
-  Briefcase, DollarSign, Shield, ChevronLeft
+  Briefcase, DollarSign, Shield, ChevronLeft, BarChart3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 const adminNavItems = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
+  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Universities", url: "/admin/universities", icon: Building2 },
   { title: "Majors", url: "/admin/majors", icon: GraduationCap },
