@@ -14,6 +14,224 @@ export type Database = {
   }
   public: {
     Tables: {
+      courses: {
+        Row: {
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          is_free: boolean | null
+          level: string | null
+          link: string | null
+          majors: string[] | null
+          provider: string
+          rating: number | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_free?: boolean | null
+          level?: string | null
+          link?: string | null
+          majors?: string[] | null
+          provider: string
+          rating?: number | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_free?: boolean | null
+          level?: string | null
+          link?: string | null
+          majors?: string[] | null
+          provider?: string
+          rating?: number | null
+          title?: string
+        }
+        Relationships: []
+      }
+      extracurricular_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      extracurricular_ideas: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          description: string | null
+          difficulty: string | null
+          id: string
+          impact_level: string | null
+          name: string
+          resources: string[] | null
+          time_commitment: string | null
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          impact_level?: string | null
+          name: string
+          resources?: string[] | null
+          time_commitment?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          impact_level?: string | null
+          name?: string
+          resources?: string[] | null
+          time_commitment?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extracurricular_ideas_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "extracurricular_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      internships: {
+        Row: {
+          company: string
+          created_at: string
+          deadline: string | null
+          description: string | null
+          duration: string | null
+          id: string
+          is_paid: boolean | null
+          is_remote: boolean | null
+          link: string | null
+          location: string | null
+          majors: string[] | null
+          requirements: string[] | null
+          title: string
+        }
+        Insert: {
+          company: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_paid?: boolean | null
+          is_remote?: boolean | null
+          link?: string | null
+          location?: string | null
+          majors?: string[] | null
+          requirements?: string[] | null
+          title: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_paid?: boolean | null
+          is_remote?: boolean | null
+          link?: string | null
+          location?: string | null
+          majors?: string[] | null
+          requirements?: string[] | null
+          title?: string
+        }
+        Relationships: []
+      }
+      majors: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      notebooks: {
+        Row: {
+          content: string | null
+          created_at: string
+          folder: string | null
+          id: string
+          is_pinned: boolean | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          folder?: string | null
+          id?: string
+          is_pinned?: boolean | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          folder?: string | null
+          id?: string
+          is_pinned?: boolean | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           age: number | null
@@ -77,6 +295,112 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_internships: {
+        Row: {
+          created_at: string
+          id: string
+          internship_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          internship_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          internship_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_internships_internship_id_fkey"
+            columns: ["internship_id"]
+            isOneToOne: false
+            referencedRelation: "internships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_scholarships: {
+        Row: {
+          created_at: string
+          id: string
+          scholarship_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          scholarship_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          scholarship_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_scholarships_scholarship_id_fkey"
+            columns: ["scholarship_id"]
+            isOneToOne: false
+            referencedRelation: "scholarships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scholarships: {
+        Row: {
+          amount_text: string | null
+          amount_usd: number | null
+          countries: string[] | null
+          created_at: string
+          deadline: string | null
+          description: string | null
+          eligibility: string[] | null
+          id: string
+          is_recurring: boolean | null
+          link: string | null
+          majors: string[] | null
+          name: string
+          provider: string
+        }
+        Insert: {
+          amount_text?: string | null
+          amount_usd?: number | null
+          countries?: string[] | null
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          eligibility?: string[] | null
+          id?: string
+          is_recurring?: boolean | null
+          link?: string | null
+          majors?: string[] | null
+          name: string
+          provider: string
+        }
+        Update: {
+          amount_text?: string | null
+          amount_usd?: number | null
+          countries?: string[] | null
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          eligibility?: string[] | null
+          id?: string
+          is_recurring?: boolean | null
+          link?: string | null
+          majors?: string[] | null
+          name?: string
+          provider?: string
+        }
+        Relationships: []
+      }
       universities: {
         Row: {
           acceptance_rate: number | null
@@ -130,6 +454,48 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      university_major_rankings: {
+        Row: {
+          created_at: string
+          id: string
+          major_id: string | null
+          ranking: number | null
+          score: number | null
+          university_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          major_id?: string | null
+          ranking?: number | null
+          score?: number | null
+          university_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          major_id?: string | null
+          ranking?: number | null
+          score?: number | null
+          university_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "university_major_rankings_major_id_fkey"
+            columns: ["major_id"]
+            isOneToOne: false
+            referencedRelation: "majors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "university_major_rankings_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
