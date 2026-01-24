@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
-import { Users, MapPin, GraduationCap, Target, Send, Search, Award, Crown } from "lucide-react";
+import { Users, MapPin, GraduationCap, Target, Send, Search, Award, Crown, BadgeCheck } from "lucide-react";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,18 +22,51 @@ function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
     return IconComponent || Award;
   };
 
+  // Check for special badges
+  const hasFounderBadge = badges?.some((ub) => ub.badge.name === "Founder");
+  const hasVerifiedBadge = badges?.some((ub) => ub.badge.name === "Verified");
+
   return (
-    <Card className="hover:border-primary/50 transition-colors">
-      <CardContent className="p-5">
+    <Card className={cn(
+      "transition-all duration-300 relative overflow-hidden",
+      hasFounderBadge ? [
+        "border-2 border-amber-500/50",
+        "bg-gradient-to-br from-amber-500/5 via-transparent to-orange-500/5",
+        "shadow-lg shadow-amber-500/10",
+        "hover:shadow-xl hover:shadow-amber-500/20",
+        "hover:border-amber-500/70"
+      ] : "hover:border-primary/50"
+    )}>
+      {/* Founder glow effect */}
+      {hasFounderBadge && (
+        <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-amber-400/20 to-orange-500/20 rounded-full blur-3xl pointer-events-none" />
+      )}
+      
+      <CardContent className="p-5 relative">
         <div className="flex items-start justify-between mb-4">
-          <div>
-            <h3 className="font-semibold text-lg">{mate.full_name || "Anonymous"}</h3>
-            {mate.country && (
-              <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
-                <MapPin className="h-3 w-3" />
-                {mate.country}
+          <div className="flex items-center gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className={cn(
+                  "font-semibold text-lg",
+                  hasFounderBadge && "text-amber-700 dark:text-amber-400"
+                )}>
+                  {mate.full_name || "Anonymous"}
+                </h3>
+                {hasVerifiedBadge && (
+                  <BadgeCheck className="h-5 w-5 text-blue-500 fill-blue-500/20" />
+                )}
+                {hasFounderBadge && (
+                  <Crown className="h-5 w-5 text-amber-500 animate-pulse-soft" />
+                )}
               </div>
-            )}
+              {mate.country && (
+                <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                  <MapPin className="h-3 w-3" />
+                  {mate.country}
+                </div>
+              )}
+            </div>
           </div>
           {mate.telegram_username && (
             <Button variant="outline" size="sm" asChild>
@@ -79,12 +112,13 @@ function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
           <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t">
             {badges.slice(0, 4).map((ub) => {
               const isFounder = ub.badge.name === "Founder";
-              const Icon = isFounder ? Crown : getIcon(ub.badge.icon);
+              const isVerified = ub.badge.name === "Verified";
+              const Icon = isFounder ? Crown : isVerified ? BadgeCheck : getIcon(ub.badge.icon);
               
               return (
                 <Badge 
                   key={ub.id} 
-                  variant={isFounder ? "default" : "outline"} 
+                  variant={isFounder || isVerified ? "default" : "outline"} 
                   className={cn(
                     "gap-1.5 text-xs transition-all duration-200",
                     isFounder && [
@@ -93,12 +127,20 @@ function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
                       "border-0 shadow-md shadow-amber-500/30",
                       "hover:shadow-lg hover:shadow-amber-500/40",
                       "hover:scale-105"
+                    ],
+                    isVerified && [
+                      "bg-gradient-to-r from-blue-500 to-cyan-500",
+                      "text-white font-medium",
+                      "border-0 shadow-md shadow-blue-500/30",
+                      "hover:shadow-lg hover:shadow-blue-500/40",
+                      "hover:scale-105"
                     ]
                   )}
                 >
                   <Icon className={cn(
                     "h-3 w-3",
-                    isFounder && "animate-pulse-soft"
+                    isFounder && "animate-pulse-soft",
+                    isVerified && "fill-white/20"
                   )} />
                   {ub.badge.name}
                 </Badge>
