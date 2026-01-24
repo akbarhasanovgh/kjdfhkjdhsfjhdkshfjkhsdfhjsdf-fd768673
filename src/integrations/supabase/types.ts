@@ -357,6 +357,48 @@ export type Database = {
         }
         Relationships: []
       }
+      mock_test_results: {
+        Row: {
+          answers: Json | null
+          correct_answers: number
+          created_at: string
+          id: string
+          max_score: number
+          score: number
+          section: string | null
+          test_type: string
+          time_taken_seconds: number | null
+          total_questions: number
+          user_id: string
+        }
+        Insert: {
+          answers?: Json | null
+          correct_answers: number
+          created_at?: string
+          id?: string
+          max_score: number
+          score: number
+          section?: string | null
+          test_type: string
+          time_taken_seconds?: number | null
+          total_questions: number
+          user_id: string
+        }
+        Update: {
+          answers?: Json | null
+          correct_answers?: number
+          created_at?: string
+          id?: string
+          max_score?: number
+          score?: number
+          section?: string | null
+          test_type?: string
+          time_taken_seconds?: number | null
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       notebooks: {
         Row: {
           content: string | null
