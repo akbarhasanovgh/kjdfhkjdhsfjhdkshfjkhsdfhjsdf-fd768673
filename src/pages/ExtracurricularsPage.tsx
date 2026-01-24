@@ -2,27 +2,38 @@ import { useState } from "react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useExtracurricularCategories, useExtracurricularIdeas } from "@/hooks/useExtracurriculars";
 import { useProfile } from "@/hooks/useProfile";
+import { useUniversities } from "@/hooks/useUniversities";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
-import { Bot, Lightbulb, Clock, TrendingUp, Loader2, Sparkles } from "lucide-react";
+import { Bot, Lightbulb, Clock, TrendingUp, Loader2, Sparkles, GraduationCap, Building2 } from "lucide-react";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+interface AIAnalysisResult {
+  analysis: string;
+  universities?: Array<{
+    name: string;
+    reason: string;
+    match_score: string;
+  }>;
+}
+
 export default function ExtracurricularsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [userActivities, setUserActivities] = useState("");
-  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+  const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const { data: categories } = useExtracurricularCategories();
   const { data: ideas } = useExtracurricularIdeas(selectedCategory || undefined);
   const { profile } = useProfile();
+  const { data: universities } = useUniversities();
 
   const getIcon = (iconName: string | null): LucideIcon => {
     if (!iconName) return Lightbulb;
@@ -38,28 +49,96 @@ export default function ExtracurricularsPage() {
 
     setIsAnalyzing(true);
     try {
-      const { data, error } = await supabase.functions.invoke("ai-advisor", {
-        body: {
+      // Get university names for context
+      const universityList = universities?.slice(0, 20).map(u => u.name).join(", ") || "";
+
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
           messages: [
             {
               role: "user",
-              content: `Please analyze my extracurricular activities and provide specific recommendations for improvement. Consider my profile: Field of study: ${profile?.field_of_study || "Not specified"}, Target countries: ${profile?.target_countries?.join(", ") || "Not specified"}.
+              content: `Analyze my extracurricular activities and recommend the BEST universities for my profile. Consider my profile details and activities carefully.
 
-My current activities:
+STUDENT PROFILE:
+- Field of Study Interest: ${profile?.field_of_study || "Not specified"}
+- Target Countries: ${profile?.target_countries?.join(", ") || "Not specified"}
+- SAT Score: ${profile?.sat_score || "Not taken"}
+- IELTS Score: ${profile?.ielts_score || "Not taken"}
+- TOEFL Score: ${profile?.toefl_score || "Not taken"}
+
+MY EXTRACURRICULAR ACTIVITIES:
 ${userActivities}
 
+AVAILABLE UNIVERSITIES IN OUR DATABASE:
+${universityList}
+
 Please provide:
-1. Strengths of my current activities
-2. Areas for improvement
-3. Specific recommendations for new activities that would complement my profile
-4. How to make my activities more impactful for university applications`,
+1. **Strengths Analysis**: What makes my extracurriculars stand out?
+2. **Areas for Improvement**: What's missing or could be enhanced?
+3. **Activity Recommendations**: Specific new activities that would strengthen my profile
+4. **University Recommendations**: Based on my activities and profile, list 5 universities that would be the BEST FIT for me. For each university, explain WHY it's a good match based on my extracurriculars.
+
+Format the university recommendations clearly with the university name, match reason, and a match score (Excellent/Good/Fair).`,
             },
           ],
-        },
+          profile: {
+            field_of_study: profile?.field_of_study,
+            target_countries: profile?.target_countries,
+            sat_score: profile?.sat_score,
+            ielts_score: profile?.ielts_score,
+            toefl_score: profile?.toefl_score,
+          },
+        }),
       });
 
-      if (error) throw error;
-      setAiAnalysis(data.response);
+      if (!response.ok) {
+        if (response.status === 429) {
+          toast.error("Rate limit exceeded. Please try again later.");
+          return;
+        }
+        if (response.status === 402) {
+          toast.error("AI credits exhausted. Please try again later.");
+          return;
+        }
+        throw new Error("Failed to analyze");
+      }
+
+      // Stream the response
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let fullResponse = "";
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+          
+          for (const line of lines) {
+            if (line.startsWith("data: ") && line !== "data: [DONE]") {
+              try {
+                const data = JSON.parse(line.slice(6));
+                const content = data.choices?.[0]?.delta?.content;
+                if (content) {
+                  fullResponse += content;
+                  setAiAnalysis({ analysis: fullResponse });
+                }
+              } catch {
+                // Ignore parse errors for incomplete chunks
+              }
+            }
+          }
+        }
+      }
+
+      setAiAnalysis({ analysis: fullResponse });
     } catch (err) {
       toast.error("Failed to analyze activities. Please try again.");
       console.error(err);
@@ -100,7 +179,7 @@ Please provide:
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Extracurriculars</h1>
           <p className="text-muted-foreground">
-            Get AI-powered analysis and discover impactful activities
+            Get AI-powered analysis and personalized university recommendations
           </p>
         </div>
 
@@ -108,7 +187,7 @@ Please provide:
           <TabsList className="mb-6">
             <TabsTrigger value="analyze" className="gap-2">
               <Bot className="h-4 w-4" />
-              AI Analysis
+              AI Analysis & Universities
             </TabsTrigger>
             <TabsTrigger value="ideas" className="gap-2">
               <Lightbulb className="h-4 w-4" />
@@ -121,9 +200,12 @@ Please provide:
               {/* Input */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Your Extracurricular Activities</CardTitle>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <GraduationCap className="h-5 w-5" />
+                    Your Activities
+                  </CardTitle>
                   <CardDescription>
-                    List your current activities and get personalized recommendations
+                    List your activities to get personalized university recommendations
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -134,25 +216,28 @@ Example:
 - President of Debate Club (2 years)
 - Volunteer at local food bank (100+ hours)
 - Personal blog about technology
-- Varsity basketball team member"
+- Varsity basketball team member
+- Founded coding club at school
+- Research project with university professor"
                     value={userActivities}
                     onChange={(e) => setUserActivities(e.target.value)}
-                    className="min-h-[200px]"
+                    className="min-h-[250px]"
                   />
                   <Button
                     onClick={analyzeActivities}
                     disabled={isAnalyzing}
                     className="w-full gap-2"
+                    size="lg"
                   >
                     {isAnalyzing ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Analyzing...
+                        Analyzing & Finding Universities...
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4" />
-                        Analyze with AI
+                        Analyze & Recommend Universities
                       </>
                     )}
                   </Button>
@@ -160,26 +245,29 @@ Example:
               </Card>
 
               {/* Results */}
-              <Card>
-                <CardHeader>
+              <Card className="overflow-hidden">
+                <CardHeader className="bg-gradient-to-r from-primary/10 to-primary/5">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Bot className="h-5 w-5" />
-                    AI Analysis
+                    <Building2 className="h-5 w-5" />
+                    AI Analysis & University Matches
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4">
                   {aiAnalysis ? (
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       className="prose prose-sm dark:prose-invert max-w-none"
                     >
-                      <div className="whitespace-pre-wrap text-sm">{aiAnalysis}</div>
+                      <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                        {aiAnalysis.analysis}
+                      </div>
                     </motion.div>
                   ) : (
-                    <div className="text-center text-muted-foreground py-12">
-                      <Bot className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                      <p>Enter your activities and click "Analyze with AI"</p>
+                    <div className="text-center text-muted-foreground py-16">
+                      <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p className="font-medium mb-1">Enter your activities</p>
+                      <p className="text-sm">Get personalized analysis and university recommendations</p>
                     </div>
                   )}
                 </CardContent>
