@@ -2,6 +2,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminCrudTable, FieldConfig } from "@/components/admin/AdminCrudTable";
 import { useAdminCrud } from "@/hooks/useAdminCrud";
 import { Badge } from "@/components/ui/badge";
+import { FileUpload } from "@/components/admin/FileUpload";
 
 interface Podcast {
   id: string;
@@ -14,10 +15,25 @@ interface Podcast {
   created_at: string;
 }
 
-const fields: FieldConfig[] = [
+const getFields = (): FieldConfig[] => [
   { name: "title", label: "Title", type: "text", required: true, placeholder: "Episode 1: University Life" },
   { name: "description", label: "Description", type: "textarea", placeholder: "Episode description..." },
-  { name: "audio_url", label: "Audio URL", type: "text", required: true, placeholder: "https://... (MP3 link)" },
+  { 
+    name: "audio_url", 
+    label: "Audio File", 
+    type: "custom", 
+    required: true,
+    customRender: (value, onChange) => (
+      <FileUpload
+        bucket="podcasts"
+        accept=".mp3,audio/mpeg,audio/mp3"
+        value={value}
+        onChange={onChange}
+        label=""
+        placeholder="Upload MP3 (max 100MB)"
+      />
+    )
+  },
   { name: "cover_image", label: "Cover Image URL", type: "text", placeholder: "https://..." },
   { name: "duration", label: "Duration", type: "text", placeholder: "45:30" },
   { 
@@ -43,6 +59,7 @@ const languageLabels: Record<string, string> = {
 
 export default function AdminPodcastsPage() {
   const { items, create, update, remove } = useAdminCrud<Podcast>("podcasts");
+  const fields = getFields();
 
   const columns = [
     { key: "title" as const, label: "Title" },

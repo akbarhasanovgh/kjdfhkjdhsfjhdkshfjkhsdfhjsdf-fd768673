@@ -16,10 +16,11 @@ import { format } from "date-fns";
 export interface FieldConfig {
   name: string;
   label: string;
-  type: "text" | "textarea" | "number" | "select" | "switch" | "array" | "date";
+  type: "text" | "textarea" | "number" | "select" | "switch" | "array" | "date" | "custom";
   options?: { value: string; label: string }[];
   placeholder?: string;
   required?: boolean;
+  customRender?: (value: any, onChange: (value: any) => void) => ReactNode;
 }
 
 interface AdminCrudTableProps<T> {
@@ -98,6 +99,11 @@ export function AdminCrudTable<T extends { id: string }>({
     const value = formData[field.name] ?? "";
 
     switch (field.type) {
+      case "custom":
+        if (field.customRender) {
+          return field.customRender(value, (v) => handleFieldChange(field.name, v));
+        }
+        return null;
       case "textarea":
         return (
           <Textarea
