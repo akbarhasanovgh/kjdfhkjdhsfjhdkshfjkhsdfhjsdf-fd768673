@@ -1,15 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook } from "@/hooks/useNotebooks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { motion } from "framer-motion";
-import { Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2, 
+  Search, FolderOpen, ChevronRight, ChevronDown, FolderPlus,
+  MoreHorizontal
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { RichTextEditor } from "@/components/learning/RichTextEditor";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+
+const DEFAULT_FOLDERS = ["General", "Study Notes", "Essays", "Research", "Personal"];
 
 export default function NotebookPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +46,12 @@ export default function NotebookPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [hasChanges, setHasChanges] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["General"]));
+  const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [noteToMove, setNoteToMove] = useState<string | null>(null);
 
   useEffect(() => {
     if (currentNotebook) {
@@ -34,16 +61,97 @@ export default function NotebookPage() {
     }
   }, [currentNotebook]);
 
-  const handleCreate = () => {
+  // Get unique folders from notebooks
+  const folders = useMemo(() => {
+    const folderSet = new Set(DEFAULT_FOLDERS);
+    notebooks?.forEach(note => {
+      if (note.folder) folderSet.add(note.folder);
+    });
+    return Array.from(folderSet).sort();
+  }, [notebooks]);
+
+  // Group and filter notebooks
+  const groupedNotebooks = useMemo(() => {
+    const filtered = notebooks?.filter(note => {
+      if (!searchQuery) return true;
+      const query = searchQuery.toLowerCase();
+      return (
+        note.title.toLowerCase().includes(query) ||
+        note.content?.toLowerCase().includes(query) ||
+        note.folder?.toLowerCase().includes(query)
+      );
+    }) || [];
+
+    const grouped: Record<string, typeof filtered> = {};
+    folders.forEach(folder => {
+      grouped[folder] = [];
+    });
+
+    filtered.forEach(note => {
+      const folder = note.folder || "General";
+      if (!grouped[folder]) grouped[folder] = [];
+      grouped[folder].push(note);
+    });
+
+    // Sort notes within each folder: pinned first, then by updated_at
+    Object.keys(grouped).forEach(folder => {
+      grouped[folder].sort((a, b) => {
+        if (a.is_pinned && !b.is_pinned) return -1;
+        if (!a.is_pinned && b.is_pinned) return 1;
+        return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+      });
+    });
+
+    return grouped;
+  }, [notebooks, searchQuery, folders]);
+
+  const toggleFolder = (folder: string) => {
+    setExpandedFolders(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(folder)) {
+        newSet.delete(folder);
+      } else {
+        newSet.add(folder);
+      }
+      return newSet;
+    });
+  };
+
+  const handleCreate = (folder?: string) => {
     createNotebook(
-      { title: "Untitled Note" },
+      { title: "Untitled Note", folder: folder || "General" },
       {
         onSuccess: (notebook) => {
           navigate(`/learning/notebook/${notebook.id}`);
           toast.success("Note created");
+          if (folder) {
+            setExpandedFolders(prev => new Set([...prev, folder]));
+          }
         },
       }
     );
+  };
+
+  const handleCreateFolder = () => {
+    if (!newFolderName.trim()) return;
+    setExpandedFolders(prev => new Set([...prev, newFolderName.trim()]));
+    handleCreate(newFolderName.trim());
+    setNewFolderName("");
+    setShowNewFolderDialog(false);
+  };
+
+  const handleMoveNote = (noteId: string, newFolder: string) => {
+    updateNotebook(
+      { id: noteId, folder: newFolder },
+      {
+        onSuccess: () => {
+          toast.success(`Moved to ${newFolder}`);
+          setExpandedFolders(prev => new Set([...prev, newFolder]));
+        },
+      }
+    );
+    setShowMoveDialog(false);
+    setNoteToMove(null);
   };
 
   const handleSave = () => {
@@ -75,6 +183,9 @@ export default function NotebookPage() {
     updateNotebook({ id: noteId, is_pinned: !isPinned });
   };
 
+  const totalNotes = notebooks?.length || 0;
+  const matchingNotes = Object.values(groupedNotebooks).flat().length;
+
   if (!user) {
     return (
       <SidebarLayout>
@@ -90,44 +201,180 @@ export default function NotebookPage() {
     <SidebarLayout>
       <div className="flex h-[calc(100vh-3.5rem)]">
         {/* Sidebar */}
-        <div className="w-64 border-r border-border p-4 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Notes</h2>
-            <Button size="icon" variant="ghost" onClick={handleCreate} disabled={creating}>
-              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-            </Button>
+        <div className="w-72 border-r border-border flex flex-col bg-muted/30">
+          {/* Header */}
+          <div className="p-3 border-b">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-semibold">Notes</h2>
+              <div className="flex items-center gap-1">
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className="h-8 w-8"
+                  onClick={() => setShowNewFolderDialog(true)}
+                  title="New Folder"
+                >
+                  <FolderPlus className="h-4 w-4" />
+                </Button>
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className="h-8 w-8"
+                  onClick={() => handleCreate()} 
+                  disabled={creating}
+                  title="New Note"
+                >
+                  {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                </Button>
+              </div>
+            </div>
+            
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search notes..."
+                className="pl-9 h-9"
+              />
+            </div>
+            {searchQuery && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Found {matchingNotes} of {totalNotes} notes
+              </p>
+            )}
           </div>
 
-          <div className="flex-1 overflow-y-auto space-y-1">
+          {/* Folder List */}
+          <div className="flex-1 overflow-y-auto p-2">
             {loadingList ? (
               <div className="text-center py-4 text-muted-foreground">Loading...</div>
-            ) : notebooks?.length === 0 ? (
-              <div className="text-center py-4 text-muted-foreground text-sm">
-                No notes yet. Create one!
-              </div>
             ) : (
-              notebooks?.map((note) => (
-                <motion.div
-                  key={note.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                >
-                  <div
-                    className={`p-2 rounded-lg cursor-pointer group flex items-start gap-2 ${
-                      note.id === id ? "bg-muted" : "hover:bg-muted/50"
-                    }`}
-                    onClick={() => navigate(`/learning/notebook/${note.id}`)}
-                  >
-                    {note.is_pinned && <Pin className="h-3 w-3 text-primary shrink-0 mt-1" />}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{note.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(note.updated_at), "MMM d, yyyy")}
-                      </p>
+              <div className="space-y-1">
+                {folders.map((folder) => {
+                  const notes = groupedNotebooks[folder] || [];
+                  const isExpanded = expandedFolders.has(folder);
+                  const hasNotes = notes.length > 0;
+
+                  return (
+                    <div key={folder}>
+                      {/* Folder Header */}
+                      <button
+                        onClick={() => toggleFolder(folder)}
+                        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-muted text-sm font-medium"
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                        )}
+                        <FolderOpen className="h-4 w-4 text-primary" />
+                        <span className="flex-1 text-left truncate">{folder}</span>
+                        {hasNotes && (
+                          <Badge variant="secondary" className="h-5 px-1.5 text-xs">
+                            {notes.length}
+                          </Badge>
+                        )}
+                      </button>
+
+                      {/* Notes in Folder */}
+                      <AnimatePresence>
+                        {isExpanded && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="ml-4 pl-2 border-l space-y-0.5 py-1">
+                              {notes.length === 0 ? (
+                                <p className="text-xs text-muted-foreground py-2 px-2">
+                                  No notes in this folder
+                                </p>
+                              ) : (
+                                notes.map((note) => (
+                                  <div
+                                    key={note.id}
+                                    className={`group flex items-start gap-2 p-2 rounded-md cursor-pointer ${
+                                      note.id === id ? "bg-primary/10" : "hover:bg-muted"
+                                    }`}
+                                    onClick={() => navigate(`/learning/notebook/${note.id}`)}
+                                  >
+                                    {note.is_pinned && (
+                                      <Pin className="h-3 w-3 text-primary shrink-0 mt-1" />
+                                    )}
+                                    <div className="flex-1 min-w-0">
+                                      <p className="font-medium text-sm truncate">{note.title}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {format(new Date(note.updated_at), "MMM d, yyyy")}
+                                      </p>
+                                    </div>
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="h-6 w-6 opacity-0 group-hover:opacity-100"
+                                          onClick={(e) => e.stopPropagation()}
+                                        >
+                                          <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                        <DropdownMenuItem
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handlePin(note.id, note.is_pinned || false);
+                                          }}
+                                        >
+                                          <Pin className="h-4 w-4 mr-2" />
+                                          {note.is_pinned ? "Unpin" : "Pin"}
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setNoteToMove(note.id);
+                                            setShowMoveDialog(true);
+                                          }}
+                                        >
+                                          <FolderOpen className="h-4 w-4 mr-2" />
+                                          Move to folder
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                          className="text-destructive"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDelete(note.id);
+                                          }}
+                                        >
+                                          <Trash2 className="h-4 w-4 mr-2" />
+                                          Delete
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                  </div>
+                                ))
+                              )}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="w-full justify-start text-xs text-muted-foreground h-8"
+                                onClick={() => handleCreate(folder)}
+                              >
+                                <Plus className="h-3 w-3 mr-1" />
+                                Add note
+                              </Button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
-                  </div>
-                </motion.div>
-              ))
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
@@ -137,7 +384,7 @@ export default function NotebookPage() {
           {id && currentNotebook ? (
             <>
               <div className="border-b border-border p-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-1">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -151,11 +398,15 @@ export default function NotebookPage() {
                       setTitle(e.target.value);
                       setHasChanges(true);
                     }}
-                    className="text-lg font-semibold border-none shadow-none focus-visible:ring-0 px-0"
+                    className="text-lg font-semibold border-none shadow-none focus-visible:ring-0 px-0 flex-1"
                     placeholder="Note title..."
                   />
                 </div>
                 <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="gap-1">
+                    <FolderOpen className="h-3 w-3" />
+                    {currentNotebook.folder || "General"}
+                  </Badge>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -196,6 +447,51 @@ export default function NotebookPage() {
           )}
         </div>
       </div>
+
+      {/* New Folder Dialog */}
+      <Dialog open={showNewFolderDialog} onOpenChange={setShowNewFolderDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Folder</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={newFolderName}
+            onChange={(e) => setNewFolderName(e.target.value)}
+            placeholder="Folder name..."
+            onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowNewFolderDialog(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreateFolder} disabled={!newFolderName.trim()}>
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Move to Folder Dialog */}
+      <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Move to Folder</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {folders.map((folder) => (
+              <Button
+                key={folder}
+                variant="outline"
+                className="w-full justify-start gap-2"
+                onClick={() => noteToMove && handleMoveNote(noteToMove, folder)}
+              >
+                <FolderOpen className="h-4 w-4" />
+                {folder}
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </SidebarLayout>
   );
 }
