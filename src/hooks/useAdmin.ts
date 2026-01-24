@@ -1,0 +1,125 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
+
+export type AppRole = "user" | "admin";
+
+export interface UserRole {
+  id: string;
+  user_id: string;
+  role: AppRole;
+  created_at: string;
+  updated_at: string;
+}
+
+export function useUserRole() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["user-role", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("*")
+        .eq("user_id", user.id)
+        .single();
+
+      if (error && error.code !== "PGRST116") throw error;
+      return data as UserRole | null;
+    },
+    enabled: !!user,
+  });
+}
+
+export function useIsAdmin() {
+  const { data: userRole, isLoading } = useUserRole();
+  return {
+    isAdmin: userRole?.role === "admin",
+    isLoading,
+  };
+}
+
+export function useAllUsers() {
+  return useQuery({
+    queryKey: ["admin-users"],
+    queryFn: async () => {
+      const { data: profiles, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      
+      // Get roles for all users
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("*");
+
+      const rolesMap = new Map(roles?.map(r => [r.user_id, r.role]) || []);
+      
+      return profiles?.map(p => ({
+        ...p,
+        role: rolesMap.get(p.user_id) || "user",
+      })) || [];
+    },
+  });
+}
+
+export function useUpdateUserRole() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
+      const { data: existing } = await supabase
+        .from("user_roles")
+        .select("id")
+        .eq("user_id", userId)
+        .single();
+
+      if (existing) {
+        const { error } = await supabase
+          .from("user_roles")
+          .update({ role, updated_at: new Date().toISOString() })
+          .eq("user_id", userId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("user_roles")
+          .insert({ user_id: userId, role });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["user-role"] });
+      toast.success("User role updated");
+    },
+    onError: (error) => {
+      toast.error("Failed to update role: " + error.message);
+    },
+  });
+}
+
+export function useDeleteUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete from profiles (RLS will handle auth)
+      const { error } = await supabase
+        .from("profiles")
+        .delete()
+        .eq("user_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      toast.success("User deleted");
+    },
+    onError: (error) => {
+      toast.error("Failed to delete user: " + error.message);
+    },
+  });
+}

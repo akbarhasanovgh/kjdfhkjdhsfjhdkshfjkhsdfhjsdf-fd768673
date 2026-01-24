@@ -34,6 +34,22 @@ import BooksPage from "./pages/BooksPage";
 // Search
 import SearchPage from "./pages/SearchPage";
 
+// Admin pages
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import AdminUniversitiesPage from "./pages/admin/AdminUniversitiesPage";
+import AdminCoursesPage from "./pages/admin/AdminCoursesPage";
+import AdminBlogPage from "./pages/admin/AdminBlogPage";
+import AdminPodcastsPage from "./pages/admin/AdminPodcastsPage";
+import AdminBooksPage from "./pages/admin/AdminBooksPage";
+import AdminVideosPage from "./pages/admin/AdminVideosPage";
+import AdminBadgesPage from "./pages/admin/AdminBadgesPage";
+import AdminNotificationsPage from "./pages/admin/AdminNotificationsPage";
+import AdminExtracurricularsPage from "./pages/admin/AdminExtracurricularsPage";
+import AdminMajorsPage from "./pages/admin/AdminMajorsPage";
+import AdminScholarshipsPage from "./pages/admin/AdminScholarshipsPage";
+import AdminInternshipsPage from "./pages/admin/AdminInternshipsPage";
+
 const queryClient = new QueryClient();
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -78,6 +94,22 @@ const AppRoutes = () => (
     <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
     <Route path="/onboarding" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+    
+    {/* Admin Routes - Protected by AdminLayout which checks role */}
+    <Route path="/admin" element={<AdminDashboard />} />
+    <Route path="/admin/users" element={<AdminUsersPage />} />
+    <Route path="/admin/universities" element={<AdminUniversitiesPage />} />
+    <Route path="/admin/majors" element={<AdminMajorsPage />} />
+    <Route path="/admin/courses" element={<AdminCoursesPage />} />
+    <Route path="/admin/videos" element={<AdminVideosPage />} />
+    <Route path="/admin/extracurriculars" element={<AdminExtracurricularsPage />} />
+    <Route path="/admin/scholarships" element={<AdminScholarshipsPage />} />
+    <Route path="/admin/internships" element={<AdminInternshipsPage />} />
+    <Route path="/admin/blog" element={<AdminBlogPage />} />
+    <Route path="/admin/podcasts" element={<AdminPodcastsPage />} />
+    <Route path="/admin/books" element={<AdminBooksPage />} />
+    <Route path="/admin/badges" element={<AdminBadgesPage />} />
+    <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
     
     <Route path="*" element={<NotFound />} />
   </Routes>
