@@ -35,7 +35,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
-import { LanguageSwitcher } from "./LanguageSwitcher";
+
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -155,9 +155,7 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4 space-y-3">
-        {!collapsed && <LanguageSwitcher variant="default" className="w-full justify-start" />}
-        {collapsed && <LanguageSwitcher variant="minimal" />}
+      <SidebarFooter className="p-4">
         {!user && !collapsed && (
           <Link to="/auth">
             <Button className="w-full">{t("nav.login")}</Button>
