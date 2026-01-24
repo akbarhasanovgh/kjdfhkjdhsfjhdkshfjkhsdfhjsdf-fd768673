@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { GraduationCap, Loader2, Mail, Lock, User, Send } from "lucide-react";
 import { z } from "zod";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+
 
 export default function AuthPage() {
   const { t } = useTranslation();
@@ -94,11 +94,6 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      {/* Language switcher in corner */}
-      <div className="absolute top-4 right-4">
-        <LanguageSwitcher />
-      </div>
-      
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
