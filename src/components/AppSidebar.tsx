@@ -38,6 +38,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
+import { ThemeToggle } from "./ThemeToggle";
 
 
 export function AppSidebar() {
@@ -161,7 +162,8 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 space-y-2">
+        <ThemeToggle collapsed={collapsed} />
         {!user && !collapsed && (
           <Link to="/auth">
             <Button className="w-full">{t("nav.login")}</Button>
