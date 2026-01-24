@@ -1181,44 +1181,23 @@ export type Database = {
       }
     }
     Views: {
-      mates_public: {
-        Row: {
-          country: string | null
-          field_of_study: string | null
-          full_name: string | null
-          id: string | null
-          ielts_score: number | null
-          sat_score: number | null
-          target_countries: string[] | null
-          telegram_username: string | null
-          user_id: string | null
-        }
-        Insert: {
-          country?: string | null
-          field_of_study?: string | null
-          full_name?: string | null
-          id?: string | null
-          ielts_score?: number | null
-          sat_score?: number | null
-          target_countries?: string[] | null
-          telegram_username?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          country?: string | null
-          field_of_study?: string | null
-          full_name?: string | null
-          id?: string | null
-          ielts_score?: number | null
-          sat_score?: number | null
-          target_countries?: string[] | null
-          telegram_username?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
+      get_visible_mates: {
+        Args: { current_user_id: string }
+        Returns: {
+          country: string
+          field_of_study: string
+          full_name: string
+          id: string
+          ielts_score: number
+          sat_score: number
+          target_countries: string[]
+          telegram_username: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
