@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { NavLink } from "@/components/NavLink";
 import {
   GraduationCap,
@@ -34,38 +35,10 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
-
-const exploreItems = [
-  { title: "Universities", url: "/explore/universities", icon: Building2 },
-  { title: "Majors", url: "/explore/majors", icon: GraduationCap },
-  { title: "Scholarships", url: "/explore/scholarships", icon: Award },
-  { title: "Internships", url: "/explore/internships", icon: Briefcase },
-  { title: "Mates", url: "/explore/mates", icon: Users },
-];
-
-const toolsItems = [
-  { title: "AI Advisor", url: "/advisor", icon: Bot },
-  { title: "Extracurriculars", url: "/extracurriculars", icon: Lightbulb },
-];
-
-const learningItems = [
-  { title: "Courses", url: "/learning/courses", icon: BookOpen },
-  { title: "Notebook", url: "/learning/notebook", icon: Notebook },
-  { title: "Productivity", url: "/learning/productivity", icon: ListTodo },
-];
-
-const contentItems = [
-  { title: "Blog", url: "/blog", icon: FileText },
-  { title: "Podcasts", url: "/podcasts", icon: Headphones },
-  { title: "Books", url: "/books", icon: Book },
-];
-
-const accountItems = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Profile", url: "/profile", icon: User },
-];
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function AppSidebar() {
+  const { t } = useTranslation();
   const { state } = useSidebar();
   const location = useLocation();
   const { user } = useAuth();
@@ -73,9 +46,39 @@ export function AppSidebar() {
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
+  const exploreItems = [
+    { title: t("nav.universities"), url: "/explore/universities", icon: Building2 },
+    { title: t("nav.majors"), url: "/explore/majors", icon: GraduationCap },
+    { title: t("nav.scholarships"), url: "/explore/scholarships", icon: Award },
+    { title: t("nav.internships"), url: "/explore/internships", icon: Briefcase },
+    { title: t("nav.mates"), url: "/explore/mates", icon: Users },
+  ];
+
+  const toolsItems = [
+    { title: t("nav.advisor"), url: "/advisor", icon: Bot },
+    { title: t("nav.extracurriculars"), url: "/extracurriculars", icon: Lightbulb },
+  ];
+
+  const learningItems = [
+    { title: t("nav.courses"), url: "/learning/courses", icon: BookOpen },
+    { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
+    { title: t("nav.productivity"), url: "/learning/productivity", icon: ListTodo },
+  ];
+
+  const contentItems = [
+    { title: t("nav.blog"), url: "/blog", icon: FileText },
+    { title: t("nav.podcasts"), url: "/podcasts", icon: Headphones },
+    { title: t("nav.books"), url: "/books", icon: Book },
+  ];
+
+  const accountItems = [
+    { title: t("nav.dashboard"), url: "/dashboard", icon: LayoutDashboard },
+    { title: t("nav.profile"), url: "/profile", icon: User },
+  ];
+
   const renderMenuItems = (items: typeof exploreItems) =>
     items.map((item) => (
-      <SidebarMenuItem key={item.title}>
+      <SidebarMenuItem key={item.url}>
         <SidebarMenuButton asChild isActive={isActive(item.url)}>
           <NavLink to={item.url} className="flex items-center gap-3">
             <item.icon className="h-4 w-4 shrink-0" />
@@ -103,7 +106,7 @@ export function AppSidebar() {
             <Link to="/search">
               <Button variant="outline" className="w-full justify-start gap-2 text-muted-foreground">
                 <Search className="h-4 w-4" />
-                Search...
+                {t("common.search")}...
               </Button>
             </Link>
           </div>
@@ -111,7 +114,7 @@ export function AppSidebar() {
 
         {/* Explore */}
         <SidebarGroup>
-          <SidebarGroupLabel>Explore</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("nav.explore")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderMenuItems(exploreItems)}</SidebarMenu>
           </SidebarGroupContent>
@@ -119,7 +122,7 @@ export function AppSidebar() {
 
         {/* AI Tools */}
         <SidebarGroup>
-          <SidebarGroupLabel>AI Tools</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("nav.tools")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderMenuItems(toolsItems)}</SidebarMenu>
           </SidebarGroupContent>
@@ -127,7 +130,7 @@ export function AppSidebar() {
 
         {/* Learning */}
         <SidebarGroup>
-          <SidebarGroupLabel>Learning</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("nav.learning")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderMenuItems(learningItems)}</SidebarMenu>
           </SidebarGroupContent>
@@ -135,7 +138,7 @@ export function AppSidebar() {
 
         {/* Content */}
         <SidebarGroup>
-          <SidebarGroupLabel>Content</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("nav.content")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderMenuItems(contentItems)}</SidebarMenu>
           </SidebarGroupContent>
@@ -144,7 +147,7 @@ export function AppSidebar() {
         {/* Account - Only show if logged in */}
         {user && (
           <SidebarGroup>
-            <SidebarGroupLabel>Account</SidebarGroupLabel>
+            <SidebarGroupLabel>{t("nav.account")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{renderMenuItems(accountItems)}</SidebarMenu>
             </SidebarGroupContent>
@@ -152,10 +155,12 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 space-y-3">
+        {!collapsed && <LanguageSwitcher variant="default" className="w-full justify-start" />}
+        {collapsed && <LanguageSwitcher variant="minimal" />}
         {!user && !collapsed && (
           <Link to="/auth">
-            <Button className="w-full">Sign In</Button>
+            <Button className="w-full">{t("nav.login")}</Button>
           </Link>
         )}
       </SidebarFooter>
