@@ -21,7 +21,13 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
     
     setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
-    document.documentElement.classList.toggle("dark", newTheme === "dark");
+    
+    // Properly set/remove dark class
+    if (newTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
     
     // Remove transition class after animation completes
     setTimeout(() => {
