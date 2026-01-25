@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/hooks/useTheme";
+import { usePrefetch } from "@/hooks/usePrefetch";
 import { motion } from "framer-motion";
 import { GraduationCap, LogOut, User, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ function HeaderThemeToggle() {
 
 export function Header() {
   const { user, signOut } = useAuth();
+  const { prefetchOnHover } = usePrefetch();
 
   return (
     <motion.header
@@ -58,22 +60,22 @@ export function Header() {
           
           {user ? (
             <>
-              <Link to="/dashboard">
+              <Link to="/dashboard" {...prefetchOnHover("/dashboard")}>
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
                   Dashboard
                 </Button>
               </Link>
-              <Link to="/explore/universities">
+              <Link to="/explore/universities" {...prefetchOnHover("/explore/universities")}>
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
                   Universities
                 </Button>
               </Link>
-              <Link to="/advisor">
+              <Link to="/advisor" {...prefetchOnHover("/advisor")}>
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
                   AI Advisor
                 </Button>
               </Link>
-              <Link to="/profile">
+              <Link to="/profile" {...prefetchOnHover("/profile")}>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
                   <User className="w-4 h-4" />
                 </Button>
