@@ -1,12 +1,11 @@
 import { useState, useCallback } from "react";
 import { Profile } from "./useProfile";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
-
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`;
 
 export function useAIAdvisor(profile: Profile | null) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -31,11 +30,18 @@ export function useAIAdvisor(profile: Profile | null) {
     };
 
     try {
-      const resp = await fetch(CHAT_URL, {
+      // Get the current session for proper authentication
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.access_token) {
+        throw new Error("Not authenticated");
+      }
+
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          "Authorization": `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({ 
           messages: [...messages, userMsg],
@@ -54,8 +60,13 @@ export function useAIAdvisor(profile: Profile | null) {
         }),
       });
 
-      if (!resp.ok || !resp.body) {
-        throw new Error("Failed to get response");
+      if (!resp.ok) {
+        const errorData = await resp.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to get response");
+      }
+      
+      if (!resp.body) {
+        throw new Error("No response body");
       }
 
       const reader = resp.body.getReader();
@@ -95,9 +106,10 @@ export function useAIAdvisor(profile: Profile | null) {
       }
     } catch (error) {
       console.error("AI Advisor error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       setMessages(prev => [
         ...prev,
-        { role: "assistant", content: "Sorry, I encountered an error. Please try again." },
+        { role: "assistant", content: `Sorry, I encountered an error: ${errorMessage}. Please try again.` },
       ]);
     } finally {
       setIsLoading(false);

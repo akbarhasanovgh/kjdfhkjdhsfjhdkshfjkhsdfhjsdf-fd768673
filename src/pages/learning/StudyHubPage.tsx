@@ -16,24 +16,28 @@ import { useCourses } from "@/hooks/useCourses";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 
-// Fetch video counts for all courses
+// Fetch video counts for all courses - ensure fresh data
 function useCourseVideoCounts() {
   return useQuery({
     queryKey: ["learning-video-counts"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("learning_videos")
-        .select("course_id");
+        .select("course_id, id");
 
       if (error) throw error;
 
       // Count videos per course
       const counts: Record<string, number> = {};
-      data.forEach((video) => {
-        counts[video.course_id] = (counts[video.course_id] || 0) + 1;
-      });
+      if (data && data.length > 0) {
+        data.forEach((video) => {
+          counts[video.course_id] = (counts[video.course_id] || 0) + 1;
+        });
+      }
       return counts;
     },
+    staleTime: 0, // Always refetch to get fresh counts
+    refetchOnMount: true,
   });
 }
 
