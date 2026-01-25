@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -52,6 +53,7 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
 
 export function useSubscription() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const { data: subscription, isLoading: subscriptionLoading } = useQuery({
     queryKey: ["subscription", user?.id],
@@ -74,6 +76,32 @@ export function useSubscription() {
     },
     enabled: !!user,
   });
+
+  // Real-time subscription to user_subscriptions changes
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel(`subscription-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'user_subscriptions',
+          filter: `user_id=eq.${user.id}`,
+        },
+        () => {
+          // Invalidate and refetch subscription when it changes
+          queryClient.invalidateQueries({ queryKey: ["subscription", user.id] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, queryClient]);
 
   const { data: usage, isLoading: usageLoading } = useQuery({
     queryKey: ["usage", user?.id],
