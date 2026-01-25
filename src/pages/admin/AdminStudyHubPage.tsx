@@ -55,6 +55,22 @@ interface PlaylistData {
   videos: PlaylistVideo[];
 }
 
+const CATEGORY_OPTIONS = [
+  { value: "Computer Science", label: "Computer Science" },
+  { value: "Filmmaking", label: "Filmmaking" },
+  { value: "Politics", label: "Politics" },
+  { value: "Engineering", label: "Engineering" },
+  { value: "Humanitarian", label: "Humanitarian" },
+  { value: "Art", label: "Art" },
+  { value: "Science", label: "Science" },
+  { value: "Biology", label: "Biology" },
+  { value: "SAT Prep", label: "SAT Prep" },
+  { value: "IELTS Prep", label: "IELTS Prep" },
+  { value: "TOEFL Prep", label: "TOEFL Prep" },
+  { value: "Essay Writing", label: "Essay Writing" },
+  { value: "Other", label: "Other" },
+];
+
 const courseFields: FieldConfig[] = [
   { name: "title", label: "Course Title", type: "text", required: true, placeholder: "Introduction to Calculus" },
   { name: "description", label: "Description", type: "textarea", placeholder: "Course description..." },
@@ -63,17 +79,7 @@ const courseFields: FieldConfig[] = [
     label: "Category", 
     type: "select",
     required: true,
-    options: [
-      { value: "Math", label: "Math" },
-      { value: "Science", label: "Science" },
-      { value: "English", label: "English" },
-      { value: "SAT Prep", label: "SAT Prep" },
-      { value: "TOEFL Prep", label: "TOEFL Prep" },
-      { value: "IELTS Prep", label: "IELTS Prep" },
-      { value: "Essay Writing", label: "Essay Writing" },
-      { value: "College Apps", label: "College Apps" },
-      { value: "Programming", label: "Programming" },
-    ]
+    options: CATEGORY_OPTIONS
   },
   { 
     name: "level", 
@@ -89,18 +95,6 @@ const courseFields: FieldConfig[] = [
   { name: "thumbnail_url", label: "Thumbnail URL", type: "text", placeholder: "https://..." },
   { name: "total_duration", label: "Total Duration", type: "text", placeholder: "10 hours" },
   { name: "is_featured", label: "Featured Course", type: "switch" },
-];
-
-const CATEGORY_OPTIONS = [
-  { value: "Math", label: "Math" },
-  { value: "Science", label: "Science" },
-  { value: "English", label: "English" },
-  { value: "SAT Prep", label: "SAT Prep" },
-  { value: "TOEFL Prep", label: "TOEFL Prep" },
-  { value: "IELTS Prep", label: "IELTS Prep" },
-  { value: "Essay Writing", label: "Essay Writing" },
-  { value: "College Apps", label: "College Apps" },
-  { value: "Programming", label: "Programming" },
 ];
 
 const LEVEL_OPTIONS = [

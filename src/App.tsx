@@ -41,6 +41,7 @@ const DictionaryPage = lazy(() => import("./pages/learning/DictionaryPage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const PodcastsPage = lazy(() => import("./pages/PodcastsPage"));
+const PodcastPlayerPage = lazy(() => import("./pages/PodcastPlayerPage"));
 const BooksPage = lazy(() => import("./pages/BooksPage"));
 
 // Search
@@ -55,7 +56,7 @@ const AdminCoursesPage = lazy(() => import("./pages/admin/AdminCoursesPage"));
 const AdminStudyHubPage = lazy(() => import("./pages/admin/AdminStudyHubPage"));
 const AdminMockTestsPage = lazy(() => import("./pages/admin/AdminMockTestsPage"));
 const AdminBlogPage = lazy(() => import("./pages/admin/AdminBlogPage"));
-const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastsPage"));
+const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastSeriesPage"));
 const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
 const AdminVideosPage = lazy(() => import("./pages/admin/AdminVideosPage"));
 const AdminBadgesPage = lazy(() => import("./pages/admin/AdminBadgesPage"));
@@ -134,6 +135,7 @@ const AppRoutes = () => (
     <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
     <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
     <Route path="/podcasts" element={<SuspenseWrapper><PodcastsPage /></SuspenseWrapper>} />
+    <Route path="/podcasts/:id" element={<SuspenseWrapper><PodcastPlayerPage /></SuspenseWrapper>} />
     <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
     
     {/* Account */}
