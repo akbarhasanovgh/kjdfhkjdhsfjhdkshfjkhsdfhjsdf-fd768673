@@ -39,6 +39,7 @@ const DictionaryPage = lazy(() => import("./pages/learning/DictionaryPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const PodcastsPage = lazy(() => import("./pages/PodcastsPage"));
 const BooksPage = lazy(() => import("./pages/BooksPage"));
 
@@ -131,6 +132,7 @@ const AppRoutes = () => (
     
     {/* Content */}
     <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
+    <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
     <Route path="/podcasts" element={<SuspenseWrapper><PodcastsPage /></SuspenseWrapper>} />
     <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
     
