@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, memo, useCallback } from "react";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { useAuth } from "@/lib/auth";
@@ -8,71 +8,82 @@ import { Link } from "react-router-dom";
 import { useTrackPageView } from "@/hooks/useAnalytics";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 interface SidebarLayoutProps {
   children: ReactNode;
 }
 
-export function SidebarLayout({ children }: SidebarLayoutProps) {
+function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
   const { user, signOut } = useAuth();
   
   // Track page views for analytics
   useTrackPageView();
+
+  const handleSignOut = useCallback(() => {
+    signOut();
+  }, [signOut]);
 
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <AppSidebar />
         <SidebarInset className="flex-1 flex flex-col">
-          {/* Header */}
+          {/* Header - Optimized with reduced backdrop blur for performance */}
           <header className={cn(
-            "h-14 border-b border-border/50",
-            "flex items-center justify-between px-4",
+            "h-12 border-b border-border/40",
+            "flex items-center justify-between px-3",
             "sticky top-0 z-40",
-            "bg-background/80 backdrop-blur-md",
-            "supports-[backdrop-filter]:bg-background/60"
+            "bg-background/95 backdrop-blur-sm",
           )}>
-            <div className="flex items-center gap-2">
-              <SidebarTrigger className={cn(
-                "h-9 w-9",
-                "hover:bg-accent/10 hover:text-accent",
-                "transition-colors duration-200"
-              )}>
-                <Menu className="h-4 w-4" />
-              </SidebarTrigger>
-            </div>
+            <SidebarTrigger className={cn(
+              "h-8 w-8 rounded-md",
+              "hover:bg-accent/10 active:scale-95",
+              "transition-all duration-150"
+            )}>
+              <Menu className="h-4 w-4" />
+            </SidebarTrigger>
             
-            <div className="flex items-center gap-1">
-              {user && (
-                <>
-                  <Link to="/profile">
+            {user && (
+              <div className="flex items-center gap-1">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link to="/profile">
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        className={cn(
+                          "h-8 w-8 rounded-md",
+                          "hover:bg-accent/10 active:scale-95",
+                          "transition-all duration-150"
+                        )}
+                      >
+                        <User className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Profile</TooltipContent>
+                </Tooltip>
+                
+                <Tooltip>
+                  <TooltipTrigger asChild>
                     <Button 
                       variant="ghost" 
-                      size="icon"
+                      size="icon" 
+                      onClick={handleSignOut}
                       className={cn(
-                        "h-9 w-9 rounded-lg",
-                        "hover:bg-accent/10 hover:text-accent",
-                        "transition-colors duration-200"
+                        "h-8 w-8 rounded-md",
+                        "hover:bg-destructive/10 hover:text-destructive active:scale-95",
+                        "transition-all duration-150"
                       )}
                     >
-                      <User className="h-4 w-4" />
+                      <LogOut className="h-4 w-4" />
                     </Button>
-                  </Link>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={signOut}
-                    className={cn(
-                      "h-9 w-9 rounded-lg",
-                      "hover:bg-destructive/10 hover:text-destructive",
-                      "transition-colors duration-200"
-                    )}
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </Button>
-                </>
-              )}
-            </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Sign Out</TooltipContent>
+                </Tooltip>
+              </div>
+            )}
           </header>
           
           {/* Main Content */}
@@ -86,3 +97,6 @@ export function SidebarLayout({ children }: SidebarLayoutProps) {
     </SidebarProvider>
   );
 }
+
+// Memoize the layout to prevent unnecessary re-renders
+export const SidebarLayout = memo(SidebarLayoutComponent);

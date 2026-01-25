@@ -1,70 +1,101 @@
-import { useEffect } from "react";
+import { useEffect, Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { FullPageLoader } from "@/components/LoadingSpinner";
+
+// Eagerly load critical pages
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import Profile from "./pages/Profile";
-import Advisor from "./pages/Advisor";
 import NotFound from "./pages/NotFound";
 
+// Lazy load all other pages for faster initial load
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Advisor = lazy(() => import("./pages/Advisor"));
+
 // Explore pages
-import UniversitiesPage from "./pages/explore/UniversitiesPage";
-import MajorsPage from "./pages/explore/MajorsPage";
-import ScholarshipsPage from "./pages/explore/ScholarshipsPage";
-import InternshipsPage from "./pages/explore/InternshipsPage";
-import MatesPage from "./pages/explore/MatesPage";
+const UniversitiesPage = lazy(() => import("./pages/explore/UniversitiesPage"));
+const MajorsPage = lazy(() => import("./pages/explore/MajorsPage"));
+const ScholarshipsPage = lazy(() => import("./pages/explore/ScholarshipsPage"));
+const InternshipsPage = lazy(() => import("./pages/explore/InternshipsPage"));
+const MatesPage = lazy(() => import("./pages/explore/MatesPage"));
 
 // Tools pages
-import ExtracurricularsPage from "./pages/ExtracurricularsPage";
+const ExtracurricularsPage = lazy(() => import("./pages/ExtracurricularsPage"));
 
 // Learning pages
-import CoursesPage from "./pages/learning/CoursesPage";
-import StudyHubPage from "./pages/learning/StudyHubPage";
-import CoursePlayerPage from "./pages/learning/CoursePlayerPage";
-import NotebookPage from "./pages/learning/NotebookPage";
-import ProductivityPage from "./pages/learning/ProductivityPage";
-import MockTestsPage from "./pages/learning/MockTestsPage";
-import DictionaryPage from "./pages/learning/DictionaryPage";
+const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
+const StudyHubPage = lazy(() => import("./pages/learning/StudyHubPage"));
+const CoursePlayerPage = lazy(() => import("./pages/learning/CoursePlayerPage"));
+const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
+const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
+const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
+const DictionaryPage = lazy(() => import("./pages/learning/DictionaryPage"));
 
 // Content pages
-import BlogPage from "./pages/BlogPage";
-import PodcastsPage from "./pages/PodcastsPage";
-import BooksPage from "./pages/BooksPage";
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const PodcastsPage = lazy(() => import("./pages/PodcastsPage"));
+const BooksPage = lazy(() => import("./pages/BooksPage"));
 
 // Search
-import SearchPage from "./pages/SearchPage";
+const SearchPage = lazy(() => import("./pages/SearchPage"));
 
 // Admin pages
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminAnalyticsPage from "./pages/admin/AdminAnalyticsPage";
-import AdminUsersPage from "./pages/admin/AdminUsersPage";
-import AdminUniversitiesPage from "./pages/admin/AdminUniversitiesPage";
-import AdminCoursesPage from "./pages/admin/AdminCoursesPage";
-import AdminStudyHubPage from "./pages/admin/AdminStudyHubPage";
-import AdminMockTestsPage from "./pages/admin/AdminMockTestsPage";
-import AdminBlogPage from "./pages/admin/AdminBlogPage";
-import AdminPodcastsPage from "./pages/admin/AdminPodcastsPage";
-import AdminBooksPage from "./pages/admin/AdminBooksPage";
-import AdminVideosPage from "./pages/admin/AdminVideosPage";
-import AdminBadgesPage from "./pages/admin/AdminBadgesPage";
-import AdminNotificationsPage from "./pages/admin/AdminNotificationsPage";
-import AdminExtracurricularsPage from "./pages/admin/AdminExtracurricularsPage";
-import AdminMajorsPage from "./pages/admin/AdminMajorsPage";
-import AdminScholarshipsPage from "./pages/admin/AdminScholarshipsPage";
-import AdminInternshipsPage from "./pages/admin/AdminInternshipsPage";
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminAnalyticsPage = lazy(() => import("./pages/admin/AdminAnalyticsPage"));
+const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
+const AdminUniversitiesPage = lazy(() => import("./pages/admin/AdminUniversitiesPage"));
+const AdminCoursesPage = lazy(() => import("./pages/admin/AdminCoursesPage"));
+const AdminStudyHubPage = lazy(() => import("./pages/admin/AdminStudyHubPage"));
+const AdminMockTestsPage = lazy(() => import("./pages/admin/AdminMockTestsPage"));
+const AdminBlogPage = lazy(() => import("./pages/admin/AdminBlogPage"));
+const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastsPage"));
+const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
+const AdminVideosPage = lazy(() => import("./pages/admin/AdminVideosPage"));
+const AdminBadgesPage = lazy(() => import("./pages/admin/AdminBadgesPage"));
+const AdminNotificationsPage = lazy(() => import("./pages/admin/AdminNotificationsPage"));
+const AdminExtracurricularsPage = lazy(() => import("./pages/admin/AdminExtracurricularsPage"));
+const AdminMajorsPage = lazy(() => import("./pages/admin/AdminMajorsPage"));
+const AdminScholarshipsPage = lazy(() => import("./pages/admin/AdminScholarshipsPage"));
+const AdminInternshipsPage = lazy(() => import("./pages/admin/AdminInternshipsPage"));
 
-const queryClient = new QueryClient();
+// Optimized QueryClient with better caching
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 30, // 30 minutes (formerly cacheTime)
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
-  if (!user) return <Navigate to="/auth" replace />;
+  
+  if (loading) {
+    return <FullPageLoader text="Authenticating..." />;
+  }
+  
+  if (!user) {
+    return <Navigate to="/auth" replace />;
+  }
+  
   return <>{children}</>;
+}
+
+// Suspense wrapper with nice loading state
+function SuspenseWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<FullPageLoader />}>
+      {children}
+    </Suspense>
+  );
 }
 
 const AppRoutes = () => (
@@ -73,58 +104,58 @@ const AppRoutes = () => (
     <Route path="/auth" element={<Auth />} />
     
     {/* Explore routes */}
-    <Route path="/explore/universities" element={<UniversitiesPage />} />
-    <Route path="/explore/majors" element={<MajorsPage />} />
-    <Route path="/explore/scholarships" element={<ScholarshipsPage />} />
-    <Route path="/explore/internships" element={<InternshipsPage />} />
-    <Route path="/explore/mates" element={<ProtectedRoute><MatesPage /></ProtectedRoute>} />
+    <Route path="/explore/universities" element={<SuspenseWrapper><UniversitiesPage /></SuspenseWrapper>} />
+    <Route path="/explore/majors" element={<SuspenseWrapper><MajorsPage /></SuspenseWrapper>} />
+    <Route path="/explore/scholarships" element={<SuspenseWrapper><ScholarshipsPage /></SuspenseWrapper>} />
+    <Route path="/explore/internships" element={<SuspenseWrapper><InternshipsPage /></SuspenseWrapper>} />
+    <Route path="/explore/mates" element={<ProtectedRoute><SuspenseWrapper><MatesPage /></SuspenseWrapper></ProtectedRoute>} />
     <Route path="/universities" element={<Navigate to="/explore/universities" replace />} />
     
     {/* Search */}
-    <Route path="/search" element={<SearchPage />} />
+    <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
     
     {/* Tools */}
-    <Route path="/advisor" element={<ProtectedRoute><Advisor /></ProtectedRoute>} />
-    <Route path="/extracurriculars" element={<ExtracurricularsPage />} />
+    <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
+    <Route path="/extracurriculars" element={<SuspenseWrapper><ExtracurricularsPage /></SuspenseWrapper>} />
     
     {/* Learning */}
-    <Route path="/learning/courses" element={<CoursesPage />} />
-    <Route path="/learning/study" element={<StudyHubPage />} />
-    <Route path="/learning/study/:courseId" element={<CoursePlayerPage />} />
-    <Route path="/learning/mock-tests" element={<ProtectedRoute><MockTestsPage /></ProtectedRoute>} />
-    <Route path="/learning/dictionary" element={<DictionaryPage />} />
-    <Route path="/learning/notebook" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />
-    <Route path="/learning/notebook/:id" element={<ProtectedRoute><NotebookPage /></ProtectedRoute>} />
-    <Route path="/learning/productivity" element={<ProtectedRoute><ProductivityPage /></ProtectedRoute>} />
+    <Route path="/learning/courses" element={<SuspenseWrapper><CoursesPage /></SuspenseWrapper>} />
+    <Route path="/learning/study" element={<SuspenseWrapper><StudyHubPage /></SuspenseWrapper>} />
+    <Route path="/learning/study/:courseId" element={<SuspenseWrapper><CoursePlayerPage /></SuspenseWrapper>} />
+    <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
+    <Route path="/learning/dictionary" element={<SuspenseWrapper><DictionaryPage /></SuspenseWrapper>} />
+    <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+    <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+    <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
     
     {/* Content */}
-    <Route path="/blog" element={<BlogPage />} />
-    <Route path="/podcasts" element={<PodcastsPage />} />
-    <Route path="/books" element={<BooksPage />} />
+    <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
+    <Route path="/podcasts" element={<SuspenseWrapper><PodcastsPage /></SuspenseWrapper>} />
+    <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
     
     {/* Account */}
-    <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-    <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-    <Route path="/onboarding" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+    <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
+    <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+    <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
     
-    {/* Admin Routes - Protected by AdminLayout which checks role */}
-    <Route path="/admin" element={<AdminDashboard />} />
-    <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-    <Route path="/admin/users" element={<AdminUsersPage />} />
-    <Route path="/admin/universities" element={<AdminUniversitiesPage />} />
-    <Route path="/admin/majors" element={<AdminMajorsPage />} />
-    <Route path="/admin/courses" element={<AdminCoursesPage />} />
-    <Route path="/admin/study-hub" element={<AdminStudyHubPage />} />
-    <Route path="/admin/mock-tests" element={<AdminMockTestsPage />} />
-    <Route path="/admin/videos" element={<AdminVideosPage />} />
-    <Route path="/admin/extracurriculars" element={<AdminExtracurricularsPage />} />
-    <Route path="/admin/scholarships" element={<AdminScholarshipsPage />} />
-    <Route path="/admin/internships" element={<AdminInternshipsPage />} />
-    <Route path="/admin/blog" element={<AdminBlogPage />} />
-    <Route path="/admin/podcasts" element={<AdminPodcastsPage />} />
-    <Route path="/admin/books" element={<AdminBooksPage />} />
-    <Route path="/admin/badges" element={<AdminBadgesPage />} />
-    <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+    {/* Admin Routes */}
+    <Route path="/admin" element={<SuspenseWrapper><AdminDashboard /></SuspenseWrapper>} />
+    <Route path="/admin/analytics" element={<SuspenseWrapper><AdminAnalyticsPage /></SuspenseWrapper>} />
+    <Route path="/admin/users" element={<SuspenseWrapper><AdminUsersPage /></SuspenseWrapper>} />
+    <Route path="/admin/universities" element={<SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper>} />
+    <Route path="/admin/majors" element={<SuspenseWrapper><AdminMajorsPage /></SuspenseWrapper>} />
+    <Route path="/admin/courses" element={<SuspenseWrapper><AdminCoursesPage /></SuspenseWrapper>} />
+    <Route path="/admin/study-hub" element={<SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper>} />
+    <Route path="/admin/mock-tests" element={<SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper>} />
+    <Route path="/admin/videos" element={<SuspenseWrapper><AdminVideosPage /></SuspenseWrapper>} />
+    <Route path="/admin/extracurriculars" element={<SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper>} />
+    <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
+    <Route path="/admin/internships" element={<SuspenseWrapper><AdminInternshipsPage /></SuspenseWrapper>} />
+    <Route path="/admin/blog" element={<SuspenseWrapper><AdminBlogPage /></SuspenseWrapper>} />
+    <Route path="/admin/podcasts" element={<SuspenseWrapper><AdminPodcastsPage /></SuspenseWrapper>} />
+    <Route path="/admin/books" element={<SuspenseWrapper><AdminBooksPage /></SuspenseWrapper>} />
+    <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
+    <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
     
     <Route path="*" element={<NotFound />} />
   </Routes>
@@ -149,9 +180,9 @@ function ThemeInitializer({ children }: { children: React.ReactNode }) {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeInitializer>
-      <TooltipProvider>
+      <TooltipProvider delayDuration={200}>
         <Toaster />
-        <Sonner />
+        <Sonner position="top-center" richColors closeButton />
         <BrowserRouter>
           <AuthProvider>
             <AppRoutes />
