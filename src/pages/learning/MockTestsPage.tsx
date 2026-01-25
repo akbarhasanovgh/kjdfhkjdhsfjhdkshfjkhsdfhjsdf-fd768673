@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Play, Clock, Trophy, Target, ChevronRight, BookOpen } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { satTest, toeflTest, ieltsTest, MockTest } from "@/data/mockTestQuestions";
@@ -11,6 +11,92 @@ import { MockTestRunner } from "@/components/learning/MockTestRunner";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useMockTestResults } from "@/hooks/useMockTests";
 import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
+
+// Memoized test card for better performance
+const TestCard = memo(({ 
+  test, 
+  gradient, 
+  description, 
+  scoreRange, 
+  latestScore,
+  onStart,
+  index
+}: {
+  test: MockTest;
+  gradient: string;
+  description: string;
+  scoreRange: string;
+  latestScore: { score: number; max: number; percent: number } | null;
+  onStart: () => void;
+  index: number;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: index * 0.05, duration: 0.2 }}
+  >
+    <Card className={cn(
+      "overflow-hidden h-full flex flex-col",
+      "hover:shadow-lg hover:border-accent/20",
+      "transition-all duration-150 card-interactive"
+    )}>
+      <div className={cn("h-2 bg-gradient-to-r", gradient)} />
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg">{test.name}</CardTitle>
+          <Badge variant="outline" className="uppercase font-bold text-[10px]">
+            {test.type}
+          </Badge>
+        </div>
+        <CardDescription className="text-sm">{description}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex-1 flex flex-col pt-0">
+        <div className="grid grid-cols-3 gap-2 mb-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5" />
+            <span>{test.totalTime}m</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Target className="h-3.5 w-3.5" />
+            <span>{test.sections.reduce((acc, s) => acc + s.questions.length, 0)} Q</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Trophy className="h-3.5 w-3.5" />
+            <span>{scoreRange}</span>
+          </div>
+        </div>
+
+        {latestScore && (
+          <div className="bg-muted/50 rounded-lg p-2.5 mb-3">
+            <p className="text-[10px] text-muted-foreground mb-0.5">Latest Score</p>
+            <div className="flex items-baseline gap-2">
+              <span className="text-xl font-bold">{latestScore.percent}%</span>
+              <span className="text-xs text-muted-foreground">
+                ({latestScore.score}/{latestScore.max})
+              </span>
+            </div>
+          </div>
+        )}
+
+        <Button 
+          className={cn(
+            "w-full mt-auto bg-gradient-to-r hover:opacity-90",
+            "press-effect",
+            gradient
+          )}
+          onClick={onStart}
+        >
+          <Play className="h-4 w-4 mr-2" />
+          Start Test
+          <ChevronRight className="h-4 w-4 ml-1" />
+        </Button>
+      </CardContent>
+    </Card>
+  </motion.div>
+));
+
+TestCard.displayName = "TestCard";
 
 export default function MockTestsPage() {
   const { user } = useAuth();
@@ -21,21 +107,18 @@ export default function MockTestsPage() {
   const tests = [
     { 
       test: satTest, 
-      color: "bg-blue-500",
       gradient: "from-blue-500 to-indigo-600",
       description: "Scholastic Assessment Test - College admission in the US",
       scoreRange: "400-1600"
     },
     { 
       test: toeflTest, 
-      color: "bg-amber-500",
       gradient: "from-amber-500 to-orange-600",
       description: "Test of English as a Foreign Language",
       scoreRange: "0-120"
     },
     { 
       test: ieltsTest, 
-      color: "bg-emerald-500",
       gradient: "from-emerald-500 to-teal-600",
       description: "International English Language Testing System",
       scoreRange: "0-9"
@@ -56,7 +139,7 @@ export default function MockTestsPage() {
           <h2 className="text-xl font-semibold mb-2">Sign in to take Mock Tests</h2>
           <p className="text-muted-foreground mb-4">Track your progress and save your results</p>
           <Link to="/auth">
-            <Button>Sign In</Button>
+            <Button className="press-effect">Sign In</Button>
           </Link>
         </div>
       </SidebarLayout>
@@ -79,7 +162,7 @@ export default function MockTestsPage() {
   if (showResults) {
     return (
       <SidebarLayout>
-        <div className="p-6">
+        <div className="p-4 md:p-6">
           <MockTestResults onBack={() => setShowResults(false)} />
         </div>
       </SidebarLayout>
@@ -88,124 +171,56 @@ export default function MockTestsPage() {
 
   return (
     <SidebarLayout>
-      <div className="p-6 max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-3xl font-bold">Mock Tests</h1>
-            <Button variant="outline" onClick={() => setShowResults(true)}>
-              <Trophy className="h-4 w-4 mr-2" />
-              View Results
-            </Button>
+      <div className="p-4 md:p-6 max-w-5xl mx-auto">
+        {/* Header - Simplified */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold">Mock Tests</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Practice with real test-format questions
+            </p>
           </div>
-          <p className="text-muted-foreground">
-            Practice with real test-format questions and track your improvement
-          </p>
-        </motion.div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          <AnimatePresence>
-            {tests.map(({ test, gradient, description, scoreRange }, index) => {
-              const latestScore = getLatestScore(test.type);
-              
-              return (
-                <motion.div
-                  key={test.type}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
-                    <div className={`h-3 bg-gradient-to-r ${gradient}`} />
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-xl">{test.name}</CardTitle>
-                        <Badge variant="outline" className="uppercase font-bold">
-                          {test.type}
-                        </Badge>
-                      </div>
-                      <CardDescription>{description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1 flex flex-col">
-                      <div className="space-y-3 mb-4 flex-1">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Clock className="h-4 w-4" />
-                          <span>{test.totalTime} minutes</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Target className="h-4 w-4" />
-                          <span>{test.sections.reduce((acc, s) => acc + s.questions.length, 0)} questions</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Trophy className="h-4 w-4" />
-                          <span>Score range: {scoreRange}</span>
-                        </div>
-                      </div>
-
-                      {latestScore && (
-                        <div className="bg-muted rounded-lg p-3 mb-4">
-                          <p className="text-xs text-muted-foreground mb-1">Latest Score</p>
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold">{latestScore.percent}%</span>
-                            <span className="text-sm text-muted-foreground">
-                              ({latestScore.score}/{latestScore.max} points)
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      <Button 
-                        className={`w-full bg-gradient-to-r ${gradient} hover:opacity-90`}
-                        onClick={() => setActiveTest(test)}
-                      >
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Test
-                        <ChevronRight className="h-4 w-4 ml-2" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setShowResults(true)}
+            className="press-effect"
+          >
+            <Trophy className="h-4 w-4 mr-1.5" />
+            Results
+          </Button>
         </div>
 
-        {/* Test Taking Tips */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-8"
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Tips for Success</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="grid gap-2 md:grid-cols-2 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <span className="text-primary">•</span>
-                  Read each question carefully before selecting an answer
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-primary">•</span>
-                  Manage your time - don't spend too long on any single question
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-primary">•</span>
-                  If unsure, eliminate obviously wrong answers first
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-primary">•</span>
-                  Review your answers if time permits
-                </li>
-              </ul>
-            </CardContent>
-          </Card>
-        </motion.div>
+        {/* Test Cards - Optimized Grid */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tests.map(({ test, gradient, description, scoreRange }, index) => (
+            <TestCard
+              key={test.type}
+              test={test}
+              gradient={gradient}
+              description={description}
+              scoreRange={scoreRange}
+              latestScore={getLatestScore(test.type)}
+              onStart={() => setActiveTest(test)}
+              index={index}
+            />
+          ))}
+        </div>
+
+        {/* Tips - Compact */}
+        <Card className="mt-6 border-dashed">
+          <CardHeader className="py-3 px-4">
+            <CardTitle className="text-sm font-medium">Quick Tips</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0 px-4 pb-4">
+            <div className="grid gap-1.5 sm:grid-cols-2 text-xs text-muted-foreground">
+              <span>• Read questions carefully before answering</span>
+              <span>• Manage time - don't get stuck on one question</span>
+              <span>• Eliminate wrong answers first when unsure</span>
+              <span>• Review answers if time permits</span>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </SidebarLayout>
   );
