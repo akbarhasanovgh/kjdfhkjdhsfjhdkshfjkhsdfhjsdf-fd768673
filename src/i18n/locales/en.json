@@ -172,7 +172,7 @@
     "goToProfile": "Go to Profile"
   },
   "advisor": {
-    "title": "UniPath AI Advisor",
+    "title": "EduPath AI Advisor",
     "subtitle": "Get personalized guidance",
     "placeholder": "Ask about tests, universities, extracurriculars...",
     "send": "Send",
@@ -347,6 +347,6 @@
     "contact": "Contact",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "copyright": "© 2024 UniPath. All rights reserved."
+    "copyright": "© 2024 EduPath. All rights reserved."
   }
 }

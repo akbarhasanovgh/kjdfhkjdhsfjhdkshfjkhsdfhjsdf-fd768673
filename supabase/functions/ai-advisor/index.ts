@@ -75,7 +75,7 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    const systemPrompt = `You are UniPath AI — an expert university admissions counselor with deep knowledge of global higher education.
+    const systemPrompt = `You are EduPath AI — an expert university admissions counselor with deep knowledge of global higher education.
 
 Your role is to help students navigate their path to university admission. You provide:
 - Personalized university recommendations based on student profiles
