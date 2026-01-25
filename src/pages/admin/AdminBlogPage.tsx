@@ -31,7 +31,7 @@ const fields: FieldConfig[] = [
   },
   { name: "tags", label: "Tags (comma-separated)", type: "array", placeholder: "admissions, tips, ivy league" },
   { name: "cover_image", label: "Cover Image URL", type: "text", placeholder: "https://..." },
-  { name: "author", label: "Author Name", type: "text", placeholder: "UniPath Team" },
+  { name: "author", label: "Author Name", type: "text", placeholder: "EduPath Team" },
 ];
 
 export default function AdminBlogPage() {
@@ -71,7 +71,7 @@ export default function AdminBlogPage() {
         isLoading={items.isLoading}
         columns={columns}
         fields={fields}
-        onCreate={(data) => create.mutate({ ...data, author: data.author || "UniPath Team" })}
+        onCreate={(data) => create.mutate({ ...data, author: data.author || "EduPath Team" })}
         onUpdate={(data) => update.mutate(data)}
         onDelete={(id) => remove.mutate(id)}
         isCreating={create.isPending}

@@ -149,7 +149,7 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="flex flex-col">
               <span className="font-bold text-lg tracking-tight text-foreground">
-                UniPath
+                EduPath
               </span>
               <span className="text-[10px] text-muted-foreground -mt-0.5">
                 Your Future Starts Here
