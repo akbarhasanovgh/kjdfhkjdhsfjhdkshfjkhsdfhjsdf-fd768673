@@ -66,6 +66,13 @@ export default function ExtracurricularsPage() {
       // Increment usage first
       await incrementUsage.mutateAsync("extracurricular_analysis");
 
+      // Get user's session token for authenticated request
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error("Please log in to use AI analysis");
+        return;
+      }
+
       // Get university names for context
       const universityList = universities?.slice(0, 20).map(u => u.name).join(", ") || "";
 
@@ -73,7 +80,7 @@ export default function ExtracurricularsPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           messages: [
