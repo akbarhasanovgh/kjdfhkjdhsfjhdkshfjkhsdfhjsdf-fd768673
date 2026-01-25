@@ -1,4 +1,5 @@
 import { GraduationCap } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 export function Footer() {
   return (
@@ -14,6 +15,15 @@ export function Footer() {
           <p className="text-sm text-muted-foreground max-w-xs sm:max-w-none">
             Your AI-powered guide to university admissions
           </p>
+          
+          <Separator className="my-2 max-w-md" />
+          
+          {/* Disclaimer */}
+          <p className="text-xs text-muted-foreground/70 max-w-lg leading-relaxed">
+            This platform provides educational guidance and curated materials. 
+            We are not affiliated with any university and do not guarantee admission.
+          </p>
+          
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} EduPath. All rights reserved.
           </p>
