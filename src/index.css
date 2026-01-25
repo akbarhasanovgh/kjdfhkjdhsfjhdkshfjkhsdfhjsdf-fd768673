@@ -4,7 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* EduPath Design System - Cold, Clean, Confident */
+/* EduPath Design System - Clean, Professional Light Theme */
 
 @layer base {
   :root {
@@ -52,14 +52,14 @@
     --gradient-subtle: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(210, 40%, 98%) 100%);
     --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 100%, 0.9) 0%, hsla(0, 0%, 100%, 0.7) 100%);
 
-    /* Shadows - Softer for light mode */
+    /* Shadows */
     --shadow-sm: 0 1px 2px 0 hsla(222, 47%, 11%, 0.04);
     --shadow-md: 0 4px 6px -1px hsla(222, 47%, 11%, 0.06), 0 2px 4px -2px hsla(222, 47%, 11%, 0.04);
     --shadow-lg: 0 10px 15px -3px hsla(222, 47%, 11%, 0.08), 0 4px 6px -4px hsla(222, 47%, 11%, 0.04);
     --shadow-xl: 0 20px 25px -5px hsla(222, 47%, 11%, 0.1), 0 8px 10px -6px hsla(222, 47%, 11%, 0.04);
     --shadow-accent: 0 4px 14px 0 hsla(221, 83%, 53%, 0.3);
 
-    /* Sidebar - Clean light sidebar */
+    /* Sidebar */
     --sidebar-background: 210 40% 98%;
     --sidebar-foreground: 222 47% 11%;
     --sidebar-primary: 221 83% 53%;
@@ -68,55 +68,6 @@
     --sidebar-accent-foreground: 222 47% 11%;
     --sidebar-border: 214 32% 91%;
     --sidebar-ring: 221 83% 53%;
-  }
-
-  .dark {
-    /* Core palette - Rich, deep dark theme */
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 98%;
-
-    /* Primary - Light for dark mode */
-    --primary: 210 40% 98%;
-    --primary-foreground: 222 47% 11%;
-
-    /* Secondary - Dark gray */
-    --secondary: 217 33% 15%;
-    --secondary-foreground: 210 40% 98%;
-
-    /* Muted - Subtle dark gray */
-    --muted: 217 33% 15%;
-    --muted-foreground: 215 20% 55%;
-
-    /* Accent - Brighter blue for dark mode */
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    /* Success green */
-    --success: 142 71% 45%;
-    --success-foreground: 0 0% 100%;
-
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 217 91% 60%;
-
-    /* Sidebar - Deep dark sidebar */
-    --sidebar-background: 222 47% 7%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 15%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 217 91% 60%;
   }
 }
 
@@ -132,19 +83,6 @@
   html {
     scroll-behavior: smooth;
   }
-
-  /* Theme transition - smooth color changes */
-  html.theme-transition,
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition: background-color 0.3s ease, 
-                border-color 0.3s ease, 
-                color 0.2s ease,
-                box-shadow 0.3s ease,
-                fill 0.3s ease,
-                stroke 0.3s ease !important;
-  }
 }
 
 @layer utilities {
@@ -154,7 +92,7 @@
   }
 
   .glass {
-    @apply bg-background/80 dark:bg-background/90;
+    @apply bg-background/80;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -227,7 +165,7 @@
     background-color: hsl(var(--muted-foreground) / 0.3);
   }
 
-  /* Card hover - faster response */
+  /* Card hover */
   .card-interactive {
     @apply transition-all duration-150 cursor-pointer;
   }

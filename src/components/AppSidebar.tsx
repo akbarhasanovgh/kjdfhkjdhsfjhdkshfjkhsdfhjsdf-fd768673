@@ -39,7 +39,6 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
-import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/utils";
 
 export function AppSidebar() {
@@ -249,29 +248,22 @@ export function AppSidebar() {
 
       {/* Footer */}
       <SidebarFooter className="p-3 border-t border-border/30 mt-auto">
-        <div className={cn(
-          "flex flex-col gap-2",
-          collapsed && "items-center"
-        )}>
-          <ThemeToggle collapsed={collapsed} />
-          
-          {!user && !collapsed && (
-            <Link to="/auth" className="w-full">
-              <Button 
-                className={cn(
-                  "w-full h-10",
-                  "bg-accent hover:bg-accent/90",
-                  "text-accent-foreground font-medium",
-                  "shadow-md shadow-accent/20",
-                  "hover:shadow-lg hover:shadow-accent/30",
-                  "transition-all duration-200"
-                )}
-              >
-                {t("nav.login")}
-              </Button>
-            </Link>
-          )}
-        </div>
+        {!user && !collapsed && (
+          <Link to="/auth" className="w-full">
+            <Button 
+              className={cn(
+                "w-full h-10",
+                "bg-accent hover:bg-accent/90",
+                "text-accent-foreground font-medium",
+                "shadow-md shadow-accent/20",
+                "hover:shadow-lg hover:shadow-accent/30",
+                "transition-all duration-200"
+              )}
+            >
+              {t("nav.login")}
+            </Button>
+          </Link>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

@@ -1,34 +1,10 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
-import { useTheme } from "@/hooks/useTheme";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { motion } from "framer-motion";
-import { GraduationCap, LogOut, User, Moon, Sun } from "lucide-react";
+import { GraduationCap, LogOut, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-function HeaderThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={toggleTheme}
-      className={cn(
-        "h-10 w-10 sm:h-9 sm:w-9 rounded-lg transition-all duration-200",
-        "hover:bg-accent/10 active:scale-95"
-      )}
-      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-    >
-      {theme === "light" ? (
-        <Moon className="h-5 w-5 sm:h-4 sm:w-4" />
-      ) : (
-        <Sun className="h-5 w-5 sm:h-4 sm:w-4 text-amber-500" />
-      )}
-    </Button>
-  );
-}
 
 export function Header() {
   const { user, signOut } = useAuth();
@@ -56,8 +32,6 @@ export function Header() {
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
-          <HeaderThemeToggle />
-          
           {user ? (
             <>
               <Link to="/dashboard" {...prefetchOnHover("/dashboard")}>
