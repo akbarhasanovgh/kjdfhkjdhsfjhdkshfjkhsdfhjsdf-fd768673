@@ -5,15 +5,17 @@ import { useMajors } from "@/hooks/useMajors";
 import { useScholarships } from "@/hooks/useScholarships";
 import { useInternships } from "@/hooks/useInternships";
 import { useCourses } from "@/hooks/useCourses";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLearningCourses } from "@/hooks/useLearningCourses";
+import { usePodcastSeries } from "@/hooks/usePodcastSeries";
+import { useBooks } from "@/hooks/useBooks";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, GraduationCap, Award, Briefcase, BookOpen, ArrowRight } from "lucide-react";
+import { Search, Building2, GraduationCap, Award, Briefcase, BookOpen, ArrowRight, Headphones, Book, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
-type ResultType = "university" | "major" | "scholarship" | "internship" | "course";
+type ResultType = "university" | "major" | "scholarship" | "internship" | "course" | "studyhub" | "podcast" | "book";
 
 interface SearchResult {
   id: string;
@@ -31,6 +33,9 @@ export default function SearchPage() {
   const { data: scholarships } = useScholarships();
   const { data: internships } = useInternships();
   const { data: courses } = useCourses();
+  const { data: learningCourses } = useLearningCourses();
+  const { data: podcasts } = usePodcastSeries();
+  const { data: books } = useBooks();
 
   const getResults = (): SearchResult[] => {
     if (!query.trim()) return [];
@@ -86,6 +91,7 @@ export default function SearchPage() {
       }
     });
 
+    // External courses (hidden from nav but searchable)
     courses?.forEach((c) => {
       if (c.title.toLowerCase().includes(q) || c.provider.toLowerCase().includes(q)) {
         results.push({
@@ -94,6 +100,45 @@ export default function SearchPage() {
           title: c.title,
           subtitle: c.provider,
           link: "/learning/courses",
+        });
+      }
+    });
+
+    // Study Hub courses
+    learningCourses?.forEach((c) => {
+      if (c.title.toLowerCase().includes(q) || (c.description || "").toLowerCase().includes(q)) {
+        results.push({
+          id: c.id,
+          type: "studyhub",
+          title: c.title,
+          subtitle: c.instructor || c.category,
+          link: `/learning/study/${c.id}`,
+        });
+      }
+    });
+
+    // Podcasts
+    podcasts?.forEach((p) => {
+      if (p.title.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)) {
+        results.push({
+          id: p.id,
+          type: "podcast",
+          title: p.title,
+          subtitle: p.channel_title || p.category,
+          link: `/podcasts/${p.id}`,
+        });
+      }
+    });
+
+    // Books (hidden from nav but searchable)
+    books?.forEach((b) => {
+      if (b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) {
+        results.push({
+          id: b.id,
+          type: "book",
+          title: b.title,
+          subtitle: b.author,
+          link: "/books",
         });
       }
     });
@@ -115,6 +160,12 @@ export default function SearchPage() {
         return Briefcase;
       case "course":
         return BookOpen;
+      case "studyhub":
+        return PlayCircle;
+      case "podcast":
+        return Headphones;
+      case "book":
+        return Book;
     }
   };
 
@@ -129,7 +180,13 @@ export default function SearchPage() {
       case "internship":
         return "Internship";
       case "course":
-        return "Course";
+        return "External Course";
+      case "studyhub":
+        return "Study Hub";
+      case "podcast":
+        return "Podcast";
+      case "book":
+        return "Book";
     }
   };
 
@@ -139,7 +196,7 @@ export default function SearchPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Search</h1>
           <p className="text-muted-foreground">
-            Find universities, majors, scholarships, internships, and courses
+            Find universities, majors, scholarships, internships, courses, podcasts, and more
           </p>
         </div>
 
@@ -237,11 +294,11 @@ export default function SearchPage() {
                   </CardContent>
                 </Card>
               </Link>
-              <Link to="/explore/internships">
+              <Link to="/learning/study">
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
-                    <Briefcase className="h-5 w-5 text-primary" />
-                    <span>Discover Internships</span>
+                    <PlayCircle className="h-5 w-5 text-primary" />
+                    <span>Study Hub Courses</span>
                   </CardContent>
                 </Card>
               </Link>
