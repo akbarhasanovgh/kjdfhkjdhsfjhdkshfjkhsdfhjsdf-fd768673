@@ -20,6 +20,7 @@ import {
   PlayCircle,
   Sparkles,
   ChevronDown,
+  CreditCard,
 } from "lucide-react";
 import {
   Sidebar,
@@ -78,6 +79,7 @@ export function AppSidebar() {
 
   const contentItems = [
     { title: t("nav.blog"), url: "/blog", icon: FileText },
+    { title: "Pricing", url: "/pricing", icon: CreditCard },
   ];
 
   const accountItems = [

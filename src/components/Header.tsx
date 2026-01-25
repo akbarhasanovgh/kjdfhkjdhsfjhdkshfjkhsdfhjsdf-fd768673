@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { motion } from "framer-motion";
-import { GraduationCap, LogOut, User } from "lucide-react";
+import { GraduationCap, LogOut, User, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Header() {
@@ -49,6 +49,12 @@ export function Header() {
                   AI Advisor
                 </Button>
               </Link>
+              <Link to="/pricing" {...prefetchOnHover("/pricing")}>
+                <Button variant="ghost" size="sm" className="hidden md:inline-flex min-h-[40px]">
+                  <CreditCard className="w-4 h-4 mr-1.5" />
+                  Pricing
+                </Button>
+              </Link>
               <Link to="/profile" {...prefetchOnHover("/profile")}>
                 <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-9 sm:w-9">
                   <User className="w-5 h-5 sm:w-4 sm:h-4" />
@@ -60,6 +66,11 @@ export function Header() {
             </>
           ) : (
             <>
+              <Link to="/pricing" {...prefetchOnHover("/pricing")}>
+                <Button variant="ghost" size="sm" className="min-h-[40px] px-3 sm:px-4 text-sm">
+                  Pricing
+                </Button>
+              </Link>
               <Link to="/auth">
                 <Button variant="ghost" size="sm" className="min-h-[40px] px-3 sm:px-4 text-sm">
                   Sign In
