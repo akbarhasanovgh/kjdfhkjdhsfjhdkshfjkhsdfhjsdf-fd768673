@@ -24,6 +24,7 @@ interface LearningCourse {
   thumbnail_url: string | null;
   total_duration: string | null;
   is_featured: boolean | null;
+  has_code_compiler: boolean | null;
   created_at: string;
 }
 
@@ -95,6 +96,7 @@ const courseFields: FieldConfig[] = [
   { name: "thumbnail_url", label: "Thumbnail URL", type: "text", placeholder: "https://..." },
   { name: "total_duration", label: "Total Duration", type: "text", placeholder: "10 hours" },
   { name: "is_featured", label: "Featured Course", type: "switch" },
+  { name: "has_code_compiler", label: "Enable Code Compiler", type: "switch" },
 ];
 
 const LEVEL_OPTIONS = [
