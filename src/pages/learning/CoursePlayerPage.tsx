@@ -34,6 +34,7 @@ import {
   useDeleteLearningNote,
 } from "@/hooks/useLearningCourses";
 import { useSyncNoteToNotebook } from "@/hooks/useSyncNotesToNotebook";
+import { CodeCompiler } from "@/components/learning/CodeCompiler";
 import { Link } from "react-router-dom";
 
 export default function CoursePlayerPage() {
@@ -413,6 +414,13 @@ export default function CoursePlayerPage() {
                 </div>
               )}
             </div>
+            
+            {/* Code Compiler for courses with it enabled */}
+            {course?.has_code_compiler && (
+              <div className="border-t">
+                <CodeCompiler className="rounded-none border-0" />
+              </div>
+            )}
           </div>
         </div>
 
