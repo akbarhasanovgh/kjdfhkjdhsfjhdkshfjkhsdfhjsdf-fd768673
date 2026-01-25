@@ -21,8 +21,11 @@ import {
   List,
   Circle,
   NotebookPen,
+  Lock,
+  Crown,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import {
@@ -41,6 +44,7 @@ export default function CoursePlayerPage() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { canAccessCodeCompiler, tier } = useSubscription();
   const notesRef = useRef<HTMLTextAreaElement>(null);
 
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
@@ -61,6 +65,9 @@ export default function CoursePlayerPage() {
   const syncToNotebook = useSyncNoteToNotebook();
 
   const currentVideo = videos[currentVideoIndex];
+  
+  // Check if this course has code compiler AND user can access it
+  const showCodeCompiler = course?.has_code_compiler && canAccessCodeCompiler;
 
   const handleSaveToNotebook = (noteContent: string) => {
     if (!course) return;
@@ -415,10 +422,28 @@ export default function CoursePlayerPage() {
               )}
             </div>
             
-            {/* Code Compiler for courses with it enabled */}
+            {/* Code Compiler for courses with it enabled - Premium/Elite only */}
             {course?.has_code_compiler && (
               <div className="border-t">
-                <CodeCompiler className="rounded-none border-0" />
+                {showCodeCompiler ? (
+                  <CodeCompiler className="rounded-none border-0" />
+                ) : (
+                  <Card className="m-4 border-amber-500/50 bg-amber-500/5">
+                    <CardContent className="py-6 text-center">
+                      <Lock className="h-8 w-8 mx-auto mb-3 text-amber-500" />
+                      <h3 className="font-semibold mb-2">Code Compiler - Premium Feature</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Practice coding with our integrated compiler. Available for Premium and Elite users.
+                      </p>
+                      <Link to="/pricing">
+                        <Button className="gap-2">
+                          <Crown className="h-4 w-4" />
+                          Upgrade to Access
+                        </Button>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
             )}
           </div>

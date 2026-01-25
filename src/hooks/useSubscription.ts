@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -55,7 +55,7 @@ export function useSubscription() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: subscription, isLoading: subscriptionLoading } = useQuery({
+  const subscriptionQuery = useQuery({
     queryKey: ["subscription", user?.id],
     queryFn: async () => {
       if (!user) return null;
@@ -77,6 +77,9 @@ export function useSubscription() {
     enabled: !!user,
   });
 
+  const subscription = subscriptionQuery.data;
+  const subscriptionLoading = subscriptionQuery.isLoading;
+
   // Real-time subscription to user_subscriptions changes
   useEffect(() => {
     if (!user) return;
@@ -94,6 +97,7 @@ export function useSubscription() {
         () => {
           // Invalidate and refetch subscription when it changes
           queryClient.invalidateQueries({ queryKey: ["subscription", user.id] });
+          queryClient.invalidateQueries({ queryKey: ["usage", user.id] });
         }
       )
       .subscribe();
@@ -101,7 +105,7 @@ export function useSubscription() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, queryClient]);
+  }, [user?.id, queryClient]);
 
   const { data: usage, isLoading: usageLoading } = useQuery({
     queryKey: ["usage", user?.id],

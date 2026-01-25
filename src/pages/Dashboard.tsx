@@ -3,11 +3,13 @@ import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
 import { useLearningProgressStats } from "@/hooks/useLearningProgress";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Brain, GraduationCap, Target, User, PlayCircle, Clock, CheckCircle2, BookOpen } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Brain, GraduationCap, Target, User, PlayCircle, Clock, CheckCircle2, BookOpen, Crown, Sparkles, Code, MessageSquare, NotebookPen } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Dashboard() {
@@ -15,6 +17,9 @@ export default function Dashboard() {
   const { profile, isLoading } = useProfile();
   const { data: universities } = useUniversities();
   const { data: progressStats, isLoading: loadingProgress } = useLearningProgressStats();
+  const { tier, getLimits, isLoading: subscriptionLoading } = useSubscription();
+
+  const limits = getLimits();
 
   if (isLoading) {
     return <Layout><div className="flex items-center justify-center min-h-[60vh]">{t("common.loading")}</div></Layout>;
@@ -97,7 +102,99 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          {/* Learning Progress Section */}
+          {/* Subscription Info */}
+          <Card className="mb-8">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Crown className={`w-5 h-5 ${tier === "elite" ? "text-amber-500" : tier === "premium" ? "text-primary" : "text-muted-foreground"}`} />
+                  Your Subscription
+                </CardTitle>
+                <Badge variant={tier === "elite" ? "default" : tier === "premium" ? "secondary" : "outline"} className="capitalize">
+                  {tier === "elite" && <Sparkles className="w-3 h-3 mr-1" />}
+                  {tier}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                {/* AI Requests */}
+                <div className="p-3 rounded-lg border bg-card">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MessageSquare className="h-4 w-4 text-primary" />
+                    <span className="text-xs text-muted-foreground">AI Advisor</span>
+                  </div>
+                  <div className="text-lg font-bold">
+                    {limits.ai_requests.used}/{limits.ai_requests.max}
+                  </div>
+                  <Progress 
+                    value={(limits.ai_requests.used / limits.ai_requests.max) * 100} 
+                    className="h-1 mt-1" 
+                  />
+                </div>
+
+                {/* Notes Created */}
+                <div className="p-3 rounded-lg border bg-card">
+                  <div className="flex items-center gap-2 mb-2">
+                    <NotebookPen className="h-4 w-4 text-green-600" />
+                    <span className="text-xs text-muted-foreground">Notes</span>
+                  </div>
+                  <div className="text-lg font-bold">
+                    {limits.notes_created.used}/{limits.notes_created.max}
+                  </div>
+                  <Progress 
+                    value={(limits.notes_created.used / limits.notes_created.max) * 100} 
+                    className="h-1 mt-1" 
+                  />
+                </div>
+
+                {/* Extracurricular Analysis */}
+                <div className="p-3 rounded-lg border bg-card">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Sparkles className="h-4 w-4 text-amber-500" />
+                    <span className="text-xs text-muted-foreground">EC Analysis</span>
+                  </div>
+                  <div className="text-lg font-bold">
+                    {limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max}
+                  </div>
+                  <Progress 
+                    value={(limits.extracurricular_analysis.used / limits.extracurricular_analysis.max) * 100} 
+                    className="h-1 mt-1" 
+                  />
+                </div>
+
+                {/* Code Compiler */}
+                <div className="p-3 rounded-lg border bg-card">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Code className="h-4 w-4 text-blue-500" />
+                    <span className="text-xs text-muted-foreground">Code Compiler</span>
+                  </div>
+                  <div className="text-lg font-bold">
+                    {tier === "premium" || tier === "elite" ? (
+                      <span className="text-green-600">Unlocked</span>
+                    ) : (
+                      <span className="text-muted-foreground">Locked</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {tier === "free" && (
+                <div className="text-center pt-2 border-t">
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Upgrade to unlock more features and higher limits
+                  </p>
+                  <Link to="/pricing">
+                    <Button className="gap-2">
+                      <Crown className="h-4 w-4" />
+                      Upgrade Now
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           <Card className="mb-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
