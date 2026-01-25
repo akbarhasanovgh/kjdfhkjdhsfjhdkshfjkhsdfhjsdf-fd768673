@@ -1,39 +1,9 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/hooks/useTheme";
 
 export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    // Default to light mode, only use dark if explicitly saved
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    const initialTheme = savedTheme || "light";
-    setTheme(initialTheme);
-    document.documentElement.classList.toggle("dark", initialTheme === "dark");
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    
-    // Add transition class for smooth theme change
-    document.documentElement.classList.add("theme-transition");
-    
-    setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
-    
-    // Properly set/remove dark class
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-    
-    // Remove transition class after animation completes
-    setTimeout(() => {
-      document.documentElement.classList.remove("theme-transition");
-    }, 300);
-  };
+  const { theme, toggleTheme } = useTheme();
 
   if (collapsed) {
     return (
@@ -41,7 +11,7 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
         onClick={toggleTheme}
         className={cn(
           "flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-200",
-          "hover:bg-accent/10",
+          "hover:bg-accent/10 active:scale-95",
           theme === "dark" 
             ? "bg-accent/5 text-accent" 
             : "bg-muted text-muted-foreground"
@@ -51,7 +21,7 @@ export function ThemeToggle({ collapsed = false }: { collapsed?: boolean }) {
         {theme === "light" ? (
           <Moon className="h-4 w-4" />
         ) : (
-          <Sun className="h-4 w-4" />
+          <Sun className="h-4 w-4 text-amber-500" />
         )}
       </button>
     );

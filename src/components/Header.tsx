@@ -1,38 +1,13 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/hooks/useTheme";
 import { motion } from "framer-motion";
 import { GraduationCap, LogOut, User, Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 function HeaderThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    const initialTheme = savedTheme || "light";
-    setTheme(initialTheme);
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    
-    document.documentElement.classList.add("theme-transition");
-    
-    setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
-    
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-    
-    setTimeout(() => {
-      document.documentElement.classList.remove("theme-transition");
-    }, 300);
-  };
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <Button
@@ -41,7 +16,7 @@ function HeaderThemeToggle() {
       onClick={toggleTheme}
       className={cn(
         "h-9 w-9 rounded-lg transition-all duration-200",
-        "hover:bg-accent/10"
+        "hover:bg-accent/10 active:scale-95"
       )}
       aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
     >

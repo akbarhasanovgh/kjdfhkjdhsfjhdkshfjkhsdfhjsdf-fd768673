@@ -1,11 +1,12 @@
-import { useEffect, Suspense, lazy } from "react";
+import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/lib/auth";
-import { FullPageLoader } from "@/components/LoadingSpinner";
+import { ThemeProvider } from "@/hooks/useTheme";
+import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 
 // Eagerly load critical pages
 import Index from "./pages/Index";
@@ -89,10 +90,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-// Suspense wrapper with nice loading state
+// Suspense wrapper with logo loading state
 function SuspenseWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<FullPageLoader />}>
+    <Suspense fallback={<LogoLoader />}>
       {children}
     </Suspense>
   );
@@ -161,25 +162,9 @@ const AppRoutes = () => (
   </Routes>
 );
 
-// Initialize theme on app load
-function ThemeInitializer({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    const theme = savedTheme || "light";
-    
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, []);
-
-  return <>{children}</>;
-}
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeInitializer>
+    <ThemeProvider>
       <TooltipProvider delayDuration={200}>
         <Toaster />
         <Sonner position="top-center" richColors closeButton />
@@ -189,7 +174,7 @@ const App = () => (
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
-    </ThemeInitializer>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
