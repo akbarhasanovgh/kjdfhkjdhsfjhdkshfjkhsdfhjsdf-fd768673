@@ -4,17 +4,19 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { useExtracurricularCategories, useExtracurricularIdeas } from "@/hooks/useExtracurriculars";
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
+import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
-import { Bot, Lightbulb, Clock, TrendingUp, Loader2, Sparkles, GraduationCap, Building2 } from "lucide-react";
+import { Bot, Lightbulb, Clock, TrendingUp, Loader2, Sparkles, GraduationCap, Building2, Lock, Crown } from "lucide-react";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 interface AIAnalysisResult {
   analysis: string;
@@ -36,6 +38,11 @@ export default function ExtracurricularsPage() {
   const { data: ideas } = useExtracurricularIdeas(selectedCategory || undefined);
   const { profile } = useProfile();
   const { data: universities } = useUniversities();
+  const { tier, getLimits, canPerformAction, isLoading: subscriptionLoading } = useSubscription();
+  const incrementUsage = useIncrementUsage();
+
+  const limits = getLimits();
+  const canAnalyze = canPerformAction("extracurricular_analysis");
 
   const getIcon = (iconName: string | null): LucideIcon => {
     if (!iconName) return Lightbulb;
@@ -49,8 +56,16 @@ export default function ExtracurricularsPage() {
       return;
     }
 
+    if (!canAnalyze) {
+      toast.error(`You've used all ${limits.extracurricular_analysis.max} analyses this month. Upgrade for more!`);
+      return;
+    }
+
     setIsAnalyzing(true);
     try {
+      // Increment usage first
+      await incrementUsage.mutateAsync("extracurricular_analysis");
+
       // Get university names for context
       const universityList = universities?.slice(0, 20).map(u => u.name).join(", ") || "";
 
@@ -199,6 +214,41 @@ Format the university recommendations clearly with the university name, match re
 
           <TabsContent value="analyze">
             <div className="grid lg:grid-cols-2 gap-6">
+              {/* Usage Info Banner */}
+              <div className="lg:col-span-2">
+                <Card className={tier === "free" ? "border-amber-500/50 bg-amber-500/5" : "border-primary/50 bg-primary/5"}>
+                  <CardContent className="py-3 px-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {tier === "free" ? (
+                        <Lock className="h-5 w-5 text-amber-500" />
+                      ) : (
+                        <Crown className="h-5 w-5 text-primary" />
+                      )}
+                      <div>
+                        <p className="font-medium text-sm">
+                          AI Analysis: {limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max} used this month
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {tier === "free" 
+                            ? "Upgrade to Premium for 3 analyses or Elite for 10" 
+                            : tier === "premium" 
+                              ? "Premium: 3 analyses/month" 
+                              : "Elite: 10 analyses/month"}
+                        </p>
+                      </div>
+                    </div>
+                    {tier === "free" && (
+                      <Link to="/pricing">
+                        <Button size="sm" variant="outline" className="gap-2">
+                          <Crown className="h-4 w-4" />
+                          Upgrade
+                        </Button>
+                      </Link>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
               {/* Input */}
               <Card>
                 <CardHeader>
@@ -219,7 +269,7 @@ Format the university recommendations clearly with the university name, match re
                   />
                   <Button
                     onClick={analyzeActivities}
-                    disabled={isAnalyzing}
+                    disabled={isAnalyzing || !canAnalyze}
                     className="w-full gap-2"
                     size="lg"
                   >
@@ -227,6 +277,11 @@ Format the university recommendations clearly with the university name, match re
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
                         {t("extracurriculars.analyzing")}
+                      </>
+                    ) : !canAnalyze ? (
+                      <>
+                        <Lock className="h-4 w-4" />
+                        Limit Reached
                       </>
                     ) : (
                       <>
