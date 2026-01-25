@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 
 interface LoadingSpinnerProps {
   size?: "sm" | "md" | "lg";
@@ -16,21 +16,77 @@ const sizeClasses = {
 export function LoadingSpinner({ size = "md", className, text }: LoadingSpinnerProps) {
   return (
     <div className={cn("flex items-center justify-center gap-2", className)}>
-      <Loader2 className={cn("animate-spin text-muted-foreground", sizeClasses[size])} />
+      <div className={cn("animate-pulse text-accent", sizeClasses[size])}>
+        <GraduationCap className="w-full h-full" />
+      </div>
       {text && <span className="text-sm text-muted-foreground">{text}</span>}
     </div>
   );
 }
 
-export function FullPageLoader({ text = "Loading..." }: { text?: string }) {
+export function FullPageLoader({ text }: { text?: string }) {
   return (
-    <div className="flex items-center justify-center min-h-[60vh]">
-      <div className="flex flex-col items-center gap-3">
-        <div className="relative">
-          <div className="h-12 w-12 rounded-full border-4 border-muted" />
-          <div className="absolute inset-0 h-12 w-12 rounded-full border-4 border-t-accent border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background">
+      <div className="relative">
+        {/* Pulsing ring */}
+        <div className="absolute inset-0 animate-ping opacity-20">
+          <div className="w-20 h-20 rounded-2xl bg-accent" />
         </div>
-        <p className="text-sm text-muted-foreground animate-pulse">{text}</p>
+        
+        {/* Main logo container */}
+        <div className={cn(
+          "relative w-20 h-20 rounded-2xl",
+          "bg-gradient-to-br from-accent to-accent/80",
+          "flex items-center justify-center",
+          "shadow-xl shadow-accent/30",
+          "animate-pulse"
+        )}>
+          <GraduationCap className="w-10 h-10 text-accent-foreground animate-bounce" />
+        </div>
+      </div>
+      
+      {text && (
+        <p className="mt-6 text-muted-foreground text-sm animate-pulse">
+          {text}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Logo loader for page transitions - centered and elegant
+export function LogoLoader() {
+  return (
+    <div className="flex-1 flex items-center justify-center min-h-[60vh]">
+      <div className="relative flex flex-col items-center">
+        {/* Pulsing outer ring */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-24 h-24 rounded-2xl bg-accent/10 animate-ping" />
+        </div>
+        
+        {/* Logo container with gradient */}
+        <div className={cn(
+          "relative w-16 h-16 rounded-2xl",
+          "bg-gradient-to-br from-accent to-accent/80",
+          "flex items-center justify-center",
+          "shadow-lg shadow-accent/25",
+          "animate-pulse"
+        )}>
+          <GraduationCap className={cn(
+            "w-8 h-8 text-accent-foreground",
+            "animate-[bounce_1s_ease-in-out_infinite]"
+          )} />
+        </div>
+        
+        {/* Brand text */}
+        <div className="mt-4 flex flex-col items-center">
+          <span className="text-lg font-bold text-foreground animate-pulse">
+            EduPath
+          </span>
+          <span className="text-xs text-muted-foreground mt-0.5">
+            Loading...
+          </span>
+        </div>
       </div>
     </div>
   );

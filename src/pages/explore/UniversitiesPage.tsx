@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, memo } from "react";
 import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2 } from "lucide-react";
-
+import { LogoLoader } from "@/components/LoadingSpinner";
 export default function UniversitiesPage() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -85,7 +85,7 @@ export default function UniversitiesPage() {
         </p>
 
         {isLoading ? (
-          <div className="text-center py-12">{t("common.loading")}</div>
+          <LogoLoader />
         ) : filteredUniversities && filteredUniversities.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredUniversities.map((uni, i) => (
