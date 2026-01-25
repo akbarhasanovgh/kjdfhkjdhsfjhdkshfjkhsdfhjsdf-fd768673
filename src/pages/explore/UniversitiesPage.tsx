@@ -36,47 +36,49 @@ export default function UniversitiesPage() {
 
   return (
     <SidebarLayout>
-      <div className="p-6 max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
-            <Building2 className="h-8 w-8" />
-            {t("universities.title")}
+      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2 flex items-center gap-2">
+            <Building2 className="h-6 w-6 sm:h-8 sm:w-8 shrink-0" />
+            <span className="leading-tight">{t("universities.title")}</span>
           </h1>
-          <p className="text-muted-foreground">{t("universities.subtitle")}</p>
+          <p className="text-sm sm:text-base text-muted-foreground">{t("universities.subtitle")}</p>
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-6">
-          <div className="relative flex-1 min-w-[200px]">
+        {/* Filters - Stack on mobile */}
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 mb-4 sm:mb-6">
+          <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t("universities.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-11 sm:h-10 text-base sm:text-sm"
             />
           </div>
-          <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder={t("universities.allCountries")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
-              {countries.filter(Boolean).map((c) => (
-                <SelectItem key={c} value={c}>{c}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder={t("universities.ranking")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
-              <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
-              <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex gap-3 sm:gap-4">
+            <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
+              <SelectTrigger className="flex-1 sm:w-[160px] h-11 sm:h-10 text-sm">
+                <SelectValue placeholder={t("universities.allCountries")} />
+              </SelectTrigger>
+              <SelectContent className="z-50 bg-popover">
+                <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
+                {countries.filter(Boolean).map((c) => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="flex-1 sm:w-[160px] h-11 sm:h-10 text-sm">
+                <SelectValue placeholder={t("universities.ranking")} />
+              </SelectTrigger>
+              <SelectContent className="z-50 bg-popover">
+                <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
+                <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
+                <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {/* Results count */}
@@ -87,71 +89,74 @@ export default function UniversitiesPage() {
         {isLoading ? (
           <LogoLoader />
         ) : filteredUniversities && filteredUniversities.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {filteredUniversities.map((uni, i) => (
               <motion.div
                 key={uni.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.02 }}
+                transition={{ delay: Math.min(i * 0.02, 0.3) }}
               >
-                <Card className="h-full hover:shadow-lg transition-all hover:border-primary/50 group">
-                  <CardHeader className="pb-3">
+                <Card className="h-full hover:shadow-lg transition-all hover:border-primary/50 group active:scale-[0.98]">
+                  <CardHeader className="pb-2 sm:pb-3 p-4 sm:p-6">
                     <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-lg leading-tight">{uni.name}</CardTitle>
+                      <CardTitle className="text-base sm:text-lg leading-tight">{uni.name}</CardTitle>
                       {uni.ranking && (
-                        <Badge variant="secondary" className="shrink-0">
+                        <Badge variant="secondary" className="shrink-0 text-xs">
                           #{uni.ranking}
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
-                      {uni.city}, {uni.country}
+                    <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mt-1">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{uni.city}, {uni.country}</span>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-3 sm:space-y-4 p-4 sm:p-6 pt-0 sm:pt-0">
                     {/* Popular fields */}
                     <div className="flex flex-wrap gap-1">
                       {uni.popular_fields?.slice(0, 3).map((f) => (
-                        <Badge key={f} variant="outline" className="text-xs">
+                        <Badge key={f} variant="outline" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5">
                           {f}
                         </Badge>
                       ))}
                     </div>
 
-                    {/* Stats grid */}
-                    <div className="grid grid-cols-2 gap-2 text-sm">
+                    {/* Stats grid - 2 columns on all screens */}
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs sm:text-sm">
                       {uni.sat_min && (
                         <div className="flex items-center gap-1">
-                          <GraduationCap className="h-3 w-3 text-muted-foreground" />
-                          <span className="text-muted-foreground">SAT:</span> {uni.sat_min}+
+                          <GraduationCap className="h-3 w-3 text-muted-foreground shrink-0" />
+                          <span className="text-muted-foreground">SAT:</span> 
+                          <span className="font-medium">{uni.sat_min}+</span>
                         </div>
                       )}
                       {uni.ielts_min && (
-                        <div>
-                          <span className="text-muted-foreground">IELTS:</span> {uni.ielts_min}+
+                        <div className="flex items-center gap-1">
+                          <span className="text-muted-foreground">IELTS:</span> 
+                          <span className="font-medium">{uni.ielts_min}+</span>
                         </div>
                       )}
                       {uni.acceptance_rate && (
-                        <div>
-                          <span className="text-muted-foreground">{t("universities.acceptanceRate")}:</span> {uni.acceptance_rate}%
+                        <div className="flex items-center gap-1 col-span-2 sm:col-span-1">
+                          <span className="text-muted-foreground">Accept:</span> 
+                          <span className="font-medium">{uni.acceptance_rate}%</span>
                         </div>
                       )}
                       {uni.tuition_usd && (
                         <div className="flex items-center gap-1">
-                          <DollarSign className="h-3 w-3 text-muted-foreground" />
-                          ${uni.tuition_usd.toLocaleString()}
+                          <DollarSign className="h-3 w-3 text-muted-foreground shrink-0" />
+                          <span className="font-medium">${uni.tuition_usd.toLocaleString()}</span>
                         </div>
                       )}
                     </div>
 
-                    {/* Action */}
+                    {/* Action - Always visible on mobile */}
                     {uni.website && (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="w-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity min-h-[40px] text-sm"
                         asChild
                       >
                         <a href={uni.website} target="_blank" rel="noopener noreferrer">
@@ -165,9 +170,9 @@ export default function UniversitiesPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>{t("universities.noUniversities")}</p>
+          <div className="text-center py-8 sm:py-12 text-muted-foreground">
+            <Building2 className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-4 opacity-50" />
+            <p className="text-sm sm:text-base">{t("universities.noUniversities")}</p>
           </div>
         )}
       </div>

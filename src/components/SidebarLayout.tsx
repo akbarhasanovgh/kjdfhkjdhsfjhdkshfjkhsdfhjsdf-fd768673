@@ -28,24 +28,26 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <AppSidebar />
-        <SidebarInset className="flex-1 flex flex-col">
-          {/* Header - Optimized with reduced backdrop blur for performance */}
+        <SidebarInset className="flex-1 flex flex-col min-w-0">
+          {/* Header - Mobile optimized */}
           <header className={cn(
-            "h-12 border-b border-border/40",
-            "flex items-center justify-between px-3",
+            "h-14 sm:h-12 border-b border-border/40",
+            "flex items-center justify-between px-3 sm:px-4",
             "sticky top-0 z-40",
             "bg-background/95 backdrop-blur-sm",
+            "safe-area-inset"
           )}>
             <SidebarTrigger className={cn(
-              "h-8 w-8 rounded-md",
+              "h-10 w-10 sm:h-8 sm:w-8 rounded-md",
               "hover:bg-accent/10 active:scale-95",
-              "transition-all duration-150"
+              "transition-all duration-150",
+              "flex items-center justify-center"
             )}>
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5 sm:h-4 sm:w-4" />
             </SidebarTrigger>
             
             {user && (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Link to="/profile">
@@ -53,12 +55,12 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
                         variant="ghost" 
                         size="icon"
                         className={cn(
-                          "h-8 w-8 rounded-md",
+                          "h-10 w-10 sm:h-8 sm:w-8 rounded-md",
                           "hover:bg-accent/10 active:scale-95",
                           "transition-all duration-150"
                         )}
                       >
-                        <User className="h-4 w-4" />
+                        <User className="h-5 w-5 sm:h-4 sm:w-4" />
                       </Button>
                     </Link>
                   </TooltipTrigger>
@@ -72,12 +74,12 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
                       size="icon" 
                       onClick={handleSignOut}
                       className={cn(
-                        "h-8 w-8 rounded-md",
+                        "h-10 w-10 sm:h-8 sm:w-8 rounded-md",
                         "hover:bg-destructive/10 hover:text-destructive active:scale-95",
                         "transition-all duration-150"
                       )}
                     >
-                      <LogOut className="h-4 w-4" />
+                      <LogOut className="h-5 w-5 sm:h-4 sm:w-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">Sign Out</TooltipContent>
@@ -86,8 +88,8 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
             )}
           </header>
           
-          {/* Main Content */}
-          <main className="flex-1 overflow-auto">
+          {/* Main Content - with proper overflow handling */}
+          <main className="flex-1 overflow-auto scroll-smooth-container scrollbar-thin">
             <PageTransition>
               {children}
             </PageTransition>
