@@ -15,7 +15,7 @@ import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const TELEGRAM_LINK = "https://t.me/akbariouz";
+
 
 function MateCard({ mate, t, canSeeContacts }: { mate: any; t: (key: string) => string; canSeeContacts: boolean }) {
   const { data: badges } = useUserBadges(mate.user_id);
@@ -83,9 +83,9 @@ function MateCard({ mate, t, canSeeContacts }: { mate: any; t: (key: string) => 
                 {t("mates.message")}
               </a>
             </Button>
-          ) : mate.telegram_username && !canSeeContacts ? (
-            <Button variant="outline" size="sm" asChild disabled className="gap-1 opacity-70">
-              <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+          ) : !canSeeContacts ? (
+            <Button variant="outline" size="sm" asChild className="gap-1">
+              <a href="/pricing">
                 <Lock className="h-3 w-3" />
                 Premium
               </a>

@@ -52,6 +52,32 @@ serve(async (req) => {
 
     console.log(`AI Advisor request from user: ${user.id}`);
 
+    // Check usage limit using server-side RPC
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    const { data: canProceed, error: limitError } = await serviceClient.rpc("check_usage_limit", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
+
+    if (limitError) {
+      console.error("Usage limit check error:", limitError);
+      return new Response(
+        JSON.stringify({ error: "Failed to check usage limits" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!canProceed) {
+      return new Response(
+        JSON.stringify({ error: "Monthly AI request limit reached. Please upgrade your subscription for more requests." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
     
     // Validate messages array
@@ -73,6 +99,17 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
+    }
+
+    // Increment usage BEFORE making the AI call
+    const { error: incrementError } = await serviceClient.rpc("increment_usage", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
+
+    if (incrementError) {
+      console.error("Failed to increment usage:", incrementError);
+      // Continue anyway - don't block the user for a tracking error
     }
 
     const systemPrompt = `You are EduPath AI — an expert university admissions counselor with deep knowledge of global higher education.
