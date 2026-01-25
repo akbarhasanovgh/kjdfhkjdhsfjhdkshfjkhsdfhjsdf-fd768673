@@ -40,9 +40,9 @@ export default function Index() {
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
-              <Link to="/universities" className="w-full sm:w-auto">
+              <Link to="/pricing" className="w-full sm:w-auto">
                 <Button size="lg" variant="outline" className="w-full sm:w-auto min-h-[48px] text-base">
-                  {t("home.exploreUniversities")}
+                  View Pricing
                 </Button>
               </Link>
             </div>

@@ -4,12 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Play, Clock, Trophy, Target, ChevronRight, BookOpen } from "lucide-react";
+import { Play, Clock, Trophy, Target, ChevronRight, BookOpen, Lock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { satTest, toeflTest, ieltsTest, MockTest } from "@/data/mockTestQuestions";
 import { MockTestRunner } from "@/components/learning/MockTestRunner";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useMockTestResults } from "@/hooks/useMockTests";
+import { useSubscription } from "@/hooks/useSubscription";
+import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -100,6 +102,7 @@ TestCard.displayName = "TestCard";
 
 export default function MockTestsPage() {
   const { user } = useAuth();
+  const { canAccessMockTests } = useSubscription();
   const [activeTest, setActiveTest] = useState<MockTest | null>(null);
   const [showResults, setShowResults] = useState(false);
   const { data: testResults } = useMockTestResults();
@@ -141,6 +144,19 @@ export default function MockTestsPage() {
           <Link to="/auth">
             <Button className="press-effect">Sign In</Button>
           </Link>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  // Check subscription access
+  if (!canAccessMockTests) {
+    return (
+      <SidebarLayout>
+        <div className="p-6 max-w-2xl mx-auto">
+          <SubscriptionGuard requiredTier="premium" featureName="Mock Tests">
+            <div />
+          </SubscriptionGuard>
         </div>
       </SidebarLayout>
     );

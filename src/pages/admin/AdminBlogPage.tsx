@@ -13,6 +13,7 @@ interface BlogPost {
   cover_image: string | null;
   author: string;
   created_at: string;
+  required_tier: "free" | "premium" | "elite";
 }
 
 const fields: FieldConfig[] = [
@@ -38,6 +39,17 @@ const fields: FieldConfig[] = [
   { name: "tags", label: "Tags (comma-separated)", type: "array", placeholder: "admissions, tips, ivy league" },
   { name: "cover_image", label: "Cover Image URL", type: "text", placeholder: "https://..." },
   { name: "author", label: "Author Name", type: "text", placeholder: "EduPath Team" },
+  { 
+    name: "required_tier", 
+    label: "Access Tier", 
+    type: "select",
+    required: true,
+    options: [
+      { value: "free", label: "Free (Everyone)" },
+      { value: "premium", label: "Premium Only" },
+      { value: "elite", label: "Elite Only" },
+    ]
+  },
 ];
 
 export default function AdminBlogPage() {
@@ -51,6 +63,18 @@ export default function AdminBlogPage() {
       render: (item: BlogPost) => (
         <Badge variant={item.category === "university" ? "default" : "secondary"}>
           {item.category}
+        </Badge>
+      )
+    },
+    { 
+      key: "required_tier" as const, 
+      label: "Access",
+      render: (item: BlogPost) => (
+        <Badge variant={
+          item.required_tier === "elite" ? "destructive" : 
+          item.required_tier === "premium" ? "default" : "outline"
+        }>
+          {item.required_tier || "free"}
         </Badge>
       )
     },

@@ -4,17 +4,20 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSortedMates } from "@/hooks/useMates";
 import { useProfile } from "@/hooks/useProfile";
 import { useUserBadges } from "@/hooks/useBadges";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
-import { Users, MapPin, GraduationCap, Target, Send, Search, Award, Crown, BadgeCheck } from "lucide-react";
+import { Users, MapPin, GraduationCap, Target, Send, Search, Award, Crown, BadgeCheck, Lock } from "lucide-react";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
+const TELEGRAM_LINK = "https://t.me/akbariouz";
+
+function MateCard({ mate, t, canSeeContacts }: { mate: any; t: (key: string) => string; canSeeContacts: boolean }) {
   const { data: badges } = useUserBadges(mate.user_id);
 
   const getIcon = (iconName: string): LucideIcon => {
@@ -68,7 +71,7 @@ function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
               )}
             </div>
           </div>
-          {mate.telegram_username && (
+          {mate.telegram_username && canSeeContacts ? (
             <Button variant="outline" size="sm" asChild>
               <a 
                 href={`https://t.me/${mate.telegram_username.replace("@", "")}`} 
@@ -80,7 +83,14 @@ function MateCard({ mate, t }: { mate: any; t: (key: string) => string }) {
                 {t("mates.message")}
               </a>
             </Button>
-          )}
+          ) : mate.telegram_username && !canSeeContacts ? (
+            <Button variant="outline" size="sm" asChild disabled className="gap-1 opacity-70">
+              <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+                <Lock className="h-3 w-3" />
+                Premium
+              </a>
+            </Button>
+          ) : null}
         </div>
 
         {mate.field_of_study && (
@@ -160,6 +170,7 @@ export default function MatesPage() {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const { profile } = useProfile();
+  const { canSeeContacts } = useSubscription();
   const { data: mates, isLoading } = useSortedMates({
     field_of_study: profile?.field_of_study,
     target_countries: profile?.target_countries,
@@ -231,7 +242,7 @@ export default function MatesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
               >
-                <MateCard mate={mate} t={t} />
+                <MateCard mate={mate} t={t} canSeeContacts={canSeeContacts} />
               </motion.div>
             ))}
           </div>

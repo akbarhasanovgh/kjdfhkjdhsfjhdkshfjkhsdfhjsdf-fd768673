@@ -65,6 +65,10 @@ const AdminExtracurricularsPage = lazy(() => import("./pages/admin/AdminExtracur
 const AdminMajorsPage = lazy(() => import("./pages/admin/AdminMajorsPage"));
 const AdminScholarshipsPage = lazy(() => import("./pages/admin/AdminScholarshipsPage"));
 const AdminInternshipsPage = lazy(() => import("./pages/admin/AdminInternshipsPage"));
+const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptionsPage"));
+
+// Pricing page
+const PricingPage = lazy(() => import("./pages/PricingPage"));
 
 // Optimized QueryClient with better caching
 const queryClient = new QueryClient({
@@ -138,6 +142,9 @@ const AppRoutes = () => (
     <Route path="/podcasts/:id" element={<SuspenseWrapper><PodcastPlayerPage /></SuspenseWrapper>} />
     <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
     
+    {/* Pricing */}
+    <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
+    
     {/* Account */}
     <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
     <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
@@ -161,6 +168,7 @@ const AppRoutes = () => (
     <Route path="/admin/books" element={<SuspenseWrapper><AdminBooksPage /></SuspenseWrapper>} />
     <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
     <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
+    <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />
     
     <Route path="*" element={<NotFound />} />
   </Routes>

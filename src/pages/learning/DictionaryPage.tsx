@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Volume2, BookOpen, Loader2, ExternalLink, Languages } from "lucide-react";
 import { toast } from "sonner";
+import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
+import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
+import { useAuth } from "@/lib/auth";
 
 interface Phonetic {
   text?: string;
@@ -42,15 +45,29 @@ export default function DictionaryPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  
+  const { user } = useAuth();
+  const { canPerformAction, tier } = useSubscription();
+  const incrementUsage = useIncrementUsage();
 
   const searchDictionary = async (word: string) => {
     if (!word.trim()) return;
+    
+    // Check usage limit for free users
+    if (user && tier === "free" && !canPerformAction("dictionary_lookups")) {
+      toast.error("You've reached your monthly dictionary lookup limit. Upgrade for unlimited access.");
+      return;
+    }
     
     setIsLoading(true);
     setError(null);
     setResults(null);
 
     try {
+      // Increment usage for logged-in users
+      if (user) {
+        incrementUsage.mutate("dictionary_lookups");
+      }
       const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.trim())}`);
       
       if (!response.ok) {
@@ -106,6 +123,9 @@ export default function DictionaryPage() {
           <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
             <Languages className="h-8 w-8 text-primary" />
             Dictionary & Vocabulary
+            {user && tier === "free" && (
+              <UsageBadge usageType="dictionary_lookups" />
+            )}
           </h1>
           <p className="text-muted-foreground">
             Look up word definitions, pronunciation, and examples
