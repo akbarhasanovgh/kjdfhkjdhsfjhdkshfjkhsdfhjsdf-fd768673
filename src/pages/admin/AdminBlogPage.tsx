@@ -17,8 +17,14 @@ interface BlogPost {
 
 const fields: FieldConfig[] = [
   { name: "title", label: "Title", type: "text", required: true, placeholder: "How to Get Into Top Universities" },
-  { name: "excerpt", label: "Excerpt", type: "textarea", placeholder: "Brief summary shown in listings..." },
-  { name: "content", label: "Content (Markdown)", type: "textarea", required: true, placeholder: "Full blog post content..." },
+  { name: "excerpt", label: "Excerpt (shown in listings)", type: "textarea", placeholder: "Brief summary that appears on the blog listing page..." },
+  { 
+    name: "content", 
+    label: "Full Article Content", 
+    type: "richtext", 
+    required: true, 
+    placeholder: "Write your full blog post here. You can use markdown formatting:\n\n# Heading 1\n## Heading 2\n### Heading 3\n\n**Bold text** and *italic text*\n\n- Bullet point 1\n- Bullet point 2\n\n1. Numbered list\n2. Second item\n\n[Link text](https://example.com)" 
+  },
   { 
     name: "category", 
     label: "Category", 

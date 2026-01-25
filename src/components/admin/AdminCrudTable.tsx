@@ -16,7 +16,7 @@ import { format } from "date-fns";
 export interface FieldConfig {
   name: string;
   label: string;
-  type: "text" | "textarea" | "number" | "select" | "switch" | "array" | "date" | "custom";
+  type: "text" | "textarea" | "richtext" | "number" | "select" | "switch" | "array" | "date" | "custom";
   options?: { value: string; label: string }[];
   placeholder?: string;
   required?: boolean;
@@ -104,6 +104,15 @@ export function AdminCrudTable<T extends { id: string }>({
           return field.customRender(value, (v) => handleFieldChange(field.name, v));
         }
         return null;
+      case "richtext":
+        return (
+          <Textarea
+            value={value}
+            onChange={(e) => handleFieldChange(field.name, e.target.value)}
+            placeholder={field.placeholder}
+            className="min-h-[300px] font-mono text-sm"
+          />
+        );
       case "textarea":
         return (
           <Textarea
