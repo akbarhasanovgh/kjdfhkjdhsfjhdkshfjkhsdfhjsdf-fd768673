@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-type Language = "javascript" | "python" | "html" | "c";
+type Language = "javascript" | "python" | "c";
 
 interface CodeCompilerProps {
   className?: string;
@@ -51,58 +51,6 @@ def factorial(n):
 
 print(f"Factorial of 5: {factorial(5)}")
 `,
-  },
-  html: {
-    name: "HTML/CSS/JS",
-    ext: "html",
-    template: `<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-    .card {
-      background: white;
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-      text-align: center;
-    }
-    h1 { color: #333; margin-bottom: 1rem; }
-    button {
-      background: #667eea;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    button:hover { background: #5a67d8; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Hello, World!</h1>
-    <p id="counter">Count: 0</p>
-    <button onclick="increment()">Click Me</button>
-  </div>
-  <script>
-    let count = 0;
-    function increment() {
-      count++;
-      document.getElementById('counter').textContent = 'Count: ' + count;
-    }
-  </script>
-</body>
-</html>`,
   },
   c: {
     name: "C",
@@ -136,7 +84,7 @@ export function CodeCompiler({ className }: CodeCompilerProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [pyodide, setPyodide] = useState<any>(null);
   const [pyodideLoading, setPyodideLoading] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  
 
   // Load Pyodide for Python
   const loadPyodide = useCallback(async () => {
@@ -231,19 +179,6 @@ sys.stdout = StringIO()
     }
   };
 
-  const runHTML = () => {
-    if (iframeRef.current) {
-      const iframe = iframeRef.current;
-      const doc = iframe.contentDocument || iframe.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(code);
-        doc.close();
-      }
-      setOutput("✓ HTML rendered in preview below");
-    }
-  };
-
   const runC = () => {
     // Simulate C output by parsing printf statements
     const printfRegex = /printf\s*\(\s*"([^"]*)"\s*(?:,\s*([^)]+))?\s*\)/g;
@@ -293,9 +228,6 @@ sys.stdout = StringIO()
           break;
         case "python":
           await runPython();
-          break;
-        case "html":
-          runHTML();
           break;
         case "c":
           runC();
@@ -419,21 +351,6 @@ sys.stdout = StringIO()
                 {output || <span className="text-muted-foreground">Click "Run" to execute your code</span>}
               </pre>
             </ScrollArea>
-            
-            {/* HTML Preview */}
-            {language === "html" && (
-              <div className="border-t">
-                <div className="px-3 py-2 bg-muted/50 border-b">
-                  <span className="text-sm font-medium">Preview</span>
-                </div>
-                <iframe
-                  ref={iframeRef}
-                  className={cn("w-full bg-white", isExpanded ? "h-[300px]" : "h-[150px]")}
-                  sandbox="allow-scripts"
-                  title="HTML Preview"
-                />
-              </div>
-            )}
           </div>
         </div>
       </CardContent>
