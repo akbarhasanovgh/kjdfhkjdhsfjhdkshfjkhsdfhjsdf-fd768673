@@ -20,6 +20,7 @@ import {
   BookOpen,
   List,
   Circle,
+  NotebookPen,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -32,6 +33,7 @@ import {
   useSaveLearningNote,
   useDeleteLearningNote,
 } from "@/hooks/useLearningCourses";
+import { useSyncNoteToNotebook } from "@/hooks/useSyncNotesToNotebook";
 import { Link } from "react-router-dom";
 
 export default function CoursePlayerPage() {
@@ -55,8 +57,30 @@ export default function CoursePlayerPage() {
   const { data: notes } = useLearningNotes(courseId || "", videos[currentVideoIndex]?.id);
   const { mutate: saveNote, isPending: savingNote } = useSaveLearningNote();
   const { mutate: deleteNote } = useDeleteLearningNote();
+  const syncToNotebook = useSyncNoteToNotebook();
 
   const currentVideo = videos[currentVideoIndex];
+
+  const handleSaveToNotebook = (noteContent: string) => {
+    if (!course) return;
+    
+    const sourceName = currentVideo 
+      ? `${course.title} - ${currentVideo.title}`
+      : course.title;
+    
+    syncToNotebook.mutate({
+      type: "course",
+      sourceName,
+      content: noteContent,
+    }, {
+      onSuccess: () => {
+        toast.success("Note saved to Notebook!");
+      },
+      onError: () => {
+        toast.error("Failed to save to Notebook");
+      }
+    });
+  };
 
   const getVideoProgress = (videoId: string) => {
     return progress?.find((p) => p.video_id === videoId);
@@ -334,6 +358,20 @@ export default function CoursePlayerPage() {
                                 {format(new Date(note.updated_at), "MMM d, yyyy HH:mm")}
                               </span>
                               <div className="flex gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={() => handleSaveToNotebook(note.content)}
+                                  disabled={syncToNotebook.isPending}
+                                  title="Save to Notebook"
+                                >
+                                  {syncToNotebook.isPending ? (
+                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                  ) : (
+                                    <NotebookPen className="h-3 w-3" />
+                                  )}
+                                </Button>
                                 <Button
                                   variant="ghost"
                                   size="icon"
