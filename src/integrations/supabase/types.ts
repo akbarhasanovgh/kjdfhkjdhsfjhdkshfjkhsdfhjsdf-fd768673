@@ -53,6 +53,7 @@ export type Database = {
           created_at: string
           excerpt: string | null
           id: string
+          required_tier: Database["public"]["Enums"]["subscription_tier"] | null
           tags: string[] | null
           title: string
           updated_at: string
@@ -65,6 +66,9 @@ export type Database = {
           created_at?: string
           excerpt?: string | null
           id?: string
+          required_tier?:
+            | Database["public"]["Enums"]["subscription_tier"]
+            | null
           tags?: string[] | null
           title: string
           updated_at?: string
@@ -77,6 +81,9 @@ export type Database = {
           created_at?: string
           excerpt?: string | null
           id?: string
+          required_tier?:
+            | Database["public"]["Enums"]["subscription_tier"]
+            | null
           tags?: string[] | null
           title?: string
           updated_at?: string
@@ -1251,6 +1258,66 @@ export type Database = {
         }
         Relationships: []
       }
+      user_subscriptions: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          started_at: string
+          tier: Database["public"]["Enums"]["subscription_tier"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          started_at?: string
+          tier?: Database["public"]["Enums"]["subscription_tier"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          started_at?: string
+          tier?: Database["public"]["Enums"]["subscription_tier"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_usage: {
+        Row: {
+          created_at: string
+          id: string
+          reset_at: string
+          updated_at: string
+          usage_count: number
+          usage_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reset_at: string
+          updated_at?: string
+          usage_count?: number
+          usage_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reset_at?: string
+          updated_at?: string
+          usage_count?: number
+          usage_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       videos: {
         Row: {
           category: string | null
@@ -1309,6 +1376,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_usage_limit: {
+        Args: { limit_type: string; target_user_id: string }
+        Returns: boolean
+      }
+      get_user_tier: {
+        Args: { target_user_id: string }
+        Returns: Database["public"]["Enums"]["subscription_tier"]
+      }
       get_visible_mates: {
         Args: { current_user_id: string }
         Returns: {
@@ -1343,10 +1418,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_usage: {
+        Args: { limit_type: string; target_user_id: string }
+        Returns: boolean
+      }
       is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "user" | "admin"
+      subscription_tier: "free" | "premium" | "elite"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1475,6 +1555,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["user", "admin"],
+      subscription_tier: ["free", "premium", "elite"],
     },
   },
 } as const
