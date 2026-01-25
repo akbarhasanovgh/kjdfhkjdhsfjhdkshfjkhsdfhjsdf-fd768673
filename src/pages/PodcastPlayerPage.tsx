@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { 
   ArrowLeft, Headphones, Play, Pause, CheckCircle, Clock,
-  FileText, Save, Trash2, Loader2
+  FileText, Save, Trash2, Loader2, BookOpen
 } from "lucide-react";
 import { 
   usePodcastSeriesDetail, 
@@ -18,6 +18,7 @@ import {
   useDeletePodcastNote,
   PodcastEpisode 
 } from "@/hooks/usePodcastSeries";
+import { useSyncNoteToNotebook } from "@/hooks/useSyncNotesToNotebook";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export default function PodcastPlayerPage() {
   const { data: notes, isLoading: notesLoading } = usePodcastNotes(id || "", currentEpisode?.id);
   const saveNote = useSavePodcastNote();
   const deleteNote = useDeletePodcastNote();
+  const syncToNotebook = useSyncNoteToNotebook();
 
   // Set first episode as current when data loads
   useEffect(() => {
@@ -59,6 +61,27 @@ export default function PodcastPlayerPage() {
       }
     });
   }, [noteContent, id, currentEpisode, saveNote]);
+
+  const handleSaveToNotebook = useCallback((noteContent: string) => {
+    if (!data?.series) return;
+    
+    const sourceName = currentEpisode 
+      ? `${data.series.title} - ${currentEpisode.title}`
+      : data.series.title;
+    
+    syncToNotebook.mutate({
+      type: "podcast",
+      sourceName,
+      content: noteContent,
+    }, {
+      onSuccess: () => {
+        toast.success("Note saved to Notebook!");
+      },
+      onError: () => {
+        toast.error("Failed to save to Notebook");
+      }
+    });
+  }, [data, currentEpisode, syncToNotebook]);
 
   const handleDeleteNote = (noteId: string) => {
     if (!id) return;
@@ -185,18 +208,34 @@ export default function PodcastPlayerPage() {
                             key={note.id} 
                             className="p-3 bg-muted/50 rounded-lg group relative"
                           >
-                            <p className="text-sm whitespace-pre-wrap pr-8">{note.content}</p>
+                            <p className="text-sm whitespace-pre-wrap pr-16">{note.content}</p>
                             <span className="text-xs text-muted-foreground mt-1 block">
                               {new Date(note.created_at).toLocaleDateString()}
                             </span>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => handleDeleteNote(note.id)}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
+                            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6"
+                                onClick={() => handleSaveToNotebook(note.content)}
+                                disabled={syncToNotebook.isPending}
+                                title="Save to Notebook"
+                              >
+                                {syncToNotebook.isPending ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <BookOpen className="h-3 w-3" />
+                                )}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-6 w-6"
+                                onClick={() => handleDeleteNote(note.id)}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
                           </div>
                         ))}
                       </div>
