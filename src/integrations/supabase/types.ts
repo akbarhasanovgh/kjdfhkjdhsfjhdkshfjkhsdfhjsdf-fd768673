@@ -165,6 +165,33 @@ export type Database = {
         }
         Relationships: []
       }
+      device_fingerprints: {
+        Row: {
+          created_at: string
+          fingerprint_hash: string
+          id: string
+          ip_address: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          fingerprint_hash: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          fingerprint_hash?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       extracurricular_categories: {
         Row: {
           created_at: string
@@ -1376,6 +1403,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_device_abuse: {
+        Args: { fingerprint: string; ip: string }
+        Returns: {
+          account_count: number
+          is_suspicious: boolean
+        }[]
+      }
       check_usage_limit: {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
@@ -1423,6 +1457,15 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      register_device_fingerprint: {
+        Args: {
+          fingerprint: string
+          ip: string
+          target_user_id: string
+          ua: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "user" | "admin"

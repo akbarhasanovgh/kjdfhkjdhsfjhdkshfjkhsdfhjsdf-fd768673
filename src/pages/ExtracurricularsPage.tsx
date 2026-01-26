@@ -27,6 +27,17 @@ interface AIAnalysisResult {
   }>;
 }
 
+function formatAIResponse(content: string): string {
+  let formatted = content
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/```[\s\S]*?```/g, (match) => match.replace(/```\w*\n?/g, '').trim());
+  
+  return formatted;
+}
+
 export default function ExtracurricularsPage() {
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -38,7 +49,7 @@ export default function ExtracurricularsPage() {
   const { data: ideas } = useExtracurricularIdeas(selectedCategory || undefined);
   const { profile } = useProfile();
   const { data: universities } = useUniversities();
-  const { tier, getLimits, canPerformAction, isLoading: subscriptionLoading } = useSubscription();
+  const { tier, getLimits, canPerformAction } = useSubscription();
   const incrementUsage = useIncrementUsage();
 
   const limits = getLimits();
@@ -63,17 +74,14 @@ export default function ExtracurricularsPage() {
 
     setIsAnalyzing(true);
     try {
-      // Increment usage first
       await incrementUsage.mutateAsync("extracurricular_analysis");
 
-      // Get user's session token for authenticated request
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
         toast.error("Please log in to use AI analysis");
         return;
       }
 
-      // Get university names for context
       const universityList = universities?.slice(0, 20).map(u => u.name).join(", ") || "";
 
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`, {
@@ -102,10 +110,10 @@ AVAILABLE UNIVERSITIES IN OUR DATABASE:
 ${universityList}
 
 Please provide:
-1. **Strengths Analysis**: What makes my extracurriculars stand out?
-2. **Areas for Improvement**: What's missing or could be enhanced?
-3. **Activity Recommendations**: Specific new activities that would strengthen my profile
-4. **University Recommendations**: Based on my activities and profile, list 5 universities that would be the BEST FIT for me. For each university, explain WHY it's a good match based on my extracurriculars.
+1. Strengths Analysis: What makes my extracurriculars stand out?
+2. Areas for Improvement: What's missing or could be enhanced?
+3. Activity Recommendations: Specific new activities that would strengthen my profile
+4. University Recommendations: Based on my activities and profile, list 5 universities that would be the BEST FIT for me. For each university, explain WHY it's a good match based on my extracurriculars.
 
 Format the university recommendations clearly with the university name, match reason, and a match score (Excellent/Good/Fair).`,
             },
@@ -132,7 +140,6 @@ Format the university recommendations clearly with the university name, match re
         throw new Error("Failed to analyze");
       }
 
-      // Stream the response
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       let fullResponse = "";
@@ -152,17 +159,16 @@ Format the university recommendations clearly with the university name, match re
                 const content = data.choices?.[0]?.delta?.content;
                 if (content) {
                   fullResponse += content;
-                  setAiAnalysis({ analysis: fullResponse });
+                  setAiAnalysis({ analysis: formatAIResponse(fullResponse) });
                 }
               } catch {
-                // Ignore parse errors for incomplete chunks
               }
             }
           }
         }
       }
 
-      setAiAnalysis({ analysis: fullResponse });
+      setAiAnalysis({ analysis: formatAIResponse(fullResponse) });
     } catch (err) {
       toast.error(t("extracurriculars.analyzeError"));
       console.error(err);
@@ -199,37 +205,36 @@ Format the university recommendations clearly with the university name, match re
 
   return (
     <SidebarLayout>
-      <div className="p-6 max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">{t("extracurriculars.title")}</h1>
-          <p className="text-muted-foreground">
+      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">{t("extracurriculars.title")}</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
             {t("extracurriculars.subtitle")}
           </p>
         </div>
 
         <Tabs defaultValue="analyze" className="w-full">
-          <TabsList className="mb-6">
-            <TabsTrigger value="analyze" className="gap-2">
-              <Bot className="h-4 w-4" />
-              {t("extracurriculars.aiAnalysis")}
+          <TabsList className="mb-4 sm:mb-6 w-full sm:w-auto grid grid-cols-2 sm:flex">
+            <TabsTrigger value="analyze" className="gap-1 sm:gap-2 text-xs sm:text-sm">
+              <Bot className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="truncate">{t("extracurriculars.aiAnalysis")}</span>
             </TabsTrigger>
-            <TabsTrigger value="ideas" className="gap-2">
-              <Lightbulb className="h-4 w-4" />
-              {t("extracurriculars.activityIdeas")}
+            <TabsTrigger value="ideas" className="gap-1 sm:gap-2 text-xs sm:text-sm">
+              <Lightbulb className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="truncate">{t("extracurriculars.activityIdeas")}</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="analyze">
-            <div className="grid lg:grid-cols-2 gap-6">
-              {/* Usage Info Banner */}
+            <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
               <div className="lg:col-span-2">
                 <Card className={tier === "free" ? "border-amber-500/50 bg-amber-500/5" : "border-primary/50 bg-primary/5"}>
-                  <CardContent className="py-3 px-4 flex items-center justify-between">
+                  <CardContent className="py-3 px-3 sm:px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       {tier === "free" ? (
-                        <Lock className="h-5 w-5 text-amber-500" />
+                        <Lock className="h-5 w-5 text-amber-500 shrink-0" />
                       ) : (
-                        <Crown className="h-5 w-5 text-primary" />
+                        <Crown className="h-5 w-5 text-primary shrink-0" />
                       )}
                       <div>
                         <p className="font-medium text-sm">
@@ -246,7 +251,7 @@ Format the university recommendations clearly with the university name, match re
                     </div>
                     {tier === "free" && (
                       <Link to="/pricing">
-                        <Button size="sm" variant="outline" className="gap-2">
+                        <Button size="sm" variant="outline" className="gap-2 w-full sm:w-auto">
                           <Crown className="h-4 w-4" />
                           Upgrade
                         </Button>
@@ -256,14 +261,13 @@ Format the university recommendations clearly with the university name, match re
                 </Card>
               </div>
 
-              {/* Input */}
               <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <GraduationCap className="h-5 w-5" />
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                    <GraduationCap className="h-4 w-4 sm:h-5 sm:w-5" />
                     {t("extracurriculars.yourActivities")}
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-xs sm:text-sm">
                     {t("extracurriculars.listActivities")}
                   </CardDescription>
                 </CardHeader>
@@ -272,12 +276,12 @@ Format the university recommendations clearly with the university name, match re
                     placeholder={t("extracurriculars.placeholder")}
                     value={userActivities}
                     onChange={(e) => setUserActivities(e.target.value)}
-                    className="min-h-[250px]"
+                    className="min-h-[200px] sm:min-h-[250px] text-sm"
                   />
                   <Button
                     onClick={analyzeActivities}
                     disabled={isAnalyzing || !canAnalyze}
-                    className="w-full gap-2"
+                    className="w-full gap-2 h-11"
                     size="lg"
                   >
                     {isAnalyzing ? (
@@ -300,30 +304,29 @@ Format the university recommendations clearly with the university name, match re
                 </CardContent>
               </Card>
 
-              {/* Results */}
               <Card className="overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-primary/10 to-primary/5">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Building2 className="h-5 w-5" />
+                <CardHeader className="bg-gradient-to-r from-primary/10 to-primary/5 pb-3">
+                  <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                    <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
                     {t("extracurriculars.aiResults")}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-4">
+                <CardContent className="p-3 sm:p-4">
                   {aiAnalysis ? (
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       className="prose prose-sm dark:prose-invert max-w-none"
                     >
-                      <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                      <div className="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed">
                         {aiAnalysis.analysis}
                       </div>
                     </motion.div>
                   ) : (
-                    <div className="text-center text-muted-foreground py-16">
-                      <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                      <p className="font-medium mb-1">{t("extracurriculars.enterActivitiesPrompt")}</p>
-                      <p className="text-sm">{t("extracurriculars.getRecommendations")}</p>
+                    <div className="text-center text-muted-foreground py-12 sm:py-16">
+                      <Building2 className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-4 opacity-50" />
+                      <p className="font-medium mb-1 text-sm">{t("extracurriculars.enterActivitiesPrompt")}</p>
+                      <p className="text-xs sm:text-sm">{t("extracurriculars.getRecommendations")}</p>
                     </div>
                   )}
                 </CardContent>
@@ -332,69 +335,69 @@ Format the university recommendations clearly with the university name, match re
           </TabsContent>
 
           <TabsContent value="ideas">
-            <div className="grid lg:grid-cols-4 gap-6">
-              {/* Categories */}
-              <div className="space-y-2">
-                <h3 className="font-medium mb-3">{t("extracurriculars.categories")}</h3>
-                {categories?.map((cat) => {
-                  const Icon = getIcon(cat.icon);
-                  return (
-                    <Button
-                      key={cat.id}
-                      variant={selectedCategory === cat.id ? "secondary" : "ghost"}
-                      className="w-full justify-start gap-2"
-                      onClick={() => setSelectedCategory(cat.id)}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {cat.name}
-                    </Button>
-                  );
-                })}
+            <div className="grid lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="space-y-2 lg:space-y-2">
+                <h3 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">{t("extracurriculars.categories")}</h3>
+                <div className="flex flex-wrap lg:flex-col gap-1.5 sm:gap-2">
+                  {categories?.map((cat) => {
+                    const Icon = getIcon(cat.icon);
+                    return (
+                      <Button
+                        key={cat.id}
+                        variant={selectedCategory === cat.id ? "secondary" : "ghost"}
+                        className="justify-start gap-2 h-9 text-xs sm:text-sm px-2 sm:px-3"
+                        onClick={() => setSelectedCategory(cat.id)}
+                      >
+                        <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <span className="truncate">{cat.name}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Ideas */}
               <div className="lg:col-span-3">
                 {selectedCategory ? (
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
                     {ideas?.map((idea, i) => (
                       <motion.div
                         key={idea.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.05 }}
+                        transition={{ delay: Math.min(i * 0.05, 0.3) }}
                       >
                         <Card className="h-full">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-base">{idea.name}</CardTitle>
+                          <CardHeader className="pb-2 sm:pb-3">
+                            <CardTitle className="text-sm sm:text-base">{idea.name}</CardTitle>
                           </CardHeader>
-                          <CardContent className="space-y-3">
-                            <p className="text-sm text-muted-foreground">
+                          <CardContent className="space-y-2 sm:space-y-3">
+                            <p className="text-xs sm:text-sm text-muted-foreground">
                               {idea.description}
                             </p>
 
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
                               {idea.difficulty && (
-                                <Badge className={getDifficultyColor(idea.difficulty)}>
+                                <Badge className={`${getDifficultyColor(idea.difficulty)} text-[10px] sm:text-xs`}>
                                   {t(`extracurriculars.${idea.difficulty}`)}
                                 </Badge>
                               )}
                               {idea.impact_level && (
-                                <Badge className={getImpactColor(idea.impact_level)}>
-                                  <TrendingUp className="h-3 w-3 mr-1" />
+                                <Badge className={`${getImpactColor(idea.impact_level)} text-[10px] sm:text-xs`}>
+                                  <TrendingUp className="h-2.5 w-2.5 sm:h-3 sm:w-3 mr-0.5 sm:mr-1" />
                                   {t(`extracurriculars.${idea.impact_level}`)} {t("extracurriculars.impact")}
                                 </Badge>
                               )}
                             </div>
 
                             {idea.time_commitment && (
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Clock className="h-3 w-3" />
+                              <div className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground">
+                                <Clock className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                                 {idea.time_commitment}
                               </div>
                             )}
 
                             {idea.resources && idea.resources.length > 0 && (
-                              <div className="text-xs">
+                              <div className="text-[10px] sm:text-xs">
                                 <span className="text-muted-foreground">{t("extracurriculars.resources")}: </span>
                                 {idea.resources.join(", ")}
                               </div>
@@ -405,9 +408,9 @@ Format the university recommendations clearly with the university name, match re
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center text-muted-foreground py-12">
-                    <Lightbulb className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>{t("extracurriculars.selectCategory")}</p>
+                  <div className="text-center text-muted-foreground py-8 sm:py-12">
+                    <Lightbulb className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-4 opacity-50" />
+                    <p className="text-sm">{t("extracurriculars.selectCategory")}</p>
                   </div>
                 )}
               </div>

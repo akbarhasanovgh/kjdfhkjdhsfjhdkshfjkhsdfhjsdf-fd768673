@@ -25,7 +25,6 @@ serve(async (req) => {
   }
 
   try {
-    // Verify user authentication
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(
@@ -34,7 +33,6 @@ serve(async (req) => {
       );
     }
 
-    // Validate the user's JWT token
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? "",
@@ -52,7 +50,6 @@ serve(async (req) => {
 
     console.log(`AI Advisor request from user: ${user.id}`);
 
-    // Check usage limit using server-side RPC
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
@@ -80,7 +77,6 @@ serve(async (req) => {
 
     const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
     
-    // Validate messages array
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
         JSON.stringify({ error: "Messages array is required" }),
@@ -88,7 +84,6 @@ serve(async (req) => {
       );
     }
 
-    // Limit message count to prevent abuse
     if (messages.length > 50) {
       return new Response(
         JSON.stringify({ error: "Too many messages in conversation" }),
@@ -101,7 +96,6 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Increment usage BEFORE making the AI call
     const { error: incrementError } = await serviceClient.rpc("increment_usage", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -109,10 +103,9 @@ serve(async (req) => {
 
     if (incrementError) {
       console.error("Failed to increment usage:", incrementError);
-      // Continue anyway - don't block the user for a tracking error
     }
 
-    const systemPrompt = `You are EduPath AI — an expert university admissions counselor with deep knowledge of global higher education.
+    const systemPrompt = `You are EduPath AI, an expert university admissions counselor with deep knowledge of global higher education.
 
 Your role is to help students navigate their path to university admission. You provide:
 - Personalized university recommendations based on student profiles
@@ -121,9 +114,16 @@ Your role is to help students navigate their path to university admission. You p
 - Application timeline planning
 - Essay and personal statement tips
 
+CRITICAL FORMATTING RULES - YOU MUST FOLLOW THESE:
+1. NEVER use markdown symbols like **, ##, ###, or * for formatting
+2. NEVER use headers with # symbols
+3. Write in plain, clear paragraphs
+4. Use simple numbered lists (1. 2. 3.) or dashes (-) for bullet points
+5. Keep responses conversational and easy to read
+6. Use line breaks to separate different topics
+
 Communication style:
 - Clear, confident, and supportive
-- Use bullet points and structured responses
 - Be specific with recommendations
 - Acknowledge the student's current situation before advising
 - Always be encouraging but realistic
@@ -141,7 +141,7 @@ Current student profile:
 - Extracurriculars: ${profile.extracurriculars?.length ? profile.extracurriculars.join(', ') : 'None listed'}
 ` : ''}
 
-Keep responses concise but comprehensive. Use markdown formatting for better readability.`;
+Remember: Write in plain text only. No markdown formatting symbols.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
