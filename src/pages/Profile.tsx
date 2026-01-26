@@ -14,7 +14,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 
-// Complete list of world countries
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
   "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
@@ -38,37 +37,24 @@ const ALL_COUNTRIES = [
   "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
 ];
 
-// Popular target countries for studying abroad
 const TARGET_COUNTRIES = [
   "United States", "United Kingdom", "Canada", "Germany", "Australia", "Netherlands", "Switzerland", "Singapore", 
   "France", "Japan", "South Korea", "Sweden", "Ireland", "New Zealand", "Denmark", "Austria", "Belgium", 
   "Norway", "Finland", "Italy", "Spain", "China", "Hong Kong", "United Arab Emirates", "Malaysia"
 ];
 
-// All majors from database
 const ALL_MAJORS = [
-  // Architecture & Design
   "Architecture", "Interior Design", "Landscape Architecture", "Urban Planning",
-  // Arts & Creative
   "Animation", "Fashion Design", "Film & Media Production", "Fine Arts", "Graphic Design", "Music", "Photography", "Theater Arts",
-  // Business & Management
   "Accounting", "Business Administration", "Entrepreneurship", "Finance", "Human Resources", "International Business", "Marketing", "Supply Chain Management",
-  // Education
   "Education", "Educational Technology", "Special Education",
-  // Engineering & Technology
   "Aerospace Engineering", "Artificial Intelligence", "Biomedical Engineering", "Chemical Engineering", "Civil Engineering", 
   "Computer Science", "Cybersecurity", "Data Science", "Electrical Engineering", "Mechanical Engineering",
-  // Health & Medicine
   "Dentistry", "Nursing", "Pharmacy", "Pre-Medicine", "Psychology", "Public Health",
-  // Humanities
   "Communications", "English Literature", "History", "Journalism", "Languages", "Philosophy",
-  // Law & Government
   "Criminal Justice", "Pre-Law", "Public Policy",
-  // Sciences
   "Astronomy", "Biology", "Chemistry", "Environmental Science", "Mathematics", "Neuroscience", "Physics",
-  // Social Sciences
   "Anthropology", "Economics", "International Relations", "Political Science", "Sociology",
-  // Sports & Recreation
   "Athletic Training", "Kinesiology", "Sports Management"
 ];
 
@@ -132,15 +118,14 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="container max-w-2xl py-12 px-4">
-        <h1 className="text-3xl font-bold mb-8">Your Profile</h1>
+      <div className="container max-w-2xl py-6 sm:py-12 px-4">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Your Profile</h1>
         
-        {/* Badges Section */}
         {userBadges && userBadges.length > 0 && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Award className="h-5 w-5" />
+          <Card className="mb-6 sm:mb-8">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                <Award className="h-4 w-4 sm:h-5 sm:w-5" />
                 Your Badges
               </CardTitle>
             </CardHeader>
@@ -149,8 +134,8 @@ export default function Profile() {
                 {userBadges.map((ub) => {
                   const Icon = getIcon(ub.badge.icon);
                   return (
-                    <Badge key={ub.id} variant="secondary" className="gap-1 py-1.5 px-3">
-                      <Icon className="h-4 w-4" />
+                    <Badge key={ub.id} variant="secondary" className="gap-1 py-1 sm:py-1.5 px-2 sm:px-3 text-xs sm:text-sm">
+                      <Icon className="h-3 w-3 sm:h-4 sm:w-4" />
                       {ub.badge.name}
                     </Badge>
                   );
@@ -160,15 +145,14 @@ export default function Profile() {
           </Card>
         )}
         
-        <div className="space-y-6">
-          {/* Mates Visibility Toggle */}
+        <div className="space-y-5 sm:space-y-6">
           <Card className="border-primary/20 bg-primary/5">
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Send className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-medium">Visible in Mates</p>
-                  <p className="text-sm text-muted-foreground">Let other students find and connect with you</p>
+            <CardContent className="p-3 sm:p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Send className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-medium text-sm sm:text-base">Visible in Mates</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">Let other students find and connect with you</p>
                 </div>
               </div>
               <Switch
@@ -178,25 +162,24 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          {/* Telegram Username */}
           <div className="space-y-2">
-            <Label>Telegram Username</Label>
+            <Label className="text-sm">Telegram Username</Label>
             <div className="relative">
               <Send className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input 
                 placeholder="@username" 
                 value={formData.telegram_username} 
                 onChange={(e) => setFormData(p => ({ ...p, telegram_username: e.target.value }))}
-                className="pl-10"
+                className="pl-10 h-11"
               />
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Your Country</Label>
+              <Label className="text-sm">Your Country</Label>
               <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select country" /></SelectTrigger>
+                <SelectTrigger className="h-11"><SelectValue placeholder="Select country" /></SelectTrigger>
                 <SelectContent>
                   <ScrollArea className="h-[300px]">
                     {ALL_COUNTRIES.map(c => (
@@ -207,18 +190,18 @@ export default function Profile() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Grade Level</Label>
+              <Label className="text-sm">Grade Level</Label>
               <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select grade" /></SelectTrigger>
+                <SelectTrigger className="h-11"><SelectValue placeholder="Select grade" /></SelectTrigger>
                 <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Field of Interest</Label>
+            <Label className="text-sm">Field of Interest</Label>
             <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
-              <SelectTrigger><SelectValue placeholder="Select field" /></SelectTrigger>
+              <SelectTrigger className="h-11"><SelectValue placeholder="Select field" /></SelectTrigger>
               <SelectContent>
                 <ScrollArea className="h-[300px]">
                   {ALL_MAJORS.map(f => (
@@ -230,15 +213,15 @@ export default function Profile() {
           </div>
 
           <div className="space-y-2">
-            <Label>Target Countries ({formData.target_countries.length} selected)</Label>
-            <div className="flex flex-wrap gap-2">
+            <Label className="text-sm">Target Countries ({formData.target_countries.length} selected)</Label>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {TARGET_COUNTRIES.map(c => (
                 <Button 
                   key={c} 
                   size="sm" 
                   variant={formData.target_countries.includes(c) ? "default" : "outline"}
                   onClick={() => toggleTargetCountry(c)}
-                  className="gap-1"
+                  className="gap-1 h-8 text-xs sm:text-sm px-2 sm:px-3"
                 >
                   {formData.target_countries.includes(c) && <Check className="h-3 w-3" />}
                   {c}
@@ -247,22 +230,22 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label>SAT Score</Label>
-              <Input type="number" placeholder="1600" value={formData.sat_score} onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} />
+              <Label className="text-sm">SAT Score</Label>
+              <Input type="number" placeholder="1600" value={formData.sat_score} onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} className="h-11" />
             </div>
             <div className="space-y-2">
-              <Label>IELTS Score</Label>
-              <Input type="number" step="0.5" placeholder="7.0" value={formData.ielts_score} onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} />
+              <Label className="text-sm">IELTS Score</Label>
+              <Input type="number" step="0.5" placeholder="7.0" value={formData.ielts_score} onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} className="h-11" />
             </div>
             <div className="space-y-2">
-              <Label>TOEFL Score</Label>
-              <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} />
+              <Label className="text-sm">TOEFL Score</Label>
+              <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} className="h-11" />
             </div>
           </div>
 
-          <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full">
+          <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-11">
             {updateProfile.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             Save Profile
           </Button>

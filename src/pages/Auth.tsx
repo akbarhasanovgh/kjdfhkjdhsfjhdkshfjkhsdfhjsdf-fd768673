@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -8,9 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { GraduationCap, Loader2, Mail, Lock, User, Send } from "lucide-react";
+import { GraduationCap, Loader2, Mail, Lock, User, Send, AlertTriangle } from "lucide-react";
 import { z } from "zod";
-
+import { generateFingerprint, storeFingerprint } from "@/lib/fingerprint";
 
 export default function AuthPage() {
   const { t } = useTranslation();
@@ -23,6 +23,17 @@ export default function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [telegramUsername, setTelegramUsername] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [deviceFingerprint, setDeviceFingerprint] = useState<string>("");
+  const [isSuspicious, setIsSuspicious] = useState(false);
+
+  useEffect(() => {
+    const initFingerprint = async () => {
+      const fp = await generateFingerprint();
+      setDeviceFingerprint(fp);
+      storeFingerprint(fp);
+    };
+    initFingerprint();
+  }, []);
 
   const authSchema = z.object({
     email: z.string().email(t("auth.invalidEmail")),
@@ -56,7 +67,21 @@ export default function AuthPage() {
           return;
         }
 
-        const { error } = await supabase.auth.signUp({
+        if (deviceFingerprint) {
+          const { data: abuseCheck } = await supabase.rpc("check_device_abuse", {
+            fingerprint: deviceFingerprint,
+            ip: ""
+          });
+          
+          if (abuseCheck && abuseCheck[0]?.is_suspicious) {
+            setIsSuspicious(true);
+            toast.error("Multiple accounts detected from this device. Contact support if you need assistance.");
+            setLoading(false);
+            return;
+          }
+        }
+
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -76,11 +101,20 @@ export default function AuthPage() {
           }
           return;
         }
+
+        if (signUpData.user && deviceFingerprint) {
+          await supabase.rpc("register_device_fingerprint", {
+            target_user_id: signUpData.user.id,
+            fingerprint: deviceFingerprint,
+            ip: "",
+            ua: navigator.userAgent
+          });
+        }
         
         toast.success("Account created! Redirecting...");
         navigate("/onboarding");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: signInData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
@@ -88,6 +122,15 @@ export default function AuthPage() {
         if (error) {
           toast.error("Invalid email or password");
           return;
+        }
+
+        if (signInData.user && deviceFingerprint) {
+          await supabase.rpc("register_device_fingerprint", {
+            target_user_id: signInData.user.id,
+            fingerprint: deviceFingerprint,
+            ip: "",
+            ua: navigator.userAgent
+          });
         }
         
         toast.success("Welcome back!");
@@ -122,6 +165,18 @@ export default function AuthPage() {
           </p>
         </div>
 
+        {isSuspicious && (
+          <div className="mb-4 p-4 rounded-lg border border-amber-500/50 bg-amber-500/10">
+            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="h-5 w-5" />
+              <span className="font-medium">Account limit reached</span>
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">
+              Multiple accounts have been created from this device. If you need assistance, please contact support.
+            </p>
+          </div>
+        )}
+
         <div className="bg-card border border-border rounded-xl p-6 shadow-lg">
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
@@ -135,7 +190,7 @@ export default function AuthPage() {
                       placeholder={t("auth.fullName")}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="pl-10"
+                      className="pl-10 h-11 text-base"
                       required
                     />
                   </div>
@@ -150,7 +205,7 @@ export default function AuthPage() {
                       placeholder="@username"
                       value={telegramUsername}
                       onChange={(e) => setTelegramUsername(e.target.value)}
-                      className="pl-10"
+                      className="pl-10 h-11 text-base"
                     />
                   </div>
                 </div>
@@ -167,7 +222,7 @@ export default function AuthPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 h-11 text-base"
                   required
                 />
               </div>
@@ -183,7 +238,7 @@ export default function AuthPage() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 h-11 text-base"
                   required
                 />
               </div>
@@ -210,7 +265,11 @@ export default function AuthPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading || (isSignUp && !agreedToTerms)}>
+            <Button 
+              type="submit" 
+              className="w-full h-11 text-base" 
+              disabled={loading || (isSignUp && !agreedToTerms) || isSuspicious}
+            >
               {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {isSignUp ? t("auth.signUp") : t("auth.signIn")}
             </Button>

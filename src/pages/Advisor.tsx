@@ -6,12 +6,23 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Brain, Send, Loader2, Lock } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
+
+function formatAIResponse(content: string): string {
+  let formatted = content
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/```[\s\S]*?```/g, (match) => match.replace(/```\w*\n?/g, '').trim());
+  
+  return formatted;
+}
 
 export default function Advisor() {
   const { t } = useTranslation();
@@ -19,25 +30,27 @@ export default function Advisor() {
   const { messages, isLoading, sendMessage } = useAIAdvisor(profile);
   const [input, setInput] = useState("");
   const { user } = useAuth();
-  const { canPerformAction, getLimits, tier } = useSubscription();
+  const { canPerformAction, getLimits } = useSubscription();
   const queryClient = useQueryClient();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
     
-    // Check usage limit before sending
     if (user && !canPerformAction("ai_requests")) {
       const limits = getLimits();
       toast.error(`You've used all ${limits.ai_requests.max} AI requests this month. Upgrade to get more!`);
       return;
     }
     
-    // Usage is incremented server-side in the edge function
     sendMessage(input);
     setInput("");
     
-    // Invalidate usage query after a short delay to refresh the count
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["usage", user?.id] });
     }, 1000);
@@ -45,26 +58,26 @@ export default function Advisor() {
 
   return (
     <Layout showFooter={false}>
-      <div className="container max-w-3xl py-8 px-4 flex flex-col h-[calc(100vh-4rem)]">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center">
-            <Brain className="w-5 h-5 text-accent-foreground" />
+      <div className="container max-w-3xl py-4 sm:py-8 px-3 sm:px-4 flex flex-col h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)]">
+        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-accent flex items-center justify-center shrink-0">
+            <Brain className="w-4 h-4 sm:w-5 sm:h-5 text-accent-foreground" />
           </div>
-          <div className="flex-1">
-            <h1 className="text-xl font-semibold">{t("advisor.title")}</h1>
-            <p className="text-sm text-muted-foreground">{t("advisor.subtitle")}</p>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg sm:text-xl font-semibold">{t("advisor.title")}</h1>
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">{t("advisor.subtitle")}</p>
           </div>
           {user && (
             <UsageBadge usageType="ai_requests" />
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+        <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 mb-3 sm:mb-4">
           {messages.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Brain className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>{t("advisor.emptyState")}</p>
-              <p className="text-sm mt-2">{t("advisor.trySuggestion")}</p>
+            <div className="text-center py-8 sm:py-12 text-muted-foreground">
+              <Brain className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-4 opacity-50" />
+              <p className="text-sm sm:text-base">{t("advisor.emptyState")}</p>
+              <p className="text-xs sm:text-sm mt-2">{t("advisor.trySuggestion")}</p>
             </div>
           )}
           {messages.map((msg, i) => (
@@ -72,20 +85,24 @@ export default function Advisor() {
               key={i}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`p-4 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground ml-12" : "bg-secondary mr-12"}`}
+              className={`p-3 sm:p-4 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground ml-8 sm:ml-12" : "bg-secondary mr-8 sm:mr-12"}`}
             >
-              <div className="whitespace-pre-wrap text-sm">{msg.content}</div>
+              <div className="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed">
+                {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+              </div>
             </motion.div>
           ))}
           {isLoading && messages[messages.length - 1]?.role === "user" && (
-            <div className="flex items-center gap-2 text-muted-foreground p-4">
-              <Loader2 className="w-4 h-4 animate-spin" /> {t("advisor.thinking")}
+            <div className="flex items-center gap-2 text-muted-foreground p-3 sm:p-4">
+              <Loader2 className="w-4 h-4 animate-spin" /> 
+              <span className="text-xs sm:text-sm">{t("advisor.thinking")}</span>
             </div>
           )}
+          <div ref={messagesEndRef} />
         </div>
 
         {user && !canPerformAction("ai_requests") ? (
-          <div className="p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-center">
+          <div className="p-3 sm:p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-center">
             <Lock className="h-5 w-5 mx-auto mb-2 text-amber-500" />
             <p className="text-sm font-medium">Monthly limit reached</p>
             <p className="text-xs text-muted-foreground mb-3">
@@ -104,8 +121,9 @@ export default function Advisor() {
               onChange={(e) => setInput(e.target.value)}
               placeholder={t("advisor.placeholder")}
               disabled={isLoading}
+              className="h-11 text-base"
             />
-            <Button type="submit" disabled={isLoading || !input.trim()}>
+            <Button type="submit" disabled={isLoading || !input.trim()} size="icon" className="h-11 w-11 shrink-0">
               <Send className="w-4 h-4" />
             </Button>
           </form>
