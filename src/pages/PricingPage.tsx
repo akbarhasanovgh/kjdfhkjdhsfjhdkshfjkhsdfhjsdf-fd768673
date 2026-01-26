@@ -88,20 +88,20 @@ export default function PricingPage() {
 
   return (
     <Layout>
-      <div className="py-16 px-4 max-w-6xl mx-auto">
+      <div className="py-8 sm:py-12 md:py-16 px-4 max-w-6xl mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-6"
         >
-          <Badge variant="secondary" className="mb-4 px-4 py-1.5 text-sm font-medium">
+          <Badge variant="secondary" className="mb-3 sm:mb-4 px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium">
             Simple, transparent pricing
           </Badge>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 tracking-tight">
             Invest in Your Future
           </h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed px-4">
             Join thousands of students who've already taken the first step toward their dream university.
           </p>
         </motion.div>
@@ -111,21 +111,21 @@ export default function PricingPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="flex flex-wrap justify-center gap-8 md:gap-16 mb-14"
+          className="flex flex-wrap justify-center gap-4 sm:gap-8 md:gap-16 mb-8 sm:mb-14"
         >
           {stats.map((stat, i) => (
-            <div key={i} className="flex items-center gap-3 text-muted-foreground">
-              <stat.icon className="h-5 w-5" />
-              <div>
+            <div key={i} className="flex items-center gap-2 sm:gap-3 text-muted-foreground">
+              <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+              <div className="text-sm sm:text-base">
                 <span className="font-semibold text-foreground">{stat.value}</span>
-                <span className="ml-1.5 text-sm">{stat.label}</span>
+                <span className="ml-1 sm:ml-1.5 text-xs sm:text-sm">{stat.label}</span>
               </div>
             </div>
           ))}
         </motion.div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-3 gap-5 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-10 sm:mb-16">
           {plans.map((plan, index) => (
             <motion.div
               key={plan.name}
@@ -159,41 +159,41 @@ export default function PricingPage() {
                   : "border border-border hover:border-foreground/30 hover:shadow-lg",
                 tier === plan.current && !plan.highlighted && "border-primary"
               )}>
-                <CardContent className="pt-8 pb-6 px-6 flex-1 flex flex-col">
+                <CardContent className="pt-7 sm:pt-8 pb-5 sm:pb-6 px-4 sm:px-6 flex-1 flex flex-col">
                   {/* Plan Header */}
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2.5 mb-2">
+                  <div className="mb-5 sm:mb-6">
+                    <div className="flex items-center gap-2 sm:gap-2.5 mb-2">
                       <div className={cn(
-                        "p-2 rounded-lg",
+                        "p-1.5 sm:p-2 rounded-lg",
                         plan.highlighted ? "bg-foreground text-background" : "bg-muted"
                       )}>
                         <plan.icon className="h-4 w-4" />
                       </div>
-                      <h3 className="text-lg font-semibold">{plan.name}</h3>
+                      <h3 className="text-base sm:text-lg font-semibold">{plan.name}</h3>
                     </div>
-                    <p className="text-sm text-muted-foreground">{plan.description}</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">{plan.description}</p>
                   </div>
 
                   {/* Price */}
-                  <div className="mb-6">
+                  <div className="mb-5 sm:mb-6">
                     {plan.originalPrice && (
-                      <div className="text-sm text-muted-foreground line-through mb-0.5">
+                      <div className="text-xs sm:text-sm text-muted-foreground line-through mb-0.5">
                         {plan.originalPrice} {plan.currency}
                       </div>
                     )}
                     <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold tracking-tight">{plan.price}</span>
-                      <span className="text-muted-foreground font-medium">{plan.currency}</span>
-                      <span className="text-sm text-muted-foreground">{plan.period}</span>
+                      <span className="text-3xl sm:text-4xl font-bold tracking-tight">{plan.price}</span>
+                      <span className="text-sm sm:text-base text-muted-foreground font-medium">{plan.currency}</span>
+                      <span className="text-xs sm:text-sm text-muted-foreground">{plan.period}</span>
                     </div>
                   </div>
 
                   {/* Features */}
-                  <ul className="space-y-3 flex-1 mb-6">
+                  <ul className="space-y-2.5 sm:space-y-3 flex-1 mb-5 sm:mb-6">
                     {plan.features.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm">
+                      <li key={i} className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm">
                         <div className={cn(
-                          "rounded-full p-0.5 mt-0.5",
+                          "rounded-full p-0.5 mt-0.5 shrink-0",
                           plan.highlighted ? "bg-foreground text-background" : "bg-primary/10 text-primary"
                         )}>
                           <Check className="h-3 w-3" />
@@ -250,10 +250,12 @@ export default function PricingPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-center mb-12"
+          className="text-center mb-8 sm:mb-12"
         >
-          <p className="text-sm text-muted-foreground mb-6">
-            ✓ Instant activation &nbsp; ✓ Cancel anytime &nbsp; ✓ Secure payment via Telegram
+          <p className="text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-6 flex flex-wrap justify-center gap-2 sm:gap-4">
+            <span>✓ Instant activation</span>
+            <span>✓ Cancel anytime</span>
+            <span>✓ Secure payment via Telegram</span>
           </p>
         </motion.div>
 
@@ -264,16 +266,16 @@ export default function PricingPage() {
           transition={{ delay: 0.6 }}
         >
           <Card className="max-w-lg mx-auto border-dashed">
-            <CardContent className="py-8 px-6 text-center">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                <MessageCircle className="h-5 w-5 text-foreground" />
+            <CardContent className="py-6 sm:py-8 px-4 sm:px-6 text-center">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 text-foreground" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">Ready to upgrade?</h3>
-              <p className="text-sm text-muted-foreground mb-5 max-w-sm mx-auto">
+              <h3 className="text-base sm:text-lg font-semibold mb-2">Ready to upgrade?</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-5 max-w-sm mx-auto">
                 Message us on Telegram and we'll activate your subscription within minutes. 
                 Join 2,000+ students already on their path to success.
               </p>
-              <Button asChild size="lg" className="gap-2">
+              <Button asChild size="lg" className="gap-2 h-11 sm:h-12 px-5 sm:px-6 text-sm sm:text-base">
                 <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                   <MessageCircle className="h-4 w-4" />
                   Contact @akbariouz
@@ -289,9 +291,9 @@ export default function PricingPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7 }}
-          className="text-center mt-12"
+          className="text-center mt-8 sm:mt-12 pb-4"
         >
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Have questions? <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground transition-colors">We're here to help</a>
           </p>
         </motion.div>
