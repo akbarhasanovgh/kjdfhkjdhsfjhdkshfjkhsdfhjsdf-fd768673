@@ -89,25 +89,25 @@ export default function Dashboard() {
   return (
     <Layout>
       <div className="min-h-screen bg-gradient-to-b from-background via-background to-secondary/20">
-        <div className="container py-8 md:py-12 px-4 max-w-6xl mx-auto">
+        <div className="container py-6 sm:py-8 md:py-12 px-4 max-w-6xl mx-auto">
           <motion.div
             initial="initial"
             animate="animate"
             variants={staggerContainer}
           >
             {/* Header */}
-            <motion.div variants={fadeInUp} className="mb-8">
-              <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+            <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
+              <div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground">
                   {t("dashboard.welcome")}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
                 </h1>
                 {getTierIcon()}
               </div>
-              <p className="text-muted-foreground">{t("dashboard.subtitle")}</p>
+              <p className="text-sm sm:text-base text-muted-foreground">{t("dashboard.subtitle")}</p>
             </motion.div>
 
             {/* Readiness Score - Featured */}
-            <motion.div variants={fadeInUp} className="mb-8">
+            <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
               <ReadinessScore
                 satScore={profile?.sat_score}
                 ieltsScore={profile?.ielts_score}
@@ -118,44 +118,44 @@ export default function Dashboard() {
             </motion.div>
 
             {/* Quick Stats Grid */}
-            <motion.div variants={fadeInUp} className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <motion.div variants={fadeInUp} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
               <Card className="group hover:shadow-md transition-all duration-200 border-border/50">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                      <User className="w-5 h-5" />
+                <CardContent className="p-3 sm:p-4">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
+                      <User className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <div>
-                      <p className="text-2xl font-bold">{Math.round(completion)}%</p>
-                      <p className="text-xs text-muted-foreground">Profile Complete</p>
+                    <div className="min-w-0">
+                      <p className="text-lg sm:text-2xl font-bold">{Math.round(completion)}%</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Profile Complete</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="group hover:shadow-md transition-all duration-200 border-border/50">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                      <GraduationCap className="w-5 h-5" />
+                <CardContent className="p-3 sm:p-4">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors shrink-0">
+                      <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <div>
-                      <p className="text-2xl font-bold">{universities?.length || 0}</p>
-                      <p className="text-xs text-muted-foreground">Universities</p>
+                    <div className="min-w-0">
+                      <p className="text-lg sm:text-2xl font-bold">{universities?.length || 0}</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Universities</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="group hover:shadow-md transition-all duration-200 border-border/50">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
-                      <Globe className="w-5 h-5" />
+                <CardContent className="p-3 sm:p-4">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors shrink-0">
+                      <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <div>
-                      <p className="text-2xl font-bold">{profile?.target_countries?.length || 0}</p>
-                      <p className="text-xs text-muted-foreground">Target Countries</p>
+                    <div className="min-w-0">
+                      <p className="text-lg sm:text-2xl font-bold">{profile?.target_countries?.length || 0}</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Target Countries</p>
                     </div>
                   </div>
                 </CardContent>
@@ -163,16 +163,16 @@ export default function Dashboard() {
 
               <Link to="/advisor" className="block">
                 <Card className="group hover:shadow-md transition-all duration-200 border-border/50 h-full cursor-pointer hover:border-primary/30">
-                  <CardContent className="p-4 h-full flex items-center">
-                    <div className="flex items-center gap-3 w-full">
-                      <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500 group-hover:text-white transition-colors">
-                        <MessageSquare className="w-5 h-5" />
+                  <CardContent className="p-3 sm:p-4 h-full flex items-center">
+                    <div className="flex items-center gap-2 sm:gap-3 w-full">
+                      <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500 group-hover:text-white transition-colors shrink-0">
+                        <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
-                      <div className="flex-1">
-                        <p className="font-semibold text-sm">AI Advisor</p>
-                        <p className="text-xs text-muted-foreground">Get guidance</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-xs sm:text-sm">AI Advisor</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Get guidance</p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 hidden sm:block" />
                     </div>
                   </CardContent>
                 </Card>
@@ -180,7 +180,7 @@ export default function Dashboard() {
             </motion.div>
 
             {/* Two Column Layout */}
-            <div className="grid lg:grid-cols-3 gap-6 mb-8">
+            <div className="grid lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
               {/* Subscription Status */}
               <motion.div variants={fadeInUp} className="lg:col-span-1">
                 <Card className="h-full border-border/50">

@@ -113,26 +113,26 @@ export function ReadinessScore({
 
   return (
     <Card className="overflow-hidden border-0 shadow-lg bg-gradient-to-br from-background to-secondary/30">
-      <CardContent className="p-6">
-        <div className="flex items-start justify-between mb-6">
+      <CardContent className="p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-0 mb-4 sm:mb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <h3 className="font-semibold text-lg">Readiness Score</h3>
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+              <h3 className="font-semibold text-base sm:text-lg">Readiness Score</h3>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Your preparation level for top universities
             </p>
           </div>
-          <div className={`px-3 py-1 rounded-full text-xs font-medium ${getScoreBg()}`}>
+          <div className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium ${getScoreBg()} w-fit`}>
             {getScoreLabel()}
           </div>
         </div>
 
-        <div className="flex items-center gap-8">
+        <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
           {/* Circular Progress */}
           <div className="relative flex-shrink-0">
-            <svg className="w-28 h-28 -rotate-90" viewBox="0 0 100 100">
+            <svg className="w-24 h-24 sm:w-28 sm:h-28 -rotate-90" viewBox="0 0 100 100">
               {/* Background circle */}
               <circle
                 cx="50"
@@ -163,7 +163,7 @@ export function ReadinessScore({
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <motion.span
-                className={`text-3xl font-bold ${getScoreColor()}`}
+                className={`text-2xl sm:text-3xl font-bold ${getScoreColor()}`}
                 initial={{ opacity: 0, scale: 0.5 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 0.5 }}
@@ -175,11 +175,11 @@ export function ReadinessScore({
           </div>
 
           {/* Score breakdown hints */}
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 space-y-3 text-center sm:text-left w-full sm:w-auto">
             {hasData ? (
               <>
-                <div className="flex items-center gap-2 text-sm">
-                  <TrendingUp className="h-4 w-4 text-primary" />
+                <div className="flex items-center gap-2 text-sm justify-center sm:justify-start">
+                  <TrendingUp className="h-4 w-4 text-primary shrink-0" />
                   <span className="text-muted-foreground">
                     {score >= 7 
                       ? "You're on a great track! Keep pushing forward." 
@@ -190,15 +190,15 @@ export function ReadinessScore({
                   <p className="text-foreground font-medium mb-2">
                     Want to boost your score?
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
                     <Link to="/learning/courses">
-                      <Button size="sm" variant="outline" className="text-xs h-8">
+                      <Button size="sm" variant="outline" className="text-xs h-9 sm:h-8">
                         <BookOpen className="h-3 w-3 mr-1" />
                         Learn More
                       </Button>
                     </Link>
                     <Link to="/learning/mock-tests">
-                      <Button size="sm" variant="outline" className="text-xs h-8">
+                      <Button size="sm" variant="outline" className="text-xs h-9 sm:h-8">
                         Take Tests
                       </Button>
                     </Link>
@@ -211,7 +211,7 @@ export function ReadinessScore({
                   Complete your profile with test scores to see your readiness level.
                 </p>
                 <Link to="/profile">
-                  <Button size="sm">
+                  <Button size="sm" className="h-10 sm:h-9">
                     Add Your Scores
                   </Button>
                 </Link>
@@ -221,8 +221,8 @@ export function ReadinessScore({
         </div>
 
         {/* Disclaimer */}
-        <div className="mt-6 pt-4 border-t border-dashed">
-          <div className="flex items-start gap-2 text-xs text-muted-foreground">
+        <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-dashed">
+          <div className="flex items-start gap-2 text-[11px] sm:text-xs text-muted-foreground">
             <AlertCircle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
             <p>
               <span className="font-medium">For fun only:</span> This score is a simplified estimate based on test scores. 
