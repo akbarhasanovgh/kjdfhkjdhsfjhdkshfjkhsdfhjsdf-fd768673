@@ -67,6 +67,10 @@ const AdminScholarshipsPage = lazy(() => import("./pages/admin/AdminScholarships
 const AdminInternshipsPage = lazy(() => import("./pages/admin/AdminInternshipsPage"));
 const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptionsPage"));
 
+// Legal pages
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
+
 // Pricing page
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 
@@ -144,6 +148,10 @@ const AppRoutes = () => (
     
     {/* Pricing */}
     <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
+    
+    {/* Legal */}
+    <Route path="/privacy-policy" element={<SuspenseWrapper><PrivacyPolicyPage /></SuspenseWrapper>} />
+    <Route path="/terms-of-service" element={<SuspenseWrapper><TermsOfServicePage /></SuspenseWrapper>} />
     
     {/* Account */}
     <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
