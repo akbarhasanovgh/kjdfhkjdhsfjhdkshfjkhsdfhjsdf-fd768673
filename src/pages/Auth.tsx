@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { GraduationCap, Loader2, Mail, Lock, User, Send } from "lucide-react";
 import { z } from "zod";
@@ -21,6 +22,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [telegramUsername, setTelegramUsername] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const authSchema = z.object({
     email: z.string().email(t("auth.invalidEmail")),
@@ -48,6 +50,12 @@ export default function AuthPage() {
       }
 
       if (isSignUp) {
+        if (!agreedToTerms) {
+          toast.error("Please agree to the Privacy Policy and Terms of Service");
+          setLoading(false);
+          return;
+        }
+
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -181,7 +189,28 @@ export default function AuthPage() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            {isSignUp && (
+              <div className="flex items-start space-x-3 pt-2">
+                <Checkbox
+                  id="terms"
+                  checked={agreedToTerms}
+                  onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                  className="mt-0.5"
+                />
+                <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
+                  I agree to the{" "}
+                  <Link to="/privacy-policy" className="text-accent hover:underline font-medium">
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link to="/terms-of-service" className="text-accent hover:underline font-medium">
+                    Terms of Service
+                  </Link>
+                </Label>
+              </div>
+            )}
+
+            <Button type="submit" className="w-full" disabled={loading || (isSignUp && !agreedToTerms)}>
               {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {isSignUp ? t("auth.signUp") : t("auth.signIn")}
             </Button>
