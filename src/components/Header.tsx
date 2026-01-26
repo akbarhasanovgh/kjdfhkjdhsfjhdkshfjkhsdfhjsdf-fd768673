@@ -3,12 +3,26 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { motion } from "framer-motion";
-import { GraduationCap, LogOut, User, CreditCard } from "lucide-react";
+import { GraduationCap, LogOut, User, CreditCard, School, Brain, BookOpen, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function Header() {
   const { user, signOut } = useAuth();
   const { prefetchOnHover } = usePrefetch();
+
+  // Mobile quick nav items - always visible on mobile for logged-in users
+  const mobileQuickNav = [
+    { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { to: "/explore/universities", icon: School, label: "Universities" },
+    { to: "/advisor", icon: Brain, label: "AI Advisor" },
+    { to: "/learning/courses", icon: BookOpen, label: "Courses" },
+  ];
 
   return (
     <motion.header
@@ -28,12 +42,37 @@ export function Header() {
           )}>
             <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-accent-foreground" />
           </div>
-          <span className="font-bold text-base sm:text-lg tracking-tight">EduPath</span>
+          <span className="font-bold text-base sm:text-lg tracking-tight hidden xs:inline">EduPath</span>
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
           {user ? (
             <>
+              {/* Mobile Quick Navigation - Icon buttons */}
+              <TooltipProvider delayDuration={0}>
+                <div className="flex items-center gap-0.5 md:hidden">
+                  {mobileQuickNav.map((item) => (
+                    <Tooltip key={item.to}>
+                      <TooltipTrigger asChild>
+                        <Link to={item.to} {...prefetchOnHover(item.to)}>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-10 w-10 touch-manipulation"
+                          >
+                            <item.icon className="w-5 h-5" />
+                          </Button>
+                        </Link>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" className="text-xs">
+                        {item.label}
+                      </TooltipContent>
+                    </Tooltip>
+                  ))}
+                </div>
+              </TooltipProvider>
+
+              {/* Desktop Navigation - Text buttons */}
               <Link to="/dashboard" {...prefetchOnHover("/dashboard")}>
                 <Button variant="ghost" size="sm" className="hidden md:inline-flex min-h-[40px]">
                   Dashboard
@@ -66,19 +105,38 @@ export function Header() {
             </>
           ) : (
             <>
+              {/* Mobile Quick Access for non-logged in users */}
+              <TooltipProvider delayDuration={0}>
+                <div className="flex items-center gap-0.5 sm:hidden">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link to="/explore/universities">
+                        <Button variant="ghost" size="icon" className="h-10 w-10 touch-manipulation">
+                          <School className="w-5 h-5" />
+                        </Button>
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="text-xs">
+                      Universities
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+              </TooltipProvider>
+
               <Link to="/pricing" {...prefetchOnHover("/pricing")}>
-                <Button variant="ghost" size="sm" className="min-h-[40px] px-3 sm:px-4 text-sm">
+                <Button variant="ghost" size="sm" className="min-h-[40px] px-2 sm:px-4 text-sm">
                   Pricing
                 </Button>
               </Link>
               <Link to="/auth">
-                <Button variant="ghost" size="sm" className="min-h-[40px] px-3 sm:px-4 text-sm">
+                <Button variant="ghost" size="sm" className="min-h-[40px] px-2 sm:px-4 text-sm hidden xs:inline-flex">
                   Sign In
                 </Button>
               </Link>
               <Link to="/auth?mode=signup">
                 <Button size="sm" className="shadow-md shadow-accent/20 min-h-[40px] px-3 sm:px-4 text-sm">
-                  Get Started
+                  <span className="hidden xs:inline">Get Started</span>
+                  <span className="xs:hidden">Start</span>
                 </Button>
               </Link>
             </>
