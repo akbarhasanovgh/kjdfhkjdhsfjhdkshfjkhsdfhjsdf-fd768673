@@ -18,7 +18,6 @@ export function Footer() {
           
           <Separator className="my-2 max-w-md" />
           
-          {/* Disclaimer */}
           <p className="text-xs text-muted-foreground/70 max-w-lg leading-relaxed">
             This platform provides educational guidance and curated materials. 
             We are not affiliated with any university and do not guarantee admission.

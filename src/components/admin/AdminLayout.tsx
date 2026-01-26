@@ -21,6 +21,7 @@ const adminNavItems = [
   { title: "Courses", url: "/admin/courses", icon: BookOpen },
   { title: "Study Hub", url: "/admin/study-hub", icon: Video },
   { title: "Mock Tests", url: "/admin/mock-tests", icon: FileText },
+  { title: "Custom Tests", url: "/admin/custom-tests", icon: FileText },
   { title: "Videos", url: "/admin/videos", icon: Video },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
