@@ -55,6 +55,7 @@ const AdminUniversitiesPage = lazy(() => import("./pages/admin/AdminUniversities
 const AdminCoursesPage = lazy(() => import("./pages/admin/AdminCoursesPage"));
 const AdminStudyHubPage = lazy(() => import("./pages/admin/AdminStudyHubPage"));
 const AdminMockTestsPage = lazy(() => import("./pages/admin/AdminMockTestsPage"));
+const AdminCustomTestsPage = lazy(() => import("./pages/admin/AdminCustomTestsPage"));
 const AdminBlogPage = lazy(() => import("./pages/admin/AdminBlogPage"));
 const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastSeriesPage"));
 const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
@@ -167,6 +168,7 @@ const AppRoutes = () => (
     <Route path="/admin/courses" element={<SuspenseWrapper><AdminCoursesPage /></SuspenseWrapper>} />
     <Route path="/admin/study-hub" element={<SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper>} />
     <Route path="/admin/mock-tests" element={<SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper>} />
+    <Route path="/admin/custom-tests" element={<SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper>} />
     <Route path="/admin/videos" element={<SuspenseWrapper><AdminVideosPage /></SuspenseWrapper>} />
     <Route path="/admin/extracurriculars" element={<SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper>} />
     <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
