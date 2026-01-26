@@ -9,20 +9,60 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Brain, GraduationCap, Target, User, PlayCircle, Clock, CheckCircle2, BookOpen, Crown, Sparkles, Code, MessageSquare, NotebookPen } from "lucide-react";
+import { ReadinessScore } from "@/components/dashboard/ReadinessScore";
+import { 
+  GraduationCap, 
+  Target, 
+  User, 
+  PlayCircle, 
+  Clock, 
+  CheckCircle2, 
+  BookOpen, 
+  Crown, 
+  Sparkles, 
+  Code, 
+  MessageSquare, 
+  NotebookPen,
+  ArrowRight,
+  Globe,
+  TrendingUp
+} from "lucide-react";
 import { motion } from "framer-motion";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.4 }
+};
+
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
 
 export default function Dashboard() {
   const { t } = useTranslation();
   const { profile, isLoading } = useProfile();
   const { data: universities } = useUniversities();
   const { data: progressStats, isLoading: loadingProgress } = useLearningProgressStats();
-  const { tier, getLimits, isLoading: subscriptionLoading } = useSubscription();
+  const { tier, getLimits } = useSubscription();
 
   const limits = getLimits();
 
   if (isLoading) {
-    return <Layout><div className="flex items-center justify-center min-h-[60vh]">{t("common.loading")}</div></Layout>;
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <span className="text-muted-foreground text-sm">Loading your dashboard...</span>
+          </div>
+        </div>
+      </Layout>
+    );
   }
 
   const completionItems = [
@@ -33,7 +73,6 @@ export default function Dashboard() {
   ];
   const completion = completionItems.filter(i => i.done).length / completionItems.length * 100;
 
-  // Format hours from minutes
   const formatHours = (minutes: number) => {
     if (minutes < 60) return `${minutes}m`;
     const hours = Math.floor(minutes / 60);
@@ -41,242 +80,313 @@ export default function Dashboard() {
     return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
   };
 
+  const getTierIcon = () => {
+    if (tier === "elite") return <Sparkles className="w-4 h-4 text-amber-500" />;
+    if (tier === "premium") return <Crown className="w-4 h-4 text-primary" />;
+    return null;
+  };
+
   return (
     <Layout>
-      <div className="container py-12 px-4">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-bold mb-2">
-            {t("dashboard.welcome")}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
-          </h1>
-          <p className="text-muted-foreground mb-8">{t("dashboard.subtitle")}</p>
-
-          {/* Profile Stats */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <User className="w-4 h-4" /> {t("nav.profile")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{Math.round(completion)}%</div>
-                <p className="text-xs text-muted-foreground">{t("dashboard.complete")}</p>
-              </CardContent>
-            </Card>
-            
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4" /> {t("nav.universities")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{universities?.length || 0}</div>
-                <p className="text-xs text-muted-foreground">{t("dashboard.available")}</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Target className="w-4 h-4" /> {t("dashboard.target")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{profile?.target_countries?.length || 0}</div>
-                <p className="text-xs text-muted-foreground">{t("dashboard.countries")}</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Brain className="w-4 h-4" /> {t("nav.advisor")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Link to="/advisor">
-                  <Button size="sm" className="w-full">{t("dashboard.startChat")}</Button>
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Subscription Info */}
-          <Card className="mb-8">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <Crown className={`w-5 h-5 ${tier === "elite" ? "text-amber-500" : tier === "premium" ? "text-primary" : "text-muted-foreground"}`} />
-                  Your Subscription
-                </CardTitle>
-                <Badge variant={tier === "elite" ? "default" : tier === "premium" ? "secondary" : "outline"} className="capitalize">
-                  {tier === "elite" && <Sparkles className="w-3 h-3 mr-1" />}
-                  {tier}
-                </Badge>
+      <div className="min-h-screen bg-gradient-to-b from-background via-background to-secondary/20">
+        <div className="container py-8 md:py-12 px-4 max-w-6xl mx-auto">
+          <motion.div
+            initial="initial"
+            animate="animate"
+            variants={staggerContainer}
+          >
+            {/* Header */}
+            <motion.div variants={fadeInUp} className="mb-8">
+              <div className="flex items-center gap-3 mb-2">
+                <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+                  {t("dashboard.welcome")}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
+                </h1>
+                {getTierIcon()}
               </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                {/* AI Requests */}
-                <div className="p-3 rounded-lg border bg-card">
-                  <div className="flex items-center gap-2 mb-2">
-                    <MessageSquare className="h-4 w-4 text-primary" />
-                    <span className="text-xs text-muted-foreground">AI Advisor</span>
-                  </div>
-                  <div className="text-lg font-bold">
-                    {limits.ai_requests.used}/{limits.ai_requests.max}
-                  </div>
-                  <Progress 
-                    value={(limits.ai_requests.used / limits.ai_requests.max) * 100} 
-                    className="h-1 mt-1" 
-                  />
-                </div>
+              <p className="text-muted-foreground">{t("dashboard.subtitle")}</p>
+            </motion.div>
 
-                {/* Notes Created */}
-                <div className="p-3 rounded-lg border bg-card">
-                  <div className="flex items-center gap-2 mb-2">
-                    <NotebookPen className="h-4 w-4 text-green-600" />
-                    <span className="text-xs text-muted-foreground">Notes</span>
-                  </div>
-                  <div className="text-lg font-bold">
-                    {limits.notes_created.used}/{limits.notes_created.max}
-                  </div>
-                  <Progress 
-                    value={(limits.notes_created.used / limits.notes_created.max) * 100} 
-                    className="h-1 mt-1" 
-                  />
-                </div>
+            {/* Readiness Score - Featured */}
+            <motion.div variants={fadeInUp} className="mb-8">
+              <ReadinessScore
+                satScore={profile?.sat_score}
+                ieltsScore={profile?.ielts_score}
+                toeflScore={profile?.toefl_score}
+                hasExtracurriculars={(profile?.extracurriculars?.length || 0) > 0}
+                profileCompletion={completion}
+              />
+            </motion.div>
 
-                {/* Extracurricular Analysis */}
-                <div className="p-3 rounded-lg border bg-card">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Sparkles className="h-4 w-4 text-amber-500" />
-                    <span className="text-xs text-muted-foreground">EC Analysis</span>
+            {/* Quick Stats Grid */}
+            <motion.div variants={fadeInUp} className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <Card className="group hover:shadow-md transition-all duration-200 border-border/50">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                      <User className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">{Math.round(completion)}%</p>
+                      <p className="text-xs text-muted-foreground">Profile Complete</p>
+                    </div>
                   </div>
-                  <div className="text-lg font-bold">
-                    {limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max}
-                  </div>
-                  <Progress 
-                    value={(limits.extracurricular_analysis.used / limits.extracurricular_analysis.max) * 100} 
-                    className="h-1 mt-1" 
-                  />
-                </div>
+                </CardContent>
+              </Card>
 
-                {/* Code Compiler */}
-                <div className="p-3 rounded-lg border bg-card">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Code className="h-4 w-4 text-blue-500" />
-                    <span className="text-xs text-muted-foreground">Code Compiler</span>
+              <Card className="group hover:shadow-md transition-all duration-200 border-border/50">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
+                      <GraduationCap className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">{universities?.length || 0}</p>
+                      <p className="text-xs text-muted-foreground">Universities</p>
+                    </div>
                   </div>
-                  <div className="text-lg font-bold">
-                    {tier === "premium" || tier === "elite" ? (
-                      <span className="text-green-600">Unlocked</span>
-                    ) : (
-                      <span className="text-muted-foreground">Locked</span>
+                </CardContent>
+              </Card>
+
+              <Card className="group hover:shadow-md transition-all duration-200 border-border/50">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                      <Globe className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">{profile?.target_countries?.length || 0}</p>
+                      <p className="text-xs text-muted-foreground">Target Countries</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Link to="/advisor" className="block">
+                <Card className="group hover:shadow-md transition-all duration-200 border-border/50 h-full cursor-pointer hover:border-primary/30">
+                  <CardContent className="p-4 h-full flex items-center">
+                    <div className="flex items-center gap-3 w-full">
+                      <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-600 group-hover:bg-violet-500 group-hover:text-white transition-colors">
+                        <MessageSquare className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-semibold text-sm">AI Advisor</p>
+                        <p className="text-xs text-muted-foreground">Get guidance</p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </motion.div>
+
+            {/* Two Column Layout */}
+            <div className="grid lg:grid-cols-3 gap-6 mb-8">
+              {/* Subscription Status */}
+              <motion.div variants={fadeInUp} className="lg:col-span-1">
+                <Card className="h-full border-border/50">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-base font-semibold flex items-center gap-2">
+                        <Crown className={`w-4 h-4 ${tier === "elite" ? "text-amber-500" : tier === "premium" ? "text-primary" : "text-muted-foreground"}`} />
+                        Subscription
+                      </CardTitle>
+                      <Badge 
+                        variant={tier === "elite" ? "default" : tier === "premium" ? "secondary" : "outline"} 
+                        className="capitalize text-xs"
+                      >
+                        {tier}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Usage Items */}
+                    <div className="space-y-3">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <MessageSquare className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-muted-foreground">AI Advisor</span>
+                          </div>
+                          <span className="font-medium text-xs">
+                            {limits.ai_requests.used}/{limits.ai_requests.max}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={(limits.ai_requests.used / limits.ai_requests.max) * 100} 
+                          className="h-1.5" 
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <NotebookPen className="h-3.5 w-3.5 text-emerald-600" />
+                            <span className="text-muted-foreground">Notes</span>
+                          </div>
+                          <span className="font-medium text-xs">
+                            {limits.notes_created.used}/{limits.notes_created.max}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={(limits.notes_created.used / limits.notes_created.max) * 100} 
+                          className="h-1.5" 
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <TrendingUp className="h-3.5 w-3.5 text-amber-500" />
+                            <span className="text-muted-foreground">EC Analysis</span>
+                          </div>
+                          <span className="font-medium text-xs">
+                            {limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={(limits.extracurricular_analysis.used / limits.extracurricular_analysis.max) * 100} 
+                          className="h-1.5" 
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-sm pt-2 border-t">
+                        <div className="flex items-center gap-2">
+                          <Code className="h-3.5 w-3.5 text-blue-500" />
+                          <span className="text-muted-foreground">Code Compiler</span>
+                        </div>
+                        {tier === "premium" || tier === "elite" ? (
+                          <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-200 bg-emerald-50">
+                            Unlocked
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-xs">Locked</Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    {tier === "free" && (
+                      <div className="pt-3 border-t">
+                        <Link to="/pricing">
+                          <Button size="sm" className="w-full gap-2">
+                            <Crown className="h-3.5 w-3.5" />
+                            Upgrade Plan
+                          </Button>
+                        </Link>
+                      </div>
                     )}
-                  </div>
-                </div>
-              </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
 
-              {tier === "free" && (
-                <div className="text-center pt-2 border-t">
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Upgrade to unlock more features and higher limits
-                  </p>
-                  <Link to="/pricing">
-                    <Button className="gap-2">
-                      <Crown className="h-4 w-4" />
-                      Upgrade Now
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              {/* Learning Progress */}
+              <motion.div variants={fadeInUp} className="lg:col-span-2">
+                <Card className="h-full border-border/50">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-semibold flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-primary" />
+                      Learning Progress
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {loadingProgress ? (
+                      <div className="text-center py-8 text-muted-foreground text-sm">
+                        Loading progress...
+                      </div>
+                    ) : (
+                      <div className="space-y-5">
+                        {/* Progress Bar */}
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Overall Completion</span>
+                            <span className="font-semibold">{progressStats?.overallCompletionPercent || 0}%</span>
+                          </div>
+                          <Progress value={progressStats?.overallCompletionPercent || 0} className="h-2.5" />
+                        </div>
 
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-primary" />
-                Learning Progress
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {loadingProgress ? (
-                <div className="text-center py-8 text-muted-foreground">Loading progress...</div>
-              ) : (
-                <div className="space-y-6">
-                  {/* Progress Bar */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Overall Completion</span>
-                      <span className="font-medium">{progressStats?.overallCompletionPercent || 0}%</span>
-                    </div>
-                    <Progress value={progressStats?.overallCompletionPercent || 0} className="h-3" />
-                  </div>
+                        {/* Stats Grid */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+                              <span className="text-xs text-muted-foreground">Courses</span>
+                            </div>
+                            <div className="text-xl font-bold">{progressStats?.totalCoursesCompleted || 0}</div>
+                          </div>
+                          
+                          <div className="p-3 rounded-xl bg-accent/5 border border-accent/10">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <PlayCircle className="h-3.5 w-3.5 text-accent" />
+                              <span className="text-xs text-muted-foreground">Videos</span>
+                            </div>
+                            <div className="text-xl font-bold">{progressStats?.totalVideosCompleted || 0}</div>
+                          </div>
+                          
+                          <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/10">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                              <span className="text-xs text-muted-foreground">Time</span>
+                            </div>
+                            <div className="text-xl font-bold">{formatHours(progressStats?.totalWatchedMinutes || 0)}</div>
+                          </div>
+                          
+                          <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/10">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <BookOpen className="h-3.5 w-3.5 text-amber-600" />
+                              <span className="text-xs text-muted-foreground">In Progress</span>
+                            </div>
+                            <div className="text-xl font-bold">{progressStats?.coursesInProgress || 0}</div>
+                          </div>
+                        </div>
 
-                  {/* Stats Grid */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
-                      <div className="flex items-center gap-2 mb-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span className="text-sm text-muted-foreground">Courses Completed</span>
+                        {/* CTA */}
+                        {(progressStats?.totalVideosCompleted || 0) === 0 && (
+                          <div className="text-center pt-3 border-t">
+                            <p className="text-sm text-muted-foreground mb-3">Start learning to track your progress</p>
+                            <Link to="/learning/study">
+                              <Button size="sm" className="gap-2">
+                                <PlayCircle className="h-3.5 w-3.5" />
+                                Go to Study Hub
+                              </Button>
+                            </Link>
+                          </div>
+                        )}
                       </div>
-                      <div className="text-2xl font-bold">{progressStats?.totalCoursesCompleted || 0}</div>
-                    </div>
-                    
-                    <div className="p-4 rounded-lg bg-accent/5 border border-accent/10">
-                      <div className="flex items-center gap-2 mb-2">
-                        <PlayCircle className="h-4 w-4 text-accent" />
-                        <span className="text-sm text-muted-foreground">Videos Completed</span>
-                      </div>
-                      <div className="text-2xl font-bold">{progressStats?.totalVideosCompleted || 0}</div>
-                    </div>
-                    
-                    <div className="p-4 rounded-lg bg-green-500/5 border border-green-500/10">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Clock className="h-4 w-4 text-green-600" />
-                        <span className="text-sm text-muted-foreground">Time Spent</span>
-                      </div>
-                      <div className="text-2xl font-bold">{formatHours(progressStats?.totalWatchedMinutes || 0)}</div>
-                    </div>
-                    
-                    <div className="p-4 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                      <div className="flex items-center gap-2 mb-2">
-                        <BookOpen className="h-4 w-4 text-amber-600" />
-                        <span className="text-sm text-muted-foreground">In Progress</span>
-                      </div>
-                      <div className="text-2xl font-bold">{progressStats?.coursesInProgress || 0}</div>
-                    </div>
-                  </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
 
-                  {/* CTA */}
-                  {(progressStats?.totalVideosCompleted || 0) === 0 && (
-                    <div className="text-center py-4">
-                      <p className="text-muted-foreground mb-3">Start learning to track your progress!</p>
-                      <Link to="/learning/study">
-                        <Button>
-                          <PlayCircle className="h-4 w-4 mr-2" />
-                          Go to Study Hub
+            {/* Complete Profile CTA */}
+            {completion < 100 && (
+              <motion.div variants={fadeInUp}>
+                <Card className="border-dashed border-2 border-primary/20 bg-primary/5">
+                  <CardContent className="py-6">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 rounded-full bg-primary/10">
+                          <Target className="h-6 w-6 text-primary" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold mb-1">Complete Your Profile</h3>
+                          <p className="text-sm text-muted-foreground">
+                            Add your information to get personalized recommendations and boost your readiness score.
+                          </p>
+                        </div>
+                      </div>
+                      <Link to="/profile">
+                        <Button className="gap-2 whitespace-nowrap">
+                          Complete Profile
+                          <ArrowRight className="h-4 w-4" />
                         </Button>
                       </Link>
                     </div>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {completion < 100 && (
-            <Card className="mb-8">
-              <CardContent className="pt-6">
-                <p className="mb-4">{t("dashboard.completeProfile")}</p>
-                <Link to="/profile"><Button>{t("profile.completeProfile")}</Button></Link>
-              </CardContent>
-            </Card>
-          )}
-        </motion.div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+          </motion.div>
+        </div>
       </div>
     </Layout>
   );
