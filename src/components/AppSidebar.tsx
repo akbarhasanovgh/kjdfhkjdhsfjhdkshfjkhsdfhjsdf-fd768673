@@ -73,7 +73,7 @@ export function AppSidebar() {
   ];
 
   const learningItems = [
-    { title: "Mock Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
+    { title: "Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
   ];
 
