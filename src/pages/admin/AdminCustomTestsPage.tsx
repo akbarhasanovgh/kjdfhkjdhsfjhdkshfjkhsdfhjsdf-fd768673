@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAdminCustomTests, useAdminTestQuestions, CustomTest, CustomTestQuestion } from "@/hooks/useCustomTests";
 import { Plus, Pencil, Trash2, ChevronRight, Image, FileText, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 
 function TestForm({ 
   test, 
@@ -142,18 +143,12 @@ function QuestionForm({
           rows={3}
         />
       </div>
-      <div>
-        <Label htmlFor="imageUrl">Question Image URL (optional)</Label>
-        <Input
-          id="imageUrl"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          placeholder="https://example.com/image.jpg"
-        />
-        {imageUrl && (
-          <img src={imageUrl} alt="Preview" className="mt-2 max-h-40 rounded border" />
-        )}
-      </div>
+      <ImageUpload
+        label="Question Image (optional)"
+        value={imageUrl}
+        onChange={setImageUrl}
+        placeholder="Upload an image for the question"
+      />
       <div>
         <Label>Answer Options</Label>
         <div className="space-y-2 mt-2">
