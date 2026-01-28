@@ -68,6 +68,9 @@ const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 // Pricing page
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 
+// Interactive pages
+const BattlePage = lazy(() => import("./pages/interactive/BattlePage"));
+
 // Optimized QueryClient with better caching
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -143,6 +146,9 @@ const AppRoutes = () => (
     
     {/* Pricing */}
     <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
+    
+    {/* Interactive */}
+    <Route path="/interactive/battle" element={<ProtectedRoute><SuspenseWrapper><BattlePage /></SuspenseWrapper></ProtectedRoute>} />
     
     {/* Legal */}
     <Route path="/privacy-policy" element={<SuspenseWrapper><PrivacyPolicyPage /></SuspenseWrapper>} />
