@@ -1,27 +1,20 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Clock, CheckCircle, XCircle, Trophy, Crown, 
-  Medal, Home, Zap
-} from "lucide-react";
+import { CheckCircle, XCircle, Trophy, Crown, Medal, Home, Zap, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
-import { 
-  useBattleSession, 
-  useBattleParticipants, 
-  useSessionQuestions,
-  useSubmitAnswer,
-  useFinishBattle,
-} from "@/hooks/useBattle";
+import { useBattleSession, useBattleParticipants, useSessionQuestions, useSubmitAnswer, useFinishBattle } from "@/hooks/useBattle";
 import confetti from 'canvas-confetti';
 
 interface BattleArenaProps {
   sessionId: string;
   onEnd: () => void;
 }
+
+const SESSION_TIME_LIMIT = 30 * 60; // 30 minutes in seconds
 
 const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
   const { user } = useAuth();
@@ -33,55 +26,37 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
   
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [timeLeft, setTimeLeft] = useState(30);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [battleEnded, setBattleEnded] = useState(false);
   const [score, setScore] = useState(0);
-  const [startTime, setStartTime] = useState<number>(Date.now());
+  const [startTime] = useState<number>(Date.now());
+  const [sessionTimeLeft, setSessionTimeLeft] = useState(SESSION_TIME_LIMIT);
 
   const currentQuestion = questions?.[currentQuestionIndex];
   const totalQuestions = questions?.length || session?.question_count || 0;
   const myParticipant = participants?.find(p => p.user_id === user?.id);
   const opponentParticipant = participants?.find(p => p.user_id !== user?.id);
 
+  // 30-minute session timer
   useEffect(() => {
-    if (!showResult && currentQuestion && !sessionLoading && !questionsLoading) {
-      setStartTime(Date.now());
-      setTimeLeft(session?.time_per_question || 30);
-      
-      const timer = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            handleTimeout();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+    const timer = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const remaining = Math.max(0, SESSION_TIME_LIMIT - elapsed);
+      setSessionTimeLeft(remaining);
+      if (remaining <= 0) {
+        clearInterval(timer);
+        endBattle();
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [startTime]);
 
-      return () => clearInterval(timer);
-    }
-  }, [currentQuestionIndex, showResult, currentQuestion, sessionLoading, questionsLoading]);
-
-  const handleTimeout = useCallback(() => {
-    if (!currentQuestion || showResult) return;
-    
-    const timeTaken = Date.now() - startTime;
-    submitAnswer.mutate({
-      sessionId,
-      questionId: currentQuestion.id,
-      answer: -1,
-      timeTaken,
-      isCorrect: false,
-    });
-    
-    setShowResult(true);
-    setIsCorrect(false);
-    
-    setTimeout(() => nextQuestion(), 2000);
-  }, [currentQuestion, showResult, startTime, sessionId]);
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const handleAnswerSelect = async (answerIndex: number) => {
     if (selectedAnswer !== null || showResult || !currentQuestion) return;
@@ -94,8 +69,7 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
     setShowResult(true);
     
     if (correct) {
-      const points = 100 + Math.max(0, 50 - Math.floor(timeTaken / 1000));
-      setScore(prev => prev + points);
+      setScore(prev => prev + 100);
     }
     
     await submitAnswer.mutateAsync({
@@ -106,7 +80,7 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
       isCorrect: correct,
     });
     
-    setTimeout(() => nextQuestion(), 2000);
+    setTimeout(() => nextQuestion(), 1500);
   };
 
   const nextQuestion = () => {
@@ -120,6 +94,7 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
   };
 
   const endBattle = async () => {
+    if (battleEnded) return;
     setBattleEnded(true);
     await finishBattle.mutateAsync(sessionId);
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
@@ -143,6 +118,9 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
           ? 'opponent'
           : 'tie'
       : null;
+
+    const correctCount = myParticipant?.answers?.filter((a: any) => a.is_correct).length || 0;
+    const totalAnswered = myParticipant?.answers?.length || currentQuestionIndex + 1;
 
     return (
       <motion.div
@@ -196,11 +174,11 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
             <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <CheckCircle className="w-4 h-4 text-green-500" />
-                <span>{myParticipant?.answers?.filter((a: any) => a.is_correct).length || 0}</span>
+                <span>{correctCount} correct</span>
               </div>
               <div className="flex items-center gap-1">
                 <XCircle className="w-4 h-4 text-red-500" />
-                <span>{(myParticipant?.answers?.length || 0) - (myParticipant?.answers?.filter((a: any) => a.is_correct).length || 0)}</span>
+                <span>{totalAnswered - correctCount} wrong</span>
               </div>
             </div>
 
@@ -238,11 +216,12 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
             </div>
           </div>
           
+          {/* 30-minute session timer */}
           <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${
-            timeLeft <= 10 ? 'bg-red-500/20 text-red-600' : 'bg-primary/10 text-primary'
+            sessionTimeLeft <= 300 ? 'bg-red-500/20 text-red-600' : 'bg-muted'
           }`}>
-            <Clock className="w-4 h-4" />
-            <span className="font-mono">{timeLeft}s</span>
+            <Timer className="w-4 h-4" />
+            <span className="font-mono">{formatTime(sessionTimeLeft)}</span>
           </div>
         </div>
 
