@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   Search,
   Users,
-  FileText,
   ClipboardCheck,
   Sparkles,
   CreditCard,
@@ -63,7 +62,6 @@ export function AppSidebar() {
   ];
 
   const contentItems = [
-    { title: t("nav.blog"), url: "/blog", icon: FileText },
     { title: "Pricing", url: "/pricing", icon: CreditCard },
   ];
 
@@ -208,10 +206,10 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Content Section */}
+        {/* Level Up Section */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
-            {t("nav.content")}
+            Level Up
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="space-y-0.5">

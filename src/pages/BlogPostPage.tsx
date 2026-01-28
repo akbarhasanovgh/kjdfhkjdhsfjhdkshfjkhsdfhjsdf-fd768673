@@ -10,8 +10,43 @@ import { motion } from "framer-motion";
 import { ArrowLeft, BookOpen, Calendar, GraduationCap, Globe, User, Share2, Link2, Check } from "lucide-react";
 import { format } from "date-fns";
 import DOMPurify from "dompurify";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
+
+// Update document meta tags for social sharing
+const updateMetaTags = (title: string, description: string, image: string, url: string) => {
+  // Update or create meta tags
+  const setMetaTag = (property: string, content: string, isName = false) => {
+    const attr = isName ? 'name' : 'property';
+    let meta = document.querySelector(`meta[${attr}="${property}"]`);
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute(attr, property);
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', content);
+  };
+
+  // Update title
+  document.title = `${title} | EduPath`;
+
+  // Open Graph tags
+  setMetaTag('og:title', title);
+  setMetaTag('og:description', description);
+  setMetaTag('og:image', image);
+  setMetaTag('og:url', url);
+  setMetaTag('og:type', 'article');
+  setMetaTag('og:site_name', 'EduPath');
+
+  // Twitter Card tags
+  setMetaTag('twitter:card', 'summary_large_image', true);
+  setMetaTag('twitter:title', title, true);
+  setMetaTag('twitter:description', description, true);
+  setMetaTag('twitter:image', image, true);
+
+  // Standard meta description
+  setMetaTag('description', description, true);
+};
 
 // Social share icons as inline SVGs for better performance
 const TwitterIcon = () => (
@@ -45,8 +80,34 @@ export default function BlogPostPage() {
   const { data: post, isLoading, error } = useBlogPost(id || "");
   const [copied, setCopied] = useState(false);
 
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
   const shareTitle = post?.title || "Check out this article";
+  const shareDescription = post?.excerpt || post?.content?.substring(0, 160) || "Read this article on EduPath";
+  const shareImage = post?.cover_image || `${baseUrl}/favicon.png`;
+
+  // Update meta tags when post loads
+  useEffect(() => {
+    if (post) {
+      updateMetaTags(
+        post.title,
+        post.excerpt || post.content.substring(0, 160),
+        post.cover_image || `${baseUrl}/favicon.png`,
+        shareUrl
+      );
+    }
+    
+    // Cleanup - restore default meta on unmount
+    return () => {
+      document.title = 'EduPath';
+      updateMetaTags(
+        'EduPath',
+        'Your AI-powered guide to university admissions',
+        `${baseUrl}/favicon.png`,
+        baseUrl
+      );
+    };
+  }, [post, shareUrl, baseUrl]);
 
   const handleCopyLink = async () => {
     try {
