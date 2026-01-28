@@ -81,7 +81,10 @@ export default function BlogPostPage() {
   const [copied, setCopied] = useState(false);
 
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+  // Use edge function URL for social sharing to get proper OG meta tags
+  const socialShareUrl = id ? `${supabaseUrl}/functions/v1/og-image?id=${id}` : shareUrl;
   const shareTitle = post?.title || "Check out this article";
   const shareDescription = post?.excerpt || post?.content?.substring(0, 160) || "Read this article on EduPath";
   const shareImage = post?.cover_image || `${baseUrl}/favicon.png`;
@@ -121,10 +124,10 @@ export default function BlogPostPage() {
   };
 
   const shareLinks = {
-    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
-    telegram: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(socialShareUrl)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(socialShareUrl)}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(socialShareUrl)}`,
+    telegram: `https://t.me/share/url?url=${encodeURIComponent(socialShareUrl)}&text=${encodeURIComponent(shareTitle)}`,
   };
 
   // Convert markdown-like content to HTML
