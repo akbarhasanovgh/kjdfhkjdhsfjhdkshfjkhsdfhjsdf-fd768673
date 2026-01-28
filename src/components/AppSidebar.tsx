@@ -15,6 +15,7 @@ import {
   ClipboardCheck,
   Sparkles,
   CreditCard,
+  Swords,
 } from "lucide-react";
 import {
   Sidebar,
@@ -59,6 +60,10 @@ export function AppSidebar() {
     { title: "Learn", url: "/learning", icon: GraduationCap },
     { title: "Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
+  ];
+
+  const interactiveItems = [
+    { title: "Battle", url: "/interactive/battle", icon: Swords },
   ];
 
   const contentItems = [
@@ -202,6 +207,18 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="space-y-0.5">
               {renderMenuItems(learningItems)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Interactive Section */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+            Interactive
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="space-y-0.5">
+              {renderMenuItems(interactiveItems)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
