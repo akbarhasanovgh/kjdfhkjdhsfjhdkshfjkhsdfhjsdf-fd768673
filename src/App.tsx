@@ -26,17 +26,15 @@ const ExtracurricularsPage = lazy(() => import("./pages/ExtracurricularsPage"));
 const MatesPage = lazy(() => import("./pages/explore/MatesPage"));
 
 // Learning pages
-const StudyHubPage = lazy(() => import("./pages/learning/StudyHubPage"));
+const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
 const CoursePlayerPage = lazy(() => import("./pages/learning/CoursePlayerPage"));
 const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
 const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
-const DictionaryPage = lazy(() => import("./pages/learning/DictionaryPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
-const PodcastsPage = lazy(() => import("./pages/PodcastsPage"));
 const PodcastPlayerPage = lazy(() => import("./pages/PodcastPlayerPage"));
 const BooksPage = lazy(() => import("./pages/BooksPage"));
 
@@ -127,10 +125,13 @@ const AppRoutes = () => (
     <Route path="/explore/mates" element={<Navigate to="/tools/mates" replace />} />
     
     {/* Learning */}
-    <Route path="/learning/study" element={<SuspenseWrapper><StudyHubPage /></SuspenseWrapper>} />
+    <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
+    <Route path="/learning/study" element={<Navigate to="/learning" replace />} />
+    <Route path="/learning/dictionary" element={<Navigate to="/learning" replace />} />
+    <Route path="/podcasts" element={<Navigate to="/learning" replace />} />
     <Route path="/learning/study/:courseId" element={<SuspenseWrapper><CoursePlayerPage /></SuspenseWrapper>} />
+    <Route path="/podcasts/:id" element={<SuspenseWrapper><PodcastPlayerPage /></SuspenseWrapper>} />
     <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/learning/dictionary" element={<SuspenseWrapper><DictionaryPage /></SuspenseWrapper>} />
     <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
     <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
     <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
@@ -138,8 +139,6 @@ const AppRoutes = () => (
     {/* Content */}
     <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
     <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
-    <Route path="/podcasts" element={<SuspenseWrapper><PodcastsPage /></SuspenseWrapper>} />
-    <Route path="/podcasts/:id" element={<SuspenseWrapper><PodcastPlayerPage /></SuspenseWrapper>} />
     <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
     
     {/* Pricing */}
