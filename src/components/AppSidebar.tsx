@@ -4,7 +4,6 @@ import { NavLink } from "@/components/NavLink";
 import {
   GraduationCap,
   Building2,
-  Briefcase,
   Award,
   Lightbulb,
   Notebook,
@@ -14,12 +13,8 @@ import {
   Search,
   Users,
   FileText,
-  Headphones,
   ClipboardCheck,
-  Languages,
-  PlayCircle,
   Sparkles,
-  ChevronDown,
   CreditCard,
 } from "lucide-react";
 import {
@@ -39,8 +34,6 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { useState } from "react";
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -48,7 +41,6 @@ export function AppSidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const collapsed = state === "collapsed";
-  const [studyHubOpen, setStudyHubOpen] = useState(true);
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
@@ -64,14 +56,8 @@ export function AppSidebar() {
     { title: t("nav.mates"), url: "/tools/mates", icon: Users },
   ];
 
-  // Study Hub with sub-items
-  const studyHubSubItems = [
-    { title: "Courses", url: "/learning/study", icon: PlayCircle },
-    { title: "Podcasts", url: "/podcasts", icon: Headphones },
-    { title: "Dictionary", url: "/learning/dictionary", icon: Languages },
-  ];
-
   const learningItems = [
+    { title: "Learn", url: "/learning", icon: GraduationCap },
     { title: "Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
   ];
@@ -118,8 +104,6 @@ export function AppSidebar() {
         </SidebarMenuItem>
       );
     });
-
-  const isStudyHubActive = isActive("/learning/study") || isActive("/podcasts") || isActive("/learning/dictionary");
 
   return (
     <Sidebar 
@@ -212,97 +196,13 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Learning Section with Study Hub */}
+        {/* Learning Section */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
             {t("nav.learning")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="space-y-0.5">
-              {/* Study Hub with collapsible sub-menu */}
-              {collapsed ? (
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={isStudyHubActive}
-                    tooltip="Study Hub"
-                  >
-                    <NavLink 
-                      to="/learning/study" 
-                      className={cn(
-                        "flex items-center gap-3 transition-all duration-200",
-                        "hover:translate-x-0.5",
-                        isStudyHubActive && "font-medium"
-                      )}
-                    >
-                      <div className={cn(
-                        "flex items-center justify-center shrink-0 transition-all duration-200",
-                        isStudyHubActive && "text-accent"
-                      )}>
-                        <GraduationCap className="h-4 w-4" />
-                      </div>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ) : (
-                <Collapsible open={studyHubOpen} onOpenChange={setStudyHubOpen}>
-                  <SidebarMenuItem>
-                    <CollapsibleTrigger asChild>
-                      <SidebarMenuButton 
-                        className={cn(
-                          "flex items-center gap-3 w-full transition-all duration-200",
-                          "hover:translate-x-0.5",
-                          isStudyHubActive && "font-medium bg-accent/10"
-                        )}
-                      >
-                        <div className={cn(
-                          "flex items-center justify-center shrink-0 transition-all duration-200",
-                          isStudyHubActive && "text-accent"
-                        )}>
-                          <GraduationCap className="h-4 w-4" />
-                        </div>
-                        <span className="truncate flex-1 text-left">Study Hub</span>
-                        <ChevronDown className={cn(
-                          "h-4 w-4 transition-transform duration-200",
-                          studyHubOpen && "rotate-180"
-                        )} />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent className="pl-4 mt-1 space-y-0.5">
-                      {studyHubSubItems.map((item) => {
-                        const active = isActive(item.url);
-                        return (
-                          <SidebarMenuButton
-                            key={item.url}
-                            asChild
-                            isActive={active}
-                            className="h-8"
-                          >
-                            <NavLink 
-                              to={item.url} 
-                              className={cn(
-                                "flex items-center gap-3 transition-all duration-200",
-                                "hover:translate-x-0.5",
-                                active && "font-medium"
-                              )}
-                            >
-                              <div className={cn(
-                                "flex items-center justify-center shrink-0 transition-all duration-200",
-                                active && "text-accent"
-                              )}>
-                                <item.icon className="h-3.5 w-3.5" />
-                              </div>
-                              <span className="truncate text-sm">{item.title}</span>
-                            </NavLink>
-                          </SidebarMenuButton>
-                        );
-                      })}
-                    </CollapsibleContent>
-                  </SidebarMenuItem>
-                </Collapsible>
-              )}
-              
-              {/* Other learning items */}
               {renderMenuItems(learningItems)}
             </SidebarMenu>
           </SidebarGroupContent>
