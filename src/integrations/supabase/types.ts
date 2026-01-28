@@ -44,6 +44,231 @@ export type Database = {
         }
         Relationships: []
       }
+      battle_categories: {
+        Row: {
+          color: string
+          created_at: string
+          description: string | null
+          icon: string
+          id: string
+          name: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      battle_participants: {
+        Row: {
+          answers: Json
+          created_at: string
+          current_question: number
+          id: string
+          is_finished: boolean
+          score: number
+          session_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          current_question?: number
+          id?: string
+          is_finished?: boolean
+          score?: number
+          session_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          current_question?: number
+          id?: string
+          is_finished?: boolean
+          score?: number
+          session_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battle_participants_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "battle_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      battle_questions: {
+        Row: {
+          correct_answer: number
+          created_at: string
+          difficulty: string
+          explanation: string | null
+          id: string
+          options: Json
+          question: string
+          theme_id: string
+        }
+        Insert: {
+          correct_answer?: number
+          created_at?: string
+          difficulty?: string
+          explanation?: string | null
+          id?: string
+          options?: Json
+          question: string
+          theme_id: string
+        }
+        Update: {
+          correct_answer?: number
+          created_at?: string
+          difficulty?: string
+          explanation?: string | null
+          id?: string
+          options?: Json
+          question?: string
+          theme_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battle_questions_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "battle_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      battle_sessions: {
+        Row: {
+          category_id: string
+          created_at: string
+          current_question_index: number
+          ended_at: string | null
+          grade_level: string
+          guest_id: string | null
+          host_id: string
+          id: string
+          is_solo: boolean
+          question_count: number
+          questions: Json | null
+          room_code: string
+          started_at: string | null
+          status: string
+          theme_id: string
+          time_per_question: number
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          current_question_index?: number
+          ended_at?: string | null
+          grade_level?: string
+          guest_id?: string | null
+          host_id: string
+          id?: string
+          is_solo?: boolean
+          question_count?: number
+          questions?: Json | null
+          room_code: string
+          started_at?: string | null
+          status?: string
+          theme_id: string
+          time_per_question?: number
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          current_question_index?: number
+          ended_at?: string | null
+          grade_level?: string
+          guest_id?: string | null
+          host_id?: string
+          id?: string
+          is_solo?: boolean
+          question_count?: number
+          questions?: Json | null
+          room_code?: string
+          started_at?: string | null
+          status?: string
+          theme_id?: string
+          time_per_question?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battle_sessions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "battle_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "battle_sessions_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "battle_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      battle_themes: {
+        Row: {
+          category_id: string
+          created_at: string
+          description: string | null
+          difficulty: string
+          grade_level: string
+          id: string
+          name: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          description?: string | null
+          difficulty?: string
+          grade_level?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          description?: string | null
+          difficulty?: string
+          grade_level?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battle_themes_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "battle_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           author: string
@@ -1491,6 +1716,7 @@ export type Database = {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
       }
+      generate_room_code: { Args: never; Returns: string }
       get_user_tier: {
         Args: { target_user_id: string }
         Returns: Database["public"]["Enums"]["subscription_tier"]
