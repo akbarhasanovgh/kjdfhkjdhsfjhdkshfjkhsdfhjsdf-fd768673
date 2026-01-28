@@ -59,6 +59,10 @@ interface PlaylistData {
 const CATEGORY_OPTIONS = [
   { value: "Computer Science", label: "Computer Science" },
   { value: "Math", label: "Math" },
+  { value: "Languages", label: "Languages" },
+  { value: "Chemistry", label: "Chemistry" },
+  { value: "Law", label: "Law" },
+  { value: "Economics and Finance", label: "Economics and Finance" },
   { value: "Filmmaking", label: "Filmmaking" },
   { value: "Politics", label: "Politics" },
   { value: "Engineering", label: "Engineering" },

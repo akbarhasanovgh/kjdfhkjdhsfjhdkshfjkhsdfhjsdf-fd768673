@@ -55,14 +55,13 @@ export function AppSidebar() {
   const exploreItems = [
     { title: t("nav.universities"), url: "/explore/universities", icon: Building2 },
     { title: t("nav.majors"), url: "/explore/majors", icon: GraduationCap },
+    { title: t("nav.extracurriculars"), url: "/explore/extracurriculars", icon: Lightbulb },
     { title: t("nav.scholarships"), url: "/explore/scholarships", icon: Award },
-    { title: t("nav.internships"), url: "/explore/internships", icon: Briefcase },
-    { title: t("nav.mates"), url: "/explore/mates", icon: Users },
   ];
 
   const toolsItems = [
     { title: t("nav.advisor"), url: "/advisor", icon: Bot },
-    { title: t("nav.extracurriculars"), url: "/extracurriculars", icon: Lightbulb },
+    { title: t("nav.mates"), url: "/tools/mates", icon: Users },
   ];
 
   // Study Hub with sub-items
