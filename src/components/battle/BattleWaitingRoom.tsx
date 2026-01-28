@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Copy, Check, Users, Loader2, ArrowLeft, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useBattleSession, useBattleParticipants } from "@/hooks/useBattle";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface BattleWaitingRoomProps {
@@ -14,16 +15,66 @@ interface BattleWaitingRoomProps {
 }
 
 const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWaitingRoomProps) => {
-  const { data: session } = useBattleSession(sessionId);
-  const { data: participants } = useBattleParticipants(sessionId);
+  const { data: session, refetch: refetchSession } = useBattleSession(sessionId);
+  const { data: participants, refetch: refetchParticipants } = useBattleParticipants(sessionId);
   const [copied, setCopied] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
 
-  // Auto-start when session status changes to in_progress
-  useEffect(() => {
-    if (session?.status === 'in_progress') {
+  // Stable callback to prevent re-renders
+  const handleStart = useCallback(() => {
+    if (!hasStarted) {
+      setHasStarted(true);
       onStart();
     }
-  }, [session?.status, onStart]);
+  }, [hasStarted, onStart]);
+
+  // Subscribe to realtime updates for session changes
+  useEffect(() => {
+    const channel = supabase
+      .channel(`battle-session-${sessionId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'battle_sessions',
+          filter: `id=eq.${sessionId}`,
+        },
+        (payload) => {
+          console.log('Session updated:', payload);
+          refetchSession();
+          // Auto-start when status changes to in_progress
+          if (payload.new && (payload.new as any).status === 'in_progress') {
+            handleStart();
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'battle_participants',
+          filter: `session_id=eq.${sessionId}`,
+        },
+        (payload) => {
+          console.log('Participant joined:', payload);
+          refetchParticipants();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [sessionId, refetchSession, refetchParticipants, handleStart]);
+
+  // Also check status on initial load and poll updates
+  useEffect(() => {
+    if (session?.status === 'in_progress' && !hasStarted) {
+      handleStart();
+    }
+  }, [session?.status, hasStarted, handleStart]);
 
   const copyRoomCode = () => {
     navigator.clipboard.writeText(roomCode);
@@ -102,11 +153,24 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
                     </motion.div>
                   )}
                   <span className="text-sm text-muted-foreground">
-                    {hasGuest ? 'Opponent' : 'Waiting...'}
+                    {hasGuest ? 'Opponent Ready!' : 'Waiting...'}
                   </span>
                 </div>
               </div>
             </div>
+
+            {/* Auto-start message */}
+            {hasGuest && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-3 bg-green-500/10 rounded-lg border border-green-500/20"
+              >
+                <p className="text-sm text-green-600 font-medium">
+                  Opponent joined! Starting battle...
+                </p>
+              </motion.div>
+            )}
 
             {/* Actions */}
             <div className="flex gap-3 pt-4">
@@ -115,9 +179,9 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
                 Cancel
               </Button>
               {hasGuest && (
-                <Button onClick={onStart} className="flex-1">
+                <Button onClick={handleStart} className="flex-1">
                   <Play className="mr-2 h-4 w-4" />
-                  Start
+                  Start Now
                 </Button>
               )}
             </div>
