@@ -60,6 +60,7 @@ const AdminExtracurricularsPage = lazy(() => import("./pages/admin/AdminExtracur
 const AdminMajorsPage = lazy(() => import("./pages/admin/AdminMajorsPage"));
 const AdminScholarshipsPage = lazy(() => import("./pages/admin/AdminScholarshipsPage"));
 const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptionsPage"));
+const AdminBattlePage = lazy(() => import("./pages/admin/AdminBattlePage"));
 
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
@@ -178,6 +179,7 @@ const AppRoutes = () => (
     <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
     <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
     <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />
+    <Route path="/admin/battle" element={<SuspenseWrapper><AdminBattlePage /></SuspenseWrapper>} />
     
     <Route path="*" element={<NotFound />} />
   </Routes>
