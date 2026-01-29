@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Swords, Users, User, ArrowRight, Zap, Trophy, 
-  Clock, Target, Play, ArrowLeft, Sparkles, Star, AlertTriangle
+  Clock, Target, Play, ArrowLeft, Sparkles, Star, AlertTriangle, Home
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,13 +20,14 @@ import {
 } from "@/hooks/useBattle";
 import BattleArena from "@/components/battle/BattleArena";
 import BattleWaitingRoom from "@/components/battle/BattleWaitingRoom";
+import GuestWaitingRoom from "@/components/battle/GuestWaitingRoom";
 import { supabase } from "@/integrations/supabase/client";
 
 const BattlePage = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   
-  const [mode, setMode] = useState<'menu' | 'setup' | 'waiting' | 'battle'>('menu');
+  const [mode, setMode] = useState<'menu' | 'setup' | 'waiting' | 'guest-waiting' | 'battle'>('menu');
   const [isSolo, setIsSolo] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedTheme, setSelectedTheme] = useState<string>('');
@@ -110,7 +111,8 @@ const BattlePage = () => {
     try {
       const session = await joinSession.mutateAsync(roomCode);
       setSessionId(session.id);
-      setMode('battle');
+      // Guest goes to guest waiting room, waits for host to start
+      setMode('guest-waiting');
     } catch (error: any) {
       toast.error(error.message || 'Failed to join session');
     }
@@ -142,6 +144,17 @@ const BattlePage = () => {
       <BattleWaitingRoom 
         sessionId={sessionId} 
         roomCode={createdRoomCode}
+        isHost={true}
+        onStart={handleBattleStart}
+        onCancel={() => setMode('menu')}
+      />
+    );
+  }
+
+  if (mode === 'guest-waiting' && sessionId) {
+    return (
+      <GuestWaitingRoom 
+        sessionId={sessionId}
         onStart={handleBattleStart}
         onCancel={() => setMode('menu')}
       />
@@ -167,6 +180,16 @@ const BattlePage = () => {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-6"
             >
+              {/* Back to Dashboard */}
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate('/dashboard')}
+                className="mb-2"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+              </Button>
+
               {/* Header */}
               <div className="text-center space-y-3">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">

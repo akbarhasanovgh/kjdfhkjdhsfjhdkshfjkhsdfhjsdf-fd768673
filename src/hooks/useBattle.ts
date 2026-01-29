@@ -226,13 +226,12 @@ export const useJoinBattleSession = () => {
         throw new Error('You cannot join your own session');
       }
       
-      // Update session with guest
+      // Update session with guest (but don't start yet - host controls that)
       const { error: updateError } = await supabase
         .from('battle_sessions')
         .update({
           guest_id: user.id,
-          status: 'in_progress',
-          started_at: new Date().toISOString(),
+          // Don't set status to in_progress - host will do that
         })
         .eq('id', session.id);
       

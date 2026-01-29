@@ -5,20 +5,24 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useBattleSession, useBattleParticipants } from "@/hooks/useBattle";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 
 interface BattleWaitingRoomProps {
   sessionId: string;
   roomCode: string;
+  isHost: boolean;
   onStart: () => void;
   onCancel: () => void;
 }
 
-const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWaitingRoomProps) => {
+const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: BattleWaitingRoomProps) => {
+  const { user } = useAuth();
   const { data: session, refetch: refetchSession } = useBattleSession(sessionId);
   const { data: participants, refetch: refetchParticipants } = useBattleParticipants(sessionId);
   const [copied, setCopied] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
 
   // Stable callback to prevent re-renders
   const handleStart = useCallback(() => {
@@ -43,7 +47,7 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
         (payload) => {
           console.log('Session updated:', payload);
           refetchSession();
-          // Auto-start when status changes to in_progress
+          // When status changes to in_progress, start the battle for everyone
           if (payload.new && (payload.new as any).status === 'in_progress') {
             handleStart();
           }
@@ -69,7 +73,7 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
     };
   }, [sessionId, refetchSession, refetchParticipants, handleStart]);
 
-  // Also check status on initial load and poll updates
+  // Check if session status is already in_progress (for guest who just joined)
   useEffect(() => {
     if (session?.status === 'in_progress' && !hasStarted) {
       handleStart();
@@ -83,7 +87,31 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Host starts the battle - updates session status to in_progress
+  const handleHostStart = async () => {
+    if (!isHost || isStarting) return;
+    
+    setIsStarting(true);
+    try {
+      const { error } = await supabase
+        .from('battle_sessions')
+        .update({
+          status: 'in_progress',
+          started_at: new Date().toISOString(),
+        })
+        .eq('id', sessionId);
+      
+      if (error) throw error;
+      
+      // The realtime subscription will trigger handleStart for both players
+    } catch (error: any) {
+      toast.error('Failed to start battle');
+      setIsStarting(false);
+    }
+  };
+
   const hasGuest = !!session?.guest_id;
+  const participantCount = participants?.length || 1;
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background via-background to-primary/5">
@@ -101,9 +129,13 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
             >
               <Users className="w-10 h-10 text-primary-foreground" />
             </motion.div>
-            <CardTitle className="text-2xl">Waiting for Opponent</CardTitle>
+            <CardTitle className="text-2xl">
+              {isHost ? 'Waiting for Opponent' : 'Waiting for Host'}
+            </CardTitle>
             <CardDescription>
-              Share the room code with your friend to start the battle
+              {isHost 
+                ? 'Share the room code with your friend. Click Start when ready!'
+                : 'Wait for the host to start the battle'}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -130,13 +162,13 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
 
             {/* Participants */}
             <div className="space-y-3">
-              <p className="text-sm font-medium">Players ({participants?.length || 1}/2)</p>
+              <p className="text-sm font-medium">Players ({participantCount}/2)</p>
               <div className="flex justify-center gap-4">
                 <div className="flex flex-col items-center gap-2">
                   <div className="w-12 h-12 rounded-full bg-green-500/20 border-2 border-green-500 flex items-center justify-center">
                     <Check className="w-6 h-6 text-green-500" />
                   </div>
-                  <span className="text-sm">You</span>
+                  <span className="text-sm">{isHost ? 'You (Host)' : 'Host'}</span>
                 </div>
                 <div className="flex flex-col items-center gap-2">
                   {hasGuest ? (
@@ -153,21 +185,39 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
                     </motion.div>
                   )}
                   <span className="text-sm text-muted-foreground">
-                    {hasGuest ? 'Opponent Ready!' : 'Waiting...'}
+                    {hasGuest ? (isHost ? 'Opponent Ready!' : 'You') : 'Waiting...'}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Auto-start message */}
+            {/* Status message */}
             {hasGuest && (
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 bg-green-500/10 rounded-lg border border-green-500/20"
+                className={`p-3 rounded-lg border ${
+                  isHost 
+                    ? 'bg-green-500/10 border-green-500/20' 
+                    : 'bg-blue-500/10 border-blue-500/20'
+                }`}
               >
-                <p className="text-sm text-green-600 font-medium">
-                  Opponent joined! Starting battle...
+                <p className={`text-sm font-medium ${isHost ? 'text-green-600' : 'text-blue-600'}`}>
+                  {isHost 
+                    ? 'Opponent joined! Click Start to begin the battle.'
+                    : 'Waiting for host to start the battle...'}
+                </p>
+              </motion.div>
+            )}
+
+            {!hasGuest && !isHost && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/20"
+              >
+                <p className="text-sm text-yellow-600 font-medium">
+                  Connecting to battle session...
                 </p>
               </motion.div>
             )}
@@ -178,10 +228,14 @@ const BattleWaitingRoom = ({ sessionId, roomCode, onStart, onCancel }: BattleWai
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
-              {hasGuest && (
-                <Button onClick={handleStart} className="flex-1">
+              {isHost && hasGuest && (
+                <Button 
+                  onClick={handleHostStart} 
+                  className="flex-1"
+                  disabled={isStarting}
+                >
                   <Play className="mr-2 h-4 w-4" />
-                  Start Now
+                  {isStarting ? 'Starting...' : 'Start Battle'}
                 </Button>
               )}
             </div>
