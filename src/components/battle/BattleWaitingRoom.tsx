@@ -110,8 +110,10 @@ const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: B
     }
   };
 
-  const hasGuest = !!session?.guest_id;
   const participantCount = participants?.length || 1;
+  // Sometimes guest_id may lag behind while participants row already exists.
+  // Use participants count as the source of truth for “opponent joined”.
+  const hasOpponent = participantCount >= 2;
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background via-background to-primary/5">
@@ -129,9 +131,7 @@ const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: B
             >
               <Users className="w-10 h-10 text-primary-foreground" />
             </motion.div>
-            <CardTitle className="text-2xl">
-              {isHost ? 'Waiting for Opponent' : 'Waiting for Host'}
-            </CardTitle>
+            <CardTitle className="text-2xl">{isHost ? 'Waiting for Opponent' : 'Waiting for Host'}</CardTitle>
             <CardDescription>
               {isHost 
                 ? 'Share the room code with your friend. Click Start when ready!'
@@ -171,7 +171,7 @@ const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: B
                   <span className="text-sm">{isHost ? 'You (Host)' : 'Host'}</span>
                 </div>
                 <div className="flex flex-col items-center gap-2">
-                  {hasGuest ? (
+                  {hasOpponent ? (
                     <div className="w-12 h-12 rounded-full bg-green-500/20 border-2 border-green-500 flex items-center justify-center">
                       <Check className="w-6 h-6 text-green-500" />
                     </div>
@@ -185,14 +185,14 @@ const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: B
                     </motion.div>
                   )}
                   <span className="text-sm text-muted-foreground">
-                    {hasGuest ? (isHost ? 'Opponent Ready!' : 'You') : 'Waiting...'}
+                    {hasOpponent ? (isHost ? 'Opponent Ready!' : 'You') : 'Waiting...'}
                   </span>
                 </div>
               </div>
             </div>
 
             {/* Status message */}
-            {hasGuest && (
+            {hasOpponent && (
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -210,7 +210,7 @@ const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: B
               </motion.div>
             )}
 
-            {!hasGuest && !isHost && (
+            {!hasOpponent && !isHost && (
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -228,7 +228,7 @@ const BattleWaitingRoom = ({ sessionId, roomCode, isHost, onStart, onCancel }: B
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
-              {isHost && hasGuest && (
+              {isHost && hasOpponent && (
                 <Button 
                   onClick={handleHostStart} 
                   className="flex-1"
