@@ -27,7 +27,7 @@ export default function TermsOfServicePage() {
           </div>
 
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6">
-            <p className="text-muted-foreground">Last updated: 2026</p>
+            <p className="text-muted-foreground">Last updated: January 2026</p>
 
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">1. Acceptance of Terms</h2>
@@ -45,7 +45,7 @@ export default function TermsOfServicePage() {
                 <li>Learning courses, mock tests, and study materials</li>
                 <li>AI-powered advising and analysis tools</li>
                 <li>Productivity tools including notebooks, to-do lists, and habit tracking</li>
-                <li>Community features to connect with other students</li>
+                <li>Educational battles and interactive quizzes</li>
               </ul>
               <p>All services are provided for educational and informational purposes only.</p>
             </section>
@@ -68,7 +68,7 @@ export default function TermsOfServicePage() {
               
               <h3 className="text-lg font-medium">4.1 Registration</h3>
               <p>
-                To access certain features, you must create an account and provide accurate and up-to-date information.
+                To access certain features, you must create an account by providing your name, email address, and password. You agree to provide accurate and up-to-date information.
               </p>
 
               <h3 className="text-lg font-medium">4.2 Account Security</h3>

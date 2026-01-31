@@ -23,7 +23,6 @@ const UniversitiesPage = lazy(() => import("./pages/explore/UniversitiesPage"));
 const MajorsPage = lazy(() => import("./pages/explore/MajorsPage"));
 const ScholarshipsPage = lazy(() => import("./pages/explore/ScholarshipsPage"));
 const ExtracurricularsPage = lazy(() => import("./pages/ExtracurricularsPage"));
-const MatesPage = lazy(() => import("./pages/explore/MatesPage"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
@@ -125,8 +124,6 @@ const AppRoutes = () => (
     
     {/* Tools */}
     <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/tools/mates" element={<ProtectedRoute><SuspenseWrapper><MatesPage /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/explore/mates" element={<Navigate to="/tools/mates" replace />} />
     
     {/* Learning */}
     <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />

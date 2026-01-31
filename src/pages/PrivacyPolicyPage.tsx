@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6">
-            <p className="text-muted-foreground">Last updated: 2026</p>
+            <p className="text-muted-foreground">Last updated: January 2026</p>
 
             <p>
               Welcome to EduPath ("we," "our," or "us"). We respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect your information when you use our AI-powered educational platform.
@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
               <p>We may collect the following information:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>Email address</li>
-                <li>Telegram username (optional)</li>
+                <li>Full name</li>
                 <li>Educational background and academic scores (SAT, IELTS, TOEFL, etc.)</li>
                 <li>Target countries, universities, and fields of study</li>
                 <li>Age and country of residence</li>
@@ -65,7 +65,6 @@ export default function PrivacyPolicyPage() {
                 <li>Provide personalized educational and university-related recommendations</li>
                 <li>Power AI-driven analysis and advisory features</li>
                 <li>Improve platform performance and user experience</li>
-                <li>Enable social features such as the "Mates" section (only if you opt in)</li>
                 <li>Communicate important service-related updates</li>
               </ul>
               <p className="font-medium">
@@ -88,7 +87,6 @@ export default function PrivacyPolicyPage() {
               <p>We do not sell personal data.</p>
               <p>We may share limited information only in the following cases:</p>
               <ul className="list-disc pl-6 space-y-2">
-                <li><strong>With your consent:</strong> when you enable social features (e.g., Mates)</li>
                 <li><strong>Service providers:</strong> trusted third parties providing cloud hosting, analytics, or AI processing</li>
                 <li><strong>Legal obligations:</strong> when required by law or lawful authorities</li>
               </ul>
@@ -120,7 +118,6 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc pl-6 space-y-2">
                 <li>Access and update your personal information</li>
                 <li>Request deletion of your data</li>
-                <li>Control visibility of your profile in social features</li>
                 <li>Opt out of non-essential communications</li>
               </ul>
             </section>

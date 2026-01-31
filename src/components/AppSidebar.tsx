@@ -11,7 +11,7 @@ import {
   User,
   LayoutDashboard,
   Search,
-  Users,
+  
   ClipboardCheck,
   Sparkles,
   CreditCard,
@@ -53,7 +53,6 @@ export function AppSidebar() {
 
   const toolsItems = [
     { title: t("nav.advisor"), url: "/advisor", icon: Bot },
-    { title: t("nav.mates"), url: "/tools/mates", icon: Users },
   ];
 
   const learningItems = [

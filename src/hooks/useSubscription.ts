@@ -152,7 +152,6 @@ export function useSubscription() {
   // Feature access checks
   const canAccessMockTests = tier === "premium" || tier === "elite";
   const canAccessCodeCompiler = tier === "premium" || tier === "elite";
-  const canSeeContacts = tier === "premium" || tier === "elite";
   const canAccessDeepAnalysis = tier === "premium" || tier === "elite";
   const canAccessPremiumBlogs = tier === "premium" || tier === "elite";
   const canAccessEliteBlogs = tier === "elite";
@@ -166,7 +165,6 @@ export function useSubscription() {
     canPerformAction,
     canAccessMockTests,
     canAccessCodeCompiler,
-    canSeeContacts,
     canAccessDeepAnalysis,
     canAccessPremiumBlogs,
     canAccessEliteBlogs,

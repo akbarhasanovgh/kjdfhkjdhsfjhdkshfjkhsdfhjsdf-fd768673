@@ -9,7 +9,6 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/explore/majors": () => import("@/pages/explore/MajorsPage"),
   "/explore/extracurriculars": () => import("@/pages/ExtracurricularsPage"),
   "/explore/scholarships": () => import("@/pages/explore/ScholarshipsPage"),
-  "/tools/mates": () => import("@/pages/explore/MatesPage"),
   "/learning": () => import("@/pages/learning/LearnPage"),
   "/learning/mock-tests": () => import("@/pages/learning/MockTestsPage"),
   "/learning/notebook": () => import("@/pages/learning/NotebookPage"),
