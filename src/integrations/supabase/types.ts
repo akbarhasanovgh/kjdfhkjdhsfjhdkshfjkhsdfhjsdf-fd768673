@@ -1179,11 +1179,9 @@ export type Database = {
           has_tests: boolean | null
           id: string
           ielts_score: number | null
-          is_visible_in_mates: boolean | null
           onboarding_completed: boolean | null
           sat_score: number | null
           target_countries: string[] | null
-          telegram_username: string | null
           toefl_score: number | null
           updated_at: string
           user_id: string
@@ -1201,11 +1199,9 @@ export type Database = {
           has_tests?: boolean | null
           id?: string
           ielts_score?: number | null
-          is_visible_in_mates?: boolean | null
           onboarding_completed?: boolean | null
           sat_score?: number | null
           target_countries?: string[] | null
-          telegram_username?: string | null
           toefl_score?: number | null
           updated_at?: string
           user_id: string
@@ -1223,11 +1219,9 @@ export type Database = {
           has_tests?: boolean | null
           id?: string
           ielts_score?: number | null
-          is_visible_in_mates?: boolean | null
           onboarding_completed?: boolean | null
           sat_score?: number | null
           target_countries?: string[] | null
-          telegram_username?: string | null
           toefl_score?: number | null
           updated_at?: string
           user_id?: string
@@ -1720,20 +1714,6 @@ export type Database = {
       get_user_tier: {
         Args: { target_user_id: string }
         Returns: Database["public"]["Enums"]["subscription_tier"]
-      }
-      get_visible_mates: {
-        Args: { current_user_id: string }
-        Returns: {
-          country: string
-          field_of_study: string
-          full_name: string
-          id: string
-          ielts_score: number
-          sat_score: number
-          target_countries: string[]
-          telegram_username: string
-          user_id: string
-        }[]
       }
       get_visible_user_badges: {
         Args: { target_user_id: string }

@@ -21,8 +21,6 @@ export interface Profile {
   has_tests: boolean | null;
   extracurriculars: string[] | null;
   onboarding_completed: boolean | null;
-  telegram_username: string | null;
-  is_visible_in_mates: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -43,8 +41,6 @@ const profileUpdateSchema = z.object({
   has_tests: z.boolean().optional().nullable(),
   extracurriculars: z.array(z.string().max(200)).max(20, "Maximum 20 activities").optional().nullable(),
   onboarding_completed: z.boolean().optional().nullable(),
-  telegram_username: z.string().max(50).regex(/^@?[a-zA-Z0-9_]{1,32}$/, "Invalid Telegram username").optional().nullable(),
-  is_visible_in_mates: z.boolean().optional().nullable(),
 }).strict();
 
 export function useProfile() {

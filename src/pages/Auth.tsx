@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { GraduationCap, Loader2, Mail, Lock, User, Send } from "lucide-react";
+import { GraduationCap, Loader2, Mail, Lock, User } from "lucide-react";
 import { z } from "zod";
 
 export default function AuthPage() {
@@ -20,14 +20,12 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [telegramUsername, setTelegramUsername] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const authSchema = z.object({
     email: z.string().email(t("auth.invalidEmail")),
     password: z.string().min(6, t("auth.passwordMinLength")),
     fullName: z.string().min(2, t("auth.requiredField")).optional(),
-    telegramUsername: z.string().optional(),
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,7 +37,6 @@ export default function AuthPage() {
         email,
         password,
         fullName: isSignUp ? fullName : undefined,
-        telegramUsername: isSignUp ? telegramUsername : undefined,
       });
 
       if (!validation.success) {
@@ -62,7 +59,6 @@ export default function AuthPage() {
             emailRedirectTo: `${window.location.origin}/`,
             data: {
               full_name: fullName,
-              telegram_username: telegramUsername,
             },
           },
         });
@@ -125,36 +121,20 @@ export default function AuthPage() {
         <div className="bg-card border border-border rounded-xl p-6 shadow-lg">
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="fullName">{t("auth.fullName")}</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="fullName"
-                      placeholder={t("auth.fullName")}
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="pl-10 h-11 text-base"
-                      required
-                    />
-                  </div>
+              <div className="space-y-2">
+                <Label htmlFor="fullName">{t("auth.fullName")}</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="fullName"
+                    placeholder={t("auth.fullName")}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="pl-10 h-11 text-base"
+                    required
+                  />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="telegram">{t("profile.telegram")}</Label>
-                  <div className="relative">
-                    <Send className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="telegram"
-                      placeholder="@username"
-                      value={telegramUsername}
-                      onChange={(e) => setTelegramUsername(e.target.value)}
-                      className="pl-10 h-11 text-base"
-                    />
-                  </div>
-                </div>
-              </>
+              </div>
             )}
 
             <div className="space-y-2">
