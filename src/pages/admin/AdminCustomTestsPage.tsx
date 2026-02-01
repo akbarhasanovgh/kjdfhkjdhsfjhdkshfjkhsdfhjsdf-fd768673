@@ -9,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useAdminCustomTests, useAdminTestQuestions, CustomTest, CustomTestQuestion } from "@/hooks/useCustomTests";
-import { Plus, Pencil, Trash2, ChevronRight, Image, FileText, ArrowLeft } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAdminCustomTests, useAdminTestQuestions, useBattleThemesForLinking, CustomTest, CustomTestQuestion } from "@/hooks/useCustomTests";
+import { Plus, Pencil, Trash2, ChevronRight, Image, FileText, ArrowLeft, Swords } from "lucide-react";
 import { format } from "date-fns";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 
@@ -98,6 +99,10 @@ function QuestionForm({
   const [options, setOptions] = useState<string[]>(question?.options || ["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState(question?.correct_answer || 0);
   const [explanation, setExplanation] = useState(question?.explanation || "");
+  const [useInBattle, setUseInBattle] = useState(question?.use_in_battle || false);
+  const [battleThemeId, setBattleThemeId] = useState(question?.battle_theme_id || "");
+
+  const { categories, themes } = useBattleThemesForLinking();
 
   const handleOptionChange = (index: number, value: string) => {
     const newOptions = [...options];
@@ -128,8 +133,19 @@ function QuestionForm({
       correct_answer: correctAnswer,
       explanation: explanation || null,
       order_index: question?.order_index ?? orderIndex,
+      use_in_battle: useInBattle,
+      battle_theme_id: useInBattle && battleThemeId ? battleThemeId : null,
     });
   };
+
+  // Group themes by category
+  const themesByCategory = themes.data?.reduce((acc, theme) => {
+    if (!acc[theme.category_id]) {
+      acc[theme.category_id] = [];
+    }
+    acc[theme.category_id].push(theme);
+    return acc;
+  }, {} as Record<string, typeof themes.data>) || {};
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
@@ -189,9 +205,64 @@ function QuestionForm({
           rows={2}
         />
       </div>
+      
+      {/* Battle Integration Section */}
+      <div className="border-t pt-4 mt-4">
+        <div className="flex items-center gap-3 mb-3">
+          <Swords className="h-5 w-5 text-orange-500" />
+          <Label className="text-base font-medium">Battle Integration</Label>
+        </div>
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Switch 
+              id="useInBattle" 
+              checked={useInBattle} 
+              onCheckedChange={setUseInBattle} 
+            />
+            <Label htmlFor="useInBattle" className="cursor-pointer">
+              Also use this question in Battles
+            </Label>
+          </div>
+          
+          {useInBattle && (
+            <div className="pl-6 space-y-2">
+              <Label htmlFor="battleTheme">Select Battle Theme</Label>
+              <Select value={battleThemeId} onValueChange={setBattleThemeId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a battle theme..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.data?.map((category) => (
+                    <div key={category.id}>
+                      <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground flex items-center gap-2">
+                        <span>{category.icon}</span>
+                        {category.name}
+                      </div>
+                      {themesByCategory[category.id]?.map((theme) => (
+                        <SelectItem key={theme.id} value={theme.id}>
+                          <span className="pl-4">{theme.name}</span>
+                          <Badge variant="outline" className="ml-2 text-xs">
+                            {theme.difficulty}
+                          </Badge>
+                        </SelectItem>
+                      ))}
+                    </div>
+                  ))}
+                </SelectContent>
+              </Select>
+              {useInBattle && !battleThemeId && (
+                <p className="text-xs text-destructive">Please select a battle theme to sync this question</p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      
       <div className="flex gap-2 justify-end">
         <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button type="submit">{question ? "Update" : "Add"} Question</Button>
+        <Button type="submit" disabled={useInBattle && !battleThemeId}>
+          {question ? "Update" : "Add"} Question
+        </Button>
       </div>
     </form>
   );
@@ -258,6 +329,12 @@ function TestQuestions({ test, onBack }: { test: CustomTest; onBack: () => void 
                     <div className="flex items-center gap-2 mb-2">
                       <Badge variant="outline">Q{index + 1}</Badge>
                       {q.question_image_url && <Image className="h-4 w-4 text-muted-foreground" />}
+                      {q.use_in_battle && (
+                        <Badge className="bg-orange-500/20 text-orange-700 hover:bg-orange-500/30 gap-1">
+                          <Swords className="h-3 w-3" />
+                          Battle
+                        </Badge>
+                      )}
                     </div>
                     <p className="font-medium mb-2">{q.question}</p>
                     {q.question_image_url && (
