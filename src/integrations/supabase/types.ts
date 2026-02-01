@@ -392,6 +392,7 @@ export type Database = {
       }
       custom_test_questions: {
         Row: {
+          battle_theme_id: string | null
           correct_answer: number
           created_at: string
           explanation: string | null
@@ -400,9 +401,12 @@ export type Database = {
           order_index: number | null
           question: string
           question_image_url: string | null
+          synced_battle_question_id: string | null
           test_id: string
+          use_in_battle: boolean | null
         }
         Insert: {
+          battle_theme_id?: string | null
           correct_answer?: number
           created_at?: string
           explanation?: string | null
@@ -411,9 +415,12 @@ export type Database = {
           order_index?: number | null
           question: string
           question_image_url?: string | null
+          synced_battle_question_id?: string | null
           test_id: string
+          use_in_battle?: boolean | null
         }
         Update: {
+          battle_theme_id?: string | null
           correct_answer?: number
           created_at?: string
           explanation?: string | null
@@ -422,9 +429,25 @@ export type Database = {
           order_index?: number | null
           question?: string
           question_image_url?: string | null
+          synced_battle_question_id?: string | null
           test_id?: string
+          use_in_battle?: boolean | null
         }
         Relationships: [
+          {
+            foreignKeyName: "custom_test_questions_battle_theme_id_fkey"
+            columns: ["battle_theme_id"]
+            isOneToOne: false
+            referencedRelation: "battle_themes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "custom_test_questions_synced_battle_question_id_fkey"
+            columns: ["synced_battle_question_id"]
+            isOneToOne: false
+            referencedRelation: "battle_questions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "custom_test_questions_test_id_fkey"
             columns: ["test_id"]
