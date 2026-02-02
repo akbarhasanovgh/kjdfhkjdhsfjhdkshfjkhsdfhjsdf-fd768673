@@ -130,14 +130,28 @@ export default function Advisor() {
 
   const createNotebook = useCreateNotebook();
 
-  // Handle initial prompt from navigation state (e.g., from "Get Roadmap" button)
+  // Handle initial prompt from navigation state (e.g., from "Get Roadmap" button or "Get AI Advice" button)
   useEffect(() => {
-    const state = location.state as { initialPrompt?: string; displayMessage?: string; universityName?: string } | null;
-    if (state?.initialPrompt && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
+    const state = location.state as { 
+      initialPrompt?: string; 
+      displayMessage?: string; 
+      universityName?: string;
+      initialMessage?: string;
+      hiddenContext?: string;
+    } | null;
+    
+    if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
-      // Use displayMessage for the user-visible part, but send the full prompt to AI
-      const displayText = state.displayMessage || state.initialPrompt;
-      sendMessage(state.initialPrompt, displayText);
+      
+      if (state.initialMessage && state.hiddenContext) {
+        // New pattern: initialMessage (shown to user) + hiddenContext (sent to AI)
+        sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext);
+      } else if (state.initialPrompt) {
+        // Legacy pattern: initialPrompt + displayMessage
+        const displayText = state.displayMessage || state.initialPrompt;
+        sendMessage(state.initialPrompt, displayText);
+      }
+      
       // Clear the state to prevent re-triggering
       window.history.replaceState({}, document.title);
     }
