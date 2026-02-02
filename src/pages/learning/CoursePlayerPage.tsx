@@ -405,9 +405,9 @@ export default function CoursePlayerPage() {
             </div>
           </div>
 
-          {/* Video Player */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="aspect-video w-full bg-black">
+          {/* Video Player - constrained size */}
+          <div className="flex flex-col overflow-hidden">
+            <div className="aspect-video w-full max-h-[50vh] bg-black">
               <div id="youtube-player" className="w-full h-full" />
             </div>
 
@@ -456,7 +456,7 @@ export default function CoursePlayerPage() {
             </div>
 
             {/* Bottom Section with Tabs */}
-            <div className="flex-1 overflow-hidden flex flex-col bg-muted/30 min-h-[250px] max-h-[400px]">
+            <div className="flex-1 overflow-hidden flex flex-col bg-muted/30 min-h-[200px]">
               {/* Tab Buttons */}
               <div className="flex border-b bg-card">
                 <button
