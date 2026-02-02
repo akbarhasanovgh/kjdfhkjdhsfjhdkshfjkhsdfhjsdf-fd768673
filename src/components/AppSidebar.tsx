@@ -109,7 +109,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar 
-      collapsible="icon" 
+      collapsible="offcanvas" 
       className={cn(
         "border-r border-border/50",
         "bg-gradient-to-b from-sidebar to-sidebar/95",
