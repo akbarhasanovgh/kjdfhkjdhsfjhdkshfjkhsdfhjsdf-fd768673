@@ -130,12 +130,14 @@ export default function Advisor() {
 
   const createNotebook = useCreateNotebook();
 
-  // Handle initial prompt from navigation state
+  // Handle initial prompt from navigation state (e.g., from "Get Roadmap" button)
   useEffect(() => {
-    const state = location.state as { initialPrompt?: string } | null;
+    const state = location.state as { initialPrompt?: string; displayMessage?: string; universityName?: string } | null;
     if (state?.initialPrompt && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
-      sendMessage(state.initialPrompt);
+      // Use displayMessage for the user-visible part, but send the full prompt to AI
+      const displayText = state.displayMessage || state.initialPrompt;
+      sendMessage(state.initialPrompt, displayText);
       // Clear the state to prevent re-triggering
       window.history.replaceState({}, document.title);
     }

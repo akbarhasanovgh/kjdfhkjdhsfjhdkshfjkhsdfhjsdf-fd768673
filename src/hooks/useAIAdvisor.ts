@@ -11,8 +11,10 @@ export function useAIAdvisor(profile: Profile | null) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const sendMessage = useCallback(async (input: string) => {
-    const userMsg: Message = { role: "user", content: input };
+  // displayMessage allows showing a different message to the user than what's sent to the AI
+  const sendMessage = useCallback(async (input: string, displayMessage?: string) => {
+    const userMsg: Message = { role: "user", content: displayMessage || input };
+    const aiMsg: Message = { role: "user", content: input }; // Full prompt for AI
     setMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
 
@@ -44,7 +46,8 @@ export function useAIAdvisor(profile: Profile | null) {
           "Authorization": `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({ 
-          messages: [...messages, userMsg],
+          // Send the full prompt to AI, not the display message
+          messages: [...messages.map(m => ({ role: m.role, content: m.content })), aiMsg],
           profile: profile ? {
             country: profile.country,
             grade: profile.grade,
