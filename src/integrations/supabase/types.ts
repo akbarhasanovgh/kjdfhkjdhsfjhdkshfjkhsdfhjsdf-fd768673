@@ -1799,6 +1799,20 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      lookup_battle_session_by_code: {
+        Args: { room_code_input: string }
+        Returns: {
+          category_id: string
+          grade_level: string
+          host_id: string
+          id: string
+          question_count: number
+          room_code: string
+          status: string
+          theme_id: string
+          time_per_question: number
+        }[]
+      }
       register_device_fingerprint: {
         Args: {
           fingerprint: string
