@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
 
 function formatAIResponse(content: string): string {
   let formatted = content
@@ -33,6 +34,19 @@ export default function Advisor() {
   const { canPerformAction, getLimits } = useSubscription();
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const hasProcessedInitialPrompt = useRef(false);
+
+  // Handle initial prompt from navigation state
+  useEffect(() => {
+    const state = location.state as { initialPrompt?: string } | null;
+    if (state?.initialPrompt && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
+      hasProcessedInitialPrompt.current = true;
+      sendMessage(state.initialPrompt);
+      // Clear the state to prevent re-triggering
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state, sendMessage, isLoading, messages.length]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

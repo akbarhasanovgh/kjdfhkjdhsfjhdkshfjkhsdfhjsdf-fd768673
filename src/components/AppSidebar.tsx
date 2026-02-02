@@ -52,7 +52,7 @@ export function AppSidebar() {
   ];
 
   const toolsItems = [
-    { title: t("nav.advisor"), url: "/advisor", icon: Bot },
+    { title: t("nav.aiCoach"), url: "/advisor", icon: Bot },
   ];
 
   const learningItems = [

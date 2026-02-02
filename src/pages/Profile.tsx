@@ -4,6 +4,7 @@ import { useUserBadges } from "@/hooks/useBadges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,7 +65,7 @@ export default function Profile() {
   const { data: userBadges } = useUserBadges();
   const [formData, setFormData] = useState({
     country: "", grade: "", field_of_study: "", target_countries: [] as string[],
-    sat_score: "", ielts_score: "", toefl_score: "",
+    sat_score: "", ielts_score: "", toefl_score: "", extracurriculars: "",
   });
 
   const getIcon = (iconName: string): LucideIcon => {
@@ -82,11 +83,17 @@ export default function Profile() {
         sat_score: profile.sat_score?.toString() || "",
         ielts_score: profile.ielts_score?.toString() || "",
         toefl_score: profile.toefl_score?.toString() || "",
+        extracurriculars: profile.extracurriculars?.join("\n") || "",
       });
     }
   }, [profile]);
 
   const handleSave = () => {
+    const extracurricularsArray = formData.extracurriculars
+      .split("\n")
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+    
     updateProfile.mutate({
       country: formData.country || null,
       grade: formData.grade || null,
@@ -95,6 +102,7 @@ export default function Profile() {
       sat_score: formData.sat_score ? parseInt(formData.sat_score) : null,
       ielts_score: formData.ielts_score ? parseFloat(formData.ielts_score) : null,
       toefl_score: formData.toefl_score ? parseInt(formData.toefl_score) : null,
+      extracurriculars: extracurricularsArray.length > 0 ? extracurricularsArray : null,
       onboarding_completed: true,
     });
   };
@@ -208,6 +216,17 @@ export default function Profile() {
               <Label className="text-sm">TOEFL Score</Label>
               <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} className="h-11" />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-sm">Extracurricular Activities</Label>
+            <Textarea 
+              placeholder="Enter your extracurricular activities (one per line)&#10;&#10;Example:&#10;President of Debate Club&#10;Volunteer at local food bank&#10;Personal tech blog"
+              value={formData.extracurriculars}
+              onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))}
+              className="min-h-[120px] resize-none"
+            />
+            <p className="text-xs text-muted-foreground">Add each activity on a new line. This helps AI Coach provide better recommendations.</p>
           </div>
 
           <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-11">
