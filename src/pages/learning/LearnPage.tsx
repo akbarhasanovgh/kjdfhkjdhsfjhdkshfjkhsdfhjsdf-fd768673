@@ -338,9 +338,6 @@ export default function LearnPage() {
                                   {course.total_duration}
                                 </Badge>
                               )}
-                              <Badge variant="secondary">
-                                {getVideoCount(course.id)} videos
-                              </Badge>
                             </div>
                             {/* Course Progress */}
                             {user && (() => {
@@ -414,10 +411,8 @@ export default function LearnPage() {
                               <h3 className="font-medium text-sm mb-1 line-clamp-2 group-hover:text-primary transition-colors">
                                 {course.title}
                               </h3>
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+                              <div className="text-xs text-muted-foreground mb-2">
                                 <span>{course.instructor || "Unknown"}</span>
-                                <span>•</span>
-                                <span>{getVideoCount(course.id)} videos</span>
                               </div>
                               {/* Course Progress */}
                               {user && (() => {
