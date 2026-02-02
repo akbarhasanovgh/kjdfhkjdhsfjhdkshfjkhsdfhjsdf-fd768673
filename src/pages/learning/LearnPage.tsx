@@ -9,10 +9,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Play, Search, Clock, BookOpen, GraduationCap, 
   Star, ChevronRight, Sparkles, ExternalLink, Loader2,
-  Languages, PlayCircle, Volume2, CheckCircle2
+  Languages, PlayCircle, Volume2
 } from "lucide-react";
 import { useLearningCourses, useLearningCategories } from "@/hooks/useLearningCourses";
-import { useAllCoursesProgress } from "@/hooks/useLearningProgress";
 import { useCourses } from "@/hooks/useCourses";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
@@ -21,7 +20,7 @@ import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
-import { Progress } from "@/components/ui/progress";
+import { CourseProgressBadge } from "@/components/learning/CourseProgressBadge";
 
 // Types for Dictionary
 interface Phonetic {
@@ -87,7 +86,6 @@ export default function LearnPage() {
   const { data: dbCourses, isLoading: isLoadingCourses } = useLearningCourses();
   const { data: categories } = useLearningCategories();
   const { data: videoCounts } = useCourseVideoCounts();
-  const { data: coursesProgress } = useAllCoursesProgress();
   
   // External courses data
   const { data: externalCourses } = useCourses();
@@ -127,7 +125,6 @@ export default function LearnPage() {
   const regularCourses = filteredCourses.filter((c) => !c.is_featured);
 
   const getVideoCount = (courseId: string) => videoCounts?.[courseId] || 0;
-  const getCourseProgress = (courseId: string) => coursesProgress?.[courseId] || null;
   // Dictionary functions
   const searchDictionary = async (word: string) => {
     if (!word.trim()) return;
@@ -340,29 +337,7 @@ export default function LearnPage() {
                               )}
                             </div>
                             {/* Course Progress */}
-                            {user && (() => {
-                              const progress = getCourseProgress(course.id);
-                              if (!progress || progress.completedVideos === 0) return null;
-                              
-                              if (progress.isCompleted) {
-                                return (
-                                  <div className="flex items-center gap-2 text-emerald-600 mb-3">
-                                    <CheckCircle2 className="h-4 w-4" />
-                                    <span className="text-sm font-medium">Completed</span>
-                                  </div>
-                                );
-                              }
-                              
-                              return (
-                                <div className="space-y-1.5 mb-3">
-                                  <div className="flex items-center justify-between text-xs">
-                                    <span className="text-muted-foreground">Progress</span>
-                                    <span className="font-medium">{progress.completedVideos}/{progress.totalVideos} videos</span>
-                                  </div>
-                                  <Progress value={progress.progressPercent} className="h-1.5" />
-                                </div>
-                              );
-                            })()}
+                            <CourseProgressBadge courseId={course.id} />
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-muted-foreground">{course.instructor || "Unknown"}</span>
                               <ChevronRight className="h-4 w-4 text-primary" />
@@ -415,26 +390,7 @@ export default function LearnPage() {
                                 <span>{course.instructor || "Unknown"}</span>
                               </div>
                               {/* Course Progress */}
-                              {user && (() => {
-                                const progress = getCourseProgress(course.id);
-                                if (!progress || progress.completedVideos === 0) return null;
-                                
-                                if (progress.isCompleted) {
-                                  return (
-                                    <div className="flex items-center gap-1.5 text-emerald-600">
-                                      <CheckCircle2 className="h-3.5 w-3.5" />
-                                      <span className="text-xs font-medium">Completed</span>
-                                    </div>
-                                  );
-                                }
-                                
-                                return (
-                                  <div className="space-y-1">
-                                    <Progress value={progress.progressPercent} className="h-1" />
-                                    <span className="text-[10px] text-muted-foreground">{progress.progressPercent}%</span>
-                                  </div>
-                                );
-                              })()}
+                              <CourseProgressBadge courseId={course.id} variant="compact" />
                             </CardContent>
                           </Card>
                         </Link>
