@@ -49,6 +49,7 @@ export function useAIAdvisor(profile: Profile | null) {
           // Send the full prompt to AI, not the display message
           messages: [...messages.map(m => ({ role: m.role, content: m.content })), aiMsg],
           profile: profile ? {
+            full_name: profile.full_name,
             country: profile.country,
             grade: profile.grade,
             age: profile.age,

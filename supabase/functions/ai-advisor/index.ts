@@ -7,6 +7,7 @@ const corsHeaders = {
 };
 
 interface UserProfile {
+  full_name?: string;
   country?: string;
   grade?: string;
   age?: number;
@@ -105,6 +106,37 @@ serve(async (req) => {
       console.error("Failed to increment usage:", incrementError);
     }
 
+    // Build a personalized context based on available profile data
+    let profileContext = "";
+    if (profile) {
+      const profileParts: string[] = [];
+      
+      if (profile.full_name) profileParts.push(`Student Name: ${profile.full_name}`);
+      if (profile.country) profileParts.push(`Home Country: ${profile.country}`);
+      if (profile.grade) profileParts.push(`Current Grade/Class: ${profile.grade}`);
+      if (profile.age) profileParts.push(`Age: ${profile.age} years old`);
+      if (profile.field_of_study) profileParts.push(`Field of Interest: ${profile.field_of_study}`);
+      if (profile.target_countries?.length) profileParts.push(`Target Countries for Study: ${profile.target_countries.join(', ')}`);
+      if (profile.sat_score) profileParts.push(`SAT Score: ${profile.sat_score}/1600`);
+      if (profile.ielts_score) profileParts.push(`IELTS Score: ${profile.ielts_score}/9`);
+      if (profile.toefl_score) profileParts.push(`TOEFL Score: ${profile.toefl_score}/120`);
+      if (profile.extracurriculars?.length) {
+        profileParts.push(`Current Extracurricular Activities:\n${profile.extracurriculars.map(e => `  - ${e}`).join('\n')}`);
+      }
+      
+      if (profileParts.length > 0) {
+        profileContext = `
+IMPORTANT - STUDENT PROFILE (Use this information to personalize ALL your responses):
+${profileParts.join('\n')}
+
+You MUST reference and use this profile information when giving advice. For example:
+- If they're from a specific country, mention relevant opportunities or challenges for students from that region
+- If they have test scores, evaluate if they meet requirements for universities they're asking about
+- If they have extracurriculars listed, build upon those rather than suggesting completely new ones
+- Address them by name if available to make the conversation personal`;
+      }
+    }
+
     const systemPrompt = `You are EduPath AI, an expert university admissions counselor with deep knowledge of global higher education.
 
 Your role is to help students navigate their path to university admission. You provide:
@@ -127,19 +159,8 @@ Communication style:
 - Be specific with recommendations
 - Acknowledge the student's current situation before advising
 - Always be encouraging but realistic
-
-${profile ? `
-Current student profile:
-- Country: ${profile.country || 'Not specified'}
-- Grade/Class: ${profile.grade || 'Not specified'}
-- Age: ${profile.age || 'Not specified'}
-- Field of Interest: ${profile.field_of_study || 'Not specified'}
-- Target Countries: ${profile.target_countries?.join(', ') || 'Not specified'}
-- SAT Score: ${profile.sat_score || 'Not taken'}
-- IELTS Score: ${profile.ielts_score || 'Not taken'}
-- TOEFL Score: ${profile.toefl_score || 'Not taken'}
-- Extracurriculars: ${profile.extracurriculars?.length ? profile.extracurriculars.join(', ') : 'None listed'}
-` : ''}
+- ALWAYS use the student's profile data to give personalized advice
+${profileContext}
 
 Remember: Write in plain text only. No markdown formatting symbols.`;
 
