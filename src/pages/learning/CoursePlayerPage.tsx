@@ -57,7 +57,10 @@ export default function CoursePlayerPage() {
   const playerRef = useRef<any>(null);
   const watchTimeIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const accumulatedWatchTimeRef = useRef<number>(0);
-  const lastSaveTimeRef = useRef<number>(0);
+  const baseWatchTimeRef = useRef<number>(0);
+  const currentVideoIdRef = useRef<string | null>(null);
+  const courseIdRef = useRef<string | null>(null);
+  const updateProgressRef = useRef<any>(null);
 
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [showPlaylist, setShowPlaylist] = useState(true);
@@ -82,32 +85,50 @@ export default function CoursePlayerPage() {
   // Check if this course has code compiler AND user can access it
   const showCodeCompiler = course?.has_code_compiler && canAccessCodeCompiler;
 
-  // Get existing watch time for current video
-  const getExistingWatchTime = useCallback(() => {
-    if (!currentVideo || !progress) return 0;
-    const videoProgress = progress.find(p => p.video_id === currentVideo.id);
-    return videoProgress?.watched_seconds || 0;
-  }, [currentVideo, progress]);
+  // Keep refs updated with latest values (no re-renders triggered)
+  useEffect(() => {
+    updateProgressRef.current = updateProgress;
+  }, [updateProgress]);
 
-  // Save watch time to database
+  useEffect(() => {
+    courseIdRef.current = courseId || null;
+  }, [courseId]);
+
+  useEffect(() => {
+    currentVideoIdRef.current = currentVideo?.id || null;
+  }, [currentVideo?.id]);
+
+  // Update base watch time when progress data loads (but don't trigger player recreation)
+  useEffect(() => {
+    if (currentVideo && progress) {
+      const videoProgress = progress.find(p => p.video_id === currentVideo.id);
+      baseWatchTimeRef.current = videoProgress?.watched_seconds || 0;
+    }
+  }, [progress, currentVideo?.id]);
+
+  // Stable save function using refs
   const saveWatchTime = useCallback(() => {
-    if (!courseId || !currentVideo || !user) return;
+    const cId = courseIdRef.current;
+    const vId = currentVideoIdRef.current;
+    const mutate = updateProgressRef.current;
     
-    const totalWatchedSeconds = getExistingWatchTime() + accumulatedWatchTimeRef.current;
+    if (!cId || !vId || !mutate) return;
+    
+    const totalWatchedSeconds = baseWatchTimeRef.current + accumulatedWatchTimeRef.current;
     
     // Only save if we have at least 5 seconds of new watch time
     if (accumulatedWatchTimeRef.current >= 5) {
-      updateProgress({
-        courseId,
-        videoId: currentVideo.id,
+      mutate({
+        courseId: cId,
+        videoId: vId,
         watchedSeconds: totalWatchedSeconds,
       });
-      lastSaveTimeRef.current = totalWatchedSeconds;
+      baseWatchTimeRef.current = totalWatchedSeconds;
       accumulatedWatchTimeRef.current = 0;
     }
-  }, [courseId, currentVideo, user, updateProgress, getExistingWatchTime]);
+  }, []); // No dependencies - uses refs
 
-  // Initialize YouTube Player API
+  // Initialize YouTube Player API (only once)
   useEffect(() => {
     // Load YouTube iframe API script
     if (!window.YT) {
@@ -130,27 +151,30 @@ export default function CoursePlayerPage() {
       if (watchTimeIntervalRef.current) {
         clearInterval(watchTimeIntervalRef.current);
       }
-      // Save any remaining watch time on unmount
-      saveWatchTime();
     };
   }, []);
 
-  // Create/recreate player when video changes
+  // Create/recreate player ONLY when video ID changes
   useEffect(() => {
-    if (!isPlayerReady || !currentVideo) return;
+    if (!isPlayerReady || !currentVideo?.youtube_video_id) return;
 
     // Reset accumulated time for new video
     accumulatedWatchTimeRef.current = 0;
-    lastSaveTimeRef.current = getExistingWatchTime();
 
     // Destroy existing player
     if (playerRef.current) {
-      playerRef.current.destroy();
+      try {
+        playerRef.current.destroy();
+      } catch (e) {
+        // Player might already be destroyed
+      }
+      playerRef.current = null;
     }
 
     // Clear any existing interval
     if (watchTimeIntervalRef.current) {
       clearInterval(watchTimeIntervalRef.current);
+      watchTimeIntervalRef.current = null;
     }
 
     // Create new player
@@ -164,15 +188,17 @@ export default function CoursePlayerPage() {
         onStateChange: (event: any) => {
           // 1 = playing, 2 = paused, 0 = ended
           if (event.data === 1) {
-            // Start tracking watch time
-            watchTimeIntervalRef.current = setInterval(() => {
-              accumulatedWatchTimeRef.current += 1;
-              
-              // Auto-save every 30 seconds of watching
-              if (accumulatedWatchTimeRef.current >= 30) {
-                saveWatchTime();
-              }
-            }, 1000);
+            // Start tracking watch time (only if not already tracking)
+            if (!watchTimeIntervalRef.current) {
+              watchTimeIntervalRef.current = setInterval(() => {
+                accumulatedWatchTimeRef.current += 1;
+                
+                // Auto-save every 30 seconds of watching
+                if (accumulatedWatchTimeRef.current >= 30) {
+                  saveWatchTime();
+                }
+              }, 1000);
+            }
           } else {
             // Stop tracking and save
             if (watchTimeIntervalRef.current) {
@@ -188,16 +214,17 @@ export default function CoursePlayerPage() {
     return () => {
       if (watchTimeIntervalRef.current) {
         clearInterval(watchTimeIntervalRef.current);
+        watchTimeIntervalRef.current = null;
       }
     };
-  }, [isPlayerReady, currentVideo?.youtube_video_id, saveWatchTime, getExistingWatchTime]);
+  }, [isPlayerReady, currentVideo?.youtube_video_id, saveWatchTime]); // Only recreate on video change
 
   // Save watch time when navigating away from video
   useEffect(() => {
     return () => {
       saveWatchTime();
     };
-  }, [currentVideoIndex]);
+  }, [currentVideoIndex, saveWatchTime]);
 
   const handleSaveToNotebook = (noteContent: string) => {
     if (!course) return;
