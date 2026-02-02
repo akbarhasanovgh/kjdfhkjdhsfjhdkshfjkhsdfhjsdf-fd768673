@@ -1315,6 +1315,33 @@ export type Database = {
           },
         ]
       }
+      saved_roadmaps: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          title: string
+          university_name: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          title: string
+          university_name?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          title?: string
+          university_name?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_scholarships: {
         Row: {
           created_at: string

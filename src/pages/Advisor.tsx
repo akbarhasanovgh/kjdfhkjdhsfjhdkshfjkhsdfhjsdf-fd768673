@@ -3,16 +3,22 @@ import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useSaveRoadmap, useSavedRoadmaps, useDeleteRoadmap } from "@/hooks/useSavedRoadmaps";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
-import { Brain, Send, Loader2, Lock } from "lucide-react";
-import { motion } from "framer-motion";
+import { Brain, Send, Loader2, Lock, Bookmark, BookmarkCheck, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 function formatAIResponse(content: string): string {
   let formatted = content
@@ -25,17 +31,29 @@ function formatAIResponse(content: string): string {
   return formatted;
 }
 
+function extractUniversityName(content: string): string | undefined {
+  // Try to extract university name from roadmap content
+  const match = content.match(/accepted into ([^.!?\n]+)/i) || 
+                content.match(/roadmap (?:for|to) ([^.!?\n]+)/i);
+  return match?.[1]?.trim();
+}
+
 export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
   const { messages, isLoading, sendMessage } = useAIAdvisor(profile);
   const [input, setInput] = useState("");
   const { user } = useAuth();
-  const { canPerformAction, getLimits } = useSubscription();
+  const { canPerformAction, getLimits, isPremium } = useSubscription();
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const hasProcessedInitialPrompt = useRef(false);
+  const [savedRoadmapsOpen, setSavedRoadmapsOpen] = useState(false);
+
+  const { data: savedRoadmaps = [] } = useSavedRoadmaps();
+  const saveRoadmapMutation = useSaveRoadmap();
+  const deleteRoadmapMutation = useDeleteRoadmap();
 
   // Handle initial prompt from navigation state
   useEffect(() => {
@@ -70,6 +88,42 @@ export default function Advisor() {
     }, 1000);
   };
 
+  const handleSaveRoadmap = (content: string) => {
+    if (!isPremium) {
+      toast.error("Saving roadmaps is a Premium feature. Upgrade to save your roadmaps!");
+      return;
+    }
+
+    const universityName = extractUniversityName(content);
+    const title = universityName 
+      ? `Roadmap for ${universityName}` 
+      : `Roadmap - ${new Date().toLocaleDateString()}`;
+
+    saveRoadmapMutation.mutate(
+      { title, content, universityName },
+      {
+        onSuccess: () => {
+          toast.success("Roadmap saved successfully!");
+        },
+        onError: () => {
+          toast.error("Failed to save roadmap. Please try again.");
+        },
+      }
+    );
+  };
+
+  const handleDeleteRoadmap = (id: string) => {
+    deleteRoadmapMutation.mutate(id, {
+      onSuccess: () => {
+        toast.success("Roadmap deleted");
+      },
+    });
+  };
+
+  const isRoadmapSaved = (content: string) => {
+    return savedRoadmaps.some(r => r.content === content);
+  };
+
   return (
     <Layout showFooter={false}>
       <div className="container max-w-3xl py-4 sm:py-8 px-3 sm:px-4 flex flex-col h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)]">
@@ -86,6 +140,46 @@ export default function Advisor() {
           )}
         </div>
 
+        {/* Saved Roadmaps Section */}
+        {user && savedRoadmaps.length > 0 && (
+          <Collapsible open={savedRoadmapsOpen} onOpenChange={setSavedRoadmapsOpen} className="mb-4">
+            <CollapsibleTrigger asChild>
+              <Button variant="outline" size="sm" className="w-full justify-between">
+                <span className="flex items-center gap-2">
+                  <BookmarkCheck className="h-4 w-4" />
+                  Saved Roadmaps ({savedRoadmaps.length})
+                </span>
+                {savedRoadmapsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2">
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {savedRoadmaps.map((roadmap) => (
+                  <div
+                    key={roadmap.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 text-sm"
+                  >
+                    <div className="flex-1 min-w-0 mr-2">
+                      <p className="font-medium truncate">{roadmap.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(roadmap.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 shrink-0 text-destructive hover:text-destructive"
+                      onClick={() => handleDeleteRoadmap(roadmap.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        )}
+
         <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 mb-3 sm:mb-4">
           {messages.length === 0 && (
             <div className="text-center py-8 sm:py-12 text-muted-foreground">
@@ -99,11 +193,43 @@ export default function Advisor() {
               key={i}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`p-3 sm:p-4 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground ml-8 sm:ml-12" : "bg-secondary mr-8 sm:mr-12"}`}
+              className={`relative group ${msg.role === "user" ? "ml-8 sm:ml-12" : "mr-8 sm:mr-12"}`}
             >
-              <div className="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed">
-                {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+              <div className={`p-3 sm:p-4 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+                <div className="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed">
+                  {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+                </div>
               </div>
+              
+              {/* Save button for assistant messages */}
+              {msg.role === "assistant" && user && msg.content.length > 200 && (
+                <AnimatePresence>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="absolute -bottom-2 right-2"
+                  >
+                    {isRoadmapSaved(msg.content) ? (
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground bg-background px-2 py-1 rounded-full border">
+                        <BookmarkCheck className="h-3 w-3" />
+                        Saved
+                      </div>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs gap-1 bg-background"
+                        onClick={() => handleSaveRoadmap(msg.content)}
+                        disabled={saveRoadmapMutation.isPending}
+                      >
+                        {!isPremium && <Lock className="h-3 w-3" />}
+                        <Bookmark className="h-3 w-3" />
+                        {isPremium ? "Save Roadmap" : "Premium"}
+                      </Button>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              )}
             </motion.div>
           ))}
           {isLoading && messages[messages.length - 1]?.role === "user" && (
@@ -123,9 +249,9 @@ export default function Advisor() {
               You've used all your AI requests for this month
             </p>
             <Button asChild size="sm">
-              <a href="/pricing">
+              <Link to="/pricing">
                 Upgrade for More
-              </a>
+              </Link>
             </Button>
           </div>
         ) : (
