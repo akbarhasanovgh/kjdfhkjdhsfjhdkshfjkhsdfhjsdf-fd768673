@@ -9,9 +9,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Play, Search, Clock, BookOpen, GraduationCap, 
   Star, ChevronRight, Sparkles, ExternalLink, Loader2,
-  Languages, PlayCircle, Volume2
+  Languages, PlayCircle, Volume2, CheckCircle2
 } from "lucide-react";
 import { useLearningCourses, useLearningCategories } from "@/hooks/useLearningCourses";
+import { useAllCoursesProgress } from "@/hooks/useLearningProgress";
 import { useCourses } from "@/hooks/useCourses";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
@@ -20,6 +21,7 @@ import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
 
 // Types for Dictionary
 interface Phonetic {
@@ -85,6 +87,7 @@ export default function LearnPage() {
   const { data: dbCourses, isLoading: isLoadingCourses } = useLearningCourses();
   const { data: categories } = useLearningCategories();
   const { data: videoCounts } = useCourseVideoCounts();
+  const { data: coursesProgress } = useAllCoursesProgress();
   
   // External courses data
   const { data: externalCourses } = useCourses();
@@ -124,7 +127,7 @@ export default function LearnPage() {
   const regularCourses = filteredCourses.filter((c) => !c.is_featured);
 
   const getVideoCount = (courseId: string) => videoCounts?.[courseId] || 0;
-
+  const getCourseProgress = (courseId: string) => coursesProgress?.[courseId] || null;
   // Dictionary functions
   const searchDictionary = async (word: string) => {
     if (!word.trim()) return;
@@ -339,6 +342,25 @@ export default function LearnPage() {
                                 {getVideoCount(course.id)} videos
                               </Badge>
                             </div>
+                            {/* Course Progress */}
+                            {user && getCourseProgress(course.id) && (
+                              <div className="mb-3">
+                                {getCourseProgress(course.id)?.isCompleted ? (
+                                  <div className="flex items-center gap-2 text-emerald-600">
+                                    <CheckCircle2 className="h-4 w-4" />
+                                    <span className="text-sm font-medium">Completed</span>
+                                  </div>
+                                ) : getCourseProgress(course.id)?.progressPercent! > 0 ? (
+                                  <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-muted-foreground">Progress</span>
+                                      <span className="font-medium">{getCourseProgress(course.id)?.completedVideos}/{getCourseProgress(course.id)?.totalVideos} videos</span>
+                                    </div>
+                                    <Progress value={getCourseProgress(course.id)?.progressPercent || 0} className="h-1.5" />
+                                  </div>
+                                ) : null}
+                              </div>
+                            )}
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-muted-foreground">{course.instructor || "Unknown"}</span>
                               <ChevronRight className="h-4 w-4 text-primary" />
@@ -387,11 +409,27 @@ export default function LearnPage() {
                               <h3 className="font-medium text-sm mb-1 line-clamp-2 group-hover:text-primary transition-colors">
                                 {course.title}
                               </h3>
-                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
                                 <span>{course.instructor || "Unknown"}</span>
                                 <span>•</span>
                                 <span>{getVideoCount(course.id)} videos</span>
                               </div>
+                              {/* Course Progress */}
+                              {user && getCourseProgress(course.id) && (
+                                <>
+                                  {getCourseProgress(course.id)?.isCompleted ? (
+                                    <div className="flex items-center gap-1.5 text-emerald-600">
+                                      <CheckCircle2 className="h-3.5 w-3.5" />
+                                      <span className="text-xs font-medium">Completed</span>
+                                    </div>
+                                  ) : getCourseProgress(course.id)?.progressPercent! > 0 ? (
+                                    <div className="space-y-1">
+                                      <Progress value={getCourseProgress(course.id)?.progressPercent || 0} className="h-1" />
+                                      <span className="text-[10px] text-muted-foreground">{getCourseProgress(course.id)?.progressPercent}%</span>
+                                    </div>
+                                  ) : null}
+                                </>
+                              )}
                             </CardContent>
                           </Card>
                         </Link>

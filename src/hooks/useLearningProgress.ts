@@ -11,6 +11,14 @@ interface LearningProgressStats {
   overallCompletionPercent: number;
 }
 
+export interface CourseProgress {
+  courseId: string;
+  completedVideos: number;
+  totalVideos: number;
+  progressPercent: number;
+  isCompleted: boolean;
+}
+
 export function useLearningProgressStats() {
   const { user } = useAuth();
 
@@ -95,6 +103,72 @@ export function useLearningProgressStats() {
         coursesInProgress,
         overallCompletionPercent,
       };
+    },
+    enabled: !!user,
+  });
+}
+
+// Get progress for all courses (for displaying on course cards)
+export function useAllCoursesProgress() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["all-courses-progress", user?.id],
+    queryFn: async (): Promise<Record<string, CourseProgress>> => {
+      if (!user) return {};
+
+      // Fetch all progress for this user
+      const { data: progress, error: progressError } = await supabase
+        .from("learning_progress")
+        .select("course_id, video_id, is_completed")
+        .eq("user_id", user.id);
+
+      if (progressError) throw progressError;
+
+      // Fetch all videos to calculate total per course
+      const { data: videos, error: videosError } = await supabase
+        .from("learning_videos")
+        .select("id, course_id");
+
+      if (videosError) throw videosError;
+
+      // Group videos by course
+      const videosByCourse: Record<string, string[]> = {};
+      videos?.forEach((v) => {
+        if (!videosByCourse[v.course_id]) videosByCourse[v.course_id] = [];
+        videosByCourse[v.course_id].push(v.id);
+      });
+
+      // Calculate progress per course
+      const courseProgress: Record<string, CourseProgress> = {};
+      
+      // Initialize all courses with zero progress
+      Object.keys(videosByCourse).forEach((courseId) => {
+        courseProgress[courseId] = {
+          courseId,
+          completedVideos: 0,
+          totalVideos: videosByCourse[courseId].length,
+          progressPercent: 0,
+          isCompleted: false,
+        };
+      });
+
+      // Count completed videos per course
+      progress?.forEach((p) => {
+        if (p.is_completed && courseProgress[p.course_id]) {
+          courseProgress[p.course_id].completedVideos++;
+        }
+      });
+
+      // Calculate percentages and completion status
+      Object.values(courseProgress).forEach((cp) => {
+        if (cp.totalVideos > 0) {
+          cp.progressPercent = Math.round((cp.completedVideos / cp.totalVideos) * 100);
+          cp.isCompleted = cp.completedVideos >= cp.totalVideos;
+        }
+      });
+
+      return courseProgress;
     },
     enabled: !!user,
   });
