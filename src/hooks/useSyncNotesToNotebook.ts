@@ -2,8 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
-export const PODCAST_NOTES_FOLDER = "Notes from Podcasts";
-export const STUDY_HUB_NOTES_FOLDER = "Notes from Study Hub";
+export const SAVED_NOTES_FOLDER = "Saved";
 
 interface SyncNoteParams {
   type: "podcast" | "course";
@@ -19,7 +18,7 @@ export function useSyncNoteToNotebook() {
     mutationFn: async ({ type, sourceName, content }: SyncNoteParams) => {
       if (!user) throw new Error("Not authenticated");
 
-      const folder = type === "podcast" ? PODCAST_NOTES_FOLDER : STUDY_HUB_NOTES_FOLDER;
+      const folder = SAVED_NOTES_FOLDER;
       const title = `Notes: ${sourceName}`;
       
       // Format the content with source info at the top
