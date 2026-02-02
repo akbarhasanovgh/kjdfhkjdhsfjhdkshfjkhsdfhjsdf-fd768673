@@ -405,10 +405,12 @@ export default function CoursePlayerPage() {
             </div>
           </div>
 
-          {/* Video Player - smaller size */}
+          {/* Video Player - compact size */}
           <div className="flex flex-col overflow-hidden">
-            <div className="aspect-video w-full max-h-[35vh] bg-black">
-              <div id="youtube-player" className="w-full h-full" />
+            <div className="flex justify-center bg-black py-2">
+              <div className="aspect-video w-full max-w-2xl max-h-[30vh]">
+                <div id="youtube-player" className="w-full h-full" />
+              </div>
             </div>
 
             {/* Video Controls */}
