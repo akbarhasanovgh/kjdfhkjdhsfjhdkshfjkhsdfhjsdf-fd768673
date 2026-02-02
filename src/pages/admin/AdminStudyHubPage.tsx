@@ -25,6 +25,7 @@ interface LearningCourse {
   total_duration: string | null;
   is_featured: boolean | null;
   has_code_compiler: boolean | null;
+  has_ai_helper: boolean | null;
   created_at: string;
 }
 
@@ -102,6 +103,7 @@ const courseFields: FieldConfig[] = [
   { name: "total_duration", label: "Total Duration", type: "text", placeholder: "10 hours" },
   { name: "is_featured", label: "Featured Course", type: "switch" },
   { name: "has_code_compiler", label: "Enable Code Compiler", type: "switch" },
+  { name: "has_ai_helper", label: "Enable AI Helper", type: "switch" },
 ];
 
 const LEVEL_OPTIONS = [
