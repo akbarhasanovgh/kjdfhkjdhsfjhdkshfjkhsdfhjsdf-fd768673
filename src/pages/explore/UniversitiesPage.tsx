@@ -1,5 +1,6 @@
 import { useState, memo } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,13 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2 } from "lucide-react";
+import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2, Bot } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 export default function UniversitiesPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
+
+  const handleGetRoadmap = (universityName: string) => {
+    const prompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information.`;
+    navigate("/advisor", { state: { initialPrompt: prompt } });
+  };
   
   const { data: universities, isLoading } = useUniversities({ 
     country: country || undefined 
@@ -151,19 +158,30 @@ export default function UniversitiesPage() {
                       )}
                     </div>
 
-                    {/* Action - Always visible on mobile */}
-                    {uni.website && (
+                    {/* Actions - Always visible on mobile */}
+                    <div className="flex flex-col gap-2 pt-1">
                       <Button
-                        variant="ghost"
+                        variant="default"
                         size="sm"
-                        className="w-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity min-h-[40px] text-sm"
-                        asChild
+                        className="w-full min-h-[40px] text-sm gap-2"
+                        onClick={() => handleGetRoadmap(uni.name)}
                       >
-                        <a href={uni.website} target="_blank" rel="noopener noreferrer">
-                          {t("universities.visitWebsite")} <ExternalLink className="h-3 w-3 ml-1" />
-                        </a>
+                        <Bot className="h-4 w-4" />
+                        Get Roadmap
                       </Button>
-                    )}
+                      {uni.website && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="w-full min-h-[40px] text-sm"
+                          asChild
+                        >
+                          <a href={uni.website} target="_blank" rel="noopener noreferrer">
+                            {t("universities.visitWebsite")} <ExternalLink className="h-3 w-3 ml-1" />
+                          </a>
+                        </Button>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               </motion.div>
