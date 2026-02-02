@@ -197,7 +197,7 @@ export default function Advisor() {
       { 
         title, 
         content: htmlContent, 
-        folder: "Roadmaps" 
+        folder: "Saved" 
       },
       {
         onSuccess: () => {
