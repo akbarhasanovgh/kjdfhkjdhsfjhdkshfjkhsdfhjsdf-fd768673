@@ -164,6 +164,7 @@ export function useUpdateProgress() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["learning-progress", variables.courseId] });
+      queryClient.invalidateQueries({ queryKey: ["learning-progress-stats"] });
     },
   });
 }
