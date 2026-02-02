@@ -210,15 +210,16 @@ export const useJoinBattleSession = () => {
     mutationFn: async (roomCode: string) => {
       if (!user) throw new Error('Not authenticated');
       
-      // Find session by room code
-      const { data: session, error: findError } = await supabase
-        .from('battle_sessions')
-        .select('*')
-        .eq('room_code', roomCode.toUpperCase())
-        .eq('status', 'waiting')
-        .single();
+      // Use secure RPC to lookup session by room code (prevents enumeration attacks)
+      const { data: sessions, error: findError } = await supabase
+        .rpc('lookup_battle_session_by_code', { 
+          room_code_input: roomCode.toUpperCase() 
+        });
       
-      if (findError || !session) {
+      if (findError) throw findError;
+      
+      const session = sessions?.[0];
+      if (!session) {
         throw new Error('Session not found or already started');
       }
       
@@ -247,7 +248,16 @@ export const useJoinBattleSession = () => {
       
       if (participantError) throw participantError;
       
-      return session as BattleSession;
+      // Return full session data after joining (now user is guest, so RLS allows access)
+      const { data: fullSession, error: fetchError } = await supabase
+        .from('battle_sessions')
+        .select('*')
+        .eq('id', session.id)
+        .single();
+      
+      if (fetchError) throw fetchError;
+      
+      return fullSession as BattleSession;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['battle-sessions'] });
