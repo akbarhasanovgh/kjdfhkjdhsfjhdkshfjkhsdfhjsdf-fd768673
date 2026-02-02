@@ -33,7 +33,15 @@ export default function UniversitiesPage() {
 
 6. WEEKLY ACTION ITEMS: Practical weekly habits and tasks I should adopt starting today.
 
-Make this roadmap realistic, personalized to my profile, and genuinely helpful. Be specific with names, resources, and actionable steps rather than generic advice.`;
+Make this roadmap realistic, personalized to my profile, and genuinely helpful. Be specific with names, resources, and actionable steps rather than generic advice.
+
+CRITICAL INSTRUCTION FOR CONVERSATION FLOW:
+After providing the roadmap, you MUST end your response by expressing genuine excitement and motivation to continue helping! Say something warm like "I'm really excited to help you on this journey to ${universityName}!" Then ask 2-3 engaging follow-up questions to personalize the roadmap further, such as:
+- "Now tell me - what grade are you in right now? This will help me fine-tune the timeline for you!"
+- "Do you have any test scores yet (SAT, IELTS, TOEFL), or are we starting fresh? Either way, we'll make a plan!"
+- "What genuinely excites you - any hobbies, subjects, or causes you're passionate about? I want to suggest extracurriculars that feel authentic to YOU, not just impressive on paper."
+
+Your goal is to BUILD A REAL CONVERSATION and make the student feel supported. Show enthusiasm, be encouraging, and make them WANT to continue chatting with you to build their personalized success plan together!`;
     navigate("/advisor", { state: { initialPrompt: prompt } });
   };
   
