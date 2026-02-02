@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Bot, 
@@ -13,8 +12,6 @@ import {
   Sparkles,
   MessageSquare,
   X,
-  Minimize2,
-  Maximize2 
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
@@ -33,15 +30,15 @@ interface CourseAIHelperProps {
   courseName: string;
   videoTitle?: string;
   className?: string;
+  embedded?: boolean; // When true, shows the chat directly without toggle button
 }
 
-export function CourseAIHelper({ courseName, videoTitle, className }: CourseAIHelperProps) {
+export function CourseAIHelper({ courseName, videoTitle, className, embedded = false }: CourseAIHelperProps) {
   const { user } = useAuth();
   const { tier, canPerformAction } = useSubscription();
   const incrementUsage = useIncrementUsage();
   const checkLimit = useCheckUsageLimit();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isOpen, setIsOpen] = useState(embedded); // Start open if embedded
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -130,26 +127,24 @@ Now respond to the student's question:`;
   // Premium wall for free users
   if (isFreeUser) {
     return (
-      <div className={cn("border-t", className)}>
-        <Card className="m-4 border-amber-500/50 bg-amber-500/5">
-          <CardContent className="py-6 text-center">
-            <Lock className="h-8 w-8 mx-auto mb-3 text-amber-500" />
-            <h3 className="font-semibold mb-2 flex items-center justify-center gap-2">
-              <Bot className="h-5 w-5" />
-              AI Learning Assistant - Premium Feature
-            </h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Get instant help understanding course concepts, definitions, and more. 
-              Available for Premium and Elite users.
-            </p>
-            <Link to="/pricing">
-              <Button className="gap-2">
-                <Crown className="h-4 w-4" />
-                Upgrade to Access
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      <div className={cn(embedded ? "h-full flex items-center justify-center" : "border-t", className)}>
+        <div className={cn(embedded ? "text-center p-4" : "m-4")}>
+          <Lock className="h-8 w-8 mx-auto mb-3 text-amber-500" />
+          <h3 className="font-semibold mb-2 flex items-center justify-center gap-2">
+            <Bot className="h-5 w-5" />
+            AI Learning Assistant - Premium Feature
+          </h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Get instant help understanding course concepts, definitions, and more. 
+            Available for Premium and Elite users.
+          </p>
+          <Link to="/pricing">
+            <Button className="gap-2">
+              <Crown className="h-4 w-4" />
+              Upgrade to Access
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -157,23 +152,123 @@ Now respond to the student's question:`;
   // Not logged in
   if (!user) {
     return (
-      <div className={cn("border-t", className)}>
-        <Card className="m-4">
-          <CardContent className="py-6 text-center">
-            <Bot className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
-            <h3 className="font-semibold mb-2">AI Learning Assistant</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Sign in to get AI-powered help with course concepts.
-            </p>
-            <Link to="/auth">
-              <Button size="sm">Sign In</Button>
-            </Link>
-          </CardContent>
-        </Card>
+      <div className={cn(embedded ? "h-full flex items-center justify-center" : "border-t", className)}>
+        <div className="text-center p-4">
+          <Bot className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
+          <h3 className="font-semibold mb-2">AI Learning Assistant</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Sign in to get AI-powered help with course concepts.
+          </p>
+          <Link to="/auth">
+            <Button size="sm">Sign In</Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
+  // Embedded mode - always show chat
+  if (embedded) {
+    return (
+      <div className={cn("flex flex-col h-full", className)}>
+        {/* Messages */}
+        <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+          {messages.length === 0 ? (
+            <div className="text-center py-6">
+              <MessageSquare className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground mb-3">
+                Ask me anything about this course!
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {[
+                  "Explain this concept",
+                  "What does this word mean?",
+                  "Give me an example",
+                ].map((suggestion) => (
+                  <Button
+                    key={suggestion}
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                    onClick={() => setInput(suggestion)}
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {messages.map((message, index) => (
+                <div
+                  key={index}
+                  className={cn(
+                    "flex",
+                    message.role === "user" ? "justify-end" : "justify-start"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "max-w-[85%] rounded-lg px-3 py-2 text-sm",
+                      message.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card border"
+                    )}
+                  >
+                    {message.role === "assistant" ? (
+                      <div className="prose prose-sm dark:prose-invert max-w-none">
+                        <Markdown>{message.content}</Markdown>
+                      </div>
+                    ) : (
+                      <p>{message.content}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {isLoading && (
+                <div className="flex justify-start">
+                  <div className="bg-card border rounded-lg px-3 py-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </ScrollArea>
+
+        {/* Input */}
+        <div className="p-3 border-t bg-card">
+          <div className="flex gap-2">
+            <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about concepts, definitions..."
+              className="min-h-[40px] max-h-[80px] resize-none text-sm"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
+            />
+            <Button
+              size="icon"
+              onClick={sendMessage}
+              disabled={!input.trim() || isLoading}
+            >
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Non-embedded mode with toggle button
   return (
     <div className={cn("border-t", className)}>
       {/* Toggle Button */}
@@ -196,49 +291,32 @@ Now respond to the student's question:`;
 
       {/* Chat Interface */}
       {isOpen && (
-        <div className={cn(
-          "flex flex-col bg-muted/30 transition-all duration-300",
-          isExpanded ? "h-[500px]" : "h-[300px]"
-        )}>
+        <div className="flex flex-col bg-muted/30 h-[300px]">
           {/* Header */}
           <div className="p-3 border-b bg-card flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-primary" />
               <span className="font-semibold text-sm">AI Learning Assistant</span>
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-xs hidden sm:inline-flex">
                 {courseName}
               </Badge>
             </div>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                onClick={() => setIsExpanded(!isExpanded)}
-              >
-                {isExpanded ? (
-                  <Minimize2 className="h-4 w-4" />
-                ) : (
-                  <Maximize2 className="h-4 w-4" />
-                )}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                onClick={() => setIsOpen(false)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setIsOpen(false)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
 
           {/* Messages */}
           <ScrollArea className="flex-1 p-4" ref={scrollRef}>
             {messages.length === 0 ? (
-              <div className="text-center py-8">
-                <MessageSquare className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground mb-2">
+              <div className="text-center py-6">
+                <MessageSquare className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground mb-3">
                   Ask me anything about this course!
                 </p>
                 <div className="flex flex-wrap gap-2 justify-center">
@@ -260,7 +338,7 @@ Now respond to the student's question:`;
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {messages.map((message, index) => (
                   <div
                     key={index}
@@ -304,8 +382,8 @@ Now respond to the student's question:`;
               <Textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about concepts, definitions, or anything from the course..."
-                className="min-h-[40px] max-h-[100px] resize-none text-sm"
+                placeholder="Ask about concepts, definitions..."
+                className="min-h-[40px] max-h-[80px] resize-none text-sm"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
