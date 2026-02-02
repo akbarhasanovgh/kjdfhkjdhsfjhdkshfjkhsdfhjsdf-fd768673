@@ -694,6 +694,7 @@ export type Database = {
           category: string
           created_at: string
           description: string | null
+          has_ai_helper: boolean | null
           has_code_compiler: boolean | null
           id: string
           instructor: string | null
@@ -708,6 +709,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          has_ai_helper?: boolean | null
           has_code_compiler?: boolean | null
           id?: string
           instructor?: string | null
@@ -722,6 +724,7 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string | null
+          has_ai_helper?: boolean | null
           has_code_compiler?: boolean | null
           id?: string
           instructor?: string | null

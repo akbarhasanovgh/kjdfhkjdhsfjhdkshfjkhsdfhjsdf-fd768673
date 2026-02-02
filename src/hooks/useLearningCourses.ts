@@ -13,6 +13,7 @@ export interface LearningCourse {
   total_duration: string | null;
   is_featured: boolean | null;
   has_code_compiler: boolean | null;
+  has_ai_helper: boolean | null;
   created_at: string;
   updated_at: string;
 }

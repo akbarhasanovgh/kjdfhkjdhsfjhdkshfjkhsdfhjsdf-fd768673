@@ -38,6 +38,7 @@ import {
 } from "@/hooks/useLearningCourses";
 import { useSyncNoteToNotebook } from "@/hooks/useSyncNotesToNotebook";
 import { CodeCompiler } from "@/components/learning/CodeCompiler";
+import { CourseAIHelper } from "@/components/learning/CourseAIHelper";
 import { Link } from "react-router-dom";
 
 // Declare global YT type for YouTube iframe API
@@ -596,6 +597,14 @@ export default function CoursePlayerPage() {
                   </Card>
                 )}
               </div>
+            )}
+
+            {/* AI Helper for courses with it enabled */}
+            {course?.has_ai_helper && (
+              <CourseAIHelper 
+                courseName={course.title} 
+                videoTitle={currentVideo?.title}
+              />
             )}
           </div>
         </div>
