@@ -3,22 +3,17 @@ import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useSaveRoadmap, useSavedRoadmaps, useDeleteRoadmap } from "@/hooks/useSavedRoadmaps";
+import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
-import { Brain, Send, Loader2, Lock, Bookmark, BookmarkCheck, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Brain, Send, Loader2, Lock, Bookmark } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation, Link } from "react-router-dom";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 
 function formatAIResponse(content: string): string {
   let formatted = content
@@ -31,11 +26,28 @@ function formatAIResponse(content: string): string {
   return formatted;
 }
 
-function extractUniversityName(content: string): string | undefined {
-  // Try to extract university name from roadmap content
-  const match = content.match(/accepted into ([^.!?\n]+)/i) || 
-                content.match(/roadmap (?:for|to) ([^.!?\n]+)/i);
-  return match?.[1]?.trim();
+function extractUniversityName(content: string): string | null {
+  // Common university name patterns
+  const patterns = [
+    /(?:roadmap|accepted|admission|apply|applying|get into|entrance).*?(?:to|into|for|at)\s+([A-Z][A-Za-z\s&'.-]+(?:University|Institute|College|School|MIT|Harvard|Stanford|Yale|Princeton|Columbia|Berkeley|UCLA|Caltech|Oxford|Cambridge))/i,
+    /([A-Z][A-Za-z\s&'.-]*(?:University|Institute|College|MIT|Harvard|Stanford|Yale|Princeton|Columbia|Berkeley|UCLA|Caltech|Oxford|Cambridge))/i,
+    /(?:University of [A-Z][A-Za-z\s]+)/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = content.match(pattern);
+    if (match) {
+      let name = match[1] || match[0];
+      // Clean up the name
+      name = name.trim().replace(/\s+/g, ' ');
+      // Truncate if too long
+      if (name.length > 50) {
+        name = name.substring(0, 50).trim();
+      }
+      return name;
+    }
+  }
+  return null;
 }
 
 export default function Advisor() {
@@ -48,12 +60,11 @@ export default function Advisor() {
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
-  const [savedRoadmapsOpen, setSavedRoadmapsOpen] = useState(false);
+  const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
 
-  const { data: savedRoadmaps = [] } = useSavedRoadmaps();
-  const saveRoadmapMutation = useSaveRoadmap();
-  const deleteRoadmapMutation = useDeleteRoadmap();
+  const createNotebook = useCreateNotebook();
 
   // Handle initial prompt from navigation state
   useEffect(() => {
@@ -88,7 +99,7 @@ export default function Advisor() {
     }, 1000);
   };
 
-  const handleSaveRoadmap = (content: string) => {
+  const handleSaveRoadmap = (content: string, messageIndex: number) => {
     if (!isPremium) {
       toast.error("Saving roadmaps is a Premium feature. Upgrade to save your roadmaps!");
       return;
@@ -96,32 +107,35 @@ export default function Advisor() {
 
     const universityName = extractUniversityName(content);
     const title = universityName 
-      ? `Roadmap for ${universityName}` 
+      ? `${universityName} Roadmap` 
       : `Roadmap - ${new Date().toLocaleDateString()}`;
 
-    saveRoadmapMutation.mutate(
-      { title, content, universityName },
+    createNotebook.mutate(
+      { 
+        title, 
+        content: formatAIResponse(content), 
+        folder: "Roadmaps" 
+      },
       {
         onSuccess: () => {
-          toast.success("Roadmap saved successfully!");
+          setSavedMessages(prev => new Set(prev).add(messageIndex));
+          toast.success(
+            <div className="flex flex-col gap-1">
+              <span>Roadmap saved to Notebook!</span>
+              <button 
+                onClick={() => navigate('/learning/notebook')}
+                className="text-xs underline text-left"
+              >
+                View in Notebook →
+              </button>
+            </div>
+          );
         },
         onError: () => {
           toast.error("Failed to save roadmap. Please try again.");
         },
       }
     );
-  };
-
-  const handleDeleteRoadmap = (id: string) => {
-    deleteRoadmapMutation.mutate(id, {
-      onSuccess: () => {
-        toast.success("Roadmap deleted");
-      },
-    });
-  };
-
-  const isRoadmapSaved = (content: string) => {
-    return savedRoadmaps.some(r => r.content === content);
   };
 
   return (
@@ -139,46 +153,6 @@ export default function Advisor() {
             <UsageBadge usageType="ai_requests" />
           )}
         </div>
-
-        {/* Saved Roadmaps Section */}
-        {user && savedRoadmaps.length > 0 && (
-          <Collapsible open={savedRoadmapsOpen} onOpenChange={setSavedRoadmapsOpen} className="mb-4">
-            <CollapsibleTrigger asChild>
-              <Button variant="outline" size="sm" className="w-full justify-between">
-                <span className="flex items-center gap-2">
-                  <BookmarkCheck className="h-4 w-4" />
-                  Saved Roadmaps ({savedRoadmaps.length})
-                </span>
-                {savedRoadmapsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="mt-2">
-              <div className="space-y-2 max-h-48 overflow-y-auto">
-                {savedRoadmaps.map((roadmap) => (
-                  <div
-                    key={roadmap.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 text-sm"
-                  >
-                    <div className="flex-1 min-w-0 mr-2">
-                      <p className="font-medium truncate">{roadmap.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(roadmap.created_at).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 shrink-0 text-destructive hover:text-destructive"
-                      onClick={() => handleDeleteRoadmap(roadmap.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
-        )}
 
         <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 mb-3 sm:mb-4">
           {messages.length === 0 && (
@@ -209,22 +183,22 @@ export default function Advisor() {
                     animate={{ opacity: 1 }}
                     className="absolute -bottom-2 right-2"
                   >
-                    {isRoadmapSaved(msg.content) ? (
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground bg-background px-2 py-1 rounded-full border">
-                        <BookmarkCheck className="h-3 w-3" />
-                        Saved
+                    {savedMessages.has(i) ? (
+                      <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 bg-background px-2 py-1 rounded-full border">
+                        <Bookmark className="h-3 w-3 fill-current" />
+                        Saved to Notebook
                       </div>
                     ) : (
                       <Button
                         variant="outline"
                         size="sm"
                         className="h-7 text-xs gap-1 bg-background"
-                        onClick={() => handleSaveRoadmap(msg.content)}
-                        disabled={saveRoadmapMutation.isPending}
+                        onClick={() => handleSaveRoadmap(msg.content, i)}
+                        disabled={createNotebook.isPending}
                       >
                         {!isPremium && <Lock className="h-3 w-3" />}
                         <Bookmark className="h-3 w-3" />
-                        {isPremium ? "Save Roadmap" : "Premium"}
+                        {isPremium ? "Save to Notebook" : "Premium"}
                       </Button>
                     )}
                   </motion.div>
