@@ -23,6 +23,8 @@ import {
   NotebookPen,
   Lock,
   Crown,
+  Bot,
+  Code,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -68,6 +70,7 @@ export default function CoursePlayerPage() {
   const [noteContent, setNoteContent] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
+  const [activeBottomTab, setActiveBottomTab] = useState<"notes" | "ai" | "code">("notes");
 
   // Fetch course and videos from database
   const { data: courseData, isLoading, error } = useLearningCourse(courseId || "");
@@ -452,160 +455,213 @@ export default function CoursePlayerPage() {
               </div>
             </div>
 
-            {/* Notes Section */}
-            <div className="flex-1 overflow-hidden flex flex-col bg-muted/30">
-              <div className="p-4 border-b">
-                <h3 className="font-semibold flex items-center gap-2">
+            {/* Bottom Section with Tabs */}
+            <div className="flex-1 overflow-hidden flex flex-col bg-muted/30 min-h-[250px] max-h-[400px]">
+              {/* Tab Buttons */}
+              <div className="flex border-b bg-card">
+                <button
+                  onClick={() => setActiveBottomTab("notes")}
+                  className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium transition-colors border-b-2 ${
+                    activeBottomTab === "notes"
+                      ? "border-primary text-primary bg-primary/5"
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  }`}
+                >
                   <FileText className="h-4 w-4" />
-                  Notes for this video
-                </h3>
-              </div>
-
-              {user ? (
-                <div className="flex-1 flex flex-col overflow-hidden p-4 gap-4">
-                  {/* Note Input */}
-                  <div className="space-y-2">
-                    <Textarea
-                      ref={notesRef}
-                      value={noteContent}
-                      onChange={(e) => setNoteContent(e.target.value)}
-                      placeholder="Write your notes here... Press Cmd/Ctrl + Enter to save"
-                      className="min-h-[100px] resize-none"
-                      onKeyDown={(e) => {
-                        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                          handleSaveNote();
-                        }
-                      }}
-                    />
-                    <div className="flex justify-between items-center">
-                      {editingNoteId && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setNoteContent("");
-                            setEditingNoteId(null);
-                          }}
-                        >
-                          Cancel Edit
-                        </Button>
-                      )}
-                      <Button
-                        size="sm"
-                        onClick={handleSaveNote}
-                        disabled={!noteContent.trim() || savingNote}
-                        className="ml-auto"
-                      >
-                        {savingNote ? (
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                        ) : (
-                          <Save className="h-4 w-4 mr-2" />
-                        )}
-                        {editingNoteId ? "Update Note" : "Save Note"}
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Saved Notes */}
-                  <ScrollArea className="flex-1">
-                    <div className="space-y-3">
-                      {notes?.map((note) => (
-                        <Card key={note.id} className="bg-card">
-                          <CardContent className="p-3">
-                            <p className="text-sm whitespace-pre-wrap">{note.content}</p>
-                            <div className="flex items-center justify-between mt-2">
-                              <span className="text-xs text-muted-foreground">
-                                {format(new Date(note.updated_at), "MMM d, yyyy HH:mm")}
-                              </span>
-                              <div className="flex gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-6 w-6"
-                                  onClick={() => handleSaveToNotebook(note.content)}
-                                  disabled={syncToNotebook.isPending}
-                                  title="Save to Notebook"
-                                >
-                                  {syncToNotebook.isPending ? (
-                                    <Loader2 className="h-3 w-3 animate-spin" />
-                                  ) : (
-                                    <NotebookPen className="h-3 w-3" />
-                                  )}
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-6 w-6"
-                                  onClick={() => handleEditNote(note)}
-                                >
-                                  <FileText className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-6 w-6 text-destructive"
-                                  onClick={() => handleDeleteNote(note.id)}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                      {(!notes || notes.length === 0) && (
-                        <p className="text-sm text-muted-foreground text-center py-4">
-                          No notes yet. Start taking notes while watching!
-                        </p>
-                      )}
-                    </div>
-                  </ScrollArea>
-                </div>
-              ) : (
-                <div className="flex-1 flex items-center justify-center p-4">
-                  <div className="text-center">
-                    <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-muted-foreground mb-2">Sign in to take notes</p>
-                    <Link to="/auth">
-                      <Button size="sm">Sign In</Button>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            {/* Code Compiler for courses with it enabled - Premium/Elite only */}
-            {course?.has_code_compiler && (
-              <div className="border-t">
-                {showCodeCompiler ? (
-                  <CodeCompiler className="rounded-none border-0" />
-                ) : (
-                  <Card className="m-4 border-amber-500/50 bg-amber-500/5">
-                    <CardContent className="py-6 text-center">
-                      <Lock className="h-8 w-8 mx-auto mb-3 text-amber-500" />
-                      <h3 className="font-semibold mb-2">Code Compiler - Premium Feature</h3>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        Practice coding with our integrated compiler. Available for Premium and Elite users.
-                      </p>
-                      <Link to="/pricing">
-                        <Button className="gap-2">
-                          <Crown className="h-4 w-4" />
-                          Upgrade to Access
-                        </Button>
-                      </Link>
-                    </CardContent>
-                  </Card>
+                  <span className="hidden sm:inline">Notes</span>
+                </button>
+                
+                {course?.has_ai_helper && (
+                  <button
+                    onClick={() => setActiveBottomTab("ai")}
+                    className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium transition-colors border-b-2 ${
+                      activeBottomTab === "ai"
+                        ? "border-primary text-primary bg-primary/5"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Bot className="h-4 w-4" />
+                    <span className="hidden sm:inline">AI Helper</span>
+                    {tier === "free" && (
+                      <Crown className="h-3 w-3 text-amber-500" />
+                    )}
+                  </button>
+                )}
+                
+                {course?.has_code_compiler && (
+                  <button
+                    onClick={() => setActiveBottomTab("code")}
+                    className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium transition-colors border-b-2 ${
+                      activeBottomTab === "code"
+                        ? "border-primary text-primary bg-primary/5"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Code className="h-4 w-4" />
+                    <span className="hidden sm:inline">Code</span>
+                    {!canAccessCodeCompiler && (
+                      <Crown className="h-3 w-3 text-amber-500" />
+                    )}
+                  </button>
                 )}
               </div>
-            )}
 
-            {/* AI Helper for courses with it enabled */}
-            {course?.has_ai_helper && (
-              <CourseAIHelper 
-                courseName={course.title} 
-                videoTitle={currentVideo?.title}
-              />
-            )}
+              {/* Tab Content */}
+              <div className="flex-1 overflow-hidden">
+                {/* Notes Tab */}
+                {activeBottomTab === "notes" && (
+                  <div className="h-full flex flex-col">
+                    {user ? (
+                      <div className="flex-1 flex flex-col overflow-hidden p-4 gap-4">
+                        {/* Note Input */}
+                        <div className="space-y-2">
+                          <Textarea
+                            ref={notesRef}
+                            value={noteContent}
+                            onChange={(e) => setNoteContent(e.target.value)}
+                            placeholder="Write your notes here... Press Cmd/Ctrl + Enter to save"
+                            className="min-h-[80px] resize-none"
+                            onKeyDown={(e) => {
+                              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                                handleSaveNote();
+                              }
+                            }}
+                          />
+                          <div className="flex justify-between items-center">
+                            {editingNoteId && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setNoteContent("");
+                                  setEditingNoteId(null);
+                                }}
+                              >
+                                Cancel Edit
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              onClick={handleSaveNote}
+                              disabled={!noteContent.trim() || savingNote}
+                              className="ml-auto"
+                            >
+                              {savingNote ? (
+                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                              ) : (
+                                <Save className="h-4 w-4 mr-2" />
+                              )}
+                              {editingNoteId ? "Update Note" : "Save Note"}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Saved Notes */}
+                        <ScrollArea className="flex-1">
+                          <div className="space-y-3">
+                            {notes?.map((note) => (
+                              <Card key={note.id} className="bg-card">
+                                <CardContent className="p-3">
+                                  <p className="text-sm whitespace-pre-wrap">{note.content}</p>
+                                  <div className="flex items-center justify-between mt-2">
+                                    <span className="text-xs text-muted-foreground">
+                                      {format(new Date(note.updated_at), "MMM d, yyyy HH:mm")}
+                                    </span>
+                                    <div className="flex gap-1">
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6"
+                                        onClick={() => handleSaveToNotebook(note.content)}
+                                        disabled={syncToNotebook.isPending}
+                                        title="Save to Notebook"
+                                      >
+                                        {syncToNotebook.isPending ? (
+                                          <Loader2 className="h-3 w-3 animate-spin" />
+                                        ) : (
+                                          <NotebookPen className="h-3 w-3" />
+                                        )}
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6"
+                                        onClick={() => handleEditNote(note)}
+                                      >
+                                        <FileText className="h-3 w-3" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6 text-destructive"
+                                        onClick={() => handleDeleteNote(note.id)}
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                            {(!notes || notes.length === 0) && (
+                              <p className="text-sm text-muted-foreground text-center py-4">
+                                No notes yet. Start taking notes while watching!
+                              </p>
+                            )}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    ) : (
+                      <div className="flex-1 flex items-center justify-center p-4">
+                        <div className="text-center">
+                          <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                          <p className="text-muted-foreground mb-2">Sign in to take notes</p>
+                          <Link to="/auth">
+                            <Button size="sm">Sign In</Button>
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* AI Helper Tab */}
+                {activeBottomTab === "ai" && course?.has_ai_helper && (
+                  <div className="h-full">
+                    <CourseAIHelper 
+                      courseName={course.title} 
+                      videoTitle={currentVideo?.title}
+                      embedded
+                    />
+                  </div>
+                )}
+
+                {/* Code Compiler Tab */}
+                {activeBottomTab === "code" && course?.has_code_compiler && (
+                  <div className="h-full overflow-auto">
+                    {showCodeCompiler ? (
+                      <CodeCompiler className="rounded-none border-0" />
+                    ) : (
+                      <div className="flex items-center justify-center h-full p-4">
+                        <div className="text-center">
+                          <Lock className="h-8 w-8 mx-auto mb-3 text-amber-500" />
+                          <h3 className="font-semibold mb-2">Code Compiler - Premium Feature</h3>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Practice coding with our integrated compiler. Available for Premium and Elite users.
+                          </p>
+                          <Link to="/pricing">
+                            <Button className="gap-2">
+                              <Crown className="h-4 w-4" />
+                              Upgrade to Access
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
