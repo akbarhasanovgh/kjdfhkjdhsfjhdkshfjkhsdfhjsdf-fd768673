@@ -67,19 +67,6 @@ export function CourseAIHelper({ courseName, videoTitle, className, embedded = f
     setMessages(prev => [...prev, { role: "user", content: userMessage }]);
     setIsLoading(true);
 
-    let assistantSoFar = "";
-    
-    const upsertAssistant = (nextChunk: string) => {
-      assistantSoFar += nextChunk;
-      setMessages(prev => {
-        const last = prev[prev.length - 1];
-        if (last?.role === "assistant") {
-          return prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: assistantSoFar } : m));
-        }
-        return [...prev, { role: "assistant", content: assistantSoFar }];
-      });
-    };
-
     try {
       const hiddenContext = `You are an AI learning assistant helping a student understand course material.
 
@@ -104,73 +91,28 @@ GUIDELINES:
 
 Now respond to the student's question:`;
 
-      // Get session for auth
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        throw new Error("Not authenticated");
-      }
-
-      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
+      const response = await supabase.functions.invoke("ai-advisor", {
+        body: {
           messages: [
-            ...messages.map(m => ({ role: m.role, content: m.content })),
+            ...messages,
             { role: "user", content: `${hiddenContext}\n\n${userMessage}` }
           ],
-        }),
+        },
       });
 
-      if (!resp.ok) {
-        const errorData = await resp.json().catch(() => ({}));
-        throw new Error(errorData.error || "Failed to get response");
+      if (response.error) {
+        throw new Error(response.error.message);
       }
 
-      if (!resp.body) {
-        throw new Error("No response body");
+      const aiResponse = response.data?.response || response.data?.choices?.[0]?.message?.content;
+      
+      if (aiResponse) {
+        setMessages(prev => [...prev, { role: "assistant", content: aiResponse }]);
+        // Increment usage on success
+        await incrementUsage.mutateAsync("ai_requests");
+      } else {
+        throw new Error("No response from AI");
       }
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let textBuffer = "";
-      let streamDone = false;
-
-      while (!streamDone) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        textBuffer += decoder.decode(value, { stream: true });
-
-        let newlineIndex: number;
-        while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
-          let line = textBuffer.slice(0, newlineIndex);
-          textBuffer = textBuffer.slice(newlineIndex + 1);
-
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (line.startsWith(":") || line.trim() === "") continue;
-          if (!line.startsWith("data: ")) continue;
-
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") {
-            streamDone = true;
-            break;
-          }
-
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-            if (content) upsertAssistant(content);
-          } catch {
-            textBuffer = line + "\n" + textBuffer;
-            break;
-          }
-        }
-      }
-
-      // Increment usage on success
-      await incrementUsage.mutateAsync("ai_requests");
     } catch (error) {
       console.error("AI Helper error:", error);
       toast.error("Failed to get response. Please try again.");
