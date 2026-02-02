@@ -704,6 +704,8 @@ export type Database = {
           title: string
           total_duration: string | null
           updated_at: string
+          video_max_height_vh: number | null
+          video_max_height_with_tools_vh: number | null
         }
         Insert: {
           category?: string
@@ -719,6 +721,8 @@ export type Database = {
           title: string
           total_duration?: string | null
           updated_at?: string
+          video_max_height_vh?: number | null
+          video_max_height_with_tools_vh?: number | null
         }
         Update: {
           category?: string
@@ -734,6 +738,8 @@ export type Database = {
           title?: string
           total_duration?: string | null
           updated_at?: string
+          video_max_height_vh?: number | null
+          video_max_height_with_tools_vh?: number | null
         }
         Relationships: []
       }

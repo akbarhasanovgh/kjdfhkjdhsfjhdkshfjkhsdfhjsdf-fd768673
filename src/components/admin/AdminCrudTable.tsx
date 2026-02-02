@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,10 +17,15 @@ import { format } from "date-fns";
 export interface FieldConfig {
   name: string;
   label: string;
-  type: "text" | "textarea" | "richtext" | "number" | "select" | "switch" | "array" | "date" | "custom";
+  type: "text" | "textarea" | "richtext" | "number" | "select" | "switch" | "array" | "date" | "slider" | "custom";
   options?: { value: string; label: string }[];
   placeholder?: string;
   required?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  defaultValue?: number;
+  description?: string;
   customRender?: (value: any, onChange: (value: any) => void) => ReactNode;
 }
 
@@ -152,6 +158,26 @@ export function AdminCrudTable<T extends { id: string }>({
             checked={!!value}
             onCheckedChange={(checked) => handleFieldChange(field.name, checked)}
           />
+        );
+      case "slider":
+        const sliderValue = value ?? field.defaultValue ?? field.min ?? 0;
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Slider
+                value={[sliderValue]}
+                onValueChange={([v]) => handleFieldChange(field.name, v)}
+                min={field.min ?? 0}
+                max={field.max ?? 100}
+                step={field.step ?? 1}
+                className="flex-1"
+              />
+              <span className="ml-4 text-sm font-medium w-12 text-right">{sliderValue}%</span>
+            </div>
+            {field.description && (
+              <p className="text-xs text-muted-foreground">{field.description}</p>
+            )}
+          </div>
         );
       case "array":
         return (
