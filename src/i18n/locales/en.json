@@ -41,6 +41,7 @@
     "mates": "Find Mates",
     "tools": "Tools",
     "advisor": "AI Advisor",
+    "aiCoach": "AI Coach",
     "extracurriculars": "Extracurriculars",
     "learning": "Learning",
     "courses": "Courses",
@@ -172,7 +173,7 @@
     "goToProfile": "Go to Profile"
   },
   "advisor": {
-    "title": "EduPath AI Advisor",
+    "title": "EduPath AI Coach",
     "subtitle": "Get personalized guidance",
     "placeholder": "Ask about tests, universities, extracurriculars...",
     "send": "Send",

@@ -2,10 +2,19 @@ import { Layout } from "@/components/Layout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { Bot } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export default function Universities() {
   const { data: universities, isLoading } = useUniversities();
+  const navigate = useNavigate();
+
+  const handleGetRoadmap = (universityName: string) => {
+    const prompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information.`;
+    navigate("/advisor", { state: { initialPrompt: prompt } });
+  };
 
   return (
     <Layout>
@@ -39,6 +48,15 @@ export default function Universities() {
                       {uni.acceptance_rate && <div><span className="text-muted-foreground">Accept:</span> {uni.acceptance_rate}%</div>}
                       {uni.tuition_usd && <div><span className="text-muted-foreground">Tuition:</span> ${uni.tuition_usd.toLocaleString()}</div>}
                     </div>
+                    <Button 
+                      onClick={() => handleGetRoadmap(uni.name)} 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full mt-3 gap-2"
+                    >
+                      <Bot className="h-4 w-4" />
+                      Get Roadmap
+                    </Button>
                   </CardContent>
                 </Card>
               </motion.div>
