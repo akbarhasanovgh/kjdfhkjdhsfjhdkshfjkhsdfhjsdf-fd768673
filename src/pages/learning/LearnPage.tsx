@@ -343,24 +343,29 @@ export default function LearnPage() {
                               </Badge>
                             </div>
                             {/* Course Progress */}
-                            {user && getCourseProgress(course.id) && (
-                              <div className="mb-3">
-                                {getCourseProgress(course.id)?.isCompleted ? (
-                                  <div className="flex items-center gap-2 text-emerald-600">
+                            {user && (() => {
+                              const progress = getCourseProgress(course.id);
+                              if (!progress || progress.completedVideos === 0) return null;
+                              
+                              if (progress.isCompleted) {
+                                return (
+                                  <div className="flex items-center gap-2 text-emerald-600 mb-3">
                                     <CheckCircle2 className="h-4 w-4" />
                                     <span className="text-sm font-medium">Completed</span>
                                   </div>
-                                ) : getCourseProgress(course.id)?.progressPercent! > 0 ? (
-                                  <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="text-muted-foreground">Progress</span>
-                                      <span className="font-medium">{getCourseProgress(course.id)?.completedVideos}/{getCourseProgress(course.id)?.totalVideos} videos</span>
-                                    </div>
-                                    <Progress value={getCourseProgress(course.id)?.progressPercent || 0} className="h-1.5" />
+                                );
+                              }
+                              
+                              return (
+                                <div className="space-y-1.5 mb-3">
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="text-muted-foreground">Progress</span>
+                                    <span className="font-medium">{progress.completedVideos}/{progress.totalVideos} videos</span>
                                   </div>
-                                ) : null}
-                              </div>
-                            )}
+                                  <Progress value={progress.progressPercent} className="h-1.5" />
+                                </div>
+                              );
+                            })()}
                             <div className="flex items-center justify-between text-sm">
                               <span className="text-muted-foreground">{course.instructor || "Unknown"}</span>
                               <ChevronRight className="h-4 w-4 text-primary" />
@@ -415,21 +420,26 @@ export default function LearnPage() {
                                 <span>{getVideoCount(course.id)} videos</span>
                               </div>
                               {/* Course Progress */}
-                              {user && getCourseProgress(course.id) && (
-                                <>
-                                  {getCourseProgress(course.id)?.isCompleted ? (
+                              {user && (() => {
+                                const progress = getCourseProgress(course.id);
+                                if (!progress || progress.completedVideos === 0) return null;
+                                
+                                if (progress.isCompleted) {
+                                  return (
                                     <div className="flex items-center gap-1.5 text-emerald-600">
                                       <CheckCircle2 className="h-3.5 w-3.5" />
                                       <span className="text-xs font-medium">Completed</span>
                                     </div>
-                                  ) : getCourseProgress(course.id)?.progressPercent! > 0 ? (
-                                    <div className="space-y-1">
-                                      <Progress value={getCourseProgress(course.id)?.progressPercent || 0} className="h-1" />
-                                      <span className="text-[10px] text-muted-foreground">{getCourseProgress(course.id)?.progressPercent}%</span>
-                                    </div>
-                                  ) : null}
-                                </>
-                              )}
+                                  );
+                                }
+                                
+                                return (
+                                  <div className="space-y-1">
+                                    <Progress value={progress.progressPercent} className="h-1" />
+                                    <span className="text-[10px] text-muted-foreground">{progress.progressPercent}%</span>
+                                  </div>
+                                );
+                              })()}
                             </CardContent>
                           </Card>
                         </Link>
