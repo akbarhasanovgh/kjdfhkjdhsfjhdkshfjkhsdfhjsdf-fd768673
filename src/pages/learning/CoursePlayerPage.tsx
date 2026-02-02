@@ -405,9 +405,9 @@ export default function CoursePlayerPage() {
             </div>
           </div>
 
-          {/* Video Player - constrained size */}
+          {/* Video Player - smaller size */}
           <div className="flex flex-col overflow-hidden">
-            <div className="aspect-video w-full max-h-[50vh] bg-black">
+            <div className="aspect-video w-full max-h-[35vh] bg-black">
               <div id="youtube-player" className="w-full h-full" />
             </div>
 
