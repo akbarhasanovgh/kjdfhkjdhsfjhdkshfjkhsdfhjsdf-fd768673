@@ -14,6 +14,8 @@ export interface LearningCourse {
   is_featured: boolean | null;
   has_code_compiler: boolean | null;
   has_ai_helper: boolean | null;
+  video_max_height_vh: number | null;
+  video_max_height_with_tools_vh: number | null;
   created_at: string;
   updated_at: string;
 }

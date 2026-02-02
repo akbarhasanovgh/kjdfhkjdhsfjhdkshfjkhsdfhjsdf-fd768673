@@ -405,11 +405,21 @@ export default function CoursePlayerPage() {
             </div>
           </div>
 
-          {/* Video Player - constrained size */}
-          <div className="flex flex-col overflow-hidden">
-            <div className="aspect-video w-full max-h-[50vh] bg-black">
-              <div id="youtube-player" className="w-full h-full" />
-            </div>
+          {/* Video Player - dynamic size based on admin settings */}
+          {(() => {
+            const hasTools = course?.has_ai_helper || course?.has_code_compiler;
+            const maxHeight = hasTools 
+              ? (course?.video_max_height_with_tools_vh ?? 35) 
+              : (course?.video_max_height_vh ?? 50);
+            return (
+              <div 
+                className="aspect-video w-full bg-black" 
+                style={{ maxHeight: `${maxHeight}vh` }}
+              >
+                <div id="youtube-player" className="w-full h-full" />
+              </div>
+            );
+          })()}
 
             {/* Video Controls */}
             <div className="p-4 border-b bg-card">
@@ -663,7 +673,6 @@ export default function CoursePlayerPage() {
               </div>
             </div>
           </div>
-        </div>
 
         {/* Playlist Sidebar */}
         <AnimatePresence>

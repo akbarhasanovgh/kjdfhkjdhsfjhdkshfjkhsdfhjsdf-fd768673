@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import { Video, BookOpen, ArrowLeft, Link, Loader2, CheckCircle, Youtube } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -26,6 +27,8 @@ interface LearningCourse {
   is_featured: boolean | null;
   has_code_compiler: boolean | null;
   has_ai_helper: boolean | null;
+  video_max_height_vh: number | null;
+  video_max_height_with_tools_vh: number | null;
   created_at: string;
 }
 
@@ -104,6 +107,26 @@ const courseFields: FieldConfig[] = [
   { name: "is_featured", label: "Featured Course", type: "switch" },
   { name: "has_code_compiler", label: "Enable Code Compiler", type: "switch" },
   { name: "has_ai_helper", label: "Enable AI Helper", type: "switch" },
+  { 
+    name: "video_max_height_vh", 
+    label: "Video Size (Standard)", 
+    type: "slider",
+    min: 20,
+    max: 80,
+    step: 5,
+    defaultValue: 50,
+    description: "Video height % for courses without tools"
+  },
+  { 
+    name: "video_max_height_with_tools_vh", 
+    label: "Video Size (With Tools)", 
+    type: "slider",
+    min: 20,
+    max: 60,
+    step: 5,
+    defaultValue: 35,
+    description: "Video height % when AI Helper or Code Compiler is enabled"
+  },
 ];
 
 const LEVEL_OPTIONS = [
