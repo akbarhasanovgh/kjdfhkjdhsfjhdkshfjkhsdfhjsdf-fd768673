@@ -19,7 +19,21 @@ export default function UniversitiesPage() {
   const [sortBy, setSortBy] = useState<string>("ranking");
 
   const handleGetRoadmap = (universityName: string) => {
-    const prompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information.`;
+    const prompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
+
+1. UNIVERSITY OVERVIEW: Key facts about ${universityName} including acceptance rate, what they look for in applicants, and unique aspects of their admissions process.
+
+2. TIMELINE & MILESTONES: A detailed month-by-month or semester-by-semester action plan from now until application deadline, with specific tasks and deadlines.
+
+3. ACADEMIC PREPARATION: What courses, GPA targets, and standardized test scores I should aim for specifically for ${universityName}.
+
+4. EXTRACURRICULAR STRATEGY: Based on the extracurricular ideas database, suggest 3-5 UNIQUE and IMPACTFUL activities that would make my application stand out for ${universityName}. These should be creative, achievable, and directly relevant to my field of interest. Explain WHY each activity would impress admissions officers.
+
+5. APPLICATION COMPONENTS: Tips for essays, recommendation letters, and interviews specific to ${universityName}.
+
+6. WEEKLY ACTION ITEMS: Practical weekly habits and tasks I should adopt starting today.
+
+Make this roadmap realistic, personalized to my profile, and genuinely helpful. Be specific with names, resources, and actionable steps rather than generic advice.`;
     navigate("/advisor", { state: { initialPrompt: prompt } });
   };
   
