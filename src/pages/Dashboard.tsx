@@ -296,15 +296,7 @@ export default function Dashboard() {
                       <div className="space-y-5">
 
                         {/* Stats Grid */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
-                            <div className="flex items-center gap-1.5 mb-1">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
-                              <span className="text-xs text-muted-foreground">Courses</span>
-                            </div>
-                            <div className="text-xl font-bold">{progressStats?.totalCoursesCompleted || 0}</div>
-                          </div>
-                          
+                        <div className="grid grid-cols-3 gap-3">
                           <div className="p-3 rounded-xl bg-accent/5 border border-accent/10">
                             <div className="flex items-center gap-1.5 mb-1">
                               <PlayCircle className="h-3.5 w-3.5 text-accent" />

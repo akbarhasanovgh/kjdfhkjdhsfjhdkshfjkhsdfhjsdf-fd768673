@@ -114,6 +114,8 @@ export function useAllCoursesProgress() {
 
   return useQuery({
     queryKey: ["all-courses-progress", user?.id],
+    staleTime: 0,
+    refetchOnMount: true,
     queryFn: async (): Promise<Record<string, CourseProgress>> => {
       if (!user) return {};
 
