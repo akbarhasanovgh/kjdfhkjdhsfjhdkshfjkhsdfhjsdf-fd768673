@@ -169,7 +169,7 @@ export default function Dashboard() {
                         <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-xs sm:text-sm">AI Advisor</p>
+                        <p className="font-semibold text-xs sm:text-sm">AI Coach</p>
                         <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Get guidance</p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 hidden sm:block" />
@@ -205,7 +205,7 @@ export default function Dashboard() {
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center gap-2">
                             <MessageSquare className="h-3.5 w-3.5 text-primary" />
-                            <span className="text-muted-foreground">AI Advisor</span>
+                            <span className="text-muted-foreground">AI Coach</span>
                           </div>
                           <span className="font-medium text-xs">
                             {limits.ai_requests.used}/{limits.ai_requests.max}
