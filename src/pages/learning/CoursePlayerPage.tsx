@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
@@ -40,17 +40,30 @@ import { useSyncNoteToNotebook } from "@/hooks/useSyncNotesToNotebook";
 import { CodeCompiler } from "@/components/learning/CodeCompiler";
 import { Link } from "react-router-dom";
 
+// Declare global YT type for YouTube iframe API
+declare global {
+  interface Window {
+    YT: any;
+    onYouTubeIframeAPIReady: () => void;
+  }
+}
+
 export default function CoursePlayerPage() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { canAccessCodeCompiler, tier } = useSubscription();
   const notesRef = useRef<HTMLTextAreaElement>(null);
+  const playerRef = useRef<any>(null);
+  const watchTimeIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const accumulatedWatchTimeRef = useRef<number>(0);
+  const lastSaveTimeRef = useRef<number>(0);
 
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [showPlaylist, setShowPlaylist] = useState(true);
   const [noteContent, setNoteContent] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [isPlayerReady, setIsPlayerReady] = useState(false);
 
   // Fetch course and videos from database
   const { data: courseData, isLoading, error } = useLearningCourse(courseId || "");
@@ -68,6 +81,123 @@ export default function CoursePlayerPage() {
   
   // Check if this course has code compiler AND user can access it
   const showCodeCompiler = course?.has_code_compiler && canAccessCodeCompiler;
+
+  // Get existing watch time for current video
+  const getExistingWatchTime = useCallback(() => {
+    if (!currentVideo || !progress) return 0;
+    const videoProgress = progress.find(p => p.video_id === currentVideo.id);
+    return videoProgress?.watched_seconds || 0;
+  }, [currentVideo, progress]);
+
+  // Save watch time to database
+  const saveWatchTime = useCallback(() => {
+    if (!courseId || !currentVideo || !user) return;
+    
+    const totalWatchedSeconds = getExistingWatchTime() + accumulatedWatchTimeRef.current;
+    
+    // Only save if we have at least 5 seconds of new watch time
+    if (accumulatedWatchTimeRef.current >= 5) {
+      updateProgress({
+        courseId,
+        videoId: currentVideo.id,
+        watchedSeconds: totalWatchedSeconds,
+      });
+      lastSaveTimeRef.current = totalWatchedSeconds;
+      accumulatedWatchTimeRef.current = 0;
+    }
+  }, [courseId, currentVideo, user, updateProgress, getExistingWatchTime]);
+
+  // Initialize YouTube Player API
+  useEffect(() => {
+    // Load YouTube iframe API script
+    if (!window.YT) {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      const firstScriptTag = document.getElementsByTagName("script")[0];
+      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+    }
+
+    window.onYouTubeIframeAPIReady = () => {
+      setIsPlayerReady(true);
+    };
+
+    // If YT is already loaded
+    if (window.YT && window.YT.Player) {
+      setIsPlayerReady(true);
+    }
+
+    return () => {
+      if (watchTimeIntervalRef.current) {
+        clearInterval(watchTimeIntervalRef.current);
+      }
+      // Save any remaining watch time on unmount
+      saveWatchTime();
+    };
+  }, []);
+
+  // Create/recreate player when video changes
+  useEffect(() => {
+    if (!isPlayerReady || !currentVideo) return;
+
+    // Reset accumulated time for new video
+    accumulatedWatchTimeRef.current = 0;
+    lastSaveTimeRef.current = getExistingWatchTime();
+
+    // Destroy existing player
+    if (playerRef.current) {
+      playerRef.current.destroy();
+    }
+
+    // Clear any existing interval
+    if (watchTimeIntervalRef.current) {
+      clearInterval(watchTimeIntervalRef.current);
+    }
+
+    // Create new player
+    playerRef.current = new window.YT.Player("youtube-player", {
+      videoId: currentVideo.youtube_video_id,
+      playerVars: {
+        rel: 0,
+        modestbranding: 1,
+      },
+      events: {
+        onStateChange: (event: any) => {
+          // 1 = playing, 2 = paused, 0 = ended
+          if (event.data === 1) {
+            // Start tracking watch time
+            watchTimeIntervalRef.current = setInterval(() => {
+              accumulatedWatchTimeRef.current += 1;
+              
+              // Auto-save every 30 seconds of watching
+              if (accumulatedWatchTimeRef.current >= 30) {
+                saveWatchTime();
+              }
+            }, 1000);
+          } else {
+            // Stop tracking and save
+            if (watchTimeIntervalRef.current) {
+              clearInterval(watchTimeIntervalRef.current);
+              watchTimeIntervalRef.current = null;
+            }
+            saveWatchTime();
+          }
+        },
+      },
+    });
+
+    return () => {
+      if (watchTimeIntervalRef.current) {
+        clearInterval(watchTimeIntervalRef.current);
+      }
+    };
+  }, [isPlayerReady, currentVideo?.youtube_video_id, saveWatchTime, getExistingWatchTime]);
+
+  // Save watch time when navigating away from video
+  useEffect(() => {
+    return () => {
+      saveWatchTime();
+    };
+  }, [currentVideoIndex]);
 
   const handleSaveToNotebook = (noteContent: string) => {
     if (!course) return;
@@ -247,13 +377,7 @@ export default function CoursePlayerPage() {
           {/* Video Player */}
           <div className="flex-1 flex flex-col overflow-hidden">
             <div className="aspect-video w-full bg-black">
-              <iframe
-                src={`https://www.youtube.com/embed/${currentVideo?.youtube_video_id}?rel=0&modestbranding=1`}
-                title={currentVideo?.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              <div id="youtube-player" className="w-full h-full" />
             </div>
 
             {/* Video Controls */}

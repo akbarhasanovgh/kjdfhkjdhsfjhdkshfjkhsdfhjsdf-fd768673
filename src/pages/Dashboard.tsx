@@ -294,14 +294,6 @@ export default function Dashboard() {
                       </div>
                     ) : (
                       <div className="space-y-5">
-                        {/* Progress Bar */}
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">Overall Completion</span>
-                            <span className="font-semibold">{progressStats?.overallCompletionPercent || 0}%</span>
-                          </div>
-                          <Progress value={progressStats?.overallCompletionPercent || 0} className="h-2.5" />
-                        </div>
 
                         {/* Stats Grid */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
