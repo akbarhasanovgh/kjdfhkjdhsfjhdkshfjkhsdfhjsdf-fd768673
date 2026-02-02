@@ -26,6 +26,70 @@ function formatAIResponse(content: string): string {
   return formatted;
 }
 
+// Convert AI response to structured HTML for notebook
+function convertToNotebookHTML(content: string): string {
+  let html = content;
+  
+  // Convert markdown headers to HTML
+  html = html.replace(/^### (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
+  html = html.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold my-2">$1</h1>');
+  
+  // Convert numbered sections like "1. TITLE" or "1) TITLE" to headers
+  html = html.replace(/^(\d+)\.\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
+  html = html.replace(/^(\d+)\)\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
+  
+  // Convert bold text
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  
+  // Convert bullet points to list items
+  const lines = html.split('\n');
+  let inList = false;
+  let result: string[] = [];
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const isBullet = /^[-•*]\s+/.test(line.trim());
+    const isNumberedItem = /^\d+\.\s+[a-z]/.test(line.trim()); // lowercase numbered items like "1. do something"
+    
+    if (isBullet || isNumberedItem) {
+      if (!inList) {
+        result.push('<ul style="list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0;">');
+        inList = true;
+      }
+      const cleanLine = line.trim().replace(/^[-•*]\s+/, '').replace(/^\d+\.\s+/, '');
+      result.push(`<li style="margin: 0.25rem 0;">${cleanLine}</li>`);
+    } else {
+      if (inList) {
+        result.push('</ul>');
+        inList = false;
+      }
+      
+      // Wrap non-empty, non-header lines in paragraphs
+      if (line.trim() && !line.includes('<h1') && !line.includes('<h2')) {
+        result.push(`<p style="margin: 0.5rem 0;">${line}</p>`);
+      } else if (line.includes('<h1') || line.includes('<h2')) {
+        result.push(line);
+      } else if (!line.trim()) {
+        result.push('<br/>');
+      }
+    }
+  }
+  
+  if (inList) {
+    result.push('</ul>');
+  }
+  
+  // Clean up excessive breaks
+  html = result.join('\n')
+    .replace(/(<br\/>){3,}/g, '<br/><br/>')
+    .replace(/<p style="[^"]*"><\/p>/g, '')
+    .replace(/<p style="[^"]*"><br\/><\/p>/g, '');
+  
+  return html;
+}
+
 function extractUniversityName(content: string): string | null {
   // Common university name patterns
   const patterns = [
@@ -110,10 +174,13 @@ export default function Advisor() {
       ? `${universityName} Roadmap` 
       : `Roadmap - ${new Date().toLocaleDateString()}`;
 
+    // Convert to structured HTML for notebook
+    const htmlContent = convertToNotebookHTML(content);
+
     createNotebook.mutate(
       { 
         title, 
-        content: formatAIResponse(content), 
+        content: htmlContent, 
         folder: "Roadmaps" 
       },
       {
