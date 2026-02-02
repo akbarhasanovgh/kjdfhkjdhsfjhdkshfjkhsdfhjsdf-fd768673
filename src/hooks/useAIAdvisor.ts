@@ -12,9 +12,12 @@ export function useAIAdvisor(profile: Profile | null) {
   const [isLoading, setIsLoading] = useState(false);
 
   // displayMessage allows showing a different message to the user than what's sent to the AI
-  const sendMessage = useCallback(async (input: string, displayMessage?: string) => {
+  // hiddenContext is prepended to the message for the AI but not shown to the user
+  const sendMessage = useCallback(async (input: string, displayMessage?: string, hiddenContext?: string) => {
     const userMsg: Message = { role: "user", content: displayMessage || input };
-    const aiMsg: Message = { role: "user", content: input }; // Full prompt for AI
+    // If hiddenContext is provided, prepend it to the input for the AI
+    const aiContent = hiddenContext ? `${hiddenContext}\n\nUSER MESSAGE: ${input}` : input;
+    const aiMsg: Message = { role: "user", content: aiContent };
     setMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
 
