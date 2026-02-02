@@ -12,8 +12,9 @@ export default function Universities() {
   const navigate = useNavigate();
 
   const handleGetRoadmap = (universityName: string) => {
-    const prompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information.`;
-    navigate("/advisor", { state: { initialPrompt: prompt } });
+    const systemPrompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information. Include specific steps, timeline, and actionable advice.`;
+    const displayMessage = `Create a personalized roadmap for ${universityName}`;
+    navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
   };
 
   return (

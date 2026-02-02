@@ -19,7 +19,8 @@ export default function UniversitiesPage() {
   const [sortBy, setSortBy] = useState<string>("ranking");
 
   const handleGetRoadmap = (universityName: string) => {
-    const prompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
+    // Hidden system prompt with detailed instructions
+    const systemPrompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
 
 1. UNIVERSITY OVERVIEW: Key facts about ${universityName} including acceptance rate, what they look for in applicants, and unique aspects of their admissions process.
 
@@ -42,7 +43,11 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
 - "What genuinely excites you - any hobbies, subjects, or causes you're passionate about? I want to suggest extracurriculars that feel authentic to YOU, not just impressive on paper."
 
 Your goal is to BUILD A REAL CONVERSATION and make the student feel supported. Show enthusiasm, be encouraging, and make them WANT to continue chatting with you to build their personalized success plan together!`;
-    navigate("/advisor", { state: { initialPrompt: prompt } });
+    
+    // User-visible message (short and clean)
+    const displayMessage = `Create a personalized roadmap for ${universityName}`;
+    
+    navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
   };
   
   const { data: universities, isLoading } = useUniversities({ 
