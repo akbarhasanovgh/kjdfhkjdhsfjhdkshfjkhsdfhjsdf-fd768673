@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useScholarships, useSavedScholarships, useSaveScholarship } from "@/hooks/useScholarships";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,13 +9,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award } from "lucide-react";
+import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
+interface Scholarship {
+  id: string;
+  name: string;
+  provider: string;
+  description: string | null;
+  amount_text: string | null;
+  amount_usd: number | null;
+  deadline: string | null;
+  countries: string[] | null;
+  majors: string[] | null;
+  eligibility: string[] | null;
+  is_recurring: boolean | null;
+  link: string | null;
+}
+
 export default function ScholarshipsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const { user } = useAuth();
@@ -34,6 +51,46 @@ export default function ScholarshipsPage() {
     const isSaved = savedIds?.includes(scholarshipId);
     toggleSave({ scholarshipId, save: !isSaved });
     toast.success(isSaved ? t("scholarships.saved") : t("scholarships.save"));
+  };
+
+  const handleGetAIAdvice = (scholarship: Scholarship) => {
+    const hiddenContext = `You are a scholarship application expert and counselor. The student is interested in this scholarship and needs your detailed guidance.
+
+SCHOLARSHIP DETAILS:
+- Name: ${scholarship.name}
+- Provider: ${scholarship.provider}
+- Award Amount: ${scholarship.amount_text || "Not specified"}
+- Deadline: ${scholarship.deadline ? format(new Date(scholarship.deadline), "MMMM d, yyyy") : "Rolling/Not specified"}
+- Eligible Countries: ${scholarship.countries?.join(", ") || "Various"}
+- Target Majors: ${scholarship.majors?.join(", ") || "All majors"}
+- Eligibility Requirements: ${scholarship.eligibility?.join("; ") || "See official website"}
+- Description: ${scholarship.description || "No description available"}
+- Is Full Funding/Recurring: ${scholarship.is_recurring ? "Yes" : "No"}
+
+YOUR TASK:
+1. Start with a brief, engaging overview of this scholarship and why it's a great opportunity
+2. Explain the key eligibility requirements in detail
+3. Provide a step-by-step application strategy with specific timeline
+4. Share 3-5 insider tips to make the application stand out (be specific and actionable)
+5. Mention common mistakes applicants make and how to avoid them
+6. If essay is typically required, give specific advice on what to highlight
+7. Suggest how to strengthen weak areas of an application
+
+ENGAGEMENT RULES:
+- Be enthusiastic but professional
+- Use plain text only, no markdown symbols like ** or ##
+- Use numbered lists and dashes for clarity
+- After your advice, ask 2-3 specific follow-up questions to personalize guidance further (e.g., "What's your current GPA?" or "Have you done any community service that relates to this scholarship's mission?")
+- Make the student feel confident they can win this scholarship with proper preparation`;
+
+    const userMessage = `Tell me about the ${scholarship.name} scholarship and how I can successfully apply for it.`;
+    
+    navigate("/advisor", { 
+      state: { 
+        initialMessage: userMessage,
+        hiddenContext 
+      } 
+    });
   };
 
   const countries = [...new Set(scholarships?.flatMap((s) => s.countries || []))].sort();
@@ -151,18 +208,29 @@ export default function ScholarshipsPage() {
                         </div>
                       )}
 
-                      {scholarship.link && (
+                      <div className="flex flex-col gap-2">
+                        {scholarship.link && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full min-h-[40px]"
+                            asChild
+                          >
+                            <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
+                              {t("scholarships.apply")} <ExternalLink className="h-3 w-3 ml-1" />
+                            </a>
+                          </Button>
+                        )}
                         <Button
-                          variant="outline"
+                          variant="ghost"
                           size="sm"
-                          className="w-full min-h-[40px]"
-                          asChild
+                          className="w-full min-h-[40px] gap-2"
+                          onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
                         >
-                          <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
-                            {t("scholarships.apply")} <ExternalLink className="h-3 w-3 ml-1" />
-                          </a>
+                          <Bot className="h-4 w-4" />
+                          Get AI Advice
                         </Button>
-                      )}
+                      </div>
                     </CardContent>
                   </Card>
                 </motion.div>
