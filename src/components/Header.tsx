@@ -20,7 +20,7 @@ export function Header() {
   const mobileQuickNav = [
     { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { to: "/explore/universities", icon: School, label: "Universities" },
-    { to: "/advisor", icon: Brain, label: "AI Advisor" },
+    { to: "/advisor", icon: Brain, label: "AI Coach" },
     { to: "/learning/courses", icon: BookOpen, label: "Courses" },
   ];
 
@@ -85,7 +85,7 @@ export function Header() {
               </Link>
               <Link to="/advisor" {...prefetchOnHover("/advisor")}>
                 <Button variant="ghost" size="sm" className="hidden lg:inline-flex min-h-[40px]">
-                  AI Advisor
+                  AI Coach
                 </Button>
               </Link>
               <Link to="/pricing" {...prefetchOnHover("/pricing")}>
