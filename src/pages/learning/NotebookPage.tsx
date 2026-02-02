@@ -1,11 +1,10 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, memo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook } from "@/hooks/useNotebooks";
+import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook, Notebook } from "@/hooks/useNotebooks";
 import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2, 
   Search, FolderOpen, ChevronRight, ChevronDown, FolderPlus,
@@ -41,6 +40,88 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+
+// Memoized note item to prevent unnecessary re-renders
+interface NoteItemProps {
+  note: Notebook;
+  isActive: boolean;
+  onNavigate: (id: string) => void;
+  onPin: (id: string, isPinned: boolean) => void;
+  onDelete: (id: string) => void;
+  onMove: (id: string) => void;
+}
+
+const NoteItem = memo(function NoteItem({ 
+  note, 
+  isActive, 
+  onNavigate, 
+  onPin, 
+  onDelete, 
+  onMove 
+}: NoteItemProps) {
+  return (
+    <div
+      className={cn(
+        "group flex items-start gap-2 p-3 sm:p-2 rounded-lg cursor-pointer touch-target",
+        isActive ? "bg-primary/10 border border-primary/20" : "hover:bg-muted active:bg-muted"
+      )}
+      onClick={() => onNavigate(note.id)}
+    >
+      {note.is_pinned && (
+        <Pin className="h-3 w-3 text-primary shrink-0 mt-1" />
+      )}
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-sm truncate">{note.title}</p>
+        <p className="text-xs text-muted-foreground">
+          {format(new Date(note.updated_at), "MMM d, yyyy")}
+        </p>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 sm:h-6 sm:w-6 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              onPin(note.id, note.is_pinned || false);
+            }}
+          >
+            <Pin className="h-4 w-4 mr-2" />
+            {note.is_pinned ? "Unpin" : "Pin"}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              onMove(note.id);
+            }}
+          >
+            <FolderOpen className="h-4 w-4 mr-2" />
+            Move to folder
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="text-destructive"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(note.id);
+            }}
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+});
 
 const DEFAULT_FOLDERS = ["General", "Study Notes", "Essays", "Research", "Personal"];
 
@@ -212,9 +293,18 @@ export default function NotebookPage() {
     });
   };
 
-  const handlePin = (noteId: string, isPinned: boolean) => {
+  const handlePin = useCallback((noteId: string, isPinned: boolean) => {
     updateNotebook({ id: noteId, is_pinned: !isPinned });
-  };
+  }, [updateNotebook]);
+
+  const handleNavigate = useCallback((noteId: string) => {
+    navigate(`/learning/notebook/${noteId}`);
+  }, [navigate]);
+
+  const handleMoveClick = useCallback((noteId: string) => {
+    setNoteToMove(noteId);
+    setShowMoveDialog(true);
+  }, []);
 
   const totalNotes = notebooks?.length || 0;
   const matchingNotes = Object.values(groupedNotebooks).flat().length;
@@ -328,113 +418,55 @@ export default function NotebookPage() {
                     )}
                   </button>
 
-                  {/* Notes in Folder */}
-                  <AnimatePresence>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="ml-4 pl-3 border-l space-y-1 py-1">
-                          {notes.length === 0 ? (
-                            <p className="text-xs text-muted-foreground py-3 px-2">
-                              No notes in this folder
-                            </p>
-                          ) : (
-                            notes.map((note) => (
-                              <div
-                                key={note.id}
-                                className={cn(
-                                  "group flex items-start gap-2 p-3 sm:p-2 rounded-lg cursor-pointer touch-target",
-                                  note.id === id ? "bg-primary/10 border border-primary/20" : "hover:bg-muted active:bg-muted"
-                                )}
-                                onClick={() => navigate(`/learning/notebook/${note.id}`)}
-                              >
-                                {note.is_pinned && (
-                                  <Pin className="h-3 w-3 text-primary shrink-0 mt-1" />
-                                )}
-                                <div className="flex-1 min-w-0">
-                                  <p className="font-medium text-sm truncate">{note.title}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {format(new Date(note.updated_at), "MMM d, yyyy")}
-                                  </p>
-                                </div>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="h-8 w-8 sm:h-6 sm:w-6 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <MoreHorizontal className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handlePin(note.id, note.is_pinned || false);
-                                      }}
-                                    >
-                                      <Pin className="h-4 w-4 mr-2" />
-                                      {note.is_pinned ? "Unpin" : "Pin"}
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setNoteToMove(note.id);
-                                        setShowMoveDialog(true);
-                                      }}
-                                    >
-                                      <FolderOpen className="h-4 w-4 mr-2" />
-                                      Move to folder
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      className="text-destructive"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleDelete(note.id);
-                                      }}
-                                    >
-                                      <Trash2 className="h-4 w-4 mr-2" />
-                                      Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </div>
-                            ))
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className={cn(
-                              "w-full justify-start text-xs text-muted-foreground h-9 sm:h-8",
-                              !canCreateNote && "opacity-50"
-                            )}
-                            onClick={() => handleCreate(folder)}
-                            disabled={!canCreateNote}
-                          >
-                            {canCreateNote ? (
-                              <>
-                                <Plus className="h-3 w-3 mr-1" />
-                                Add note
-                              </>
-                            ) : (
-                              <>
-                                <Lock className="h-3 w-3 mr-1" />
-                                Limit reached
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </motion.div>
+                  {/* Notes in Folder - CSS transition instead of framer-motion */}
+                  <div 
+                    className={cn(
+                      "overflow-hidden transition-all duration-200 ease-out",
+                      isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0"
                     )}
-                  </AnimatePresence>
+                  >
+                    <div className="ml-4 pl-3 border-l space-y-1 py-1">
+                      {notes.length === 0 ? (
+                        <p className="text-xs text-muted-foreground py-3 px-2">
+                          No notes in this folder
+                        </p>
+                      ) : (
+                        notes.map((note) => (
+                          <NoteItem
+                            key={note.id}
+                            note={note}
+                            isActive={note.id === id}
+                            onNavigate={handleNavigate}
+                            onPin={handlePin}
+                            onDelete={handleDelete}
+                            onMove={handleMoveClick}
+                          />
+                        ))
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={cn(
+                          "w-full justify-start text-xs text-muted-foreground h-9 sm:h-8",
+                          !canCreateNote && "opacity-50"
+                        )}
+                        onClick={() => handleCreate(folder)}
+                        disabled={!canCreateNote}
+                      >
+                        {canCreateNote ? (
+                          <>
+                            <Plus className="h-3 w-3 mr-1" />
+                            Add note
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="h-3 w-3 mr-1" />
+                            Limit reached
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               );
             })}
