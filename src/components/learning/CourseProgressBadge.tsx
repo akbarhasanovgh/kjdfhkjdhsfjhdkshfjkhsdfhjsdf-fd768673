@@ -20,8 +20,8 @@ export function CourseProgressBadge({ courseId, variant = "default" }: CoursePro
 
   const progress = coursesProgress[courseId];
   
-  // No progress for this course at all, or zero completed videos
-  if (!progress || progress.completedVideos === 0) return null;
+  // No progress for this course at all, or zero started videos
+  if (!progress || progress.startedVideos === 0) return null;
 
   // Course is fully completed - show only the badge (no progress bar)
   if (progress.isCompleted) {

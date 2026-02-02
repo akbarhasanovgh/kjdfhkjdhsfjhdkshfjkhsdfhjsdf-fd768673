@@ -13,6 +13,7 @@ interface LearningProgressStats {
 
 export interface CourseProgress {
   courseId: string;
+  startedVideos: number;
   completedVideos: number;
   totalVideos: number;
   progressPercent: number;
@@ -122,7 +123,8 @@ export function useAllCoursesProgress() {
       // Fetch all progress for this user
       const { data: progress, error: progressError } = await supabase
         .from("learning_progress")
-        .select("course_id, video_id, is_completed")
+        // watched_seconds lets us show progress even if the user hasn't explicitly marked a video completed
+        .select("course_id, video_id, is_completed, watched_seconds")
         .eq("user_id", user.id);
 
       if (progressError) throw progressError;
@@ -148,6 +150,7 @@ export function useAllCoursesProgress() {
       Object.keys(videosByCourse).forEach((courseId) => {
         courseProgress[courseId] = {
           courseId,
+          startedVideos: 0,
           completedVideos: 0,
           totalVideos: videosByCourse[courseId].length,
           progressPercent: 0,
@@ -155,17 +158,40 @@ export function useAllCoursesProgress() {
         };
       });
 
-      // Count completed videos per course
+      // Count started/completed videos per course (dedupe by video_id)
+      const startedByCourse: Record<string, Set<string>> = {};
+      const completedByCourse: Record<string, Set<string>> = {};
+
       progress?.forEach((p) => {
-        if (p.is_completed && courseProgress[p.course_id]) {
-          courseProgress[p.course_id].completedVideos++;
+        const cp = courseProgress[p.course_id];
+        if (!cp) return;
+
+        const watchedSeconds = (p as any).watched_seconds as number | null | undefined;
+        const isStarted = !!p.is_completed || (watchedSeconds ?? 0) > 0;
+
+        if (isStarted) {
+          if (!startedByCourse[p.course_id]) startedByCourse[p.course_id] = new Set();
+          startedByCourse[p.course_id].add(p.video_id);
         }
+
+        if (p.is_completed) {
+          if (!completedByCourse[p.course_id]) completedByCourse[p.course_id] = new Set();
+          completedByCourse[p.course_id].add(p.video_id);
+        }
+      });
+
+      Object.keys(courseProgress).forEach((courseId) => {
+        courseProgress[courseId].startedVideos = startedByCourse[courseId]?.size ?? 0;
+        courseProgress[courseId].completedVideos = completedByCourse[courseId]?.size ?? 0;
       });
 
       // Calculate percentages and completion status
       Object.values(courseProgress).forEach((cp) => {
         if (cp.totalVideos > 0) {
-          cp.progressPercent = Math.round((cp.completedVideos / cp.totalVideos) * 100);
+          // Prefer completed % when available; otherwise show started %.
+          // This matches the UX expectation: as soon as you watch any part of a video, the course shows progress.
+          const numerator = cp.completedVideos > 0 ? cp.completedVideos : cp.startedVideos;
+          cp.progressPercent = Math.round((numerator / cp.totalVideos) * 100);
           cp.isCompleted = cp.completedVideos >= cp.totalVideos;
         }
       });
