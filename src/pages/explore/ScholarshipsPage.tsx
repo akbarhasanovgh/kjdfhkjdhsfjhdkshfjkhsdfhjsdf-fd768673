@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useScholarships, useSavedScholarships, useSaveScholarship } from "@/hooks/useScholarships";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot } from "lucide-react";
+import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, Crown } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -42,6 +43,8 @@ export default function ScholarshipsPage() {
   });
   const { data: savedIds } = useSavedScholarships();
   const { mutate: toggleSave } = useSaveScholarship();
+  const { tier } = useSubscription();
+  const isPremium = tier === "premium" || tier === "elite";
 
   const handleSave = (scholarshipId: string) => {
     if (!user) {
@@ -54,6 +57,10 @@ export default function ScholarshipsPage() {
   };
 
   const handleGetAIAdvice = (scholarship: Scholarship) => {
+    if (!isPremium) {
+      toast.error("Upgrade to Premium or Elite to get AI advice on scholarships!");
+      return;
+    }
     const hiddenContext = `You are a scholarship application expert and counselor. The student is interested in this scholarship and needs your detailed guidance.
 
 SCHOLARSHIP DETAILS:
@@ -221,15 +228,29 @@ ENGAGEMENT RULES:
                             </a>
                           </Button>
                         )}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="w-full min-h-[40px] gap-2"
-                          onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
-                        >
-                          <Bot className="h-4 w-4" />
-                          Get AI Advice
-                        </Button>
+                        {isPremium ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full min-h-[40px] gap-2"
+                            onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
+                          >
+                            <Bot className="h-4 w-4" />
+                            Get AI Advice
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full min-h-[40px] gap-2 border-amber-500/50 text-amber-600 hover:bg-amber-500/10"
+                            asChild
+                          >
+                            <Link to="/pricing">
+                              <Crown className="h-4 w-4" />
+                              Upgrade for AI Advice
+                            </Link>
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>

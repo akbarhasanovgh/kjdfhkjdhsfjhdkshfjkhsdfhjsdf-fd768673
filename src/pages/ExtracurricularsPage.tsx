@@ -57,8 +57,14 @@ export default function ExtracurricularsPage() {
   const limits = getLimits();
   const canAnalyze = canPerformAction("extracurricular_analysis");
 
+  const isPremium = tier === "premium" || tier === "elite";
+
   // Navigate to AI Coach with hidden prompt for activity advice
   const handleGetAIAdvice = (activityName: string, activityDescription: string | null, difficulty: string | null, impactLevel: string | null, timeCommitment: string | null) => {
+    if (!isPremium) {
+      toast.error("Upgrade to Premium or Elite to get AI advice on activities!");
+      return;
+    }
     // The user sees a simple message, but we pass a detailed hidden prompt
     const userVisibleMessage = `Help me start "${activityName}"`;
     
@@ -453,21 +459,35 @@ Format the university recommendations clearly with the university name, match re
                             )}
 
                             {/* Get AI Advice Button */}
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="w-full gap-2 mt-2 h-8 text-xs"
-                              onClick={() => handleGetAIAdvice(
-                                idea.name,
-                                idea.description,
-                                idea.difficulty,
-                                idea.impact_level,
-                                idea.time_commitment
-                              )}
-                            >
-                              <Bot className="h-3.5 w-3.5" />
-                              Get AI Advice
-                            </Button>
+                            {isPremium ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full gap-2 mt-2 h-8 text-xs"
+                                onClick={() => handleGetAIAdvice(
+                                  idea.name,
+                                  idea.description,
+                                  idea.difficulty,
+                                  idea.impact_level,
+                                  idea.time_commitment
+                                )}
+                              >
+                                <Bot className="h-3.5 w-3.5" />
+                                Get AI Advice
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full gap-2 mt-2 h-8 text-xs border-amber-500/50 text-amber-600 hover:bg-amber-500/10"
+                                asChild
+                              >
+                                <Link to="/pricing">
+                                  <Crown className="h-3.5 w-3.5" />
+                                  Upgrade for AI Advice
+                                </Link>
+                              </Button>
+                            )}
                           </CardContent>
                         </Card>
                       </motion.div>
