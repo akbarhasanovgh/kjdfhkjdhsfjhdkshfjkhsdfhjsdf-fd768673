@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Play, Clock, Trophy, Target, ChevronRight, BookOpen, Lock } from "lucide-react";
+import { Play, Clock, Trophy, Target, ChevronRight, BookOpen, Lock, FileText, Sparkles, GraduationCap } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { satTest, toeflTest, ieltsTest, MockTest } from "@/data/mockTestQuestions";
 import { MockTestRunner } from "@/components/learning/MockTestRunner";
@@ -16,9 +16,18 @@ import { useCustomTests, useCustomTestQuestions, CustomTest } from "@/hooks/useC
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.05, duration: 0.3 }
+  })
+};
+
 const TestCard = memo(({ 
   test, 
-  gradient, 
+  color, 
   description, 
   scoreRange, 
   latestScore,
@@ -26,77 +35,117 @@ const TestCard = memo(({
   index
 }: {
   test: MockTest;
-  gradient: string;
+  color: "blue" | "yellow" | "green";
   description: string;
   scoreRange: string;
   latestScore: { score: number; max: number; percent: number } | null;
   onStart: () => void;
   index: number;
-}) => (
-  <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: index * 0.05, duration: 0.2 }}
-  >
-    <Card className={cn(
-      "overflow-hidden h-full flex flex-col",
-      "hover:shadow-lg hover:border-accent/20",
-      "transition-all duration-150 card-interactive"
-    )}>
-      <div className={cn("h-2 bg-gradient-to-r", gradient)} />
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">{test.name}</CardTitle>
-          <Badge variant="outline" className="uppercase font-bold text-[10px]">
-            {test.type}
-          </Badge>
-        </div>
-        <CardDescription className="text-sm">{description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1 flex flex-col pt-0">
-        <div className="grid grid-cols-3 gap-2 mb-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" />
-            <span>{test.totalTime}m</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Target className="h-3.5 w-3.5" />
-            <span>{test.sections.reduce((acc, s) => acc + s.questions.length, 0)} Q</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Trophy className="h-3.5 w-3.5" />
-            <span>{scoreRange}</span>
-          </div>
-        </div>
+}) => {
+  const colorClasses = {
+    blue: {
+      bg: "bg-blue-brand",
+      text: "text-blue-brand",
+      border: "border-blue-brand",
+      badge: "bg-blue-brand text-white"
+    },
+    yellow: {
+      bg: "bg-yellow-brand",
+      text: "text-yellow-brand",
+      border: "border-yellow-brand",
+      badge: "bg-yellow-brand text-foreground"
+    },
+    green: {
+      bg: "bg-green-brand",
+      text: "text-green-brand",
+      border: "border-green-brand",
+      badge: "bg-green-brand text-white"
+    }
+  };
 
-        {latestScore && (
-          <div className="bg-muted/50 rounded-lg p-2.5 mb-3">
-            <p className="text-[10px] text-muted-foreground mb-0.5">Latest Score</p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold">{latestScore.percent}%</span>
-              <span className="text-xs text-muted-foreground">
-                ({latestScore.score}/{latestScore.max})
-              </span>
+  const colors = colorClasses[color];
+
+  return (
+    <motion.div
+      custom={index}
+      initial="hidden"
+      animate="visible"
+      variants={fadeInUp}
+    >
+      <Card className={cn(
+        "overflow-hidden h-full flex flex-col",
+        "hover:shadow-brutal hover:-translate-y-1",
+        "transition-all duration-200"
+      )}>
+        {/* Color bar */}
+        <div className={cn("h-3", colors.bg)} />
+        
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-lg font-black uppercase tracking-tight">
+              {test.name}
+            </CardTitle>
+            <Badge className={cn("font-black text-[10px] uppercase border-0", colors.badge)}>
+              {test.type}
+            </Badge>
+          </div>
+          <CardDescription className="text-sm leading-relaxed">
+            {description}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="flex-1 flex flex-col pt-0">
+          {/* Stats grid */}
+          <div className="grid grid-cols-3 gap-2 mb-4">
+            <div className="bg-secondary border-2 border-foreground p-2 text-center">
+              <Clock className="h-4 w-4 mx-auto mb-1" />
+              <span className="text-xs font-bold">{test.totalTime}m</span>
+            </div>
+            <div className="bg-secondary border-2 border-foreground p-2 text-center">
+              <Target className="h-4 w-4 mx-auto mb-1" />
+              <span className="text-xs font-bold">{test.sections.reduce((acc, s) => acc + s.questions.length, 0)} Q</span>
+            </div>
+            <div className="bg-secondary border-2 border-foreground p-2 text-center">
+              <Trophy className="h-4 w-4 mx-auto mb-1" />
+              <span className="text-xs font-bold">{scoreRange}</span>
             </div>
           </div>
-        )}
 
-        <Button 
-          className={cn(
-            "w-full mt-auto bg-gradient-to-r hover:opacity-90",
-            "press-effect",
-            gradient
+          {/* Latest score */}
+          {latestScore && (
+            <div className={cn("border-2 p-3 mb-4", colors.border)}>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                Latest Score
+              </p>
+              <div className="flex items-baseline gap-2">
+                <span className={cn("text-3xl font-black", colors.text)}>
+                  {latestScore.percent}%
+                </span>
+                <span className="text-xs text-muted-foreground font-medium">
+                  ({latestScore.score}/{latestScore.max})
+                </span>
+              </div>
+            </div>
           )}
-          onClick={onStart}
-        >
-          <Play className="h-4 w-4 mr-2" />
-          Start Test
-          <ChevronRight className="h-4 w-4 ml-1" />
-        </Button>
-      </CardContent>
-    </Card>
-  </motion.div>
-));
+
+          <Button 
+            className={cn(
+              "w-full mt-auto font-bold uppercase tracking-wide",
+              colors.bg,
+              color === "yellow" ? "text-foreground" : "text-white",
+              "hover:opacity-90 border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+            )}
+            onClick={onStart}
+          >
+            <Play className="h-4 w-4 mr-2" />
+            Start Test
+            <ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+});
 
 TestCard.displayName = "TestCard";
 
@@ -112,39 +161,43 @@ const CustomTestCard = memo(({
   index: number;
 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: index * 0.05, duration: 0.2 }}
+    custom={index}
+    initial="hidden"
+    animate="visible"
+    variants={fadeInUp}
   >
     <Card className={cn(
       "overflow-hidden h-full flex flex-col",
-      "hover:shadow-lg hover:border-accent/20",
-      "transition-all duration-150 card-interactive"
+      "hover:shadow-brutal hover:-translate-y-1",
+      "transition-all duration-200"
     )}>
-      <div className="h-2 bg-gradient-to-r from-violet-500 to-purple-600" />
+      <div className="h-3 bg-pink-brand" />
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">{test.title}</CardTitle>
-          <Badge variant="outline" className="uppercase font-bold text-[10px]">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-lg font-black uppercase tracking-tight">
+            {test.title}
+          </CardTitle>
+          <Badge className="bg-pink-brand text-white font-black text-[10px] uppercase border-0">
             {test.category || "Custom"}
           </Badge>
         </div>
-        <CardDescription className="text-sm line-clamp-2">
+        <CardDescription className="text-sm line-clamp-2 leading-relaxed">
           {test.description || "Custom test created by admin"}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col pt-0">
-        <div className="flex items-center gap-4 mb-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-1.5">
-            <Target className="h-3.5 w-3.5" />
-            <span>{questionCount} Questions</span>
+        <div className="flex items-center gap-4 mb-4">
+          <div className="bg-secondary border-2 border-foreground p-2 flex items-center gap-2">
+            <Target className="h-4 w-4" />
+            <span className="text-xs font-bold">{questionCount} Questions</span>
           </div>
         </div>
 
         <Button 
           className={cn(
-            "w-full mt-auto bg-gradient-to-r from-violet-500 to-purple-600 hover:opacity-90",
-            "press-effect"
+            "w-full mt-auto font-bold uppercase tracking-wide",
+            "bg-pink-brand text-white hover:opacity-90",
+            "border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
           )}
           onClick={onStart}
         >
@@ -212,39 +265,41 @@ function CustomTestRunner({
     return (
       <SidebarLayout>
         <div className="p-4 md:p-6 max-w-3xl mx-auto">
-          <Card>
-            <CardHeader>
-              <CardTitle>Test Complete: {test.title}</CardTitle>
+          <Card className="border-2 border-foreground">
+            <CardHeader className="bg-green-brand text-white">
+              <CardTitle className="font-black uppercase tracking-tight">
+                Test Complete: {test.title}
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="text-center py-6">
-                <div className="text-5xl font-bold mb-2">
+            <CardContent className="space-y-6 p-6">
+              <div className="text-center py-6 border-2 border-foreground bg-secondary">
+                <div className="text-6xl font-black text-green-brand mb-2">
                   {Math.round((correctCount / totalQuestions) * 100)}%
                 </div>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground font-medium">
                   {correctCount} of {totalQuestions} correct
                 </p>
               </div>
 
               <div className="space-y-4">
-                <h3 className="font-semibold">Review Answers</h3>
+                <h3 className="font-black uppercase tracking-tight">Review Answers</h3>
                 {questions.map((q, idx) => (
                   <div key={q.id} className={cn(
-                    "p-4 rounded-lg border",
+                    "p-4 border-2",
                     answers[idx] === q.correct_answer 
-                      ? "bg-green-50 dark:bg-green-900/20 border-green-200" 
-                      : "bg-red-50 dark:bg-red-900/20 border-red-200"
+                      ? "border-green-brand bg-green-brand/10" 
+                      : "border-coral-brand bg-coral-brand/10"
                   )}>
-                    <p className="font-medium mb-2">Q{idx + 1}: {q.question}</p>
+                    <p className="font-bold mb-2">Q{idx + 1}: {q.question}</p>
                     {q.question_image_url && (
-                      <img src={q.question_image_url} alt="" className="max-h-32 rounded mb-2" />
+                      <img src={q.question_image_url} alt="" className="max-h-32 border-2 border-foreground mb-2" />
                     )}
                     <p className="text-sm">
                       Your answer: <strong>{q.options[answers[idx]] || "Not answered"}</strong>
                     </p>
                     {answers[idx] !== q.correct_answer && (
-                      <p className="text-sm text-green-600 dark:text-green-400">
-                        Correct: <strong>{q.options[q.correct_answer]}</strong>
+                      <p className="text-sm text-green-brand font-bold">
+                        Correct: {q.options[q.correct_answer]}
                       </p>
                     )}
                     {q.explanation && (
@@ -254,7 +309,10 @@ function CustomTestRunner({
                 ))}
               </div>
 
-              <Button onClick={onComplete} className="w-full">
+              <Button 
+                onClick={onComplete} 
+                className="w-full bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+              >
                 Back to Tests
               </Button>
             </CardContent>
@@ -269,23 +327,29 @@ function CustomTestRunner({
       <div className="p-4 md:p-6 max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-bold">{test.title}</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-xl font-black uppercase tracking-tight">{test.title}</h1>
+            <p className="text-sm text-muted-foreground font-medium">
               Question {currentIndex + 1} of {totalQuestions}
             </p>
           </div>
-          <Button variant="outline" onClick={onExit}>Exit</Button>
+          <Button 
+            variant="outline" 
+            onClick={onExit}
+            className="font-bold uppercase border-2 border-foreground"
+          >
+            Exit
+          </Button>
         </div>
 
-        <Card>
+        <Card className="border-2 border-foreground">
           <CardContent className="p-6">
             <div className="mb-6">
-              <p className="text-lg font-medium mb-4">{currentQuestion.question}</p>
+              <p className="text-lg font-bold mb-4">{currentQuestion.question}</p>
               {currentQuestion.question_image_url && (
                 <img 
                   src={currentQuestion.question_image_url} 
                   alt="Question" 
-                  className="max-h-64 rounded-lg mb-4"
+                  className="max-h-64 border-2 border-foreground mb-4"
                 />
               )}
             </div>
@@ -296,13 +360,13 @@ function CustomTestRunner({
                   key={idx}
                   onClick={() => handleAnswer(idx)}
                   className={cn(
-                    "w-full p-4 rounded-lg border text-left transition-all",
+                    "w-full p-4 border-2 text-left transition-all font-medium",
                     answers[currentIndex] === idx 
-                      ? "border-primary bg-primary/10" 
-                      : "border-border hover:border-primary/50"
+                      ? "border-blue-brand bg-blue-brand/10" 
+                      : "border-foreground hover:bg-secondary"
                   )}
                 >
-                  <span className="font-medium mr-2">{String.fromCharCode(65 + idx)}.</span>
+                  <span className="font-black mr-2">{String.fromCharCode(65 + idx)}.</span>
                   {option}
                 </button>
               ))}
@@ -313,13 +377,24 @@ function CustomTestRunner({
                 variant="outline" 
                 onClick={handlePrev}
                 disabled={currentIndex === 0}
+                className="font-bold uppercase border-2 border-foreground"
               >
                 Previous
               </Button>
               {currentIndex < totalQuestions - 1 ? (
-                <Button onClick={handleNext}>Next</Button>
+                <Button 
+                  onClick={handleNext}
+                  className="bg-foreground text-background font-bold uppercase border-2 border-foreground"
+                >
+                  Next
+                </Button>
               ) : (
-                <Button onClick={handleSubmit}>Submit Test</Button>
+                <Button 
+                  onClick={handleSubmit}
+                  className="bg-green-brand text-white font-bold uppercase border-2 border-foreground"
+                >
+                  Submit Test
+                </Button>
               )}
             </div>
           </CardContent>
@@ -344,19 +419,19 @@ export default function MockTestsPage() {
   const tests = [
     { 
       test: satTest, 
-      gradient: "from-blue-500 to-indigo-600",
+      color: "blue" as const,
       description: "Scholastic Assessment Test - College admission in the US",
       scoreRange: "400-1600"
     },
     { 
       test: toeflTest, 
-      gradient: "from-amber-500 to-orange-600",
+      color: "yellow" as const,
       description: "Test of English as a Foreign Language",
       scoreRange: "0-120"
     },
     { 
       test: ieltsTest, 
-      gradient: "from-emerald-500 to-teal-600",
+      color: "green" as const,
       description: "International English Language Testing System",
       scoreRange: "0-9"
     },
@@ -372,11 +447,15 @@ export default function MockTestsPage() {
     return (
       <SidebarLayout>
         <div className="p-6 text-center py-20">
-          <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h2 className="text-xl font-semibold mb-2">Sign in to take Tests</h2>
-          <p className="text-muted-foreground mb-4">Track your progress and save your results</p>
+          <div className="w-20 h-20 bg-coral-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
+            <BookOpen className="h-10 w-10 text-white" />
+          </div>
+          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Sign in to take Tests</h2>
+          <p className="text-muted-foreground mb-6">Track your progress and save your results</p>
           <Link to="/auth">
-            <Button className="press-effect">Sign In</Button>
+            <Button className="bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
+              Sign In
+            </Button>
           </Link>
         </div>
       </SidebarLayout>
@@ -431,59 +510,102 @@ export default function MockTestsPage() {
 
   return (
     <SidebarLayout>
-      <div className="p-4 md:p-6 max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">Tests</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Practice with real test-format questions
-            </p>
+      <div className="min-h-screen">
+        {/* Bauhaus Header */}
+        <div className="bg-coral-brand border-b-4 border-foreground">
+          <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-16 h-16 bg-foreground flex items-center justify-center shrink-0">
+                  <FileText className="h-8 w-8 text-coral-brand" />
+                </div>
+                <div>
+                  <h1 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight">
+                    Tests
+                  </h1>
+                  <p className="text-white/90 font-medium mt-1">
+                    Practice with real test-format questions
+                  </p>
+                </div>
+              </div>
+              
+              <Button 
+                variant="outline" 
+                onClick={() => setShowResults(true)}
+                className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
+              >
+                <Trophy className="h-4 w-4 mr-2" />
+                View Results
+              </Button>
+            </motion.div>
           </div>
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => setShowResults(true)}
-            className="press-effect"
+        </div>
+
+        {/* Content */}
+        <div className="max-w-5xl mx-auto px-4 py-8">
+          {/* Standardized Tests Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className="mb-10"
           >
-            <Trophy className="h-4 w-4 mr-1.5" />
-            Results
-          </Button>
-        </div>
-
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold mb-4">Standardized Tests</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {tests.map(({ test, gradient, description, scoreRange }, index) => (
-              <TestCard
-                key={test.type}
-                test={test}
-                gradient={gradient}
-                description={description}
-                scoreRange={scoreRange}
-                latestScore={getLatestScore(test.type)}
-                onStart={() => setActiveTest(test)}
-                index={index}
-              />
-            ))}
-          </div>
-        </div>
-
-        {activeCustomTests.length > 0 && (
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Practice Tests</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {activeCustomTests.map((test, index) => (
-                <CustomTestCard
-                  key={test.id}
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 bg-blue-brand flex items-center justify-center">
+                <GraduationCap className="h-5 w-5 text-white" />
+              </div>
+              <h2 className="text-xl font-black uppercase tracking-tight">Standardized Tests</h2>
+            </div>
+            
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {tests.map(({ test, color, description, scoreRange }, index) => (
+                <TestCard
+                  key={test.type}
                   test={test}
-                  questionCount={0}
-                  onStart={() => setActiveCustomTest(test)}
+                  color={color}
+                  description={description}
+                  scoreRange={scoreRange}
+                  latestScore={getLatestScore(test.type)}
+                  onStart={() => setActiveTest(test)}
                   index={index}
                 />
               ))}
             </div>
-          </div>
-        )}
+          </motion.div>
+
+          {/* Custom Tests Section */}
+          {activeCustomTests.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.3 }}
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-pink-brand flex items-center justify-center">
+                  <Sparkles className="h-5 w-5 text-white" />
+                </div>
+                <h2 className="text-xl font-black uppercase tracking-tight">Practice Tests</h2>
+              </div>
+              
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {activeCustomTests.map((test, index) => (
+                  <CustomTestCard
+                    key={test.id}
+                    test={test}
+                    questionCount={0}
+                    onStart={() => setActiveCustomTest(test)}
+                    index={index}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </div>
       </div>
     </SidebarLayout>
   );
