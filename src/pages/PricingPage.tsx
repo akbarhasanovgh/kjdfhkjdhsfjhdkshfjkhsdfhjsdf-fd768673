@@ -25,7 +25,6 @@ const plans = [
       "1 extracurricular analysis/month",
       "Unlimited course watching",
       "Browse universities & scholarships",
-      "Read free blogs",
     ],
     highlighted: false,
     current: "free" as const,
