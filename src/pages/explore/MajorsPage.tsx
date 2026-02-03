@@ -66,7 +66,7 @@ export default function MajorsPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header Section */}
-        <div className="border-b-2 border-foreground bg-blue-brand text-white">
+        <div className="border-b-2 border-foreground bg-pink-brand text-white">
           <div className="p-6 sm:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -75,7 +75,7 @@ export default function MajorsPage() {
             >
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-white flex items-center justify-center">
-                  <GraduationCap className="w-7 h-7 text-blue-brand" />
+                  <GraduationCap className="w-7 h-7 text-pink-brand" />
                 </div>
               </div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
