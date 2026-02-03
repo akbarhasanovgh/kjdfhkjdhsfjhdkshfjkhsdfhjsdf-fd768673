@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { 
   Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2, 
   Search, FolderOpen, ChevronRight, ChevronDown, FolderPlus,
-  MoreHorizontal, Menu, X, Lock, Sparkles, Crown
+  MoreHorizontal, Menu, Lock, Sparkles, Crown, BookOpen, PenTool
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { format } from "date-fns";
 import { RichTextEditor } from "@/components/learning/RichTextEditor";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,9 +34,6 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -62,17 +60,19 @@ const NoteItem = memo(function NoteItem({
   return (
     <div
       className={cn(
-        "group flex items-start gap-2 p-3 sm:p-2 rounded-lg cursor-pointer touch-target",
-        isActive ? "bg-primary/10 border border-primary/20" : "hover:bg-muted active:bg-muted"
+        "group flex items-start gap-2 p-3 cursor-pointer border-2 transition-all",
+        isActive 
+          ? "bg-yellow-brand/20 border-yellow-brand" 
+          : "border-transparent hover:border-foreground hover:bg-secondary"
       )}
       onClick={() => onNavigate(note.id)}
     >
       {note.is_pinned && (
-        <Pin className="h-3 w-3 text-primary shrink-0 mt-1" />
+        <Pin className="h-3 w-3 text-yellow-brand shrink-0 mt-1" />
       )}
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-sm truncate">{note.title}</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="font-bold text-sm truncate">{note.title}</p>
+        <p className="text-xs text-muted-foreground font-medium">
           {format(new Date(note.updated_at), "MMM d, yyyy")}
         </p>
       </div>
@@ -87,12 +87,13 @@ const NoteItem = memo(function NoteItem({
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="border-2 border-foreground">
           <DropdownMenuItem
             onClick={(e) => {
               e.stopPropagation();
               onPin(note.id, note.is_pinned || false);
             }}
+            className="font-medium"
           >
             <Pin className="h-4 w-4 mr-2" />
             {note.is_pinned ? "Unpin" : "Pin"}
@@ -102,13 +103,14 @@ const NoteItem = memo(function NoteItem({
               e.stopPropagation();
               onMove(note.id);
             }}
+            className="font-medium"
           >
             <FolderOpen className="h-4 w-4 mr-2" />
             Move to folder
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="text-destructive"
+            className="text-coral-brand font-medium"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(note.id);
@@ -407,16 +409,21 @@ ${plainTextEssay}
 
   // Sidebar content - shared between desktop and mobile
   const SidebarContent = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-secondary/50">
       {/* Header */}
-      <div className="p-3 sm:p-4 border-b">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-base sm:text-lg">Notes</h2>
+      <div className="p-4 border-b-2 border-foreground bg-yellow-brand">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+              <BookOpen className="h-4 w-4 text-yellow-brand" />
+            </div>
+            <h2 className="font-black text-lg uppercase tracking-tight text-foreground">Notes</h2>
+          </div>
           <div className="flex items-center gap-1">
             <Button 
               size="icon" 
               variant="ghost" 
-              className="h-9 w-9 sm:h-8 sm:w-8"
+              className="h-9 w-9 border-2 border-foreground bg-white hover:bg-secondary"
               onClick={() => setShowNewFolderDialog(true)}
               title="New Folder"
             >
@@ -426,7 +433,7 @@ ${plainTextEssay}
               size="icon" 
               variant={canCreateNote ? "ghost" : "outline"}
               className={cn(
-                "h-9 w-9 sm:h-8 sm:w-8",
+                "h-9 w-9 border-2 border-foreground bg-white hover:bg-secondary",
                 !canCreateNote && "opacity-50"
               )}
               onClick={() => handleCreate()} 
@@ -445,47 +452,49 @@ ${plainTextEssay}
         </div>
 
         {/* Usage indicator */}
-        <div className="mb-3 p-2 rounded-lg bg-muted/50 border">
-          <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="text-muted-foreground">Monthly notes</span>
-            <span className="font-medium">
+        <div className="p-3 bg-white border-2 border-foreground">
+          <div className="flex items-center justify-between text-xs mb-2">
+            <span className="text-muted-foreground font-bold uppercase">Monthly notes</span>
+            <span className="font-black">
               {limits.notes_created.used}/{limits.notes_created.max}
             </span>
           </div>
           <Progress 
             value={(limits.notes_created.used / limits.notes_created.max) * 100} 
-            className="h-1.5" 
+            className="h-2" 
           />
           {!canCreateNote && (
-            <Link to="/pricing" className="block mt-2">
-              <Button size="sm" variant="outline" className="w-full text-xs h-7">
+            <Link to="/pricing" className="block mt-3">
+              <Button size="sm" className="w-full text-xs h-8 bg-foreground text-background font-bold uppercase">
                 Upgrade for more
               </Button>
             </Link>
           )}
         </div>
-        
-        {/* Search */}
+      </div>
+      
+      {/* Search */}
+      <div className="p-4 border-b-2 border-foreground">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search notes..."
-            className="pl-9 h-10 sm:h-9 text-base sm:text-sm"
+            className="pl-9 h-11 text-base border-2 border-foreground font-medium"
           />
         </div>
         {searchQuery && (
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="text-xs text-muted-foreground mt-2 font-medium">
             Found {matchingNotes} of {totalNotes} notes
           </p>
         )}
       </div>
 
       {/* Folder List */}
-      <div className="flex-1 overflow-y-auto p-2 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto p-3 scrollbar-thin">
         {loadingList ? (
-          <div className="text-center py-4 text-muted-foreground">Loading...</div>
+          <div className="text-center py-4 text-muted-foreground font-medium">Loading...</div>
         ) : (
           <div className="space-y-1">
             {folders.map((folder) => {
@@ -498,17 +507,17 @@ ${plainTextEssay}
                   {/* Folder Header */}
                   <button
                     onClick={() => toggleFolder(folder)}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 sm:py-2 rounded-lg hover:bg-muted text-sm font-medium touch-target"
+                    className="w-full flex items-center gap-2 px-3 py-3 border-2 border-transparent hover:border-foreground hover:bg-white text-sm font-bold uppercase tracking-tight transition-all"
                   >
                     {isExpanded ? (
                       <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
                     ) : (
                       <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                     )}
-                    <FolderOpen className="h-4 w-4 text-primary shrink-0" />
+                    <FolderOpen className="h-4 w-4 text-yellow-brand shrink-0" />
                     <span className="flex-1 text-left truncate">{folder}</span>
                     {hasNotes && (
-                      <Badge variant="secondary" className="h-5 px-1.5 text-xs shrink-0">
+                      <Badge className="h-5 px-2 text-xs font-black bg-foreground text-background shrink-0">
                         {notes.length}
                       </Badge>
                     )}
@@ -521,9 +530,9 @@ ${plainTextEssay}
                       isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0"
                     )}
                   >
-                    <div className="ml-4 pl-3 border-l space-y-1 py-1">
+                    <div className="ml-4 pl-3 border-l-2 border-foreground space-y-1 py-1">
                       {notes.length === 0 ? (
-                        <p className="text-xs text-muted-foreground py-3 px-2">
+                        <p className="text-xs text-muted-foreground py-3 px-2 font-medium">
                           No notes in this folder
                         </p>
                       ) : (
@@ -543,7 +552,7 @@ ${plainTextEssay}
                         variant="ghost"
                         size="sm"
                         className={cn(
-                          "w-full justify-start text-xs text-muted-foreground h-9 sm:h-8",
+                          "w-full justify-start text-xs text-muted-foreground h-9 font-bold uppercase",
                           !canCreateNote && "opacity-50"
                         )}
                         onClick={() => handleCreate(folder)}
@@ -576,8 +585,16 @@ ${plainTextEssay}
     return (
       <SidebarLayout>
         <div className="p-6 text-center py-20">
-          <h2 className="text-xl font-semibold mb-2">Sign in to use Notebook</h2>
-          <p className="text-muted-foreground">Save notes and study materials</p>
+          <div className="w-20 h-20 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
+            <PenTool className="h-10 w-10 text-foreground" />
+          </div>
+          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Sign in to use Notebook</h2>
+          <p className="text-muted-foreground font-medium">Save notes and study materials</p>
+          <Link to="/auth">
+            <Button className="mt-6 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
+              Sign In
+            </Button>
+          </Link>
         </div>
       </SidebarLayout>
     );
@@ -588,7 +605,7 @@ ${plainTextEssay}
       <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden">
         {/* Desktop Sidebar */}
         {!isMobile && (
-          <div className="w-72 lg:w-80 border-r border-border flex flex-col bg-muted/30 shrink-0">
+          <div className="w-72 lg:w-80 border-r-2 border-foreground flex flex-col shrink-0">
             <SidebarContent />
           </div>
         )}
@@ -596,7 +613,7 @@ ${plainTextEssay}
         {/* Mobile Menu Button + Sheet */}
         {isMobile && (
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetContent side="left" className="w-[85vw] max-w-[320px] p-0">
+            <SheetContent side="left" className="w-[85vw] max-w-[320px] p-0 border-r-2 border-foreground">
               <SidebarContent />
             </SheetContent>
           </Sheet>
@@ -607,12 +624,12 @@ ${plainTextEssay}
           {id && currentNotebook ? (
             <>
               {/* Editor Header */}
-              <div className="border-b border-border p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="border-b-2 border-foreground p-3 sm:p-4 flex items-center gap-2 sm:gap-3 bg-secondary/50">
                 {isMobile && (
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 shrink-0"
+                    className="h-10 w-10 shrink-0 border-2 border-foreground"
                     onClick={() => setMobileMenuOpen(true)}
                   >
                     <Menu className="h-5 w-5" />
@@ -622,7 +639,7 @@ ${plainTextEssay}
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-10 w-10 sm:h-9 sm:w-9 shrink-0"
+                  className="h-10 w-10 sm:h-9 sm:w-9 shrink-0 border-2 border-foreground"
                   onClick={() => navigate("/learning/notebook")}
                 >
                   <ArrowLeft className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -634,13 +651,13 @@ ${plainTextEssay}
                     setTitle(e.target.value);
                     setHasChanges(true);
                   }}
-                  className="text-base sm:text-lg font-semibold border-none shadow-none focus-visible:ring-0 px-0 flex-1 min-w-0 h-10"
+                  className="text-base sm:text-lg font-black border-none shadow-none focus-visible:ring-0 px-0 flex-1 min-w-0 h-10 uppercase tracking-tight"
                   placeholder="Note title..."
                 />
 
                 <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                   {!isMobile && (
-                    <Badge variant="outline" className="gap-1 hidden sm:flex">
+                    <Badge className="gap-1 hidden sm:flex bg-yellow-brand text-foreground font-bold border-2 border-foreground">
                       <FolderOpen className="h-3 w-3" />
                       {currentNotebook.folder || "General"}
                     </Badge>
@@ -652,23 +669,22 @@ ${plainTextEssay}
                       <Button
                         variant="outline"
                         size="sm"
-                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-primary/50 text-primary hover:bg-primary/10"
+                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
                         onClick={handleAnalyseEssay}
                       >
                         <Sparkles className="h-4 w-4" />
-                        <span className="hidden sm:inline">Analyse My Essay</span>
+                        <span className="hidden sm:inline">Analyse Essay</span>
                         <span className="sm:hidden">Analyse</span>
                       </Button>
                     ) : (
                       <Button
                         variant="outline"
                         size="sm"
-                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-amber-500/50 text-amber-600 hover:bg-amber-500/10"
+                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand/10 font-bold uppercase"
                         onClick={() => navigate("/pricing")}
                       >
                         <Crown className="h-4 w-4" />
-                        <span className="hidden sm:inline">Upgrade to Analyse</span>
-                        <span className="sm:hidden">Upgrade</span>
+                        <span className="hidden sm:inline">Upgrade</span>
                       </Button>
                     )
                   )}
@@ -676,26 +692,26 @@ ${plainTextEssay}
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 sm:h-9 sm:w-9"
+                    className="h-10 w-10 sm:h-9 sm:w-9 border-2 border-foreground"
                     onClick={() => handlePin(currentNotebook.id, currentNotebook.is_pinned || false)}
                   >
                     <Pin className={cn(
                       "h-5 w-5 sm:h-4 sm:w-4",
-                      currentNotebook.is_pinned && "text-primary fill-current"
+                      currentNotebook.is_pinned && "text-yellow-brand fill-current"
                     )} />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-10 w-10 sm:h-9 sm:w-9"
+                    className="h-10 w-10 sm:h-9 sm:w-9 border-2 border-coral-brand"
                     onClick={() => handleDelete(currentNotebook.id)}
                   >
-                    <Trash2 className="h-5 w-5 sm:h-4 sm:w-4 text-destructive" />
+                    <Trash2 className="h-5 w-5 sm:h-4 sm:w-4 text-coral-brand" />
                   </Button>
                   <Button 
                     onClick={handleSave} 
                     disabled={!hasChanges || updating} 
-                    className="gap-2 h-10 sm:h-9 px-3 sm:px-4"
+                    className="gap-2 h-10 sm:h-9 px-3 sm:px-4 bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
                   >
                     {updating ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -719,38 +735,51 @@ ${plainTextEssay}
               />
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground p-6">
-              <div className="text-center max-w-sm">
+            <div className="flex-1 flex items-center justify-center text-muted-foreground p-6 bg-secondary/30">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="text-center max-w-sm"
+              >
                 {isMobile && (
                   <Button
                     variant="outline"
                     size="lg"
-                    className="mb-6 gap-2"
+                    className="mb-6 gap-2 border-2 border-foreground font-bold uppercase"
                     onClick={() => setMobileMenuOpen(true)}
                   >
                     <Menu className="h-5 w-5" />
                     Open Notes
                   </Button>
                 )}
-                <FileText className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-4 opacity-50" />
-                <p className="text-base sm:text-lg mb-2">Select a note or create a new one</p>
-                <p className="text-sm text-muted-foreground mb-4">
+                <div className="w-24 h-24 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
+                  <FileText className="h-12 w-12 text-foreground" />
+                </div>
+                <p className="text-lg font-black uppercase tracking-tight mb-2 text-foreground">
+                  Select a note or create a new one
+                </p>
+                <p className="text-sm text-muted-foreground mb-6 font-medium">
                   {limits.notes_created.used}/{limits.notes_created.max} notes used this month
                 </p>
                 {canCreateNote ? (
-                  <Button onClick={() => handleCreate()} disabled={creating} className="gap-2">
+                  <Button 
+                    onClick={() => handleCreate()} 
+                    disabled={creating} 
+                    className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                  >
                     {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                     Create Note
                   </Button>
                 ) : (
                   <Link to="/pricing">
-                    <Button variant="outline" className="gap-2">
+                    <Button className="gap-2 bg-yellow-brand text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                       <Lock className="h-4 w-4" />
                       Upgrade to create more
                     </Button>
                   </Link>
                 )}
-              </div>
+              </motion.div>
             </div>
           )}
         </div>
@@ -758,22 +787,30 @@ ${plainTextEssay}
 
       {/* New Folder Dialog */}
       <Dialog open={showNewFolderDialog} onOpenChange={setShowNewFolderDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md border-2 border-foreground">
           <DialogHeader>
-            <DialogTitle>Create New Folder</DialogTitle>
+            <DialogTitle className="font-black uppercase tracking-tight">Create New Folder</DialogTitle>
           </DialogHeader>
           <Input
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             placeholder="Folder name..."
-            className="h-11 sm:h-10"
+            className="h-11 sm:h-10 border-2 border-foreground font-medium"
             onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
           />
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setShowNewFolderDialog(false)} className="h-11 sm:h-10">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowNewFolderDialog(false)} 
+              className="h-11 sm:h-10 border-2 border-foreground font-bold uppercase"
+            >
               Cancel
             </Button>
-            <Button onClick={handleCreateFolder} disabled={!newFolderName.trim()} className="h-11 sm:h-10">
+            <Button 
+              onClick={handleCreateFolder} 
+              disabled={!newFolderName.trim()} 
+              className="h-11 sm:h-10 bg-foreground text-background font-bold uppercase border-2 border-foreground"
+            >
               Create
             </Button>
           </DialogFooter>
@@ -782,19 +819,19 @@ ${plainTextEssay}
 
       {/* Move to Folder Dialog */}
       <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md border-2 border-foreground">
           <DialogHeader>
-            <DialogTitle>Move to Folder</DialogTitle>
+            <DialogTitle className="font-black uppercase tracking-tight">Move to Folder</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {folders.map((folder) => (
               <Button
                 key={folder}
                 variant="outline"
-                className="w-full justify-start gap-2 h-11 sm:h-10"
+                className="w-full justify-start gap-2 h-11 sm:h-10 border-2 border-foreground font-bold hover:bg-yellow-brand/20"
                 onClick={() => noteToMove && handleMoveNote(noteToMove, folder)}
               >
-                <FolderOpen className="h-4 w-4" />
+                <FolderOpen className="h-4 w-4 text-yellow-brand" />
                 {folder}
               </Button>
             ))}
