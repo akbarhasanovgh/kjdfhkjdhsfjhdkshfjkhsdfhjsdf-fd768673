@@ -201,54 +201,53 @@ export default function LearnPage() {
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Header */}
+        {/* Header - Responsive */}
         <div className="border-b-2 border-foreground bg-green-brand text-white">
-          <div className="p-6 sm:p-10 max-w-7xl mx-auto">
+          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-white flex items-center justify-center">
-                  <GraduationCap className="w-7 h-7 text-green-brand" />
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-green-brand" />
                 </div>
               </div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
                 Learn
               </h1>
-              <p className="text-white/80 max-w-xl text-base sm:text-lg">
+              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
                 Your comprehensive learning center for test prep and skills
               </p>
             </motion.div>
           </div>
         </div>
 
-        {/* Tab Navigation */}
+        {/* Tab Navigation - Scrollable on mobile */}
         <div className="border-b-2 border-foreground bg-secondary">
-          <div className="p-4 sm:p-6 max-w-7xl mx-auto">
-            <div className="flex flex-wrap gap-2">
+          <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
               {tabs.map((tab) => (
                 <Button
                   key={tab.id}
                   variant={activeTab === tab.id ? "default" : "outline"}
                   onClick={() => handleTabChange(tab.id)}
                   className={cn(
-                    "gap-2 font-bold uppercase tracking-tight",
+                    "gap-1.5 sm:gap-2 font-bold uppercase tracking-tight shrink-0 h-10 sm:h-11",
                     activeTab === tab.id && "shadow-brutal-sm"
                   )}
                 >
                   <div className={cn(
-                    "w-5 h-5 flex items-center justify-center",
+                    "w-5 h-5 flex items-center justify-center shrink-0",
                     activeTab !== tab.id && tab.color
                   )}>
                     <tab.icon className={cn(
-                      "h-4 w-4",
+                      "h-3.5 w-3.5 sm:h-4 sm:w-4",
                       activeTab !== tab.id ? "text-white" : ""
                     )} />
                   </div>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
+                  <span className="text-xs sm:text-sm">{tab.label}</span>
                 </Button>
               ))}
             </div>
@@ -256,7 +255,7 @@ export default function LearnPage() {
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
+        <div className="p-3 sm:p-4 lg:p-6 xl:p-10 max-w-7xl mx-auto">
           {/* Learn Here Section */}
           {activeTab === "learn" && (
             <motion.div
@@ -264,25 +263,26 @@ export default function LearnPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              {/* Search and Filters */}
-              <div className="flex flex-wrap gap-4 items-center mb-6">
-                <div className="relative flex-1 min-w-[250px]">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              {/* Search and Filters - Stack on mobile */}
+              <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6">
+                <div className="relative w-full">
+                  <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                   <Input
                     placeholder="Search courses..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="pl-12 h-12"
+                    className="pl-10 sm:pl-12 h-10 sm:h-12 text-sm sm:text-base"
                   />
                 </div>
-                <div className="flex gap-2 flex-wrap">
+                {/* Categories - Horizontal scroll on mobile */}
+                <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-1">
                   {allCategories.map((cat) => (
                     <Button
                       key={cat}
                       variant={selectedCategory === cat ? "default" : "outline"}
                       size="sm"
                       onClick={() => setSelectedCategory(cat)}
-                      className="font-bold uppercase text-xs"
+                      className="font-bold uppercase text-xs shrink-0 h-9"
                     >
                       {cat}
                     </Button>
@@ -300,14 +300,14 @@ export default function LearnPage() {
 
               {/* Featured Courses */}
               {!isLoadingCourses && featuredCourses.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-8 h-8 bg-yellow-brand flex items-center justify-center">
-                      <Sparkles className="h-4 w-4 text-foreground" />
+                <section className="mb-6 sm:mb-10">
+                  <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 bg-yellow-brand flex items-center justify-center shrink-0">
+                      <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
                     </div>
-                    <h2 className="text-xl font-black uppercase tracking-tight">Featured Courses</h2>
+                    <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">Featured Courses</h2>
                   </div>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                     {featuredCourses.map((course, i) => (
                       <motion.div
                         key={course.id}
@@ -379,9 +379,9 @@ export default function LearnPage() {
               {/* All Courses */}
               {!isLoadingCourses && (
                 <section>
-                  <h2 className="text-xl font-black uppercase tracking-tight mb-6">All Courses</h2>
+                  <h2 className="text-base sm:text-xl font-black uppercase tracking-tight mb-4 sm:mb-6">All Courses</h2>
                   {regularCourses.length > 0 ? (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
                       {regularCourses.map((course, i) => (
                         <motion.div
                           key={course.id}

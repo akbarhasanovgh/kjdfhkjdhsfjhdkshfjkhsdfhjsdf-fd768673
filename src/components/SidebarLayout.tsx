@@ -1,10 +1,10 @@
 import { ReactNode, memo, useCallback } from "react";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
+import { MobileBottomNav } from "./MobileBottomNav";
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
-import { LogOut, User, Menu } from "lucide-react";
-import { Link } from "react-router-dom";
+import { LogOut, Menu } from "lucide-react";
 import { useTrackPageView } from "@/hooks/useAnalytics";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
@@ -12,9 +12,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 interface SidebarLayoutProps {
   children: ReactNode;
+  /** Hide bottom nav for specific pages like course player */
+  hideBottomNav?: boolean;
 }
 
-function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
+function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayoutProps) {
   const { user, signOut } = useAuth();
   
   useTrackPageView();
@@ -28,46 +30,30 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
         <SidebarInset className="flex-1 flex flex-col min-w-0">
-          {/* Header */}
+          {/* Header - Compact on mobile */}
           <header className={cn(
-            "h-16 sm:h-14 border-b border-border/30",
-            "flex items-center justify-between px-4 sm:px-6",
+            "h-14 border-b-2 border-foreground/10",
+            "flex items-center justify-between px-3 sm:px-4 md:px-6",
             "sticky top-0 z-40",
-            "bg-background/80 backdrop-blur-xl",
-            "safe-area-inset"
+            "bg-background/95 backdrop-blur-xl",
+            "safe-area-top"
           )}>
+            {/* Left - Menu trigger */}
             <SidebarTrigger className={cn(
-              "h-10 w-10 rounded-xl",
+              "h-10 w-10",
               "hover:bg-secondary active:scale-95",
               "transition-all duration-150",
               "flex items-center justify-center",
-              "text-muted-foreground hover:text-foreground"
+              "text-muted-foreground hover:text-foreground",
+              "border-2 border-transparent hover:border-foreground/20"
             )}>
               <Menu className="h-5 w-5" />
             </SidebarTrigger>
             
+            {/* Right - Actions */}
             {user && (
               <div className="flex items-center gap-1">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Link to="/profile">
-                      <Button 
-                        variant="ghost" 
-                        size="icon"
-                        className={cn(
-                          "h-10 w-10 rounded-xl",
-                          "hover:bg-secondary active:scale-95",
-                          "transition-all duration-150",
-                          "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        <User className="h-5 w-5" />
-                      </Button>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">Profile</TooltipContent>
-                </Tooltip>
-                
+                {/* Sign out - hidden on mobile, shown in bottom nav */}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button 
@@ -75,7 +61,7 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
                       size="icon" 
                       onClick={handleSignOut}
                       className={cn(
-                        "h-10 w-10 rounded-xl",
+                        "h-10 w-10 hidden sm:flex",
                         "hover:bg-destructive/10 hover:text-destructive active:scale-95",
                         "transition-all duration-150",
                         "text-muted-foreground"
@@ -91,12 +77,19 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
           </header>
           
           {/* Main Content */}
-          <main className="flex-1 overflow-auto scroll-smooth-container scrollbar-thin">
+          <main className={cn(
+            "flex-1 overflow-auto scroll-smooth-container scrollbar-thin momentum-scroll",
+            // Add bottom padding for mobile nav
+            !hideBottomNav && user && "has-bottom-nav"
+          )}>
             <PageTransition>
               {children}
             </PageTransition>
           </main>
         </SidebarInset>
+        
+        {/* Mobile Bottom Navigation */}
+        {!hideBottomNav && <MobileBottomNav />}
       </div>
     </SidebarProvider>
   );

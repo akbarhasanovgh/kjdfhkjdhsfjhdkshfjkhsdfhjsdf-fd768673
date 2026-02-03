@@ -105,37 +105,37 @@ export default function Dashboard() {
   return (
     <Layout>
       <div className="min-h-screen">
-        {/* Bauhaus Header */}
+        {/* Bauhaus Header - Responsive */}
         <div className="bg-blue-brand border-b-4 border-foreground">
-          <div className="container py-10 sm:py-12 md:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+          <div className="container py-6 sm:py-8 md:py-12 lg:py-16 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6"
             >
-              <div className="flex items-start gap-4 md:gap-6">
-                <div className="w-16 h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <LayoutDashboard className="h-8 w-8 md:h-10 md:w-10 text-blue-brand" />
+              <div className="flex items-start gap-3 sm:gap-4 md:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
                 </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-3 mb-2">
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
+                    <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white truncate">
                       {t("dashboard.welcome")}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
                     </h1>
                     {getTierBadge()}
                   </div>
-                  <p className="text-white/80 font-medium">{t("dashboard.subtitle")}</p>
+                  <p className="text-white/80 font-medium text-sm sm:text-base">{t("dashboard.subtitle")}</p>
                 </div>
               </div>
             </motion.div>
           </div>
         </div>
 
-        {/* Quick Actions Section */}
+        {/* Quick Actions Section - 2x2 grid on mobile */}
         <div className="bg-secondary border-b-2 border-foreground">
-          <div className="container py-6 px-4 sm:px-6 max-w-6xl mx-auto">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="container py-4 sm:py-6 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
               {quickActions.map((action, index) => (
                 <motion.div
                   key={action.to}
@@ -146,19 +146,19 @@ export default function Dashboard() {
                 >
                   <Link to={action.to}>
                     <div className={cn(
-                      "p-4 sm:p-5 border-2 border-foreground bg-card",
+                      "p-3 sm:p-4 md:p-5 border-2 border-foreground bg-card",
                       "hover:shadow-brutal hover:-translate-y-1 transition-all duration-200",
-                      "group"
+                      "group active:scale-[0.98]"
                     )}>
                       <div className={cn(
-                        "w-10 h-10 sm:w-12 sm:h-12 mb-3 flex items-center justify-center border-2 border-foreground",
+                        "w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 mb-2 sm:mb-3 flex items-center justify-center border-2 border-foreground",
                         action.color
                       )}>
-                        <action.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <action.icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-sm uppercase tracking-wide">{action.label}</span>
-                        <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                        <span className="font-bold text-xs sm:text-sm uppercase tracking-wide truncate">{action.label}</span>
+                        <ArrowUpRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1" />
                       </div>
                     </div>
                   </Link>
@@ -168,13 +168,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="container py-8 sm:py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div className="container py-4 sm:py-6 lg:py-8 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
           {/* Readiness Score */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.3 }}
-            className="mb-8"
           >
             <ReadinessScore
               satScore={profile?.sat_score}
@@ -185,8 +184,8 @@ export default function Dashboard() {
             />
           </motion.div>
 
-          {/* Two Column Layout */}
-          <div className="grid lg:grid-cols-3 gap-6 mb-8">
+          {/* Two Column Layout - Stack on mobile */}
+          <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Subscription Status */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -342,21 +341,21 @@ export default function Dashboard() {
             >
               <Card className="border-2 border-foreground hover:shadow-brutal transition-all duration-300">
                 <div className="h-2 bg-yellow-brand" />
-                <CardContent className="py-8">
-                  <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-5">
-                      <div className="w-14 h-14 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
-                        <Target className="h-7 w-7 text-foreground" />
+                <CardContent className="py-4 sm:py-6 lg:py-8 px-4 sm:px-6">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
+                    <div className="flex items-center gap-3 sm:gap-5">
+                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-yellow-brand border-2 border-foreground flex items-center justify-center shrink-0">
+                        <Target className="h-5 w-5 sm:h-7 sm:w-7 text-foreground" />
                       </div>
                       <div>
-                        <h3 className="font-black text-lg uppercase tracking-tight mb-1">Complete Your Profile</h3>
-                        <p className="text-sm text-muted-foreground font-medium">
+                        <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">Complete Your Profile</h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground font-medium">
                           Add your information to get personalized recommendations.
                         </p>
                       </div>
                     </div>
-                    <Link to="/profile">
-                      <Button className="font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
+                    <Link to="/profile" className="w-full sm:w-auto">
+                      <Button className="w-full sm:w-auto font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                         Complete Profile
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
