@@ -16,12 +16,6 @@ import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
-};
-
 export default function UniversitiesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -98,57 +92,64 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                 <div className="w-14 h-14 bg-white flex items-center justify-center">
                   <Building2 className="h-7 w-7 text-blue-brand" />
                 </div>
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase">{t("universities.title")}</h1>
-                  <p className="text-white/80 text-sm">{t("universities.subtitle")}</p>
-                </div>
+              </div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+                {t("universities.title")}
+              </h1>
+              <p className="text-white/80 max-w-xl text-base sm:text-lg">
+                {t("universities.subtitle")}
+              </p>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Filters Section */}
+        <div className="border-b-2 border-foreground bg-secondary">
+          <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="flex flex-col sm:flex-row gap-3"
+            >
+              <div className="relative flex-1">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  placeholder={t("universities.searchPlaceholder")}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-12 h-12 text-base"
+                />
+              </div>
+              <div className="flex gap-3">
+                <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
+                  <SelectTrigger className="w-full sm:w-[180px] h-12">
+                    <SelectValue placeholder={t("universities.allCountries")} />
+                  </SelectTrigger>
+                  <SelectContent className="z-50 bg-popover">
+                    <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
+                    {countries.filter(Boolean).map((c) => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-full sm:w-[180px] h-12">
+                    <SelectValue placeholder={t("universities.ranking")} />
+                  </SelectTrigger>
+                  <SelectContent className="z-50 bg-popover">
+                    <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
+                    <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
+                    <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </motion.div>
           </div>
         </div>
 
-        <div className="p-4 sm:p-8 max-w-7xl mx-auto">
-          {/* Filters */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex flex-col sm:flex-row gap-3 mb-6"
-          >
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                placeholder={t("universities.searchPlaceholder")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-12"
-              />
-            </div>
-            <div className="flex gap-3">
-              <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-full sm:w-[180px] h-12 border-2 border-foreground">
-                  <SelectValue placeholder={t("universities.allCountries")} />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-popover border-2 border-foreground">
-                  <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
-                  {countries.filter(Boolean).map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-full sm:w-[180px] h-12 border-2 border-foreground">
-                  <SelectValue placeholder={t("universities.ranking")} />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-popover border-2 border-foreground">
-                  <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
-                  <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
-                  <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </motion.div>
-
+        {/* Content */}
+        <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
           {/* Results count */}
           <motion.div 
             initial={{ opacity: 0 }}
@@ -157,7 +158,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
             className="flex items-center justify-between mb-6"
           >
             <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide">
-              {filteredUniversities?.length || 0} Universities
+              {filteredUniversities?.length || 0} Universities Found
             </p>
           </motion.div>
 
@@ -171,24 +172,28 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.4 }}
-                  whileHover={{ y: -4 }}
+                  whileHover={{ y: -6 }}
                 >
                   <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-                    <CardHeader className="pb-3 p-5">
+                    <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
                       <div className="flex items-start justify-between gap-3">
-                        <CardTitle className="text-base leading-snug">{uni.name}</CardTitle>
+                        <div className="min-w-0 flex-1">
+                          <CardTitle className="text-base font-bold uppercase tracking-tight leading-snug line-clamp-2">
+                            {uni.name}
+                          </CardTitle>
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2">
+                            <MapPin className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{uni.city}, {uni.country}</span>
+                          </div>
+                        </div>
                         {uni.ranking && (
-                          <Badge variant="outline" className="shrink-0 font-black">
+                          <Badge className="shrink-0 bg-foreground text-background font-black">
                             #{uni.ranking}
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{uni.city}, {uni.country}</span>
-                      </div>
                     </CardHeader>
-                    <CardContent className="space-y-4 p-5 pt-0">
+                    <CardContent className="space-y-4 p-5">
                       {/* Popular fields */}
                       <div className="flex flex-wrap gap-1.5">
                         {uni.popular_fields?.slice(0, 3).map((f) => (
@@ -198,51 +203,51 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                         ))}
                       </div>
 
-                      {/* Stats */}
-                      <div className="grid grid-cols-2 gap-3 text-sm border-t-2 border-foreground/10 pt-4">
+                      {/* Stats Grid */}
+                      <div className="grid grid-cols-2 gap-3 text-sm">
                         {uni.sat_min && (
-                          <div className="flex items-center gap-1.5">
-                            <GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span className="text-muted-foreground">SAT</span> 
-                            <span className="font-bold ml-auto">{uni.sat_min}+</span>
+                          <div className="bg-secondary p-3 border-2 border-foreground/10">
+                            <p className="text-xs text-muted-foreground uppercase tracking-wide">SAT Min</p>
+                            <p className="font-black text-lg">{uni.sat_min}+</p>
                           </div>
                         )}
                         {uni.ielts_min && (
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">IELTS</span> 
-                            <span className="font-bold ml-auto">{uni.ielts_min}+</span>
+                          <div className="bg-secondary p-3 border-2 border-foreground/10">
+                            <p className="text-xs text-muted-foreground uppercase tracking-wide">IELTS</p>
+                            <p className="font-black text-lg">{uni.ielts_min}+</p>
                           </div>
                         )}
                         {uni.acceptance_rate && (
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground">Accept</span> 
-                            <span className="font-bold ml-auto">{uni.acceptance_rate}%</span>
+                          <div className="bg-secondary p-3 border-2 border-foreground/10">
+                            <p className="text-xs text-muted-foreground uppercase tracking-wide">Accept</p>
+                            <p className="font-black text-lg">{uni.acceptance_rate}%</p>
                           </div>
                         )}
                         {uni.tuition_usd && (
-                          <div className="flex items-center gap-1.5">
-                            <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span className="font-bold">${uni.tuition_usd.toLocaleString()}</span>
+                          <div className="bg-secondary p-3 border-2 border-foreground/10">
+                            <p className="text-xs text-muted-foreground uppercase tracking-wide">Tuition</p>
+                            <p className="font-black text-lg">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
                           </div>
                         )}
                       </div>
 
                       {/* Actions */}
-                      <div className="flex flex-col gap-2 pt-2 border-t-2 border-foreground/10">
+                      <div className="flex flex-col gap-2 pt-2">
                         {isPremium ? (
                           <Button
                             size="sm"
-                            className="w-full"
+                            className="w-full group/btn"
                             onClick={() => handleGetRoadmap(uni.name)}
                           >
                             <Sparkles className="h-4 w-4 mr-2" />
                             Get Roadmap
+                            <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                           </Button>
                         ) : (
                           <Button
-                            variant="coral"
+                            variant="outline"
                             size="sm"
-                            className="w-full"
+                            className="w-full border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground"
                             asChild
                           >
                             <Link to="/pricing">
@@ -274,12 +279,13 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-20 text-muted-foreground"
+              className="text-center py-20"
             >
               <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                <Building2 className="h-10 w-10 text-muted-foreground" />
+                <Building2 className="h-10 w-10 opacity-50" />
               </div>
-              <p className="font-bold uppercase tracking-wide">{t("universities.noUniversities")}</p>
+              <p className="font-bold uppercase tracking-tight text-lg mb-2">No Universities Found</p>
+              <p className="text-muted-foreground">{t("universities.noUniversities")}</p>
             </motion.div>
           )}
         </div>
