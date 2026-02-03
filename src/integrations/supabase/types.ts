@@ -1042,6 +1042,39 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_texts: {
+        Row: {
+          created_at: string
+          custom_text: string | null
+          default_text: string
+          description: string | null
+          id: string
+          page: string
+          text_key: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_text?: string | null
+          default_text: string
+          description?: string | null
+          id?: string
+          page: string
+          text_key: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_text?: string | null
+          default_text?: string
+          description?: string | null
+          id?: string
+          page?: string
+          text_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       podcast_episodes: {
         Row: {
           created_at: string
