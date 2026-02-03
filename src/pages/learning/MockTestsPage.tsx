@@ -447,8 +447,8 @@ export default function MockTestsPage() {
     return (
       <SidebarLayout>
         <div className="p-6 text-center py-20">
-          <div className="w-20 h-20 bg-coral-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-            <BookOpen className="h-10 w-10 text-white" />
+          <div className="w-20 h-20 bg-coral border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
+            <BookOpen className="h-10 w-10 text-foreground" />
           </div>
           <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Sign in to take Tests</h2>
           <p className="text-muted-foreground mb-6">Track your progress and save your results</p>
@@ -512,7 +512,7 @@ export default function MockTestsPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Bauhaus Header */}
-        <div className="bg-coral-brand border-b-4 border-foreground">
+        <div className="bg-coral border-b-4 border-foreground">
           <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -521,14 +521,14 @@ export default function MockTestsPage() {
               className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
             >
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 bg-foreground flex items-center justify-center shrink-0">
-                  <FileText className="h-8 w-8 text-coral-brand" />
+                <div className="w-16 h-16 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
+                  <FileText className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight">
+                  <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase tracking-tight">
                     Tests
                   </h1>
-                  <p className="text-white/90 font-medium mt-1">
+                  <p className="text-foreground/80 font-medium mt-1">
                     Practice with real test-format questions
                   </p>
                 </div>
