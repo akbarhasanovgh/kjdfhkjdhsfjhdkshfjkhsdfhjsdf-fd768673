@@ -102,12 +102,12 @@ export default function LearnPage() {
   const { canPerformAction, tier } = useSubscription();
   const incrementUsage = useIncrementUsage();
 
-  const getLevelColor = (level: string | null) => {
+  const getLevelStyles = (level: string | null) => {
     switch (level) {
-      case "beginner": return "bg-green-500/10 text-green-600";
-      case "intermediate": return "bg-amber-500/10 text-amber-600";
-      case "advanced": return "bg-red-500/10 text-red-600";
-      default: return "bg-muted";
+      case "beginner": return "bg-green-brand text-white";
+      case "intermediate": return "bg-yellow-brand text-foreground";
+      case "advanced": return "bg-coral text-white";
+      default: return "bg-secondary";
     }
   };
 
@@ -125,6 +125,7 @@ export default function LearnPage() {
   const regularCourses = filteredCourses.filter((c) => !c.is_featured);
 
   const getVideoCount = (courseId: string) => videoCounts?.[courseId] || 0;
+  
   // Dictionary functions
   const searchDictionary = async (word: string) => {
     if (!word.trim()) return;
@@ -186,9 +187,9 @@ export default function LearnPage() {
   };
 
   const tabs = [
-    { id: "learn" as const, label: "Learn Here", icon: PlayCircle, color: "text-blue-500" },
-    { id: "dictionary" as const, label: "Dictionary", icon: Languages, color: "text-orange-500" },
-    { id: "external" as const, label: "External Courses", icon: ExternalLink, color: "text-green-500" },
+    { id: "learn" as const, label: "Learn Here", icon: PlayCircle, color: "bg-blue-brand" },
+    { id: "dictionary" as const, label: "Dictionary", icon: Languages, color: "bg-coral" },
+    { id: "external" as const, label: "External", icon: ExternalLink, color: "bg-green-brand" },
   ];
 
   const handleTabChange = (tab: ActiveTab) => {
@@ -199,174 +200,125 @@ export default function LearnPage() {
 
   return (
     <SidebarLayout>
-      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+      <div className="min-h-screen">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <GraduationCap className="h-8 w-8 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold">Learn</h1>
-              <p className="text-muted-foreground text-sm sm:text-base">
-                Your comprehensive learning center
-              </p>
-            </div>
-          </div>
-
-          {/* Tab Buttons */}
-          <div className="flex flex-wrap gap-2">
-            {tabs.map((tab) => (
-              <Button
-                key={tab.id}
-                variant={activeTab === tab.id ? "default" : "outline"}
-                onClick={() => handleTabChange(tab.id)}
-                className={cn(
-                  "gap-2 transition-all",
-                  activeTab === tab.id && "shadow-md"
-                )}
-              >
-                <tab.icon className={cn("h-4 w-4", activeTab !== tab.id && tab.color)} />
-                <span className="hidden sm:inline">{tab.label}</span>
-                <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
-              </Button>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Learn Here Section */}
-        {activeTab === "learn" && (
-          <motion.div
-            key="learn"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-          >
-            {/* Search and Filters */}
-            <div className="flex flex-wrap gap-4 items-center mb-6">
-              <div className="relative flex-1 min-w-[250px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search courses..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                {allCategories.map((cat) => (
-                  <Button
-                    key={cat}
-                    variant={selectedCategory === cat ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory(cat)}
-                  >
-                    {cat}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {isLoadingCourses && (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            )}
-
-            {/* Featured Courses */}
-            {!isLoadingCourses && featuredCourses.length > 0 && (
-              <section className="mb-8">
-                <div className="flex items-center gap-2 mb-4">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  <h2 className="text-xl font-semibold">Featured Courses</h2>
+        <div className="border-b-2 border-foreground bg-green-brand text-white">
+          <div className="p-6 sm:p-10 max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-14 h-14 bg-white flex items-center justify-center">
+                  <GraduationCap className="w-7 h-7 text-green-brand" />
                 </div>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {featuredCourses.map((course, i) => (
-                    <motion.div
-                      key={course.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.1 }}
+              </div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+                Learn
+              </h1>
+              <p className="text-white/80 max-w-xl text-base sm:text-lg">
+                Your comprehensive learning center for test prep and skills
+              </p>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="border-b-2 border-foreground bg-secondary">
+          <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+            <div className="flex flex-wrap gap-2">
+              {tabs.map((tab) => (
+                <Button
+                  key={tab.id}
+                  variant={activeTab === tab.id ? "default" : "outline"}
+                  onClick={() => handleTabChange(tab.id)}
+                  className={cn(
+                    "gap-2 font-bold uppercase tracking-tight",
+                    activeTab === tab.id && "shadow-brutal-sm"
+                  )}
+                >
+                  <div className={cn(
+                    "w-5 h-5 flex items-center justify-center",
+                    activeTab !== tab.id && tab.color
+                  )}>
+                    <tab.icon className={cn(
+                      "h-4 w-4",
+                      activeTab !== tab.id ? "text-white" : ""
+                    )} />
+                  </div>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
+          {/* Learn Here Section */}
+          {activeTab === "learn" && (
+            <motion.div
+              key="learn"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              {/* Search and Filters */}
+              <div className="flex flex-wrap gap-4 items-center mb-6">
+                <div className="relative flex-1 min-w-[250px]">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Search courses..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-12 h-12"
+                  />
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  {allCategories.map((cat) => (
+                    <Button
+                      key={cat}
+                      variant={selectedCategory === cat ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedCategory(cat)}
+                      className="font-bold uppercase text-xs"
                     >
-                      <Link to={`/learning/study/${course.id}`}>
-                        <Card className="overflow-hidden hover:shadow-xl transition-all group cursor-pointer h-full">
-                          <div className="aspect-video relative overflow-hidden bg-muted">
-                            {course.thumbnail_url ? (
-                              <img
-                                src={course.thumbnail_url}
-                                alt={course.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-                                <GraduationCap className="h-12 w-12 text-primary/50" />
-                              </div>
-                            )}
-                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <div className="bg-white rounded-full p-4">
-                                <Play className="h-8 w-8 text-primary fill-current" />
-                              </div>
-                            </div>
-                            <Badge className="absolute top-3 left-3 bg-primary">
-                              <Star className="h-3 w-3 mr-1 fill-current" />
-                              Featured
-                            </Badge>
-                          </div>
-                          <CardContent className="p-4">
-                            <h3 className="font-semibold text-lg mb-1 group-hover:text-primary transition-colors">
-                              {course.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                              {course.description || "No description available"}
-                            </p>
-                            <div className="flex flex-wrap gap-2 mb-3">
-                              {course.level && (
-                                <Badge variant="outline" className={getLevelColor(course.level)}>
-                                  {course.level}
-                                </Badge>
-                              )}
-                              {course.total_duration && (
-                                <Badge variant="outline" className="gap-1">
-                                  <Clock className="h-3 w-3" />
-                                  {course.total_duration}
-                                </Badge>
-                              )}
-                            </div>
-                            {/* Course Progress */}
-                            <CourseProgressBadge courseId={course.id} />
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">{course.instructor || "Unknown"}</span>
-                              <ChevronRight className="h-4 w-4 text-primary" />
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    </motion.div>
+                      {cat}
+                    </Button>
                   ))}
                 </div>
-              </section>
-            )}
+              </div>
 
-            {/* All Courses */}
-            {!isLoadingCourses && (
-              <section>
-                <h2 className="text-xl font-semibold mb-4">All Courses</h2>
-                {regularCourses.length > 0 ? (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    {regularCourses.map((course, i) => (
+              {isLoadingCourses && (
+                <div className="flex items-center justify-center py-20">
+                  <div className="w-16 h-16 bg-secondary flex items-center justify-center animate-pulse">
+                    <GraduationCap className="h-8 w-8 opacity-50" />
+                  </div>
+                </div>
+              )}
+
+              {/* Featured Courses */}
+              {!isLoadingCourses && featuredCourses.length > 0 && (
+                <section className="mb-10">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-8 h-8 bg-yellow-brand flex items-center justify-center">
+                      <Sparkles className="h-4 w-4 text-foreground" />
+                    </div>
+                    <h2 className="text-xl font-black uppercase tracking-tight">Featured Courses</h2>
+                  </div>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {featuredCourses.map((course, i) => (
                       <motion.div
                         key={course.id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.05 }}
+                        transition={{ delay: i * 0.1 }}
+                        whileHover={{ y: -6 }}
                       >
                         <Link to={`/learning/study/${course.id}`}>
-                          <Card className="overflow-hidden hover:shadow-lg transition-all group cursor-pointer h-full">
-                            <div className="aspect-video relative overflow-hidden bg-muted">
+                          <Card className="overflow-hidden hover:shadow-brutal transition-all duration-300 group cursor-pointer h-full">
+                            <div className="aspect-video relative overflow-hidden bg-muted border-b-2 border-foreground">
                               {course.thumbnail_url ? (
                                 <img
                                   src={course.thumbnail_url}
@@ -374,335 +326,440 @@ export default function LearnPage() {
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-                                  <GraduationCap className="h-8 w-8 text-primary/50" />
+                                <div className="w-full h-full flex items-center justify-center bg-secondary">
+                                  <GraduationCap className="h-12 w-12 opacity-30" />
                                 </div>
                               )}
-                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Play className="h-10 w-10 text-white" />
+                              <div className="absolute inset-0 bg-foreground/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="w-16 h-16 bg-white flex items-center justify-center">
+                                  <Play className="h-8 w-8 text-foreground fill-current" />
+                                </div>
                               </div>
+                              <Badge className="absolute top-3 left-3 bg-yellow-brand text-foreground font-bold">
+                                <Star className="h-3 w-3 mr-1 fill-current" />
+                                Featured
+                              </Badge>
                             </div>
-                            <CardContent className="p-3">
-                              <h3 className="font-medium text-sm mb-1 line-clamp-2 group-hover:text-primary transition-colors">
+                            <CardContent className="p-4">
+                              <h3 className="font-bold uppercase tracking-tight mb-2 group-hover:text-blue-brand transition-colors line-clamp-2">
                                 {course.title}
                               </h3>
-                              <div className="text-xs text-muted-foreground mb-2">
-                                <span>{course.instructor || "Unknown"}</span>
+                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                                {course.description || "No description available"}
+                              </p>
+                              <div className="flex flex-wrap gap-2 mb-3">
+                                {course.level && (
+                                  <Badge className={getLevelStyles(course.level)}>
+                                    {course.level}
+                                  </Badge>
+                                )}
+                                {course.total_duration && (
+                                  <Badge variant="outline" className="gap-1">
+                                    <Clock className="h-3 w-3" />
+                                    {course.total_duration}
+                                  </Badge>
+                                )}
                               </div>
-                              {/* Course Progress */}
-                              <CourseProgressBadge courseId={course.id} variant="compact" />
+                              <CourseProgressBadge courseId={course.id} />
+                              <div className="flex items-center justify-between text-sm mt-3 pt-3 border-t-2 border-foreground/10">
+                                <span className="text-muted-foreground text-xs uppercase tracking-wide">
+                                  {course.instructor || "Unknown"}
+                                </span>
+                                <ChevronRight className="h-4 w-4" />
+                              </div>
                             </CardContent>
                           </Card>
                         </Link>
                       </motion.div>
                     ))}
                   </div>
-                ) : filteredCourses.length === 0 && !featuredCourses.length ? (
-                  <Card>
-                    <CardContent className="p-12 text-center">
-                      <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                      <p className="text-muted-foreground">
-                        {dbCourses?.length === 0 
-                          ? "No courses added yet. Add courses from the admin panel."
-                          : "No courses found matching your search."
-                        }
-                      </p>
-                    </CardContent>
-                  </Card>
-                ) : null}
-              </section>
-            )}
-          </motion.div>
-        )}
+                </section>
+              )}
 
-        {/* External Courses Section */}
-        {activeTab === "external" && (
-          <motion.div
-            key="external"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-          >
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {externalCourses?.map((course, i) => (
-                <motion.div
-                  key={course.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.02 }}
-                >
-                  <Card className="h-full hover:shadow-lg transition-all">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <CardTitle className="text-base leading-tight">{course.title}</CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1">{course.provider}</p>
+              {/* All Courses */}
+              {!isLoadingCourses && (
+                <section>
+                  <h2 className="text-xl font-black uppercase tracking-tight mb-6">All Courses</h2>
+                  {regularCourses.length > 0 ? (
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                      {regularCourses.map((course, i) => (
+                        <motion.div
+                          key={course.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: Math.min(i * 0.03, 0.3) }}
+                          whileHover={{ y: -4 }}
+                        >
+                          <Link to={`/learning/study/${course.id}`}>
+                            <Card className="overflow-hidden hover:shadow-brutal transition-all duration-300 group cursor-pointer h-full">
+                              <div className="aspect-video relative overflow-hidden bg-muted border-b-2 border-foreground/20">
+                                {course.thumbnail_url ? (
+                                  <img
+                                    src={course.thumbnail_url}
+                                    alt={course.title}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center bg-secondary">
+                                    <GraduationCap className="h-8 w-8 opacity-30" />
+                                  </div>
+                                )}
+                                <div className="absolute inset-0 bg-foreground/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <Play className="h-10 w-10 text-white" />
+                                </div>
+                              </div>
+                              <CardContent className="p-3">
+                                <h3 className="font-bold text-sm uppercase tracking-tight mb-1 line-clamp-2 group-hover:text-blue-brand transition-colors">
+                                  {course.title}
+                                </h3>
+                                <div className="text-xs text-muted-foreground mb-2">
+                                  <span>{course.instructor || "Unknown"}</span>
+                                </div>
+                                <CourseProgressBadge courseId={course.id} variant="compact" />
+                              </CardContent>
+                            </Card>
+                          </Link>
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : filteredCourses.length === 0 && !featuredCourses.length ? (
+                    <Card className="border-2 border-foreground">
+                      <CardContent className="p-12 text-center">
+                        <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
+                          <BookOpen className="h-8 w-8 opacity-50" />
                         </div>
-                        {course.rating && (
-                          <Badge variant="secondary" className="gap-1 shrink-0">
-                            <Star className="h-3 w-3 fill-current" />
-                            {course.rating}
-                          </Badge>
-                        )}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex flex-wrap gap-2">
-                        {course.level && (
-                          <Badge className={getLevelColor(course.level)}>{course.level}</Badge>
-                        )}
-                        {course.is_free && <Badge variant="secondary">Free</Badge>}
-                        {course.duration && (
-                          <Badge variant="outline" className="gap-1">
-                            <Clock className="h-3 w-3" />
-                            {course.duration}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {course.description}
-                      </p>
-                      {course.link && (
-                        <Button variant="outline" size="sm" className="w-full" asChild>
-                          <a href={course.link} target="_blank" rel="noopener noreferrer">
-                            Visit Course <ExternalLink className="h-3 w-3 ml-1" />
-                          </a>
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-
-            {(!externalCourses || externalCourses.length === 0) && (
-              <Card>
-                <CardContent className="p-12 text-center">
-                  <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                  <p className="text-muted-foreground">
-                    No external courses available yet.
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </motion.div>
-        )}
-
-
-        {/* Dictionary Section */}
-        {activeTab === "dictionary" && (
-          <motion.div
-            key="dictionary"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            className="max-w-4xl"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              {user && tier === "free" && (
-                <UsageBadge usageType="dictionary_lookups" />
+                        <p className="font-bold uppercase tracking-tight mb-1">No Courses Found</p>
+                        <p className="text-muted-foreground text-sm">
+                          {dbCourses?.length === 0 
+                            ? "No courses added yet."
+                            : "Try adjusting your search."
+                          }
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ) : null}
+                </section>
               )}
-            </div>
+            </motion.div>
+          )}
 
-            {/* Search Form */}
-            <form onSubmit={handleDictSearch} className="mb-6">
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    value={searchWord}
-                    onChange={(e) => setSearchWord(e.target.value)}
-                    placeholder="Enter a word to look up..."
-                    className="pl-10"
-                  />
-                </div>
-                <Button type="submit" disabled={isDictLoading || !searchWord.trim()}>
-                  {isDictLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
-                </Button>
-              </div>
-            </form>
-
-            {/* Recent Searches */}
-            {recentSearches.length > 0 && !dictResults && !dictError && (
-              <Card className="mb-6">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Recent Searches</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {recentSearches.map((word) => (
-                      <Button
-                        key={word}
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSearchWord(word);
-                          searchDictionary(word);
-                        }}
-                      >
-                        {word}
-                      </Button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Error State */}
-            <AnimatePresence>
-              {dictError && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950/20">
-                    <CardContent className="p-6 text-center">
-                      <BookOpen className="h-12 w-12 mx-auto mb-4 text-amber-500" />
-                      <p className="text-amber-700 dark:text-amber-400">{dictError}</p>
-                      <p className="text-sm text-muted-foreground mt-2">
-                        Try checking your spelling or search for a different word
-                      </p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Dictionary Results */}
-            <AnimatePresence>
-              {dictResults && dictResults.map((entry, entryIndex) => (
-                <motion.div
-                  key={entryIndex}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: entryIndex * 0.1 }}
-                >
-                  <Card className="mb-6">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <CardTitle className="text-3xl font-bold">{entry.word}</CardTitle>
-                          {entry.phonetic && (
-                            <p className="text-lg text-muted-foreground mt-1">{entry.phonetic}</p>
+          {/* External Courses Section */}
+          {activeTab === "external" && (
+            <motion.div
+              key="external"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide mb-6">
+                {externalCourses?.length || 0} External Courses
+              </p>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {externalCourses?.map((course, i) => (
+                  <motion.div
+                    key={course.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(i * 0.03, 0.3) }}
+                    whileHover={{ y: -4 }}
+                  >
+                    <Card className="h-full hover:shadow-brutal transition-all duration-300">
+                      <CardHeader className="pb-3 border-b-2 border-foreground/10">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <CardTitle className="text-base font-bold uppercase tracking-tight leading-tight">
+                              {course.title}
+                            </CardTitle>
+                            <p className="text-sm text-muted-foreground mt-1">{course.provider}</p>
+                          </div>
+                          {course.rating && (
+                            <Badge className="bg-yellow-brand text-foreground shrink-0 gap-1">
+                              <Star className="h-3 w-3 fill-current" />
+                              {course.rating}
+                            </Badge>
                           )}
                         </div>
-                        {getAudioUrl(entry.phonetics) && (
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={() => playAudio(getAudioUrl(entry.phonetics))}
-                          >
-                            <Volume2 className="h-5 w-5" />
+                      </CardHeader>
+                      <CardContent className="space-y-4 p-4">
+                        <div className="flex flex-wrap gap-2">
+                          {course.level && (
+                            <Badge className={getLevelStyles(course.level)}>{course.level}</Badge>
+                          )}
+                          {course.is_free && (
+                            <Badge className="bg-green-brand text-white">Free</Badge>
+                          )}
+                          {course.duration && (
+                            <Badge variant="outline" className="gap-1">
+                              <Clock className="h-3 w-3" />
+                              {course.duration}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground line-clamp-2">
+                          {course.description}
+                        </p>
+                        {course.link && (
+                          <Button variant="outline" size="sm" className="w-full group" asChild>
+                            <a href={course.link} target="_blank" rel="noopener noreferrer">
+                              Visit Course 
+                              <ExternalLink className="h-3 w-3 ml-auto transition-transform group-hover:translate-x-0.5" />
+                            </a>
                           </Button>
                         )}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      {entry.meanings.map((meaning, meaningIndex) => (
-                        <div key={meaningIndex}>
-                          <Badge variant="secondary" className="mb-3 capitalize">
-                            {meaning.partOfSpeech}
-                          </Badge>
-                          
-                          <ol className="list-decimal list-inside space-y-3">
-                            {meaning.definitions.slice(0, 5).map((def, defIndex) => (
-                              <li key={defIndex} className="text-foreground">
-                                <span>{def.definition}</span>
-                                {def.example && (
-                                  <p className="ml-5 mt-1 text-muted-foreground italic">
-                                    "{def.example}"
-                                  </p>
-                                )}
-                              </li>
-                            ))}
-                          </ol>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
 
-                          {meaning.synonyms && meaning.synonyms.length > 0 && (
-                            <div className="mt-4">
-                              <p className="text-sm font-medium text-muted-foreground mb-2">Synonyms</p>
-                              <div className="flex flex-wrap gap-2">
-                                {meaning.synonyms.slice(0, 8).map((syn) => (
-                                  <Button
-                                    key={syn}
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-xs"
-                                    onClick={() => {
-                                      setSearchWord(syn);
-                                      searchDictionary(syn);
-                                    }}
-                                  >
-                                    {syn}
-                                  </Button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
+              {(!externalCourses || externalCourses.length === 0) && (
+                <Card className="border-2 border-foreground">
+                  <CardContent className="p-12 text-center">
+                    <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
+                      <BookOpen className="h-8 w-8 opacity-50" />
+                    </div>
+                    <p className="font-bold uppercase tracking-tight mb-1">No External Courses</p>
+                    <p className="text-muted-foreground text-sm">
+                      External courses will appear here when available.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </motion.div>
+          )}
 
-                          {meaning.antonyms && meaning.antonyms.length > 0 && (
-                            <div className="mt-4">
-                              <p className="text-sm font-medium text-muted-foreground mb-2">Antonyms</p>
-                              <div className="flex flex-wrap gap-2">
-                                {meaning.antonyms.slice(0, 8).map((ant) => (
-                                  <Button
-                                    key={ant}
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-xs"
-                                    onClick={() => {
-                                      setSearchWord(ant);
-                                      searchDictionary(ant);
-                                    }}
-                                  >
-                                    {ant}
-                                  </Button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
+
+          {/* Dictionary Section */}
+          {activeTab === "dictionary" && (
+            <motion.div
+              key="dictionary"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-4xl"
+            >
+              <div className="flex items-center gap-2 mb-6">
+                {user && tier === "free" && (
+                  <UsageBadge usageType="dictionary_lookups" />
+                )}
+              </div>
+
+              {/* Search Form */}
+              <form onSubmit={handleDictSearch} className="mb-6">
+                <div className="flex gap-3">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                      value={searchWord}
+                      onChange={(e) => setSearchWord(e.target.value)}
+                      placeholder="Enter a word to look up..."
+                      className="pl-12 h-12"
+                    />
+                  </div>
+                  <Button type="submit" disabled={isDictLoading || !searchWord.trim()} className="h-12 px-6">
+                    {isDictLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Search"}
+                  </Button>
+                </div>
+              </form>
+
+              {/* Recent Searches */}
+              {recentSearches.length > 0 && !dictResults && !dictError && (
+                <Card className="mb-6 border-2 border-foreground/20">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+                      Recent Searches
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {recentSearches.map((word) => (
+                        <Button
+                          key={word}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSearchWord(word);
+                            searchDictionary(word);
+                          }}
+                        >
+                          {word}
+                        </Button>
                       ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
-                      {entry.origin && (
-                        <div className="pt-4 border-t">
-                          <p className="text-sm font-medium text-muted-foreground mb-1">Origin</p>
-                          <p className="text-sm">{entry.origin}</p>
+              {/* Error State */}
+              <AnimatePresence>
+                {dictError && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    <Card className="border-2 border-yellow-brand bg-yellow-brand/10">
+                      <CardContent className="p-8 text-center">
+                        <div className="w-16 h-16 bg-yellow-brand flex items-center justify-center mx-auto mb-4">
+                          <BookOpen className="h-8 w-8 text-foreground" />
                         </div>
-                      )}
+                        <p className="font-bold uppercase tracking-tight mb-1">{dictError}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Try checking your spelling or search for a different word
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                      {entry.sourceUrls && entry.sourceUrls.length > 0 && (
-                        <div className="pt-4 border-t">
-                          <a
-                            href={entry.sourceUrls[0]}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-primary hover:underline flex items-center gap-1"
-                          >
-                            View source <ExternalLink className="h-3 w-3" />
-                          </a>
+              {/* Dictionary Results */}
+              <AnimatePresence>
+                {dictResults && dictResults.map((entry, entryIndex) => (
+                  <motion.div
+                    key={entryIndex}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: entryIndex * 0.1 }}
+                  >
+                    <Card className="mb-6 border-2 border-foreground">
+                      <CardHeader className="border-b-2 border-foreground/20">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <CardTitle className="text-3xl font-black uppercase tracking-tight">
+                              {entry.word}
+                            </CardTitle>
+                            {entry.phonetic && (
+                              <p className="text-lg text-muted-foreground mt-1">{entry.phonetic}</p>
+                            )}
+                          </div>
+                          {getAudioUrl(entry.phonetics) && (
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-12 w-12"
+                              onClick={() => playAudio(getAudioUrl(entry.phonetics))}
+                            >
+                              <Volume2 className="h-5 w-5" />
+                            </Button>
+                          )}
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </AnimatePresence>
+                      </CardHeader>
+                      <CardContent className="space-y-6 p-6">
+                        {entry.meanings.map((meaning, meaningIndex) => (
+                          <div key={meaningIndex}>
+                            <Badge className="mb-3 capitalize bg-blue-brand text-white">
+                              {meaning.partOfSpeech}
+                            </Badge>
+                            
+                            <ol className="list-decimal list-inside space-y-3">
+                              {meaning.definitions.slice(0, 5).map((def, defIndex) => (
+                                <li key={defIndex} className="text-foreground">
+                                  <span>{def.definition}</span>
+                                  {def.example && (
+                                    <p className="ml-5 mt-1 text-muted-foreground italic text-sm">
+                                      "{def.example}"
+                                    </p>
+                                  )}
+                                </li>
+                              ))}
+                            </ol>
 
-            {/* Empty State */}
-            {!dictResults && !dictError && !isDictLoading && (
-              <Card>
-                <CardContent className="p-12 text-center">
-                  <BookOpen className="h-16 w-16 mx-auto mb-4 text-muted-foreground/50" />
-                  <h3 className="text-lg font-medium mb-2">Look up any English word</h3>
-                  <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                    Get definitions, pronunciation, examples, synonyms, and antonyms to build your vocabulary for standardized tests
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </motion.div>
-        )}
+                            {meaning.synonyms && meaning.synonyms.length > 0 && (
+                              <div className="mt-4 p-4 bg-secondary border-2 border-foreground/10">
+                                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">
+                                  Synonyms
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                  {meaning.synonyms.slice(0, 8).map((syn) => (
+                                    <Button
+                                      key={syn}
+                                      variant="outline"
+                                      size="sm"
+                                      className="text-xs"
+                                      onClick={() => {
+                                        setSearchWord(syn);
+                                        searchDictionary(syn);
+                                      }}
+                                    >
+                                      {syn}
+                                    </Button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {meaning.antonyms && meaning.antonyms.length > 0 && (
+                              <div className="mt-4 p-4 bg-secondary border-2 border-foreground/10">
+                                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">
+                                  Antonyms
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                  {meaning.antonyms.slice(0, 8).map((ant) => (
+                                    <Button
+                                      key={ant}
+                                      variant="outline"
+                                      size="sm"
+                                      className="text-xs"
+                                      onClick={() => {
+                                        setSearchWord(ant);
+                                        searchDictionary(ant);
+                                      }}
+                                    >
+                                      {ant}
+                                    </Button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+
+                        {entry.origin && (
+                          <div className="pt-4 border-t-2 border-foreground/10">
+                            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1">
+                              Origin
+                            </p>
+                            <p className="text-sm">{entry.origin}</p>
+                          </div>
+                        )}
+
+                        {entry.sourceUrls && entry.sourceUrls.length > 0 && (
+                          <div className="pt-4 border-t-2 border-foreground/10">
+                            <a
+                              href={entry.sourceUrls[0]}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm text-blue-brand hover:underline flex items-center gap-1 font-medium"
+                            >
+                              View source <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+
+              {/* Empty State */}
+              {!dictResults && !dictError && !isDictLoading && (
+                <Card className="border-2 border-foreground">
+                  <CardContent className="p-12 text-center">
+                    <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
+                      <BookOpen className="h-10 w-10 opacity-50" />
+                    </div>
+                    <h3 className="text-lg font-bold uppercase tracking-tight mb-2">
+                      Look Up Any Word
+                    </h3>
+                    <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                      Get definitions, pronunciation, examples, synonyms, and antonyms to build your vocabulary for standardized tests
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </motion.div>
+          )}
+        </div>
       </div>
     </SidebarLayout>
   );
