@@ -1,5 +1,5 @@
 import { ReactNode, memo } from "react";
-import { motion } from "framer-motion";
+import { motion, Transition } from "framer-motion";
 import { useLocation } from "react-router-dom";
 
 interface PageTransitionProps {
@@ -10,7 +10,7 @@ interface PageTransitionProps {
 const pageVariants = {
   initial: {
     opacity: 0,
-    y: 6,
+    y: 12,
   },
   animate: {
     opacity: 1,
@@ -18,14 +18,14 @@ const pageVariants = {
   },
   exit: {
     opacity: 0,
-    y: -6,
+    y: -8,
   },
 };
 
-const pageTransition = {
-  type: "tween" as const,
-  ease: "easeOut" as const,
-  duration: 0.18,
+const pageTransition: Transition = {
+  type: "tween",
+  ease: "easeOut",
+  duration: 0.3,
 };
 
 function PageTransitionComponent({ children, className }: PageTransitionProps) {
@@ -46,5 +46,4 @@ function PageTransitionComponent({ children, className }: PageTransitionProps) {
   );
 }
 
-// Memoize to prevent unnecessary re-renders
 export const PageTransition = memo(PageTransitionComponent);

@@ -17,7 +17,6 @@ interface SidebarLayoutProps {
 function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
   const { user, signOut } = useAuth();
   
-  // Track page views for analytics
   useTrackPageView();
 
   const handleSignOut = useCallback(() => {
@@ -26,28 +25,29 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full">
+      <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
         <SidebarInset className="flex-1 flex flex-col min-w-0">
-          {/* Header - Mobile optimized */}
+          {/* Header */}
           <header className={cn(
-            "h-14 sm:h-12 border-b border-border/40",
-            "flex items-center justify-between px-3 sm:px-4",
+            "h-16 sm:h-14 border-b border-border/30",
+            "flex items-center justify-between px-4 sm:px-6",
             "sticky top-0 z-40",
-            "bg-background/95 backdrop-blur-sm",
+            "bg-background/80 backdrop-blur-xl",
             "safe-area-inset"
           )}>
             <SidebarTrigger className={cn(
-              "h-10 w-10 sm:h-8 sm:w-8 rounded-md",
-              "hover:bg-accent/10 active:scale-95",
+              "h-10 w-10 rounded-xl",
+              "hover:bg-secondary active:scale-95",
               "transition-all duration-150",
-              "flex items-center justify-center"
+              "flex items-center justify-center",
+              "text-muted-foreground hover:text-foreground"
             )}>
-              <Menu className="h-5 w-5 sm:h-4 sm:w-4" />
+              <Menu className="h-5 w-5" />
             </SidebarTrigger>
             
             {user && (
-              <div className="flex items-center gap-1 sm:gap-2">
+              <div className="flex items-center gap-1">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Link to="/profile">
@@ -55,12 +55,13 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
                         variant="ghost" 
                         size="icon"
                         className={cn(
-                          "h-10 w-10 sm:h-8 sm:w-8 rounded-md",
-                          "hover:bg-accent/10 active:scale-95",
-                          "transition-all duration-150"
+                          "h-10 w-10 rounded-xl",
+                          "hover:bg-secondary active:scale-95",
+                          "transition-all duration-150",
+                          "text-muted-foreground hover:text-foreground"
                         )}
                       >
-                        <User className="h-5 w-5 sm:h-4 sm:w-4" />
+                        <User className="h-5 w-5" />
                       </Button>
                     </Link>
                   </TooltipTrigger>
@@ -74,12 +75,13 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
                       size="icon" 
                       onClick={handleSignOut}
                       className={cn(
-                        "h-10 w-10 sm:h-8 sm:w-8 rounded-md",
+                        "h-10 w-10 rounded-xl",
                         "hover:bg-destructive/10 hover:text-destructive active:scale-95",
-                        "transition-all duration-150"
+                        "transition-all duration-150",
+                        "text-muted-foreground"
                       )}
                     >
-                      <LogOut className="h-5 w-5 sm:h-4 sm:w-4" />
+                      <LogOut className="h-5 w-5" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">Sign Out</TooltipContent>
@@ -88,7 +90,7 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
             )}
           </header>
           
-          {/* Main Content - with proper overflow handling */}
+          {/* Main Content */}
           <main className="flex-1 overflow-auto scroll-smooth-container scrollbar-thin">
             <PageTransition>
               {children}
@@ -100,5 +102,4 @@ function SidebarLayoutComponent({ children }: SidebarLayoutProps) {
   );
 }
 
-// Memoize the layout to prevent unnecessary re-renders
 export const SidebarLayout = memo(SidebarLayoutComponent);
