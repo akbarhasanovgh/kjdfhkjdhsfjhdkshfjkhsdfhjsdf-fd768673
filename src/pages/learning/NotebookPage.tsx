@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { 
   Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2, 
   Search, FolderOpen, ChevronRight, ChevronDown, FolderPlus,
-  MoreHorizontal, Menu, X, Lock
+  MoreHorizontal, Menu, X, Lock, Sparkles, Crown
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -306,6 +306,102 @@ export default function NotebookPage() {
     setShowMoveDialog(true);
   }, []);
 
+  // Check if user is premium/elite for essay analysis
+  const isPremium = tier === "premium" || tier === "elite";
+
+  // Handle essay analysis - navigate to AI Advisor with hidden expert prompt
+  const handleAnalyseEssay = useCallback(() => {
+    if (!isPremium) {
+      toast.error("Essay analysis is a Premium feature. Upgrade to analyse your essays!");
+      return;
+    }
+
+    if (!content || content.trim().length < 100) {
+      toast.error("Please write your essay first (at least 100 characters)");
+      return;
+    }
+
+    // Strip HTML tags for plain text essay
+    const plainTextEssay = content
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (plainTextEssay.length < 100) {
+      toast.error("Please write more content in your essay before analysing");
+      return;
+    }
+
+    // Hidden expert prompt for comprehensive essay analysis
+    const hiddenPrompt = `You are an expert IELTS/TOEFL essay examiner and writing coach. Analyse the following essay comprehensively but in an encouraging, constructive manner. Do NOT be restrictive or limit creativity - instead, nurture the writer's unique voice while helping them improve.
+
+ANALYSIS STRUCTURE:
+
+1. **BAND DESCRIPTORS ANALYSIS**
+   - Task Achievement/Response (How well does the essay address the topic?)
+   - Provide estimated band score (1-9) with specific justification
+
+2. **COHERENCE & COHESION**
+   - Paragraph structure and logical flow
+   - Use of linking words and transitions
+   - Ideas progression and clarity
+
+3. **LEXICAL RESOURCE**
+   - Vocabulary range and accuracy
+   - Word choice appropriateness
+   - Collocations and idiomatic expressions
+
+4. **GRAMMATICAL RANGE & ACCURACY**
+   - Sentence structure variety
+   - Grammar accuracy
+   - Punctuation usage
+
+5. **STRUCTURE & PHRASING ANALYSIS**
+   - Introduction effectiveness
+   - Body paragraph development
+   - Conclusion strength
+   - Overall phrasing and style
+
+6. **REFLECTION & ARGUMENT QUALITY**
+   - Depth of analysis
+   - Personal insights
+   - Supporting examples
+
+7. **SPECIFIC IMPROVEMENT SUGGESTIONS**
+   For each issue found, provide:
+   - The exact quote from the essay
+   - What could be improved
+   - A rewritten example
+   (Be encouraging, not critical)
+
+8. **PRACTICE EXERCISES**
+   - 2-3 targeted exercises to improve weak areas
+   - Focus on the most impactful improvements
+
+9. **NEW VOCABULARY DICTIONARY**
+   - 5-7 advanced words relevant to the essay topic
+   - Include definition, example sentence, and usage tips
+
+10. **NEW ESSAY THEME SUGGESTION**
+    - Suggest a related topic for practice
+    - Include brief guidance on approach
+
+Remember: Be supportive and constructive. Celebrate strengths before addressing areas for improvement. The goal is to help the writer grow while maintaining their authentic voice.
+
+THE ESSAY TO ANALYSE:
+---
+${plainTextEssay}
+---`;
+
+    navigate("/advisor", {
+      state: {
+        initialMessage: "Please analyse my essay",
+        hiddenContext: hiddenPrompt,
+      },
+    });
+  }, [content, isPremium, navigate]);
+
   const totalNotes = notebooks?.length || 0;
   const matchingNotes = Object.values(groupedNotebooks).flat().length;
 
@@ -549,6 +645,34 @@ export default function NotebookPage() {
                       {currentNotebook.folder || "General"}
                     </Badge>
                   )}
+                  
+                  {/* Analyse My Essay button - only for Essays folder */}
+                  {currentNotebook.folder === "Essays" && (
+                    isPremium ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-primary/50 text-primary hover:bg-primary/10"
+                        onClick={handleAnalyseEssay}
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        <span className="hidden sm:inline">Analyse My Essay</span>
+                        <span className="sm:hidden">Analyse</span>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-amber-500/50 text-amber-600 hover:bg-amber-500/10"
+                        onClick={() => navigate("/pricing")}
+                      >
+                        <Crown className="h-4 w-4" />
+                        <span className="hidden sm:inline">Upgrade to Analyse</span>
+                        <span className="sm:hidden">Upgrade</span>
+                      </Button>
+                    )
+                  )}
+                  
                   <Button
                     variant="ghost"
                     size="icon"
