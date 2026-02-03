@@ -1,4 +1,4 @@
-import { useState, memo } from "react";
+import { useState, memo, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2, Bot, Lock, Crown } from "lucide-react";
+import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2, Bot, Crown } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
+import { useDebounce } from "@/hooks/useDebounce";
 
 export default function UniversitiesPage() {
   const { t } = useTranslation();
@@ -62,19 +63,27 @@ Your goal is to BUILD A REAL CONVERSATION and make the student feel supported. S
     country: country || undefined 
   });
 
-  const filteredUniversities = universities
-    ?.filter((uni) =>
-      uni.name.toLowerCase().includes(search.toLowerCase()) ||
-      uni.city?.toLowerCase().includes(search.toLowerCase())
-    )
-    .sort((a, b) => {
-      if (sortBy === "ranking") return (a.ranking || 999) - (b.ranking || 999);
-      if (sortBy === "tuition") return (a.tuition_usd || 0) - (b.tuition_usd || 0);
-      if (sortBy === "acceptance") return (b.acceptance_rate || 0) - (a.acceptance_rate || 0);
-      return 0;
-    });
+  // Debounce search for better performance
+  const debouncedSearch = useDebounce(search, 300);
 
-  const countries = [...new Set(universities?.map((u) => u.country))].sort();
+  const filteredUniversities = useMemo(() => {
+    return universities
+      ?.filter((uni) =>
+        uni.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        uni.city?.toLowerCase().includes(debouncedSearch.toLowerCase())
+      )
+      .sort((a, b) => {
+        if (sortBy === "ranking") return (a.ranking || 999) - (b.ranking || 999);
+        if (sortBy === "tuition") return (a.tuition_usd || 0) - (b.tuition_usd || 0);
+        if (sortBy === "acceptance") return (b.acceptance_rate || 0) - (a.acceptance_rate || 0);
+        return 0;
+      });
+  }, [universities, debouncedSearch, sortBy]);
+
+  const countries = useMemo(() => 
+    [...new Set(universities?.map((u) => u.country))].sort(),
+    [universities]
+  );
 
   return (
     <SidebarLayout>

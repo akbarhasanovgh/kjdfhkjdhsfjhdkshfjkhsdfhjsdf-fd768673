@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback, memo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -14,6 +14,7 @@ import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, 
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface Scholarship {
   id: string;
@@ -37,9 +38,12 @@ export default function ScholarshipsPage() {
   const [country, setCountry] = useState<string>("");
   const { user } = useAuth();
 
+  // Debounce search for better performance
+  const debouncedSearch = useDebounce(search, 300);
+
   const { data: scholarships, isLoading } = useScholarships({ 
     country: country || undefined,
-    search: search || undefined 
+    search: debouncedSearch || undefined 
   });
   const { data: savedIds } = useSavedScholarships();
   const { mutate: toggleSave } = useSaveScholarship();
@@ -100,7 +104,10 @@ ENGAGEMENT RULES:
     });
   };
 
-  const countries = [...new Set(scholarships?.flatMap((s) => s.countries || []))].sort();
+  const countries = useMemo(() => 
+    [...new Set(scholarships?.flatMap((s) => s.countries || []))].sort(),
+    [scholarships]
+  );
 
   return (
     <SidebarLayout>
