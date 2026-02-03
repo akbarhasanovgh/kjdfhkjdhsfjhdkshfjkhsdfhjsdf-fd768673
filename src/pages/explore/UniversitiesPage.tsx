@@ -1,24 +1,32 @@
 import { useState, memo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2, Bot } from "lucide-react";
+import { Search, ExternalLink, MapPin, DollarSign, GraduationCap, Building2, Bot, Lock, Crown } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
+import { toast } from "sonner";
+
 export default function UniversitiesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
+  const { tier, isPremium } = useSubscription();
 
   const handleGetRoadmap = (universityName: string) => {
+    if (!isPremium) {
+      toast.error("Upgrade to Premium or Elite to get personalized university roadmaps!");
+      return;
+    }
     // Hidden system prompt with detailed instructions
     const systemPrompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
 
@@ -187,15 +195,29 @@ Your goal is to BUILD A REAL CONVERSATION and make the student feel supported. S
 
                     {/* Actions - Always visible on mobile */}
                     <div className="flex flex-col gap-2 pt-1">
-                      <Button
-                        variant="default"
-                        size="sm"
-                        className="w-full min-h-[40px] text-sm gap-2"
-                        onClick={() => handleGetRoadmap(uni.name)}
-                      >
-                        <Bot className="h-4 w-4" />
-                        Get Roadmap
-                      </Button>
+                      {isPremium ? (
+                        <Button
+                          variant="default"
+                          size="sm"
+                          className="w-full min-h-[40px] text-sm gap-2"
+                          onClick={() => handleGetRoadmap(uni.name)}
+                        >
+                          <Bot className="h-4 w-4" />
+                          Get Roadmap
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full min-h-[40px] text-sm gap-2 border-amber-500/50 text-amber-600 hover:bg-amber-500/10"
+                          asChild
+                        >
+                          <Link to="/pricing">
+                            <Crown className="h-4 w-4" />
+                            Upgrade for Roadmap
+                          </Link>
+                        </Button>
+                      )}
                       {uni.website && (
                         <Button
                           variant="ghost"
