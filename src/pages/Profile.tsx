@@ -9,10 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState, useEffect } from "react";
-import { Loader2, Check, Award } from "lucide-react";
+import { Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -116,123 +118,264 @@ export default function Profile() {
     }));
   };
 
-  if (isLoading) return <Layout><div className="flex items-center justify-center min-h-[60vh]">Loading...</div></Layout>;
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
-      <div className="container max-w-2xl py-6 sm:py-12 px-4">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Your Profile</h1>
-        
-        {userBadges && userBadges.length > 0 && (
-          <Card className="mb-6 sm:mb-8">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-                <Award className="h-4 w-4 sm:h-5 sm:w-5" />
-                Your Badges
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {userBadges.map((ub) => {
-                  const Icon = getIcon(ub.badge.icon);
-                  return (
-                    <Badge key={ub.id} variant="secondary" className="gap-1 py-1 sm:py-1.5 px-2 sm:px-3 text-xs sm:text-sm">
-                      <Icon className="h-3 w-3 sm:h-4 sm:w-4" />
-                      {ub.badge.name}
-                    </Badge>
-                  );
-                })}
+      <div className="min-h-screen">
+        {/* Bauhaus Header */}
+        <div className="bg-pink-brand border-b-4 border-foreground">
+          <div className="container py-10 sm:py-12 md:py-16 px-4 max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex items-center gap-4 md:gap-6"
+            >
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
+                <User className="h-8 w-8 md:h-10 md:w-10 text-pink-brand" />
               </div>
-            </CardContent>
-          </Card>
-        )}
-        
-        <div className="space-y-5 sm:space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="text-sm">Your Country</Label>
-              <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
-                <SelectTrigger className="h-11"><SelectValue placeholder="Select country" /></SelectTrigger>
-                <SelectContent>
-                  <ScrollArea className="h-[300px]">
-                    {ALL_COUNTRIES.map(c => (
-                      <SelectItem key={c} value={c}>{c}</SelectItem>
-                    ))}
-                  </ScrollArea>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-sm">Grade Level</Label>
-              <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
-                <SelectTrigger className="h-11"><SelectValue placeholder="Select grade" /></SelectTrigger>
-                <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
+              <div>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground">
+                  Your Profile
+                </h1>
+                <p className="text-foreground/80 font-medium mt-1">
+                  Tell us about yourself for personalized recommendations
+                </p>
+              </div>
+            </motion.div>
           </div>
+        </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm">Field of Interest</Label>
-            <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
-              <SelectTrigger className="h-11"><SelectValue placeholder="Select field" /></SelectTrigger>
-              <SelectContent>
-                <ScrollArea className="h-[300px]">
-                  {ALL_MAJORS.map(f => (
-                    <SelectItem key={f} value={f}>{f}</SelectItem>
-                  ))}
-                </ScrollArea>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="container max-w-3xl py-8 sm:py-12 px-4">
+          {/* Badges Section */}
+          {userBadges && userBadges.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1, duration: 0.3 }}
+            >
+              <Card className="mb-8 border-2 border-foreground hover:shadow-brutal transition-all duration-300">
+                <div className="h-2 bg-yellow-brand" />
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg flex items-center gap-3 font-black uppercase tracking-tight">
+                    <div className="w-10 h-10 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
+                      <Award className="h-5 w-5 text-foreground" />
+                    </div>
+                    Your Badges
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    {userBadges.map((ub) => {
+                      const Icon = getIcon(ub.badge.icon);
+                      return (
+                        <Badge 
+                          key={ub.id} 
+                          className="gap-1.5 py-1.5 px-3 text-sm bg-foreground text-background font-bold border-2 border-foreground"
+                        >
+                          <Icon className="h-4 w-4" />
+                          {ub.badge.name}
+                        </Badge>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
 
-          <div className="space-y-2">
-            <Label className="text-sm">Target Countries ({formData.target_countries.length} selected)</Label>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {TARGET_COUNTRIES.map(c => (
-                <Button 
-                  key={c} 
-                  size="sm" 
-                  variant={formData.target_countries.includes(c) ? "default" : "outline"}
-                  onClick={() => toggleTargetCountry(c)}
-                  className="gap-1 h-8 text-xs sm:text-sm px-2 sm:px-3"
-                >
-                  {formData.target_countries.includes(c) && <Check className="h-3 w-3" />}
-                  {c}
-                </Button>
-              ))}
-            </div>
-          </div>
+          {/* Main Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.3 }}
+          >
+            <Card className="border-2 border-foreground">
+              <div className="h-2 bg-blue-brand" />
+              <CardContent className="pt-8 pb-8 px-6">
+                <div className="space-y-8">
+                  {/* Location Section */}
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-8 h-8 bg-coral border-2 border-foreground flex items-center justify-center">
+                        <MapPin className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="font-black uppercase tracking-tight">Location & Grade</h3>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-sm font-bold uppercase">Your Country</Label>
+                        <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
+                          <SelectTrigger className="h-12 border-2 border-foreground font-medium">
+                            <SelectValue placeholder="Select country" />
+                          </SelectTrigger>
+                          <SelectContent className="border-2 border-foreground">
+                            <ScrollArea className="h-[300px]">
+                              {ALL_COUNTRIES.map(c => (
+                                <SelectItem key={c} value={c} className="font-medium">{c}</SelectItem>
+                              ))}
+                            </ScrollArea>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-sm font-bold uppercase">Grade Level</Label>
+                        <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
+                          <SelectTrigger className="h-12 border-2 border-foreground font-medium">
+                            <SelectValue placeholder="Select grade" />
+                          </SelectTrigger>
+                          <SelectContent className="border-2 border-foreground">
+                            {GRADES.map(g => <SelectItem key={g} value={g} className="font-medium">{g}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label className="text-sm">SAT Score</Label>
-              <Input type="number" placeholder="1600" value={formData.sat_score} onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} className="h-11" />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-sm">IELTS Score</Label>
-              <Input type="number" step="0.5" placeholder="7.0" value={formData.ielts_score} onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} className="h-11" />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-sm">TOEFL Score</Label>
-              <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} className="h-11" />
-            </div>
-          </div>
+                  {/* Field of Interest */}
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
+                        <GraduationCap className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="font-black uppercase tracking-tight">Field of Interest</h3>
+                    </div>
+                    <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
+                      <SelectTrigger className="h-12 border-2 border-foreground font-medium">
+                        <SelectValue placeholder="Select your field of interest" />
+                      </SelectTrigger>
+                      <SelectContent className="border-2 border-foreground">
+                        <ScrollArea className="h-[300px]">
+                          {ALL_MAJORS.map(f => (
+                            <SelectItem key={f} value={f} className="font-medium">{f}</SelectItem>
+                          ))}
+                        </ScrollArea>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-          <div className="space-y-2">
-            <Label className="text-sm">Extracurricular Activities</Label>
-            <Textarea 
-              placeholder="Enter your extracurricular activities (one per line)&#10;&#10;Example:&#10;President of Debate Club&#10;Volunteer at local food bank&#10;Personal tech blog"
-              value={formData.extracurriculars}
-              onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))}
-              className="min-h-[120px] resize-none"
-            />
-            <p className="text-xs text-muted-foreground">Add each activity on a new line. This helps AI Coach provide better recommendations.</p>
-          </div>
+                  {/* Target Countries */}
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-8 h-8 bg-blue-brand border-2 border-foreground flex items-center justify-center">
+                        <Target className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="font-black uppercase tracking-tight">
+                        Target Countries 
+                        <span className="text-muted-foreground font-medium ml-2">
+                          ({formData.target_countries.length} selected)
+                        </span>
+                      </h3>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {TARGET_COUNTRIES.map(c => (
+                        <Button 
+                          key={c} 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => toggleTargetCountry(c)}
+                          className={cn(
+                            "gap-1.5 h-9 text-xs sm:text-sm px-3 font-bold border-2 transition-all",
+                            formData.target_countries.includes(c) 
+                              ? "bg-blue-brand text-white border-blue-brand" 
+                              : "border-foreground hover:bg-secondary"
+                          )}
+                        >
+                          {formData.target_countries.includes(c) && <Check className="h-3 w-3" />}
+                          {c}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
 
-          <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-11">
-            {updateProfile.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Save Profile
-          </Button>
+                  {/* Test Scores */}
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-8 h-8 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
+                        <FileText className="h-4 w-4 text-foreground" />
+                      </div>
+                      <h3 className="font-black uppercase tracking-tight">Test Scores</h3>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-sm font-bold uppercase">SAT Score</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="1600" 
+                          value={formData.sat_score} 
+                          onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} 
+                          className="h-12 border-2 border-foreground font-medium" 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-sm font-bold uppercase">IELTS Score</Label>
+                        <Input 
+                          type="number" 
+                          step="0.5" 
+                          placeholder="7.0" 
+                          value={formData.ielts_score} 
+                          onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} 
+                          className="h-12 border-2 border-foreground font-medium" 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-sm font-bold uppercase">TOEFL Score</Label>
+                        <Input 
+                          type="number" 
+                          placeholder="100" 
+                          value={formData.toefl_score} 
+                          onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} 
+                          className="h-12 border-2 border-foreground font-medium" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Extracurriculars */}
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-8 h-8 bg-pink-brand border-2 border-foreground flex items-center justify-center">
+                        <Award className="h-4 w-4 text-foreground" />
+                      </div>
+                      <h3 className="font-black uppercase tracking-tight">Extracurricular Activities</h3>
+                    </div>
+                    <Textarea 
+                      placeholder="Enter your extracurricular activities (one per line)&#10;&#10;Example:&#10;President of Debate Club&#10;Volunteer at local food bank&#10;Personal tech blog"
+                      value={formData.extracurriculars}
+                      onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))}
+                      className="min-h-[140px] resize-none border-2 border-foreground font-medium"
+                    />
+                    <p className="text-xs text-muted-foreground mt-2 font-medium">
+                      Add each activity on a new line. This helps AI Coach provide better recommendations.
+                    </p>
+                  </div>
+
+                  {/* Save Button */}
+                  <Button 
+                    onClick={handleSave} 
+                    disabled={updateProfile.isPending} 
+                    className="w-full h-14 text-lg font-black uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                  >
+                    {updateProfile.isPending ? (
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="w-5 h-5 mr-2" />
+                    )}
+                    Save Profile
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
       </div>
     </Layout>
