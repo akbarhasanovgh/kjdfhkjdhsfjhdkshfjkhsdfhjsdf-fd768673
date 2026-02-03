@@ -16,11 +16,9 @@ const sizeClasses = {
 
 export function LoadingSpinner({ size = "md", className, text }: LoadingSpinnerProps) {
   return (
-    <div className={cn("flex items-center justify-center gap-2", className)}>
-      <div className={cn("animate-pulse text-foreground", sizeClasses[size])}>
-        <GraduationCap className="w-full h-full" />
-      </div>
-      {text && <span className="text-sm text-muted-foreground">{text}</span>}
+    <div className={cn("flex items-center justify-center gap-3", className)}>
+      <div className="w-6 h-6 border-2 border-foreground/20 border-t-foreground animate-spin" />
+      {text && <span className="text-sm text-muted-foreground font-bold uppercase tracking-wide">{text}</span>}
     </div>
   );
 }
@@ -34,22 +32,10 @@ export function FullPageLoader({ text }: { text?: string }) {
         transition={{ duration: 0.3 }}
         className="relative"
       >
-        {/* Main logo container */}
-        <div className={cn(
-          "relative w-16 h-16 rounded-2xl",
-          "bg-foreground",
-          "flex items-center justify-center",
-          "shadow-2xl shadow-foreground/20"
-        )}>
+        <div className="w-16 h-16 bg-foreground flex items-center justify-center">
           <motion.div
-            animate={{ 
-              scale: [1, 1.1, 1],
-            }}
-            transition={{ 
-              duration: 1.5, 
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
+            animate={{ scale: [1, 1.1, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
           >
             <GraduationCap className="w-8 h-8 text-background" />
           </motion.div>
@@ -61,7 +47,7 @@ export function FullPageLoader({ text }: { text?: string }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="mt-6 text-muted-foreground text-sm"
+          className="mt-6 text-muted-foreground text-sm font-bold uppercase tracking-wide"
         >
           {text}
         </motion.p>
@@ -70,58 +56,29 @@ export function FullPageLoader({ text }: { text?: string }) {
   );
 }
 
-// Logo loader for page transitions - centered and elegant
 export function LogoLoader() {
   return (
     <div className="flex-1 flex items-center justify-center min-h-[60vh]">
       <motion.div 
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="relative flex flex-col items-center"
+        className="flex flex-col items-center"
       >
-        {/* Subtle pulse ring */}
-        <motion.div 
-          className="absolute inset-0 flex items-center justify-center"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: [0, 0.3, 0], scale: [0.8, 1.3, 1.3] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
-        >
-          <div className="w-20 h-20 rounded-2xl bg-foreground/10" />
-        </motion.div>
-        
-        {/* Logo container */}
-        <div className={cn(
-          "relative w-14 h-14 rounded-2xl",
-          "bg-foreground",
-          "flex items-center justify-center",
-          "shadow-xl shadow-foreground/15"
-        )}>
-          <motion.div
-            animate={{ 
-              scale: [1, 1.08, 1],
-            }}
-            transition={{ 
-              duration: 1.5, 
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            <GraduationCap className="w-7 h-7 text-background" />
-          </motion.div>
+        <div className="relative">
+          <div className="w-16 h-16 border-4 border-foreground/10 border-t-foreground animate-spin absolute inset-0" />
+          <div className="w-16 h-16 bg-foreground flex items-center justify-center">
+            <GraduationCap className="w-8 h-8 text-background" />
+          </div>
         </div>
         
-        {/* Brand text */}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mt-5 flex flex-col items-center"
+          className="mt-6 flex flex-col items-center"
         >
-          <span className="text-base font-semibold text-foreground">
-            EduPath
-          </span>
-          <span className="text-xs text-muted-foreground mt-0.5">
+          <span className="text-sm font-black uppercase tracking-widest text-muted-foreground">
             Loading...
           </span>
         </motion.div>
