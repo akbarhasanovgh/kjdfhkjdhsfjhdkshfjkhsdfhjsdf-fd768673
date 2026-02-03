@@ -245,53 +245,56 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Header */}
+        {/* Header - Responsive */}
         <div className="border-b-2 border-foreground bg-blue-brand text-white">
-          <div className="p-6 sm:p-10 max-w-7xl mx-auto">
+          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-white flex items-center justify-center">
-                  <Building2 className="h-7 w-7 text-blue-brand" />
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
+                  <Building2 className="h-6 w-6 sm:h-7 sm:w-7 text-blue-brand" />
                 </div>
               </div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
                 {t("universities.title")}
               </h1>
-              <p className="text-white/80 max-w-xl text-base sm:text-lg">
+              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
                 {t("universities.subtitle")}
               </p>
             </motion.div>
           </div>
         </div>
 
-        {/* Filters Section */}
+        {/* Filters Section - Stack on mobile */}
         <div className="border-b-2 border-foreground bg-secondary">
-          <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+          <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.1 }}
-              className="flex flex-col sm:flex-row gap-3"
+              className="flex flex-col gap-3"
             >
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              {/* Search - Full width on mobile */}
+              <div className="relative">
+                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                 <Input
                   placeholder={t("universities.searchPlaceholder")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-12 h-12 text-base"
+                  className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base"
                 />
               </div>
-              <div className="flex gap-3">
+              
+              {/* Filters - Side by side */}
+              <div className="flex gap-2 sm:gap-3">
                 <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-12">
+                  <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
                     <SelectValue placeholder={t("universities.allCountries")} />
                   </SelectTrigger>
-                  <SelectContent className="z-50 bg-popover">
+                  <SelectContent className="z-50 bg-popover max-h-[50vh]">
                     <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
                     {countries.filter(Boolean).map((c) => (
                       <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -299,7 +302,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                   </SelectContent>
                 </Select>
                 <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-12">
+                  <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
                     <SelectValue placeholder={t("universities.ranking")} />
                   </SelectTrigger>
                   <SelectContent className="z-50 bg-popover">
@@ -314,16 +317,16 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
+        <div className="p-3 sm:p-4 lg:p-6 xl:p-10 max-w-7xl mx-auto">
           {/* Results count */}
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="flex items-center justify-between mb-6"
+            className="flex items-center justify-between mb-4 sm:mb-6"
           >
-            <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide">
-              {filteredUniversities?.length || 0} Universities Found
+            <p className="text-xs sm:text-sm text-muted-foreground font-bold uppercase tracking-wide">
+              {filteredUniversities?.length || 0} Universities
             </p>
           </motion.div>
 
@@ -331,7 +334,8 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
             <LogoLoader />
           ) : visibleUniversities && visibleUniversities.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Responsive grid - 1 col on mobile, 2 on tablet, 3 on desktop */}
+              <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {visibleUniversities.map((uni, i) => (
                   <UniversityCard
                     key={uni.id}
@@ -348,7 +352,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
               {hasMore && (
                 <div 
                   ref={loadMoreRef}
-                  className="flex items-center justify-center py-8"
+                  className="flex items-center justify-center py-6 sm:py-8"
                 >
                   <div className="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
                 </div>
@@ -358,13 +362,13 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-20"
+              className="text-center py-12 sm:py-20"
             >
-              <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                <Building2 className="h-10 w-10 opacity-50" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                <Building2 className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
               </div>
-              <p className="font-bold uppercase tracking-tight text-lg mb-2">No Universities Found</p>
-              <p className="text-muted-foreground">{t("universities.noUniversities")}</p>
+              <p className="font-bold uppercase tracking-tight text-base sm:text-lg mb-2">No Universities Found</p>
+              <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>
             </motion.div>
           )}
         </div>

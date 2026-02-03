@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -13,6 +14,7 @@ import {
   CheckCircle2,
   Clock,
   ChevronUp,
+  ChevronDown,
   FileText,
   Save,
   Trash2,
@@ -25,6 +27,11 @@ import {
   Crown,
   Bot,
   Code,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -41,7 +48,8 @@ import {
 import { useSyncNoteToNotebook } from "@/hooks/useSyncNotesToNotebook";
 import { CodeCompiler } from "@/components/learning/CodeCompiler";
 import { CourseAIHelper } from "@/components/learning/CourseAIHelper";
-import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { useResponsive, useSwipeGesture } from "@/hooks/useResponsive";
 
 // Declare global YT type for YouTube iframe API
 declare global {
@@ -56,6 +64,8 @@ export default function CoursePlayerPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { canAccessCodeCompiler, tier } = useSubscription();
+  const { isMobile, isTablet, isLandscape } = useResponsive();
+  
   const notesRef = useRef<HTMLTextAreaElement>(null);
   const playerRef = useRef<any>(null);
   const watchTimeIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -66,11 +76,13 @@ export default function CoursePlayerPage() {
   const updateProgressRef = useRef<any>(null);
 
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
-  const [showPlaylist, setShowPlaylist] = useState(true);
+  const [showPlaylist, setShowPlaylist] = useState(false);
   const [noteContent, setNoteContent] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [activeBottomTab, setActiveBottomTab] = useState<"notes" | "ai" | "code">("notes");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showTools, setShowTools] = useState(true);
 
   // Fetch course and videos from database
   const { data: courseData, isLoading, error } = useLearningCourse(courseId || "");
@@ -89,7 +101,13 @@ export default function CoursePlayerPage() {
   // Check if this course has code compiler AND user can access it
   const showCodeCompiler = course?.has_code_compiler && canAccessCodeCompiler;
 
-  // Keep refs updated with latest values (no re-renders triggered)
+  // Swipe gestures for mobile video navigation
+  const swipeHandlers = useSwipeGesture(
+    () => handleNextVideo(), // Swipe left = next
+    () => handlePrevVideo()  // Swipe right = previous
+  );
+
+  // Keep refs updated with latest values
   useEffect(() => {
     updateProgressRef.current = updateProgress;
   }, [updateProgress]);
@@ -102,7 +120,7 @@ export default function CoursePlayerPage() {
     currentVideoIdRef.current = currentVideo?.id || null;
   }, [currentVideo?.id]);
 
-  // Update base watch time when progress data loads (but don't trigger player recreation)
+  // Update base watch time when progress data loads
   useEffect(() => {
     if (currentVideo && progress) {
       const videoProgress = progress.find(p => p.video_id === currentVideo.id);
@@ -120,7 +138,6 @@ export default function CoursePlayerPage() {
     
     const totalWatchedSeconds = baseWatchTimeRef.current + accumulatedWatchTimeRef.current;
     
-    // Only save if we have at least 5 seconds of new watch time
     if (accumulatedWatchTimeRef.current >= 5) {
       mutate({
         courseId: cId,
@@ -130,11 +147,10 @@ export default function CoursePlayerPage() {
       baseWatchTimeRef.current = totalWatchedSeconds;
       accumulatedWatchTimeRef.current = 0;
     }
-  }, []); // No dependencies - uses refs
+  }, []);
 
-  // Initialize YouTube Player API (only once)
+  // Initialize YouTube Player API
   useEffect(() => {
-    // Load YouTube iframe API script
     if (!window.YT) {
       const tag = document.createElement("script");
       tag.src = "https://www.youtube.com/iframe_api";
@@ -146,7 +162,6 @@ export default function CoursePlayerPage() {
       setIsPlayerReady(true);
     };
 
-    // If YT is already loaded
     if (window.YT && window.YT.Player) {
       setIsPlayerReady(true);
     }
@@ -158,53 +173,43 @@ export default function CoursePlayerPage() {
     };
   }, []);
 
-  // Create/recreate player ONLY when video ID changes
+  // Create/recreate player when video ID changes
   useEffect(() => {
     if (!isPlayerReady || !currentVideo?.youtube_video_id) return;
 
-    // Reset accumulated time for new video
     accumulatedWatchTimeRef.current = 0;
 
-    // Destroy existing player
     if (playerRef.current) {
       try {
         playerRef.current.destroy();
-      } catch (e) {
-        // Player might already be destroyed
-      }
+      } catch (e) {}
       playerRef.current = null;
     }
 
-    // Clear any existing interval
     if (watchTimeIntervalRef.current) {
       clearInterval(watchTimeIntervalRef.current);
       watchTimeIntervalRef.current = null;
     }
 
-    // Create new player
     playerRef.current = new window.YT.Player("youtube-player", {
       videoId: currentVideo.youtube_video_id,
       playerVars: {
         rel: 0,
         modestbranding: 1,
+        playsinline: 1, // Better mobile experience
       },
       events: {
         onStateChange: (event: any) => {
-          // 1 = playing, 2 = paused, 0 = ended
           if (event.data === 1) {
-            // Start tracking watch time (only if not already tracking)
             if (!watchTimeIntervalRef.current) {
               watchTimeIntervalRef.current = setInterval(() => {
                 accumulatedWatchTimeRef.current += 1;
-                
-                // Auto-save every 30 seconds of watching
                 if (accumulatedWatchTimeRef.current >= 30) {
                   saveWatchTime();
                 }
               }, 1000);
             }
           } else {
-            // Stop tracking and save
             if (watchTimeIntervalRef.current) {
               clearInterval(watchTimeIntervalRef.current);
               watchTimeIntervalRef.current = null;
@@ -221,9 +226,8 @@ export default function CoursePlayerPage() {
         watchTimeIntervalRef.current = null;
       }
     };
-  }, [isPlayerReady, currentVideo?.youtube_video_id, saveWatchTime]); // Only recreate on video change
+  }, [isPlayerReady, currentVideo?.youtube_video_id, saveWatchTime]);
 
-  // Save watch time when navigating away from video
   useEffect(() => {
     return () => {
       saveWatchTime();
@@ -242,12 +246,8 @@ export default function CoursePlayerPage() {
       sourceName,
       content: noteContent,
     }, {
-      onSuccess: () => {
-        toast.success("Note saved to Notebook!");
-      },
-      onError: () => {
-        toast.error("Failed to save to Notebook");
-      }
+      onSuccess: () => toast.success("Note saved to Notebook!"),
+      onError: () => toast.error("Failed to save to Notebook")
     });
   };
 
@@ -265,7 +265,7 @@ export default function CoursePlayerPage() {
       videoId: currentVideo.id,
       isCompleted: true,
     });
-    toast.success("Video marked as completed!");
+    toast.success("Video completed!");
   };
 
   const handleNextVideo = () => {
@@ -321,7 +321,7 @@ export default function CoursePlayerPage() {
   // Loading state
   if (isLoading) {
     return (
-      <SidebarLayout>
+      <SidebarLayout hideBottomNav>
         <div className="flex items-center justify-center h-[calc(100vh-3.5rem)]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -332,7 +332,7 @@ export default function CoursePlayerPage() {
   // Error or not found state
   if (error || !course) {
     return (
-      <SidebarLayout>
+      <SidebarLayout hideBottomNav>
         <div className="p-6 text-center py-20">
           <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
           <h2 className="text-xl font-semibold mb-2">Course not found</h2>
@@ -350,7 +350,7 @@ export default function CoursePlayerPage() {
   // No videos state
   if (videos.length === 0) {
     return (
-      <SidebarLayout>
+      <SidebarLayout hideBottomNav>
         <div className="p-6 text-center py-20">
           <Play className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
           <h2 className="text-xl font-semibold mb-2">{course.title}</h2>
@@ -365,334 +365,522 @@ export default function CoursePlayerPage() {
     );
   }
 
+  // Calculate video height based on device and tools
+  const getVideoHeight = () => {
+    if (isFullscreen) return "100vh";
+    if (isMobile) {
+      if (isLandscape) return "100vh";
+      return showTools ? "35vh" : "50vh";
+    }
+    const hasTools = course?.has_ai_helper || course?.has_code_compiler;
+    const maxHeight = hasTools 
+      ? (course?.video_max_height_with_tools_vh ?? 35) 
+      : (course?.video_max_height_vh ?? 50);
+    return `${maxHeight}vh`;
+  };
+
   return (
-    <SidebarLayout>
-      <div className="flex flex-col lg:flex-row h-[calc(100vh-3.5rem)]">
+    <SidebarLayout hideBottomNav>
+      <div className={cn(
+        "flex flex-col h-[calc(100vh-3.5rem)]",
+        "lg:flex-row"
+      )}>
         {/* Main Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Header */}
-          <div className="border-b p-4 flex items-center justify-between bg-card">
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={() => navigate("/learning/study")}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="font-semibold line-clamp-1">{course.title}</h1>
-                <p className="text-sm text-muted-foreground">
-                  Lesson {currentVideoIndex + 1} of {videos.length}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden md:flex items-center gap-2 text-sm">
-                <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden relative">
+          {/* Mobile Header */}
+          <div className={cn(
+            "flex items-center justify-between gap-2 p-3 border-b-2 border-foreground/10 bg-card",
+            "sm:p-4"
+          )}>
+            {/* Back button */}
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate("/learning")}
+              className="shrink-0 h-10 w-10"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+
+            {/* Title and progress - truncated on mobile */}
+            <div className="flex-1 min-w-0">
+              <h1 className="font-bold text-sm sm:text-base uppercase tracking-tight truncate">
+                {course.title}
+              </h1>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {currentVideoIndex + 1}/{videos.length}
+                </span>
+                <div className="flex-1 h-1 bg-secondary rounded-full overflow-hidden max-w-20">
                   <div
-                    className="h-full bg-primary transition-all"
+                    className="h-full bg-green-brand transition-all"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
-                <span className="text-muted-foreground">{progressPercent}%</span>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="lg:hidden"
-                onClick={() => setShowPlaylist(!showPlaylist)}
-              >
-                <List className="h-4 w-4 mr-2" />
-                Playlist
-              </Button>
-            </div>
-          </div>
-
-          {/* Video Player - dynamic size based on admin settings */}
-          {(() => {
-            const hasTools = course?.has_ai_helper || course?.has_code_compiler;
-            const maxHeight = hasTools 
-              ? (course?.video_max_height_with_tools_vh ?? 35) 
-              : (course?.video_max_height_vh ?? 50);
-            return (
-              <div 
-                className="aspect-video w-full bg-black" 
-                style={{ maxHeight: `${maxHeight}vh` }}
-              >
-                <div id="youtube-player" className="w-full h-full" />
-              </div>
-            );
-          })()}
-
-            {/* Video Controls */}
-            <div className="p-4 border-b bg-card">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-semibold text-lg">{currentVideo?.title}</h2>
-                  {currentVideo?.duration && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Clock className="h-4 w-4" />
-                      {currentVideo.duration}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handlePrevVideo}
-                    disabled={currentVideoIndex === 0}
-                  >
-                    Previous
-                  </Button>
-                  {!getVideoProgress(currentVideo?.id)?.is_completed ? (
-                    <Button size="sm" onClick={handleVideoComplete}>
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
-                      Mark Complete
-                    </Button>
-                  ) : (
-                    <Badge variant="secondary" className="gap-1">
-                      <CheckCircle2 className="h-4 w-4" />
-                      Completed
-                    </Badge>
-                  )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleNextVideo}
-                    disabled={currentVideoIndex === videos.length - 1}
-                  >
-                    Next
-                  </Button>
-                </div>
+                <span className="text-xs font-bold">{progressPercent}%</span>
               </div>
             </div>
 
-            {/* Bottom Section with Tabs */}
-            <div className="flex-1 overflow-hidden flex flex-col bg-muted/30 min-h-[200px]">
-              {/* Tab Buttons */}
-              <div className="flex border-b bg-card">
-                <button
-                  onClick={() => setActiveBottomTab("notes")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium transition-colors border-b-2 ${
-                    activeBottomTab === "notes"
-                      ? "border-primary text-primary bg-primary/5"
-                      : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  }`}
+            {/* Playlist trigger - Sheet on mobile, sidebar on desktop */}
+            <Sheet open={showPlaylist} onOpenChange={setShowPlaylist}>
+              <SheetTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="shrink-0 gap-1.5 lg:hidden h-10"
                 >
-                  <FileText className="h-4 w-4" />
-                  <span className="hidden sm:inline">Notes</span>
-                </button>
-                
-                {course?.has_ai_helper && (
-                  <button
-                    onClick={() => setActiveBottomTab("ai")}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium transition-colors border-b-2 ${
-                      activeBottomTab === "ai"
-                        ? "border-primary text-primary bg-primary/5"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }`}
-                  >
-                    <Bot className="h-4 w-4" />
-                    <span className="hidden sm:inline">AI Helper</span>
-                    {tier === "free" && (
-                      <Crown className="h-3 w-3 text-amber-500" />
-                    )}
-                  </button>
-                )}
-                
-                {course?.has_code_compiler && (
-                  <button
-                    onClick={() => setActiveBottomTab("code")}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium transition-colors border-b-2 ${
-                      activeBottomTab === "code"
-                        ? "border-primary text-primary bg-primary/5"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }`}
-                  >
-                    <Code className="h-4 w-4" />
-                    <span className="hidden sm:inline">Code</span>
-                    {!canAccessCodeCompiler && (
-                      <Crown className="h-3 w-3 text-amber-500" />
-                    )}
-                  </button>
-                )}
-              </div>
-
-              {/* Tab Content */}
-              <div className="flex-1 overflow-hidden">
-                {/* Notes Tab */}
-                {activeBottomTab === "notes" && (
-                  <div className="h-full flex flex-col">
-                    {user ? (
-                      <div className="flex-1 flex flex-col overflow-hidden p-4 gap-4">
-                        {/* Note Input */}
-                        <div className="space-y-2">
-                          <Textarea
-                            ref={notesRef}
-                            value={noteContent}
-                            onChange={(e) => setNoteContent(e.target.value)}
-                            placeholder="Write your notes here... Press Cmd/Ctrl + Enter to save"
-                            className="min-h-[80px] resize-none"
-                            onKeyDown={(e) => {
-                              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                                handleSaveNote();
-                              }
-                            }}
-                          />
-                          <div className="flex justify-between items-center">
-                            {editingNoteId && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setNoteContent("");
-                                  setEditingNoteId(null);
-                                }}
-                              >
-                                Cancel Edit
-                              </Button>
+                  <List className="h-4 w-4" />
+                  <span className="hidden xs:inline">List</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[85vw] sm:w-[400px] p-0">
+                <SheetHeader className="p-4 border-b-2 border-foreground/10">
+                  <SheetTitle className="text-left font-bold uppercase tracking-tight">
+                    Course Content
+                  </SheetTitle>
+                  <p className="text-sm text-muted-foreground text-left">
+                    {completedCount} of {videos.length} completed
+                  </p>
+                </SheetHeader>
+                <ScrollArea className="h-[calc(100vh-120px)]">
+                  <div className="p-3 space-y-1">
+                    {videos.map((video, index) => {
+                      const isCompleted = getVideoProgress(video.id)?.is_completed;
+                      const isCurrent = index === currentVideoIndex;
+                      
+                      return (
+                        <button
+                          key={video.id}
+                          onClick={() => {
+                            setCurrentVideoIndex(index);
+                            setShowPlaylist(false);
+                            setNoteContent("");
+                            setEditingNoteId(null);
+                          }}
+                          className={cn(
+                            "w-full text-left p-3 transition-all",
+                            "flex items-start gap-3",
+                            "border-2",
+                            isCurrent
+                              ? "border-foreground bg-secondary"
+                              : "border-transparent hover:bg-secondary/50"
+                          )}
+                        >
+                          <div className="mt-0.5 shrink-0">
+                            {isCompleted ? (
+                              <CheckCircle2 className="h-5 w-5 text-green-brand" />
+                            ) : isCurrent ? (
+                              <Play className="h-5 w-5 text-coral fill-current" />
+                            ) : (
+                              <Circle className="h-5 w-5 text-muted-foreground" />
                             )}
-                            <Button
-                              size="sm"
-                              onClick={handleSaveNote}
-                              disabled={!noteContent.trim() || savingNote}
-                              className="ml-auto"
-                            >
-                              {savingNote ? (
-                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                              ) : (
-                                <Save className="h-4 w-4 mr-2" />
-                              )}
-                              {editingNoteId ? "Update Note" : "Save Note"}
-                            </Button>
                           </div>
-                        </div>
-
-                        {/* Saved Notes */}
-                        <ScrollArea className="flex-1">
-                          <div className="space-y-3">
-                            {notes?.map((note) => (
-                              <Card key={note.id} className="bg-card">
-                                <CardContent className="p-3">
-                                  <p className="text-sm whitespace-pre-wrap">{note.content}</p>
-                                  <div className="flex items-center justify-between mt-2">
-                                    <span className="text-xs text-muted-foreground">
-                                      {format(new Date(note.updated_at), "MMM d, yyyy HH:mm")}
-                                    </span>
-                                    <div className="flex gap-1">
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-6 w-6"
-                                        onClick={() => handleSaveToNotebook(note.content)}
-                                        disabled={syncToNotebook.isPending}
-                                        title="Save to Notebook"
-                                      >
-                                        {syncToNotebook.isPending ? (
-                                          <Loader2 className="h-3 w-3 animate-spin" />
-                                        ) : (
-                                          <NotebookPen className="h-3 w-3" />
-                                        )}
-                                      </Button>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-6 w-6"
-                                        onClick={() => handleEditNote(note)}
-                                      >
-                                        <FileText className="h-3 w-3" />
-                                      </Button>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-6 w-6 text-destructive"
-                                        onClick={() => handleDeleteNote(note.id)}
-                                      >
-                                        <Trash2 className="h-3 w-3" />
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            ))}
-                            {(!notes || notes.length === 0) && (
-                              <p className="text-sm text-muted-foreground text-center py-4">
-                                No notes yet. Start taking notes while watching!
+                          <div className="flex-1 min-w-0">
+                            <p className={cn(
+                              "text-sm font-bold line-clamp-2",
+                              isCurrent && "text-foreground"
+                            )}>
+                              {video.title}
+                            </p>
+                            {video.duration && (
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {video.duration}
                               </p>
                             )}
                           </div>
-                        </ScrollArea>
-                      </div>
-                    ) : (
-                      <div className="flex-1 flex items-center justify-center p-4">
-                        <div className="text-center">
-                          <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                          <p className="text-muted-foreground mb-2">Sign in to take notes</p>
-                          <Link to="/auth">
-                            <Button size="sm">Sign In</Button>
-                          </Link>
-                        </div>
-                      </div>
-                    )}
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
+                </ScrollArea>
+              </SheetContent>
+            </Sheet>
 
-                {/* AI Helper Tab */}
-                {activeBottomTab === "ai" && course?.has_ai_helper && (
-                  <div className="h-full">
-                    <CourseAIHelper 
-                      courseName={course.title} 
-                      videoTitle={currentVideo?.title}
-                      embedded
-                    />
-                  </div>
-                )}
+            {/* Desktop playlist toggle */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPlaylist(!showPlaylist)}
+              className="hidden lg:flex gap-2"
+            >
+              <List className="h-4 w-4" />
+              Playlist
+            </Button>
+          </div>
 
-                {/* Code Compiler Tab */}
-                {activeBottomTab === "code" && course?.has_code_compiler && (
-                  <div className="h-full overflow-auto">
-                    {showCodeCompiler ? (
-                      <CodeCompiler className="rounded-none border-0" />
-                    ) : (
-                      <div className="flex items-center justify-center h-full p-4">
-                        <div className="text-center">
-                          <Lock className="h-8 w-8 mx-auto mb-3 text-amber-500" />
-                          <h3 className="font-semibold mb-2">Code Compiler - Premium Feature</h3>
-                          <p className="text-sm text-muted-foreground mb-4">
-                            Practice coding with our integrated compiler. Available for Premium and Elite users.
-                          </p>
-                          <Link to="/pricing">
-                            <Button className="gap-2">
-                              <Crown className="h-4 w-4" />
-                              Upgrade to Access
-                            </Button>
-                          </Link>
-                        </div>
-                      </div>
-                    )}
+          {/* Video Player with swipe gestures */}
+          <div 
+            className={cn(
+              "relative bg-foreground",
+              isFullscreen && "fixed inset-0 z-50"
+            )}
+            style={{ height: getVideoHeight() }}
+            {...(isMobile ? swipeHandlers : {})}
+          >
+            <div id="youtube-player" className="w-full h-full" />
+            
+            {/* Mobile video navigation overlay */}
+            {isMobile && (
+              <>
+                {/* Prev/Next tap zones */}
+                <button
+                  onClick={handlePrevVideo}
+                  disabled={currentVideoIndex === 0}
+                  className="absolute left-0 top-0 bottom-0 w-1/4 z-10 opacity-0"
+                  aria-label="Previous video"
+                />
+                <button
+                  onClick={handleNextVideo}
+                  disabled={currentVideoIndex === videos.length - 1}
+                  className="absolute right-0 top-0 bottom-0 w-1/4 z-10 opacity-0"
+                  aria-label="Next video"
+                />
+              </>
+            )}
+
+            {/* Fullscreen toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="absolute bottom-4 right-4 z-20 bg-foreground/50 text-white hover:bg-foreground/70"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-5 w-5" />
+              ) : (
+                <Maximize2 className="h-5 w-5" />
+              )}
+            </Button>
+          </div>
+
+          {/* Video Controls - Compact on mobile */}
+          <div className={cn(
+            "p-3 border-b-2 border-foreground/10 bg-card",
+            "sm:p-4"
+          )}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <h2 className="font-bold text-sm sm:text-lg line-clamp-2 uppercase tracking-tight">
+                  {currentVideo?.title}
+                </h2>
+                {currentVideo?.duration && (
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                    <Clock className="h-3 w-3" />
+                    {currentVideo.duration}
                   </div>
                 )}
+              </div>
+              
+              {/* Action buttons - horizontal scroll on mobile */}
+              <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-3 px-3 sm:mx-0 sm:px-0">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrevVideo}
+                  disabled={currentVideoIndex === 0}
+                  className="shrink-0 h-10"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span className="hidden sm:inline ml-1">Prev</span>
+                </Button>
+                
+                {!getVideoProgress(currentVideo?.id)?.is_completed ? (
+                  <Button 
+                    size="sm" 
+                    onClick={handleVideoComplete}
+                    className="shrink-0 h-10 bg-green-brand hover:bg-green-brand/90"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span className="ml-1.5">Complete</span>
+                  </Button>
+                ) : (
+                  <Badge className="shrink-0 h-10 px-3 bg-green-brand/20 text-green-brand border-2 border-green-brand font-bold">
+                    <CheckCircle2 className="h-4 w-4 mr-1.5" />
+                    Done
+                  </Badge>
+                )}
+                
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleNextVideo}
+                  disabled={currentVideoIndex === videos.length - 1}
+                  className="shrink-0 h-10"
+                >
+                  <span className="hidden sm:inline mr-1">Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           </div>
 
-        {/* Playlist Sidebar */}
+          {/* Tools Section Toggle for Mobile */}
+          {isMobile && (course?.has_ai_helper || course?.has_code_compiler) && (
+            <button
+              onClick={() => setShowTools(!showTools)}
+              className={cn(
+                "flex items-center justify-center gap-2 py-2 px-4",
+                "bg-secondary border-b-2 border-foreground/10",
+                "text-sm font-bold uppercase tracking-wide"
+              )}
+            >
+              {showTools ? (
+                <>
+                  <ChevronDown className="h-4 w-4" />
+                  Hide Tools
+                </>
+              ) : (
+                <>
+                  <ChevronUp className="h-4 w-4" />
+                  Show Tools
+                </>
+              )}
+            </button>
+          )}
+
+          {/* Bottom Section with Tabs */}
+          <AnimatePresence>
+            {(showTools || !isMobile) && (
+              <motion.div
+                initial={isMobile ? { height: 0 } : false}
+                animate={{ height: "auto" }}
+                exit={isMobile ? { height: 0 } : undefined}
+                className="flex-1 overflow-hidden flex flex-col bg-muted/30 min-h-[200px]"
+              >
+                {/* Tab Buttons - Scrollable on mobile */}
+                <div className="flex border-b-2 border-foreground/10 bg-card overflow-x-auto scrollbar-hide">
+                  <button
+                    onClick={() => setActiveBottomTab("notes")}
+                    className={cn(
+                      "flex-1 min-w-[100px] flex items-center justify-center gap-2 py-3 px-4",
+                      "text-sm font-bold uppercase tracking-wide transition-colors border-b-2",
+                      activeBottomTab === "notes"
+                        ? "border-coral text-foreground bg-coral/5"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    <FileText className="h-4 w-4 shrink-0" />
+                    <span>Notes</span>
+                  </button>
+                  
+                  {course?.has_ai_helper && (
+                    <button
+                      onClick={() => setActiveBottomTab("ai")}
+                      className={cn(
+                        "flex-1 min-w-[100px] flex items-center justify-center gap-2 py-3 px-4",
+                        "text-sm font-bold uppercase tracking-wide transition-colors border-b-2",
+                        activeBottomTab === "ai"
+                          ? "border-blue-brand text-foreground bg-blue-brand/5"
+                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      )}
+                    >
+                      <Bot className="h-4 w-4 shrink-0" />
+                      <span>AI</span>
+                      {tier === "free" && (
+                        <Crown className="h-3 w-3 text-yellow-brand shrink-0" />
+                      )}
+                    </button>
+                  )}
+                  
+                  {course?.has_code_compiler && (
+                    <button
+                      onClick={() => setActiveBottomTab("code")}
+                      className={cn(
+                        "flex-1 min-w-[100px] flex items-center justify-center gap-2 py-3 px-4",
+                        "text-sm font-bold uppercase tracking-wide transition-colors border-b-2",
+                        activeBottomTab === "code"
+                          ? "border-green-brand text-foreground bg-green-brand/5"
+                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      )}
+                    >
+                      <Code className="h-4 w-4 shrink-0" />
+                      <span>Code</span>
+                      {!canAccessCodeCompiler && (
+                        <Crown className="h-3 w-3 text-yellow-brand shrink-0" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {/* Tab Content */}
+                <div className="flex-1 overflow-hidden">
+                  {/* Notes Tab */}
+                  {activeBottomTab === "notes" && (
+                    <div className="h-full flex flex-col">
+                      {user ? (
+                        <div className="flex-1 flex flex-col overflow-hidden p-3 sm:p-4 gap-3">
+                          {/* Note Input */}
+                          <div className="space-y-2">
+                            <Textarea
+                              ref={notesRef}
+                              value={noteContent}
+                              onChange={(e) => setNoteContent(e.target.value)}
+                              placeholder="Write your notes here..."
+                              className="min-h-[60px] sm:min-h-[80px] resize-none text-sm"
+                              onKeyDown={(e) => {
+                                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                                  handleSaveNote();
+                                }
+                              }}
+                            />
+                            <div className="flex justify-between items-center">
+                              {editingNoteId && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    setNoteContent("");
+                                    setEditingNoteId(null);
+                                  }}
+                                  className="h-9"
+                                >
+                                  Cancel
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                onClick={handleSaveNote}
+                                disabled={!noteContent.trim() || savingNote}
+                                className="ml-auto h-9"
+                              >
+                                {savingNote ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Save className="h-4 w-4" />
+                                )}
+                                <span className="ml-1.5">{editingNoteId ? "Update" : "Save"}</span>
+                              </Button>
+                            </div>
+                          </div>
+
+                          {/* Saved Notes */}
+                          <ScrollArea className="flex-1">
+                            <div className="space-y-2">
+                              {notes?.map((note) => (
+                                <Card key={note.id} className="bg-card border-2 border-foreground/10">
+                                  <CardContent className="p-3">
+                                    <p className="text-sm whitespace-pre-wrap">{note.content}</p>
+                                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-foreground/10">
+                                      <span className="text-xs text-muted-foreground">
+                                        {format(new Date(note.updated_at), "MMM d, HH:mm")}
+                                      </span>
+                                      <div className="flex gap-1">
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="h-7 w-7"
+                                          onClick={() => handleSaveToNotebook(note.content)}
+                                          disabled={syncToNotebook.isPending}
+                                        >
+                                          {syncToNotebook.isPending ? (
+                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                          ) : (
+                                            <NotebookPen className="h-3.5 w-3.5" />
+                                          )}
+                                        </Button>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="h-7 w-7"
+                                          onClick={() => handleEditNote(note)}
+                                        >
+                                          <FileText className="h-3.5 w-3.5" />
+                                        </Button>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className="h-7 w-7 text-destructive"
+                                          onClick={() => handleDeleteNote(note.id)}
+                                        >
+                                          <Trash2 className="h-3.5 w-3.5" />
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              ))}
+                              {(!notes || notes.length === 0) && (
+                                <p className="text-sm text-muted-foreground text-center py-6">
+                                  No notes yet. Start taking notes while watching!
+                                </p>
+                              )}
+                            </div>
+                          </ScrollArea>
+                        </div>
+                      ) : (
+                        <div className="flex-1 flex items-center justify-center p-4">
+                          <div className="text-center">
+                            <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                            <p className="text-muted-foreground mb-3 text-sm">Sign in to take notes</p>
+                            <Link to="/auth">
+                              <Button size="sm">Sign In</Button>
+                            </Link>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* AI Helper Tab */}
+                  {activeBottomTab === "ai" && course?.has_ai_helper && (
+                    <div className="h-full">
+                      <CourseAIHelper 
+                        courseName={course.title} 
+                        videoTitle={currentVideo?.title}
+                        embedded
+                      />
+                    </div>
+                  )}
+
+                  {/* Code Compiler Tab */}
+                  {activeBottomTab === "code" && course?.has_code_compiler && (
+                    <div className="h-full overflow-auto">
+                      {showCodeCompiler ? (
+                        <CodeCompiler className="rounded-none border-0" />
+                      ) : (
+                        <div className="flex items-center justify-center h-full p-6">
+                          <div className="text-center max-w-xs">
+                            <Lock className="h-10 w-10 mx-auto mb-4 text-yellow-brand" />
+                            <h3 className="font-bold uppercase tracking-tight mb-2">Premium Feature</h3>
+                            <p className="text-sm text-muted-foreground mb-4">
+                              Practice coding with our integrated compiler.
+                            </p>
+                            <Link to="/pricing">
+                              <Button className="gap-2 bg-yellow-brand hover:bg-yellow-brand/90 text-foreground">
+                                <Crown className="h-4 w-4" />
+                                Upgrade
+                              </Button>
+                            </Link>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Desktop Playlist Sidebar */}
         <AnimatePresence>
-          {showPlaylist && (
+          {showPlaylist && !isMobile && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 320, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
-              className="border-l bg-card overflow-hidden flex flex-col"
+              className="border-l-2 border-foreground/10 bg-card overflow-hidden flex-col hidden lg:flex"
             >
-              <div className="p-4 border-b">
+              <div className="p-4 border-b-2 border-foreground/10">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">Course Content</h3>
+                  <h3 className="font-bold uppercase tracking-tight">Content</h3>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="lg:hidden"
                     onClick={() => setShowPlaylist(false)}
+                    className="h-8 w-8"
                   >
-                    <ChevronUp className="h-4 w-4" />
+                    <X className="h-4 w-4" />
                   </Button>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">
@@ -701,7 +889,7 @@ export default function CoursePlayerPage() {
               </div>
 
               <ScrollArea className="flex-1">
-                <div className="p-2">
+                <div className="p-2 space-y-1">
                   {videos.map((video, index) => {
                     const isCompleted = getVideoProgress(video.id)?.is_completed;
                     const isCurrent = index === currentVideoIndex;
@@ -714,36 +902,36 @@ export default function CoursePlayerPage() {
                           setNoteContent("");
                           setEditingNoteId(null);
                         }}
-                        className={`w-full text-left p-3 rounded-lg mb-1 transition-all ${
+                        className={cn(
+                          "w-full text-left p-3 transition-all",
+                          "flex items-start gap-3",
+                          "border-2",
                           isCurrent
-                            ? "bg-primary/10 border border-primary/20"
-                            : "hover:bg-muted"
-                        }`}
+                            ? "border-foreground bg-secondary"
+                            : "border-transparent hover:bg-secondary/50"
+                        )}
                       >
-                        <div className="flex items-start gap-3">
-                          <div className="mt-0.5">
-                            {isCompleted ? (
-                              <CheckCircle2 className="h-5 w-5 text-green-500" />
-                            ) : isCurrent ? (
-                              <Play className="h-5 w-5 text-primary fill-current" />
-                            ) : (
-                              <Circle className="h-5 w-5 text-muted-foreground" />
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p
-                              className={`text-sm font-medium line-clamp-2 ${
-                                isCurrent ? "text-primary" : ""
-                              }`}
-                            >
-                              {video.title}
+                        <div className="mt-0.5 shrink-0">
+                          {isCompleted ? (
+                            <CheckCircle2 className="h-5 w-5 text-green-brand" />
+                          ) : isCurrent ? (
+                            <Play className="h-5 w-5 text-coral fill-current" />
+                          ) : (
+                            <Circle className="h-5 w-5 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className={cn(
+                            "text-sm font-bold line-clamp-2",
+                            isCurrent && "text-foreground"
+                          )}>
+                            {video.title}
+                          </p>
+                          {video.duration && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {video.duration}
                             </p>
-                            {video.duration && (
-                              <p className="text-xs text-muted-foreground mt-1">
-                                {video.duration}
-                              </p>
-                            )}
-                          </div>
+                          )}
                         </div>
                       </button>
                     );
