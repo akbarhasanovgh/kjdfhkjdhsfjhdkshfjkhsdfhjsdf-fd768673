@@ -88,7 +88,11 @@ export default function Dashboard() {
         <Crown className="w-3 h-3 mr-1" /> Premium
       </Badge>
     );
-    return <Badge className="bg-secondary font-bold uppercase border-2 border-foreground">Free</Badge>;
+    return (
+      <Badge className="bg-secondary font-bold uppercase border-2 border-foreground">
+        <Zap className="w-3 h-3 mr-1" /> Free
+      </Badge>
+    );
   };
 
   const quickActions = [
