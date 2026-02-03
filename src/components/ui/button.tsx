@@ -5,24 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold ring-offset-background transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 uppercase tracking-wide",
   {
     variants: {
       variant: {
-        default: "bg-foreground text-background hover:bg-foreground/90 shadow-sm hover:shadow-md rounded-xl",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl",
-        outline: "border border-border/50 bg-background hover:bg-secondary hover:border-border rounded-xl",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-xl",
-        ghost: "hover:bg-secondary hover:text-foreground rounded-xl",
-        link: "text-foreground underline-offset-4 hover:underline",
-        accent: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-accent hover:shadow-lg rounded-xl",
+        default: "bg-foreground text-background border-2 border-foreground hover:bg-transparent hover:text-foreground",
+        destructive: "bg-destructive text-destructive-foreground border-2 border-destructive hover:bg-transparent hover:text-destructive",
+        outline: "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
+        secondary: "bg-secondary text-secondary-foreground border-2 border-secondary hover:bg-secondary/80",
+        ghost: "hover:bg-secondary hover:text-foreground border-2 border-transparent",
+        link: "text-foreground underline-offset-4 hover:underline border-none",
+        coral: "bg-coral text-white border-2 border-coral hover:bg-transparent hover:text-coral",
+        blue: "bg-blue-brand text-white border-2 border-blue-brand hover:bg-transparent hover:text-blue-brand",
       },
       size: {
-        default: "h-10 px-5 py-2",
+        default: "h-11 px-6 py-2",
         sm: "h-9 px-4 text-sm",
-        lg: "h-12 px-6",
-        xl: "h-14 px-8 text-base",
-        icon: "h-10 w-10",
+        lg: "h-14 px-8",
+        xl: "h-16 px-10 text-base",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {

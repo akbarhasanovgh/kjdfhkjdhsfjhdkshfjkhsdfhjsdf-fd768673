@@ -4,16 +4,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center border-2 px-3 py-1 text-xs font-bold uppercase tracking-wide transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-foreground text-background hover:bg-foreground/80",
-        secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        outline: "text-foreground border-border/50",
-        accent: "border-transparent bg-accent text-accent-foreground hover:bg-accent/80",
-        success: "border-transparent bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20",
+        default: "border-foreground bg-foreground text-background",
+        secondary: "border-foreground/30 bg-secondary text-secondary-foreground",
+        destructive: "border-destructive bg-destructive text-destructive-foreground",
+        outline: "border-foreground text-foreground bg-transparent",
+        coral: "border-coral bg-coral text-white",
+        blue: "border-blue-brand bg-blue-brand text-white",
+        yellow: "border-yellow-brand bg-yellow-brand text-foreground",
+        pink: "border-pink-brand bg-pink-brand text-foreground",
+        success: "border-green-brand bg-green-brand text-white",
       },
     },
     defaultVariants: {
