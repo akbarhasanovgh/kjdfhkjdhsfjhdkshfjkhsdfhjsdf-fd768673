@@ -525,7 +525,7 @@ export default function MockTestsPage() {
                   <FileText className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase tracking-tight">
+                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">
                     Tests
                   </h1>
                   <p className="text-foreground/80 font-medium mt-1">
