@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, Users, BookOpen, Brain, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, ArrowUpRight } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 
@@ -83,11 +83,6 @@ const plans = [
   },
 ];
 
-const stats = [
-  { icon: Users, value: "2,000+", label: "Students trust us" },
-  { icon: BookOpen, value: "500+", label: "Universities covered" },
-  { icon: Brain, value: "10,000+", label: "AI sessions completed" },
-];
 
 const fadeInUp = {
   initial: { opacity: 0, y: 30 },
@@ -127,34 +122,12 @@ export default function PricingPage() {
                 <span className="text-coral">FUTURE</span>
               </h1>
               <p className="text-lg text-background/70 max-w-xl mx-auto leading-relaxed">
-                Join thousands of students who've already taken the first step toward their dream university.
+                Choose the plan that fits your needs and start your journey toward your dream university.
               </p>
             </motion.div>
           </div>
         </div>
 
-        {/* Stats Section */}
-        <div className="border-b-2 border-foreground bg-secondary">
-          <div className="container py-8 px-4 max-w-6xl mx-auto">
-            <motion.div
-              initial="initial"
-              animate="animate"
-              variants={staggerContainer}
-              className="grid grid-cols-3 gap-4 sm:gap-8"
-            >
-              {stats.map((stat, i) => (
-                <motion.div 
-                  key={i}
-                  variants={fadeInUp}
-                  className="text-center"
-                >
-                  <div className="text-2xl sm:text-3xl md:text-4xl font-black">{stat.value}</div>
-                  <p className="text-xs sm:text-sm text-muted-foreground uppercase tracking-wide font-medium">{stat.label}</p>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-        </div>
 
         {/* Pricing Cards */}
         <div className="container py-12 sm:py-20 px-4 max-w-6xl mx-auto">
