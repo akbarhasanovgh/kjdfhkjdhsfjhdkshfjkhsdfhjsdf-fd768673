@@ -7,13 +7,15 @@ import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { useState, useRef, useEffect } from "react";
-import { Brain, Send, Loader2, Lock, Bookmark } from "lucide-react";
+import { Brain, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link, useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 
 function formatAIResponse(content: string): string {
   let formatted = content
@@ -26,24 +28,19 @@ function formatAIResponse(content: string): string {
   return formatted;
 }
 
-// Convert AI response to structured HTML for notebook
 function convertToNotebookHTML(content: string): string {
   let html = content;
   
-  // Convert markdown headers to HTML
   html = html.replace(/^### (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
   html = html.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
   html = html.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold my-2">$1</h1>');
   
-  // Convert numbered sections like "1. TITLE" or "1) TITLE" to headers
   html = html.replace(/^(\d+)\.\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
   html = html.replace(/^(\d+)\)\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
   
-  // Convert bold text
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   
-  // Convert bullet points to list items
   const lines = html.split('\n');
   let inList = false;
   let result: string[] = [];
@@ -51,7 +48,7 @@ function convertToNotebookHTML(content: string): string {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const isBullet = /^[-•*]\s+/.test(line.trim());
-    const isNumberedItem = /^\d+\.\s+[a-z]/.test(line.trim()); // lowercase numbered items like "1. do something"
+    const isNumberedItem = /^\d+\.\s+[a-z]/.test(line.trim());
     
     if (isBullet || isNumberedItem) {
       if (!inList) {
@@ -66,7 +63,6 @@ function convertToNotebookHTML(content: string): string {
         inList = false;
       }
       
-      // Wrap non-empty, non-header lines in paragraphs
       if (line.trim() && !line.includes('<h1') && !line.includes('<h2')) {
         result.push(`<p style="margin: 0.5rem 0;">${line}</p>`);
       } else if (line.includes('<h1') || line.includes('<h2')) {
@@ -81,7 +77,6 @@ function convertToNotebookHTML(content: string): string {
     result.push('</ul>');
   }
   
-  // Clean up excessive breaks
   html = result.join('\n')
     .replace(/(<br\/>){3,}/g, '<br/><br/>')
     .replace(/<p style="[^"]*"><\/p>/g, '')
@@ -91,7 +86,6 @@ function convertToNotebookHTML(content: string): string {
 }
 
 function extractUniversityName(content: string): string | null {
-  // Common university name patterns
   const patterns = [
     /(?:roadmap|accepted|admission|apply|applying|get into|entrance).*?(?:to|into|for|at)\s+([A-Z][A-Za-z\s&'.-]+(?:University|Institute|College|School|MIT|Harvard|Stanford|Yale|Princeton|Columbia|Berkeley|UCLA|Caltech|Oxford|Cambridge))/i,
     /([A-Z][A-Za-z\s&'.-]*(?:University|Institute|College|MIT|Harvard|Stanford|Yale|Princeton|Columbia|Berkeley|UCLA|Caltech|Oxford|Cambridge))/i,
@@ -102,9 +96,7 @@ function extractUniversityName(content: string): string | null {
     const match = content.match(pattern);
     if (match) {
       let name = match[1] || match[0];
-      // Clean up the name
       name = name.trim().replace(/\s+/g, ' ');
-      // Truncate if too long
       if (name.length > 50) {
         name = name.substring(0, 50).trim();
       }
@@ -130,7 +122,6 @@ export default function Advisor() {
 
   const createNotebook = useCreateNotebook();
 
-  // Handle initial prompt from navigation state (e.g., from "Get Roadmap" button or "Get AI Advice" button)
   useEffect(() => {
     const state = location.state as { 
       initialPrompt?: string; 
@@ -144,15 +135,12 @@ export default function Advisor() {
       hasProcessedInitialPrompt.current = true;
       
       if (state.initialMessage && state.hiddenContext) {
-        // New pattern: initialMessage (shown to user) + hiddenContext (sent to AI)
         sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext);
       } else if (state.initialPrompt) {
-        // Legacy pattern: initialPrompt + displayMessage
         const displayText = state.displayMessage || state.initialPrompt;
         sendMessage(state.initialPrompt, displayText);
       }
       
-      // Clear the state to prevent re-triggering
       window.history.replaceState({}, document.title);
     }
   }, [location.state, sendMessage, isLoading, messages.length]);
@@ -190,7 +178,6 @@ export default function Advisor() {
       ? `${universityName} Roadmap` 
       : `Roadmap - ${new Date().toLocaleDateString()}`;
 
-    // Convert to structured HTML for notebook
     const htmlContent = convertToNotebookHTML(content);
 
     createNotebook.mutate(
@@ -223,108 +210,177 @@ export default function Advisor() {
 
   return (
     <Layout showFooter={false}>
-      <div className="container max-w-3xl py-4 sm:py-8 px-3 sm:px-4 flex flex-col h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)]">
-        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-accent flex items-center justify-center shrink-0">
-            <Brain className="w-4 h-4 sm:w-5 sm:h-5 text-accent-foreground" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-lg sm:text-xl font-semibold">{t("advisor.title")}</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground truncate">{t("advisor.subtitle")}</p>
-          </div>
-          {user && (
-            <UsageBadge usageType="ai_requests" />
-          )}
-        </div>
-
-        <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 mb-3 sm:mb-4">
-          {messages.length === 0 && (
-            <div className="text-center py-8 sm:py-12 text-muted-foreground">
-              <Brain className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-4 opacity-50" />
-              <p className="text-sm sm:text-base">{t("advisor.emptyState")}</p>
-              <p className="text-xs sm:text-sm mt-2">{t("advisor.trySuggestion")}</p>
-            </div>
-          )}
-          {messages.map((msg, i) => (
+      <div className="min-h-[calc(100vh-4rem)] flex flex-col">
+        {/* Header */}
+        <div className="border-b-2 border-foreground bg-foreground text-background">
+          <div className="container max-w-4xl py-6 sm:py-8 px-4">
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`relative group ${msg.role === "user" ? "ml-8 sm:ml-12" : "mr-8 sm:mr-12"}`}
+              className="flex items-center justify-between gap-4"
             >
-              <div className={`p-3 sm:p-4 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
-                <div className="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed">
-                  {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-coral flex items-center justify-center">
+                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
+                    {t("advisor.title")}
+                  </h1>
+                  <p className="text-sm text-background/70">{t("advisor.subtitle")}</p>
                 </div>
               </div>
-              
-              {/* Save button for assistant messages */}
-              {msg.role === "assistant" && user && msg.content.length > 200 && (
-                <AnimatePresence>
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="absolute -bottom-2 right-2"
-                  >
-                    {savedMessages.has(i) ? (
-                      <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 bg-background px-2 py-1 rounded-full border">
-                        <Bookmark className="h-3 w-3 fill-current" />
-                        Saved to Notebook
-                      </div>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs gap-1 bg-background"
-                        onClick={() => handleSaveRoadmap(msg.content, i)}
-                        disabled={createNotebook.isPending}
-                      >
-                        {!isPremium && <Lock className="h-3 w-3" />}
-                        <Bookmark className="h-3 w-3" />
-                        {isPremium ? "Save to Notebook" : "Premium"}
-                      </Button>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              )}
+              {user && <UsageBadge usageType="ai_requests" />}
             </motion.div>
-          ))}
-          {isLoading && messages[messages.length - 1]?.role === "user" && (
-            <div className="flex items-center gap-2 text-muted-foreground p-3 sm:p-4">
-              <Loader2 className="w-4 h-4 animate-spin" /> 
-              <span className="text-xs sm:text-sm">{t("advisor.thinking")}</span>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
+          </div>
         </div>
 
-        {user && !canPerformAction("ai_requests") ? (
-          <div className="p-3 sm:p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-center">
-            <Lock className="h-5 w-5 mx-auto mb-2 text-amber-500" />
-            <p className="text-sm font-medium">Monthly limit reached</p>
-            <p className="text-xs text-muted-foreground mb-3">
-              You've used all your AI requests for this month
-            </p>
-            <Button asChild size="sm">
-              <Link to="/pricing">
-                Upgrade for More
-              </Link>
-            </Button>
+        {/* Chat Area */}
+        <div className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 flex flex-col">
+          <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+            {messages.length === 0 && (
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-center py-16 sm:py-24"
+              >
+                <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
+                  <Brain className="w-10 h-10 opacity-50" />
+                </div>
+                <h2 className="text-xl font-bold uppercase tracking-tight mb-2">
+                  {t("advisor.emptyState")}
+                </h2>
+                <p className="text-muted-foreground max-w-md mx-auto">
+                  {t("advisor.trySuggestion")}
+                </p>
+                
+                {/* Quick prompts */}
+                <div className="mt-8 flex flex-wrap justify-center gap-2 max-w-lg mx-auto">
+                  {[
+                    "Help me choose a university",
+                    "Review my extracurriculars",
+                    "SAT preparation tips",
+                  ].map((prompt) => (
+                    <Button
+                      key={prompt}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setInput(prompt);
+                      }}
+                      className="text-xs"
+                    >
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      {prompt}
+                    </Button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+            
+            {messages.map((msg, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(
+                  "relative group",
+                  msg.role === "user" ? "ml-8 sm:ml-16" : "mr-8 sm:mr-16"
+                )}
+              >
+                <Card className={cn(
+                  "border-2",
+                  msg.role === "user" 
+                    ? "bg-foreground text-background border-foreground" 
+                    : "bg-secondary border-foreground/20"
+                )}>
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                      {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                {/* Save button for assistant messages */}
+                {msg.role === "assistant" && user && msg.content.length > 200 && (
+                  <AnimatePresence>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="absolute -bottom-3 right-4"
+                    >
+                      {savedMessages.has(i) ? (
+                        <div className="flex items-center gap-1 text-xs bg-green-brand text-white px-3 py-1.5 font-bold uppercase tracking-wide">
+                          <Bookmark className="h-3 w-3 fill-current" />
+                          Saved
+                        </div>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs gap-1 bg-background font-bold uppercase"
+                          onClick={() => handleSaveRoadmap(msg.content, i)}
+                          disabled={createNotebook.isPending}
+                        >
+                          {!isPremium && <Lock className="h-3 w-3" />}
+                          <Bookmark className="h-3 w-3" />
+                          {isPremium ? "Save" : "Premium"}
+                        </Button>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </motion.div>
+            ))}
+            
+            {isLoading && messages[messages.length - 1]?.role === "user" && (
+              <div className="flex items-center gap-3 p-4 bg-secondary border-2 border-foreground/20 mr-8 sm:mr-16">
+                <Loader2 className="w-5 h-5 animate-spin" /> 
+                <span className="text-sm font-medium">{t("advisor.thinking")}</span>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex gap-2">
-            <Input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={t("advisor.placeholder")}
-              disabled={isLoading}
-              className="h-11 text-base"
-            />
-            <Button type="submit" disabled={isLoading || !input.trim()} size="icon" className="h-11 w-11 shrink-0">
-              <Send className="w-4 h-4" />
-            </Button>
-          </form>
-        )}
+
+          {/* Input Area */}
+          {user && !canPerformAction("ai_requests") ? (
+            <Card className="border-2 border-yellow-brand bg-yellow-brand/10">
+              <CardContent className="py-6 text-center">
+                <div className="w-12 h-12 bg-yellow-brand flex items-center justify-center mx-auto mb-3">
+                  <Lock className="h-6 w-6 text-foreground" />
+                </div>
+                <p className="font-bold uppercase tracking-tight mb-1">Monthly Limit Reached</p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  You've used all your AI requests for this month
+                </p>
+                <Button asChild>
+                  <Link to="/pricing">
+                    Upgrade for More
+                    <ArrowUpRight className="h-4 w-4 ml-2" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex gap-3">
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={t("advisor.placeholder")}
+                disabled={isLoading}
+                className="h-12 text-base"
+              />
+              <Button 
+                type="submit" 
+                disabled={isLoading || !input.trim()} 
+                size="icon" 
+                className="h-12 w-12 shrink-0"
+              >
+                <Send className="w-5 h-5" />
+              </Button>
+            </form>
+          )}
+        </div>
       </div>
     </Layout>
   );
