@@ -1,26 +1,69 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
 
-// Optimized query client configuration for high-traffic scenarios
+// ============================================
+// PRODUCTION-GRADE QUERY CONFIG FOR MILLION USERS
+// Optimized caching, deduplication, error handling
+// ============================================
+
+// Global error handler for queries
+const onQueryError = (error: Error) => {
+  // Log to monitoring service in production
+  if (process.env.NODE_ENV === "production") {
+    console.error("[Query Error]", error.message);
+  }
+};
+
+// Global error handler for mutations  
+const onMutationError = (error: Error) => {
+  if (process.env.NODE_ENV === "production") {
+    console.error("[Mutation Error]", error.message);
+  }
+};
+
+// Query cache with global error handling
+const queryCache = new QueryCache({
+  onError: onQueryError,
+});
+
+// Mutation cache with global error handling
+const mutationCache = new MutationCache({
+  onError: onMutationError,
+});
+
+// Optimized query client for high-traffic scenarios
 export const queryClient = new QueryClient({
+  queryCache,
+  mutationCache,
   defaultOptions: {
     queries: {
-      // Data stays fresh for 5 minutes (reduces refetches)
+      // Data stays fresh for 5 minutes (reduces network requests)
       staleTime: 5 * 60 * 1000,
-      // Cache persists for 30 minutes
+      // Cache persists for 30 minutes (memory efficiency)
       gcTime: 30 * 60 * 1000,
-      // Retry failed requests up to 2 times with exponential backoff
-      retry: 2,
+      // Smart retry with exponential backoff
+      retry: (failureCount, error) => {
+        // Don't retry on 4xx errors (client errors)
+        if (error instanceof Error && error.message.includes("4")) {
+          return false;
+        }
+        return failureCount < 2;
+      },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
-      // Don't refetch on window focus for better UX
+      // Don't refetch on window focus (reduces unnecessary requests)
       refetchOnWindowFocus: false,
       // Refetch on reconnect to ensure data freshness
-      refetchOnReconnect: true,
-      // Network-only mode when online
+      refetchOnReconnect: "always",
+      // Show stale data while fetching new data
+      placeholderData: (previousData: unknown) => previousData,
+      // Network-first with offline fallback
       networkMode: "offlineFirst",
+      // Structural sharing for optimal re-renders
+      structuralSharing: true,
     },
     mutations: {
-      // Retry mutations once on failure
+      // Retry mutations once on transient failures
       retry: 1,
+      retryDelay: 1000,
       networkMode: "offlineFirst",
     },
   },
@@ -55,4 +98,42 @@ export const queryKeys = {
   // Battle
   battleSession: (id: string) => ["battle-session", id] as const,
   battleCategories: () => ["battle-categories"] as const,
+
+  // Platform
+  platformTexts: (page?: string) => ["platform-texts", page] as const,
 } as const;
+
+// Prefetch utilities for route-based prefetching
+export const prefetchQueries = {
+  // Prefetch universities when hovering explore link
+  universities: () => {
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.universities(),
+      staleTime: 5 * 60 * 1000,
+    });
+  },
+  
+  // Prefetch scholarships
+  scholarships: () => {
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.scholarships(),
+      staleTime: 5 * 60 * 1000,
+    });
+  },
+  
+  // Prefetch courses for learning page
+  courses: () => {
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.courses(),
+      staleTime: 5 * 60 * 1000,
+    });
+  },
+};
+
+// Invalidation utilities for cache busting
+export const invalidateQueries = {
+  profile: (userId: string) => queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) }),
+  subscription: (userId: string) => queryClient.invalidateQueries({ queryKey: queryKeys.subscription(userId) }),
+  todos: (userId: string) => queryClient.invalidateQueries({ queryKey: queryKeys.todos(userId) }),
+  notebooks: (userId: string) => queryClient.invalidateQueries({ queryKey: queryKeys.notebooks(userId) }),
+};
