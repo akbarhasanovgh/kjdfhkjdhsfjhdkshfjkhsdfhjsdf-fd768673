@@ -11,11 +11,8 @@ import {
   User,
   LayoutDashboard,
   Search,
-  
   ClipboardCheck,
-  Sparkles,
   CreditCard,
-  Swords,
 } from "lucide-react";
 import {
   Sidebar,
@@ -61,10 +58,6 @@ export function AppSidebar() {
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
   ];
 
-  const interactiveItems = [
-    { title: "Battle", url: "/interactive/battle", icon: Swords },
-  ];
-
   const contentItems = [
     { title: "Pricing", url: "/pricing", icon: CreditCard },
   ];
@@ -87,19 +80,16 @@ export function AppSidebar() {
             <NavLink 
               to={item.url} 
               className={cn(
-                "flex items-center gap-3 transition-all duration-200",
-                "hover:translate-x-0.5",
-                active && "font-medium"
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl",
+                "transition-all duration-200 ease-out",
+                active 
+                  ? "bg-foreground text-background font-medium shadow-sm" 
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
               )}
             >
-              <div className={cn(
-                "flex items-center justify-center shrink-0 transition-all duration-200",
-                active && "text-accent"
-              )}>
-                <item.icon className="h-4 w-4" />
-              </div>
+              <item.icon className="h-[18px] w-[18px] shrink-0" />
               {!collapsed && (
-                <span className="truncate">{item.title}</span>
+                <span className="text-[14px]">{item.title}</span>
               )}
             </NavLink>
           </SidebarMenuButton>
@@ -111,37 +101,33 @@ export function AppSidebar() {
     <Sidebar 
       collapsible="offcanvas" 
       className={cn(
-        "border-r border-border/50",
-        "bg-gradient-to-b from-sidebar to-sidebar/95",
+        "border-r border-border/30",
+        "bg-background",
         "transition-all duration-300 ease-out"
       )}
     >
       {/* Logo Header */}
-      <SidebarHeader className="p-4 border-b border-border/30">
+      <SidebarHeader className="p-5 border-b border-border/30">
         <Link 
           to="/" 
-          className={cn(
-            "flex items-center gap-3 group",
-            "transition-all duration-200"
-          )}
+          className="flex items-center gap-3 group"
         >
           <div className={cn(
-            "relative w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-accent/80",
+            "w-10 h-10 rounded-2xl",
+            "bg-foreground",
             "flex items-center justify-center shrink-0",
-            "shadow-md shadow-accent/20",
-            "transition-all duration-300",
-            "group-hover:shadow-lg group-hover:shadow-accent/30",
+            "shadow-lg shadow-foreground/10",
+            "transition-transform duration-300",
             "group-hover:scale-105"
           )}>
-            <GraduationCap className="w-5 h-5 text-accent-foreground" />
-            <Sparkles className="absolute -top-1 -right-1 w-3 h-3 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <GraduationCap className="w-5 h-5 text-background" />
           </div>
           {!collapsed && (
             <div className="flex flex-col">
-              <span className="font-bold text-lg tracking-tight text-foreground">
+              <span className="font-semibold text-lg tracking-tight">
                 EduPath
               </span>
-              <span className="text-[10px] text-muted-foreground -mt-0.5">
+              <span className="text-[11px] text-muted-foreground -mt-0.5">
                 Your Future Starts Here
               </span>
             </div>
@@ -149,24 +135,25 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-3 py-4">
         {/* Search Button */}
         {!collapsed && (
-          <div className="px-2 py-3">
+          <div className="mb-4">
             <Link to="/search">
               <Button 
                 variant="outline" 
                 className={cn(
-                  "w-full justify-start gap-3 h-10",
-                  "border-border/50 bg-background/50",
+                  "w-full justify-start gap-3 h-11",
+                  "border-border/50 bg-secondary/50",
                   "text-muted-foreground",
-                  "hover:bg-accent/5 hover:text-accent hover:border-accent/30",
-                  "transition-all duration-200"
+                  "hover:bg-secondary hover:text-foreground hover:border-border",
+                  "transition-all duration-200",
+                  "rounded-xl"
                 )}
               >
                 <Search className="h-4 w-4" />
-                <span>{t("common.search")}...</span>
-                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border/50 bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                <span className="text-sm">{t("common.search")}...</span>
+                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-md border border-border/50 bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
                   <span className="text-xs">⌘</span>K
                 </kbd>
               </Button>
@@ -175,73 +162,61 @@ export function AppSidebar() {
         )}
 
         {/* Explore Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+        <SidebarGroup className="mb-2">
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/60 px-3 mb-2">
             {t("nav.explore")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
+            <SidebarMenu className="space-y-1">
               {renderMenuItems(exploreItems)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         {/* AI Tools Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+        <SidebarGroup className="mb-2">
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/60 px-3 mb-2">
             {t("nav.tools")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
+            <SidebarMenu className="space-y-1">
               {renderMenuItems(toolsItems)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         {/* Learning Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+        <SidebarGroup className="mb-2">
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/60 px-3 mb-2">
             {t("nav.learning")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
+            <SidebarMenu className="space-y-1">
               {renderMenuItems(learningItems)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Interactive Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
-            Interactive
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
-              {renderMenuItems(interactiveItems)}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
         {/* Level Up Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
-            Level Up
+        <SidebarGroup className="mb-2">
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/60 px-3 mb-2">
+            Upgrade
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-0.5">
+            <SidebarMenu className="space-y-1">
               {renderMenuItems(contentItems)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Account Section - Only show if logged in */}
+        {/* Account Section */}
         {user && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">
+          <SidebarGroup className="mb-2">
+            <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/60 px-3 mb-2">
               {t("nav.account")}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="space-y-0.5">
+              <SidebarMenu className="space-y-1">
                 {renderMenuItems(accountItems)}
               </SidebarMenu>
             </SidebarGroupContent>
@@ -250,17 +225,17 @@ export function AppSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="p-3 border-t border-border/30 mt-auto">
+      <SidebarFooter className="p-4 border-t border-border/30 mt-auto">
         {!user && !collapsed && (
           <Link to="/auth" className="w-full">
             <Button 
               className={cn(
-                "w-full h-10",
-                "bg-accent hover:bg-accent/90",
-                "text-accent-foreground font-medium",
-                "shadow-md shadow-accent/20",
-                "hover:shadow-lg hover:shadow-accent/30",
-                "transition-all duration-200"
+                "w-full h-11",
+                "bg-foreground text-background",
+                "hover:bg-foreground/90",
+                "shadow-lg shadow-foreground/10",
+                "transition-all duration-200",
+                "rounded-xl font-medium"
               )}
             >
               {t("nav.login")}

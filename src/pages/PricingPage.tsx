@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, Users, BookOpen, Brain } from "lucide-react";
+import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, Users, BookOpen, Brain, ArrowRight } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,7 @@ const plans = [
     period: "/forever",
     badge: null,
     icon: Zap,
+    gradient: "from-gray-400 to-gray-500",
     features: [
       "3 AI advisor requests/month",
       "10 dictionary lookups/month",
@@ -37,6 +38,7 @@ const plans = [
     period: "/month",
     badge: "Most Popular",
     icon: Sparkles,
+    gradient: "from-violet-500 to-purple-500",
     features: [
       "50 AI advisor requests/month",
       "Unlimited dictionary lookups",
@@ -62,6 +64,7 @@ const plans = [
     period: "/month",
     badge: "50% OFF",
     icon: Crown,
+    gradient: "from-amber-500 to-orange-500",
     features: [
       "100 AI advisor requests/month",
       "Unlimited dictionary lookups",
@@ -91,20 +94,22 @@ export default function PricingPage() {
 
   return (
     <Layout>
-      <div className="py-8 sm:py-12 md:py-16 px-4 max-w-6xl mx-auto">
+      <div className="py-16 sm:py-20 md:py-24 px-4 max-w-6xl mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6"
+          transition={{ duration: 0.5 }}
+          className="text-center mb-8"
         >
-          <Badge variant="secondary" className="mb-3 sm:mb-4 px-3 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm font-medium">
+          <Badge variant="secondary" className="mb-4 px-4 py-1.5">
             Simple, transparent pricing
           </Badge>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4 tracking-tight">
-            Invest in Your Future
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight">
+            Invest in Your
+            <span className="text-gradient"> Future</span>
           </h1>
-          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed px-4">
+          <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
             Join thousands of students who've already taken the first step toward their dream university.
           </p>
         </motion.div>
@@ -113,91 +118,99 @@ export default function PricingPage() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex flex-wrap justify-center gap-4 sm:gap-8 md:gap-16 mb-8 sm:mb-14"
+          transition={{ delay: 0.1, duration: 0.5 }}
+          className="flex flex-wrap justify-center gap-8 sm:gap-16 mb-14 sm:mb-20"
         >
           {stats.map((stat, i) => (
-            <div key={i} className="flex items-center gap-2 sm:gap-3 text-muted-foreground">
-              <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
-              <div className="text-sm sm:text-base">
-                <span className="font-semibold text-foreground">{stat.value}</span>
-                <span className="ml-1 sm:ml-1.5 text-xs sm:text-sm">{stat.label}</span>
+            <motion.div 
+              key={i} 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 + i * 0.1 }}
+              className="flex items-center gap-3 text-muted-foreground"
+            >
+              <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
+                <stat.icon className="h-5 w-5 text-foreground" />
               </div>
-            </div>
+              <div>
+                <span className="font-bold text-xl text-foreground">{stat.value}</span>
+                <p className="text-xs text-muted-foreground">{stat.label}</p>
+              </div>
+            </motion.div>
           ))}
         </motion.div>
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-10 sm:mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 sm:mb-20">
           {plans.map((plan, index) => (
             <motion.div
               key={plan.name}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + index * 0.1 }}
+              transition={{ delay: 0.2 + index * 0.1, duration: 0.5 }}
+              whileHover={{ y: -8 }}
               className="relative"
             >
-              {/* Popular indicator */}
-              {plan.highlighted && (
+              {/* Badge */}
+              {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <Badge className="bg-foreground text-background hover:bg-foreground px-4 py-1 shadow-lg">
-                    {plan.badge}
-                  </Badge>
-                </div>
-              )}
-
-              {/* Elite 50% OFF badge */}
-              {plan.name === "Elite" && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white px-4 py-1 shadow-lg border-0">
+                  <Badge className={cn(
+                    "px-4 py-1.5 shadow-lg border-0",
+                    plan.name === "Elite" 
+                      ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white"
+                      : "bg-foreground text-background"
+                  )}>
                     {plan.badge}
                   </Badge>
                 </div>
               )}
 
               <Card className={cn(
-                "relative h-full flex flex-col transition-all duration-300",
+                "relative h-full flex flex-col overflow-hidden",
+                "transition-all duration-300",
                 plan.highlighted 
-                  ? "border-2 border-foreground shadow-xl scale-[1.02] bg-card" 
-                  : "border border-border hover:border-foreground/30 hover:shadow-lg",
-                tier === plan.current && !plan.highlighted && "border-primary"
+                  ? "border-2 border-foreground shadow-2xl" 
+                  : "hover:shadow-xl hover:border-border",
+                tier === plan.current && !plan.highlighted && "border-foreground/30"
               )}>
-                <CardContent className="pt-7 sm:pt-8 pb-5 sm:pb-6 px-4 sm:px-6 flex-1 flex flex-col">
+                <CardContent className="pt-10 pb-8 px-6 flex-1 flex flex-col">
                   {/* Plan Header */}
-                  <div className="mb-5 sm:mb-6">
-                    <div className="flex items-center gap-2 sm:gap-2.5 mb-2">
+                  <div className="mb-6">
+                    <div className="flex items-center gap-3 mb-2">
                       <div className={cn(
-                        "p-1.5 sm:p-2 rounded-lg",
-                        plan.highlighted ? "bg-foreground text-background" : "bg-muted"
+                        "w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br",
+                        plan.gradient
                       )}>
-                        <plan.icon className="h-4 w-4" />
+                        <plan.icon className="h-5 w-5 text-white" />
                       </div>
-                      <h3 className="text-base sm:text-lg font-semibold">{plan.name}</h3>
+                      <div>
+                        <h3 className="text-lg font-semibold">{plan.name}</h3>
+                        <p className="text-xs text-muted-foreground">{plan.description}</p>
+                      </div>
                     </div>
-                    <p className="text-xs sm:text-sm text-muted-foreground">{plan.description}</p>
                   </div>
 
                   {/* Price */}
-                  <div className="mb-5 sm:mb-6">
+                  <div className="mb-6">
                     {plan.originalPrice && (
-                      <div className="text-xs sm:text-sm text-muted-foreground line-through mb-0.5">
+                      <div className="text-sm text-muted-foreground line-through mb-1">
                         {plan.originalPrice} {plan.currency}
                       </div>
                     )}
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl sm:text-4xl font-bold tracking-tight">{plan.price}</span>
-                      <span className="text-sm sm:text-base text-muted-foreground font-medium">{plan.currency}</span>
-                      <span className="text-xs sm:text-sm text-muted-foreground">{plan.period}</span>
+                      <span className="text-4xl font-bold tracking-tight">{plan.price}</span>
+                      <span className="text-base text-muted-foreground font-medium">{plan.currency}</span>
+                      <span className="text-sm text-muted-foreground">{plan.period}</span>
                     </div>
                   </div>
 
                   {/* Features */}
-                  <ul className="space-y-2.5 sm:space-y-3 flex-1 mb-5 sm:mb-6">
+                  <ul className="space-y-3 flex-1 mb-8">
                     {plan.features.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                      <li key={i} className="flex items-start gap-3 text-sm">
                         <div className={cn(
                           "rounded-full p-0.5 mt-0.5 shrink-0",
-                          plan.highlighted ? "bg-foreground text-background" : "bg-primary/10 text-primary"
+                          plan.highlighted ? "bg-foreground text-background" : "bg-secondary text-foreground"
                         )}>
                           <Check className="h-3 w-3" />
                         </div>
@@ -210,7 +223,7 @@ export default function PricingPage() {
                   <div className="mt-auto">
                     {tier === plan.current ? (
                       <Button 
-                        className="w-full" 
+                        className="w-full h-12" 
                         variant="outline"
                         disabled
                       >
@@ -219,7 +232,7 @@ export default function PricingPage() {
                     ) : plan.name === "Free" ? (
                       <Button 
                         variant="outline" 
-                        className="w-full"
+                        className="w-full h-12"
                         disabled
                       >
                         Default Plan
@@ -228,16 +241,14 @@ export default function PricingPage() {
                       <Button 
                         asChild 
                         className={cn(
-                          "w-full",
-                          plan.highlighted 
-                            ? "bg-foreground text-background hover:bg-foreground/90" 
-                            : ""
+                          "w-full h-12 group",
+                          plan.highlighted && "shadow-lg"
                         )}
                         variant={plan.highlighted ? "default" : "outline"}
                       >
                         <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                           Get {plan.name}
-                          <ExternalLink className="h-3.5 w-3.5 ml-2" />
+                          <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
                         </a>
                       </Button>
                     )}
@@ -252,53 +263,47 @@ export default function PricingPage() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-center mb-8 sm:mb-12"
+          transition={{ delay: 0.6 }}
+          className="text-center mb-12"
         >
-          <p className="text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-6 flex flex-wrap justify-center gap-2 sm:gap-4">
-            <span>✓ Instant activation</span>
-            <span>✓ Cancel anytime</span>
-            <span>✓ Secure payment via Telegram</span>
-          </p>
+          <div className="flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-emerald-500" /> Instant activation
+            </span>
+            <span className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-emerald-500" /> Cancel anytime
+            </span>
+            <span className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-emerald-500" /> Secure payment via Telegram
+            </span>
+          </div>
         </motion.div>
 
         {/* Contact Card */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
+          transition={{ delay: 0.7 }}
         >
-          <Card className="max-w-lg mx-auto border-dashed">
-            <CardContent className="py-6 sm:py-8 px-4 sm:px-6 text-center">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 text-foreground" />
+          <Card className="max-w-lg mx-auto border-dashed border-2 bg-secondary/30">
+            <CardContent className="py-10 px-8 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-foreground flex items-center justify-center mx-auto mb-5">
+                <MessageCircle className="h-6 w-6 text-background" />
               </div>
-              <h3 className="text-base sm:text-lg font-semibold mb-2">Ready to upgrade?</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-5 max-w-sm mx-auto">
+              <h3 className="text-xl font-semibold mb-2">Ready to upgrade?</h3>
+              <p className="text-sm text-muted-foreground mb-6 max-w-sm mx-auto">
                 Message us on Telegram and we'll activate your subscription within minutes. 
                 Join 2,000+ students already on their path to success.
               </p>
-              <Button asChild size="lg" className="gap-2 h-11 sm:h-12 px-5 sm:px-6 text-sm sm:text-base">
+              <Button asChild size="lg" className="h-12 px-8 gap-2 group">
                 <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                   <MessageCircle className="h-4 w-4" />
                   Contact @akbariouz
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </a>
               </Button>
             </CardContent>
           </Card>
-        </motion.div>
-
-        {/* FAQ teaser */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
-          className="text-center mt-8 sm:mt-12 pb-4"
-        >
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Have questions? <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground transition-colors">We're here to help</a>
-          </p>
         </motion.div>
       </div>
     </Layout>

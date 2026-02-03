@@ -1,31 +1,83 @@
+import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+import { motion } from "framer-motion";
 
 export function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  const footerLinks = [
+    { label: "Privacy Policy", to: "/privacy-policy" },
+    { label: "Terms of Service", to: "/terms-of-service" },
+    { label: "Pricing", to: "/pricing" },
+  ];
+
   return (
-    <footer className="border-t border-border py-6 sm:py-8 mt-auto safe-area-inset">
-      <div className="container mx-auto px-4">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">
-              <GraduationCap className="w-4 h-4 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-medium">EduPath</span>
-          </div>
-          <p className="text-sm text-muted-foreground max-w-xs sm:max-w-none">
-            Your AI-powered guide to university admissions
-          </p>
-          
-          <Separator className="my-2 max-w-md" />
-          
-          <p className="text-xs text-muted-foreground/70 max-w-lg leading-relaxed">
+    <footer className="border-t border-border/50 bg-secondary/30 mt-auto">
+      <div className="container mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="max-w-4xl mx-auto">
+          {/* Logo and Description */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-10"
+          >
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
+              <div className="w-10 h-10 rounded-2xl bg-foreground flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                <GraduationCap className="w-5 h-5 text-background" />
+              </div>
+              <span className="font-semibold text-lg tracking-tight">EduPath</span>
+            </Link>
+            <p className="text-muted-foreground text-sm max-w-sm mx-auto leading-relaxed">
+              Your AI-powered companion for navigating the university admissions journey with confidence.
+            </p>
+          </motion.div>
+
+          {/* Links */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="flex flex-wrap justify-center gap-6 sm:gap-8 mb-10"
+          >
+            {footerLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors link-underline"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </motion.div>
+
+          {/* Divider */}
+          <div className="w-16 h-px bg-border mx-auto mb-8" />
+
+          {/* Disclaimer */}
+          <motion.p 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-xs text-muted-foreground/60 text-center max-w-lg mx-auto leading-relaxed mb-6"
+          >
             This platform provides educational guidance and curated materials. 
             We are not affiliated with any university and do not guarantee admission.
-          </p>
-          
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} EduPath. All rights reserved.
-          </p>
+          </motion.p>
+
+          {/* Copyright */}
+          <motion.p 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="text-xs text-muted-foreground/80 text-center"
+          >
+            © {currentYear} EduPath. All rights reserved.
+          </motion.p>
         </div>
       </div>
     </footer>
