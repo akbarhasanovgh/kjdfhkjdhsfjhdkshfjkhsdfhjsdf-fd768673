@@ -75,12 +75,6 @@ export default function Index() {
     },
   ];
 
-  const stats = [
-    { value: "500+", label: "Universities" },
-    { value: "50K+", label: "Students" },
-    { value: "95%", label: "Satisfaction" },
-    { value: "24/7", label: "AI Support" },
-  ];
 
   return (
     <Layout>
@@ -186,25 +180,6 @@ export default function Index() {
               </Link>
             </motion.div>
 
-            {/* Stats Row */}
-            <motion.div 
-              variants={fadeInUp}
-              className="mt-16 sm:mt-24 pt-8 border-t-2 border-foreground"
-            >
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10">
-                {stats.map((stat, i) => (
-                  <motion.div
-                    key={stat.label}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 1 + i * 0.1, duration: 0.5 }}
-                  >
-                    <div className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">{stat.value}</div>
-                    <div className="text-sm text-muted-foreground uppercase tracking-wide font-medium mt-1">{stat.label}</div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -303,8 +278,7 @@ export default function Index() {
                   STUDENTS
                 </h2>
                 <p className="text-lg text-muted-foreground mb-10 leading-relaxed max-w-md">
-                  We've helped thousands of students find their perfect university match. 
-                  Our AI-powered platform makes the complex journey simple.
+                  Our AI-powered platform makes the complex university journey simple and personalized for you.
                 </p>
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                   <Button size="lg">
@@ -368,7 +342,7 @@ export default function Index() {
               <span className="text-coral">DREAM UNIVERSITY?</span>
             </h2>
             <p className="text-lg text-background/70 mb-12 max-w-xl mx-auto">
-              Join thousands of students who are already on their path to success with EduPath.
+              Start your personalized journey to academic success with EduPath today.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
