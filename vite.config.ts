@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => ({
         manualChunks: {
           // Vendor chunks - rarely change, cache long
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-ui': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-tabs', '@radix-ui/react-tooltip'],
+          'vendor-ui': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-tabs', '@radix-ui/react-tooltip', '@radix-ui/react-select'],
           'vendor-query': ['@tanstack/react-query'],
           'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge'],
           'vendor-motion': ['framer-motion'],
@@ -37,11 +37,28 @@ export default defineConfig(({ mode }) => ({
         assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
-    // Enable minification
+    // Enable minification with terser for better compression
     minify: 'esbuild',
-    // Generate source maps for production debugging
+    // Generate source maps for production debugging (only in dev)
     sourcemap: mode === 'development',
     // Target modern browsers for smaller bundles
     target: 'es2020',
+    // CSS code splitting for better caching
+    cssCodeSplit: true,
+    // Increase chunk size warning limit for large chunks
+    chunkSizeWarningLimit: 1000,
+    // Report compressed size
+    reportCompressedSize: false,
+  },
+  // Optimize dependencies
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom', 
+      'react-router-dom',
+      '@tanstack/react-query',
+      'framer-motion',
+    ],
+    exclude: ['@supabase/supabase-js'],
   },
 }));

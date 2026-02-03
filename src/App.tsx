@@ -1,12 +1,13 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, memo } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
+import { queryClient } from "@/lib/queryConfig";
 
 // Eagerly load critical pages
 import Index from "./pages/Index";
@@ -72,19 +73,8 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 // Interactive pages
 const BattlePage = lazy(() => import("./pages/interactive/BattlePage"));
 
-// Optimized QueryClient with better caching
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 30, // 30 minutes (formerly cacheTime)
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
-
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+// Memoized protected route to prevent re-renders
+const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   
   if (loading) {
@@ -96,93 +86,95 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
   
   return <>{children}</>;
-}
+});
 
-// Suspense wrapper with logo loading state
-function SuspenseWrapper({ children }: { children: React.ReactNode }) {
+// Memoized suspense wrapper
+const SuspenseWrapper = memo(function SuspenseWrapper({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<LogoLoader />}>
       {children}
     </Suspense>
   );
-}
+});
 
-const AppRoutes = () => (
-  <Routes>
-    <Route path="/" element={<Index />} />
-    <Route path="/auth" element={<Auth />} />
-    
-    {/* Explore routes */}
-    <Route path="/explore/universities" element={<SuspenseWrapper><UniversitiesPage /></SuspenseWrapper>} />
-    <Route path="/explore/majors" element={<SuspenseWrapper><MajorsPage /></SuspenseWrapper>} />
-    <Route path="/explore/extracurriculars" element={<SuspenseWrapper><ExtracurricularsPage /></SuspenseWrapper>} />
-    <Route path="/explore/scholarships" element={<SuspenseWrapper><ScholarshipsPage /></SuspenseWrapper>} />
-    <Route path="/universities" element={<Navigate to="/explore/universities" replace />} />
-    <Route path="/extracurriculars" element={<Navigate to="/explore/extracurriculars" replace />} />
-    
-    {/* Search */}
-    <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
-    
-    {/* Tools */}
-    <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
-    
-    {/* Learning */}
-    <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
-    <Route path="/learning/study" element={<Navigate to="/learning" replace />} />
-    <Route path="/learning/dictionary" element={<Navigate to="/learning" replace />} />
-    <Route path="/podcasts" element={<Navigate to="/learning" replace />} />
-    <Route path="/learning/study/:courseId" element={<SuspenseWrapper><CoursePlayerPage /></SuspenseWrapper>} />
-    <Route path="/podcasts/:id" element={<SuspenseWrapper><PodcastPlayerPage /></SuspenseWrapper>} />
-    <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
-    
-    {/* Content */}
-    <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
-    <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
-    <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
-    
-    {/* Pricing */}
-    <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
-    
-    {/* Interactive */}
-    <Route path="/interactive/battle" element={<ProtectedRoute><SuspenseWrapper><BattlePage /></SuspenseWrapper></ProtectedRoute>} />
-    
-    {/* Legal */}
-    <Route path="/privacy-policy" element={<SuspenseWrapper><PrivacyPolicyPage /></SuspenseWrapper>} />
-    <Route path="/terms-of-service" element={<SuspenseWrapper><TermsOfServicePage /></SuspenseWrapper>} />
-    
-    {/* Account */}
-    <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
-    <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
-    
-    {/* Admin Routes */}
-    <Route path="/admin" element={<SuspenseWrapper><AdminDashboard /></SuspenseWrapper>} />
-    <Route path="/admin/analytics" element={<SuspenseWrapper><AdminAnalyticsPage /></SuspenseWrapper>} />
-    <Route path="/admin/users" element={<SuspenseWrapper><AdminUsersPage /></SuspenseWrapper>} />
-    <Route path="/admin/universities" element={<SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper>} />
-    <Route path="/admin/majors" element={<SuspenseWrapper><AdminMajorsPage /></SuspenseWrapper>} />
-    <Route path="/admin/courses" element={<SuspenseWrapper><AdminCoursesPage /></SuspenseWrapper>} />
-    <Route path="/admin/study-hub" element={<SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper>} />
-    <Route path="/admin/mock-tests" element={<SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper>} />
-    <Route path="/admin/custom-tests" element={<SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper>} />
-    <Route path="/admin/videos" element={<SuspenseWrapper><AdminVideosPage /></SuspenseWrapper>} />
-    <Route path="/admin/extracurriculars" element={<SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper>} />
-    <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
-    <Route path="/admin/blog" element={<SuspenseWrapper><AdminBlogPage /></SuspenseWrapper>} />
-    <Route path="/admin/podcasts" element={<SuspenseWrapper><AdminPodcastsPage /></SuspenseWrapper>} />
-    <Route path="/admin/books" element={<SuspenseWrapper><AdminBooksPage /></SuspenseWrapper>} />
-    <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
-    <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
-    <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />
-    <Route path="/admin/battle" element={<SuspenseWrapper><AdminBattlePage /></SuspenseWrapper>} />
-    <Route path="/admin/texts" element={<SuspenseWrapper><AdminTextsPage /></SuspenseWrapper>} />
-    
-    <Route path="*" element={<NotFound />} />
-  </Routes>
-);
+const AppRoutes = memo(function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Index />} />
+      <Route path="/auth" element={<Auth />} />
+      
+      {/* Explore routes */}
+      <Route path="/explore/universities" element={<SuspenseWrapper><UniversitiesPage /></SuspenseWrapper>} />
+      <Route path="/explore/majors" element={<SuspenseWrapper><MajorsPage /></SuspenseWrapper>} />
+      <Route path="/explore/extracurriculars" element={<SuspenseWrapper><ExtracurricularsPage /></SuspenseWrapper>} />
+      <Route path="/explore/scholarships" element={<SuspenseWrapper><ScholarshipsPage /></SuspenseWrapper>} />
+      <Route path="/universities" element={<Navigate to="/explore/universities" replace />} />
+      <Route path="/extracurriculars" element={<Navigate to="/explore/extracurriculars" replace />} />
+      
+      {/* Search */}
+      <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
+      
+      {/* Tools */}
+      <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
+      
+      {/* Learning */}
+      <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
+      <Route path="/learning/study" element={<Navigate to="/learning" replace />} />
+      <Route path="/learning/dictionary" element={<Navigate to="/learning" replace />} />
+      <Route path="/podcasts" element={<Navigate to="/learning" replace />} />
+      <Route path="/learning/study/:courseId" element={<SuspenseWrapper><CoursePlayerPage /></SuspenseWrapper>} />
+      <Route path="/podcasts/:id" element={<SuspenseWrapper><PodcastPlayerPage /></SuspenseWrapper>} />
+      <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
+      
+      {/* Content */}
+      <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
+      <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
+      <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
+      
+      {/* Pricing */}
+      <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
+      
+      {/* Interactive */}
+      <Route path="/interactive/battle" element={<ProtectedRoute><SuspenseWrapper><BattlePage /></SuspenseWrapper></ProtectedRoute>} />
+      
+      {/* Legal */}
+      <Route path="/privacy-policy" element={<SuspenseWrapper><PrivacyPolicyPage /></SuspenseWrapper>} />
+      <Route path="/terms-of-service" element={<SuspenseWrapper><TermsOfServicePage /></SuspenseWrapper>} />
+      
+      {/* Account */}
+      <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+      
+      {/* Admin Routes */}
+      <Route path="/admin" element={<SuspenseWrapper><AdminDashboard /></SuspenseWrapper>} />
+      <Route path="/admin/analytics" element={<SuspenseWrapper><AdminAnalyticsPage /></SuspenseWrapper>} />
+      <Route path="/admin/users" element={<SuspenseWrapper><AdminUsersPage /></SuspenseWrapper>} />
+      <Route path="/admin/universities" element={<SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper>} />
+      <Route path="/admin/majors" element={<SuspenseWrapper><AdminMajorsPage /></SuspenseWrapper>} />
+      <Route path="/admin/courses" element={<SuspenseWrapper><AdminCoursesPage /></SuspenseWrapper>} />
+      <Route path="/admin/study-hub" element={<SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper>} />
+      <Route path="/admin/mock-tests" element={<SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper>} />
+      <Route path="/admin/custom-tests" element={<SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper>} />
+      <Route path="/admin/videos" element={<SuspenseWrapper><AdminVideosPage /></SuspenseWrapper>} />
+      <Route path="/admin/extracurriculars" element={<SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper>} />
+      <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
+      <Route path="/admin/blog" element={<SuspenseWrapper><AdminBlogPage /></SuspenseWrapper>} />
+      <Route path="/admin/podcasts" element={<SuspenseWrapper><AdminPodcastsPage /></SuspenseWrapper>} />
+      <Route path="/admin/books" element={<SuspenseWrapper><AdminBooksPage /></SuspenseWrapper>} />
+      <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
+      <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
+      <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />
+      <Route path="/admin/battle" element={<SuspenseWrapper><AdminBattlePage /></SuspenseWrapper>} />
+      <Route path="/admin/texts" element={<SuspenseWrapper><AdminTextsPage /></SuspenseWrapper>} />
+      
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
