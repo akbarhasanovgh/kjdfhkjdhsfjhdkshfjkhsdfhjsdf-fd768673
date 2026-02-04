@@ -17,6 +17,7 @@ const adminNavItems = [
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Subscriptions", url: "/admin/subscriptions", icon: CreditCard },
+  { title: "Promocodes", url: "/admin/promocodes", icon: CreditCard },
   { title: "Platform Texts", url: "/admin/texts", icon: Languages },
   { title: "Universities", url: "/admin/universities", icon: Building2 },
   { title: "Majors", url: "/admin/majors", icon: GraduationCap },

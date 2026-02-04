@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, ArrowUpRight, DollarSign } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
+import { PromocodeInput } from "@/components/pricing/PromocodeInput";
 
 const TELEGRAM_LINK = "https://t.me/akbariouz";
 
@@ -63,8 +64,8 @@ const plans = [
   {
     name: "Elite",
     description: "Maximum potential",
-    price: "25,000",
-    originalPrice: "50,000",
+    price: "40,000",
+    originalPrice: "80,000",
     currency: "SO'M",
     period: "/month",
     badge: "50% OFF",
@@ -253,6 +254,11 @@ export default function PricingPage() {
                 </Card>
               </motion.div>
             ))}
+          </div>
+
+          {/* Promocode Section */}
+          <div className="max-w-lg mx-auto mb-12">
+            <PromocodeInput />
           </div>
 
           {/* Trust Builder */}
