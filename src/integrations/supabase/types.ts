@@ -1293,6 +1293,74 @@ export type Database = {
         }
         Relationships: []
       }
+      promocode_activations: {
+        Row: {
+          activated_at: string
+          id: string
+          promocode_id: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string
+          id?: string
+          promocode_id: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string
+          id?: string
+          promocode_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promocode_activations_promocode_id_fkey"
+            columns: ["promocode_id"]
+            isOneToOne: false
+            referencedRelation: "promocodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promocodes: {
+        Row: {
+          code: string
+          created_at: string
+          current_activations: number | null
+          duration_days: number | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          max_activations: number | null
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          current_activations?: number | null
+          duration_days?: number | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_activations?: number | null
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          current_activations?: number | null
+          duration_days?: number | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_activations?: number | null
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       reading_progress: {
         Row: {
           book_id: string
@@ -1791,6 +1859,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_promocode: { Args: { promo_code: string }; Returns: Json }
       check_device_abuse: {
         Args: { fingerprint: string; ip: string }
         Returns: {
