@@ -30,18 +30,13 @@ serve(async (req) => {
 
     console.log('Generating essay analysis for text of length:', essayText.length);
 
-    // Step 1: Generate AI analysis using Lovable AI
-    const analysisPrompt = `You are an expert IELTS/TOEFL essay examiner. Provide a CONCISE spoken analysis of this essay in about 2-3 minutes of speaking time (approximately 300-400 words).
+    // Step 1: Generate AI analysis using Lovable AI - CONCISE for 30 seconds max
+    const analysisPrompt = `You are an expert essay examiner. Give a QUICK 30-second spoken analysis (maximum 80 words).
 
-Structure your spoken analysis naturally, as if you're a supportive teacher giving verbal feedback:
+Format your response exactly like this spoken script:
+"Your essay scores [X] out of 10. [One sentence on what you did well]. [One sentence on the main weakness]. [One quick tip to improve]. Keep writing!"
 
-1. Start with overall impression and estimated band score (1-9)
-2. Highlight 2-3 key strengths  
-3. Identify 2-3 areas for improvement with specific examples
-4. Give 1-2 actionable tips for improvement
-5. End with encouragement
-
-Keep it conversational and supportive. Use natural speech patterns, not bullet points.
+Be encouraging, natural, and conversational. No bullet points, no markdown - just natural speech.
 
 THE ESSAY:
 ${essayText}`;
