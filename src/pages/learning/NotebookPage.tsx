@@ -8,8 +8,7 @@ import { Input } from "@/components/ui/input";
 import { 
   Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2, 
   Search, FolderOpen, ChevronRight, ChevronDown, FolderPlus,
-  MoreHorizontal, Menu, Lock, Sparkles, Crown, BookOpen, PenTool,
-  Volume2, Square
+  MoreHorizontal, Menu, Lock, Sparkles, Crown, BookOpen, PenTool
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -152,11 +151,6 @@ export default function NotebookPage() {
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [noteToMove, setNoteToMove] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
-  // TTS Essay Analysis state
-  const [isAnalysing, setIsAnalysing] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [audioRef, setAudioRef] = useState<HTMLAudioElement | null>(null);
 
   const limits = getLimits();
   const canCreateNote = canPerformAction("notes_created");
@@ -409,97 +403,6 @@ ${plainTextEssay}
       },
     });
   }, [content, isPremium, navigate]);
-
-  // Handle TTS Essay Analysis
-  const handleListenToAnalysis = useCallback(async () => {
-    if (!isPremium) {
-      toast.error("Essay analysis is a Premium feature. Upgrade to listen to feedback!");
-      return;
-    }
-
-    if (!content || content.trim().length < 100) {
-      toast.error("Please write your essay first (at least 100 characters)");
-      return;
-    }
-
-    // Strip HTML tags for plain text essay
-    const plainTextEssay = content
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/&nbsp;/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (plainTextEssay.length < 100) {
-      toast.error("Please write more content in your essay before analysing");
-      return;
-    }
-
-    // If already playing, stop the audio
-    if (isPlaying && audioRef) {
-      audioRef.pause();
-      audioRef.currentTime = 0;
-      setIsPlaying(false);
-      return;
-    }
-
-    setIsAnalysing(true);
-    toast.info("Generating voice analysis... This may take a moment.");
-
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-essay-analysis`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-          body: JSON.stringify({ essayText: plainTextEssay }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Request failed: ${response.status}`);
-      }
-
-      const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-      
-      audio.onplay = () => setIsPlaying(true);
-      audio.onended = () => {
-        setIsPlaying(false);
-        URL.revokeObjectURL(audioUrl);
-      };
-      audio.onerror = () => {
-        setIsPlaying(false);
-        toast.error("Error playing audio");
-        URL.revokeObjectURL(audioUrl);
-      };
-
-      setAudioRef(audio);
-      await audio.play();
-      toast.success("Playing essay analysis!");
-      
-    } catch (error) {
-      console.error('TTS analysis error:', error);
-      toast.error(error instanceof Error ? error.message : "Failed to generate voice analysis");
-    } finally {
-      setIsAnalysing(false);
-    }
-  }, [content, isPremium, isPlaying, audioRef]);
-
-  // Cleanup audio on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef) {
-        audioRef.pause();
-        audioRef.currentTime = 0;
-      }
-    };
-  }, [audioRef]);
 
   const totalNotes = notebooks?.length || 0;
   const matchingNotes = Object.values(groupedNotebooks).flat().length;
@@ -760,43 +663,19 @@ ${plainTextEssay}
                     </Badge>
                   )}
                   
-                  {/* Essay Analysis buttons - only for Essays folder */}
+                  {/* Analyse My Essay button - only for Essays folder */}
                   {currentNotebook.folder === "Essays" && (
                     isPremium ? (
-                      <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
-                          onClick={handleAnalyseEssay}
-                        >
-                          <Sparkles className="h-4 w-4" />
-                          <span className="hidden sm:inline">Analyse</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className={cn(
-                            "gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm font-bold uppercase",
-                            isPlaying 
-                              ? "border-2 border-coral-brand text-coral-brand hover:bg-coral-brand/10"
-                              : "border-2 border-blue-brand text-blue-brand hover:bg-blue-brand/10"
-                          )}
-                          onClick={handleListenToAnalysis}
-                          disabled={isAnalysing}
-                        >
-                          {isAnalysing ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : isPlaying ? (
-                            <Square className="h-4 w-4" />
-                          ) : (
-                            <Volume2 className="h-4 w-4" />
-                          )}
-                          <span className="hidden sm:inline">
-                            {isAnalysing ? "Loading..." : isPlaying ? "Stop" : "Listen"}
-                          </span>
-                        </Button>
-                      </>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
+                        onClick={handleAnalyseEssay}
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        <span className="hidden sm:inline">Analyse Essay</span>
+                        <span className="sm:hidden">Analyse</span>
+                      </Button>
                     ) : (
                       <Button
                         variant="outline"
