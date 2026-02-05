@@ -41,18 +41,18 @@ Be encouraging, natural, and conversational. No bullet points, no markdown - jus
 THE ESSAY:
 ${essayText}`;
 
-    const aiResponse = await fetch('https://api.lovable.dev/v1/chat/completions', {
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${LOVABLE_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: 'google/gemini-3-flash-preview',
         messages: [
           { role: 'user', content: analysisPrompt }
         ],
-        max_tokens: 1000,
+        max_tokens: 200,
       }),
     });
 
