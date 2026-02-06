@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
   DialogContent,
@@ -125,11 +126,19 @@ export default function ResearchCollections({ article }: Props) {
     setComparisonResult("");
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error("Please log in to use AI comparison.");
+        setIsComparing(false);
+        return;
+      }
+
       const response = await fetch(RESEARCH_AI_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
         body: JSON.stringify({
           action: "compare",
@@ -142,7 +151,11 @@ export default function ResearchCollections({ article }: Props) {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        toast.error(err.error || "Comparison failed");
+        if (response.status === 403) {
+          toast.error(err.error || "Monthly limit reached. Upgrade your plan.");
+        } else {
+          toast.error(err.error || "Comparison failed");
+        }
         setIsComparing(false);
         return;
       }
