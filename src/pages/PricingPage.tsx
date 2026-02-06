@@ -23,7 +23,8 @@ const plans = [
     iconColor: "text-foreground",
     accentColor: "border-foreground",
     features: [
-      "3 AI advisor requests/month",
+      "3 AI requests/month (shared across all AI tools)",
+      "1 Research AI request/month",
       "10 dictionary lookups/month",
       "5 notes/month",
       "1 extracurricular analysis/month",
@@ -47,7 +48,8 @@ const plans = [
     iconColor: "text-white",
     accentColor: "border-blue-brand",
     features: [
-      "50 AI advisor requests/month",
+      "50 AI requests/month (Coach, Course AI, Research AI)",
+      "20 Research AI requests/month",
       "Unlimited dictionary lookups",
       "30 notes/month",
       "3 deep extracurricular analyses",
@@ -76,7 +78,8 @@ const plans = [
     iconColor: "text-white",
     accentColor: "border-coral",
     features: [
-      "100 AI advisor requests/month",
+      "100 AI requests/month (Coach, Course AI, Research AI)",
+      "100 Research AI requests/month",
       "Unlimited dictionary lookups",
       "100 notes/month",
       "10 deep extracurricular analyses",
