@@ -21,6 +21,7 @@ import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { CourseProgressBadge } from "@/components/learning/CourseProgressBadge";
+import ResearchTool from "@/components/learning/ResearchTool";
 
 // Types for Dictionary
 interface Phonetic {
@@ -51,7 +52,7 @@ interface DictionaryEntry {
   sourceUrls?: string[];
 }
 
-type ActiveTab = "learn" | "dictionary" | "external";
+type ActiveTab = "learn" | "dictionary" | "research" | "external";
 
 function useCourseVideoCounts() {
   return useQuery({
@@ -189,6 +190,7 @@ export default function LearnPage() {
   const tabs = [
     { id: "learn" as const, label: "Learn Here", icon: PlayCircle, color: "bg-blue-brand" },
     { id: "dictionary" as const, label: "Dictionary", icon: Languages, color: "bg-coral" },
+    { id: "research" as const, label: "Research", icon: Search, color: "bg-purple-600" },
     { id: "external" as const, label: "External", icon: ExternalLink, color: "bg-green-brand" },
   ];
 
@@ -528,6 +530,9 @@ export default function LearnPage() {
             </motion.div>
           )}
 
+
+          {/* Research Section */}
+          {activeTab === "research" && <ResearchTool />}
 
           {/* Dictionary Section */}
           {activeTab === "dictionary" && (
