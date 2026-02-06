@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +17,12 @@ import {
   ChevronRight,
   Sparkles,
   Clock,
+  BookmarkPlus,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCreateNotebook } from "@/hooks/useNotebooks";
+import { toast } from "sonner";
 
 // Wikipedia API types
 interface WikiSearchResult {
@@ -128,6 +133,7 @@ function stripHtmlTags(html: string): string {
 }
 
 export default function ResearchTool() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<WikiSearchResult[] | null>(
     null
@@ -140,7 +146,48 @@ export default function ResearchTool() {
   const [isLoadingArticle, setIsLoadingArticle] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [savedArticleIds, setSavedArticleIds] = useState<Set<number>>(new Set());
 
+  const { mutate: createNotebook, isPending: isSaving } = useCreateNotebook();
+
+  const handleSaveToNotebook = useCallback(() => {
+    if (!selectedArticle) return;
+
+    const sections = parseArticleIntoSections(selectedArticle.extract);
+    const formattedContent = sections
+      .map((s) => {
+        const heading = s.title !== "Overview" && !s.title.startsWith("Section ")
+          ? `<h2>${s.title}</h2>`
+          : "";
+        return `${heading}<p>${s.content.replace(/\n/g, "</p><p>")}</p>`;
+      })
+      .join("");
+
+    const fullContent = `<p><strong>Source:</strong> <a href="${selectedArticle.fullurl}" target="_blank">Wikipedia – ${selectedArticle.title}</a></p><hr/>${formattedContent}`;
+
+    createNotebook(
+      {
+        title: `Research: ${selectedArticle.title}`,
+        content: fullContent,
+        folder: "Research",
+      },
+      {
+        onSuccess: (notebook) => {
+          setSavedArticleIds((prev) => new Set([...prev, selectedArticle.pageid]));
+          toast.success("Saved to Notebook!", {
+            description: "Open in Research folder",
+            action: {
+              label: "Open",
+              onClick: () => navigate(`/learning/notebook/${notebook.id}`),
+            },
+          });
+        },
+        onError: () => {
+          toast.error("Failed to save. Please try again.");
+        },
+      }
+    );
+  }, [selectedArticle, createNotebook, navigate]);
   const searchWikipedia = useCallback(
     async (searchQuery: string) => {
       if (!searchQuery.trim()) return;
@@ -475,6 +522,30 @@ export default function ResearchTool() {
                     >
                       View full article <ExternalLink className="h-3 w-3" />
                     </a>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs gap-1.5 ml-auto border-2 border-foreground font-bold uppercase"
+                      onClick={handleSaveToNotebook}
+                      disabled={isSaving || savedArticleIds.has(selectedArticle.pageid)}
+                    >
+                      {savedArticleIds.has(selectedArticle.pageid) ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          Saved
+                        </>
+                      ) : isSaving ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <BookmarkPlus className="h-3.5 w-3.5" />
+                          Save to Notebook
+                        </>
+                      )}
+                    </Button>
                   </div>
                 </div>
               </div>
