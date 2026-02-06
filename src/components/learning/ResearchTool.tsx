@@ -4,25 +4,29 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Loader2,
   ExternalLink,
-  BookOpen,
   ArrowLeft,
   FileText,
   Globe,
   ChevronRight,
   Sparkles,
-  Clock,
   BookmarkPlus,
   Check,
+  Brain,
+  Youtube,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { toast } from "sonner";
+import ResearchCitationGenerator from "./ResearchCitationGenerator";
+import ResearchAIDeepDive from "./ResearchAIDeepDive";
+import ResearchYouTubeVideos from "./ResearchYouTubeVideos";
+import ResearchCollections from "./ResearchCollections";
 
 // Wikipedia API types
 interface WikiSearchResult {
@@ -132,6 +136,8 @@ function stripHtmlTags(html: string): string {
     .replace(/&#039;/g, "'");
 }
 
+export type ArticleTab = "content" | "ai" | "videos";
+
 export default function ResearchTool() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -147,6 +153,7 @@ export default function ResearchTool() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [savedArticleIds, setSavedArticleIds] = useState<Set<number>>(new Set());
+  const [articleTab, setArticleTab] = useState<ArticleTab>("content");
 
   const { mutate: createNotebook, isPending: isSaving } = useCreateNotebook();
 
@@ -308,6 +315,7 @@ export default function ResearchTool() {
   const handleBack = () => {
     setSelectedArticle(null);
     setRelatedTopics([]);
+    setArticleTab("content");
   };
 
   const handleRelatedClick = (topic: string) => {
@@ -522,53 +530,96 @@ export default function ResearchTool() {
                     >
                       View full article <ExternalLink className="h-3 w-3" />
                     </a>
+                  </div>
+                  {/* Action buttons */}
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-xs gap-1.5 ml-auto border-2 border-foreground font-bold uppercase"
+                      className="text-xs gap-1.5 border-2 border-foreground font-bold uppercase"
                       onClick={handleSaveToNotebook}
                       disabled={isSaving || savedArticleIds.has(selectedArticle.pageid)}
                     >
                       {savedArticleIds.has(selectedArticle.pageid) ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          Saved
-                        </>
+                        <><Check className="h-3.5 w-3.5" /> Saved</>
                       ) : isSaving ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Saving...
-                        </>
+                        <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving...</>
                       ) : (
-                        <>
-                          <BookmarkPlus className="h-3.5 w-3.5" />
-                          Save to Notebook
-                        </>
+                        <><BookmarkPlus className="h-3.5 w-3.5" /> Save to Notebook</>
                       )}
                     </Button>
+                    <ResearchCitationGenerator
+                      articleTitle={selectedArticle.title}
+                      articleUrl={selectedArticle.fullurl}
+                    />
+                    <ResearchCollections
+                      article={{
+                        title: selectedArticle.title,
+                        url: selectedArticle.fullurl,
+                        snippet: selectedArticle.extract.slice(0, 500),
+                        thumbnail: selectedArticle.thumbnail?.source,
+                        pageid: selectedArticle.pageid,
+                      }}
+                    />
                   </div>
                 </div>
               </div>
             </CardHeader>
 
-            {/* Article Content */}
+            {/* Tab Navigation */}
+            <div className="flex border-b-2 border-foreground/10">
+              {([
+                { key: "content" as ArticleTab, label: "Content", icon: BookOpen },
+                { key: "ai" as ArticleTab, label: "AI Deep Dive", icon: Brain },
+                { key: "videos" as ArticleTab, label: "Videos", icon: Youtube },
+              ]).map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  onClick={() => setArticleTab(key)}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-wide transition-colors",
+                    articleTab === key
+                      ? "bg-blue-brand/10 text-blue-brand border-b-2 border-blue-brand -mb-[2px]"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab Content */}
             <CardContent className="p-4 sm:p-6">
-              <div className="space-y-6">
-                {sections.map((section, i) => (
-                  <div key={i}>
-                    {section.title !== "Overview" &&
-                      !section.title.startsWith("Section ") && (
-                        <h3 className="font-bold uppercase tracking-tight text-base mb-3 flex items-center gap-2">
-                          <div className="w-1.5 h-5 bg-blue-brand" />
-                          {section.title}
-                        </h3>
-                      )}
-                    <div className="text-sm sm:text-base leading-relaxed text-foreground/90 whitespace-pre-line">
-                      {section.content}
+              {articleTab === "content" && (
+                <div className="space-y-6">
+                  {sections.map((section, i) => (
+                    <div key={i}>
+                      {section.title !== "Overview" &&
+                        !section.title.startsWith("Section ") && (
+                          <h3 className="font-bold uppercase tracking-tight text-base mb-3 flex items-center gap-2">
+                            <div className="w-1.5 h-5 bg-blue-brand" />
+                            {section.title}
+                          </h3>
+                        )}
+                      <div className="text-sm sm:text-base leading-relaxed text-foreground/90 whitespace-pre-line">
+                        {section.content}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
+
+              {articleTab === "ai" && (
+                <ResearchAIDeepDive
+                  articleTitle={selectedArticle.title}
+                  articleExtract={selectedArticle.extract}
+                />
+              )}
+
+              {articleTab === "videos" && (
+                <ResearchYouTubeVideos articleTitle={selectedArticle.title} />
+              )}
             </CardContent>
           </Card>
 
