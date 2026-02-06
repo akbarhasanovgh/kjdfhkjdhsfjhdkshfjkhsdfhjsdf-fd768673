@@ -136,6 +136,24 @@ function stripHtmlTags(html: string): string {
     .replace(/&#039;/g, "'");
 }
 
+function cleanWikipediaText(text: string): string {
+  return text
+    // Remove {\displaystyle ...} blocks
+    .replace(/\{\\displaystyle[^}]*\}/g, "")
+    // Remove remaining LaTeX commands like \langle, \rangle, \text{...}
+    .replace(/\\[a-zA-Z]+\{[^}]*\}/g, "")
+    .replace(/\\[a-zA-Z]+/g, "")
+    // Remove orphaned curly braces
+    .replace(/\{|\}/g, "")
+    // Remove pipe characters used in wiki markup
+    .replace(/\|/g, "")
+    // Clean up multiple spaces
+    .replace(/  +/g, " ")
+    // Clean up multiple newlines
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export type ArticleTab = "content" | "ai" | "videos";
 
 export default function ResearchTool() {
@@ -160,17 +178,28 @@ export default function ResearchTool() {
   const handleSaveToNotebook = useCallback(() => {
     if (!selectedArticle) return;
 
-    const sections = parseArticleIntoSections(selectedArticle.extract);
+    const cleanedExtract = cleanWikipediaText(selectedArticle.extract);
+    const sections = parseArticleIntoSections(cleanedExtract);
+    
     const formattedContent = sections
       .map((s) => {
-        const heading = s.title !== "Overview" && !s.title.startsWith("Section ")
-          ? `<h2>${s.title}</h2>`
-          : "";
-        return `${heading}<p>${s.content.replace(/\n/g, "</p><p>")}</p>`;
+        const cleanContent = s.content
+          .split("\n")
+          .filter((line) => line.trim().length > 0)
+          .map((line) => `<p>${line.trim()}</p>`)
+          .join("");
+        
+        if (s.title === "Overview") {
+          return cleanContent;
+        }
+        if (s.title.startsWith("Section ")) {
+          return `<br/>${cleanContent}`;
+        }
+        return `<h2>${s.title}</h2>${cleanContent}`;
       })
       .join("");
 
-    const fullContent = `<p><strong>Source:</strong> <a href="${selectedArticle.fullurl}" target="_blank">Wikipedia – ${selectedArticle.title}</a></p><hr/>${formattedContent}`;
+    const fullContent = `<h1>${selectedArticle.title}</h1><p><em>Source: <a href="${selectedArticle.fullurl}" target="_blank">Wikipedia</a></em></p><hr/>${formattedContent}`;
 
     createNotebook(
       {
