@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, Send, Sparkles, User, Bot } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Message {
   role: "user" | "assistant";
@@ -39,11 +40,19 @@ export default function ResearchAIDeepDive({ articleTitle, articleExtract }: Pro
       let assistantContent = "";
 
       try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          toast.error("Please log in to use AI Deep Dive.");
+          setIsLoading(false);
+          return;
+        }
+
         const response = await fetch(RESEARCH_AI_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            Authorization: `Bearer ${session.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           },
           body: JSON.stringify({
             action: "deep-dive",
@@ -55,10 +64,12 @@ export default function ResearchAIDeepDive({ articleTitle, articleExtract }: Pro
 
         if (!response.ok) {
           const err = await response.json().catch(() => ({}));
-          if (response.status === 429) {
+          if (response.status === 403) {
+            toast.error(err.error || "Monthly limit reached. Upgrade your plan.");
+          } else if (response.status === 429) {
             toast.error("Rate limit reached. Please try again later.");
           } else if (response.status === 402) {
-            toast.error("AI credits exhausted. Please add credits.");
+            toast.error("AI credits exhausted.");
           } else {
             toast.error(err.error || "Failed to get AI response");
           }

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,8 +16,79 @@ serve(async (req) => {
     const { action, articleTitle, articleExtract, question, articles, searchQuery } =
       await req.json();
 
+    // YouTube search doesn't require auth or usage limits
     if (action === "youtube-search") {
       return await handleYouTubeSearch(searchQuery || articleTitle, corsHeaders);
+    }
+
+    // All AI actions require authentication
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Authentication required" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: "Invalid or expired authentication token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    // Check research_ai specific limit
+    const { data: canResearch, error: researchLimitError } = await serviceClient.rpc("check_usage_limit", {
+      target_user_id: user.id,
+      limit_type: "research_ai",
+    });
+
+    if (researchLimitError) {
+      console.error("Research limit check error:", researchLimitError);
+      return new Response(
+        JSON.stringify({ error: "Failed to check usage limits" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!canResearch) {
+      return new Response(
+        JSON.stringify({ error: "Monthly Research AI limit reached. Upgrade your plan for more research requests." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Check shared ai_requests limit
+    const { data: canAI, error: aiLimitError } = await serviceClient.rpc("check_usage_limit", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
+
+    if (aiLimitError) {
+      console.error("AI limit check error:", aiLimitError);
+      return new Response(
+        JSON.stringify({ error: "Failed to check usage limits" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!canAI) {
+      return new Response(
+        JSON.stringify({ error: "Monthly AI request limit reached. Upgrade your plan for more AI requests." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // AI actions require LOVABLE_API_KEY
@@ -24,6 +96,16 @@ serve(async (req) => {
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
+
+    // Increment both usage counters
+    await serviceClient.rpc("increment_usage", {
+      target_user_id: user.id,
+      limit_type: "research_ai",
+    });
+    await serviceClient.rpc("increment_usage", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
 
     if (action === "deep-dive") {
       return await handleDeepDive(
@@ -59,7 +141,6 @@ async function handleDeepDive(
   question: string,
   headers: Record<string, string>
 ) {
-  // Truncate article to ~6000 chars to fit context
   const truncatedExtract =
     articleExtract.length > 6000
       ? articleExtract.slice(0, 6000) + "..."
