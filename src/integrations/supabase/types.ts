@@ -1396,6 +1396,77 @@ export type Database = {
           },
         ]
       }
+      research_collection_items: {
+        Row: {
+          collection_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          pageid: number | null
+          snippet: string | null
+          thumbnail_url: string | null
+          title: string
+          wikipedia_url: string | null
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          pageid?: number | null
+          snippet?: string | null
+          thumbnail_url?: string | null
+          title: string
+          wikipedia_url?: string | null
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          pageid?: number | null
+          snippet?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          wikipedia_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_collection_items_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "research_collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_collections: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_internships: {
         Row: {
           created_at: string
