@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
-import { useMajors } from "@/hooks/useMajors";
+
 import { useScholarships } from "@/hooks/useScholarships";
 import { useInternships } from "@/hooks/useInternships";
 import { useCourses } from "@/hooks/useCourses";
@@ -12,10 +12,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, GraduationCap, Award, Briefcase, BookOpen, ArrowRight, Headphones, Book, PlayCircle } from "lucide-react";
+import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, Headphones, Book, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
-type ResultType = "university" | "major" | "scholarship" | "internship" | "course" | "studyhub" | "podcast" | "book";
+type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub" | "podcast" | "book";
 
 interface SearchResult {
   id: string;
@@ -29,7 +29,7 @@ export default function SearchPage() {
   const [query, setQuery] = useState("");
 
   const { data: universities } = useUniversities();
-  const { data: majors } = useMajors();
+  
   const { data: scholarships } = useScholarships();
   const { data: internships } = useInternships();
   const { data: courses } = useCourses();
@@ -55,17 +55,7 @@ export default function SearchPage() {
       }
     });
 
-    majors?.forEach((m) => {
-      if (m.name.toLowerCase().includes(q)) {
-        results.push({
-          id: m.id,
-          type: "major",
-          title: m.name,
-          subtitle: m.category,
-          link: "/explore/majors",
-        });
-      }
-    });
+
 
     scholarships?.forEach((s) => {
       if (s.name.toLowerCase().includes(q) || s.provider.toLowerCase().includes(q)) {
@@ -152,8 +142,6 @@ export default function SearchPage() {
     switch (type) {
       case "university":
         return Building2;
-      case "major":
-        return GraduationCap;
       case "scholarship":
         return Award;
       case "internship":
@@ -173,8 +161,6 @@ export default function SearchPage() {
     switch (type) {
       case "university":
         return "University";
-      case "major":
-        return "Major";
       case "scholarship":
         return "Scholarship";
       case "internship":
@@ -196,7 +182,7 @@ export default function SearchPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Search</h1>
           <p className="text-muted-foreground">
-            Find universities, majors, scholarships, internships, courses, podcasts, and more
+            Find universities, scholarships, internships, courses, podcasts, and more
           </p>
         </div>
 
@@ -278,14 +264,8 @@ export default function SearchPage() {
                   </CardContent>
                 </Card>
               </Link>
-              <Link to="/explore/majors">
-                <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <GraduationCap className="h-5 w-5 text-primary" />
-                    <span>Explore Majors</span>
-                  </CardContent>
-                </Card>
-              </Link>
+
+
               <Link to="/explore/scholarships">
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
