@@ -52,7 +52,6 @@ export function Header() {
                 { to: "/explore/universities", label: "Universities" },
                 { to: "/advisor", label: "AI Coach" },
                 { to: "/learning", label: "Courses" },
-                { to: "/pricing", label: "Pricing" },
               ].map((item, i) => (
                 <Link 
                   key={item.to} 
@@ -99,14 +98,6 @@ export function Header() {
                   className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
                   Universities
-                </Button>
-              </Link>
-              <Link to="/pricing">
-                <Button 
-                  variant="ghost" 
-                  className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
-                >
-                  Pricing
                 </Button>
               </Link>
               <Link to="/auth">
