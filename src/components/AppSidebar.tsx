@@ -55,7 +55,7 @@ export function AppSidebar() {
 
   const exploreItems = [
     { title: t("nav.universities"), url: "/explore/universities", icon: Building2 },
-    { title: t("nav.majors"), url: "/explore/majors", icon: GraduationCap },
+    
     { title: t("nav.extracurriculars"), url: "/explore/extracurriculars", icon: Lightbulb },
     { title: t("nav.scholarships"), url: "/explore/scholarships", icon: Award },
   ];

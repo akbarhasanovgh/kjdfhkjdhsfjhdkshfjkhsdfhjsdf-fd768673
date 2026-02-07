@@ -20,7 +20,7 @@ const adminNavItems = [
   { title: "Promocodes", url: "/admin/promocodes", icon: CreditCard },
   { title: "Platform Texts", url: "/admin/texts", icon: Languages },
   { title: "Universities", url: "/admin/universities", icon: Building2 },
-  { title: "Majors", url: "/admin/majors", icon: GraduationCap },
+  
   { title: "Courses", url: "/admin/courses", icon: BookOpen },
   { title: "Study Hub", url: "/admin/study-hub", icon: Video },
   { title: "Mock Tests", url: "/admin/mock-tests", icon: FileText },
