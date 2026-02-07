@@ -12,7 +12,7 @@ import {
   LayoutDashboard,
   Search,
   ClipboardCheck,
-  CreditCard,
+  
   ArrowUpRight,
   BookOpen,
 } from "lucide-react";
@@ -68,10 +68,6 @@ export function AppSidebar() {
     { title: "Learn", url: "/learning", icon: BookOpen },
     { title: "Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
-  ];
-
-  const contentItems = [
-    { title: "Pricing", url: "/pricing", icon: CreditCard },
   ];
 
   const accountItems = [
@@ -248,7 +244,7 @@ export function AppSidebar() {
         {renderSection(t("nav.explore"), exploreItems, "explore")}
         {renderSection(t("nav.tools"), toolsItems, "tools")}
         {renderSection(t("nav.learning"), learningItems, "learning")}
-        {renderSection("Upgrade", contentItems, "upgrade")}
+        
         
         {user && renderSection(t("nav.account"), accountItems, "account")}
       </SidebarContent>
