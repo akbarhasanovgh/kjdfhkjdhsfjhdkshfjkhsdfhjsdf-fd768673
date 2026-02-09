@@ -73,7 +73,17 @@ export default function AuthPage() {
           return;
         }
 
-        // Send verification code first
+        // Check if email is already registered
+        const checkRes = await supabase.functions.invoke("send-verification-email", {
+          body: { action: "check-email", email },
+        });
+        if (checkRes.data?.exists) {
+          toast.error("Этот email уже зарегистрирован. Пожалуйста, войдите в аккаунт.");
+          setLoading(false);
+          return;
+        }
+
+        // Send verification code
         await sendVerificationCode(email);
         toast.success("Verification code sent to your email!");
         setOtpStep(true);
