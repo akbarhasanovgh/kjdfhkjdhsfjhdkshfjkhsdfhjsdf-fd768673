@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.youtube-playlist]
 verify_jwt = false
+
+[functions.send-verification-email]
+verify_jwt = false
