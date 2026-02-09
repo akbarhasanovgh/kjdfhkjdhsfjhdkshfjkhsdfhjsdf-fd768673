@@ -78,7 +78,7 @@ export default function AuthPage() {
           body: { action: "check-email", email },
         });
         if (checkRes.data?.exists) {
-          toast.error("Этот email уже зарегистрирован. Пожалуйста, войдите в аккаунт.");
+          toast.error("This email is already registered. Please sign in.");
           setLoading(false);
           return;
         }
