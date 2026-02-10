@@ -30,8 +30,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Maximize2,
-  Minimize2,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -81,7 +79,7 @@ export default function CoursePlayerPage() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [activeBottomTab, setActiveBottomTab] = useState<"notes" | "ai" | "code">("notes");
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  
   const [showTools, setShowTools] = useState(true);
 
   // Fetch course and videos from database
@@ -367,7 +365,6 @@ export default function CoursePlayerPage() {
 
   // Calculate video height based on device and tools
   const getVideoHeight = () => {
-    if (isFullscreen) return "100vh";
     if (isMobile) {
       if (isLandscape) return "100vh";
       return showTools ? "35vh" : "50vh";
@@ -509,11 +506,8 @@ export default function CoursePlayerPage() {
           </div>
 
           {/* Video Player with swipe gestures */}
-          <div 
-            className={cn(
-              "relative bg-foreground",
-              isFullscreen && "fixed inset-0 z-50"
-            )}
+           <div 
+            className="relative bg-foreground"
             style={{ height: getVideoHeight() }}
             {...(isMobile ? swipeHandlers : {})}
           >
@@ -538,19 +532,6 @@ export default function CoursePlayerPage() {
               </>
             )}
 
-            {/* Fullscreen toggle */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              className="absolute bottom-4 right-4 z-20 bg-foreground/50 text-white hover:bg-foreground/70"
-            >
-              {isFullscreen ? (
-                <Minimize2 className="h-5 w-5" />
-              ) : (
-                <Maximize2 className="h-5 w-5" />
-              )}
-            </Button>
           </div>
 
           {/* Video Controls - Compact on mobile */}
