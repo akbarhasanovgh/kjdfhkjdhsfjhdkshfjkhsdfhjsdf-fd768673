@@ -21,8 +21,22 @@ import {
   Activity,
   GraduationCap,
   BookOpen,
+  Trash2,
+  AlertTriangle,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
 
 const WEBHOOK_URL = `https://wmaywhxsjafwezabjnnr.supabase.co/functions/v1/crm-webhook`;
 
@@ -39,6 +53,9 @@ export default function AdminWebhookPage() {
   const [testResult, setTestResult] = useState<{ status: "success" | "error" | null; message: string }>({ status: null, message: "" });
   const [isTesting, setIsTesting] = useState(false);
   const [testResource, setTestResource] = useState("users");
+  const [confirmText, setConfirmText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -65,6 +82,55 @@ export default function AdminWebhookPage() {
       setTestResult({ status: "error", message: `Connection failed: ${error instanceof Error ? error.message : "Unknown error"}` });
     } finally {
       setIsTesting(false);
+    }
+  };
+
+  const handleDeleteAllData = async () => {
+    if (confirmText !== "DELETE ALL") return;
+    setIsDeleting(true);
+    try {
+      // Delete data from all webhook-exposed tables
+      const tables = [
+        "user_activity",
+        "mock_test_results", 
+        "learning_progress",
+        "learning_notes",
+        "user_subscriptions",
+        "habit_logs",
+        "todos",
+        "notebooks",
+        "saved_scholarships",
+        "saved_internships",
+        "reading_progress",
+        "research_collection_items",
+        "research_collections",
+        "podcast_notes",
+        "user_badges",
+        "user_usage",
+        "page_views",
+        "device_fingerprints",
+        "email_verifications",
+        "promocode_activations",
+        "battle_participants",
+      ];
+
+      let errors: string[] = [];
+      for (const table of tables) {
+        const { error } = await supabase.from(table as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+        if (error) errors.push(`${table}: ${error.message}`);
+      }
+
+      if (errors.length > 0) {
+        toast.error(`Some tables failed to clear: ${errors.join(", ")}`);
+      } else {
+        toast.success("All webhook-exposed data has been deleted successfully");
+      }
+    } catch (error) {
+      toast.error("Failed to delete data: " + (error instanceof Error ? error.message : "Unknown error"));
+    } finally {
+      setIsDeleting(false);
+      setConfirmText("");
+      setDeleteOpen(false);
     }
   };
 
@@ -324,6 +390,89 @@ export default function AdminWebhookPage() {
             <div className="space-y-2">
               <p className="font-medium text-foreground">4. Handle pagination</p>
               <p>For large datasets, use <code className="bg-muted px-1 rounded font-mono text-xs">limit</code> and <code className="bg-muted px-1 rounded font-mono text-xs">offset</code> to paginate through results.</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Danger Zone */}
+        <Card className="border-destructive/50">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-destructive/10">
+                <AlertTriangle className="h-6 w-6 text-destructive" />
+              </div>
+              <div>
+                <CardTitle className="text-lg text-destructive">Danger Zone</CardTitle>
+                <CardDescription>Irreversible actions — proceed with extreme caution</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between p-4 rounded-lg border border-destructive/30 bg-destructive/5">
+              <div>
+                <p className="font-medium text-sm">Delete all webhook-exposed data</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Permanently removes all user activity, test results, learning progress, subscriptions, habits, notebooks, and more. This cannot be undone.
+                </p>
+              </div>
+              <AlertDialog open={deleteOpen} onOpenChange={(open) => { setDeleteOpen(open); if (!open) setConfirmText(""); }}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" className="gap-2 shrink-0 ml-4">
+                    <Trash2 className="h-4 w-4" />
+                    Delete All Data
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+                      <AlertTriangle className="h-5 w-5" />
+                      Delete All Webhook Data
+                    </AlertDialogTitle>
+                    <AlertDialogDescription className="space-y-3">
+                      <p>
+                        This will permanently delete <strong>all data</strong> exposed through the CRM webhook, including:
+                      </p>
+                      <ul className="list-disc pl-5 space-y-1 text-sm">
+                        <li>User activity logs</li>
+                        <li>Mock test results</li>
+                        <li>Learning progress & notes</li>
+                        <li>Subscriptions</li>
+                        <li>Habits & habit logs</li>
+                        <li>Todos & notebooks</li>
+                        <li>Saved scholarships & internships</li>
+                        <li>Research collections</li>
+                        <li>Badges & usage records</li>
+                      </ul>
+                      <p className="font-medium text-destructive">
+                        This action is irreversible. User profiles and auth accounts will NOT be deleted.
+                      </p>
+                      <div className="pt-2">
+                        <label className="text-sm font-medium text-foreground">
+                          Type <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-xs">DELETE ALL</code> to confirm:
+                        </label>
+                        <Input
+                          value={confirmText}
+                          onChange={(e) => setConfirmText(e.target.value)}
+                          placeholder="DELETE ALL"
+                          className="mt-2 font-mono"
+                        />
+                      </div>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <Button
+                      variant="destructive"
+                      onClick={handleDeleteAllData}
+                      disabled={confirmText !== "DELETE ALL" || isDeleting}
+                      className="gap-2"
+                    >
+                      {isDeleting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                      {isDeleting ? "Deleting..." : "Permanently Delete"}
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </CardContent>
         </Card>
