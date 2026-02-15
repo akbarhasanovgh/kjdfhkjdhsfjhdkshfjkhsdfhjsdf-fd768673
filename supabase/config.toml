@@ -8,6 +8,3 @@ verify_jwt = false
 
 [functions.send-verification-email]
 verify_jwt = false
-
-[functions.crm-webhook]
-verify_jwt = false

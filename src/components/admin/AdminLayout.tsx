@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
   Video, Award, Bell, FileText, Headphones, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, BarChart3, CreditCard,
-  Languages, Webhook
+  Languages
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -34,7 +34,6 @@ const adminNavItems = [
   { title: "Books", url: "/admin/books", icon: Book },
   { title: "Badges", url: "/admin/badges", icon: Award },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
-  { title: "CRM Webhook", url: "/admin/webhook", icon: Webhook },
 ];
 
 interface AdminLayoutProps {

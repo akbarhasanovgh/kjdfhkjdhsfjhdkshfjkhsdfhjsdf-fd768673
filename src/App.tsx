@@ -63,7 +63,6 @@ const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptio
 const AdminBattlePage = lazy(() => import("./pages/admin/AdminBattlePage"));
 const AdminTextsPage = lazy(() => import("./pages/admin/AdminTextsPage"));
 const AdminPromocodesPage = lazy(() => import("./pages/admin/AdminPromocodesPage"));
-const AdminWebhookPage = lazy(() => import("./pages/admin/AdminWebhookPage"));
 
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
@@ -173,7 +172,6 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/battle" element={<SuspenseWrapper><AdminBattlePage /></SuspenseWrapper>} />
       <Route path="/admin/texts" element={<SuspenseWrapper><AdminTextsPage /></SuspenseWrapper>} />
       <Route path="/admin/promocodes" element={<SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper>} />
-      <Route path="/admin/webhook" element={<SuspenseWrapper><AdminWebhookPage /></SuspenseWrapper>} />
       
       <Route path="*" element={<NotFound />} />
     </Routes>
