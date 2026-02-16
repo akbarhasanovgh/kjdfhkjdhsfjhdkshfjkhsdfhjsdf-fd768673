@@ -1,21 +1,19 @@
 import { useState } from "react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
-
 import { useScholarships } from "@/hooks/useScholarships";
 import { useInternships } from "@/hooks/useInternships";
 import { useCourses } from "@/hooks/useCourses";
 import { useLearningCourses } from "@/hooks/useLearningCourses";
-import { usePodcastSeries } from "@/hooks/usePodcastSeries";
 import { useBooks } from "@/hooks/useBooks";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, Headphones, Book, PlayCircle, Swords } from "lucide-react";
+import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, Book, PlayCircle, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 
-type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub" | "podcast" | "book";
+type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub" | "book";
 
 interface SearchResult {
   id: string;
@@ -29,12 +27,10 @@ export default function SearchPage() {
   const [query, setQuery] = useState("");
 
   const { data: universities } = useUniversities();
-  
   const { data: scholarships } = useScholarships();
   const { data: internships } = useInternships();
   const { data: courses } = useCourses();
   const { data: learningCourses } = useLearningCourses();
-  const { data: podcasts } = usePodcastSeries();
   const { data: books } = useBooks();
 
   const getResults = (): SearchResult[] => {
@@ -45,91 +41,37 @@ export default function SearchPage() {
 
     universities?.forEach((u) => {
       if (u.name.toLowerCase().includes(q) || u.city?.toLowerCase().includes(q)) {
-        results.push({
-          id: u.id,
-          type: "university",
-          title: u.name,
-          subtitle: `${u.city}, ${u.country}`,
-          link: "/explore/universities",
-        });
+        results.push({ id: u.id, type: "university", title: u.name, subtitle: `${u.city}, ${u.country}`, link: "/explore/universities" });
       }
     });
 
-
-
     scholarships?.forEach((s) => {
       if (s.name.toLowerCase().includes(q) || s.provider.toLowerCase().includes(q)) {
-        results.push({
-          id: s.id,
-          type: "scholarship",
-          title: s.name,
-          subtitle: s.provider,
-          link: "/explore/scholarships",
-        });
+        results.push({ id: s.id, type: "scholarship", title: s.name, subtitle: s.provider, link: "/explore/scholarships" });
       }
     });
 
     internships?.forEach((i) => {
       if (i.title.toLowerCase().includes(q) || i.company.toLowerCase().includes(q)) {
-        results.push({
-          id: i.id,
-          type: "internship",
-          title: i.title,
-          subtitle: i.company,
-          link: "/explore/internships",
-        });
+        results.push({ id: i.id, type: "internship", title: i.title, subtitle: i.company, link: "/explore/internships" });
       }
     });
 
-    // External courses (hidden from nav but searchable)
     courses?.forEach((c) => {
       if (c.title.toLowerCase().includes(q) || c.provider.toLowerCase().includes(q)) {
-        results.push({
-          id: c.id,
-          type: "course",
-          title: c.title,
-          subtitle: c.provider,
-          link: "/learning/courses",
-        });
+        results.push({ id: c.id, type: "course", title: c.title, subtitle: c.provider, link: "/learning/courses" });
       }
     });
 
-    // Study Hub courses
     learningCourses?.forEach((c) => {
       if (c.title.toLowerCase().includes(q) || (c.description || "").toLowerCase().includes(q)) {
-        results.push({
-          id: c.id,
-          type: "studyhub",
-          title: c.title,
-          subtitle: c.instructor || c.category,
-          link: `/learning/study/${c.id}`,
-        });
+        results.push({ id: c.id, type: "studyhub", title: c.title, subtitle: c.instructor || c.category, link: `/learning/study/${c.id}` });
       }
     });
 
-    // Podcasts
-    podcasts?.forEach((p) => {
-      if (p.title.toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q)) {
-        results.push({
-          id: p.id,
-          type: "podcast",
-          title: p.title,
-          subtitle: p.channel_title || p.category,
-          link: `/podcasts/${p.id}`,
-        });
-      }
-    });
-
-    // Books (hidden from nav but searchable)
     books?.forEach((b) => {
       if (b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) {
-        results.push({
-          id: b.id,
-          type: "book",
-          title: b.title,
-          subtitle: b.author,
-          link: "/books",
-        });
+        results.push({ id: b.id, type: "book", title: b.title, subtitle: b.author, link: "/books" });
       }
     });
 
@@ -140,39 +82,23 @@ export default function SearchPage() {
 
   const getIcon = (type: ResultType) => {
     switch (type) {
-      case "university":
-        return Building2;
-      case "scholarship":
-        return Award;
-      case "internship":
-        return Briefcase;
-      case "course":
-        return BookOpen;
-      case "studyhub":
-        return PlayCircle;
-      case "podcast":
-        return Headphones;
-      case "book":
-        return Book;
+      case "university": return Building2;
+      case "scholarship": return Award;
+      case "internship": return Briefcase;
+      case "course": return BookOpen;
+      case "studyhub": return PlayCircle;
+      case "book": return Book;
     }
   };
 
   const getTypeLabel = (type: ResultType) => {
     switch (type) {
-      case "university":
-        return "University";
-      case "scholarship":
-        return "Scholarship";
-      case "internship":
-        return "Internship";
-      case "course":
-        return "External Course";
-      case "studyhub":
-        return "Study Hub";
-      case "podcast":
-        return "Podcast";
-      case "book":
-        return "Book";
+      case "university": return "University";
+      case "scholarship": return "Scholarship";
+      case "internship": return "Internship";
+      case "course": return "External Course";
+      case "studyhub": return "Study Hub";
+      case "book": return "Book";
     }
   };
 
@@ -182,7 +108,7 @@ export default function SearchPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Search</h1>
           <p className="text-muted-foreground">
-            Find universities, scholarships, internships, courses, podcasts, and more
+            Find universities, scholarships, courses, and more
           </p>
         </div>
 
@@ -228,9 +154,7 @@ export default function SearchPage() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="font-medium truncate">{result.title}</p>
-                                <p className="text-sm text-muted-foreground truncate">
-                                  {result.subtitle}
-                                </p>
+                                <p className="text-sm text-muted-foreground truncate">{result.subtitle}</p>
                               </div>
                               <Badge variant="outline">{getTypeLabel(result.type)}</Badge>
                               <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -264,8 +188,6 @@ export default function SearchPage() {
                   </CardContent>
                 </Card>
               </Link>
-
-
               <Link to="/explore/scholarships">
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">

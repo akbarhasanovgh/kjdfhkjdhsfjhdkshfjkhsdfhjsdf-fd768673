@@ -4,7 +4,7 @@ import { useIsAdmin } from "@/hooks/useAdmin";
 import { useAuth } from "@/lib/auth";
 import { 
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
-  Video, Award, Bell, FileText, Headphones, Book, GraduationCap,
+  Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, BarChart3, CreditCard,
   Languages
 } from "lucide-react";
@@ -30,7 +30,7 @@ const adminNavItems = [
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
   { title: "Internships", url: "/admin/internships", icon: Briefcase },
   { title: "Blog Posts", url: "/admin/blog", icon: FileText },
-  { title: "Podcasts", url: "/admin/podcasts", icon: Headphones },
+  
   { title: "Books", url: "/admin/books", icon: Book },
   { title: "Badges", url: "/admin/badges", icon: Award },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
