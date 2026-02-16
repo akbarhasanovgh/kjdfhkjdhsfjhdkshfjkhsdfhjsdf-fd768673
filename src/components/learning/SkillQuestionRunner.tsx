@@ -8,32 +8,21 @@ import {
   ChevronLeft,
   ChevronRight,
   Bookmark,
-  BookOpen,
   CheckCircle2,
   XCircle,
   RotateCcw,
   Clock,
 } from "lucide-react";
-import { ExamQuestion, ExamPassage } from "@/hooks/useExamPassages";
+import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 
 interface SkillQuestionRunnerProps {
   examType: string;
   domain: string;
   skill: string;
-  questions: Array<ExamQuestion & { exam_passages: ExamPassage }>;
+  questions: NormalizedQuestion[];
   onExit: () => void;
 }
 
@@ -41,7 +30,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [marked, setMarked] = useState<Set<number>>(new Set());
-  const [showExitDialog, setShowExitDialog] = useState(false);
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
   const [elapsed, setElapsed] = useState(0);
@@ -63,9 +51,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   };
 
   const current = questions[currentIndex];
-  const passage = current?.exam_passages;
   const totalQuestions = questions.length;
-  const options = Array.isArray(current?.options) ? current.options : [];
 
   const handleAnswer = (idx: number) => {
     setAnswers((prev) => ({ ...prev, [currentIndex]: idx }));
@@ -97,11 +83,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     clearInterval(timerRef.current);
     setTestComplete(true);
     const results = calculateResults();
-    const testType = examType.startsWith("ielts") ? "ielts" : "sat";
     saveResult(
       {
-        test_type: testType as any,
-        section: `${domain} > ${skill}`,
+        test_type: "sat" as any,
+        section: `${domain}`,
         score: results.correct,
         max_score: results.total,
         correct_answers: results.correct,
@@ -115,7 +100,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   };
 
-  // Difficulty color
   const getDifficultyColor = (diff: string) => {
     switch (diff?.toLowerCase()) {
       case "easy": return "bg-green-brand/20 text-green-brand border-green-brand/30";
@@ -125,7 +109,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
-  // Progress grid button color
   const getGridColor = (idx: number) => {
     if (testComplete) {
       const q = questions[idx];
@@ -144,7 +127,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     return (
       <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto p-4 sm:p-6">
-          {/* Results header */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Card className="border-2 border-foreground mb-6">
               <CardHeader className="text-center bg-secondary border-b-2 border-foreground">
@@ -156,7 +138,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                   )}
                 </div>
                 <CardTitle className="text-xl font-black uppercase tracking-tight">Test Complete</CardTitle>
-                <p className="text-sm text-muted-foreground font-medium">{domain} &gt; {skill}</p>
+                <p className="text-sm text-muted-foreground font-medium">{domain}</p>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid grid-cols-3 gap-4 mb-6">
@@ -192,7 +174,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
               {questions.map((q, idx) => {
                 const userAnswer = answers[idx];
                 const isCorrect = userAnswer === q.correct_answer;
-                const opts = Array.isArray(q.options) ? q.options : [];
                 return (
                   <div
                     key={q.id}
@@ -210,10 +191,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-sm mb-1">Q{idx + 1}: {q.question_text}</p>
                         <p className="text-xs text-green-brand font-bold">
-                          Correct: {opts[q.correct_answer]}
+                          Correct: {q.options[q.correct_answer]}
                         </p>
                         {userAnswer !== undefined && userAnswer !== q.correct_answer && (
-                          <p className="text-xs text-coral-brand">Your answer: {opts[userAnswer]}</p>
+                          <p className="text-xs text-coral-brand">Your answer: {q.options[userAnswer]}</p>
                         )}
                         {userAnswer === undefined && (
                           <p className="text-xs text-yellow-brand font-bold">Not answered</p>
@@ -238,30 +219,20 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       {/* Top bar */}
       <div className="border-b-2 border-foreground bg-background sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3">
-          {/* Meta badges */}
           <div className="flex items-center gap-2 flex-wrap mb-2">
             <Badge variant="outline" className="font-bold text-xs uppercase">
-              {examType.startsWith("ielts") ? "IELTS" : "SAT"} — {passage?.section || "English"}
+              SAT — English
             </Badge>
             <Badge variant="outline" className="font-bold text-xs">
               Domain: <span className="font-black ml-1">{domain}</span>
-            </Badge>
-            <Badge variant="outline" className="font-bold text-xs">
-              Skill: <span className="font-black ml-1">{skill}</span>
             </Badge>
             {current?.difficulty && (
               <Badge className={cn("font-bold text-xs border", getDifficultyColor(current.difficulty))}>
                 {current.difficulty}
               </Badge>
             )}
-            {current?.score_band && (
-              <Badge variant="outline" className="font-bold text-xs">
-                Band {current.score_band}
-              </Badge>
-            )}
           </div>
 
-          {/* Question counter + timer + mark */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-foreground text-background flex items-center justify-center font-black text-sm">
@@ -296,7 +267,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             <CardContent className="p-4 flex-1">
               <ScrollArea className="h-[250px] lg:h-[450px]">
                 <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                  {passage?.passage_text || "No passage available."}
+                  {current?.passage_text || "No passage available."}
                 </div>
               </ScrollArea>
             </CardContent>
@@ -316,7 +287,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                 <CardContent className="p-4 flex-1 flex flex-col">
                   <p className="text-base font-bold mb-4">{current?.question_text}</p>
                   <div className="space-y-2 flex-1">
-                    {options.map((option: string, idx: number) => (
+                    {current?.options.map((option, idx) => (
                       <button
                         key={idx}
                         onClick={() => handleAnswer(idx)}
@@ -354,7 +325,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
           <p className="text-center font-black uppercase tracking-tight text-sm mb-1">Question Progress</p>
           <p className="text-center text-xs text-muted-foreground mb-3">Click any number to jump</p>
 
-          {/* Legend */}
           <div className="flex items-center justify-center gap-4 mb-3 flex-wrap">
             <div className="flex items-center gap-1 text-xs">
               <div className="w-3 h-3 bg-secondary border border-foreground/20" />
@@ -426,21 +396,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
           </div>
         </div>
       </div>
-
-      <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
-        <AlertDialogContent className="border-2 border-foreground">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="font-black uppercase">Exit Test?</AlertDialogTitle>
-            <AlertDialogDescription>Your progress will not be saved.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="font-bold border-2 border-foreground">Continue</AlertDialogCancel>
-            <AlertDialogAction onClick={onExit} className="font-bold bg-coral text-white border-2 border-foreground">
-              Exit
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
