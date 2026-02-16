@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useExtracurricularCategories, useExtracurricularIdeas } from "@/hooks/useExtracurriculars";
@@ -48,6 +49,7 @@ const fadeInUp = {
 
 export default function ExtracurricularsPage() {
   const { t } = useTranslation();
+  const pt = usePT("extracurriculars");
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [userActivities, setUserActivities] = useState("");
@@ -279,10 +281,10 @@ Format the university recommendations clearly with the university name, match re
                 </div>
               </div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
-                {t("extracurriculars.title")}
+                {pt("title", t("extracurriculars.title"))}
               </h1>
               <p className="text-white/80 max-w-xl text-base sm:text-lg">
-                {t("extracurriculars.subtitle")}
+                {pt("subtitle", t("extracurriculars.subtitle"))}
               </p>
             </motion.div>
           </div>

@@ -2,8 +2,10 @@ import { Link } from "react-router-dom";
 import { GraduationCap, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { usePT } from "@/hooks/usePlatformTexts";
 
 export function Footer() {
+  const pt = usePT("footer");
   const currentYear = new Date().getFullYear();
 
   const footerLinks = [
@@ -27,7 +29,7 @@ export function Footer() {
                 <span className="font-black text-2xl tracking-tight uppercase">EduPath</span>
               </Link>
               <p className="text-muted-foreground max-w-sm leading-relaxed">
-                Your AI-powered companion for navigating the university admissions journey with confidence.
+                {pt("description", "Your AI-powered companion for navigating the university admissions journey with confidence.")}
               </p>
             </div>
 
@@ -56,7 +58,7 @@ export function Footer() {
         <div className="py-6 border-t border-foreground/10">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground text-center sm:text-left">
-              This platform provides educational guidance. We are not affiliated with any university.
+              {pt("disclaimer", "This platform provides educational guidance. We are not affiliated with any university.")}
             </p>
             <p className="text-xs text-muted-foreground font-medium">
               © {currentYear} EduPath

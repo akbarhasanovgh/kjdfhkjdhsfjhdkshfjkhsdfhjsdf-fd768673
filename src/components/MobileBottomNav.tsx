@@ -10,25 +10,28 @@ import {
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
+import { usePT } from "@/hooks/usePlatformTexts";
 
 interface NavItem {
   icon: React.ElementType;
-  label: string;
+  labelKey: string;
+  defaultLabel: string;
   path: string;
   color: string;
 }
 
-const navItems: NavItem[] = [
-  { icon: LayoutDashboard, label: "Home", path: "/dashboard", color: "bg-blue-brand" },
-  { icon: Building2, label: "Unis", path: "/explore/universities", color: "bg-coral" },
-  { icon: Bot, label: "AI Coach", path: "/advisor", color: "bg-pink-brand" },
-  { icon: BookOpen, label: "Learn", path: "/learning", color: "bg-green-brand" },
-  { icon: User, label: "Profile", path: "/profile", color: "bg-yellow-brand" },
+const navItemsConfig: NavItem[] = [
+  { icon: LayoutDashboard, labelKey: "dashboard", defaultLabel: "Home", path: "/dashboard", color: "bg-blue-brand" },
+  { icon: Building2, labelKey: "universities", defaultLabel: "Unis", path: "/explore/universities", color: "bg-coral" },
+  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Coach", path: "/advisor", color: "bg-pink-brand" },
+  { icon: BookOpen, labelKey: "learn", defaultLabel: "Learn", path: "/learning", color: "bg-green-brand" },
+  { icon: User, labelKey: "profile", defaultLabel: "Profile", path: "/profile", color: "bg-yellow-brand" },
 ];
 
 function MobileBottomNavComponent() {
   const location = useLocation();
   const { user } = useAuth();
+  const pt = usePT("nav");
 
   // Don't show if not logged in
   if (!user) return null;
@@ -49,7 +52,7 @@ function MobileBottomNavComponent() {
       )}
     >
       <div className="flex items-stretch justify-around h-16">
-        {navItems.map((item) => {
+        {navItemsConfig.map((item) => {
           const active = isActive(item.path);
           
           return (
@@ -95,7 +98,7 @@ function MobileBottomNavComponent() {
                 "transition-all duration-200",
                 active && "text-foreground"
               )}>
-                {item.label}
+                {pt(item.labelKey, item.defaultLabel)}
               </span>
             </Link>
           );

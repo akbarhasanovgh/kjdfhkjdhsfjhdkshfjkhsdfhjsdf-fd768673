@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, memo } from "react";
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities, University } from "@/hooks/useUniversities";
@@ -148,6 +149,7 @@ const PAGE_SIZE = 18;
 
 export default function UniversitiesPage() {
   const { t } = useTranslation();
+  const pt = usePT("universities");
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
@@ -259,10 +261,10 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
-                {t("universities.title")}
+                {pt("title", t("universities.title"))}
               </h1>
               <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                {t("universities.subtitle")}
+                {pt("subtitle", t("universities.subtitle"))}
               </p>
             </motion.div>
           </div>

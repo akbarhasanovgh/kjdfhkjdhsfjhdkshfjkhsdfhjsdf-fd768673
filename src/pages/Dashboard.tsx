@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
@@ -44,6 +45,7 @@ const fadeInUp = {
 
 export default function Dashboard() {
   const { t } = useTranslation();
+  const pt = usePT("dashboard");
   const { profile, isLoading } = useProfile();
   const { data: universities } = useUniversities();
   const { data: progressStats, isLoading: loadingProgress } = useLearningProgressStats();
@@ -125,11 +127,11 @@ export default function Dashboard() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
                     <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white truncate">
-                      {t("dashboard.welcome")}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
+                      {pt("welcome", t("dashboard.welcome"))}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
                     </h1>
                     {getTierBadge()}
                   </div>
-                  <p className="text-white/80 font-medium text-sm sm:text-base">{t("dashboard.subtitle")}</p>
+                  <p className="text-white/80 font-medium text-sm sm:text-base">{pt("subtitle", t("dashboard.subtitle"))}</p>
                 </div>
               </div>
             </motion.div>
@@ -211,6 +213,7 @@ export default function Dashboard() {
                       )} />
                     </div>
                     Subscription
+                    {pt("subscription", "Subscription")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -262,7 +265,7 @@ export default function Dashboard() {
                       <Link to="/pricing">
                         <Button className="w-full font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                           <Crown className="h-4 w-4 mr-2" />
-                          Upgrade Plan
+                          {pt("upgrade_plan", "Upgrade Plan")}
                         </Button>
                       </Link>
                     </div>
@@ -285,7 +288,7 @@ export default function Dashboard() {
                     <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
                       <BookOpen className="w-4 h-4 text-white" />
                     </div>
-                    Learning Progress
+                    {pt("learning_progress", "Learning Progress")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -361,9 +364,9 @@ export default function Dashboard() {
                         <Target className="h-5 w-5 sm:h-7 sm:w-7 text-foreground" />
                       </div>
                       <div>
-                        <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">Complete Your Profile</h3>
+                        <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">{pt("complete_profile", "Complete Your Profile")}</h3>
                         <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                          Add your information to get personalized recommendations.
+                          {pt("complete_profile_desc", "Add your information to get personalized recommendations.")}
                         </p>
                       </div>
                     </div>

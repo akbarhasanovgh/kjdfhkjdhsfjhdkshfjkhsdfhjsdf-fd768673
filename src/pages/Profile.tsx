@@ -16,6 +16,7 @@ import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -65,6 +66,7 @@ const GRADES = ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Gap Year
 
 export default function Profile() {
   const { t, i18n } = useTranslation();
+  const pt = usePT("profile");
   const { profile, isLoading, updateProfile } = useProfile();
   const { data: userBadges } = useUserBadges();
   const [formData, setFormData] = useState({
@@ -152,10 +154,10 @@ export default function Profile() {
               </div>
               <div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground">
-                  Your Profile
+                  {pt("title", "Your Profile")}
                 </h1>
                 <p className="text-foreground/80 font-medium mt-1">
-                  Tell us about yourself for personalized recommendations
+                  {pt("subtitle", "Tell us about yourself for personalized recommendations")}
                 </p>
               </div>
             </motion.div>
