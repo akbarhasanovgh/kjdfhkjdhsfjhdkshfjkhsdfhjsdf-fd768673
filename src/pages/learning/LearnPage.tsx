@@ -136,7 +136,7 @@ export default function LearnPage() {
     if (!word.trim()) return;
     
     if (user && tier === "free" && !canPerformAction("dictionary_lookups")) {
-      toast.error("You've reached your monthly dictionary lookup limit. Upgrade for unlimited access.");
+      toast.error("Oylik lug'at qidirish chekloviga yetdingiz. Cheksiz foydalanish uchun yangilang.");
       return;
     }
     
@@ -152,9 +152,9 @@ export default function LearnPage() {
       
       if (!response.ok) {
         if (response.status === 404) {
-          setDictError(`No definitions found for "${word}"`);
+          setDictError(`"${word}" uchun ta'rif topilmadi`);
         } else {
-          setDictError("Failed to fetch definition. Please try again.");
+          setDictError("Ta'rifni olishda xatolik. Qayta urinib ko'ring.");
         }
         return;
       }
@@ -167,7 +167,7 @@ export default function LearnPage() {
         return [word, ...filtered].slice(0, 10);
       });
     } catch (err) {
-      setDictError("Network error. Please check your connection.");
+      setDictError("Tarmoq xatosi. Internetga ulanishni tekshiring.");
     } finally {
       setIsDictLoading(false);
     }
@@ -175,11 +175,11 @@ export default function LearnPage() {
 
   const playAudio = (audioUrl: string) => {
     if (!audioUrl) {
-      toast.error("No audio available for this word");
+      toast.error("Audio mavjud emas");
       return;
     }
     const audio = new Audio(audioUrl);
-    audio.play().catch(() => toast.error("Could not play audio"));
+    audio.play().catch(() => toast.error("Audio ijro etilmadi"));
   };
 
   const handleDictSearch = (e: React.FormEvent) => {
@@ -192,10 +192,10 @@ export default function LearnPage() {
   };
 
   const tabs = [
-    { id: "learn" as const, label: "Learn Here", icon: PlayCircle, color: "bg-blue-brand" },
-    { id: "dictionary" as const, label: "Dictionary", icon: Languages, color: "bg-coral" },
-    { id: "research" as const, label: "Research", icon: Search, color: "bg-purple-600" },
-    { id: "external" as const, label: "External", icon: ExternalLink, color: "bg-green-brand" },
+    { id: "learn" as const, label: "O'rganish", icon: PlayCircle, color: "bg-blue-brand" },
+    { id: "dictionary" as const, label: "Lug'at", icon: Languages, color: "bg-coral" },
+    { id: "research" as const, label: "Tadqiqot", icon: Search, color: "bg-purple-600" },
+    { id: "external" as const, label: "Tashqi kurslar", icon: ExternalLink, color: "bg-green-brand" },
   ];
 
   const handleTabChange = (tab: ActiveTab) => {
@@ -224,7 +224,7 @@ export default function LearnPage() {
                 {pt("title", t("nav.learning"))}
               </h1>
               <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                {pt("subtitle", "Your comprehensive learning center for test prep and skills")}
+                {pt("subtitle", "Test tayyorgarligi va ko'nikmalar uchun o'quv markazingiz")}
               </p>
             </motion.div>
           </div>
@@ -274,7 +274,7 @@ export default function LearnPage() {
                 <div className="relative w-full">
                   <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                   <Input
-                    placeholder="Search courses..."
+                    placeholder="Kurslarni qidirish..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="pl-10 sm:pl-12 h-10 sm:h-12 text-sm sm:text-base"
@@ -311,7 +311,7 @@ export default function LearnPage() {
                     <div className="w-7 h-7 sm:w-8 sm:h-8 bg-yellow-brand flex items-center justify-center shrink-0">
                       <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
                     </div>
-                    <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">Featured Courses</h2>
+                    <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">Tanlangan kurslar</h2>
                   </div>
                   <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                     {featuredCourses.map((course, i) => (
@@ -343,7 +343,7 @@ export default function LearnPage() {
                               </div>
                               <Badge className="absolute top-3 left-3 bg-yellow-brand text-foreground font-bold">
                                 <Star className="h-3 w-3 mr-1 fill-current" />
-                                Featured
+                                Tanlangan
                               </Badge>
                             </div>
                             <CardContent className="p-4">
@@ -351,7 +351,7 @@ export default function LearnPage() {
                                 {course.title}
                               </h3>
                               <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                                {course.description || "No description available"}
+                                {course.description || "Tavsif mavjud emas"}
                               </p>
                               <div className="flex flex-wrap gap-2 mb-3">
                                 {course.level && (
@@ -369,7 +369,7 @@ export default function LearnPage() {
                               <CourseProgressBadge courseId={course.id} />
                               <div className="flex items-center justify-between text-sm mt-3 pt-3 border-t-2 border-foreground/10">
                                 <span className="text-muted-foreground text-xs uppercase tracking-wide">
-                                  {course.instructor || "Unknown"}
+                                  {course.instructor || "Noma'lum"}
                                 </span>
                                 <ChevronRight className="h-4 w-4" />
                               </div>
@@ -385,7 +385,7 @@ export default function LearnPage() {
               {/* All Courses */}
               {!isLoadingCourses && (
                 <section>
-                  <h2 className="text-base sm:text-xl font-black uppercase tracking-tight mb-4 sm:mb-6">All Courses</h2>
+                  <h2 className="text-base sm:text-xl font-black uppercase tracking-tight mb-4 sm:mb-6">Barcha kurslar</h2>
                   {regularCourses.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
                       {regularCourses.map((course, i) => (
@@ -419,7 +419,7 @@ export default function LearnPage() {
                                   {course.title}
                                 </h3>
                                 <div className="text-xs text-muted-foreground mb-2">
-                                  <span>{course.instructor || "Unknown"}</span>
+                                  <span>{course.instructor || "Noma'lum"}</span>
                                 </div>
                                 <CourseProgressBadge courseId={course.id} variant="compact" />
                               </CardContent>
@@ -434,11 +434,11 @@ export default function LearnPage() {
                         <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
                           <BookOpen className="h-8 w-8 opacity-50" />
                         </div>
-                        <p className="font-bold uppercase tracking-tight mb-1">No Courses Found</p>
+                        <p className="font-bold uppercase tracking-tight mb-1">Kurslar topilmadi</p>
                         <p className="text-muted-foreground text-sm">
                           {dbCourses?.length === 0 
-                            ? "No courses added yet."
-                            : "Try adjusting your search."
+                            ? "Hali kurslar qo'shilmagan."
+                            : "Qidiruvni o'zgartirib ko'ring."
                           }
                         </p>
                       </CardContent>
@@ -457,7 +457,7 @@ export default function LearnPage() {
               animate={{ opacity: 1, y: 0 }}
             >
               <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide mb-6">
-                {externalCourses?.length || 0} External Courses
+                {externalCourses?.length || 0} ta tashqi kurs
               </p>
               
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -492,7 +492,7 @@ export default function LearnPage() {
                             <Badge className={getLevelStyles(course.level)}>{course.level}</Badge>
                           )}
                           {course.is_free && (
-                            <Badge className="bg-green-brand text-white">Free</Badge>
+                            <Badge className="bg-green-brand text-white">Bepul</Badge>
                           )}
                           {course.duration && (
                             <Badge variant="outline" className="gap-1">
@@ -506,8 +506,8 @@ export default function LearnPage() {
                         </p>
                         {course.link && (
                           <Button variant="outline" size="sm" className="w-full group" asChild>
-                            <a href={course.link} target="_blank" rel="noopener noreferrer">
-                              Visit Course 
+                             <a href={course.link} target="_blank" rel="noopener noreferrer">
+                               Kursga o'tish
                               <ExternalLink className="h-3 w-3 ml-auto transition-transform group-hover:translate-x-0.5" />
                             </a>
                           </Button>
@@ -524,9 +524,9 @@ export default function LearnPage() {
                     <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
                       <BookOpen className="h-8 w-8 opacity-50" />
                     </div>
-                    <p className="font-bold uppercase tracking-tight mb-1">No External Courses</p>
-                    <p className="text-muted-foreground text-sm">
-                      External courses will appear here when available.
+                     <p className="font-bold uppercase tracking-tight mb-1">Tashqi kurslar yo'q</p>
+                     <p className="text-muted-foreground text-sm">
+                       Tashqi kurslar mavjud bo'lganda shu yerda ko'rinadi.
                     </p>
                   </CardContent>
                 </Card>
@@ -560,12 +560,12 @@ export default function LearnPage() {
                     <Input
                       value={searchWord}
                       onChange={(e) => setSearchWord(e.target.value)}
-                      placeholder="Enter a word to look up..."
+                      placeholder="So'zni kiriting..."
                       className="pl-12 h-12"
                     />
                   </div>
                   <Button type="submit" disabled={isDictLoading || !searchWord.trim()} className="h-12 px-6">
-                    {isDictLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Search"}
+                    {isDictLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Qidirish"}
                   </Button>
                 </div>
               </form>
@@ -575,7 +575,7 @@ export default function LearnPage() {
                 <Card className="mb-6 border-2 border-foreground/20">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-                      Recent Searches
+                       So'nggi qidiruvlar
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -613,7 +613,7 @@ export default function LearnPage() {
                         </div>
                         <p className="font-bold uppercase tracking-tight mb-1">{dictError}</p>
                         <p className="text-sm text-muted-foreground">
-                          Try checking your spelling or search for a different word
+                          Yozilishni tekshiring yoki boshqa so'z qidiring
                         </p>
                       </CardContent>
                     </Card>
@@ -676,7 +676,7 @@ export default function LearnPage() {
                             {meaning.synonyms && meaning.synonyms.length > 0 && (
                               <div className="mt-4 p-4 bg-secondary border-2 border-foreground/10">
                                 <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">
-                                  Synonyms
+                                  Sinonimlar
                                 </p>
                                 <div className="flex flex-wrap gap-2">
                                   {meaning.synonyms.slice(0, 8).map((syn) => (
@@ -700,7 +700,7 @@ export default function LearnPage() {
                             {meaning.antonyms && meaning.antonyms.length > 0 && (
                               <div className="mt-4 p-4 bg-secondary border-2 border-foreground/10">
                                 <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">
-                                  Antonyms
+                                  Antonimlar
                                 </p>
                                 <div className="flex flex-wrap gap-2">
                                   {meaning.antonyms.slice(0, 8).map((ant) => (
@@ -726,7 +726,7 @@ export default function LearnPage() {
                         {entry.origin && (
                           <div className="pt-4 border-t-2 border-foreground/10">
                             <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1">
-                              Origin
+                              Kelib chiqishi
                             </p>
                             <p className="text-sm">{entry.origin}</p>
                           </div>
@@ -740,7 +740,7 @@ export default function LearnPage() {
                               rel="noopener noreferrer"
                               className="text-sm text-blue-brand hover:underline flex items-center gap-1 font-medium"
                             >
-                              View source <ExternalLink className="h-3 w-3" />
+                              Manbani ko'rish <ExternalLink className="h-3 w-3" />
                             </a>
                           </div>
                         )}
@@ -758,10 +758,10 @@ export default function LearnPage() {
                       <BookOpen className="h-10 w-10 opacity-50" />
                     </div>
                     <h3 className="text-lg font-bold uppercase tracking-tight mb-2">
-                      Look Up Any Word
-                    </h3>
-                    <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                      Get definitions, pronunciation, examples, synonyms, and antonyms to build your vocabulary for standardized tests
+                       Istalgan so'zni qidiring
+                     </h3>
+                     <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                       Ta'riflar, talaffuz, misollar, sinonimlar va antonimlarni oling — standart testlar uchun lug'atingizni boyiting
                     </p>
                   </CardContent>
                 </Card>
