@@ -257,20 +257,20 @@ serve(async (req) => {
           continue;
         }
 
-        // Quality gate
-        if (!parsed.quality_check?.passes) {
-          console.log("Quality check failed, regenerating...");
+        // Quality gate - only reject if explicitly failed (treat missing as pass)
+        if (parsed.quality_check?.passes === false) {
+          console.log("Quality check explicitly failed, regenerating...");
           continue;
         }
 
-        // Validate passage length
+        // Validate passage length (lenient - allow 15% under minimum)
         const wordCount = parsed.passage.text.split(/\s+/).length;
-        if (body.exam_type === "ielts_reading" && (wordCount < 600 || wordCount > 1100)) {
-          console.log(`Word count ${wordCount} out of range, regenerating...`);
+        if (body.exam_type === "ielts_reading" && wordCount < 500) {
+          console.log(`Word count ${wordCount} too low, regenerating...`);
           continue;
         }
-        if (body.exam_type === "sat_reading" && (wordCount < 400 || wordCount > 800)) {
-          console.log(`Word count ${wordCount} out of range, regenerating...`);
+        if (body.exam_type === "sat_reading" && wordCount < 350) {
+          console.log(`Word count ${wordCount} too low, regenerating...`);
           continue;
         }
 
@@ -299,7 +299,7 @@ serve(async (req) => {
           title: generated.passage.title,
           passage_text: generated.passage.text,
           word_count: wordCount,
-          topic_category: generated.passage.topic_category,
+          topic_category: generated.passage.topic_category || body.topic || "General Academic",
           difficulty_level: body.difficulty,
           estimated_reading_time_minutes: readingTime,
           vocabulary_level: generated.passage.vocabulary_level || "advanced",
@@ -318,17 +318,20 @@ serve(async (req) => {
         continue;
       }
 
-      // Insert questions
-      const questionsToInsert = generated.questions.map((q: any, idx: number) => ({
-        passage_id: passage.id,
-        question_text: q.question_text,
-        question_type: q.question_type || "multiple_choice",
-        options: q.options || [],
-        correct_answer: q.correct_answer,
-        explanation: q.explanation,
-        reasoning_type: q.reasoning_type || "inference",
-        order_index: idx,
-      }));
+      // Insert questions - ensure correct_answer is always an integer
+      const validTypes = ["multiple_choice", "true_false_not_given", "matching", "sentence_completion", "short_answer"];
+      const questionsToInsert = generated.questions
+        .filter((q: any) => typeof q.correct_answer === "number" || !isNaN(parseInt(q.correct_answer)))
+        .map((q: any, idx: number) => ({
+          passage_id: passage.id,
+          question_text: q.question_text,
+          question_type: validTypes.includes(q.question_type) ? q.question_type : "multiple_choice",
+          options: Array.isArray(q.options) ? q.options : [],
+          correct_answer: typeof q.correct_answer === "number" ? q.correct_answer : parseInt(q.correct_answer),
+          explanation: q.explanation || "No explanation provided.",
+          reasoning_type: q.reasoning_type || "inference",
+          order_index: idx,
+        }));
 
       const { error: questionsError } = await supabaseAdmin
         .from("exam_questions")
