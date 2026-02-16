@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +18,75 @@ import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+
+// Detects if a question references "underlined" text and underlines the matching portion in the passage
+function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
+  const mentionsUnderline = /underline/i.test(question);
+
+  if (!mentionsUnderline || options.length === 0) {
+    return <>{passage}</>;
+  }
+
+  // Normalize: strip punctuation for fuzzy matching
+  const normalize = (s: string) => s.replace(/[,;:'"]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const normalizedPassage = normalize(passage);
+
+  let bestMatch = "";
+  let bestStart = -1;
+  let bestEnd = -1;
+
+  for (const opt of options) {
+    const trimmed = opt.trim();
+    if (trimmed.length < 5) continue;
+
+    // Exact match
+    const exactIdx = passage.indexOf(trimmed);
+    if (exactIdx !== -1 && trimmed.length > bestMatch.length) {
+      bestMatch = trimmed;
+      bestStart = exactIdx;
+      bestEnd = exactIdx + trimmed.length;
+      continue;
+    }
+
+    // Fuzzy match (ignoring commas/punctuation differences)
+    const normalizedOpt = normalize(trimmed);
+    const fuzzyIdx = normalizedPassage.indexOf(normalizedOpt);
+    if (fuzzyIdx !== -1 && trimmed.length > bestMatch.length) {
+      // Map normalized position back to original passage
+      let charCount = 0;
+      let origStart = -1;
+      for (let i = 0; i < passage.length; i++) {
+        const normalized = normalize(passage.slice(0, i + 1));
+        if (origStart === -1 && normalized.length >= fuzzyIdx + 1) {
+          origStart = Math.max(0, i - (normalized.length - fuzzyIdx - 1));
+        }
+        if (normalized.length >= fuzzyIdx + normalizedOpt.length) {
+          bestMatch = passage.slice(origStart, i + 1);
+          bestStart = origStart;
+          bestEnd = i + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  if (bestStart === -1 || !bestMatch) {
+    return <>{passage}</>;
+  }
+
+  const before = passage.slice(0, bestStart);
+  const after = passage.slice(bestEnd);
+
+  return (
+    <>
+      {before}
+      <span className="underline decoration-2 decoration-foreground/70 underline-offset-2 font-medium bg-yellow-brand/10 px-0.5">
+        {bestMatch}
+      </span>
+      {after}
+    </>
+  );
+}
 
 interface SkillQuestionRunnerProps {
   examType: string;
@@ -295,7 +364,11 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             <CardContent className="p-4 flex-1">
               <ScrollArea className="h-[250px] lg:h-[450px]">
                 <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                  {current?.passage_text || "No passage available."}
+                  <PassageWithUnderline
+                    passage={current?.passage_text || "No passage available."}
+                    question={current?.question_text || ""}
+                    options={current?.options || []}
+                  />
                 </div>
               </ScrollArea>
             </CardContent>
