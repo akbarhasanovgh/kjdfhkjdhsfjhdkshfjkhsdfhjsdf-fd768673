@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, XCircle, Trophy, Crown, Medal, Home, Zap, Timer } from "lucide-react";
+import { CheckCircle, XCircle, Trophy, Crown, Medal, Home, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
-import { useBattleSession, useBattleParticipants, useSessionQuestions, useSubmitAnswer, useFinishBattle } from "@/hooks/useBattle";
+import { useBattleSession, useBattleParticipants, useSubmitAnswer, useFinishBattle } from "@/hooks/useBattle";
+import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import confetti from 'canvas-confetti';
 
 interface BattleArenaProps {
@@ -14,13 +15,12 @@ interface BattleArenaProps {
   onEnd: () => void;
 }
 
-const SESSION_TIME_LIMIT = 30 * 60; // 30 minutes in seconds
+const SESSION_TIME_LIMIT = 30 * 60;
 
 const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
   const { user } = useAuth();
   const { data: session, isLoading: sessionLoading } = useBattleSession(sessionId);
   const { data: participants } = useBattleParticipants(sessionId);
-  const { data: questions, isLoading: questionsLoading } = useSessionQuestions(session?.questions as string[] | undefined);
   const submitAnswer = useSubmitAnswer();
   const finishBattle = useFinishBattle();
   
@@ -29,16 +29,20 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [battleEnded, setBattleEnded] = useState(false);
-  const [score, setScore] = useState(0);
+  const [localScore, setLocalScore] = useState(0);
   const [startTime] = useState<number>(Date.now());
   const [sessionTimeLeft, setSessionTimeLeft] = useState(SESSION_TIME_LIMIT);
 
-  const currentQuestion = questions?.[currentQuestionIndex];
-  const totalQuestions = questions?.length || session?.question_count || 0;
+  // Parse questions from session JSON
+  const questions: NormalizedQuestion[] = session?.questions ? 
+    (Array.isArray(session.questions) ? session.questions as unknown as NormalizedQuestion[] : []) : [];
+  
+  const currentQuestion = questions[currentQuestionIndex];
+  const totalQuestions = questions.length;
   const myParticipant = participants?.find(p => p.user_id === user?.id);
   const opponentParticipant = participants?.find(p => p.user_id !== user?.id);
 
-  // 30-minute session timer
+  // Session timer
   useEffect(() => {
     const timer = setInterval(() => {
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
@@ -62,21 +66,19 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
     if (selectedAnswer !== null || showResult || !currentQuestion) return;
     
     setSelectedAnswer(answerIndex);
-    const timeTaken = Date.now() - startTime;
     const correct = answerIndex === currentQuestion.correct_answer;
     
     setIsCorrect(correct);
     setShowResult(true);
     
     if (correct) {
-      setScore(prev => prev + 100);
+      setLocalScore(prev => prev + 1);
     }
     
     await submitAnswer.mutateAsync({
       sessionId,
-      questionId: currentQuestion.id,
+      questionIndex: currentQuestionIndex,
       answer: answerIndex,
-      timeTaken,
       isCorrect: correct,
     });
     
@@ -100,8 +102,7 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
   };
 
-  // Loading state
-  if (sessionLoading || questionsLoading || !questions || questions.length === 0) {
+  if (sessionLoading || !session || questions.length === 0) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 p-4">
         <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent" />
@@ -111,16 +112,17 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
   }
 
   if (battleEnded) {
-    const winner = !session?.is_solo && opponentParticipant
-      ? (myParticipant?.score || 0) > (opponentParticipant?.score || 0)
-        ? 'you'
-        : (myParticipant?.score || 0) < (opponentParticipant?.score || 0)
-          ? 'opponent'
-          : 'tie'
+    const myScore = myParticipant?.score ?? localScore;
+    const opponentScore = opponentParticipant?.score ?? 0;
+    const winner = !session.is_solo && opponentParticipant
+      ? myScore > opponentScore ? 'you'
+        : myScore < opponentScore ? 'opponent'
+        : 'tie'
       : null;
 
-    const correctCount = myParticipant?.answers?.filter((a: any) => a.is_correct).length || 0;
-    const totalAnswered = myParticipant?.answers?.length || currentQuestionIndex + 1;
+    const myAnswers = (myParticipant?.answers as any[]) || [];
+    const correctCount = myAnswers.filter((a: any) => a.is_correct).length;
+    const totalAnswered = myAnswers.length || currentQuestionIndex + 1;
 
     return (
       <motion.div
@@ -158,15 +160,15 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className={`grid ${!session.is_solo && opponentParticipant ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
               <div className="p-3 rounded-lg bg-primary/10">
                 <p className="text-xs text-muted-foreground">Your Score</p>
-                <p className="text-2xl font-bold text-primary">{myParticipant?.score || score}</p>
+                <p className="text-2xl font-bold text-primary">{myScore}/{totalQuestions}</p>
               </div>
-              {!session?.is_solo && opponentParticipant && (
+              {!session.is_solo && opponentParticipant && (
                 <div className="p-3 rounded-lg bg-muted">
                   <p className="text-xs text-muted-foreground">Opponent</p>
-                  <p className="text-2xl font-bold">{opponentParticipant.score}</p>
+                  <p className="text-2xl font-bold">{opponentScore}/{totalQuestions}</p>
                 </div>
               )}
             </div>
@@ -199,45 +201,66 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
     );
   }
 
-  const options = currentQuestion.options as string[];
+  const myScore = myParticipant?.score ?? localScore;
+  const opponentScore = opponentParticipant?.score ?? 0;
 
   return (
     <div className="min-h-[80vh] p-4">
       <div className="max-w-2xl mx-auto space-y-4">
-        {/* Header */}
+        {/* Header with scores */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Badge variant="outline" className="px-3 py-1">
               {currentQuestionIndex + 1}/{totalQuestions}
             </Badge>
-            <div className="flex items-center gap-1.5">
-              <Zap className="w-4 h-4 text-yellow-500" />
-              <span className="font-semibold">{score}</span>
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-primary/10">
+              <span className="text-xs text-muted-foreground">You:</span>
+              <span className="font-bold text-primary">{myScore}</span>
             </div>
           </div>
           
-          {/* 30-minute session timer */}
-          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${
-            sessionTimeLeft <= 300 ? 'bg-red-500/20 text-red-600' : 'bg-muted'
-          }`}>
-            <Timer className="w-4 h-4" />
-            <span className="font-mono">{formatTime(sessionTimeLeft)}</span>
+          <div className="flex items-center gap-3">
+            {/* Opponent score (1v1) */}
+            {!session.is_solo && opponentParticipant && (
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-coral/10">
+                <span className="text-xs text-muted-foreground">VS:</span>
+                <span className="font-bold text-coral">{opponentScore}</span>
+              </div>
+            )}
+            
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${
+              sessionTimeLeft <= 300 ? 'bg-red-500/20 text-red-600' : 'bg-muted'
+            }`}>
+              <Timer className="w-4 h-4" />
+              <span className="font-mono">{formatTime(sessionTimeLeft)}</span>
+            </div>
           </div>
         </div>
 
         {/* Progress */}
         <Progress value={(currentQuestionIndex / totalQuestions) * 100} className="h-1.5" />
 
-        {/* Opponent (1v1) */}
-        {!session?.is_solo && opponentParticipant && (
+        {/* Opponent progress (1v1) */}
+        {!session.is_solo && opponentParticipant && (
           <div className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/50 text-sm">
-            <span className="font-medium text-muted-foreground">VS</span>
+            <span className="font-medium text-muted-foreground">Opponent progress</span>
             <Progress 
               value={(opponentParticipant.current_question / totalQuestions) * 100} 
               className="h-1.5 flex-1"
             />
-            <span className="font-semibold">{opponentParticipant.score}</span>
+            <span className="text-xs text-muted-foreground">
+              {opponentParticipant.current_question}/{totalQuestions}
+            </span>
           </div>
+        )}
+
+        {/* Passage (if any) */}
+        {currentQuestion.passage_text && (
+          <Card className="bg-muted/30 border">
+            <CardContent className="p-4">
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{currentQuestion.passage_text}</p>
+            </CardContent>
+          </Card>
         )}
 
         {/* Question */}
@@ -251,11 +274,11 @@ const BattleArena = ({ sessionId, onEnd }: BattleArenaProps) => {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg leading-relaxed font-medium">
-                  {currentQuestion.question}
+                  {currentQuestion.question_text}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2.5">
-                {options.map((option, index) => {
+                {currentQuestion.options.map((option, index) => {
                   let buttonClass = "w-full justify-start text-left p-3.5 h-auto";
                   let variant: "outline" | "default" = "outline";
                   

@@ -12,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, Headphones, Book, PlayCircle } from "lucide-react";
+import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, Headphones, Book, PlayCircle, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 
 type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub" | "podcast" | "book";
@@ -279,6 +279,14 @@ export default function SearchPage() {
                   <CardContent className="p-4 flex items-center gap-3">
                     <PlayCircle className="h-5 w-5 text-primary" />
                     <span>Study Hub Courses</span>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link to="/interactive/battle">
+                <Card className="hover:shadow-md transition-all hover:border-coral/50 cursor-pointer">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <Swords className="h-5 w-5 text-coral" />
+                    <span>SAT Battle</span>
                   </CardContent>
                 </Card>
               </Link>
