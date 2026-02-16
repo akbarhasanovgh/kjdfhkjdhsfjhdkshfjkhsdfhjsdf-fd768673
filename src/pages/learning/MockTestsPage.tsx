@@ -21,46 +21,12 @@ const SAT_ENGLISH_DOMAINS = [
   "Standard English Conventions",
 ];
 
-const SAT_MATH_CATEGORIES: { category: string; domains: string[] }[] = [
-  {
-    category: "Algebra",
-    domains: [
-      "Linear equations in one variable",
-      "Linear functions",
-      "Linear equations in two variables",
-      "Systems of two linear equations in two variables",
-      "Linear inequalities in one or two variables",
-    ],
-  },
-  {
-    category: "Advanced Math",
-    domains: [
-      "Equivalent expressions",
-      "Nonlinear equations in one variable and systems of equations in two variables",
-      "Nonlinear functions",
-    ],
-  },
-  {
-    category: "Problem-Solving and Data Analysis",
-    domains: [
-      "Ratios, rates, proportional relationships, and units",
-      "Percentages",
-      "One-variable data: Distributions and measures of center and spread",
-      "Two-variable data: Models and scatterplots",
-      "Probability and conditional probability",
-      "Inference from sample statistics and margin of error",
-      "Evaluating statistical claims: Observational studies and experiments",
-    ],
-  },
-  {
-    category: "Geometry and Trigonometry",
-    domains: [
-      "Area and volume",
-      "Lines, angles, and triangles",
-      "Right triangles and trigonometry",
-      "Circles",
-    ],
-  },
+// Math domains come dynamically from the API counts
+const SAT_MATH_DOMAIN_ORDER = [
+  "Algebra",
+  "Advanced Math",
+  "Problem-Solving and Data Analysis",
+  "Geometry and Trigonometry",
 ];
 
 interface DomainAccordionProps {
@@ -263,30 +229,26 @@ export default function MockTestsPage() {
                 <span className="font-bold">Loading categories...</span>
               </div>
             ) : (
-              SAT_MATH_CATEGORIES.map((cat) => {
-                const catTotal = cat.domains.reduce((sum, d) => sum + (mathCounts[d] || 0), 0);
-                return (
-                  <Card key={cat.category} className="border-2 border-foreground">
-                    <CardHeader className="pb-2 border-b-2 border-foreground/10">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg font-black uppercase tracking-tight">{cat.category}</CardTitle>
-                        <Badge variant="outline" className="font-black text-xs">{catTotal} questions</Badge>
-                      </div>
-                    </CardHeader>
+              // Use known domain order, plus any extra domains from API
+              (() => {
+                const allDomains = Object.keys(mathCounts);
+                const orderedDomains = [
+                  ...SAT_MATH_DOMAIN_ORDER.filter((d) => allDomains.includes(d)),
+                  ...allDomains.filter((d) => !SAT_MATH_DOMAIN_ORDER.includes(d)),
+                ];
+                return orderedDomains.map((domain) => (
+                  <Card key={domain} className="border-2 border-foreground">
                     <CardContent className="p-0">
-                      {cat.domains.map((domain) => (
-                        <DomainAccordion
-                          key={domain}
-                          domain={domain}
-                          count={mathCounts[domain] || 0}
-                          onStart={(d) => startDomain("MATH", d)}
-                          accentColor="bg-purple-500/20 text-purple-600 dark:text-purple-400"
-                        />
-                      ))}
+                      <DomainAccordion
+                        domain={domain}
+                        count={mathCounts[domain] || 0}
+                        onStart={(d) => startDomain("MATH", d)}
+                        accentColor="bg-purple-500/20 text-purple-600 dark:text-purple-400"
+                      />
                     </CardContent>
                   </Card>
-                );
-              })
+                ));
+              })()
             )}
           </div>
         </div>
@@ -381,11 +343,11 @@ export default function MockTestsPage() {
                 </CardHeader>
                 <CardContent className="pt-0">
                   <div className="space-y-2 mb-4">
-                    {SAT_MATH_CATEGORIES.map((cat) => (
-                      <div key={cat.category} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{cat.category}</span>
+                    {SAT_MATH_DOMAIN_ORDER.map((domain) => (
+                      <div key={domain} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{domain}</span>
                         <Badge variant="outline" className="text-xs font-bold">
-                          {mathLoading ? "..." : cat.domains.reduce((s, d) => s + (mathCounts[d] || 0), 0)}
+                          {mathLoading ? "..." : mathCounts[domain] || 0}
                         </Badge>
                       </div>
                     ))}
