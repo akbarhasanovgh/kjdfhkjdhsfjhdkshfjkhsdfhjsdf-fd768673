@@ -35,7 +35,7 @@ const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
-const BooksPage = lazy(() => import("./pages/BooksPage"));
+
 
 // Search
 const SearchPage = lazy(() => import("./pages/SearchPage"));
@@ -51,7 +51,7 @@ const AdminMockTestsPage = lazy(() => import("./pages/admin/AdminMockTestsPage")
 const AdminCustomTestsPage = lazy(() => import("./pages/admin/AdminCustomTestsPage"));
 const AdminBlogPage = lazy(() => import("./pages/admin/AdminBlogPage"));
 
-const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
+
 const AdminVideosPage = lazy(() => import("./pages/admin/AdminVideosPage"));
 const AdminBadgesPage = lazy(() => import("./pages/admin/AdminBadgesPage"));
 const AdminNotificationsPage = lazy(() => import("./pages/admin/AdminNotificationsPage"));
@@ -132,7 +132,7 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
       <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
-      <Route path="/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
+      
       
       {/* Pricing */}
       <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
@@ -164,7 +164,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
       <Route path="/admin/blog" element={<SuspenseWrapper><AdminBlogPage /></SuspenseWrapper>} />
       
-      <Route path="/admin/books" element={<SuspenseWrapper><AdminBooksPage /></SuspenseWrapper>} />
+      
       <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
       <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
       <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />

@@ -101,8 +101,6 @@ export default function AdminAnalyticsPage() {
         { name: "Universities", value: contentStats.universities },
         { name: "Courses", value: contentStats.courses },
         { name: "Blog Posts", value: contentStats.blogs },
-        { name: "Podcasts", value: contentStats.podcasts },
-        { name: "Books", value: contentStats.books },
         { name: "Badges", value: contentStats.badges },
       ].filter((d) => d.value > 0)
     : [];
@@ -351,8 +349,7 @@ export default function AdminAnalyticsPage() {
                         { label: "Universities", value: contentStats.universities, icon: Building2 },
                         { label: "Courses", value: contentStats.courses, icon: BookOpen },
                         { label: "Blog Posts", value: contentStats.blogs, icon: FileText },
-                        { label: "Podcasts", value: contentStats.podcasts, icon: Headphones },
-                        { label: "Books", value: contentStats.books, icon: Book },
+                        { label: "Badges", value: contentStats.badges, icon: Award },
                         { label: "Badges", value: contentStats.badges, icon: Award },
                       ].map((item) => (
                         <div key={item.label} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">

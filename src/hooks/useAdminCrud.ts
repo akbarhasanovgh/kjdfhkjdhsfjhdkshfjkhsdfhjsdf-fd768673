@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-type TableName = "universities" | "courses" | "blog_posts" | "books" | "badges" | 
+type TableName = "universities" | "courses" | "blog_posts" | "badges" | 
   "videos" | "notifications" | "extracurricular_categories" | "extracurricular_ideas" | 
   "majors" | "scholarships" | "internships" | "learning_courses" | "learning_videos" | 
   "mock_test_results";

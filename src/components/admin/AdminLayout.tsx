@@ -31,7 +31,7 @@ const adminNavItems = [
   { title: "Internships", url: "/admin/internships", icon: Briefcase },
   { title: "Blog Posts", url: "/admin/blog", icon: FileText },
   
-  { title: "Books", url: "/admin/books", icon: Book },
+  
   { title: "Badges", url: "/admin/badges", icon: Award },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
 ];

@@ -2,7 +2,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAllUsers, useUpdateUserRole, useDeleteUser } from "@/hooks/useAdmin";
 import { useAdminCrud } from "@/hooks/useAdminCrud";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Building2, BookOpen, FileText, Book, Award, Video, PlayCircle, ClipboardList } from "lucide-react";
+import { Users, Building2, BookOpen, FileText, Award, Video, PlayCircle, ClipboardList } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const stats = [
@@ -12,7 +12,7 @@ const stats = [
   { title: "Study Hub", icon: PlayCircle, url: "/admin/study-hub", key: "learning_courses" },
   { title: "Mock Tests", icon: ClipboardList, url: "/admin/mock-tests", key: "mock_test_results" },
   { title: "Blog Posts", icon: FileText, url: "/admin/blog", key: "blog_posts" },
-  { title: "Books", icon: Book, url: "/admin/books", key: "books" },
+  
   { title: "Videos", icon: Video, url: "/admin/videos", key: "videos" },
   { title: "Badges", icon: Award, url: "/admin/badges", key: "badges" },
 ];
@@ -25,7 +25,7 @@ export default function AdminDashboard() {
   const { items: mockTestResults } = useAdminCrud<any>("mock_test_results");
   const { items: blogPosts } = useAdminCrud<any>("blog_posts");
   
-  const { items: books } = useAdminCrud<any>("books");
+  
   const { items: videos } = useAdminCrud<any>("videos");
   const { items: badges } = useAdminCrud<any>("badges");
 
@@ -37,7 +37,7 @@ export default function AdminDashboard() {
     mock_test_results: mockTestResults.data?.length || 0,
     blog_posts: blogPosts.data?.length || 0,
     
-    books: books.data?.length || 0,
+    
     videos: videos.data?.length || 0,
     badges: badges.data?.length || 0,
   };
@@ -88,13 +88,6 @@ export default function AdminDashboard() {
             >
               <FileText className="h-6 w-6 mx-auto mb-2 text-primary" />
               <span className="text-sm font-medium">Write Blog Post</span>
-            </Link>
-            <Link
-              to="/admin/books"
-              className="p-4 border rounded-lg text-center hover:bg-muted transition-colors"
-            >
-              <Book className="h-6 w-6 mx-auto mb-2 text-primary" />
-              <span className="text-sm font-medium">Add Book</span>
             </Link>
           </CardContent>
         </Card>
