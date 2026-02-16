@@ -3,33 +3,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
+import { PineSATQuestion, normalizePineSATQuestion, NormalizedQuestion } from './usePineSAT';
 
-export interface BattleCategory {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-  description: string | null;
-}
-
-export interface BattleTheme {
-  id: string;
-  category_id: string;
-  name: string;
-  description: string | null;
-  grade_level: string;
-  difficulty: string;
-}
-
-export interface BattleQuestion {
-  id: string;
-  theme_id: string;
-  question: string;
-  options: string[];
-  correct_answer: number;
-  explanation: string | null;
-  difficulty: string;
-}
+// SAT domains used as battle "themes"
+export const SAT_DOMAINS = [
+  { id: 'Craft and Structure', name: 'Craft and Structure', icon: '🏗️' },
+  { id: 'Information and Ideas', name: 'Information and Ideas', icon: '💡' },
+  { id: 'Standard English Conventions', name: 'Standard English Conventions', icon: '📝' },
+  { id: 'Expression of Ideas', name: 'Expression of Ideas', icon: '✍️' },
+];
 
 export interface BattleSession {
   id: string;
@@ -44,7 +26,7 @@ export interface BattleSession {
   status: string;
   is_solo: boolean;
   current_question_index: number;
-  questions: string[] | null;
+  questions: any;
   started_at: string | null;
   ended_at: string | null;
 }
@@ -59,141 +41,101 @@ export interface BattleParticipant {
   is_finished: boolean;
 }
 
-export const useBattleCategories = () => {
-  return useQuery({
-    queryKey: ['battle-categories'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('battle_categories')
-        .select('*')
-        .order('name');
-      
-      if (error) throw error;
-      return data as BattleCategory[];
-    },
-  });
-};
+async function fetchPineSATForBattle(domain: string, limit: number): Promise<NormalizedQuestion[]> {
+  const queryParams: Record<string, string> = {
+    section: 'ENGLISH',
+    domain,
+    limit: String(limit),
+  };
 
-export const useBattleThemes = (categoryId?: string, gradeLevel?: string) => {
-  return useQuery({
-    queryKey: ['battle-themes', categoryId, gradeLevel],
-    queryFn: async () => {
-      let query = supabase.from('battle_themes').select('*');
-      
-      if (categoryId) {
-        query = query.eq('category_id', categoryId);
-      }
-      
-      if (gradeLevel && gradeLevel !== 'all') {
-        query = query.or(`grade_level.eq.${gradeLevel},grade_level.eq.all`);
-      }
-      
-      const { data, error } = await query.order('name');
-      
-      if (error) throw error;
-      return data as BattleTheme[];
-    },
-    enabled: !!categoryId,
-  });
-};
+  const url = new URL(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pinesat-proxy`);
+  Object.entries(queryParams).forEach(([k, v]) => url.searchParams.set(k, v));
 
-export const useBattleQuestions = (themeId?: string, limit?: number) => {
-  return useQuery({
-    queryKey: ['battle-questions', themeId, limit],
-    queryFn: async () => {
-      let query = supabase
-        .from('battle_questions')
-        .select('*')
-        .eq('theme_id', themeId!);
-      
-      if (limit) {
-        query = query.limit(limit);
-      }
-      
-      const { data, error } = await query;
-      
-      if (error) throw error;
-      
-      // Shuffle questions
-      const shuffled = [...(data || [])].sort(() => Math.random() - 0.5);
-      return (limit ? shuffled.slice(0, limit) : shuffled) as BattleQuestion[];
+  const response = await fetch(url.toString(), {
+    headers: {
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     },
-    enabled: !!themeId,
   });
-};
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch PineSAT questions: ${response.status}`);
+  }
+
+  const raw: PineSATQuestion[] = await response.json();
+  return raw.map(normalizePineSATQuestion);
+}
 
 export const useCreateBattleSession = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async ({
-      categoryId,
-      themeId,
-      gradeLevel,
+      domain,
       questionCount,
-      timePerQuestion,
       isSolo,
     }: {
-      categoryId: string;
-      themeId: string;
-      gradeLevel: string;
+      domain: string;
       questionCount: number;
-      timePerQuestion: number;
       isSolo: boolean;
     }) => {
       if (!user) throw new Error('Not authenticated');
-      
+
       // Generate room code
-      const { data: roomCodeData, error: roomCodeError } = await supabase
-        .rpc('generate_room_code');
-      
+      const { data: roomCodeData, error: roomCodeError } = await supabase.rpc('generate_room_code');
       if (roomCodeError) throw roomCodeError;
+
+      // Fetch questions from PineSAT API
+      const allQuestions = await fetchPineSATForBattle(domain, 200);
       
-      // Get random questions for this session
-      const { data: questions, error: questionsError } = await supabase
-        .from('battle_questions')
-        .select('id')
-        .eq('theme_id', themeId);
+      // Shuffle and pick
+      const shuffled = [...allQuestions].sort(() => Math.random() - 0.5).slice(0, questionCount);
       
-      if (questionsError) throw questionsError;
+      if (shuffled.length < questionCount) {
+        throw new Error(`Only ${shuffled.length} questions available for this domain. Try fewer questions.`);
+      }
+
+      // We need a valid UUID for category_id and theme_id since the DB requires them.
+      // Use a dummy approach: get the first battle_category and battle_theme
+      const { data: cats } = await supabase.from('battle_categories').select('id').limit(1);
+      const { data: themes } = await supabase.from('battle_themes').select('id').limit(1);
       
-      const shuffledQuestionIds = [...(questions || [])]
-        .map(q => q.id)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, questionCount);
+      const dummyCatId = cats?.[0]?.id;
+      const dummyThemeId = themes?.[0]?.id;
       
-      // Create session
+      if (!dummyCatId || !dummyThemeId) {
+        throw new Error('Battle categories not configured. Please contact admin.');
+      }
+
+      // Store full question data in session JSON
       const { data: session, error: sessionError } = await supabase
         .from('battle_sessions')
         .insert({
           room_code: roomCodeData,
           host_id: user.id,
-          category_id: categoryId,
-          theme_id: themeId,
-          grade_level: gradeLevel,
-          question_count: questionCount,
-          time_per_question: timePerQuestion,
+          category_id: dummyCatId,
+          theme_id: dummyThemeId,
+          grade_level: 'all',
+          question_count: shuffled.length,
+          time_per_question: 30,
           is_solo: isSolo,
-          questions: shuffledQuestionIds,
+          questions: shuffled as any,
           status: isSolo ? 'in_progress' : 'waiting',
           started_at: isSolo ? new Date().toISOString() : null,
         })
         .select()
         .single();
-      
+
       if (sessionError) throw sessionError;
-      
+
       // Create participant record for host
       const { error: participantError } = await supabase
         .from('battle_participants')
-        .insert({
-          session_id: session.id,
-          user_id: user.id,
-        });
-      
+        .insert({ session_id: session.id, user_id: user.id });
+
       if (participantError) throw participantError;
-      
+
       return session as BattleSession;
     },
     onSuccess: () => {
@@ -205,58 +147,40 @@ export const useCreateBattleSession = () => {
 export const useJoinBattleSession = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (roomCode: string) => {
       if (!user) throw new Error('Not authenticated');
-      
-      // Use secure RPC to lookup session by room code (prevents enumeration attacks)
+
       const { data: sessions, error: findError } = await supabase
-        .rpc('lookup_battle_session_by_code', { 
-          room_code_input: roomCode.toUpperCase() 
-        });
-      
+        .rpc('lookup_battle_session_by_code', { room_code_input: roomCode.toUpperCase() });
+
       if (findError) throw findError;
-      
+
       const session = sessions?.[0];
-      if (!session) {
-        throw new Error('Session not found or already started');
-      }
-      
-      if (session.host_id === user.id) {
-        throw new Error('You cannot join your own session');
-      }
-      
-      // Update session with guest (but don't start yet - host controls that)
+      if (!session) throw new Error('Session not found or already started');
+      if (session.host_id === user.id) throw new Error('You cannot join your own session');
+
       const { error: updateError } = await supabase
         .from('battle_sessions')
-        .update({
-          guest_id: user.id,
-          // Don't set status to in_progress - host will do that
-        })
+        .update({ guest_id: user.id })
         .eq('id', session.id);
-      
+
       if (updateError) throw updateError;
-      
-      // Create participant record for guest
+
       const { error: participantError } = await supabase
         .from('battle_participants')
-        .insert({
-          session_id: session.id,
-          user_id: user.id,
-        });
-      
+        .insert({ session_id: session.id, user_id: user.id });
+
       if (participantError) throw participantError;
-      
-      // Return full session data after joining (now user is guest, so RLS allows access)
+
       const { data: fullSession, error: fetchError } = await supabase
         .from('battle_sessions')
         .select('*')
         .eq('id', session.id)
         .single();
-      
+
       if (fetchError) throw fetchError;
-      
       return fullSession as BattleSession;
     },
     onSuccess: () => {
@@ -274,12 +198,12 @@ export const useBattleSession = (sessionId?: string) => {
         .select('*')
         .eq('id', sessionId!)
         .single();
-      
+
       if (error) throw error;
       return data as BattleSession;
     },
     enabled: !!sessionId,
-    refetchInterval: 1000, // Poll every second for updates
+    refetchInterval: 1000,
   });
 };
 
@@ -291,7 +215,7 @@ export const useBattleParticipants = (sessionId?: string) => {
         .from('battle_participants')
         .select('*')
         .eq('session_id', sessionId!);
-      
+
       if (error) throw error;
       return data as BattleParticipant[];
     },
@@ -303,38 +227,35 @@ export const useBattleParticipants = (sessionId?: string) => {
 export const useSubmitAnswer = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async ({
       sessionId,
-      questionId,
+      questionIndex,
       answer,
-      timeTaken,
       isCorrect,
     }: {
       sessionId: string;
-      questionId: string;
+      questionIndex: number;
       answer: number;
-      timeTaken: number;
       isCorrect: boolean;
     }) => {
       if (!user) throw new Error('Not authenticated');
-      
-      // Get current participant data
+
       const { data: participant, error: fetchError } = await supabase
         .from('battle_participants')
         .select('*')
         .eq('session_id', sessionId)
         .eq('user_id', user.id)
         .single();
-      
+
       if (fetchError) throw fetchError;
-      
+
       const currentAnswers = (participant.answers as any[]) || [];
-      const newAnswers = [...currentAnswers, { question_id: questionId, answer, time_taken: timeTaken, is_correct: isCorrect }];
-      const newScore = participant.score + (isCorrect ? 100 + Math.max(0, 50 - Math.floor(timeTaken / 1000)) : 0);
-      
-      // Update participant
+      const newAnswers = [...currentAnswers, { question_index: questionIndex, answer, is_correct: isCorrect }];
+      // 1 point per correct answer
+      const newScore = participant.score + (isCorrect ? 1 : 0);
+
       const { error: updateError } = await supabase
         .from('battle_participants')
         .update({
@@ -343,9 +264,8 @@ export const useSubmitAnswer = () => {
           current_question: participant.current_question + 1,
         })
         .eq('id', participant.id);
-      
+
       if (updateError) throw updateError;
-      
       return { score: newScore };
     },
     onSuccess: () => {
@@ -357,69 +277,42 @@ export const useSubmitAnswer = () => {
 export const useFinishBattle = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (sessionId: string) => {
       if (!user) throw new Error('Not authenticated');
-      
-      // Mark participant as finished
+
       const { error: participantError } = await supabase
         .from('battle_participants')
         .update({ is_finished: true })
         .eq('session_id', sessionId)
         .eq('user_id', user.id);
-      
+
       if (participantError) throw participantError;
-      
-      // Check if all participants are finished
+
       const { data: participants, error: fetchError } = await supabase
         .from('battle_participants')
         .select('*')
         .eq('session_id', sessionId);
-      
+
       if (fetchError) throw fetchError;
-      
+
       const allFinished = participants?.every(p => p.is_finished);
-      
+
       if (allFinished) {
-        // Update session status
         const { error: sessionError } = await supabase
           .from('battle_sessions')
-          .update({
-            status: 'completed',
-            ended_at: new Date().toISOString(),
-          })
+          .update({ status: 'completed', ended_at: new Date().toISOString() })
           .eq('id', sessionId);
-        
+
         if (sessionError) throw sessionError;
       }
-      
+
       return { allFinished };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['battle-sessions'] });
       queryClient.invalidateQueries({ queryKey: ['battle-participants'] });
     },
-  });
-};
-
-export const useSessionQuestions = (questionIds?: string[]) => {
-  return useQuery({
-    queryKey: ['session-questions', questionIds],
-    queryFn: async () => {
-      if (!questionIds || questionIds.length === 0) return [];
-      
-      const { data, error } = await supabase
-        .from('battle_questions')
-        .select('*')
-        .in('id', questionIds);
-      
-      if (error) throw error;
-      
-      // Return in the order of questionIds
-      const questionMap = new Map((data || []).map(q => [q.id, q]));
-      return questionIds.map(id => questionMap.get(id)).filter(Boolean) as BattleQuestion[];
-    },
-    enabled: !!questionIds && questionIds.length > 0,
   });
 };
