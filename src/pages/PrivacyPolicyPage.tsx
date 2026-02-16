@@ -27,130 +27,262 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6">
-            <p className="text-muted-foreground">Oxirgi yangilanish: 2026-yil yanvar</p>
+            <p className="text-muted-foreground">Kuchga kirgan sana: 2026-yil 1-yanvar</p>
 
             <p>
-              EduPath ("biz") platformasiga xush kelibsiz. Biz sizning maxfiyligingizni hurmat qilamiz va shaxsiy ma'lumotlaringizni himoya qilishga intilamiz. Ushbu Maxfiylik siyosati bizning AI asosidagi ta'lim platformamizdan foydalanganingizda ma'lumotlaringizni qanday to'plashimiz, ishlatishimiz, saqlashimiz va himoya qilishimizni tushuntiradi.
+              Ushbu Maxfiylik siyosati EduPath platformasi (keyingi o'rinlarda — "Platforma", "biz") sizning shaxsiy 
+              ma'lumotlaringizni qanday to'plashi, ishlatishi, saqlashi va himoya qilishini batafsil tushuntiradi. 
+              Platformadan foydalanish orqali siz ushbu siyosatga rozilik bildirasiz.
             </p>
 
-            <p>EduPath dan foydalanish orqali siz ushbu Maxfiylik siyosatiga rozilik bildirasiz.</p>
-
+            {/* ============ 1. TO'PLANADIGAN MA'LUMOTLAR ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">1. Biz to'playdigan ma'lumotlar</h2>
+              <h2 className="text-xl font-semibold">1. Qanday ma'lumotlar to'planadi</h2>
               
-              <h3 className="text-lg font-medium">1.1 Shaxsiy ma'lumotlar</h3>
-              <p>Biz quyidagi ma'lumotlarni to'plashimiz mumkin:</p>
+              <h3 className="text-lg font-medium">1.1 Ro'yxatdan o'tish ma'lumotlari</h3>
+              <p>Hisob yaratishda quyidagi ma'lumotlar to'planadi:</p>
               <ul className="list-disc pl-6 space-y-2">
-                <li>Elektron pochta manzili</li>
                 <li>To'liq ism</li>
-                <li>Ta'lim tarixi va akademik ballar (SAT, IELTS, TOEFL va boshqalar)</li>
-                <li>Maqsadli mamlakatlar, universitetlar va ta'lim sohalari</li>
-                <li>Yosh va yashash mamlakati</li>
+                <li>Elektron pochta manzili</li>
+                <li>Parol (shifrlangan holda saqlanadi)</li>
               </ul>
 
-              <h3 className="text-lg font-medium">1.2 Foydalanish ma'lumotlari</h3>
-              <p>Platformadagi faoliyatingiz bilan bog'liq ma'lumotlarni to'plashimiz mumkin:</p>
+              <h3 className="text-lg font-medium">1.2 Profil ma'lumotlari</h3>
+              <p>Siz ixtiyoriy ravishda quyidagilarni kiritishingiz mumkin:</p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>Yosh va yashash mamlakati</li>
+                <li>Sinf darajasi</li>
+                <li>Ta'lim sohasi va maqsadli mamlakatlar</li>
+                <li>SAT, IELTS, TOEFL ballari</li>
+                <li>Qo'shimcha faoliyatlar ro'yxati</li>
+                <li>Profil rasmi</li>
+              </ul>
+              <p className="text-sm text-muted-foreground">
+                Ushbu ma'lumotlar AI tavsiyalarining sifatini oshirish maqsadida ishlatiladi. Ular kiritilmasa ham 
+                Platformaning asosiy funksiyalaridan foydalanish mumkin.
+              </p>
+
+              <h3 className="text-lg font-medium">1.3 Foydalanish ma'lumotlari</h3>
+              <p>Platforma faoliyatingiz davomida avtomatik ravishda quyidagilar qayd etiladi:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>Tashrif buyurilgan sahifalar va foydalanilgan funksiyalar</li>
-                <li>O'quv jarayoni va kurslarni tugatish holati</li>
-                <li>Sinov testlari natijalari va samaradorlik ko'rsatkichlari</li>
-                <li>Eslatmalar, saqlangan kontent va AI bilan muloqotlar</li>
+                <li>Kurslarni ko'rish va tugatish jarayoni</li>
+                <li>Sinov test natijalari va samaradorlik ko'rsatkichlari</li>
+                <li>AI Ustoz bilan suhbat tarixi</li>
+                <li>Daftar eslatmalari va saqlangan kontentlar</li>
+                <li>Bellashuv (battle) natijalari va statistikasi</li>
+                <li>Lug'at qidiruv tarixi</li>
               </ul>
+
+              <h3 className="text-lg font-medium">1.4 Qurilma va texnik ma'lumotlar</h3>
+              <div className="bg-yellow-brand/10 p-4 rounded-lg border border-yellow-brand/30">
+                <p className="font-bold">Qurilma identifikatsiyasi haqida:</p>
+                <p className="mt-2">
+                  Suiiste'molning oldini olish maqsadida Platforma quyidagi texnik ma'lumotlarni to'playdi:
+                </p>
+                <ul className="list-disc pl-6 space-y-2 mt-2">
+                  <li><strong>Qurilma "barmoq izi" (device fingerprint)</strong> — brauzer va qurilma xususiyatlari asosida hosil qilingan anonim identifikator</li>
+                  <li><strong>IP manzil</strong> — tarmoq manzili</li>
+                  <li><strong>Brauzer ma'lumotlari (User Agent)</strong> — brauzer turi va versiyasi</li>
+                </ul>
+                <p className="mt-2 text-sm">
+                  Ushbu ma'lumotlar faqat bir shaxsning ko'p sonli soxta hisoblar yaratishini aniqlash maqsadida 
+                  ishlatiladi va shaxsiy ma'lumotlaringiz bilan bog'lanmaydi.
+                </p>
+              </div>
             </section>
 
+            {/* ============ 2. MAQSAD ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">2. Ma'lumotlaringizdan qanday foydalanamiz</h2>
-              <p>Biz ma'lumotlaringizdan quyidagi maqsadlarda foydalanamiz:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Shaxsiy ta'limiy va universitetga oid tavsiyalar berish</li>
-                <li>AI asosidagi tahlil va maslahat funksiyalarini ta'minlash</li>
-                <li>Platforma samaradorligini va foydalanuvchi tajribasini yaxshilash</li>
-                <li>Muhim xizmatga oid yangilanishlarni yetkazish</li>
-              </ul>
-              <p className="font-medium">
-                EduPath universitetga qabul qilinish, grantlar, vizalar yoki akademik natijalarni kafolatlamaydi.
+              <h2 className="text-xl font-semibold">2. Ma'lumotlardan foydalanish maqsadlari</h2>
+              <p>Sizning ma'lumotlaringiz quyidagi maqsadlarda ishlatiladi:</p>
+              
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-2 pr-4 font-semibold">Maqsad</th>
+                      <th className="text-left py-2 font-semibold">Ishlatiluvchi ma'lumotlar</th>
+                    </tr>
+                  </thead>
+                  <tbody className="space-y-2">
+                    <tr className="border-b">
+                      <td className="py-2 pr-4">Hisobingizni yaratish va boshqarish</td>
+                      <td className="py-2">Ism, email, parol</td>
+                    </tr>
+                    <tr className="border-b">
+                      <td className="py-2 pr-4">AI tavsiyalarini shaxsiylashtirish</td>
+                      <td className="py-2">Profil ma'lumotlari, test ballari, faoliyatlar</td>
+                    </tr>
+                    <tr className="border-b">
+                      <td className="py-2 pr-4">O'quv jarayonini kuzatish</td>
+                      <td className="py-2">Kurs va test natijalari</td>
+                    </tr>
+                    <tr className="border-b">
+                      <td className="py-2 pr-4">Suiiste'molning oldini olish</td>
+                      <td className="py-2">Qurilma barmoq izi, IP manzil</td>
+                    </tr>
+                    <tr className="border-b">
+                      <td className="py-2 pr-4">Platformani takomillashtirish</td>
+                      <td className="py-2">Foydalanish statistikasi (anonim)</td>
+                    </tr>
+                    <tr className="border-b">
+                      <td className="py-2 pr-4">Xizmatga oid muhim xabarlar</td>
+                      <td className="py-2">Elektron pochta</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="font-medium mt-4">
+                Biz sizning ma'lumotlaringizdan reklama yoki marketing maqsadlarida <strong>foydalanmaymiz</strong>.
               </p>
             </section>
 
+            {/* ============ 3. AI VA MA'LUMOTLAR ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">3. AI xizmatlari</h2>
-              <p>Ba'zi funksiyalar sun'iy intellekt texnologiyalari yordamida ishlaydi.</p>
+              <h2 className="text-xl font-semibold">3. AI xizmatlarida ma'lumotlardan foydalanish</h2>
+              <p>AI funksiyalaridan foydalanganingizda:</p>
               <ul className="list-disc pl-6 space-y-2">
-                <li>AI tomonidan yaratilgan javoblar faqat ta'limiy va axborot maqsadlarida taqdim etiladi</li>
-                <li>AI natijalari to'liqsiz yoki noto'g'ri bo'lishi mumkin</li>
-                <li>AI asosidagi kontentga tayanib qabul qilingan qarorlar uchun foydalanuvchilar o'zlari javobgar</li>
+                <li>Sizning profil ma'lumotlaringiz va yozgan xabaringiz AI modeliga yuboriladi</li>
+                <li>Qo'shimcha faoliyat tahlilida faoliyatingiz va profil ma'lumotlaringiz tahlil uchun uzatiladi</li>
+                <li>AI javoblari Platforma serverlarida saqlanmaydi (faqat suhbat tarixi siz uchun ko'rinadi)</li>
+              </ul>
+
+              <div className="bg-muted/50 p-4 rounded-lg border">
+                <p className="font-bold">AI modellari haqida:</p>
+                <p className="mt-2">
+                  Platforma uchinchi tomon AI modellaridan foydalanadi. Sizning so'rovlaringiz qayta ishlash uchun 
+                  ushbu xizmat ko'rsatuvchilarga uzatiladi. Biz faqat ishonchli va xavfsizlik siyosatiga ega 
+                  provayderlar bilan ishlaymiz.
+                </p>
+              </div>
+            </section>
+
+            {/* ============ 4. MA'LUMOTLARNI ALMASHISH ============ */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">4. Ma'lumotlarni almashish</h2>
+              
+              <p className="font-bold text-lg">Biz shaxsiy ma'lumotlaringizni sotmaymiz, ijaraga bermaymiz yoki tijorat maqsadida uchinchi tomonlarga bermaymiz.</p>
+              
+              <p>Ma'lumotlar faqat quyidagi hollarda almashilishi mumkin:</p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>
+                  <strong>Texnik xizmat ko'rsatuvchilar:</strong> Bulutli hosting, ma'lumotlar bazasi va AI qayta ishlash 
+                  xizmatlari. Ular sizning ma'lumotlaringizga faqat xizmatni ta'minlash uchun zarur bo'lgan darajada kirish huquqiga ega
+                </li>
+                <li>
+                  <strong>Qonuniy talab:</strong> O'zbekiston Respublikasi qonunchiligi yoki vakolatli davlat organlari 
+                  talab qilgan hollarda
+                </li>
               </ul>
             </section>
 
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">4. Ma'lumotlarni almashish va oshkor qilish</h2>
-              <p>Biz shaxsiy ma'lumotlarni sotmaymiz.</p>
-              <p>Biz faqat quyidagi hollarda cheklangan ma'lumotlarni almashishimiz mumkin:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Xizmat ko'rsatuvchilar:</strong> bulutli hosting, tahlil yoki AI qayta ishlashni ta'minlovchi ishonchli uchinchi tomonlar</li>
-                <li><strong>Qonuniy majburiyatlar:</strong> qonun yoki vakolatli organlar talab qilganda</li>
-              </ul>
-            </section>
-
+            {/* ============ 5. SAQLASH VA XAVFSIZLIK ============ */}
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">5. Ma'lumotlarni saqlash va xavfsizlik</h2>
+              
+              <h3 className="text-lg font-medium">5.1 Saqlash joyi</h3>
+              <p>
+                Ma'lumotlar xavfsiz bulutli infratuzilmada saqlanadi. Serverlar jismonan O'zbekiston hududida 
+                joylashmasligi mumkin.
+              </p>
+
+              <h3 className="text-lg font-medium">5.2 Xavfsizlik choralari</h3>
               <ul className="list-disc pl-6 space-y-2">
-                <li>Ma'lumotlar xavfsiz bulutli infratuzilmada saqlanadi</li>
-                <li>Ma'lumotlarni himoya qilish uchun oqilona texnik va tashkiliy choralar qo'llaniladi</li>
-                <li>Hech qanday tizim to'liq xavfsiz emas va biz mutlaq xavfsizlikni kafolatlashimiz mumkin emas</li>
+                <li>Parollar shifrlangan holda saqlanadi (hech kim, shu jumladan biz ham sizning parolingizni ko'ra olmaymiz)</li>
+                <li>Barcha ma'lumotlar HTTPS orqali shifrlangan kanalda uzatiladi</li>
+                <li>Foydalanuvchi ma'lumotlariga kirish Row Level Security (RLS) siyosatlari bilan cheklanadi</li>
+                <li>Har bir foydalanuvchi faqat o'z ma'lumotlarini ko'rishi va tahrirlashi mumkin</li>
               </ul>
+
+              <h3 className="text-lg font-medium">5.3 Xavfsizlik kafolati</h3>
+              <p>
+                Biz oqilona texnik va tashkiliy himoya choralarini qo'llaymiz, ammo hech qanday tizim 100% xavfsiz emas. 
+                Biz mutlaq xavfsizlikni kafolatlashimiz mumkin emas.
+              </p>
             </section>
 
+            {/* ============ 6. SAQLASH MUDDATI ============ */}
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">6. Ma'lumotlarni saqlash muddati</h2>
-              <p>Biz shaxsiy ma'lumotlarni faqat quyidagi maqsadlar uchun zarur bo'lgan muddatda saqlaymiz:</p>
               <ul className="list-disc pl-6 space-y-2">
-                <li>Xizmatlarni taqdim etish</li>
-                <li>Qonuniy majburiyatlarga rioya qilish</li>
-                <li>Nizolarni hal qilish</li>
+                <li><strong>Hisob ma'lumotlari:</strong> hisobingiz faol bo'lgan butun muddat davomida</li>
+                <li><strong>O'quv jarayoni:</strong> hisobingiz faol bo'lgan muddat davomida</li>
+                <li><strong>Qurilma identifikatsiyasi:</strong> suiiste'molni aniqlash maqsadida cheksiz muddatga</li>
+                <li><strong>Foydalanish statistikasi:</strong> anonim holga keltirilgandan so'ng cheksiz</li>
               </ul>
-              <p>Siz istalgan vaqtda hisobingiz va tegishli ma'lumotlarning o'chirilishini so'rashingiz mumkin.</p>
+              <p>
+                Hisob o'chirilganda barcha shaxsiy ma'lumotlar 30 kun ichida serverlardan o'chiriladi. 
+                Qonuniy majburiyatlar bilan bog'liq ma'lumotlar qonun talab qilgan muddatga saqlanishi mumkin.
+              </p>
             </section>
 
+            {/* ============ 7. HUQUQLAR ============ */}
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">7. Sizning huquqlaringiz</h2>
-              <p>Sizda quyidagi huquqlar mavjud:</p>
+              <p>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuniga muvofiq sizda quyidagi huquqlar mavjud:</p>
               <ul className="list-disc pl-6 space-y-2">
-                <li>Shaxsiy ma'lumotlaringizga kirish va ularni yangilash</li>
-                <li>Ma'lumotlaringizning o'chirilishini so'rash</li>
-                <li>Zarur bo'lmagan xabarlardan voz kechish</li>
+                <li><strong>Kirish huquqi:</strong> qanday ma'lumotlaringiz saqlanayotganini bilish</li>
+                <li><strong>Tuzatish huquqi:</strong> noto'g'ri ma'lumotlarni tuzatishni so'rash</li>
+                <li><strong>O'chirish huquqi:</strong> hisobingiz va barcha ma'lumotlaringizning o'chirilishini so'rash</li>
+                <li><strong>Cheklash huquqi:</strong> ma'lumotlaringizni qayta ishlashni cheklashni so'rash</li>
+                <li><strong>E'tiroz huquqi:</strong> ma'lumotlaringizning ma'lum maqsadlarda ishlatilishiga e'tiroz bildirish</li>
               </ul>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">8. Cookie-fayllar va tahlil</h2>
               <p>
-                Biz autentifikatsiya va platforma funksiyalari uchun zarur cookie-fayllardan foydalanamiz.
-                Foydalanish trendlarini tushunish va xizmatlarni yaxshilash uchun tahlil vositalari ishlatilishi mumkin.
+                Ushbu huquqlardan foydalanish uchun Platformadagi rasmiy aloqa kanallari orqali murojaat qiling. 
+                Biz so'rovlarga 15 ish kuni ichida javob beramiz.
               </p>
             </section>
 
+            {/* ============ 8. COOKIE ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">9. Bolalar maxfiyligi</h2>
+              <h2 className="text-xl font-semibold">8. Cookie-fayllar va mahalliy saqlash</h2>
+              <p>Platforma quyidagi texnologiyalardan foydalanadi:</p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li><strong>Autentifikatsiya cookie-fayllari:</strong> tizimga kirish holatini saqlash uchun (zaruriy)</li>
+                <li><strong>Mahalliy saqlash (localStorage):</strong> mavzu sozlamalari va foydalanuvchi afzalliklarini saqlash uchun</li>
+              </ul>
               <p>
-                EduPath oliy ta'limga tayyorlanayotgan talabalar uchun mo'ljallangan.
-                Mahalliy qonun bo'yicha talab qilinadigan minimal yoshdan kichik foydalanuvchilar ota-onasining roziligini olishlari kerak.
+                Biz reklama yoki kuzatish maqsadidagi cookie-fayllardan <strong>foydalanmaymiz</strong>.
               </p>
             </section>
 
+            {/* ============ 9. BOLALAR ============ */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">9. Voyaga yetmaganlar maxfiyligi</h2>
+              <p>
+                Platforma asosan 14-18 yosh orasidagi o'quvchilar uchun mo'ljallangan. 
+                16 yoshdan kichik foydalanuvchilar faqat ota-onasi yoki qonuniy vasiysi roziligiga ega bo'lgan holda 
+                Platformadan foydalanishlari mumkin.
+              </p>
+              <p>
+                Agar biz 16 yoshdan kichik shaxs ota-ona roziligisiz ro'yxatdan o'tganini aniqsak, 
+                uning hisobi va ma'lumotlari zudlik bilan o'chiriladi.
+              </p>
+            </section>
+
+            {/* ============ 10. O'ZGARISHLAR ============ */}
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">10. Siyosatni o'zgartirish</h2>
               <p>
-                Biz ushbu Maxfiylik siyosatini vaqti-vaqti bilan yangilashimiz mumkin.
-                Eng so'nggi versiya har doim Platformada mavjud bo'ladi.
+                Biz ushbu Maxfiylik siyosatini istalgan vaqtda yangilash huquqiga egamiz. 
+                Muhim o'zgarishlar haqida Platformada yoki elektron pochta orqali xabar beriladi. 
+                O'zgarishlardan keyin Platformadan foydalanishni davom ettirsangiz, yangi siyosatga rozilik 
+                bildirgan hisoblanasiz.
               </p>
-              <p>EduPath dan davomiy foydalanish yangilangan siyosatni qabul qilganingizni bildiradi.</p>
             </section>
 
+            {/* ============ 11. ALOQA ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">11. Biz bilan bog'lanish</h2>
+              <h2 className="text-xl font-semibold">11. Aloqa va shikoyatlar</h2>
               <p>
-                Ushbu Maxfiylik siyosati bo'yicha savollaringiz bo'lsa, Platformada ko'rsatilgan rasmiy aloqa ma'lumotlari orqali biz bilan bog'laning.
+                Ma'lumotlaringiz bilan bog'liq savollar, so'rovlar yoki shikoyatlar uchun Platformadagi rasmiy 
+                aloqa kanallari orqali murojaat qiling.
+              </p>
+              <p>
+                Agar javobimizdan qoniqmasangiz, O'zbekiston Respublikasining shaxsiy ma'lumotlarni himoya qilish 
+                bo'yicha vakolatli organiga murojaat qilish huquqingiz bor.
               </p>
             </section>
           </div>
