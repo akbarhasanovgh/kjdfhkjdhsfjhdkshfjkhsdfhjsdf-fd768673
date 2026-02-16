@@ -21,11 +21,11 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: LayoutDashboard, labelKey: "dashboard", defaultLabel: "Home", path: "/dashboard", color: "bg-blue-brand" },
-  { icon: Building2, labelKey: "universities", defaultLabel: "Unis", path: "/explore/universities", color: "bg-coral" },
-  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Coach", path: "/advisor", color: "bg-pink-brand" },
-  { icon: BookOpen, labelKey: "learn", defaultLabel: "Learn", path: "/learning", color: "bg-green-brand" },
-  { icon: User, labelKey: "profile", defaultLabel: "Profile", path: "/profile", color: "bg-yellow-brand" },
+  { icon: LayoutDashboard, labelKey: "dashboard", defaultLabel: "Bosh", path: "/dashboard", color: "bg-blue-brand" },
+  { icon: Building2, labelKey: "universities", defaultLabel: "Uni", path: "/explore/universities", color: "bg-coral" },
+  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
+  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-green-brand" },
+  { icon: User, labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand" },
 ];
 
 function MobileBottomNavComponent() {
