@@ -277,9 +277,11 @@ export default function PrivacyPolicyPage() {
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">11. Aloqa va shikoyatlar</h2>
               <p>
-                Ma'lumotlaringiz bilan bog'liq savollar, so'rovlar yoki shikoyatlar uchun Platformadagi rasmiy 
-                aloqa kanallari orqali murojaat qiling.
+                Ma'lumotlaringiz bilan bog'liq savollar, so'rovlar yoki shikoyatlar uchun quyidagi kanal orqali murojaat qiling:
               </p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>Telegram: <a href="https://t.me/akbariouz" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">@akbariouz</a></li>
+              </ul>
               <p>
                 Agar javobimizdan qoniqmasangiz, O'zbekiston Respublikasining shaxsiy ma'lumotlarni himoya qilish 
                 bo'yicha vakolatli organiga murojaat qilish huquqingiz bor.
