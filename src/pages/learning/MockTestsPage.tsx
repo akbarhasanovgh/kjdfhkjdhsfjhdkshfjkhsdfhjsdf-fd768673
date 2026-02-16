@@ -1,35 +1,145 @@
 import { useState } from "react";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { motion } from "framer-motion";
-import { Play, Trophy, ChevronRight, BookOpen, FileText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { ExamTestRunner } from "@/components/learning/ExamTestRunner";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
 import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
-import { useExamPassages, useExamQuestions, ExamPassage } from "@/hooks/useExamPassages";
+import { useExamCategoryCounts, useExamQuestionsBySkill } from "@/hooks/useExamPassages";
+import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.05, duration: 0.3 }
-  })
+// Define the category structure for each exam type
+const SAT_DOMAINS: Record<string, string[]> = {
+  "Craft and Structure": ["Cross-Text Connections", "Text Structure and Purpose", "Words in Context"],
+  "Expression of Ideas": ["Rhetorical Synthesis", "Transitions"],
+  "Information and Ideas": ["Central Ideas and Details", "Command of Evidence", "Inferences"],
+  "Standard English Conventions": ["Boundaries", "Form, Structure, and Sense"],
 };
+
+const IELTS_DOMAINS: Record<string, Record<string, string[]>> = {
+  Reading: {
+    "Reading Comprehension": ["Multiple Choice", "True/False/Not Given", "Matching Headings", "Summary Completion", "Short Answer"],
+  },
+  Writing: {
+    "Task 1": ["Academic Report", "Graph Description", "Process Description"],
+    "Task 2": ["Opinion Essay", "Discussion Essay", "Problem-Solution Essay"],
+  },
+  Listening: {
+    "Section 1-2": ["Form Completion", "Multiple Choice", "Map Labelling"],
+    "Section 3-4": ["Sentence Completion", "Matching", "Summary Completion"],
+  },
+};
+
+interface CategoryAccordionProps {
+  domain: string;
+  skills: string[];
+  counts: Record<string, number>;
+  domainTotal: number;
+  onSkillClick: (domain: string, skill: string) => void;
+  accentColor: string;
+}
+
+function CategoryAccordion({ domain, skills, counts, domainTotal, onSkillClick, accentColor }: CategoryAccordionProps) {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <div className="mb-4">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between py-3 border-b-2 border-foreground/10 hover:border-foreground/30 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <motion.div animate={{ rotate: isOpen ? 0 : -90 }} transition={{ duration: 0.2 }}>
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          </motion.div>
+          <span className="font-black uppercase tracking-tight text-sm">{domain}</span>
+        </div>
+        <Badge className={cn("font-black text-xs border-0", accentColor)}>
+          {domainTotal}
+        </Badge>
+      </button>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="ml-2 border-l-2 border-foreground/10">
+              {skills.map((skill) => {
+                const count = counts[`${domain}::${skill}`] || 0;
+                return (
+                  <button
+                    key={skill}
+                    onClick={() => onSkillClick(domain, skill)}
+                    className={cn(
+                      "w-full flex items-center justify-between py-3 px-4",
+                      "hover:bg-secondary/80 transition-colors text-left",
+                      "border-b border-foreground/5 last:border-b-0"
+                    )}
+                  >
+                    <span className="text-sm font-medium">{skill}</span>
+                    <Badge variant="outline" className="font-bold text-xs shrink-0 ml-2">
+                      {count}
+                    </Badge>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+type ExamView = "home" | "sat" | "ielts" | "results";
+type ActiveSkill = { examType: string; domain: string; skill: string } | null;
 
 export default function MockTestsPage() {
   const { user } = useAuth();
   const { canAccessMockTests } = useSubscription();
-  const [activeExamPassage, setActiveExamPassage] = useState<ExamPassage | null>(null);
-  const [showResults, setShowResults] = useState(false);
-  const { data: examPassages } = useExamPassages();
-  const { data: examQuestions } = useExamQuestions(activeExamPassage?.id);
+  const [view, setView] = useState<ExamView>("home");
+  const [activeSkill, setActiveSkill] = useState<ActiveSkill>(null);
+  const [ieltsSection, setIeltsSection] = useState<string>("Reading");
+
+  const { data: satCounts } = useExamCategoryCounts("sat");
+  const { data: ieltsCounts } = useExamCategoryCounts("ielts");
+
+  const { data: skillQuestions } = useExamQuestionsBySkill(
+    activeSkill?.examType || "",
+    activeSkill?.domain || "",
+    activeSkill?.skill || ""
+  );
+
+  // Build count maps
+  const buildCountMap = (data: any[] | undefined) => {
+    const map: Record<string, number> = {};
+    data?.forEach((q) => {
+      const key = `${q.domain}::${q.skill}`;
+      map[key] = (map[key] || 0) + 1;
+    });
+    return map;
+  };
+
+  const getDomainTotal = (data: any[] | undefined, domain: string) => {
+    return data?.filter((q) => q.domain === domain).length || 0;
+  };
+
+  const satCountMap = buildCountMap(satCounts);
+  const ieltsCountMap = buildCountMap(ieltsCounts);
+
+  const totalSat = satCounts?.length || 0;
+  const totalIelts = ieltsCounts?.length || 0;
 
   if (!user) {
     return (
@@ -62,35 +172,171 @@ export default function MockTestsPage() {
     );
   }
 
-  // Exam passage runner
-  if (activeExamPassage && examQuestions && examQuestions.length > 0) {
+  // Question runner for a specific skill
+  if (activeSkill && skillQuestions && skillQuestions.length > 0) {
     return (
-      <ExamTestRunner
-        passage={activeExamPassage}
-        questions={examQuestions}
-        onComplete={() => {
-          setActiveExamPassage(null);
-          setShowResults(true);
-        }}
-        onExit={() => setActiveExamPassage(null)}
+      <SkillQuestionRunner
+        examType={activeSkill.examType}
+        domain={activeSkill.domain}
+        skill={activeSkill.skill}
+        questions={skillQuestions}
+        onExit={() => setActiveSkill(null)}
       />
     );
   }
 
-  if (showResults) {
+  // Results view
+  if (view === "results") {
     return (
       <SidebarLayout>
         <div className="p-4 md:p-6">
-          <MockTestResults onBack={() => setShowResults(false)} />
+          <MockTestResults onBack={() => setView("home")} />
         </div>
       </SidebarLayout>
     );
   }
 
+  // SAT category view
+  if (view === "sat") {
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen">
+          <div className="bg-blue-brand border-b-4 border-foreground">
+            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setView("home")}
+                  className="text-white hover:bg-white/20 border-2 border-white/30"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
+                      SAT English
+                    </h1>
+                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
+                      {totalSat.toLocaleString()}
+                    </Badge>
+                  </div>
+                  <p className="text-white/80 text-sm font-medium mt-1">
+                    Digital SAT Reading & Writing
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            <Card className="border-2 border-foreground">
+              <CardContent className="p-4 sm:p-6">
+                {Object.entries(SAT_DOMAINS).map(([domain, skills]) => (
+                  <CategoryAccordion
+                    key={domain}
+                    domain={domain}
+                    skills={skills}
+                    counts={satCountMap}
+                    domainTotal={getDomainTotal(satCounts, domain)}
+                    onSkillClick={(d, s) => setActiveSkill({ examType: "sat", domain: d, skill: s })}
+                    accentColor="bg-green-brand/20 text-green-brand"
+                  />
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  // IELTS category view
+  if (view === "ielts") {
+    const sectionDomains = IELTS_DOMAINS[ieltsSection] || {};
+    const sectionIcon = ieltsSection === "Reading" ? BookOpen : ieltsSection === "Writing" ? PenTool : Headphones;
+    const SectionIcon = sectionIcon;
+
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen">
+          <div className="bg-green-brand border-b-4 border-foreground">
+            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setView("home")}
+                  className="text-white hover:bg-white/20 border-2 border-white/30"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
+                      IELTS Academic
+                    </h1>
+                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
+                      {totalIelts.toLocaleString()}
+                    </Badge>
+                  </div>
+                  <p className="text-white/80 text-sm font-medium mt-1">
+                    International English Language Testing System
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section tabs */}
+          <div className="max-w-4xl mx-auto px-4 pt-6">
+            <div className="flex gap-2 mb-6">
+              {Object.keys(IELTS_DOMAINS).map((section) => (
+                <Button
+                  key={section}
+                  variant={ieltsSection === section ? "default" : "outline"}
+                  onClick={() => setIeltsSection(section)}
+                  className={cn(
+                    "font-bold uppercase tracking-wide border-2 border-foreground",
+                    ieltsSection === section
+                      ? "bg-foreground text-background shadow-brutal-sm"
+                      : "hover:bg-secondary"
+                  )}
+                >
+                  {section === "Reading" && <BookOpen className="h-4 w-4 mr-2" />}
+                  {section === "Writing" && <PenTool className="h-4 w-4 mr-2" />}
+                  {section === "Listening" && <Headphones className="h-4 w-4 mr-2" />}
+                  {section}
+                </Button>
+              ))}
+            </div>
+
+            <Card className="border-2 border-foreground">
+              <CardContent className="p-4 sm:p-6">
+                {Object.entries(sectionDomains).map(([domain, skills]) => (
+                  <CategoryAccordion
+                    key={domain}
+                    domain={domain}
+                    skills={skills}
+                    counts={ieltsCountMap}
+                    domainTotal={getDomainTotal(ieltsCounts, domain)}
+                    onSkillClick={(d, s) => setActiveSkill({ examType: "ielts", domain: d, skill: s })}
+                    accentColor="bg-green-brand/20 text-green-brand"
+                  />
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  // Home view - two exam cards
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Bauhaus Header */}
+        {/* Header */}
         <div className="bg-coral border-b-4 border-foreground">
           <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
             <motion.div
@@ -108,14 +354,14 @@ export default function MockTestsPage() {
                     Tests
                   </h1>
                   <p className="text-foreground/80 font-medium mt-1">
-                    Practice with real test-format questions
+                    Practice with exam-grade questions
                   </p>
                 </div>
               </div>
-              
-              <Button 
-                variant="outline" 
-                onClick={() => setShowResults(true)}
+
+              <Button
+                variant="outline"
+                onClick={() => setView("results")}
                 className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
               >
                 <Trophy className="h-4 w-4 mr-2" />
@@ -125,94 +371,112 @@ export default function MockTestsPage() {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Exam cards */}
         <div className="max-w-5xl mx-auto px-4 py-8">
-          {/* Exam-Grade Passages Section */}
-          {examPassages && examPassages.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* SAT Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.3 }}
-              className="mb-10"
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-green-brand flex items-center justify-center">
-                  <BookOpen className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-black uppercase tracking-tight">Reading Passages</h2>
-                  <p className="text-sm text-muted-foreground">Exam-grade IELTS & SAT reading exercises</p>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {examPassages.map((passage, index) => (
-                  <motion.div
-                    key={passage.id}
-                    custom={index}
-                    initial="hidden"
-                    animate="visible"
-                    variants={fadeInUp}
-                  >
-                    <Card className={cn(
-                      "overflow-hidden h-full flex flex-col",
-                      "hover:shadow-brutal hover:-translate-y-1",
-                      "transition-all duration-200"
-                    )}>
-                      <div className={cn("h-3", passage.exam_type.startsWith("ielts") ? "bg-green-brand" : "bg-blue-brand")} />
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <CardTitle className="text-sm font-black uppercase tracking-tight line-clamp-2">
-                            {passage.title}
-                          </CardTitle>
-                          <Badge className={cn(
-                            "font-black text-[10px] uppercase border-0 shrink-0",
-                            passage.exam_type.startsWith("ielts") ? "bg-green-brand text-white" : "bg-blue-brand text-white"
-                          )}>
-                            {passage.exam_type.replace("_", " ")}
-                          </Badge>
-                        </div>
-                        <CardDescription className="text-xs line-clamp-2">
-                          {passage.topic_category} • {passage.word_count} words
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="flex-1 flex flex-col pt-0">
-                        <div className="flex flex-wrap gap-1 mb-3">
-                          <Badge variant="outline" className="text-[10px]">
-                            {passage.difficulty_level}
-                          </Badge>
-                          <Badge variant="outline" className="text-[10px]">
-                            ~{passage.estimated_reading_time_minutes}m
-                          </Badge>
-                          <Badge variant="outline" className="text-[10px]">
-                            {passage.vocabulary_level}
-                          </Badge>
-                        </div>
-                        <Button
-                          className={cn(
-                            "w-full mt-auto font-bold uppercase tracking-wide text-white",
-                            passage.exam_type.startsWith("ielts") ? "bg-green-brand" : "bg-blue-brand",
-                            "hover:opacity-90 border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
-                          )}
-                          onClick={() => setActiveExamPassage(passage)}
-                        >
-                          <Play className="h-4 w-4 mr-2" />
-                          Start
-                          <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
+              <Card
+                className={cn(
+                  "overflow-hidden cursor-pointer group",
+                  "hover:shadow-brutal hover:-translate-y-1",
+                  "transition-all duration-200 border-2 border-foreground"
+                )}
+                onClick={() => setView("sat")}
+              >
+                <div className="h-3 bg-blue-brand" />
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-2xl font-black uppercase tracking-tight">
+                      SAT
+                    </CardTitle>
+                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
+                      {totalSat.toLocaleString()}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground text-sm font-medium">
+                    Digital SAT Reading & Writing
+                  </p>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="space-y-2 mb-4">
+                    {Object.entries(SAT_DOMAINS).map(([domain, skills]) => (
+                      <div key={domain} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{domain}</span>
+                        <Badge variant="outline" className="text-xs font-bold">
+                          {getDomainTotal(satCounts, domain)}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-end text-sm font-bold text-blue-brand group-hover:translate-x-1 transition-transform">
+                    Open <ChevronRight className="h-4 w-4 ml-1" />
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
-          ) : (
-            <div className="text-center py-20">
-              <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <h2 className="text-xl font-black uppercase tracking-tight mb-2">No Tests Available Yet</h2>
-              <p className="text-muted-foreground">Check back soon for new reading passages and exercises.</p>
-            </div>
-          )}
+
+            {/* IELTS Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15, duration: 0.3 }}
+            >
+              <Card
+                className={cn(
+                  "overflow-hidden cursor-pointer group",
+                  "hover:shadow-brutal hover:-translate-y-1",
+                  "transition-all duration-200 border-2 border-foreground"
+                )}
+                onClick={() => setView("ielts")}
+              >
+                <div className="h-3 bg-green-brand" />
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-2xl font-black uppercase tracking-tight">
+                      IELTS
+                    </CardTitle>
+                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
+                      {totalIelts.toLocaleString()}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground text-sm font-medium">
+                    IELTS Academic — Reading, Writing, Listening
+                  </p>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="space-y-2 mb-4">
+                    {Object.keys(IELTS_DOMAINS).map((section) => {
+                      const sectionCount = ieltsCounts?.filter((q) => {
+                        const ep = q.exam_passages as any;
+                        return ep?.section === section;
+                      }).length || 0;
+                      return (
+                        <div key={section} className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            {section === "Reading" && <BookOpen className="h-3 w-3" />}
+                            {section === "Writing" && <PenTool className="h-3 w-3" />}
+                            {section === "Listening" && <Headphones className="h-3 w-3" />}
+                            {section}
+                          </div>
+                          <Badge variant="outline" className="text-xs font-bold">
+                            {sectionCount}
+                          </Badge>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-end text-sm font-bold text-green-brand group-hover:translate-x-1 transition-transform">
+                    Open <ChevronRight className="h-4 w-4 ml-1" />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
         </div>
       </div>
     </SidebarLayout>

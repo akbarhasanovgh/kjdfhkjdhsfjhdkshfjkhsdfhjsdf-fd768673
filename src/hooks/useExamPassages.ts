@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface ExamPassage {
   id: string;
   exam_type: string;
+  section: string;
   title: string;
   passage_text: string;
   word_count: number;
@@ -31,6 +32,60 @@ export interface ExamQuestion {
   explanation: string;
   reasoning_type: string;
   order_index: number;
+  domain: string;
+  skill: string;
+  difficulty: string;
+  score_band: number | null;
+}
+
+// Fetch all questions with their passage info for category counts
+export function useExamCategoryCounts(examType?: string) {
+  return useQuery({
+    queryKey: ["exam-category-counts", examType],
+    queryFn: async () => {
+      let query = supabase
+        .from("exam_questions")
+        .select("id, domain, skill, difficulty, score_band, passage_id, exam_passages!inner(exam_type, section, is_active)")
+        .eq("exam_passages.is_active", true);
+
+      if (examType) {
+        query = query.like("exam_passages.exam_type", `${examType}%`);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data as Array<{
+        id: string;
+        domain: string;
+        skill: string;
+        difficulty: string;
+        score_band: number | null;
+        passage_id: string;
+        exam_passages: { exam_type: string; section: string; is_active: boolean };
+      }>;
+    },
+  });
+}
+
+// Fetch questions by skill for the question runner
+export function useExamQuestionsBySkill(examType: string, domain: string, skill: string) {
+  return useQuery({
+    queryKey: ["exam-questions-by-skill", examType, domain, skill],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("exam_questions")
+        .select("*, exam_passages!inner(*)")
+        .like("exam_passages.exam_type", `${examType}%`)
+        .eq("exam_passages.is_active", true)
+        .eq("domain", domain)
+        .eq("skill", skill)
+        .order("order_index");
+
+      if (error) throw error;
+      return data as unknown as Array<ExamQuestion & { exam_passages: ExamPassage }>;
+    },
+    enabled: !!examType && !!domain && !!skill,
+  });
 }
 
 export function useExamPassages(examType?: string) {
@@ -91,6 +146,7 @@ export function useGenerateExamContent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["exam-passages"] });
+      queryClient.invalidateQueries({ queryKey: ["exam-category-counts"] });
     },
   });
 }
