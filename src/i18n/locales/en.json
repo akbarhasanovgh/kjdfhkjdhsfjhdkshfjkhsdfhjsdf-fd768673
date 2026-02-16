@@ -334,7 +334,9 @@
     "saveChanges": "Save Changes",
     "visibility": "Profile Visibility",
     "visibleToMates": "Visible to other students",
-    "completeProfile": "Complete Profile"
+    "completeProfile": "Complete Profile",
+    "language": "Language",
+    "languageDescription": "Choose your platform language"
   },
   "languages": {
     "en": "English",

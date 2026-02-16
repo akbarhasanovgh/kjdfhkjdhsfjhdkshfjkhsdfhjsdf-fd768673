@@ -9,12 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState, useEffect } from "react";
-import { Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save } from "lucide-react";
+import { Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Globe } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -63,12 +64,18 @@ const ALL_MAJORS = [
 const GRADES = ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Gap Year", "University Transfer"];
 
 export default function Profile() {
+  const { t, i18n } = useTranslation();
   const { profile, isLoading, updateProfile } = useProfile();
   const { data: userBadges } = useUserBadges();
   const [formData, setFormData] = useState({
     country: "", grade: "", field_of_study: "", target_countries: [] as string[],
     sat_score: "", ielts_score: "", toefl_score: "", extracurriculars: "",
   });
+
+  const changeLanguage = (lang: string) => {
+    i18n.changeLanguage(lang);
+    localStorage.setItem("app-language", lang);
+  };
 
   const getIcon = (iconName: string): LucideIcon => {
     const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
@@ -357,6 +364,43 @@ export default function Profile() {
                     <p className="text-xs text-muted-foreground mt-2 font-medium">
                       Add each activity on a new line. This helps AI Coach provide better recommendations.
                     </p>
+                  </div>
+
+                  {/* Language Switcher */}
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-8 h-8 bg-blue-brand border-2 border-foreground flex items-center justify-center">
+                        <Globe className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="font-black uppercase tracking-tight">{t("profile.language")}</h3>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3 font-medium">{t("profile.languageDescription")}</p>
+                    <div className="flex gap-3">
+                      <Button
+                        variant="outline"
+                        onClick={() => changeLanguage("en")}
+                        className={cn(
+                          "flex-1 h-12 text-sm font-bold border-2 transition-all",
+                          i18n.language === "en"
+                            ? "bg-foreground text-background border-foreground"
+                            : "border-foreground hover:bg-secondary"
+                        )}
+                      >
+                        🇬🇧 English
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => changeLanguage("uz")}
+                        className={cn(
+                          "flex-1 h-12 text-sm font-bold border-2 transition-all",
+                          i18n.language === "uz"
+                            ? "bg-foreground text-background border-foreground"
+                            : "border-foreground hover:bg-secondary"
+                        )}
+                      >
+                        🇺🇿 O'zbekcha
+                      </Button>
+                    </div>
                   </div>
 
                   {/* Save Button */}
