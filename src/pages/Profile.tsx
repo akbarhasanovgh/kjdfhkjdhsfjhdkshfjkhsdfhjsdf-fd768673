@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState, useEffect } from "react";
-import { Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Globe } from "lucide-react";
+import { Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import * as Icons from "lucide-react";
@@ -74,10 +74,7 @@ export default function Profile() {
     sat_score: "", ielts_score: "", toefl_score: "", extracurriculars: "",
   });
 
-  const changeLanguage = (lang: string) => {
-    i18n.changeLanguage(lang);
-    localStorage.setItem("app-language", lang);
-  };
+  // Language is fixed to Uzbek
 
   const getIcon = (iconName: string): LucideIcon => {
     const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
@@ -179,7 +176,7 @@ export default function Profile() {
                     <div className="w-10 h-10 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
                       <Award className="h-5 w-5 text-foreground" />
                     </div>
-                    Your Badges
+                    Nishonlaringiz
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -218,14 +215,14 @@ export default function Profile() {
                       <div className="w-8 h-8 bg-coral border-2 border-foreground flex items-center justify-center">
                         <MapPin className="h-4 w-4 text-white" />
                       </div>
-                      <h3 className="font-black uppercase tracking-tight">Location & Grade</h3>
+                      <h3 className="font-black uppercase tracking-tight">Joylashuv va sinf</h3>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold uppercase">Your Country</Label>
+                        <Label className="text-sm font-bold uppercase">Mamlakatningiz</Label>
                         <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
                           <SelectTrigger className="h-12 border-2 border-foreground font-medium">
-                            <SelectValue placeholder="Select country" />
+                            <SelectValue placeholder="Mamlakatni tanlang" />
                           </SelectTrigger>
                           <SelectContent className="border-2 border-foreground">
                             <ScrollArea className="h-[300px]">
@@ -237,10 +234,10 @@ export default function Profile() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold uppercase">Grade Level</Label>
+                        <Label className="text-sm font-bold uppercase">Sinf darajasi</Label>
                         <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
                           <SelectTrigger className="h-12 border-2 border-foreground font-medium">
-                            <SelectValue placeholder="Select grade" />
+                            <SelectValue placeholder="Sinfni tanlang" />
                           </SelectTrigger>
                           <SelectContent className="border-2 border-foreground">
                             {GRADES.map(g => <SelectItem key={g} value={g} className="font-medium">{g}</SelectItem>)}
@@ -256,11 +253,11 @@ export default function Profile() {
                       <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
                         <GraduationCap className="h-4 w-4 text-white" />
                       </div>
-                      <h3 className="font-black uppercase tracking-tight">Field of Interest</h3>
+                      <h3 className="font-black uppercase tracking-tight">Qiziqish sohasi</h3>
                     </div>
                     <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
                       <SelectTrigger className="h-12 border-2 border-foreground font-medium">
-                        <SelectValue placeholder="Select your field of interest" />
+                        <SelectValue placeholder="Qiziqish sohangizni tanlang" />
                       </SelectTrigger>
                       <SelectContent className="border-2 border-foreground">
                         <ScrollArea className="h-[300px]">
@@ -278,10 +275,10 @@ export default function Profile() {
                       <div className="w-8 h-8 bg-blue-brand border-2 border-foreground flex items-center justify-center">
                         <Target className="h-4 w-4 text-white" />
                       </div>
-                      <h3 className="font-black uppercase tracking-tight">
-                        Target Countries 
+                       <h3 className="font-black uppercase tracking-tight">
+                        Maqsadli mamlakatlar
                         <span className="text-muted-foreground font-medium ml-2">
-                          ({formData.target_countries.length} selected)
+                          ({formData.target_countries.length} ta tanlangan)
                         </span>
                       </h3>
                     </div>
@@ -312,11 +309,11 @@ export default function Profile() {
                       <div className="w-8 h-8 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
                         <FileText className="h-4 w-4 text-foreground" />
                       </div>
-                      <h3 className="font-black uppercase tracking-tight">Test Scores</h3>
+                      <h3 className="font-black uppercase tracking-tight">Test natijalari</h3>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold uppercase">SAT Score</Label>
+                        <Label className="text-sm font-bold uppercase">SAT bali</Label>
                         <Input 
                           type="number" 
                           placeholder="1600" 
@@ -326,7 +323,7 @@ export default function Profile() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold uppercase">IELTS Score</Label>
+                        <Label className="text-sm font-bold uppercase">IELTS bali</Label>
                         <Input 
                           type="number" 
                           step="0.5" 
@@ -337,7 +334,7 @@ export default function Profile() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-sm font-bold uppercase">TOEFL Score</Label>
+                        <Label className="text-sm font-bold uppercase">TOEFL bali</Label>
                         <Input 
                           type="number" 
                           placeholder="100" 
@@ -355,54 +352,17 @@ export default function Profile() {
                       <div className="w-8 h-8 bg-pink-brand border-2 border-foreground flex items-center justify-center">
                         <Award className="h-4 w-4 text-foreground" />
                       </div>
-                      <h3 className="font-black uppercase tracking-tight">Extracurricular Activities</h3>
+                      <h3 className="font-black uppercase tracking-tight">Qo'shimcha faoliyat</h3>
                     </div>
                     <Textarea 
-                      placeholder="Enter your extracurricular activities (one per line)&#10;&#10;Example:&#10;President of Debate Club&#10;Volunteer at local food bank&#10;Personal tech blog"
+                      placeholder="Qo'shimcha faoliyatingizni kiriting (har birini yangi qatorda)&#10;&#10;Misol:&#10;Debat klubi rahbari&#10;Mahalliy oziq-ovqat bankida ko'ngillilik&#10;Texnologiya haqida shaxsiy blog"
                       value={formData.extracurriculars}
                       onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))}
                       className="min-h-[140px] resize-none border-2 border-foreground font-medium"
                     />
                     <p className="text-xs text-muted-foreground mt-2 font-medium">
-                      Add each activity on a new line. This helps AI Coach provide better recommendations.
+                      Har bir faoliyatni yangi qatorda yozing. Bu AI Ustozga yaxshiroq tavsiyalar berishga yordam beradi.
                     </p>
-                  </div>
-
-                  {/* Language Switcher */}
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-8 h-8 bg-blue-brand border-2 border-foreground flex items-center justify-center">
-                        <Globe className="h-4 w-4 text-white" />
-                      </div>
-                      <h3 className="font-black uppercase tracking-tight">{t("profile.language")}</h3>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-3 font-medium">{t("profile.languageDescription")}</p>
-                    <div className="flex gap-3">
-                      <Button
-                        variant="outline"
-                        onClick={() => changeLanguage("en")}
-                        className={cn(
-                          "flex-1 h-12 text-sm font-bold border-2 transition-all",
-                          i18n.language === "en"
-                            ? "bg-foreground text-background border-foreground"
-                            : "border-foreground hover:bg-secondary"
-                        )}
-                      >
-                        🇬🇧 English
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => changeLanguage("uz")}
-                        className={cn(
-                          "flex-1 h-12 text-sm font-bold border-2 transition-all",
-                          i18n.language === "uz"
-                            ? "bg-foreground text-background border-foreground"
-                            : "border-foreground hover:bg-secondary"
-                        )}
-                      >
-                        🇺🇿 O'zbekcha
-                      </Button>
-                    </div>
                   </div>
 
                   {/* Save Button */}
@@ -416,7 +376,7 @@ export default function Profile() {
                     ) : (
                       <Save className="w-5 h-5 mr-2" />
                     )}
-                    Save Profile
+                    Profilni saqlash
                   </Button>
                 </div>
               </CardContent>
