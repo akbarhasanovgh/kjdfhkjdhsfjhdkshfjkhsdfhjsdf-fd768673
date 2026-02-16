@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ReadinessScore } from "@/components/dashboard/ReadinessScore";
+import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
+import { useAutoAwardBadges } from "@/hooks/useAutoAwardBadges";
 import { 
   GraduationCap, 
   Target, 
@@ -49,6 +51,8 @@ export default function Dashboard() {
 
   const limits = getLimits();
 
+  // Auto-award badges based on user activity
+  useAutoAwardBadges();
   if (isLoading) {
     return (
       <Layout>
@@ -331,6 +335,15 @@ export default function Dashboard() {
               </Card>
             </motion.div>
           </div>
+
+          {/* Achievements Board */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.3 }}
+          >
+            <AchievementsBoard />
+          </motion.div>
 
           {/* Complete Profile CTA */}
           {completion < 100 && (
