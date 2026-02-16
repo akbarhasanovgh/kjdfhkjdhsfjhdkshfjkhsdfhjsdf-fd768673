@@ -50,10 +50,10 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/dashboard", label: pt("dashboard", "Dashboard") },
-                { to: "/explore/universities", label: pt("universities", "Universities") },
-                { to: "/advisor", label: pt("advisor", "AI Coach") },
-                { to: "/learning", label: pt("learn", "Courses") },
+                { to: "/dashboard", label: pt("dashboard", "Boshqaruv") },
+                { to: "/explore/universities", label: pt("universities", "Universitetlar") },
+                { to: "/advisor", label: pt("advisor", "AI Ustoz") },
+                { to: "/learning", label: pt("learn", "Kurslar") },
               ].map((item, i) => (
                 <Link 
                   key={item.to} 
@@ -99,7 +99,7 @@ export function Header() {
                   variant="ghost" 
                   className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
-                  {pt("universities", "Universities")}
+                  {pt("universities", "Universitetlar")}
                 </Button>
               </Link>
               <Link to="/auth">
@@ -107,7 +107,7 @@ export function Header() {
                   variant="ghost" 
                   className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
-                  {pt("sign_in", "Sign In")}
+                  {pt("sign_in", "Kirish")}
                 </Button>
               </Link>
               <Link to="/auth?mode=signup">
@@ -122,7 +122,7 @@ export function Header() {
                       "transition-all duration-200"
                     )}
                   >
-                    {pt("get_started", "Get Started")}
+                    {pt("get_started", "Boshlash")}
                   </Button>
                 </motion.div>
               </Link>
@@ -184,7 +184,7 @@ export function Header() {
                   "hover:bg-transparent hover:text-foreground"
                 )}
               >
-                {pt("get_started", "Start")}
+                {pt("get_started", "Boshlash")}
               </Button>
             </Link>
           )}

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { useScholarships } from "@/hooks/useScholarships";
-import { useInternships } from "@/hooks/useInternships";
+
 import { useCourses } from "@/hooks/useCourses";
 import { useLearningCourses } from "@/hooks/useLearningCourses";
 
@@ -11,10 +11,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, PlayCircle, Swords } from "lucide-react";
+import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 
-type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub";
+type ResultType = "university" | "scholarship" | "course" | "studyhub";
 
 interface SearchResult {
   id: string;
@@ -30,7 +30,7 @@ export default function SearchPage() {
 
   const { data: universities } = useUniversities();
   const { data: scholarships } = useScholarships();
-  const { data: internships } = useInternships();
+  
   const { data: courses } = useCourses();
   const { data: learningCourses } = useLearningCourses();
   
@@ -53,11 +53,6 @@ export default function SearchPage() {
       }
     });
 
-    internships?.forEach((i) => {
-      if (i.title.toLowerCase().includes(q) || i.company.toLowerCase().includes(q)) {
-        results.push({ id: i.id, type: "internship", title: i.title, subtitle: i.company, link: "/explore/internships" });
-      }
-    });
 
     courses?.forEach((c) => {
       if (c.title.toLowerCase().includes(q) || c.provider.toLowerCase().includes(q)) {
@@ -81,7 +76,6 @@ export default function SearchPage() {
     switch (type) {
       case "university": return Building2;
       case "scholarship": return Award;
-      case "internship": return Briefcase;
       case "course": return BookOpen;
       case "studyhub": return PlayCircle;
     }
