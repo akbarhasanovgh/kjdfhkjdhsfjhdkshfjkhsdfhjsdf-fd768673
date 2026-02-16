@@ -9,9 +9,9 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   const footerLinks = [
-    { label: "Privacy", to: "/privacy-policy" },
-    { label: "Terms", to: "/terms-of-service" },
-    { label: "Pricing", to: "/pricing" },
+    { label: "Maxfiylik", to: "/privacy-policy" },
+    { label: "Shartlar", to: "/terms-of-service" },
+    { label: "Obuna", to: "/pricing" },
   ];
 
   return (
@@ -29,7 +29,7 @@ export function Footer() {
                 <span className="font-black text-2xl tracking-tight uppercase">EduPath</span>
               </Link>
               <p className="text-muted-foreground max-w-sm leading-relaxed">
-                {pt("description", "Your AI-powered companion for navigating the university admissions journey with confidence.")}
+                {pt("description", "Sun'iy intellekt yordamida universitetga qabul jarayonida ishonchli yo'ldoshingiz.")}
               </p>
             </div>
 
@@ -58,7 +58,7 @@ export function Footer() {
         <div className="py-6 border-t border-foreground/10">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground text-center sm:text-left">
-              {pt("disclaimer", "This platform provides educational guidance. We are not affiliated with any university.")}
+              {pt("disclaimer", "Bu platforma ta'lim bo'yicha yo'l-yo'riq beradi. Biz hech qanday universitet bilan rasmiy aloqada emasmiz.")}
             </p>
             <p className="text-xs text-muted-foreground font-medium">
               © {currentYear} EduPath
