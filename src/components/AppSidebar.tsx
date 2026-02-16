@@ -66,7 +66,7 @@ export function AppSidebar() {
 
   const learningItems = [
     { title: "Learn", url: "/learning", icon: BookOpen },
-    { title: "Tests", url: "/learning/mock-tests", icon: ClipboardCheck },
+    { title: t("nav.tests"), url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
   ];
 
