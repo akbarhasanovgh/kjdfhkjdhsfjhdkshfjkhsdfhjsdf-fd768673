@@ -1,4 +1,4 @@
-import { useBadges, useUserBadges } from "@/hooks/useBadges";
+import { useBadges, useUserBadges, type Badge } from "@/hooks/useBadges";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -60,12 +60,17 @@ export function AchievementsBoard() {
     );
   }
 
-  const earnedBadgeIds = new Set(userBadges?.map((ub) => ub.badge_id) || []);
-  const earnedCount = earnedBadgeIds.size;
+  // Only show earned badges — surprise mode!
+  const earnedBadges = (userBadges || []).map((ub) => {
+    const badge = allBadges?.find((b) => b.id === ub.badge_id);
+    return badge ? { ...badge, earned_at: ub.earned_at } : null;
+  }).filter(Boolean) as (Badge & { earned_at: string })[];
+
+  const earnedCount = earnedBadges.length;
   const totalCount = allBadges?.length || 0;
 
-  // Group badges by category
-  const grouped = (allBadges || []).reduce<Record<string, typeof allBadges>>((acc, badge) => {
+  // Group earned badges by category
+  const grouped = earnedBadges.reduce<Record<string, typeof earnedBadges>>((acc, badge) => {
     const cat = badge.category || "other";
     if (!acc[cat]) acc[cat] = [];
     acc[cat]!.push(badge);
@@ -86,24 +91,29 @@ export function AchievementsBoard() {
             Achievements
           </CardTitle>
           <span className="text-xs font-black uppercase tracking-wide text-muted-foreground">
-            {earnedCount}/{totalCount}
+            {earnedCount} earned · {totalCount - earnedCount} hidden
           </span>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        {categoryOrder.map((cat) => {
-          const badges = grouped[cat];
-          if (!badges || badges.length === 0) return null;
+        {earnedCount === 0 ? (
+          <div className="text-center py-6 text-muted-foreground">
+            <span className="text-4xl mb-3 block">🎁</span>
+            <p className="text-sm font-bold">Your achievements are waiting!</p>
+            <p className="text-xs mt-1">Keep exploring the platform to unlock surprise badges</p>
+          </div>
+        ) : (
+          categoryOrder.map((cat) => {
+            const badges = grouped[cat];
+            if (!badges || badges.length === 0) return null;
 
-          return (
-            <div key={cat}>
-              <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">
-                {categoryLabels[cat] || cat}
-              </h4>
-              <div className="flex flex-wrap gap-3">
-                {badges.map((badge, i) => {
-                  const earned = earnedBadgeIds.has(badge.id);
-                  return (
+            return (
+              <div key={cat}>
+                <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">
+                  {categoryLabels[cat] || cat}
+                </h4>
+                <div className="flex flex-wrap gap-3">
+                  {badges.map((badge, i) => (
                     <Tooltip key={badge.id}>
                       <TooltipTrigger asChild>
                         <motion.div
@@ -112,26 +122,15 @@ export function AchievementsBoard() {
                           transition={{ delay: i * 0.04, duration: 0.3 }}
                           className={cn(
                             "relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center cursor-pointer",
-                            "border-2 bg-gradient-to-br transition-all duration-300",
-                            earned
-                              ? cn(
-                                  categoryColors[cat] || "from-muted to-muted/50 border-border",
-                                  "ring-2",
-                                  categoryRingColors[cat] || "ring-border",
-                                  earnedGlow[cat] || "",
-                                  "hover:scale-110"
-                                )
-                              : "from-muted/60 to-muted/30 border-border/50 opacity-40 grayscale hover:opacity-60 hover:grayscale-[50%]"
+                            "border-2 bg-gradient-to-br transition-all duration-300 ring-2 hover:scale-110",
+                            categoryColors[cat] || "from-muted to-muted/50 border-border",
+                            categoryRingColors[cat] || "ring-border",
+                            earnedGlow[cat] || ""
                           )}
                         >
                           <span className="text-2xl sm:text-3xl select-none" role="img">
                             {badge.icon.length <= 2 ? badge.icon : "🏅"}
                           </span>
-                          {!earned && (
-                            <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-muted border border-border flex items-center justify-center">
-                              <Lock className="w-2.5 h-2.5 text-muted-foreground" />
-                            </div>
-                          )}
                         </motion.div>
                       </TooltipTrigger>
                       <TooltipContent
@@ -139,17 +138,15 @@ export function AchievementsBoard() {
                         className="max-w-[200px] text-center border-2 border-foreground bg-card"
                       >
                         <p className="font-black text-sm">{badge.name}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {earned ? "✅ Earned!" : badge.description || "Keep going to unlock!"}
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-0.5">✅ {badge.description || "Earned!"}</p>
                       </TooltipContent>
                     </Tooltip>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </CardContent>
     </Card>
   );
