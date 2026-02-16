@@ -128,9 +128,13 @@ export function AchievementsBoard() {
                             earnedGlow[cat] || ""
                           )}
                         >
-                          <span className="text-2xl sm:text-3xl select-none" role="img">
-                            {badge.icon.length <= 2 ? badge.icon : "🏅"}
-                          </span>
+                          {badge.icon.startsWith("http") ? (
+                            <img src={badge.icon} alt={badge.name} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
+                          ) : (
+                            <span className="text-2xl sm:text-3xl select-none" role="img">
+                              {badge.icon.length <= 2 ? badge.icon : "🏅"}
+                            </span>
+                          )}
                         </motion.div>
                       </TooltipTrigger>
                       <TooltipContent
