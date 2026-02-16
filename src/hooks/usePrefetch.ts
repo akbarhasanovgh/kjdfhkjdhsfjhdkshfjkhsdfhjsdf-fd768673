@@ -14,7 +14,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/learning/notebook": () => import("@/pages/learning/NotebookPage"),
   "/learning/productivity": () => import("@/pages/learning/ProductivityPage"),
   "/blog": () => import("@/pages/BlogPage"),
-  "/books": () => import("@/pages/BooksPage"),
+  
   "/search": () => import("@/pages/SearchPage"),
 };
 

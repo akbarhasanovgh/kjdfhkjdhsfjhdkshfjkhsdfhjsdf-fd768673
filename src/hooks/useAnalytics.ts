@@ -122,12 +122,10 @@ export function useContentStats() {
   return useQuery({
     queryKey: ["analytics", "content-stats"],
     queryFn: async () => {
-      const [universities, courses, blogs, podcasts, books, badges] = await Promise.all([
+      const [universities, courses, blogs, badges] = await Promise.all([
         supabase.from("universities").select("id", { count: "exact", head: true }),
         supabase.from("courses").select("id", { count: "exact", head: true }),
         supabase.from("blog_posts").select("id", { count: "exact", head: true }),
-        supabase.from("podcasts").select("id", { count: "exact", head: true }),
-        supabase.from("books").select("id", { count: "exact", head: true }),
         supabase.from("badges").select("id", { count: "exact", head: true }),
       ]);
 
@@ -135,8 +133,6 @@ export function useContentStats() {
         universities: universities.count || 0,
         courses: courses.count || 0,
         blogs: blogs.count || 0,
-        podcasts: podcasts.count || 0,
-        books: books.count || 0,
         badges: badges.count || 0,
       };
     },

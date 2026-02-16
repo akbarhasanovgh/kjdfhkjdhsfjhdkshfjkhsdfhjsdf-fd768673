@@ -5,15 +5,15 @@ import { useScholarships } from "@/hooks/useScholarships";
 import { useInternships } from "@/hooks/useInternships";
 import { useCourses } from "@/hooks/useCourses";
 import { useLearningCourses } from "@/hooks/useLearningCourses";
-import { useBooks } from "@/hooks/useBooks";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, Book, PlayCircle, Swords } from "lucide-react";
+import { Search, Building2, Award, Briefcase, BookOpen, ArrowRight, PlayCircle, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 
-type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub" | "book";
+type ResultType = "university" | "scholarship" | "internship" | "course" | "studyhub";
 
 interface SearchResult {
   id: string;
@@ -31,7 +31,7 @@ export default function SearchPage() {
   const { data: internships } = useInternships();
   const { data: courses } = useCourses();
   const { data: learningCourses } = useLearningCourses();
-  const { data: books } = useBooks();
+  
 
   const getResults = (): SearchResult[] => {
     if (!query.trim()) return [];
@@ -69,11 +69,6 @@ export default function SearchPage() {
       }
     });
 
-    books?.forEach((b) => {
-      if (b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) {
-        results.push({ id: b.id, type: "book", title: b.title, subtitle: b.author, link: "/books" });
-      }
-    });
 
     return results.slice(0, 20);
   };
@@ -87,7 +82,6 @@ export default function SearchPage() {
       case "internship": return Briefcase;
       case "course": return BookOpen;
       case "studyhub": return PlayCircle;
-      case "book": return Book;
     }
   };
 
@@ -98,7 +92,6 @@ export default function SearchPage() {
       case "internship": return "Internship";
       case "course": return "External Course";
       case "studyhub": return "Study Hub";
-      case "book": return "Book";
     }
   };
 
