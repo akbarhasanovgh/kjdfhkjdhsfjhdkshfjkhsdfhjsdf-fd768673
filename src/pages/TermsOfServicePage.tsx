@@ -271,9 +271,11 @@ export default function TermsOfServicePage() {
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">12. Aloqa</h2>
               <p>
-                Ushbu Shartlar yoki Platforma bo'yicha savollar va shikoyatlar uchun Platformadagi rasmiy 
-                aloqa kanallari orqali murojaat qiling.
+                Ushbu Shartlar yoki Platforma bo'yicha savollar va shikoyatlar uchun quyidagi kanal orqali murojaat qiling:
               </p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>Telegram: <a href="https://t.me/akbariouz" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">@akbariouz</a></li>
+              </ul>
             </section>
           </div>
         </motion.div>
