@@ -18,6 +18,7 @@ import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { MathRenderer } from "@/components/learning/MathRenderer";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
@@ -303,18 +304,18 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                         <XCircle className="h-5 w-5 text-coral-brand mt-0.5 shrink-0" />
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm mb-1">Q{idx + 1}: {q.question_text}</p>
+                        <p className="font-bold text-sm mb-1">Q{idx + 1}: <MathRenderer text={q.question_text} /></p>
                         <p className="text-xs text-green-brand font-bold">
-                          Correct: {q.options[q.correct_answer]}
+                          Correct: <MathRenderer text={q.options[q.correct_answer]} />
                         </p>
                         {userAnswer !== undefined && userAnswer !== q.correct_answer && (
-                          <p className="text-xs text-coral-brand">Your answer: {q.options[userAnswer]}</p>
+                          <p className="text-xs text-coral-brand">Your answer: <MathRenderer text={q.options[userAnswer]} /></p>
                         )}
                         {userAnswer === undefined && (
                           <p className="text-xs text-yellow-brand font-bold">Not answered</p>
                         )}
                         <p className="text-xs text-muted-foreground mt-2 p-2 bg-secondary border border-foreground/10">
-                          {q.explanation}
+                          <MathRenderer text={q.explanation} />
                         </p>
                       </div>
                     </div>
@@ -421,7 +422,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                       dangerouslySetInnerHTML={{ __html: current.svg_content }}
                     />
                   )}
-                  <p className="text-base font-bold mb-4">{current?.question_text}</p>
+                  <p className="text-base font-bold mb-4"><MathRenderer text={current?.question_text || ""} /></p>
                   <div className="space-y-2 flex-1">
                     {current?.options.map((option, idx) => {
                       const isChecked = checkedQuestions.has(currentIndex);
@@ -459,7 +460,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                           <div className={cn("w-8 h-8 border-2 flex items-center justify-center font-black text-xs shrink-0", boxClass)}>
                             {isChecked && isCorrect ? <CheckCircle2 className="h-4 w-4" /> : isChecked && isSelected && !isCorrect ? <XCircle className="h-4 w-4" /> : String.fromCharCode(65 + idx)}
                           </div>
-                          <span className="text-sm">{option}</span>
+                          <span className="text-sm"><MathRenderer text={option} /></span>
                         </button>
                       );
                     })}
@@ -480,7 +481,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                   {checkedQuestions.has(currentIndex) && current?.explanation && (
                     <div className="mt-4 p-3 border-2 border-foreground/20 bg-secondary text-sm">
                       <p className="font-bold text-xs uppercase text-muted-foreground mb-1">Explanation</p>
-                      <p>{current.explanation}</p>
+                      <p><MathRenderer text={current.explanation} /></p>
                     </div>
                   )}
                 </CardContent>
