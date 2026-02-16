@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
 import {
   GraduationCap,
@@ -46,6 +47,7 @@ const sectionColors = {
 
 export function AppSidebar() {
   const { t } = useTranslation();
+  const pt = usePT("nav");
   const { state } = useSidebar();
   const location = useLocation();
   const { user } = useAuth();
@@ -54,25 +56,25 @@ export function AppSidebar() {
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   const exploreItems = [
-    { title: t("nav.universities"), url: "/explore/universities", icon: Building2 },
+    { title: pt("universities", t("nav.universities")), url: "/explore/universities", icon: Building2 },
     
-    { title: t("nav.extracurriculars"), url: "/explore/extracurriculars", icon: Lightbulb },
-    { title: t("nav.scholarships"), url: "/explore/scholarships", icon: Award },
+    { title: pt("extracurriculars", t("nav.extracurriculars")), url: "/explore/extracurriculars", icon: Lightbulb },
+    { title: pt("scholarships", t("nav.scholarships")), url: "/explore/scholarships", icon: Award },
   ];
 
   const toolsItems = [
-    { title: t("nav.aiCoach"), url: "/advisor", icon: Bot },
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot },
   ];
 
   const learningItems = [
-    { title: t("nav.learning"), url: "/learning", icon: BookOpen },
-    { title: t("nav.tests"), url: "/learning/mock-tests", icon: ClipboardCheck },
-    { title: t("nav.notebook"), url: "/learning/notebook", icon: Notebook },
+    { title: pt("learn", t("nav.learning")), url: "/learning", icon: BookOpen },
+    { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
+    { title: pt("notebook", t("nav.notebook")), url: "/learning/notebook", icon: Notebook },
   ];
 
   const accountItems = [
-    { title: t("nav.dashboard"), url: "/dashboard", icon: LayoutDashboard },
-    { title: t("nav.profile"), url: "/profile", icon: User },
+    { title: pt("dashboard", t("nav.dashboard")), url: "/dashboard", icon: LayoutDashboard },
+    { title: pt("profile", t("nav.profile")), url: "/profile", icon: User },
   ];
 
   const renderMenuItems = (items: typeof exploreItems, accentColor: string) =>

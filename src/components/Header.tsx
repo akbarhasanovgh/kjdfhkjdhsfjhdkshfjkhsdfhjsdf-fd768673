@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
 import { GraduationCap, LogOut, User, School, Brain, BookOpen, LayoutDashboard, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,7 @@ import { useState } from "react";
 export function Header() {
   const { user, signOut } = useAuth();
   const { prefetchOnHover } = usePrefetch();
+  const pt = usePT("nav");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -48,10 +50,10 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/dashboard", label: "Dashboard" },
-                { to: "/explore/universities", label: "Universities" },
-                { to: "/advisor", label: "AI Coach" },
-                { to: "/learning", label: "Courses" },
+                { to: "/dashboard", label: pt("dashboard", "Dashboard") },
+                { to: "/explore/universities", label: pt("universities", "Universities") },
+                { to: "/advisor", label: pt("advisor", "AI Coach") },
+                { to: "/learning", label: pt("learn", "Courses") },
               ].map((item, i) => (
                 <Link 
                   key={item.to} 
@@ -97,7 +99,7 @@ export function Header() {
                   variant="ghost" 
                   className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
-                  Universities
+                  {pt("universities", "Universities")}
                 </Button>
               </Link>
               <Link to="/auth">
@@ -105,7 +107,7 @@ export function Header() {
                   variant="ghost" 
                   className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
-                  Sign In
+                  {pt("sign_in", "Sign In")}
                 </Button>
               </Link>
               <Link to="/auth?mode=signup">
@@ -120,7 +122,7 @@ export function Header() {
                       "transition-all duration-200"
                     )}
                   >
-                    Get Started
+                    {pt("get_started", "Get Started")}
                   </Button>
                 </motion.div>
               </Link>
@@ -182,7 +184,7 @@ export function Header() {
                   "hover:bg-transparent hover:text-foreground"
                 )}
               >
-                Start
+                {pt("get_started", "Start")}
               </Button>
             </Link>
           )}

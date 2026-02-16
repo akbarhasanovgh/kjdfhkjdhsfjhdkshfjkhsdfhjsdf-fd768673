@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { useQuery } from "@tanstack/react-query";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,6 +82,7 @@ function useCourseVideoCounts() {
 
 export default function LearnPage() {
   const { t } = useTranslation();
+  const pt = usePT("learn");
   const [activeTab, setActiveTab] = useState<ActiveTab>("learn");
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -219,10 +221,10 @@ export default function LearnPage() {
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
-                {t("nav.learning")}
+                {pt("title", t("nav.learning"))}
               </h1>
               <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                Your comprehensive learning center for test prep and skills
+                {pt("subtitle", "Your comprehensive learning center for test prep and skills")}
               </p>
             </motion.div>
           </div>

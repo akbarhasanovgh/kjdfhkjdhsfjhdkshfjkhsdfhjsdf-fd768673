@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useBlogPosts } from "@/hooks/useBlogPosts";
@@ -13,6 +14,7 @@ import { format } from "date-fns";
 
 export default function BlogPage() {
   const { t } = useTranslation();
+  const pt = usePT("blog");
   const navigate = useNavigate();
   const [category, setCategory] = useState<string | undefined>();
   const { data: posts, isLoading } = useBlogPosts(category);
@@ -23,10 +25,10 @@ export default function BlogPage() {
         <div className="mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
             <BookOpen className="h-7 w-7 sm:h-8 sm:w-8" />
-            {t("blog.title")}
+            {pt("title", t("blog.title"))}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            {t("blog.subtitle")}
+            {pt("subtitle", t("blog.subtitle"))}
           </p>
         </div>
 

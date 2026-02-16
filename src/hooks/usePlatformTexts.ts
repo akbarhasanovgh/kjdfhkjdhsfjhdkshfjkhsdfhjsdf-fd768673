@@ -209,3 +209,10 @@ export const useTextMap = (page: string) => {
   
   return { texts: textMap, isLoading };
 };
+
+// Helper: returns a function pt(key, fallback) that checks platform_texts first (in uz mode)
+// Usage: const pt = usePT("dashboard"); then pt("welcome", "Welcome back")
+export const usePT = (page: string) => {
+  const { texts } = useTextMap(page);
+  return (key: string, fallback: string) => texts[key] || fallback;
+};

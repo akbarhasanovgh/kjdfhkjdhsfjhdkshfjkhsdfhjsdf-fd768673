@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePT } from "@/hooks/usePlatformTexts";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ type ExamView = "home" | "sat-english" | "sat-math" | "results";
 type ActiveDomain = string | null;
 
 export default function MockTestsPage() {
+  const pt = usePT("tests");
   const { user } = useAuth();
   const { canAccessMockTests } = useSubscription();
   const [view, setView] = useState<ExamView>("home");
@@ -274,8 +276,8 @@ export default function MockTestsPage() {
                   <FileText className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">Tests</h1>
-                  <p className="text-foreground/80 font-medium mt-1">Practice with exam-grade questions</p>
+                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">{pt("title", "Tests")}</h1>
+                   <p className="text-foreground/80 font-medium mt-1">{pt("subtitle", "Practice with exam-grade questions")}</p>
                 </div>
               </div>
               <Button
