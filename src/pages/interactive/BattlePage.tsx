@@ -268,7 +268,7 @@ const BattlePage = () => {
                   <div>
                     <label className="text-sm font-medium mb-2 block">Questions</label>
                     <div className="flex gap-2">
-                      {[5, 10, 20].map((count) => (
+                      {[5, 10, 20, 30, 50].map((count) => (
                         <Button
                           key={count}
                           variant={questionCount === count ? "default" : "outline"}
