@@ -3,8 +3,8 @@ import { useSubscription, SubscriptionTier } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Lock, Crown, Sparkles, ExternalLink } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Lock, Crown, Sparkles } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 interface SubscriptionGuardProps {
   children: ReactNode;
@@ -14,7 +14,7 @@ interface SubscriptionGuardProps {
   showUpgradePrompt?: boolean;
 }
 
-const TELEGRAM_LINK = "https://t.me/akbariouz";
+
 
 export function SubscriptionGuard({ 
   children, 
@@ -56,15 +56,11 @@ export function SubscriptionGuard({
         </CardHeader>
         <CardContent className="text-center pb-6">
           <Button asChild className="gap-2">
-            <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+            <Link to="/pricing">
               <Sparkles className="h-4 w-4" />
               Upgrade Now
-              <ExternalLink className="h-3 w-3" />
-            </a>
+            </Link>
           </Button>
-          <p className="text-xs text-muted-foreground mt-3">
-            Contact @akbariouz on Telegram to upgrade
-          </p>
         </CardContent>
       </Card>
     );
@@ -92,15 +88,11 @@ export function SubscriptionGuard({
           {tier !== "elite" && (
             <>
               <Button asChild className="gap-2">
-                <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+                <Link to="/pricing">
                   <Sparkles className="h-4 w-4" />
                   Upgrade for More
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                </Link>
               </Button>
-              <p className="text-xs text-muted-foreground mt-3">
-                Contact @akbariouz on Telegram to upgrade
-              </p>
             </>
           )}
           {tier === "elite" && (
