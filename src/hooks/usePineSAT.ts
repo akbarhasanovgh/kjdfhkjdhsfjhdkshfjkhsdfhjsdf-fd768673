@@ -82,7 +82,7 @@ export function usePineSATCounts() {
     queryKey: ["pinesat-counts"],
     queryFn: async () => {
       // Fetch a large batch to count by domain
-      const questions = await fetchPineSAT({ section: "ENGLISH", limit: 1000 });
+      const questions = await fetchPineSAT({ section: "ENGLISH", limit: 5000 });
       const counts: Record<string, number> = {};
       questions.forEach((q) => {
         counts[q.domain] = (counts[q.domain] || 0) + 1;
@@ -94,7 +94,7 @@ export function usePineSATCounts() {
 }
 
 // Fetch questions for a specific domain when user starts practice
-export function usePineSATQuestions(domain: string | null, limit = 50) {
+export function usePineSATQuestions(domain: string | null, limit = 5000) {
   return useQuery({
     queryKey: ["pinesat-questions", domain, limit],
     queryFn: async () => {
