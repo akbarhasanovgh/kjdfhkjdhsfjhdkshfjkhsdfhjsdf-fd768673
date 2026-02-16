@@ -12,6 +12,7 @@ import {
   XCircle,
   RotateCcw,
   Clock,
+  ArrowLeft,
 } from "lucide-react";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
@@ -109,17 +110,35 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
+  const getDifficultyBorder = (diff: string) => {
+    switch (diff?.toLowerCase()) {
+      case "easy": return "border-green-brand";
+      case "medium": return "border-yellow-brand";
+      case "hard": return "border-coral";
+      default: return "border-foreground/20";
+    }
+  };
+
   const getGridColor = (idx: number) => {
+    const q = questions[idx];
+    const diffBorder = getDifficultyBorder(q?.difficulty);
+
     if (testComplete) {
-      const q = questions[idx];
       if (answers[idx] === q.correct_answer) return "bg-green-brand text-white border-green-brand";
       if (answers[idx] !== undefined) return "bg-coral text-white border-coral";
-      return "bg-secondary border-foreground/20";
+      return `bg-secondary ${diffBorder}`;
     }
-    if (marked.has(idx)) return "bg-yellow-brand text-foreground border-yellow-brand";
-    if (answers[idx] !== undefined) return "bg-blue-brand text-white border-blue-brand";
+    if (marked.has(idx)) return `bg-yellow-brand text-foreground border-yellow-brand`;
+    if (answers[idx] !== undefined) return `bg-blue-brand text-white border-blue-brand`;
     if (idx === currentIndex) return "bg-foreground text-background border-foreground";
-    return "bg-secondary border-foreground/20";
+
+    // Default: color border by difficulty
+    switch (q?.difficulty?.toLowerCase()) {
+      case "easy": return "bg-green-brand/15 text-green-brand border-green-brand/50";
+      case "medium": return "bg-yellow-brand/15 text-foreground border-yellow-brand/50";
+      case "hard": return "bg-coral/15 text-coral-brand border-coral/50";
+      default: return "bg-secondary border-foreground/20";
+    }
   };
 
   if (testComplete) {
@@ -220,6 +239,15 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       <div className="border-b-2 border-foreground bg-background sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3">
           <div className="flex items-center gap-2 flex-wrap mb-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onExit}
+              className="font-bold text-xs uppercase border border-foreground/20 px-2 py-1 h-auto"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+              Back
+            </Button>
             <Badge variant="outline" className="font-bold text-xs uppercase">
               SAT — English
             </Badge>
@@ -327,8 +355,16 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
           <div className="flex items-center justify-center gap-4 mb-3 flex-wrap">
             <div className="flex items-center gap-1 text-xs">
-              <div className="w-3 h-3 bg-secondary border border-foreground/20" />
-              <span>Unanswered</span>
+              <div className="w-3 h-3 bg-green-brand/15 border border-green-brand/50" />
+              <span>Easy</span>
+            </div>
+            <div className="flex items-center gap-1 text-xs">
+              <div className="w-3 h-3 bg-yellow-brand/15 border border-yellow-brand/50" />
+              <span>Medium</span>
+            </div>
+            <div className="flex items-center gap-1 text-xs">
+              <div className="w-3 h-3 bg-coral/15 border border-coral/50" />
+              <span>Hard</span>
             </div>
             <div className="flex items-center gap-1 text-xs">
               <div className="w-3 h-3 bg-blue-brand border border-blue-brand" />
