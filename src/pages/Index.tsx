@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
 import { useAuth } from "@/lib/auth";
+import { useTextMap } from "@/hooks/usePlatformTexts";
 import { 
   ArrowRight, 
   GraduationCap, 
@@ -47,30 +48,31 @@ const staggerContainer = {
 export default function Index() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { texts: tx } = useTextMap("landing");
 
   const features = [
     { 
       icon: Target, 
-      title: "University Matching", 
-      description: "AI-powered matching to find your perfect university fit",
+      title: tx.feature1_title || "University Matching", 
+      description: tx.feature1_desc || "AI-powered matching to find your perfect university fit",
       color: "bg-coral"
     },
     { 
       icon: GraduationCap, 
-      title: "Test Preparation", 
-      description: "Comprehensive SAT, IELTS & TOEFL prep materials",
+      title: tx.feature2_title || "Test Preparation", 
+      description: tx.feature2_desc || "Comprehensive SAT, IELTS & TOEFL prep materials",
       color: "bg-blue-brand"
     },
     { 
       icon: Users, 
-      title: "Extracurriculars", 
-      description: "Build a standout profile with curated activities",
+      title: tx.feature3_title || "Extracurriculars", 
+      description: tx.feature3_desc || "Build a standout profile with curated activities",
       color: "bg-yellow-brand"
     },
     { 
       icon: Brain, 
-      title: "AI Coach", 
-      description: "24/7 personalized guidance from your AI mentor",
+      title: tx.feature4_title || "AI Coach", 
+      description: tx.feature4_desc || "24/7 personalized guidance from your AI mentor",
       color: "bg-pink-brand"
     },
   ];
@@ -133,7 +135,7 @@ export default function Index() {
                 "text-sm font-bold uppercase tracking-wide"
               )}>
                 <Sparkles className="w-4 h-4" />
-                <span>AI-Powered Platform</span>
+                <span>{tx.hero_badge || "AI-Powered Platform"}</span>
               </div>
             </motion.div>
 
@@ -142,11 +144,11 @@ export default function Index() {
               variants={fadeInUp}
               className="text-display mb-6 sm:mb-8"
             >
-              YOUR PATH
+              {tx.hero_line1 || "YOUR PATH"}
               <br />
-              <span className="text-coral">TO DREAM</span>
+              <span className="text-coral">{tx.hero_line2 || "TO DREAM"}</span>
               <br />
-              UNIVERSITY
+              {tx.hero_line3 || "UNIVERSITY"}
             </motion.h1>
 
             {/* Subtitle */}
@@ -154,8 +156,7 @@ export default function Index() {
               variants={fadeInUp}
               className="text-lg sm:text-xl text-muted-foreground max-w-xl mb-10 sm:mb-14 leading-relaxed"
             >
-              Discover your perfect university match with AI-powered guidance, 
-              personalized roadmaps, and expert preparation tools.
+              {tx.hero_subtitle || "Discover your perfect university match with AI-powered guidance, personalized roadmaps, and expert preparation tools."}
             </motion.p>
 
             {/* CTAs */}
@@ -166,7 +167,7 @@ export default function Index() {
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div whileTap={{ scale: 0.98 }}>
                   <Button size="lg" className="w-full sm:w-auto group">
-                    {t("home.getStarted")}
+                    {tx.hero_cta_primary || t("home.getStarted")}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </motion.div>
@@ -174,7 +175,7 @@ export default function Index() {
               <Link to="/explore/universities">
                 <motion.div whileTap={{ scale: 0.98 }}>
                   <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                    Explore Universities
+                    {tx.hero_cta_secondary || "Explore Universities"}
                   </Button>
                 </motion.div>
               </Link>
@@ -197,17 +198,17 @@ export default function Index() {
             <motion.div variants={fadeInUp} className="mb-12 sm:mb-20">
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">What We Offer</p>
+                  <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "What We Offer"}</p>
                   <h2 className="text-headline">
-                    EVERYTHING
+                    {tx.features_heading_line1 || "EVERYTHING"}
                     <br />
-                    YOU NEED TO
+                    {tx.features_heading_line2 || "YOU NEED TO"}
                     <br />
-                    <span className="text-coral">SUCCEED</span>
+                    <span className="text-coral">{tx.features_heading_line3 || "SUCCEED"}</span>
                   </h2>
                 </div>
                 <p className="text-muted-foreground max-w-md leading-relaxed md:text-right">
-                  Comprehensive tools designed to guide you through every step of your university journey.
+                  {tx.features_description || "Comprehensive tools designed to guide you through every step of your university journey."}
                 </p>
               </div>
             </motion.div>
@@ -243,7 +244,7 @@ export default function Index() {
 
                     {/* Arrow */}
                     <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
-                      <span>Learn more</span>
+                      <span>{tx.feature_learn_more || "Learn more"}</span>
                       <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                     </div>
                   </div>
@@ -269,20 +270,20 @@ export default function Index() {
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
               {/* Left Content */}
               <motion.div variants={fadeInUp}>
-                <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">Why EduPath</p>
+                <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Why EduPath"}</p>
                 <h2 className="text-headline mb-6">
-                  BUILT FOR
+                  {tx.benefits_heading_line1 || "BUILT FOR"}
                   <br />
-                  <span className="text-blue-brand">AMBITIOUS</span>
+                  <span className="text-blue-brand">{tx.benefits_heading_line2 || "AMBITIOUS"}</span>
                   <br />
-                  STUDENTS
+                  {tx.benefits_heading_line3 || "STUDENTS"}
                 </h2>
                 <p className="text-lg text-muted-foreground mb-10 leading-relaxed max-w-md">
-                  Our AI-powered platform makes the complex university journey simple and personalized for you.
+                  {tx.benefits_description || "Our AI-powered platform makes the complex university journey simple and personalized for you."}
                 </p>
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                   <Button size="lg">
-                    Start Your Journey
+                    {tx.benefits_cta || "Start Your Journey"}
                     <ArrowRight className="w-5 h-5" />
                   </Button>
                 </Link>
@@ -291,9 +292,9 @@ export default function Index() {
               {/* Right - Benefit Cards */}
               <div className="space-y-4">
                 {[
-                  { icon: Zap, title: "Instant Insights", description: "Get personalized recommendations in seconds with our AI engine", color: "bg-yellow-brand" },
-                  { icon: Shield, title: "Data Privacy", description: "Your information is always secure and protected with encryption", color: "bg-blue-brand" },
-                  { icon: TrendingUp, title: "Track Progress", description: "Monitor your journey with detailed analytics and milestones", color: "bg-coral" },
+                  { icon: Zap, title: tx.benefit1_title || "Instant Insights", description: tx.benefit1_desc || "Get personalized recommendations in seconds with our AI engine", color: "bg-yellow-brand" },
+                  { icon: Shield, title: tx.benefit2_title || "Data Privacy", description: tx.benefit2_desc || "Your information is always secure and protected with encryption", color: "bg-blue-brand" },
+                  { icon: TrendingUp, title: tx.benefit3_title || "Track Progress", description: tx.benefit3_desc || "Monitor your journey with detailed analytics and milestones", color: "bg-coral" },
                 ].map((benefit, i) => (
                   <motion.div
                     key={benefit.title}
@@ -337,12 +338,12 @@ export default function Index() {
               <GraduationCap className="w-10 h-10 text-white" />
             </div>
             <h2 className="text-headline mb-8 text-background">
-              READY TO FIND YOUR
+              {tx.cta_heading_line1 || "READY TO FIND YOUR"}
               <br />
-              <span className="text-coral">DREAM UNIVERSITY?</span>
+              <span className="text-coral">{tx.cta_heading_line2 || "DREAM UNIVERSITY?"}</span>
             </h2>
             <p className="text-lg text-background/70 mb-12 max-w-xl mx-auto">
-              Start your personalized journey to academic success with EduPath today.
+              {tx.cta_description || "Start your personalized journey to academic success with EduPath today."}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
@@ -350,7 +351,7 @@ export default function Index() {
                   size="lg" 
                   className="bg-background text-foreground border-background hover:bg-transparent hover:text-background w-full sm:w-auto"
                 >
-                  Get Started Free
+                  {tx.cta_primary || "Get Started Free"}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
@@ -360,7 +361,7 @@ export default function Index() {
                   variant="outline"
                   className="border-background text-background hover:bg-background hover:text-foreground w-full sm:w-auto"
                 >
-                  View Pricing
+                  {tx.cta_secondary || "View Pricing"}
                 </Button>
               </Link>
             </div>
