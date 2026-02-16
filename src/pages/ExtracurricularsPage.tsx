@@ -70,7 +70,7 @@ export default function ExtracurricularsPage() {
 
   const handleGetAIAdvice = (activityName: string, activityDescription: string | null, difficulty: string | null, impactLevel: string | null, timeCommitment: string | null) => {
     if (!isPremium) {
-      toast.error("Upgrade to Premium or Elite to get AI advice on activities!");
+      toast.error("AI maslahat olish uchun Premium yoki Elite rejaga o'ting!");
       return;
     }
     const userVisibleMessage = `Help me start "${activityName}"`;
@@ -129,7 +129,7 @@ TONE: Be enthusiastic but practical. Use specific examples. Make them feel capab
     }
 
     if (!canAnalyze) {
-      toast.error(`You've used all ${limits.extracurricular_analysis.max} analyses this month. Upgrade for more!`);
+      toast.error(`Bu oy uchun ${limits.extracurricular_analysis.max} ta tahlil imkoniyati tugadi. Ko'proq uchun yangilang!`);
       return;
     }
 
@@ -139,7 +139,7 @@ TONE: Be enthusiastic but practical. Use specific examples. Make them feel capab
 
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
-        toast.error("Please log in to use AI analysis");
+        toast.error("AI tahlildan foydalanish uchun tizimga kiring");
         return;
       }
 
@@ -336,14 +336,14 @@ Format the university recommendations clearly with the university name, match re
                         </div>
                         <div>
                           <p className="font-bold uppercase tracking-tight">
-                            {limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max} Analyses Used
+                    {limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max} tahlil ishlatildi
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {tier === "free" 
-                              ? "Upgrade for more analyses" 
+                              ? "Ko'proq tahlil uchun yangilang" 
                               : tier === "premium" 
-                                ? "Premium: 3/month" 
-                                : "Elite: 10/month"}
+                                ? "Premium: oyiga 3 ta" 
+                                : "Elite: oyiga 10 ta"}
                           </p>
                         </div>
                       </div>
@@ -351,7 +351,7 @@ Format the university recommendations clearly with the university name, match re
                         <Link to="/pricing">
                           <Button variant="outline" className="gap-2">
                             <Crown className="h-4 w-4" />
-                            Upgrade
+                             Yangilash
                           </Button>
                         </Link>
                       )}
@@ -398,7 +398,7 @@ Format the university recommendations clearly with the university name, match re
                         ) : !canAnalyze ? (
                           <>
                             <Lock className="h-4 w-4" />
-                            Limit Reached
+                             Cheklov tugadi
                           </>
                         ) : (
                           <>
@@ -517,7 +517,7 @@ Format the university recommendations clearly with the university name, match re
                                 {idea.impact_level && (
                                   <Badge className={getImpactStyles(idea.impact_level)}>
                                     <TrendingUp className="h-3 w-3 mr-1" />
-                                    {t(`extracurriculars.${idea.impact_level}`)} Impact
+                                    {t(`extracurriculars.${idea.impact_level}`)} ta'sir
                                   </Badge>
                                 )}
                               </div>
@@ -552,8 +552,8 @@ Format the university recommendations clearly with the university name, match re
                                   )}
                                 >
                                   <Bot className="h-4 w-4" />
-                                  Get AI Advice
-                                  <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                   AI maslahat olish
+                                   <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                 </Button>
                               ) : (
                                 <Button
@@ -564,7 +564,7 @@ Format the university recommendations clearly with the university name, match re
                                 >
                                   <Link to="/pricing">
                                     <Crown className="h-4 w-4" />
-                                    Upgrade for AI Advice
+                                     AI maslahat uchun yangilang
                                   </Link>
                                 </Button>
                               )}
@@ -579,7 +579,7 @@ Format the university recommendations clearly with the university name, match re
                         <Lightbulb className="h-10 w-10 opacity-50" />
                       </div>
                       <p className="font-bold uppercase tracking-tight text-lg mb-2">
-                        Select a Category
+                        Kategoriyani tanlang
                       </p>
                       <p className="text-muted-foreground">
                         {t("extracurriculars.selectCategory")}

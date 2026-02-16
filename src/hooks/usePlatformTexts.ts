@@ -183,11 +183,11 @@ export const useText = (page: string, key: string, fallback: string = "") => {
   const text = texts?.find(t => t.text_key === key);
   if (!text) return fallback;
   
-  // Always prefer custom_text (Uzbek translation)
+  // Only use custom_text (Uzbek), skip English default_text
   if (text.custom_text) {
     return text.custom_text;
   }
-  return text.default_text || fallback;
+  return fallback;
 };
 
 // Get all texts as a map for a page
@@ -197,10 +197,10 @@ export const useTextMap = (page: string) => {
   
   const textMap: Record<string, string> = {};
   texts?.forEach(t => {
+    // Only use custom_text (Uzbek). Skip default_text (English) entirely
+    // so that the component's own Uzbek fallback is used instead
     if (t.custom_text) {
       textMap[t.text_key] = t.custom_text;
-    } else {
-      textMap[t.text_key] = t.default_text;
     }
   });
   
