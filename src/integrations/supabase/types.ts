@@ -544,6 +544,116 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_passages: {
+        Row: {
+          created_at: string
+          difficulty_level: string
+          estimated_reading_time_minutes: number
+          exam_type: string
+          id: string
+          ielts_band_target: number | null
+          is_active: boolean
+          passage_text: string
+          reasoning_types: string[]
+          sat_difficulty: number | null
+          title: string
+          topic_category: string
+          updated_at: string
+          vocabulary_level: string
+          word_count: number
+          writing_prompt: string | null
+          writing_sample_answer: string | null
+          writing_task_type: string | null
+        }
+        Insert: {
+          created_at?: string
+          difficulty_level: string
+          estimated_reading_time_minutes: number
+          exam_type: string
+          id?: string
+          ielts_band_target?: number | null
+          is_active?: boolean
+          passage_text: string
+          reasoning_types?: string[]
+          sat_difficulty?: number | null
+          title: string
+          topic_category: string
+          updated_at?: string
+          vocabulary_level: string
+          word_count: number
+          writing_prompt?: string | null
+          writing_sample_answer?: string | null
+          writing_task_type?: string | null
+        }
+        Update: {
+          created_at?: string
+          difficulty_level?: string
+          estimated_reading_time_minutes?: number
+          exam_type?: string
+          id?: string
+          ielts_band_target?: number | null
+          is_active?: boolean
+          passage_text?: string
+          reasoning_types?: string[]
+          sat_difficulty?: number | null
+          title?: string
+          topic_category?: string
+          updated_at?: string
+          vocabulary_level?: string
+          word_count?: number
+          writing_prompt?: string | null
+          writing_sample_answer?: string | null
+          writing_task_type?: string | null
+        }
+        Relationships: []
+      }
+      exam_questions: {
+        Row: {
+          correct_answer: number
+          created_at: string
+          explanation: string
+          id: string
+          options: Json
+          order_index: number
+          passage_id: string
+          question_text: string
+          question_type: string
+          reasoning_type: string
+        }
+        Insert: {
+          correct_answer: number
+          created_at?: string
+          explanation: string
+          id?: string
+          options?: Json
+          order_index?: number
+          passage_id: string
+          question_text: string
+          question_type: string
+          reasoning_type: string
+        }
+        Update: {
+          correct_answer?: number
+          created_at?: string
+          explanation?: string
+          id?: string
+          options?: Json
+          order_index?: number
+          passage_id?: string
+          question_text?: string
+          question_type?: string
+          reasoning_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_questions_passage_id_fkey"
+            columns: ["passage_id"]
+            isOneToOne: false
+            referencedRelation: "exam_passages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       extracurricular_categories: {
         Row: {
           created_at: string
