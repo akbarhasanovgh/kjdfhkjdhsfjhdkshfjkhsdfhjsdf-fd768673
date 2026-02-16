@@ -42,7 +42,7 @@
     "tools": "Vositalar",
     "advisor": "AI Maslahatchi",
     "aiCoach": "AI Coach",
-    "extracurriculars": "Qo'shimcha faoliyat",
+    "extracurriculars": "Faoliyat",
     "learning": "O'rganish",
     "courses": "Kurslar",
     "notebook": "Daftar",
@@ -199,7 +199,7 @@
     "impact": "ta'sir",
     "getStarted": "Boshlash",
     "aiAnalysis": "AI tahlili va universitetlar",
-    "activityIdeas": "Faoliyat g'oyalari",
+    "activityIdeas": "G'oyalar",
     "yourActivities": "Sizning faoliyatingiz",
     "listActivities": "Shaxsiy universitet tavsiyalarini olish uchun faoliyatingizni ro'yxatlang",
     "placeholder": "Qo'shimcha faoliyatingizni kiriting...\n\nMisol:\n- Debat klubi rahbari (2 yil)\n- Mahalliy oziq-ovqat bankida ko'ngillilik (100+ soat)\n- Texnologiya haqida shaxsiy blog",
@@ -297,11 +297,11 @@
   "dashboard": {
     "title": "Boshqaruv paneli",
     "welcome": "Xush kelibsiz",
-    "subtitle": "Universitetga ariza sayohatingiz shu yerdan boshlanadi.",
+    "subtitle": "Hammasi shu yerdan boshlanadi.",
     "overview": "Umumiy ko'rinish",
     "recentActivity": "So'nggi faoliyat",
     "savedItems": "Saqlangan elementlar",
-    "progress": "Sizning taraqqiyotingiz",
+    "progress": "Sizning progressingiz",
     "upcomingDeadlines": "Yaqinlashayotgan muddatlar",
     "noDeadlines": "Yaqinlashayotgan muddatlar yo'q",
     "complete": "Bajarildi",
@@ -350,6 +350,6 @@
     "contact": "Aloqa",
     "privacy": "Maxfiylik siyosati",
     "terms": "Foydalanish shartlari",
-    "copyright": "© 2024 EduPath. Barcha huquqlar himoyalangan."
+    "copyright": "© 2026 EduPath. Barcha huquqlar himoyalangan."
   }
 }
