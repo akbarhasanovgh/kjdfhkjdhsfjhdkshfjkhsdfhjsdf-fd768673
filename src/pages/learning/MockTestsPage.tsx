@@ -8,11 +8,13 @@ import { Play, Clock, Trophy, Target, ChevronRight, BookOpen, Lock, FileText, Sp
 import { useAuth } from "@/lib/auth";
 import { satTest, toeflTest, ieltsTest, MockTest } from "@/data/mockTestQuestions";
 import { MockTestRunner } from "@/components/learning/MockTestRunner";
+import { ExamTestRunner } from "@/components/learning/ExamTestRunner";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useMockTestResults } from "@/hooks/useMockTests";
 import { useSubscription } from "@/hooks/useSubscription";
 import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
 import { useCustomTests, useCustomTestQuestions, CustomTest } from "@/hooks/useCustomTests";
+import { useExamPassages, useExamQuestions, ExamPassage } from "@/hooks/useExamPassages";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -409,10 +411,13 @@ export default function MockTestsPage() {
   const { canAccessMockTests } = useSubscription();
   const [activeTest, setActiveTest] = useState<MockTest | null>(null);
   const [activeCustomTest, setActiveCustomTest] = useState<CustomTest | null>(null);
+  const [activeExamPassage, setActiveExamPassage] = useState<ExamPassage | null>(null);
   const [showResults, setShowResults] = useState(false);
   const { data: testResults } = useMockTestResults();
   const { data: customTests } = useCustomTests();
   const { data: customQuestions } = useCustomTestQuestions(activeCustomTest?.id);
+  const { data: examPassages } = useExamPassages();
+  const { data: examQuestions } = useExamQuestions(activeExamPassage?.id);
 
   const activeCustomTests = customTests?.filter(t => t.is_active) || [];
 
@@ -471,6 +476,21 @@ export default function MockTestsPage() {
           </SubscriptionGuard>
         </div>
       </SidebarLayout>
+    );
+  }
+
+  // Exam passage runner
+  if (activeExamPassage && examQuestions && examQuestions.length > 0) {
+    return (
+      <ExamTestRunner
+        passage={activeExamPassage}
+        questions={examQuestions}
+        onComplete={() => {
+          setActiveExamPassage(null);
+          setShowResults(true);
+        }}
+        onExit={() => setActiveExamPassage(null)}
+      />
     );
   }
 
@@ -577,6 +597,87 @@ export default function MockTestsPage() {
               ))}
             </div>
           </motion.div>
+
+          {/* Exam-Grade Passages Section */}
+          {examPassages && examPassages.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15, duration: 0.3 }}
+              className="mb-10"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-green-brand flex items-center justify-center">
+                  <BookOpen className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-black uppercase tracking-tight">Reading Passages</h2>
+                  <p className="text-sm text-muted-foreground">Exam-grade IELTS & SAT reading exercises</p>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {examPassages.map((passage, index) => (
+                  <motion.div
+                    key={passage.id}
+                    custom={index}
+                    initial="hidden"
+                    animate="visible"
+                    variants={fadeInUp}
+                  >
+                    <Card className={cn(
+                      "overflow-hidden h-full flex flex-col",
+                      "hover:shadow-brutal hover:-translate-y-1",
+                      "transition-all duration-200"
+                    )}>
+                      <div className={cn("h-3", passage.exam_type.startsWith("ielts") ? "bg-green-brand" : "bg-blue-brand")} />
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <CardTitle className="text-sm font-black uppercase tracking-tight line-clamp-2">
+                            {passage.title}
+                          </CardTitle>
+                          <Badge className={cn(
+                            "font-black text-[10px] uppercase border-0 shrink-0",
+                            passage.exam_type.startsWith("ielts") ? "bg-green-brand text-white" : "bg-blue-brand text-white"
+                          )}>
+                            {passage.exam_type.replace("_", " ")}
+                          </Badge>
+                        </div>
+                        <CardDescription className="text-xs line-clamp-2">
+                          {passage.topic_category} • {passage.word_count} words
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="flex-1 flex flex-col pt-0">
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          <Badge variant="outline" className="text-[10px]">
+                            {passage.difficulty_level}
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px]">
+                            ~{passage.estimated_reading_time_minutes}m
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px]">
+                            {passage.vocabulary_level}
+                          </Badge>
+                        </div>
+                        <Button
+                          className={cn(
+                            "w-full mt-auto font-bold uppercase tracking-wide text-white",
+                            passage.exam_type.startsWith("ielts") ? "bg-green-brand" : "bg-blue-brand",
+                            "hover:opacity-90 border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                          )}
+                          onClick={() => setActiveExamPassage(passage)}
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Start
+                          <ChevronRight className="h-4 w-4 ml-1" />
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
 
           {/* Custom Tests Section */}
           {activeCustomTests.length > 0 && (

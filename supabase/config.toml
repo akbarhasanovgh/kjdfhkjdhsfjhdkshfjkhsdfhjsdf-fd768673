@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.send-verification-email]
 verify_jwt = false
+
+[functions.generate-exam-content]
+verify_jwt = false
