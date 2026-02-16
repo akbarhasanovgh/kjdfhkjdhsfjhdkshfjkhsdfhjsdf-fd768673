@@ -28,7 +28,7 @@ const adminNavItems = [
   { title: "Videos", url: "/admin/videos", icon: Video },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
-  { title: "Internships", url: "/admin/internships", icon: Briefcase },
+  
   { title: "Blog Posts", url: "/admin/blog", icon: FileText },
   
   

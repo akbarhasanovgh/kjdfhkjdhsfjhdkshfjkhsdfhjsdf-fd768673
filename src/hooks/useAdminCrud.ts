@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 type TableName = "universities" | "courses" | "blog_posts" | "badges" | 
   "videos" | "notifications" | "extracurricular_categories" | "extracurricular_ideas" | 
-  "majors" | "scholarships" | "internships" | "learning_courses" | "learning_videos" | 
+  "majors" | "scholarships" | "learning_courses" | "learning_videos" | 
   "mock_test_results";
 
 // Generic admin CRUD hook factory
