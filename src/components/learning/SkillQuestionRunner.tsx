@@ -99,20 +99,28 @@ interface SkillQuestionRunnerProps {
 export function SkillQuestionRunner({ examType, domain, skill, questions, onExit }: SkillQuestionRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [checkedQuestions, setCheckedQuestions] = useState<Set<number>>(new Set());
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
-  const [startTime] = useState(Date.now());
-  const [elapsed, setElapsed] = useState(0);
+  const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const [questionElapsed, setQuestionElapsed] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
 
   const { mutate: saveResult } = useSaveMockTestResult();
 
+  // Per-question timer: resets when currentIndex changes
+  useEffect(() => {
+    setQuestionStartTime(Date.now());
+    setQuestionElapsed(0);
+  }, [currentIndex]);
+
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startTime) / 1000));
+      setQuestionElapsed(Math.floor((Date.now() - questionStartTime) / 1000));
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [startTime]);
+  }, [questionStartTime]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
@@ -123,9 +131,27 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
 
-  const handleAnswer = (idx: number) => {
-    setAnswers((prev) => ({ ...prev, [currentIndex]: idx }));
+  // When selecting an option (before checking)
+  const handleSelectOption = (idx: number) => {
+    if (checkedQuestions.has(currentIndex)) return; // Already checked, don't change
+    setSelectedOption(idx);
   };
+
+  // Check button: locks answer and reveals correct/wrong
+  const handleCheck = () => {
+    if (selectedOption === null) return;
+    setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
+    setCheckedQuestions((prev) => new Set(prev).add(currentIndex));
+  };
+
+  // Sync selectedOption when navigating to a question
+  useEffect(() => {
+    if (answers[currentIndex] !== undefined) {
+      setSelectedOption(answers[currentIndex]);
+    } else {
+      setSelectedOption(null);
+    }
+  }, [currentIndex]);
 
   const toggleMark = () => {
     setMarked((prev) => {
@@ -161,7 +187,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         max_score: results.total,
         correct_answers: results.correct,
         total_questions: results.total,
-        time_taken_seconds: elapsed,
+        time_taken_seconds: questionElapsed,
       },
       {
         onSuccess: () => toast.success("Results saved!"),
@@ -350,7 +376,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             </div>
             <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
               <Clock className="h-4 w-4" />
-              {formatTime(elapsed)}
+              {formatTime(questionElapsed)}
             </div>
           </div>
         </div>
@@ -388,31 +414,66 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                 <CardContent className="p-4 flex-1 flex flex-col">
                   <p className="text-base font-bold mb-4">{current?.question_text}</p>
                   <div className="space-y-2 flex-1">
-                    {current?.options.map((option, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleAnswer(idx)}
-                        className={cn(
-                          "w-full text-left p-3 border-2 transition-all min-h-[48px] flex items-center gap-3",
-                          answers[currentIndex] === idx
-                            ? "border-blue-brand bg-blue-brand/5"
-                            : "border-foreground/20 hover:border-foreground/50 hover:bg-secondary"
-                        )}
-                      >
-                        <div
+                    {current?.options.map((option, idx) => {
+                      const isChecked = checkedQuestions.has(currentIndex);
+                      const isSelected = selectedOption === idx;
+                      const isCorrect = idx === current.correct_answer;
+                      
+                      let borderClass = "border-foreground/20 hover:border-foreground/50 hover:bg-secondary";
+                      if (isChecked) {
+                        if (isCorrect) borderClass = "border-green-brand bg-green-brand/10";
+                        else if (isSelected) borderClass = "border-coral bg-coral/10";
+                        else borderClass = "border-foreground/10";
+                      } else if (isSelected) {
+                        borderClass = "border-blue-brand bg-blue-brand/5";
+                      }
+
+                      let boxClass = "border-foreground/30";
+                      if (isChecked) {
+                        if (isCorrect) boxClass = "border-green-brand bg-green-brand text-white";
+                        else if (isSelected) boxClass = "border-coral bg-coral text-white";
+                      } else if (isSelected) {
+                        boxClass = "border-blue-brand bg-blue-brand text-white";
+                      }
+
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => handleSelectOption(idx)}
+                          disabled={isChecked}
                           className={cn(
-                            "w-8 h-8 border-2 flex items-center justify-center font-black text-xs shrink-0",
-                            answers[currentIndex] === idx
-                              ? "border-blue-brand bg-blue-brand text-white"
-                              : "border-foreground/30"
+                            "w-full text-left p-3 border-2 transition-all min-h-[48px] flex items-center gap-3",
+                            borderClass,
+                            isChecked && "cursor-default"
                           )}
                         >
-                          {String.fromCharCode(65 + idx)}
-                        </div>
-                        <span className="text-sm">{option}</span>
-                      </button>
-                    ))}
+                          <div className={cn("w-8 h-8 border-2 flex items-center justify-center font-black text-xs shrink-0", boxClass)}>
+                            {isChecked && isCorrect ? <CheckCircle2 className="h-4 w-4" /> : isChecked && isSelected && !isCorrect ? <XCircle className="h-4 w-4" /> : String.fromCharCode(65 + idx)}
+                          </div>
+                          <span className="text-sm">{option}</span>
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {/* Check button: appears after selecting an option, before checking */}
+                  {selectedOption !== null && !checkedQuestions.has(currentIndex) && (
+                    <Button
+                      onClick={handleCheck}
+                      className="mt-4 w-full bg-blue-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                      Check Answer
+                    </Button>
+                  )}
+
+                  {/* Show explanation after checking */}
+                  {checkedQuestions.has(currentIndex) && current?.explanation && (
+                    <div className="mt-4 p-3 border-2 border-foreground/20 bg-secondary text-sm">
+                      <p className="font-bold text-xs uppercase text-muted-foreground mb-1">Explanation</p>
+                      <p>{current.explanation}</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </motion.div>
