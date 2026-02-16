@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { useScholarships } from "@/hooks/useScholarships";
@@ -24,6 +25,7 @@ interface SearchResult {
 }
 
 export default function SearchPage() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
 
   const { data: universities } = useUniversities();
@@ -86,22 +88,16 @@ export default function SearchPage() {
   };
 
   const getTypeLabel = (type: ResultType) => {
-    switch (type) {
-      case "university": return "University";
-      case "scholarship": return "Scholarship";
-      case "internship": return "Internship";
-      case "course": return "External Course";
-      case "studyhub": return "Study Hub";
-    }
+    return t(`search.typeLabels.${type}`);
   };
 
   return (
     <SidebarLayout>
       <div className="p-6 max-w-3xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Search</h1>
+          <h1 className="text-3xl font-bold mb-2">{t("search.title")}</h1>
           <p className="text-muted-foreground">
-            Find universities, scholarships, courses, and more
+            {t("search.subtitle")}
           </p>
         </div>
 
@@ -110,7 +106,7 @@ export default function SearchPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search anything..."
+            placeholder={t("search.placeholder")}
             className="pl-12 h-12 text-lg"
             autoFocus
           />
@@ -128,7 +124,7 @@ export default function SearchPage() {
               {results.length > 0 ? (
                 <>
                   <p className="text-sm text-muted-foreground mb-4">
-                    {results.length} results found
+                    {results.length} {t("search.resultsFound")}
                   </p>
                   {results.map((result, i) => {
                     const Icon = getIcon(result.type);
@@ -161,7 +157,7 @@ export default function SearchPage() {
               ) : (
                 <div className="text-center py-12 text-muted-foreground">
                   <Search className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>No results found for "{query}"</p>
+                  <p>"{query}" {t("search.noResultsFor")}</p>
                 </div>
               )}
             </motion.div>
@@ -177,7 +173,7 @@ export default function SearchPage() {
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
                     <Building2 className="h-5 w-5 text-primary" />
-                    <span>Browse Universities</span>
+                    <span>{t("search.browseUniversities")}</span>
                   </CardContent>
                 </Card>
               </Link>
@@ -185,7 +181,7 @@ export default function SearchPage() {
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
                     <Award className="h-5 w-5 text-primary" />
-                    <span>Find Scholarships</span>
+                    <span>{t("search.findScholarships")}</span>
                   </CardContent>
                 </Card>
               </Link>
@@ -193,7 +189,7 @@ export default function SearchPage() {
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
                     <PlayCircle className="h-5 w-5 text-primary" />
-                    <span>Study Hub Courses</span>
+                    <span>{t("search.studyHubCourses")}</span>
                   </CardContent>
                 </Card>
               </Link>
@@ -201,7 +197,7 @@ export default function SearchPage() {
                 <Card className="hover:shadow-md transition-all hover:border-coral/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
                     <Swords className="h-5 w-5 text-coral" />
-                    <span>SAT Battle</span>
+                    <span>{t("search.satBattle")}</span>
                   </CardContent>
                 </Card>
               </Link>

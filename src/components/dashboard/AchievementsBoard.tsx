@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useBadges, useUserBadges, type Badge } from "@/hooks/useBadges";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,14 +25,16 @@ const earnedGlow: Record<string, string> = {
   achievement: "shadow-[0_0_18px_hsl(var(--coral)/0.35)]",
 };
 
-const categoryLabels: Record<string, string> = {
-  profile: "Profile",
-  learning: "Learning",
-  achievement: "Achievement",
-};
+// categoryLabels moved into component to use t()
 
 export function AchievementsBoard() {
+  const { t } = useTranslation();
   const { user } = useAuth();
+  const categoryLabels: Record<string, string> = {
+    profile: t("achievements.categories.profile"),
+    learning: t("achievements.categories.learning"),
+    achievement: t("achievements.categories.achievement"),
+  };
   const { data: allBadges, isLoading: loadingBadges } = useBadges();
   const { data: userBadges, isLoading: loadingUserBadges } = useUserBadges(user?.id);
 
@@ -46,7 +49,7 @@ export function AchievementsBoard() {
             <div className="w-8 h-8 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
               <Trophy className="w-4 h-4 text-foreground" />
             </div>
-            Achievements
+            {t("achievements.title")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -88,7 +91,7 @@ export function AchievementsBoard() {
             <div className="w-8 h-8 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
               <Trophy className="w-4 h-4 text-foreground" />
             </div>
-            Achievements
+            {t("achievements.title")}
           </CardTitle>
           <span className="text-xs font-black uppercase tracking-wide text-muted-foreground">
             {earnedCount} earned · {totalCount - earnedCount} hidden
@@ -99,8 +102,8 @@ export function AchievementsBoard() {
         {earnedCount === 0 ? (
           <div className="text-center py-6 text-muted-foreground">
             <span className="text-4xl mb-3 block">🎁</span>
-            <p className="text-sm font-bold">Your achievements are waiting!</p>
-            <p className="text-xs mt-1">Keep exploring the platform to unlock surprise badges</p>
+            <p className="text-sm font-bold">{t("achievements.noProgress", "Your achievements are waiting!")}</p>
+            <p className="text-xs mt-1">{t("achievements.loading", "Keep exploring the platform to unlock surprise badges")}</p>
           </div>
         ) : (
           categoryOrder.map((cat) => {

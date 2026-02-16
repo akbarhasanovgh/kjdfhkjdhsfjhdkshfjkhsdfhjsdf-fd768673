@@ -257,21 +257,21 @@ export default function Advisor() {
                 {/* Quick prompts */}
                 <div className="mt-8 flex flex-wrap justify-center gap-2 max-w-lg mx-auto">
                   {[
-                    "Help me choose a university",
-                    "Review my extracurriculars",
-                    "SAT preparation tips",
-                  ].map((prompt) => (
+                    { key: "chooseUni", fallback: "Help me choose a university" },
+                    { key: "reviewExtras", fallback: "Review my extracurriculars" },
+                    { key: "satTips", fallback: "SAT preparation tips" },
+                  ].map(({ key, fallback }) => (
                     <Button
-                      key={prompt}
+                      key={key}
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        setInput(prompt);
+                        setInput(t(`advisor.quickPrompts.${key}`, fallback));
                       }}
                       className="text-xs"
                     >
                       <Sparkles className="h-3 w-3 mr-1" />
-                      {prompt}
+                      {t(`advisor.quickPrompts.${key}`, fallback)}
                     </Button>
                   ))}
                 </div>
@@ -349,13 +349,13 @@ export default function Advisor() {
                 <div className="w-12 h-12 bg-yellow-brand flex items-center justify-center mx-auto mb-3">
                   <Lock className="h-6 w-6 text-foreground" />
                 </div>
-                <p className="font-bold uppercase tracking-tight mb-1">Monthly Limit Reached</p>
+                <p className="font-bold uppercase tracking-tight mb-1">{t("advisor.monthlyLimitReached")}</p>
                 <p className="text-sm text-muted-foreground mb-4">
-                  You've used all your AI requests for this month
+                  {t("advisor.usedAllRequests")}
                 </p>
                 <Button asChild>
                   <Link to="/pricing">
-                    Upgrade for More
+                    {t("advisor.upgradeForMore")}
                     <ArrowUpRight className="h-4 w-4 ml-2" />
                   </Link>
                 </Button>

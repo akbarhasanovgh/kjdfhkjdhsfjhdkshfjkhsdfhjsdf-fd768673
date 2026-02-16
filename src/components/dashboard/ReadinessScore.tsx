@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sparkles, TrendingUp, BookOpen, AlertCircle } from "lucide-react";
@@ -20,12 +21,12 @@ export function ReadinessScore({
   hasExtracurriculars = false,
   profileCompletion = 0,
 }: ReadinessScoreProps) {
-  // Calculate readiness score (1-10 scale)
+  const { t } = useTranslation();
+
   const calculateScore = (): number => {
     let score = 0;
     let factors = 0;
 
-    // SAT Score contribution (max 3 points)
     if (satScore) {
       factors++;
       if (satScore >= 1500) score += 3;
@@ -36,7 +37,6 @@ export function ReadinessScore({
       else score += 0.5;
     }
 
-    // IELTS Score contribution (max 3 points)
     if (ieltsScore) {
       factors++;
       if (ieltsScore >= 8) score += 3;
@@ -47,7 +47,6 @@ export function ReadinessScore({
       else score += 0.5;
     }
 
-    // TOEFL Score contribution (max 3 points)
     if (toeflScore && !ieltsScore) {
       factors++;
       if (toeflScore >= 110) score += 3;
@@ -58,23 +57,19 @@ export function ReadinessScore({
       else score += 0.5;
     }
 
-    // Profile completion contribution (max 2 points)
     if (profileCompletion > 0) {
       factors++;
       score += (profileCompletion / 100) * 2;
     }
 
-    // Extracurriculars contribution (max 2 points)
     if (hasExtracurriculars) {
       factors++;
       score += 1.5;
     }
 
-    // If no data, return 0
     if (factors === 0) return 0;
 
-    // Normalize to 10-point scale
-    const maxPossible = factors * 3; // Rough normalization
+    const maxPossible = factors * 3;
     const normalizedScore = Math.min(10, Math.round((score / maxPossible) * 10));
     
     return Math.max(1, normalizedScore);
@@ -83,7 +78,6 @@ export function ReadinessScore({
   const score = calculateScore();
   const hasData = satScore || ieltsScore || toeflScore;
 
-  // Score color based on value
   const getScoreColor = () => {
     if (score >= 8) return "text-green-brand";
     if (score >= 6) return "text-yellow-brand";
@@ -99,16 +93,15 @@ export function ReadinessScore({
   };
 
   const getScoreLabel = () => {
-    if (score >= 9) return "Exceptional";
-    if (score >= 8) return "Excellent";
-    if (score >= 7) return "Very Good";
-    if (score >= 6) return "Good";
-    if (score >= 5) return "Moderate";
-    if (score >= 4) return "Fair";
-    return "Getting Started";
+    if (score >= 9) return t("readiness.exceptional");
+    if (score >= 8) return t("readiness.excellent");
+    if (score >= 7) return t("readiness.veryGood");
+    if (score >= 6) return t("readiness.good");
+    if (score >= 5) return t("readiness.moderate");
+    if (score >= 4) return t("readiness.fair");
+    return t("readiness.gettingStarted");
   };
 
-  // Circle progress calculation
   const circumference = 2 * Math.PI * 45;
   const strokeDashoffset = circumference - (score / 10) * circumference;
 
@@ -122,9 +115,9 @@ export function ReadinessScore({
               <Sparkles className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h3 className="font-black text-lg uppercase tracking-tight">Readiness Score</h3>
+              <h3 className="font-black text-lg uppercase tracking-tight">{t("readiness.title")}</h3>
               <p className="text-xs text-muted-foreground font-medium">
-                Your preparation level for top universities
+                {t("readiness.subtitle")}
               </p>
             </div>
           </div>
@@ -138,10 +131,8 @@ export function ReadinessScore({
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
-          {/* Circular Progress */}
           <div className="relative flex-shrink-0">
             <svg className="w-28 h-28 sm:w-32 sm:h-32 -rotate-90" viewBox="0 0 100 100">
-              {/* Background circle */}
               <circle
                 cx="50"
                 cy="50"
@@ -151,7 +142,6 @@ export function ReadinessScore({
                 fill="none"
                 className="text-secondary"
               />
-              {/* Progress circle */}
               <motion.circle
                 cx="50"
                 cy="50"
@@ -181,7 +171,6 @@ export function ReadinessScore({
             </div>
           </div>
 
-          {/* Score breakdown hints */}
           <div className="flex-1 space-y-4 text-center sm:text-left w-full sm:w-auto">
             {hasData ? (
               <>
@@ -191,13 +180,13 @@ export function ReadinessScore({
                   </div>
                   <span className="text-sm text-muted-foreground font-medium">
                     {score >= 7 
-                      ? "You're on a great track! Keep pushing forward." 
-                      : "There's room to grow. Study with us to improve!"}
+                      ? t("readiness.greatTrack")
+                      : t("readiness.roomToGrow")}
                   </span>
                 </div>
                 <div>
                   <p className="text-sm text-foreground font-bold uppercase mb-3">
-                    Want to boost your score?
+                    {t("readiness.boostScore")}
                   </p>
                   <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
                     <Link to="/learning">
@@ -207,7 +196,7 @@ export function ReadinessScore({
                         className="text-xs h-10 font-bold uppercase border-2 border-foreground hover:bg-secondary"
                       >
                         <BookOpen className="h-3 w-3 mr-1" />
-                        Learn More
+                        {t("readiness.learnMore")}
                       </Button>
                     </Link>
                     <Link to="/learning/mock-tests">
@@ -215,7 +204,7 @@ export function ReadinessScore({
                         size="sm" 
                         className="text-xs h-10 font-bold uppercase bg-coral text-white border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
                       >
-                        Take Tests
+                        {t("readiness.takeTests")}
                       </Button>
                     </Link>
                   </div>
@@ -224,11 +213,11 @@ export function ReadinessScore({
             ) : (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground font-medium">
-                  Complete your profile with test scores to see your readiness level.
+                  {t("readiness.completeProfile")}
                 </p>
                 <Link to="/profile">
                   <Button className="h-11 font-bold uppercase bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-                    Add Your Scores
+                    {t("readiness.addScores")}
                   </Button>
                 </Link>
               </div>
@@ -236,16 +225,13 @@ export function ReadinessScore({
           </div>
         </div>
 
-        {/* Disclaimer */}
         <div className="mt-6 pt-4 border-t-2 border-foreground">
           <div className="flex items-start gap-3 text-xs text-muted-foreground">
             <div className="w-6 h-6 bg-secondary border-2 border-foreground flex items-center justify-center shrink-0">
               <AlertCircle className="h-3 w-3" />
             </div>
             <p className="font-medium">
-              <span className="font-bold text-foreground">For fun only:</span> This score is a simplified estimate based on test scores. 
-              Real admissions depend on many factors including essays, extracurriculars, 
-              recommendations, and more. Use this as motivation, not prediction!
+              <span className="font-bold text-foreground">{t("readiness.disclaimer")}</span> {t("readiness.disclaimerText")}
             </p>
           </div>
         </div>
