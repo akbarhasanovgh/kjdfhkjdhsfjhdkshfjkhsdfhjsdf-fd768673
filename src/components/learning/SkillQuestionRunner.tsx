@@ -344,7 +344,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
               Back
             </Button>
             <Badge variant="outline" className="font-bold text-xs uppercase">
-              SAT — English
+              {examType === "sat-math" ? "SAT — Math" : "SAT — English"}
             </Badge>
             <Badge variant="outline" className="font-bold text-xs">
               Domain: <span className="font-black ml-1">{domain}</span>
@@ -384,21 +384,23 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
       {/* Main content: passage + question side by side */}
       <div className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-4 py-4">
-        <div className="grid lg:grid-cols-2 gap-4 h-full">
-          {/* Passage panel */}
-          <Card className="border-2 border-foreground flex flex-col">
-            <CardContent className="p-4 flex-1">
-              <ScrollArea className="h-[250px] lg:h-[450px]">
-                <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                  <PassageWithUnderline
-                    passage={current?.passage_text || "No passage available."}
-                    question={current?.question_text || ""}
-                    options={current?.options || []}
-                  />
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+        <div className={cn("grid gap-4 h-full", current?.passage_text ? "lg:grid-cols-2" : "")}>
+          {/* Passage panel - only show if there's passage text */}
+          {current?.passage_text ? (
+            <Card className="border-2 border-foreground flex flex-col">
+              <CardContent className="p-4 flex-1">
+                <ScrollArea className="h-[250px] lg:h-[450px]">
+                  <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
+                    <PassageWithUnderline
+                      passage={current.passage_text}
+                      question={current.question_text || ""}
+                      options={current.options || []}
+                    />
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          ) : null}
 
           {/* Question panel */}
           <AnimatePresence mode="wait">
@@ -412,6 +414,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             >
               <Card className="border-2 border-foreground flex-1 flex flex-col">
                 <CardContent className="p-4 flex-1 flex flex-col">
+                  {/* SVG visual for math questions */}
+                  {current?.svg_content && (
+                    <div
+                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                      dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                    />
+                  )}
                   <p className="text-base font-bold mb-4">{current?.question_text}</p>
                   <div className="space-y-2 flex-1">
                     {current?.options.map((option, idx) => {
