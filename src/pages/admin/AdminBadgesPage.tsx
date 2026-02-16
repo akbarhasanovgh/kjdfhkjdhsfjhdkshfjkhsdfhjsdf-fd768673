@@ -27,6 +27,7 @@ const fields: FieldConfig[] = [
     options: [
       { value: "profile", label: "Profile Completion" },
       { value: "learning", label: "Learning" },
+      { value: "achievement", label: "Achievement" },
     ]
   },
 ];

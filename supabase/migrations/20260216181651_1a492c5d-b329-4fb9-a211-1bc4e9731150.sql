@@ -1,0 +1,2 @@
+ALTER TABLE public.badges DROP CONSTRAINT badges_category_check;
+ALTER TABLE public.badges ADD CONSTRAINT badges_category_check CHECK (category = ANY (ARRAY['profile'::text, 'learning'::text, 'achievement'::text]));
