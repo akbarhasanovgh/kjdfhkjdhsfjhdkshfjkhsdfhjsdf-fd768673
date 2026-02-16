@@ -68,24 +68,22 @@ export default function AuthPage() {
 
       if (isSignUp) {
         if (!agreedToTerms) {
-          toast.error("Please agree to the Privacy Policy and Terms of Service");
+          toast.error(t("auth.agreeRequired"));
           setLoading(false);
           return;
         }
 
-        // Check if email is already registered
         const checkRes = await supabase.functions.invoke("send-verification-email", {
           body: { action: "check-email", email },
         });
         if (checkRes.data?.exists) {
-          toast.error("This email is already registered. Please sign in.");
+          toast.error(t("auth.alreadyRegistered"));
           setLoading(false);
           return;
         }
 
-        // Send verification code
         await sendVerificationCode(email);
-        toast.success("Verification code sent to your email!");
+        toast.success(t("auth.codeSentSuccess"));
         setOtpStep(true);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -94,15 +92,15 @@ export default function AuthPage() {
         });
         
         if (error) {
-          toast.error("Invalid email or password");
+          toast.error(t("auth.invalidCredentials"));
           return;
         }
         
-        toast.success("Welcome back!");
+        toast.success(t("auth.welcomeBackShort"));
         navigate("/dashboard");
       }
     } catch (err) {
-      toast.error("An unexpected error occurred");
+      toast.error(t("auth.unexpectedError"));
     } finally {
       setLoading(false);
     }
@@ -115,7 +113,6 @@ export default function AuthPage() {
     try {
       await verifyCode(email, otpCode);
 
-      // Now create the account
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -127,14 +124,14 @@ export default function AuthPage() {
 
       if (error) {
         if (error.message.includes("already registered")) {
-          toast.error("This email is already registered. Please sign in.");
+          toast.error(t("auth.alreadyRegistered"));
         } else {
           toast.error(error.message);
         }
         return;
       }
 
-      toast.success("Account created! Redirecting...");
+      toast.success(t("auth.accountCreated"));
       navigate("/onboarding");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid or expired code";
@@ -148,9 +145,9 @@ export default function AuthPage() {
     setLoading(true);
     try {
       await sendVerificationCode(email);
-      toast.success("New code sent!");
+      toast.success(t("auth.newCodeSent"));
     } catch {
-      toast.error("Failed to resend code");
+      toast.error(t("auth.resendFailed"));
     } finally {
       setLoading(false);
     }
@@ -184,10 +181,10 @@ export default function AuthPage() {
               <GraduationCap className="w-9 h-9 text-foreground" />
             </div>
             <h1 className="text-4xl font-black tracking-tight mb-4 uppercase">
-              Your journey starts here.
+              {t("auth.journeyStarts")}
             </h1>
             <p className="text-background/80 text-lg leading-relaxed">
-              Join thousands of students on their path to success with EduPath's AI-powered guidance.
+              {t("auth.joinStudents")}
             </p>
           </div>
         </div>
@@ -209,7 +206,7 @@ export default function AuthPage() {
               className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-8"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back
+              {t("common.back")}
             </button>
           ) : (
             <Link 
@@ -217,22 +214,21 @@ export default function AuthPage() {
               className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-8"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back
+              {t("common.back")}
             </Link>
           )}
 
           {otpStep ? (
-            /* OTP Verification Step */
             <div>
               <div className="mb-10">
                 <div className="w-14 h-14 bg-foreground flex items-center justify-center mb-6">
                   <ShieldCheck className="w-7 h-7 text-background" />
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3 uppercase">
-                  Verify Email
+                  {t("auth.verifyEmail")}
                 </h1>
                 <p className="text-muted-foreground">
-                  We sent a 6-digit code to <span className="font-bold text-foreground">{email}</span>
+                  {t("auth.codeSent")} <span className="font-bold text-foreground">{email}</span>
                 </p>
               </div>
 
@@ -258,37 +254,36 @@ export default function AuthPage() {
                     onClick={handleVerifyOtp}
                   >
                     {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
-                    Verify & Create Account
+                    {t("auth.verifyAndCreate")}
                   </Button>
                 </motion.div>
 
                 <p className="text-center text-sm text-muted-foreground">
-                  Didn't receive the code?{" "}
+                  {t("auth.didntReceive")}{" "}
                   <button
                     type="button"
                     onClick={handleResendCode}
                     disabled={loading}
                     className="text-foreground hover:underline font-bold"
                   >
-                    Resend
+                    {t("auth.resend")}
                   </button>
                 </p>
               </div>
             </div>
           ) : (
-            /* Login / Signup Form */
             <div>
               <div className="mb-10">
                 <div className="lg:hidden w-14 h-14 bg-foreground flex items-center justify-center mb-6">
                   <GraduationCap className="w-7 h-7 text-background" />
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3 uppercase">
-                  {isSignUp ? "Create Account" : "Welcome Back"}
+                  {isSignUp ? t("auth.createAccount") : t("auth.welcomeBack")}
                 </h1>
                 <p className="text-muted-foreground">
                   {isSignUp
-                    ? "Start your journey to your dream university"
-                    : "Sign in to continue your journey"}
+                    ? t("auth.startJourney")
+                    : t("auth.signInToContinue")}
                 </p>
               </div>
 
@@ -296,7 +291,7 @@ export default function AuthPage() {
                 {isSignUp && (
                   <div className="space-y-2">
                     <Label htmlFor="fullName" className="text-sm font-bold uppercase tracking-wide">
-                      Full Name
+                      {t("auth.fullName")}
                     </Label>
                     <div className="relative">
                       <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -314,7 +309,7 @@ export default function AuthPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-bold uppercase tracking-wide">
-                    Email
+                    {t("auth.email")}
                   </Label>
                   <div className="relative">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -332,7 +327,7 @@ export default function AuthPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-bold uppercase tracking-wide">
-                    Password
+                    {t("auth.password")}
                   </Label>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -357,13 +352,13 @@ export default function AuthPage() {
                       className="mt-1 border-2 border-foreground"
                     />
                     <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
-                      I agree to the{" "}
+                      {t("auth.agreeToTerms").split(t("auth.privacyPolicy"))[0]}
                       <Link to="/privacy-policy" className="text-foreground hover:underline font-bold">
-                        Privacy Policy
+                        {t("auth.privacyPolicy")}
                       </Link>{" "}
-                      and{" "}
+                      {t("common.and")}{" "}
                       <Link to="/terms-of-service" className="text-foreground hover:underline font-bold">
-                        Terms of Service
+                        {t("auth.termsOfService")}
                       </Link>
                     </Label>
                   </div>
@@ -377,20 +372,20 @@ export default function AuthPage() {
                     disabled={loading || (isSignUp && !agreedToTerms)}
                   >
                     {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
-                    {isSignUp ? "Sign Up" : "Sign In"}
+                    {isSignUp ? t("auth.signUp") : t("auth.signIn")}
                   </Button>
                 </motion.div>
               </form>
 
               <div className="mt-10 pt-6 border-t-2 border-foreground/10">
                 <p className="text-center text-sm text-muted-foreground">
-                  {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+                  {isSignUp ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
                   <button
                     type="button"
                     onClick={() => setIsSignUp(!isSignUp)}
                     className="text-foreground hover:underline font-bold uppercase"
                   >
-                    {isSignUp ? "Sign In" : "Sign Up"}
+                    {isSignUp ? t("auth.signIn") : t("auth.signUp")}
                   </button>
                 </p>
               </div>
