@@ -177,30 +177,28 @@ export const useDeletePlatformText = () => {
 };
 
 // Custom hook to get a specific text value (for use in components)
-// Only applies custom_text (Uzbek translation) when language is 'uz'
+// Always uses custom_text (Uzbek) when available since platform is Uzbek-only
 export const useText = (page: string, key: string, fallback: string = "") => {
-  const { i18n } = useTranslation();
   const { data: texts } = usePlatformTextsByPage(page);
   
   const text = texts?.find(t => t.text_key === key);
   if (!text) return fallback;
   
-  // Only use custom_text when in Uzbek mode
-  if (i18n.language === 'uz' && text.custom_text) {
+  // Always prefer custom_text (Uzbek translation)
+  if (text.custom_text) {
     return text.custom_text;
   }
   return text.default_text || fallback;
 };
 
 // Get all texts as a map for a page
-// Only applies custom translations when language is 'uz'
+// Always uses custom translations since platform is Uzbek-only
 export const useTextMap = (page: string) => {
-  const { i18n } = useTranslation();
   const { data: texts, isLoading } = usePlatformTextsByPage(page);
   
   const textMap: Record<string, string> = {};
   texts?.forEach(t => {
-    if (i18n.language === 'uz' && t.custom_text) {
+    if (t.custom_text) {
       textMap[t.text_key] = t.custom_text;
     } else {
       textMap[t.text_key] = t.default_text;

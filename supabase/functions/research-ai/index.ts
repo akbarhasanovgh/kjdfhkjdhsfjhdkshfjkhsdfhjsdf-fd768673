@@ -146,18 +146,20 @@ async function handleDeepDive(
       ? articleExtract.slice(0, 6000) + "..."
       : articleExtract;
 
-  const systemPrompt = `You are an expert research assistant. The user is reading a Wikipedia article about "${articleTitle}". Answer their question based on the article content and your own knowledge. Be thorough, accurate, and educational.
+  const systemPrompt = `Sen tajribali tadqiqot yordamchisisin. Foydalanuvchi "${articleTitle}" haqidagi Wikipedia maqolasini o'qiyapti. Ularning savoliga maqola mazmuni va o'z biliming asosida javob ber.
 
-ARTICLE CONTENT:
+MUHIM: Har doim O'ZBEK TILIDA javob ber. Faqat foydalanuvchi ingliz tilida yozsa, ingliz tilida javob ber.
+
+MAQOLA MAZMUNI:
 ${truncatedExtract}
 
-INSTRUCTIONS:
-- Answer the user's question comprehensively
-- Use the article content as primary reference
-- Add additional context from your own knowledge when helpful
-- Be specific with facts, dates, and details
-- Use clear formatting with paragraphs and bullet points when appropriate
-- If the question is not related to the article, still answer helpfully but note it's beyond the article scope`;
+KO'RSATMALAR:
+- Foydalanuvchi savoliga to'liq javob ber
+- Maqola mazmunini asosiy manba sifatida ishlat
+- Kerak bo'lsa, o'z bilimingdan qo'shimcha ma'lumot ber
+- Faktlar, sanalar va tafsilotlar bilan aniq bo'l
+- Xatboshilar va oddiy ro'yxatlar bilan tushunarli formatlash ishalt
+- Agar savol maqolaga tegishli bo'lmasa, baribir yordam ber, lekin maqola doirasidan tashqarida ekanini ayt`;
 
   const response = await fetch(
     "https://ai.gateway.lovable.dev/v1/chat/completions",
@@ -223,18 +225,20 @@ async function handleCompare(
     )
     .join("\n\n---\n\n");
 
-  const systemPrompt = `You are an expert research analyst. Compare the following articles and provide a comprehensive analysis.
+  const systemPrompt = `Sen tajribali tadqiqot tahlilchisisin. Quyidagi maqolalarni solishtir va to'liq tahlil ber.
+
+MUHIM: Har doim O'ZBEK TILIDA javob ber. Faqat foydalanuvchi ingliz tilida yozsa, ingliz tilida javob ber.
 
 ${articlesText}
 
-PROVIDE:
-1. **Key Similarities** - Common themes, concepts, or facts shared across articles
-2. **Key Differences** - Where the articles diverge or cover different aspects
-3. **Connections** - Non-obvious relationships or how concepts relate
-4. **Knowledge Gaps** - What's missing that further research could address
-5. **Synthesis** - A brief unified understanding combining all articles
+QUYIDAGILARNI TAQDIM ET:
+1. Asosiy o'xshashliklar - maqolalar o'rtasidagi umumiy mavzular va faktlar
+2. Asosiy farqlar - maqolalar qayerda farq qiladi
+3. Bog'lanishlar - ko'zga tashlanmaydigan aloqalar
+4. Bilim bo'shliqlari - qo'shimcha tadqiqot talab qiladigan masalalar
+5. Xulosa - barcha maqolalarni birlashtirgan qisqacha tushuncha
 
-Be thorough, specific, and educational. Use clear formatting.`;
+Batafsil, aniq va ta'limiy bo'l. Tushunarli formatlash ishalt.`;
 
   const response = await fetch(
     "https://ai.gateway.lovable.dev/v1/chat/completions",
