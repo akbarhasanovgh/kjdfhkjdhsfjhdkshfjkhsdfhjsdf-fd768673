@@ -556,6 +556,7 @@ export type Database = {
           passage_text: string
           reasoning_types: string[]
           sat_difficulty: number | null
+          section: string
           title: string
           topic_category: string
           updated_at: string
@@ -576,6 +577,7 @@ export type Database = {
           passage_text: string
           reasoning_types?: string[]
           sat_difficulty?: number | null
+          section?: string
           title: string
           topic_category: string
           updated_at?: string
@@ -596,6 +598,7 @@ export type Database = {
           passage_text?: string
           reasoning_types?: string[]
           sat_difficulty?: number | null
+          section?: string
           title?: string
           topic_category?: string
           updated_at?: string
@@ -611,6 +614,8 @@ export type Database = {
         Row: {
           correct_answer: number
           created_at: string
+          difficulty: string
+          domain: string
           explanation: string
           id: string
           options: Json
@@ -619,10 +624,14 @@ export type Database = {
           question_text: string
           question_type: string
           reasoning_type: string
+          score_band: number | null
+          skill: string
         }
         Insert: {
           correct_answer: number
           created_at?: string
+          difficulty?: string
+          domain?: string
           explanation: string
           id?: string
           options?: Json
@@ -631,10 +640,14 @@ export type Database = {
           question_text: string
           question_type: string
           reasoning_type: string
+          score_band?: number | null
+          skill?: string
         }
         Update: {
           correct_answer?: number
           created_at?: string
+          difficulty?: string
+          domain?: string
           explanation?: string
           id?: string
           options?: Json
@@ -643,6 +656,8 @@ export type Database = {
           question_text?: string
           question_type?: string
           reasoning_type?: string
+          score_band?: number | null
+          skill?: string
         }
         Relationships: [
           {
