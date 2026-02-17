@@ -60,9 +60,7 @@ export function PromocodeInput() {
             </div>
             <div>
               <h3 className="text-lg font-black uppercase tracking-tight">Promokodingiz bormi?</h3>
-              <p className="text-sm text-muted-foreground font-medium">
-                Premium kirish uchun kodingizni kiriting
-              </p>
+              <p className="text-sm text-muted-foreground font-medium"></p>
             </div>
           </div>
 
