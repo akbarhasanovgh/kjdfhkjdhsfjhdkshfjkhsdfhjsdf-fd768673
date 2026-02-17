@@ -120,7 +120,7 @@ const UniversityCard = memo(function UniversityCard({
 
                 <Link to="/pricing">
                   <Crown className="h-4 w-4 mr-2" />
-                  Upgrade for Roadmap
+                  ROADMAP OLISH
                 </Link>
               </Button>
             }
