@@ -19,7 +19,7 @@ interface SubscriptionGuardProps {
 export function SubscriptionGuard({ 
   children, 
   requiredTier = "premium",
-  featureName = "this feature",
+  featureName = "bu funksiya",
   usageType,
   showUpgradePrompt = true
 }: SubscriptionGuardProps) {
@@ -48,17 +48,17 @@ export function SubscriptionGuard({
             )}
           </div>
           <CardTitle className="text-lg">
-            {requiredTier === "elite" ? "Elite" : "Premium"} Feature
+            {requiredTier === "elite" ? "Elite" : "Premium"} funksiya
           </CardTitle>
           <CardDescription>
-            Upgrade to {requiredTier} to access {featureName}
+            {featureName} uchun {requiredTier} rejaga yangilang
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center pb-6">
           <Button asChild className="gap-2">
             <Link to="/pricing">
               <Sparkles className="h-4 w-4" />
-              Upgrade Now
+              Yangilash
             </Link>
           </Button>
         </CardContent>
@@ -79,25 +79,23 @@ export function SubscriptionGuard({
           <div className="mx-auto w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mb-3">
             <Lock className="h-6 w-6 text-amber-500" />
           </div>
-          <CardTitle className="text-lg">Usage Limit Reached</CardTitle>
+          <CardTitle className="text-lg">Cheklovga yetildi</CardTitle>
           <CardDescription>
-            You've used {limit.used}/{limit.max} {usageType.replace(/_/g, " ")} this month
+            Bu oy {limit.used}/{limit.max} ta {usageType.replace(/_/g, " ")} ishlatdingiz
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center pb-6">
           {tier !== "elite" && (
-            <>
-              <Button asChild className="gap-2">
-                <Link to="/pricing">
-                  <Sparkles className="h-4 w-4" />
-                  Upgrade for More
-                </Link>
-              </Button>
-            </>
+            <Button asChild className="gap-2">
+              <Link to="/pricing">
+                <Sparkles className="h-4 w-4" />
+                Yangilash
+              </Link>
+            </Button>
           )}
           {tier === "elite" && (
             <p className="text-sm text-muted-foreground">
-              Your limit resets at the start of your next billing cycle
+              Cheklov keyingi oyda qayta tiklanadi
             </p>
           )}
         </CardContent>
