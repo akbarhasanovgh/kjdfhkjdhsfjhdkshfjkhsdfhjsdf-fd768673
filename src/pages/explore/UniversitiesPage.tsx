@@ -161,7 +161,7 @@ export default function UniversitiesPage() {
   // Memoized roadmap handler
   const handleGetRoadmap = useCallback((universityName: string) => {
     if (!isPremium) {
-      toast.error("Upgrade to Premium or Elite to get personalized university roadmaps!");
+      toast.error("Roadmap olish uchun Premium yoki Elite obunasi kerak!");
       return;
     }
     const systemPrompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
