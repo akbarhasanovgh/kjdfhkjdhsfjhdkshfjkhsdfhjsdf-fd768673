@@ -96,7 +96,7 @@ const NoteItem = memo(function NoteItem({
             className="font-medium"
           >
             <Pin className="h-4 w-4 mr-2" />
-            {note.is_pinned ? "Unpin" : "Pin"}
+            {note.is_pinned ? "Olib tashlash" : "Qadash"}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={(e) => {
@@ -106,7 +106,7 @@ const NoteItem = memo(function NoteItem({
             className="font-medium"
           >
             <FolderOpen className="h-4 w-4 mr-2" />
-            Move to folder
+            Papkaga ko'chirish
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -117,7 +117,7 @@ const NoteItem = memo(function NoteItem({
             }}
           >
             <Trash2 className="h-4 w-4 mr-2" />
-            Delete
+            O'chirish
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -125,7 +125,7 @@ const NoteItem = memo(function NoteItem({
   );
 });
 
-const DEFAULT_FOLDERS = ["General", "Study Notes", "Essays", "Research", "Personal"];
+const DEFAULT_FOLDERS = ["Qaydlarim", "Kurs qaydlari", "Insholar", "Tadqiqot", "Shaxsiy"];
 
 export default function NotebookPage() {
   const { id } = useParams<{ id: string }>();
@@ -145,7 +145,7 @@ export default function NotebookPage() {
   const [content, setContent] = useState("");
   const [hasChanges, setHasChanges] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["General"]));
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["Qaydlarim"]));
   const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [showMoveDialog, setShowMoveDialog] = useState(false);
@@ -197,7 +197,7 @@ export default function NotebookPage() {
     });
 
     filtered.forEach(note => {
-      const folder = note.folder || "General";
+      const folder = note.folder || "Qaydlarim";
       if (!grouped[folder]) grouped[folder] = [];
       grouped[folder].push(note);
     });
@@ -228,17 +228,17 @@ export default function NotebookPage() {
 
   const handleCreate = (folder?: string) => {
     if (!canCreateNote) {
-      toast.error(`You've reached your monthly note limit (${limits.notes_created.max}). Upgrade to create more notes!`);
+      toast.error(`Oylik qayd chekloviga yetdingiz (${limits.notes_created.max}). Ko'proq qayd yaratish uchun yangilang!`);
       return;
     }
 
     createNotebook(
-      { title: "Untitled Note", folder: folder || "General" },
+      { title: "Yangi qayd", folder: folder || "Qaydlarim" },
       {
         onSuccess: (notebook) => {
           incrementUsage("notes_created");
           navigate(`/learning/notebook/${notebook.id}`);
-          toast.success("Note created");
+          toast.success("Qayd yaratildi");
           if (folder) {
             setExpandedFolders(prev => new Set([...prev, folder]));
           }
@@ -261,7 +261,7 @@ export default function NotebookPage() {
       { id: noteId, folder: newFolder },
       {
         onSuccess: () => {
-          toast.success(`Moved to ${newFolder}`);
+          toast.success(`${newFolder} papkasiga ko'chirildi`);
           setExpandedFolders(prev => new Set([...prev, newFolder]));
         },
       }
@@ -277,20 +277,20 @@ export default function NotebookPage() {
       {
         onSuccess: () => {
           setHasChanges(false);
-          toast.success("Saved");
+          toast.success("Saqlandi");
         },
       }
     );
   };
 
   const handleDelete = (noteId: string) => {
-    if (!confirm("Delete this note?")) return;
+    if (!confirm("Bu qaydni o'chirasizmi?")) return;
     deleteNotebook(noteId, {
       onSuccess: () => {
         if (noteId === id) {
           navigate("/learning/notebook");
         }
-        toast.success("Note deleted");
+        toast.success("Qayd o'chirildi");
       },
     });
   };
@@ -314,12 +314,12 @@ export default function NotebookPage() {
   // Handle essay analysis - navigate to AI Advisor with hidden expert prompt
   const handleAnalyseEssay = useCallback(() => {
     if (!isPremium) {
-      toast.error("Essay analysis is a Premium feature. Upgrade to analyse your essays!");
+      toast.error("Insho tahlili Premium funksiya. Insholaringizni tahlil qilish uchun yangilang!");
       return;
     }
 
     if (!content || content.trim().length < 100) {
-      toast.error("Please write your essay first (at least 100 characters)");
+      toast.error("Avval inshongizni yozing (kamida 100 belgi)");
       return;
     }
 
@@ -331,7 +331,7 @@ export default function NotebookPage() {
       .trim();
 
     if (plainTextEssay.length < 100) {
-      toast.error("Please write more content in your essay before analysing");
+      toast.error("Tahlildan oldin inshoga ko'proq matn yozing");
       return;
     }
 
@@ -417,7 +417,7 @@ ${plainTextEssay}
             <div className="w-8 h-8 bg-foreground flex items-center justify-center">
               <BookOpen className="h-4 w-4 text-yellow-brand" />
             </div>
-            <h2 className="font-black text-lg uppercase tracking-tight text-foreground">Notes</h2>
+            <h2 className="font-black text-lg uppercase tracking-tight text-foreground">Qaydlar</h2>
           </div>
           <div className="flex items-center gap-1">
             <Button 
@@ -425,7 +425,7 @@ ${plainTextEssay}
               variant="ghost" 
               className="h-9 w-9 border-2 border-foreground bg-white hover:bg-secondary"
               onClick={() => setShowNewFolderDialog(true)}
-              title="New Folder"
+              title="Yangi papka"
             >
               <FolderPlus className="h-4 w-4" />
             </Button>
@@ -438,7 +438,7 @@ ${plainTextEssay}
               )}
               onClick={() => handleCreate()} 
               disabled={creating || !canCreateNote}
-              title={canCreateNote ? "New Note" : "Limit reached"}
+              title={canCreateNote ? "Yangi qayd" : "Cheklovga yetildi"}
             >
               {creating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -454,7 +454,7 @@ ${plainTextEssay}
         {/* Usage indicator */}
         <div className="p-3 bg-white border-2 border-foreground">
           <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-muted-foreground font-bold uppercase">Monthly notes</span>
+            <span className="text-muted-foreground font-bold uppercase">Oylik qaydlar</span>
             <span className="font-black">
               {limits.notes_created.used}/{limits.notes_created.max}
             </span>
@@ -466,7 +466,7 @@ ${plainTextEssay}
           {!canCreateNote && (
             <Link to="/pricing" className="block mt-3">
               <Button size="sm" className="w-full text-xs h-8 bg-foreground text-background font-bold uppercase">
-                Upgrade for more
+                Yangilash
               </Button>
             </Link>
           )}
@@ -480,13 +480,13 @@ ${plainTextEssay}
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search notes..."
+            placeholder="Qaydlarni qidirish..."
             className="pl-9 h-11 text-base border-2 border-foreground font-medium"
           />
         </div>
         {searchQuery && (
           <p className="text-xs text-muted-foreground mt-2 font-medium">
-            Found {matchingNotes} of {totalNotes} notes
+            Found {matchingNotes} of {totalNotes} qayd
           </p>
         )}
       </div>
@@ -494,7 +494,7 @@ ${plainTextEssay}
       {/* Folder List */}
       <div className="flex-1 overflow-y-auto p-3 scrollbar-thin">
         {loadingList ? (
-          <div className="text-center py-4 text-muted-foreground font-medium">Loading...</div>
+          <div className="text-center py-4 text-muted-foreground font-medium">Yuklanmoqda...</div>
         ) : (
           <div className="space-y-1">
             {folders.map((folder) => {
@@ -533,7 +533,7 @@ ${plainTextEssay}
                     <div className="ml-4 pl-3 border-l-2 border-foreground space-y-1 py-1">
                       {notes.length === 0 ? (
                         <p className="text-xs text-muted-foreground py-3 px-2 font-medium">
-                          No notes in this folder
+                          Bu papkada qaydlar yo'q
                         </p>
                       ) : (
                         notes.map((note) => (
@@ -561,12 +561,12 @@ ${plainTextEssay}
                         {canCreateNote ? (
                           <>
                             <Plus className="h-3 w-3 mr-1" />
-                            Add note
+                            Qayd qo'shish
                           </>
                         ) : (
                           <>
                             <Lock className="h-3 w-3 mr-1" />
-                            Limit reached
+                            Cheklovga yetildi
                           </>
                         )}
                       </Button>
@@ -588,11 +588,11 @@ ${plainTextEssay}
           <div className="w-20 h-20 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
             <PenTool className="h-10 w-10 text-foreground" />
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Sign in to use Notebook</h2>
-          <p className="text-muted-foreground font-medium">Save notes and study materials</p>
+          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Daftardan foydalanish uchun tizimga kiring</h2>
+          <p className="text-muted-foreground font-medium">Qaydlar va o'quv materiallarini saqlang</p>
           <Link to="/auth">
             <Button className="mt-6 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-              Sign In
+              Kirish
             </Button>
           </Link>
         </div>
@@ -652,19 +652,19 @@ ${plainTextEssay}
                     setHasChanges(true);
                   }}
                   className="text-base sm:text-lg font-black border-none shadow-none focus-visible:ring-0 px-0 flex-1 min-w-0 h-10 uppercase tracking-tight"
-                  placeholder="Note title..."
+                  placeholder="Qayd nomi..."
                 />
 
                 <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                   {!isMobile && (
                     <Badge className="gap-1 hidden sm:flex bg-yellow-brand text-foreground font-bold border-2 border-foreground">
                       <FolderOpen className="h-3 w-3" />
-                      {currentNotebook.folder || "General"}
+                      {currentNotebook.folder || "Qaydlarim"}
                     </Badge>
                   )}
                   
                   {/* Analyse My Essay button - only for Essays folder */}
-                  {currentNotebook.folder === "Essays" && (
+                  {currentNotebook.folder === "Insholar" && (
                     isPremium ? (
                       <Button
                         variant="outline"
@@ -673,8 +673,8 @@ ${plainTextEssay}
                         onClick={handleAnalyseEssay}
                       >
                         <Sparkles className="h-4 w-4" />
-                        <span className="hidden sm:inline">Analyse Essay</span>
-                        <span className="sm:hidden">Analyse</span>
+                         <span className="hidden sm:inline">Insho tahlili</span>
+                         <span className="sm:hidden">Tahlil</span>
                       </Button>
                     ) : (
                       <Button
@@ -684,7 +684,7 @@ ${plainTextEssay}
                         onClick={() => navigate("/pricing")}
                       >
                         <Crown className="h-4 w-4" />
-                        <span className="hidden sm:inline">Upgrade</span>
+                        <span className="hidden sm:inline">Yangilash</span>
                       </Button>
                     )
                   )}
@@ -718,7 +718,7 @@ ${plainTextEssay}
                     ) : (
                       <Save className="h-4 w-4" />
                     )}
-                    <span className="hidden sm:inline">Save</span>
+                    <span className="hidden sm:inline">Saqlash</span>
                   </Button>
                 </div>
               </div>
@@ -730,7 +730,7 @@ ${plainTextEssay}
                   setContent(val);
                   setHasChanges(true);
                 }}
-                placeholder="Start writing..."
+                placeholder="Yozishni boshlang..."
                 className="flex-1 border-none"
               />
             </>
@@ -750,17 +750,17 @@ ${plainTextEssay}
                     onClick={() => setMobileMenuOpen(true)}
                   >
                     <Menu className="h-5 w-5" />
-                    Open Notes
+                    Qaydlarni ochish
                   </Button>
                 )}
                 <div className="w-24 h-24 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
                   <FileText className="h-12 w-12 text-foreground" />
                 </div>
                 <p className="text-lg font-black uppercase tracking-tight mb-2 text-foreground">
-                  Select a note or create a new one
+                  Qayd tanlang yoki yangi yarating
                 </p>
                 <p className="text-sm text-muted-foreground mb-6 font-medium">
-                  {limits.notes_created.used}/{limits.notes_created.max} notes used this month
+                  {limits.notes_created.used}/{limits.notes_created.max} qayd ishlatilgan
                 </p>
                 {canCreateNote ? (
                   <Button 
@@ -769,13 +769,13 @@ ${plainTextEssay}
                     className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
                   >
                     {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                    Create Note
+                    Qayd yaratish
                   </Button>
                 ) : (
                   <Link to="/pricing">
                     <Button className="gap-2 bg-yellow-brand text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                       <Lock className="h-4 w-4" />
-                      Upgrade to create more
+                      Ko'proq yaratish uchun yangilang
                     </Button>
                   </Link>
                 )}
@@ -789,12 +789,12 @@ ${plainTextEssay}
       <Dialog open={showNewFolderDialog} onOpenChange={setShowNewFolderDialog}>
         <DialogContent className="sm:max-w-md border-2 border-foreground">
           <DialogHeader>
-            <DialogTitle className="font-black uppercase tracking-tight">Create New Folder</DialogTitle>
+            <DialogTitle className="font-black uppercase tracking-tight">Yangi papka yaratish</DialogTitle>
           </DialogHeader>
           <Input
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
-            placeholder="Folder name..."
+            placeholder="Papka nomi..."
             className="h-11 sm:h-10 border-2 border-foreground font-medium"
             onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
           />
@@ -804,14 +804,14 @@ ${plainTextEssay}
               onClick={() => setShowNewFolderDialog(false)} 
               className="h-11 sm:h-10 border-2 border-foreground font-bold uppercase"
             >
-              Cancel
+              Bekor qilish
             </Button>
             <Button 
               onClick={handleCreateFolder} 
               disabled={!newFolderName.trim()} 
               className="h-11 sm:h-10 bg-foreground text-background font-bold uppercase border-2 border-foreground"
             >
-              Create
+              Yaratish
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -821,7 +821,7 @@ ${plainTextEssay}
       <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
         <DialogContent className="sm:max-w-md border-2 border-foreground">
           <DialogHeader>
-            <DialogTitle className="font-black uppercase tracking-tight">Move to Folder</DialogTitle>
+            <DialogTitle className="font-black uppercase tracking-tight">Papkaga ko'chirish</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {folders.map((folder) => (
