@@ -58,7 +58,7 @@ export function Footer() {
         <div className="py-6 border-t border-foreground/10">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground text-center sm:text-left">
-              {pt("disclaimer", "Bu platforma ta'lim bo'yicha yo'l-yo'riq beradi. Biz hech qanday universitet bilan rasmiy aloqada emasmiz.")}
+              {pt("disclaimer", "Bu platforma orqali o'qishingiz samaradorligini oshirishingiz mumkin. Biz hech qanday universitet bilan aloqaga ega emasmiz.")}
             </p>
             <p className="text-xs text-muted-foreground font-medium">
               © {currentYear} EduPath
