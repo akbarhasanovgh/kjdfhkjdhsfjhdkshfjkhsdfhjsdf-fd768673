@@ -21,7 +21,7 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: LayoutDashboard, labelKey: "dashboard", defaultLabel: "Bosh", path: "/dashboard", color: "bg-blue-brand" },
+  { icon: User, labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-pink-brand" },
   { icon: Building2, labelKey: "universities", defaultLabel: "Uni", path: "/explore/universities", color: "bg-coral" },
   { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
   { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-green-brand" },

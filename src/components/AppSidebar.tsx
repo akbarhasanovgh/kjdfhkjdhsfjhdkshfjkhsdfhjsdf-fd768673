@@ -73,8 +73,7 @@ export function AppSidebar() {
   ];
 
   const accountItems = [
-    { title: pt("dashboard", t("nav.dashboard")), url: "/dashboard", icon: LayoutDashboard },
-    { title: pt("profile", t("nav.profile")), url: "/profile", icon: User },
+    { title: "Profil", url: "/profile", icon: User },
   ];
 
   const renderMenuItems = (items: typeof exploreItems, accentColor: string) =>

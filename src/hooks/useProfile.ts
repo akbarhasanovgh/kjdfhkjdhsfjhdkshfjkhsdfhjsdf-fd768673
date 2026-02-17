@@ -89,10 +89,10 @@ export function useProfile() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
-      toast.success("Profile updated successfully");
+      toast.success("Profil muvaffaqiyatli yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update profile: " + error.message);
+      toast.error("Profilni yangilashda xatolik: " + error.message);
     },
   });
 

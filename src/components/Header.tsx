@@ -50,7 +50,7 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/dashboard", label: pt("dashboard", "Boshqaruv") },
+                { to: "/profile", label: pt("profile", "Profil") },
                 { to: "/explore/universities", label: pt("universities", "Universitetlar") },
                 { to: "/advisor", label: pt("advisor", "AI Ustoz") },
                 { to: "/learning", label: pt("learn", "Kurslar") },
@@ -135,7 +135,7 @@ export function Header() {
           {user && (
             <div className="flex items-center gap-0.5">
               {[
-                { to: "/dashboard", icon: LayoutDashboard },
+                { to: "/profile", icon: User },
                 { to: "/explore/universities", icon: School },
                 { to: "/advisor", icon: Brain },
                 { to: "/learning", icon: BookOpen },
