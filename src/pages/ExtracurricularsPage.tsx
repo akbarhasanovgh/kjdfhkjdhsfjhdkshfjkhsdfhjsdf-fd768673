@@ -351,7 +351,7 @@ Format the university recommendations clearly with the university name, match re
                         <Link to="/pricing">
                           <Button variant="outline" className="gap-2">
                             <Crown className="h-4 w-4" />
-                             Yangilash
+                             OBUNA
                           </Button>
                         </Link>
                       )}
