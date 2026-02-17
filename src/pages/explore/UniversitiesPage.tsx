@@ -108,7 +108,7 @@ const UniversityCard = memo(function UniversityCard({
                 onClick={() => onGetRoadmap(uni.name)}
               >
                 <Sparkles className="h-4 w-4 mr-2" />
-                Get Roadmap
+                Roadmap olish
                 <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </Button>
             ) : (
