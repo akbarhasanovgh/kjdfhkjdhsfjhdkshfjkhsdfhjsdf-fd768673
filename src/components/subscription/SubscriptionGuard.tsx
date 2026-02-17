@@ -51,7 +51,7 @@ export function SubscriptionGuard({
             {requiredTier === "elite" ? "Elite" : "Premium"} funksiya
           </CardTitle>
           <CardDescription>
-            {featureName} uchun {requiredTier} rejaga yangilang
+            SAT, IELTS dan 2000dan ortiq testlar uchun obuna oling!
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center pb-6">
