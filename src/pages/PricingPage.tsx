@@ -127,7 +127,7 @@ export default function PricingPage() {
               </div>
               <div>
                 <Badge className="mb-3 bg-foreground text-background font-bold uppercase border-0">
-                  Simple Pricing
+                  KELAJAK UCHUN SARMOYA!
                 </Badge>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-2">
                   {pt("title", "Invest in Your Future")}
