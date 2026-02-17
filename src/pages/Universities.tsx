@@ -1,17 +1,24 @@
 import { Layout } from "@/components/Layout";
 import { useUniversities } from "@/hooks/useUniversities";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Bot } from "lucide-react";
+import { Bot, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function Universities() {
   const { data: universities, isLoading } = useUniversities();
+  const { tier } = useSubscription();
   const navigate = useNavigate();
+  const isFree = tier === "free";
 
   const handleGetRoadmap = (universityName: string) => {
+    if (isFree) {
+      navigate("/pricing");
+      return;
+    }
     const systemPrompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information. Include specific steps, timeline, and actionable advice.`;
     const displayMessage = `Create a personalized roadmap for ${universityName}`;
     navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
@@ -55,8 +62,8 @@ export default function Universities() {
                       size="sm" 
                       className="w-full mt-3 gap-2"
                     >
-                      <Bot className="h-4 w-4" />
-                      Roadmap olish
+                      {isFree ? <Lock className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+                      ROADMAP OLISH
                     </Button>
                   </CardContent>
                 </Card>
