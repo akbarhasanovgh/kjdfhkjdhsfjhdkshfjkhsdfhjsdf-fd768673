@@ -283,7 +283,7 @@ export default function Index() {
                 </p>
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                   <Button size="lg">
-                    {tx.benefits_cta || "Sayohatni boshlash"}
+                    {tx.benefits_cta || "Boshlash"}
                     <ArrowRight className="w-5 h-5" />
                   </Button>
                 </Link>
