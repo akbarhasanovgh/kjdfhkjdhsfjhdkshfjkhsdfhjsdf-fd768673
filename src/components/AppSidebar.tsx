@@ -203,7 +203,7 @@ export function AppSidebar() {
                   EduPath
                 </span>
                 <span className="text-[10px] text-muted-foreground uppercase tracking-[0.25em] mt-0.5 font-bold">
-                   Kelajagingiz
+                   Ta'lim platformasi
                 </span>
               </div>
             )}
