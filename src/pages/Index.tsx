@@ -66,7 +66,7 @@ export default function Index() {
     { 
       icon: Users, 
       title: tx.feature3_title || "Faoliyat", 
-      description: tx.feature3_desc || "Arizangizni kuchaytiradigan faoliyatlar va g'oyalar to'plami",
+      description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
       color: "bg-yellow-brand"
     },
     { 
