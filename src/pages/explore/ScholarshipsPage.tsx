@@ -178,7 +178,7 @@ ENGAGEMENT RULES:
             className="mb-6"
           >
             <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide">
-              {scholarships?.length || 0} Scholarships Found
+              {scholarships?.length || 0} tanlov topildi
             </p>
           </motion.div>
 
