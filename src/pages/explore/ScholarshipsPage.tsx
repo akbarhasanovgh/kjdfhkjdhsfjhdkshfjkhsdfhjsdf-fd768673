@@ -307,7 +307,7 @@ ENGAGEMENT RULES:
                             >
                               <Link to="/pricing">
                                 <Crown className="h-4 w-4 mr-2" />
-                                Upgrade for AI Advice
+                                AI MASLAHAT
                               </Link>
                             </Button>
                           )}
