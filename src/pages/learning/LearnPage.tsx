@@ -280,15 +280,15 @@ export default function LearnPage() {
                     className="pl-10 sm:pl-12 h-10 sm:h-12 text-sm sm:text-base"
                   />
                 </div>
-                {/* Categories - Scrollable chips */}
+                {/* Categories - Wrap on desktop, scroll on mobile */}
                 <div className="relative">
-                  <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-2 snap-x snap-mandatory">
+                  <div className="flex gap-2 flex-wrap sm:flex-wrap overflow-x-auto sm:overflow-x-visible scrollbar-hide -mx-1 px-1 pb-2">
                     {allCategories.map((cat) => (
                       <button
                         key={cat}
                         onClick={() => setSelectedCategory(cat)}
                         className={cn(
-                          "shrink-0 snap-start px-4 py-2 text-xs font-bold uppercase tracking-wide border-2 border-foreground transition-all duration-200 whitespace-nowrap",
+                          "shrink-0 sm:shrink px-4 py-2 text-xs font-bold uppercase tracking-wide border-2 border-foreground transition-all duration-200 whitespace-nowrap",
                           selectedCategory === cat
                             ? "bg-foreground text-background shadow-brutal-sm"
                             : "bg-background text-foreground hover:bg-secondary active:scale-95"
@@ -298,8 +298,6 @@ export default function LearnPage() {
                       </button>
                     ))}
                   </div>
-                  {/* Scroll fade indicators */}
-                  <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none sm:hidden" />
                 </div>
               </div>
 
