@@ -1,5 +1,4 @@
 import { Layout } from "@/components/Layout";
-import { usePT } from "@/hooks/usePlatformTexts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,83 +13,83 @@ const TELEGRAM_LINK = "https://t.me/akbariouz";
 const plans = [
 {
   name: "Free",
-  description: "Start your journey",
+  description: "Sayohatingizni boshlang",
   price: "0",
   currency: "SO'M",
-  period: "/forever",
+  period: "/abadiy",
   badge: null,
   icon: Zap,
   color: "bg-secondary",
   iconColor: "text-foreground",
   accentColor: "border-foreground",
   features: [
-  "3 AI requests/month (shared across all AI tools)",
-  "1 Research AI request/month",
-  "10 dictionary lookups/month",
-  "5 notes/month",
-  "1 extracurricular analysis/month",
-  "Unlimited course watching",
-  "Browse universities & scholarships"],
+  "3 ta AI so'rov/oy (barcha AI vositalari uchun)",
+  "1 ta Research AI so'rov/oy",
+  "10 ta lug'at qidiruv/oy",
+  "5 ta eslatma/oy",
+  "1 ta qo'shimcha faoliyat tahlili/oy",
+  "Cheksiz kurs ko'rish",
+  "Universitetlar va grantlarni ko'rish"],
 
   highlighted: false,
   current: "free" as const
 },
 {
   name: "Premium",
-  description: "For ambitious students",
+  description: "Ambitsiyali talabalar uchun",
   price: "19,990",
   originalPrice: "40,000",
   currency: "SO'M",
-  period: "/month",
-  badge: "50% OFF",
+  period: "/oy",
+  badge: "50% CHEGIRMA",
   badgeColor: "bg-green-brand",
   icon: Sparkles,
   color: "bg-blue-brand",
   iconColor: "text-white",
   accentColor: "border-blue-brand",
   features: [
-  "50 AI requests/month (Coach, Course AI, Research AI)",
-  "20 Research AI requests/month",
-  "Unlimited dictionary lookups",
-  "30 notes/month",
-  "3 deep extracurricular analyses",
-  "University roadmap generator",
-  "Scholarship AI advice",
-  "Extracurricular AI advice",
-  "Essay analysis tool",
-  "Mock tests access",
-  "Code compiler access",
-  "AI learning assistant"],
+  "50 ta AI so'rov/oy (Coach, Course AI, Research AI)",
+  "20 ta Research AI so'rov/oy",
+  "Cheksiz lug'at qidiruv",
+  "30 ta eslatma/oy",
+  "3 ta chuqur qo'shimcha faoliyat tahlili",
+  "Universitet roadmap generatori",
+  "Grant AI maslahati",
+  "Qo'shimcha faoliyat AI maslahati",
+  "Esse tahlil vositasi",
+  "Mock testlarga kirish",
+  "Kod kompilyatori",
+  "AI o'rganish yordamchisi"],
 
   highlighted: true,
   current: "premium" as const
 },
 {
   name: "Elite",
-  description: "Maximum potential",
+  description: "Maksimal imkoniyat",
   price: "40,000",
   originalPrice: "80,000",
   currency: "SO'M",
-  period: "/month",
-  badge: "50% OFF",
+  period: "/oy",
+  badge: "50% CHEGIRMA",
   badgeColor: "bg-green-brand",
   icon: Crown,
   color: "bg-coral",
   iconColor: "text-white",
   accentColor: "border-coral",
   features: [
-  "100 AI requests/month (Coach, Course AI, Research AI)",
-  "100 Research AI requests/month",
-  "Unlimited dictionary lookups",
-  "100 notes/month",
-  "10 deep extracurricular analyses",
-  "University roadmap generator",
-  "Scholarship AI advice",
-  "Extracurricular AI advice",
-  "Essay analysis tool",
-  "Mock tests & Code compiler",
-  "AI learning assistant",
-  "Priority support"],
+  "100 ta AI so'rov/oy (Coach, Course AI, Research AI)",
+  "100 ta Research AI so'rov/oy",
+  "Cheksiz lug'at qidiruv",
+  "100 ta eslatma/oy",
+  "10 ta chuqur qo'shimcha faoliyat tahlili",
+  "Universitet roadmap generatori",
+  "Grant AI maslahati",
+  "Qo'shimcha faoliyat AI maslahati",
+  "Esse tahlil vositasi",
+  "Mock testlar & Kod kompilyatori",
+  "AI o'rganish yordamchisi",
+  "Ustuvor qo'llab-quvvatlash"],
 
   highlighted: false,
   current: "elite" as const
@@ -108,7 +107,6 @@ const fadeInUp = {
 
 export default function PricingPage() {
   const { tier } = useSubscription();
-  const pt = usePT("pricing");
 
   return (
     <Layout>
@@ -130,10 +128,10 @@ export default function PricingPage() {
                   KELAJAK UCHUN SARMOYA!
                 </Badge>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-2">
-                  {pt("title", "Invest in Your Future")}
+                  OBUNALAR
                 </h1>
                 <p className="text-foreground/80 font-medium max-w-xl">
-                  {pt("subtitle", "Choose the plan that fits your needs and start your journey toward your dream university.")}
+                  O'zingizga mos rejani tanlang va orzu qilgan universitetingiz sari yo'l boshlang.
                 </p>
               </div>
             </motion.div>
@@ -228,7 +226,7 @@ export default function PricingPage() {
                       variant="outline"
                       disabled>
 
-                          Current Plan
+                          Joriy reja
                         </Button> :
                     plan.name === "Free" ?
                     <Button
@@ -236,7 +234,7 @@ export default function PricingPage() {
                       className="w-full font-bold uppercase tracking-wide border-2 border-foreground"
                       disabled>
 
-                          Default Plan
+                          Standart reja
                         </Button> :
 
                     <Button
@@ -250,7 +248,7 @@ export default function PricingPage() {
                       )}>
 
                           <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
-                            Get {plan.name}
+                            {plan.name} olish
                             <ArrowUpRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </a>
                         </Button>
@@ -275,9 +273,9 @@ export default function PricingPage() {
             className="flex flex-wrap justify-center gap-6 text-sm mb-16">
 
             {[
-            "Instant activation",
-            "Cancel anytime",
-            "Secure payment via Telegram"].
+            "Tezkor faollashtirish",
+            "Istalgan vaqtda bekor qilish",
+            "Telegram orqali xavfsiz to'lov"].
             map((text) =>
             <span key={text} className="flex items-center gap-2 font-medium">
                 <div className="w-6 h-6 bg-green-brand border-2 border-foreground flex items-center justify-center">
@@ -300,9 +298,9 @@ export default function PricingPage() {
                 <div className="w-20 h-20 bg-foreground border-2 border-foreground flex items-center justify-center mx-auto mb-6">
                   <MessageCircle className="h-10 w-10 text-coral" />
                 </div>
-                <h3 className="text-2xl font-black uppercase tracking-tight mb-2">O' TAYYORMISIZ?</h3>
+                <h3 className="text-2xl font-black uppercase tracking-tight mb-2">TAYYORMISIZ?</h3>
                 <p className="text-sm text-muted-foreground mb-8 max-w-sm mx-auto font-medium">
-                  Message us on Telegram and we'll activate your subscription within minutes.
+                  Telegramda bizga yozing va obunangizni bir necha daqiqada faollashtiramiz.
                 </p>
                 <Button
                   asChild
@@ -311,7 +309,7 @@ export default function PricingPage() {
 
                   <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" />
-                    Contact @akbariouz
+                    @akbariouz ga yozish
                     <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </Button>
