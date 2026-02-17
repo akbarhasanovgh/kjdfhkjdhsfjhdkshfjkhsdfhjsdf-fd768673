@@ -12,9 +12,9 @@ import {
   Play, Search, Clock, BookOpen, GraduationCap, 
   Star, ChevronRight, Sparkles, ExternalLink, Loader2,
   Languages, PlayCircle, Volume2
+
 } from "lucide-react";
 import { useLearningCourses, useLearningCategories } from "@/hooks/useLearningCourses";
-import { useCourses } from "@/hooks/useCourses";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -54,7 +54,7 @@ interface DictionaryEntry {
   sourceUrls?: string[];
 }
 
-type ActiveTab = "learn" | "dictionary" | "research" | "external";
+type ActiveTab = "learn" | "dictionary" | "research";
 
 function useCourseVideoCounts() {
   return useQuery({
@@ -92,8 +92,6 @@ export default function LearnPage() {
   const { data: categories } = useLearningCategories();
   const { data: videoCounts } = useCourseVideoCounts();
   
-  // External courses data
-  const { data: externalCourses } = useCourses();
   
 
   // Dictionary state
@@ -195,7 +193,6 @@ export default function LearnPage() {
     { id: "learn" as const, label: "O'rganish", icon: PlayCircle, color: "bg-blue-brand" },
     { id: "dictionary" as const, label: "Lug'at", icon: Languages, color: "bg-coral" },
     { id: "research" as const, label: "Tadqiqot", icon: Search, color: "bg-purple-600" },
-    { id: "external" as const, label: "Tashqi kurslar", icon: ExternalLink, color: "bg-green-brand" },
   ];
 
   const handleTabChange = (tab: ActiveTab) => {
@@ -453,92 +450,6 @@ export default function LearnPage() {
               )}
             </motion.div>
           )}
-
-          {/* External Courses Section */}
-          {activeTab === "external" && (
-            <motion.div
-              key="external"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide mb-6">
-                {externalCourses?.length || 0} ta tashqi kurs
-              </p>
-              
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {externalCourses?.map((course, i) => (
-                  <motion.div
-                    key={course.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(i * 0.03, 0.3) }}
-                    whileHover={{ y: -4 }}
-                  >
-                    <Card className="h-full hover:shadow-brutal transition-all duration-300">
-                      <CardHeader className="pb-3 border-b-2 border-foreground/10">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <CardTitle className="text-base font-bold uppercase tracking-tight leading-tight">
-                              {course.title}
-                            </CardTitle>
-                            <p className="text-sm text-muted-foreground mt-1">{course.provider}</p>
-                          </div>
-                          {course.rating && (
-                            <Badge className="bg-yellow-brand text-foreground shrink-0 gap-1">
-                              <Star className="h-3 w-3 fill-current" />
-                              {course.rating}
-                            </Badge>
-                          )}
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-4 p-4">
-                        <div className="flex flex-wrap gap-2">
-                          {course.level && (
-                            <Badge className={getLevelStyles(course.level)}>{course.level}</Badge>
-                          )}
-                          {course.is_free && (
-                            <Badge className="bg-green-brand text-white">Bepul</Badge>
-                          )}
-                          {course.duration && (
-                            <Badge variant="outline" className="gap-1">
-                              <Clock className="h-3 w-3" />
-                              {course.duration}
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {course.description}
-                        </p>
-                        {course.link && (
-                          <Button variant="outline" size="sm" className="w-full group" asChild>
-                             <a href={course.link} target="_blank" rel="noopener noreferrer">
-                               Kursga o'tish
-                              <ExternalLink className="h-3 w-3 ml-auto transition-transform group-hover:translate-x-0.5" />
-                            </a>
-                          </Button>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-
-              {(!externalCourses || externalCourses.length === 0) && (
-                <Card className="border-2 border-foreground">
-                  <CardContent className="p-12 text-center">
-                    <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
-                      <BookOpen className="h-8 w-8 opacity-50" />
-                    </div>
-                     <p className="font-bold uppercase tracking-tight mb-1">Tashqi kurslar yo'q</p>
-                     <p className="text-muted-foreground text-sm">
-                       Tashqi kurslar mavjud bo'lganda shu yerda ko'rinadi.
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-            </motion.div>
-          )}
-
 
           {/* Research Section */}
           {activeTab === "research" && <ResearchTool />}
