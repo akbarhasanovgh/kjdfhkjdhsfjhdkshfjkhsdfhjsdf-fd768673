@@ -56,7 +56,7 @@ export default function Universities() {
                       className="w-full mt-3 gap-2"
                     >
                       <Bot className="h-4 w-4" />
-                      Get Roadmap
+                      Roadmap olish
                     </Button>
                   </CardContent>
                 </Card>
