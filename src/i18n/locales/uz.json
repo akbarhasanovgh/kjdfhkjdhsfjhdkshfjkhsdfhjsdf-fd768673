@@ -241,7 +241,7 @@
     "limitReached": "Bu oy uchun barcha AI so'rovlaringiz tugadi. Ko'proq uchun yangilang!"
   },
   "extracurriculars": {
-    "title": "Qo'shimcha faoliyat",
+    "title": "Faoliyat",
     "subtitle": "Darsdan tashqari faoliyat tahlili va g'oyalar",
     "searchPlaceholder": "Faoliyatlarni qidirish...",
     "noActivities": "Faoliyatlar topilmadi",
