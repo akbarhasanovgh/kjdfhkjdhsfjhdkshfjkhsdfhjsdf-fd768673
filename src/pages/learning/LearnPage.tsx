@@ -280,19 +280,26 @@ export default function LearnPage() {
                     className="pl-10 sm:pl-12 h-10 sm:h-12 text-sm sm:text-base"
                   />
                 </div>
-                {/* Categories - Horizontal scroll on mobile */}
-                <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-1">
-                  {allCategories.map((cat) => (
-                    <Button
-                      key={cat}
-                      variant={selectedCategory === cat ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedCategory(cat)}
-                      className="font-bold uppercase text-xs shrink-0 h-9"
-                    >
-                      {cat}
-                    </Button>
-                  ))}
+                {/* Categories - Scrollable chips */}
+                <div className="relative">
+                  <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-2 snap-x snap-mandatory">
+                    {allCategories.map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={cn(
+                          "shrink-0 snap-start px-4 py-2 text-xs font-bold uppercase tracking-wide border-2 border-foreground transition-all duration-200 whitespace-nowrap",
+                          selectedCategory === cat
+                            ? "bg-foreground text-background shadow-brutal-sm"
+                            : "bg-background text-foreground hover:bg-secondary active:scale-95"
+                        )}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Scroll fade indicators */}
+                  <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none sm:hidden" />
                 </div>
               </div>
 
