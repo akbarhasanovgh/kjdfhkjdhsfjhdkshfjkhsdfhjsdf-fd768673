@@ -38,7 +38,7 @@ export function PromocodeInput() {
         <CardContent className="py-6 px-6 text-center">
           <Ticket className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
           <p className="text-sm text-muted-foreground font-medium">
-            Sign in to use a promocode
+            Promokod ishlatish uchun tizimga kiring
           </p>
         </CardContent>
       </Card>
@@ -59,9 +59,9 @@ export function PromocodeInput() {
               <Ticket className="h-6 w-6 text-blue-brand" />
             </div>
             <div>
-              <h3 className="text-lg font-black uppercase tracking-tight">Have a Promocode?</h3>
+              <h3 className="text-lg font-black uppercase tracking-tight">Promokodingiz bormi?</h3>
               <p className="text-sm text-muted-foreground font-medium">
-                Enter your code to unlock premium access
+                Premium kirish uchun kodingizni kiriting
               </p>
             </div>
           </div>
@@ -79,10 +79,10 @@ export function PromocodeInput() {
                   <Check className="h-8 w-8 text-white" />
                 </div>
                 <p className="font-bold text-lg uppercase mb-2">
-                  {activatedTier?.toUpperCase()} Activated!
+                  {activatedTier?.toUpperCase()} faollashtirildi!
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Your subscription has been upgraded successfully
+                  Obunangiz muvaffaqiyatli yangilandi
                 </p>
               </motion.div>
             ) : (
@@ -95,7 +95,7 @@ export function PromocodeInput() {
                 className="flex flex-col sm:flex-row gap-3"
               >
                 <Input
-                  placeholder="Enter promocode"
+                  placeholder="Promokodni kiriting"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   className="flex-1 font-mono text-lg tracking-widest uppercase border-2 border-foreground"
@@ -116,7 +116,7 @@ export function PromocodeInput() {
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4 mr-2" />
-                      Activate
+                      Faollashtirish
                     </>
                   )}
                 </Button>
