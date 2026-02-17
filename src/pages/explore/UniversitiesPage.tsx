@@ -93,7 +93,7 @@ const UniversityCard = memo(function UniversityCard({
             }
             {uni.tuition_usd &&
             <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Tuition</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">TO'LOV</p>
                 <p className="font-black text-lg">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
               </div>
             }
