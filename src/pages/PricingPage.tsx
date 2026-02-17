@@ -1,5 +1,5 @@
 import { Layout } from "@/components/Layout";
-import { usePT } from "@/hooks/usePlatformTexts";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -108,7 +108,7 @@ const fadeInUp = {
 
 export default function PricingPage() {
   const { tier } = useSubscription();
-  const pt = usePT("pricing");
+  
 
   return (
     <Layout>
@@ -130,10 +130,10 @@ export default function PricingPage() {
                   Oddiy narxlar
                 </Badge>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-2">
-                  {pt("title", "Kelajagingizga sarmoya qiling")}
+                  Kelajagingizga sarmoya qiling
                 </h1>
                 <p className="text-foreground/80 font-medium max-w-xl">
-                  {pt("subtitle", "Ehtiyojlaringizga mos rejani tanlang va orzu universitetingiz sari yo'l boshlang.")}
+                  Ehtiyojlaringizga mos rejani tanlang va orzu universitetingiz sari yo'l boshlang.
                 </p>
               </div>
             </motion.div>
