@@ -5,43 +5,46 @@
 @tailwind utilities;
 
 /* ============================================
-   EduPath - Bauhaus/Swiss Design System
-   Bold, Geometric, Vibrant, Functional
+   EduPath - Clean Modern Design System
+   Inspired by OnePrep — Soft, Clean, Friendly
    ============================================ */
 
 @layer base {
   :root {
-    /* Core - Warm cream background with pure black */
-    --background: 45 20% 98%;
-    --foreground: 0 0% 5%;
+    /* Core — Pure white + dark navy */
+    --background: 0 0% 100%;
+    --foreground: 220 25% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
+    --card-foreground: 220 25% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 5%;
+    --popover-foreground: 220 25% 12%;
 
-    /* Primary - Pure black for elegance */
-    --primary: 0 0% 5%;
+    /* Primary — Dark navy */
+    --primary: 220 25% 12%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Soft warm gray */
-    --secondary: 45 15% 94%;
-    --secondary-foreground: 0 0% 5%;
+    /* Secondary — Light gray */
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 25% 12%;
 
     /* Muted */
-    --muted: 45 10% 93%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 46%;
 
-    /* Vibrant Accent Colors - Bauhaus Palette */
-    --accent: 15 95% 55%; /* Coral Orange */
-    --accent-foreground: 0 0% 100%;
+    /* Accent — Teal/Cyan (OnePrep-inspired) */
+    --accent: 174 72% 56%;
+    --accent-foreground: 220 25% 12%;
 
-    --coral: 15 95% 55%;
+    /* Brand colors */
+    --coral: 4 90% 58%;
     --blue: 215 100% 50%;
     --yellow: 45 100% 55%;
     --pink: 340 80% 75%;
     --green: 145 60% 45%;
+    --teal: 174 72% 56%;
+    --purple: 265 60% 55%;
 
     /* Success */
     --success: 145 60% 45%;
@@ -50,33 +53,33 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders - Defined lines */
-    --border: 0 0% 85%;
-    --input: 0 0% 85%;
-    --ring: 15 95% 55%;
+    /* Borders — Subtle */
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 174 72% 56%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    /* Typography scale */
+    /* Typography */
     --font-display: 'Inter', sans-serif;
 
-    /* Premium Shadows */
-    --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.04);
-    --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.06);
-    --shadow-md: 0 4px 12px -2px hsla(0, 0%, 0%, 0.08);
-    --shadow-lg: 0 12px 24px -4px hsla(0, 0%, 0%, 0.12);
-    --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.16);
-    --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.24);
+    /* Soft Shadows */
+    --shadow-xs: 0 1px 2px 0 hsla(220, 25%, 12%, 0.03);
+    --shadow-sm: 0 1px 3px 0 hsla(220, 25%, 12%, 0.06), 0 1px 2px -1px hsla(220, 25%, 12%, 0.06);
+    --shadow-md: 0 4px 6px -1px hsla(220, 25%, 12%, 0.07), 0 2px 4px -2px hsla(220, 25%, 12%, 0.05);
+    --shadow-lg: 0 10px 15px -3px hsla(220, 25%, 12%, 0.08), 0 4px 6px -4px hsla(220, 25%, 12%, 0.05);
+    --shadow-xl: 0 20px 25px -5px hsla(220, 25%, 12%, 0.08), 0 8px 10px -6px hsla(220, 25%, 12%, 0.04);
+    --shadow-2xl: 0 25px 50px -12px hsla(220, 25%, 12%, 0.15);
 
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 5%;
-    --sidebar-primary: 15 95% 55%;
+    --sidebar-foreground: 220 25% 12%;
+    --sidebar-primary: 174 72% 56%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 45 15% 96%;
-    --sidebar-accent-foreground: 0 0% 5%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 15 95% 55%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 220 25% 12%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 174 72% 56%;
   }
 }
 
@@ -98,16 +101,16 @@
   }
 
   ::selection {
-    background: hsl(var(--accent) / 0.2);
+    background: hsl(var(--accent) / 0.15);
     color: inherit;
   }
 }
 
 @layer utilities {
-  /* Bold text gradient */
+  /* Text gradients */
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--coral)) 0%, hsl(var(--accent)) 100%);
+    background-image: linear-gradient(135deg, hsl(var(--teal)) 0%, hsl(var(--blue)) 100%);
   }
 
   .text-gradient-blue {
@@ -115,69 +118,35 @@
     background-image: linear-gradient(135deg, hsl(var(--blue)) 0%, hsl(215, 100%, 65%) 100%);
   }
 
-  /* Geometric background patterns */
+  /* Subtle background patterns */
   .bg-grid-pattern {
     background-image: 
-      linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
+      linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
     background-size: 40px 40px;
   }
 
-  .bg-lines-horizontal {
-    background-image: repeating-linear-gradient(
-      0deg,
-      hsl(var(--foreground)),
-      hsl(var(--foreground)) 1px,
-      transparent 1px,
-      transparent 8px
-    );
-  }
-
-  .bg-lines-diagonal {
-    background-image: repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 10px,
-      hsl(var(--border)) 10px,
-      hsl(var(--border)) 11px
-    );
-  }
-
   .bg-dots {
-    background-image: radial-gradient(hsl(var(--foreground) / 0.15) 1px, transparent 1px);
+    background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
     background-size: 16px 16px;
   }
 
-  /* Geometric shapes */
-  .shape-circle {
-    @apply rounded-full aspect-square;
-  }
-
-  .shape-pill {
-    border-radius: 100px;
-  }
-
-  /* Bauhaus color blocks */
+  /* Brand color utilities */
   .bg-coral { background-color: hsl(var(--coral)); }
   .bg-blue-brand { background-color: hsl(var(--blue)); }
   .bg-yellow-brand { background-color: hsl(var(--yellow)); }
   .bg-pink-brand { background-color: hsl(var(--pink)); }
   .bg-green-brand { background-color: hsl(var(--green)); }
+  .bg-teal-brand { background-color: hsl(var(--teal)); }
+  .bg-purple-brand { background-color: hsl(var(--purple)); }
   
   .text-coral { color: hsl(var(--coral)); }
   .text-blue-brand { color: hsl(var(--blue)); }
   .text-yellow-brand { color: hsl(var(--yellow)); }
   .text-pink-brand { color: hsl(var(--pink)); }
   .text-green-brand { color: hsl(var(--green)); }
-
-  /* Bold borders */
-  .border-thick {
-    border-width: 3px;
-  }
-
-  .border-ultra {
-    border-width: 4px;
-  }
+  .text-teal-brand { color: hsl(var(--teal)); }
+  .text-purple-brand { color: hsl(var(--purple)); }
 
   /* Hover effects */
   .hover-lift {
@@ -185,8 +154,8 @@
   }
 
   .hover-lift:hover {
-    @apply -translate-y-2;
-    box-shadow: var(--shadow-xl);
+    @apply -translate-y-1;
+    box-shadow: var(--shadow-lg);
   }
 
   .hover-scale {
@@ -194,7 +163,7 @@
   }
 
   .hover-scale:hover {
-    @apply scale-105;
+    @apply scale-[1.02];
   }
 
   .press-effect:active {
@@ -203,7 +172,7 @@
 
   /* Card styles */
   .card-geometric {
-    @apply bg-card border-2 border-foreground transition-all duration-300;
+    @apply bg-card border border-border rounded-xl transition-all duration-300;
   }
 
   .card-geometric:hover {
@@ -301,24 +270,6 @@
     100% { transform: translateX(-50%); }
   }
 
-  /* Radiating lines effect */
-  .radiate {
-    position: relative;
-  }
-
-  .radiate::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: repeating-conic-gradient(
-      from 0deg,
-      hsl(var(--foreground)) 0deg 1deg,
-      transparent 1deg 10deg
-    );
-    mask-image: radial-gradient(circle, black 30%, transparent 70%);
-    opacity: 0.1;
-  }
-
   /* Link underline */
   .link-underline {
     @apply relative;
@@ -342,11 +293,11 @@
     @apply py-12 sm:py-16 md:py-20;
   }
 
-  /* Glass effect - minimal */
+  /* Glass effect */
   .glass {
     background: hsla(var(--background) / 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 }
 
@@ -417,7 +368,7 @@
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
-  /* Bottom nav spacing for pages with mobile nav */
+  /* Bottom nav spacing */
   .has-bottom-nav {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0));
   }
@@ -428,29 +379,25 @@
     }
   }
 
-  /* Mobile-first scrolling optimizations */
+  /* Scrolling optimizations */
   .scroll-smooth-container {
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
   }
 
-  /* Pull-to-refresh prevention on iOS */
   .no-overscroll {
     overscroll-behavior-y: none;
   }
 
-  /* Mobile tap highlight removal */
   .no-tap-highlight {
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Momentum scrolling for mobile */
   .momentum-scroll {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Hide scrollbar on mobile but keep functionality */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -460,13 +407,13 @@
     display: none;
   }
 
-  /* Responsive container with dynamic padding */
+  /* Responsive container */
   .container-responsive {
     @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
     max-width: min(100%, 1280px);
   }
 
-  /* Mobile card grid that works well on all phones */
+  /* Mobile card grid */
   .mobile-card-grid {
     @apply grid gap-4;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
@@ -478,7 +425,7 @@
     }
   }
 
-  /* Responsive text that scales smoothly */
+  /* Responsive text */
   .text-responsive-sm {
     font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
   }
@@ -503,7 +450,7 @@
     font-size: clamp(1.875rem, 1.5rem + 1.875vw, 3rem);
   }
 
-  /* Mobile-optimized spacing */
+  /* Mobile spacing */
   .space-mobile {
     @apply space-y-4 sm:space-y-6;
   }
@@ -516,12 +463,10 @@
     @apply p-4 sm:p-6 lg:p-8;
   }
 
-  /* Full bleed for edge-to-edge content on mobile */
   .full-bleed-mobile {
     @apply -mx-4 sm:mx-0 px-4 sm:px-0;
   }
 
-  /* Sticky header that respects safe areas */
   .sticky-header {
     position: sticky;
     top: 0;
@@ -529,7 +474,6 @@
     padding-top: env(safe-area-inset-top, 0);
   }
 
-  /* Fixed bottom bar that respects safe areas */
   .fixed-bottom {
     position: fixed;
     bottom: 0;
@@ -539,52 +483,43 @@
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
-  /* Swipe indicator for drawers/sheets */
   .swipe-indicator {
     @apply w-12 h-1 bg-muted-foreground/30 rounded-full mx-auto my-2;
   }
 }
 
 @layer components {
-  /* Bold button styles */
+  /* Clean button styles */
   .btn-bold {
-    @apply bg-foreground text-background font-bold px-6 py-3;
-    @apply border-2 border-foreground;
-    @apply hover:bg-transparent hover:text-foreground;
+    @apply bg-foreground text-background font-semibold px-6 py-3 rounded-full;
+    @apply hover:bg-foreground/90;
     @apply transition-all duration-200 ease-out;
     @apply active:scale-[0.98];
   }
 
   .btn-outline-bold {
-    @apply bg-transparent text-foreground font-bold px-6 py-3;
-    @apply border-2 border-foreground;
-    @apply hover:bg-foreground hover:text-background;
+    @apply bg-transparent text-foreground font-semibold px-6 py-3 rounded-full;
+    @apply border border-border;
+    @apply hover:bg-secondary;
     @apply transition-all duration-200 ease-out;
     @apply active:scale-[0.98];
   }
 
   .btn-coral {
-    @apply text-white font-bold px-6 py-3;
+    @apply text-white font-semibold px-6 py-3 rounded-full;
     background-color: hsl(var(--coral));
-    @apply border-2;
-    border-color: hsl(var(--coral));
-    @apply hover:bg-transparent;
+    @apply hover:opacity-90;
     @apply transition-all duration-200 ease-out;
     @apply active:scale-[0.98];
   }
 
-  .btn-coral:hover {
-    color: hsl(var(--coral));
-  }
-
-  /* Geometric card */
+  /* Clean card */
   .card-bold {
-    @apply bg-card border-2 border-foreground;
+    @apply bg-card border border-border rounded-xl;
     @apply transition-all duration-300 ease-out;
   }
 
   .card-bold:hover {
-    @apply -translate-y-1;
-    box-shadow: 8px 8px 0 hsl(var(--foreground));
+    @apply -translate-y-1 shadow-lg;
   }
 }
