@@ -130,7 +130,7 @@ export default function PricingPage() {
                   Oddiy narxlar
                 </Badge>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-2">
-                  Kelajagingizga sarmoya qiling
+                  OBUNALAR
                 </h1>
                 <p className="text-foreground/80 font-medium max-w-xl">
                   Ehtiyojlaringizga mos rejani tanlang va orzu universitetingiz sari yo'l boshlang.
