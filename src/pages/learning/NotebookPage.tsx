@@ -466,7 +466,7 @@ ${plainTextEssay}
           {!canCreateNote && (
             <Link to="/pricing" className="block mt-3">
               <Button size="sm" className="w-full text-xs h-8 bg-foreground text-background font-bold uppercase">
-                Yangilash
+                OBUNA OLISH
               </Button>
             </Link>
           )}
@@ -684,7 +684,7 @@ ${plainTextEssay}
                         onClick={() => navigate("/pricing")}
                       >
                         <Crown className="h-4 w-4" />
-                        <span className="hidden sm:inline">Yangilash</span>
+                        <span className="hidden sm:inline">OBUNA OLISH</span>
                       </Button>
                     )
                   )}
