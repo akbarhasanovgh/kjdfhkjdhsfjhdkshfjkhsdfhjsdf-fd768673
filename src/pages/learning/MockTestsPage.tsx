@@ -86,11 +86,11 @@ export default function MockTestsPage() {
           <div className="w-20 h-20 bg-coral border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
             <BookOpen className="h-10 w-10 text-foreground" />
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Sign in to take Tests</h2>
-          <p className="text-muted-foreground mb-6">Track your progress and save your results</p>
+          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Testlarni topshirish uchun tizimga kiring</h2>
+          <p className="text-muted-foreground mb-6">Natijalaringizni kuzating va saqlang</p>
           <Link to="/auth">
             <Button className="bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-              Sign In
+              Kirish
             </Button>
           </Link>
         </div>
@@ -117,7 +117,7 @@ export default function MockTestsPage() {
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-blue-brand" />
-            <p className="font-bold uppercase tracking-tight">Loading Questions...</p>
+             <p className="font-bold uppercase tracking-tight">Savollar yuklanmoqda...</p>
             <p className="text-sm text-muted-foreground mt-1">{activeDomain}</p>
           </div>
         </div>
@@ -179,8 +179,8 @@ export default function MockTestsPage() {
                 {englishLoading ? (
                   <div className="flex items-center justify-center py-10">
                     <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                    <span className="font-bold">Loading categories...</span>
-                  </div>
+                   <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
+                 </div>
                 ) : (
                   SAT_ENGLISH_DOMAINS.map((domain) => (
                     <DomainAccordion
@@ -228,7 +228,7 @@ export default function MockTestsPage() {
             {mathLoading ? (
               <div className="flex items-center justify-center py-10">
                 <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                <span className="font-bold">Loading categories...</span>
+                <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
               </div>
             ) : (
               // Use known domain order, plus any extra domains from API
@@ -276,8 +276,8 @@ export default function MockTestsPage() {
                   <FileText className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">{pt("title", "Tests")}</h1>
-                   <p className="text-foreground/80 font-medium mt-1">{pt("subtitle", "Practice with exam-grade questions")}</p>
+                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">{pt("title", "Testlar")}</h1>
+                   <p className="text-foreground/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
                 </div>
               </div>
               <Button
@@ -286,7 +286,7 @@ export default function MockTestsPage() {
                 className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
               >
                 <Trophy className="h-4 w-4 mr-2" />
-                View Results
+                Natijalar
               </Button>
             </motion.div>
           </div>
@@ -320,8 +320,8 @@ export default function MockTestsPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-end text-sm font-bold text-blue-brand group-hover:translate-x-1 transition-transform">
-                    Open <ChevronRight className="h-4 w-4 ml-1" />
+                   <div className="flex items-center justify-end text-sm font-bold text-blue-brand group-hover:translate-x-1 transition-transform">
+                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
               </Card>
@@ -354,8 +354,8 @@ export default function MockTestsPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-end text-sm font-bold text-purple-600 group-hover:translate-x-1 transition-transform">
-                    Open <ChevronRight className="h-4 w-4 ml-1" />
+                   <div className="flex items-center justify-end text-sm font-bold text-purple-600 group-hover:translate-x-1 transition-transform">
+                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
               </Card>
@@ -368,7 +368,7 @@ export default function MockTestsPage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">IELTS</CardTitle>
-                    <Badge className="bg-secondary text-muted-foreground font-black text-sm border-0 px-3 py-1">Coming Soon</Badge>
+                    <Badge className="bg-secondary text-muted-foreground font-black text-sm border-0 px-3 py-1">Tez kunda</Badge>
                   </div>
                   <p className="text-muted-foreground text-sm font-medium">International English Language Testing System</p>
                 </CardHeader>
