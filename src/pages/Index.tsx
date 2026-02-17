@@ -167,7 +167,7 @@ export default function Index() {
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div whileTap={{ scale: 0.98 }}>
                   <Button size="lg" className="w-full sm:w-auto group">
-                    {tx.hero_cta_primary || "Bepul boshlash"}
+                    {tx.hero_cta_primary || "Boshlash"}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </motion.div>
@@ -351,7 +351,7 @@ export default function Index() {
                   size="lg" 
                   className="bg-background text-foreground border-background hover:bg-transparent hover:text-background w-full sm:w-auto"
                 >
-                  {tx.cta_primary || "Bepul boshlash"}
+                  {tx.cta_primary || "Boshlash"}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
