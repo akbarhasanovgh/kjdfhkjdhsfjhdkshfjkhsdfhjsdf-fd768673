@@ -95,7 +95,7 @@ export function PromocodeInput() {
                 className="flex flex-col sm:flex-row gap-3"
               >
                 <Input
-                  placeholder="Promokodni kiriting"
+                  placeholder="KIRITING..."
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   className="flex-1 font-mono text-lg tracking-widest uppercase border-2 border-foreground"
