@@ -564,7 +564,7 @@ Format the university recommendations clearly with the university name, match re
                                 >
                                   <Link to="/pricing">
                                     <Crown className="h-4 w-4" />
-                                     AI maslahat uchun obuna oling
+                                     AI QO'LLANMA
                                   </Link>
                                 </Button>
                               )}
