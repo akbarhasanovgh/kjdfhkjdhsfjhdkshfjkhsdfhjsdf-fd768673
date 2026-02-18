@@ -10,15 +10,14 @@ import {
   Users, 
   Brain,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const fadeUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 16 },
   animate: { opacity: 1, y: 0 },
 };
 
 const stagger = {
-  animate: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } }
+  animate: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } }
 };
 
 export default function Index() {
@@ -29,47 +28,51 @@ export default function Index() {
       icon: Target, 
       title: "Universitetlar", 
       desc: "AI sizga mos universitetlarni topadi",
+      tint: "bg-tint-blue",
     },
     { 
       icon: GraduationCap, 
       title: "Test tayyorgarlik", 
       desc: "SAT, IELTS, TOEFL mashqlari",
+      tint: "bg-tint-green",
     },
     { 
       icon: Users, 
       title: "Faoliyat", 
       desc: "Darsdan tashqari g'oyalar",
+      tint: "bg-tint-yellow",
     },
     { 
       icon: Brain, 
       title: "AI Ustoz", 
       desc: "Shaxsiy sun'iy intellekt maslahatchi",
+      tint: "bg-tint-coral",
     },
   ];
 
   return (
     <Layout showFooter={false}>
-      {/* Hero — Massive typography, breathing room */}
-      <section className="min-h-[90vh] flex items-center justify-center">
+      {/* Hero */}
+      <section className="min-h-[85vh] flex items-center justify-center">
         <div className="container px-6 sm:px-8">
           <motion.div
             initial="initial"
             animate="animate"
             variants={stagger}
-            className="max-w-4xl mx-auto text-center"
+            className="max-w-2xl mx-auto text-center"
           >
             <motion.p
               variants={fadeUp}
-              transition={{ duration: 0.5 }}
-              className="text-sm sm:text-base font-medium uppercase tracking-[0.2em] text-muted-foreground mb-6 sm:mb-8"
+              transition={{ duration: 0.4 }}
+              className="text-sm font-medium text-muted-foreground mb-4"
             >
               O'qish platformasi
             </motion.p>
 
             <motion.h1
               variants={fadeUp}
-              transition={{ duration: 0.6 }}
-              className="text-[2.75rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.95] mb-8 sm:mb-10"
+              transition={{ duration: 0.5 }}
+              className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6"
             >
               Orzuingizdagi
               <br />
@@ -78,25 +81,25 @@ export default function Index() {
 
             <motion.p
               variants={fadeUp}
-              transition={{ duration: 0.6 }}
-              className="text-lg sm:text-xl text-muted-foreground max-w-lg mx-auto mb-10 sm:mb-14 leading-relaxed"
+              transition={{ duration: 0.5 }}
+              className="text-base sm:text-lg text-muted-foreground max-w-md mx-auto mb-8 leading-relaxed"
             >
               AI yordamida tayyorlaning, universitetni tanlang va muvaffaqiyatga erishing.
             </motion.p>
 
             <motion.div
               variants={fadeUp}
-              transition={{ duration: 0.5 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
+              transition={{ duration: 0.4 }}
+              className="flex flex-col sm:flex-row gap-3 justify-center"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <Button size="lg" className="w-full sm:w-auto group rounded-full px-8">
+                <Button size="lg" className="w-full sm:w-auto group rounded-xl px-6">
                   Boshlash
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </Button>
               </Link>
               <Link to="/explore/universities">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-8">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-xl px-6">
                   Universitetlar
                 </Button>
               </Link>
@@ -105,52 +108,49 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Divider — subtle accent line */}
+      {/* Divider */}
       <div className="container px-6 sm:px-8">
-        <div className="h-px bg-border" />
+        <div className="h-px bg-border/60" />
       </div>
 
-      {/* Features — Clean grid, icon + text */}
-      <section className="py-24 sm:py-32 md:py-40">
+      {/* Features */}
+      <section className="py-20 sm:py-28">
         <div className="container px-6 sm:px-8">
           <motion.div
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: true, margin: "-60px" }}
             variants={stagger}
           >
             <motion.p
               variants={fadeUp}
-              transition={{ duration: 0.5 }}
-              className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground mb-4 text-center"
+              transition={{ duration: 0.4 }}
+              className="text-sm font-medium text-muted-foreground mb-3 text-center"
             >
               Imkoniyatlar
             </motion.p>
             <motion.h2
               variants={fadeUp}
-              transition={{ duration: 0.6 }}
-              className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-center mb-16 sm:mb-20 leading-tight"
+              transition={{ duration: 0.5 }}
+              className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center mb-12 sm:mb-16"
             >
               Muvaffaqiyat uchun
               <br />
               kerak bo'lgan hamma narsa.
             </motion.h2>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-1">
-              {features.map((f, i) => (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {features.map((f) => (
                 <motion.div
                   key={f.title}
                   variants={fadeUp}
-                  transition={{ duration: 0.5 }}
-                  className="group relative p-8 sm:p-10 rounded-2xl hover:bg-secondary/60 transition-colors duration-500"
+                  transition={{ duration: 0.4 }}
+                  className="group p-6 rounded-2xl hover:bg-secondary/60 transition-colors duration-300"
                 >
-                  <div className={cn(
-                    "w-12 h-12 rounded-2xl flex items-center justify-center mb-6",
-                    "bg-foreground/[0.04] group-hover:bg-foreground/[0.08] transition-colors duration-500"
-                  )}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${f.tint}`}>
                     <f.icon className="w-5 h-5 text-foreground/70" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-lg font-semibold tracking-tight mb-2">{f.title}</h3>
+                  <h3 className="text-sm font-semibold tracking-tight mb-1.5">{f.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
                 </motion.div>
               ))}
@@ -159,28 +159,28 @@ export default function Index() {
         </div>
       </section>
 
-      {/* CTA — Calm, confident, focused */}
-      <section className="py-24 sm:py-32 md:py-40">
+      {/* CTA */}
+      <section className="py-20 sm:py-28">
         <div className="container px-6 sm:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl mx-auto text-center"
+            transition={{ duration: 0.5 }}
+            className="max-w-lg mx-auto text-center"
           >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4">
               Kelajagingizni
               <br />
               bugun boshlang.
             </h2>
-            <p className="text-muted-foreground mb-10 text-lg">
+            <p className="text-muted-foreground mb-8">
               Bepul ro'yxatdan o'ting.
             </p>
             <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-              <Button size="lg" className="group rounded-full px-8">
+              <Button size="lg" className="group rounded-xl px-6">
                 Ro'yxatdan o'tish
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </Button>
             </Link>
           </motion.div>
