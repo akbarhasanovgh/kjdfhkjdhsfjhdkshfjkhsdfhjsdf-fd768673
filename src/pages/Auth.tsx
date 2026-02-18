@@ -90,12 +90,12 @@ export default function AuthPage() {
           email,
           password,
         });
-
+        
         if (error) {
           toast.error(t("auth.invalidCredentials"));
           return;
         }
-
+        
         toast.success(t("auth.welcomeBackShort"));
         navigate("/dashboard");
       }
@@ -155,29 +155,35 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex bg-background">
-      {/* Left Panel - Minimal gradient */}
+      {/* Left Panel - Geometric Design */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-foreground overflow-hidden">
-        {/* Soft gradient orbs */}
-        <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-accent/20 blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-accent/10 blur-[100px]" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between p-12 lg:p-16 text-background w-full">
-          {/* Top - Logo */}
-          <Link to="/" className="inline-flex items-center gap-2.5 group">
-            <div className="w-9 h-9 bg-background/10 backdrop-blur-sm border border-background/20 rounded-xl flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-background" />
+        <div className="absolute top-0 left-0 w-1/2 h-1/3 bg-coral" />
+        <div className="absolute top-1/3 right-0 w-2/3 h-1/3 bg-blue-brand" />
+        <div className="absolute bottom-0 left-1/4 w-1/2 h-1/3 bg-yellow-brand" />
+        
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-pink-brand"
+        />
+        
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="absolute top-20 right-20 w-16 h-16 rounded-full bg-background"
+        />
+        
+        <div className="relative z-10 flex flex-col justify-end p-16 text-background">
+          <div className="max-w-md">
+            <div className="w-16 h-16 bg-background flex items-center justify-center mb-8">
+              <GraduationCap className="w-9 h-9 text-foreground" />
             </div>
-            <span className="font-semibold text-background/90 tracking-tight">EduPath</span>
-          </Link>
-
-          {/* Bottom - Text */}
-          <div className="max-w-sm">
-            <h1 className="text-3xl lg:text-4xl font-bold tracking-tight mb-3 leading-tight">
+            <h1 className="text-4xl font-black tracking-tight mb-4 uppercase">
               {t("auth.journeyStarts")}
             </h1>
-            <p className="text-background/50 text-base leading-relaxed">
+            <p className="text-background/80 text-lg leading-relaxed">
               {t("auth.joinStudents")}
             </p>
           </div>
@@ -187,25 +193,25 @@ export default function AuthPage() {
       {/* Right Panel - Form */}
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-sm"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-md"
         >
           {/* Back Link */}
           {otpStep ? (
             <button
               type="button"
               onClick={() => { setOtpStep(false); setOtpCode(""); }}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-150 mb-8"
+              className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-8"
             >
               <ArrowLeft className="w-4 h-4" />
               {t("common.back")}
             </button>
           ) : (
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-150 mb-8"
+            <Link 
+              to="/" 
+              className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-8"
             >
               <ArrowLeft className="w-4 h-4" />
               {t("common.back")}
@@ -214,19 +220,19 @@ export default function AuthPage() {
 
           {otpStep ? (
             <div>
-              <div className="mb-8">
-                <div className="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center mb-5">
-                  <ShieldCheck className="w-6 h-6 text-accent" />
+              <div className="mb-10">
+                <div className="w-14 h-14 bg-foreground flex items-center justify-center mb-6">
+                  <ShieldCheck className="w-7 h-7 text-background" />
                 </div>
-                <h1 className="text-2xl font-bold tracking-tight mb-2">
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3 uppercase">
                   {t("auth.verifyEmail")}
                 </h1>
-                <p className="text-muted-foreground text-sm">
-                  {t("auth.codeSent")} <span className="font-medium text-foreground">{email}</span>
+                <p className="text-muted-foreground">
+                  {t("auth.codeSent")} <span className="font-bold text-foreground">{email}</span>
                 </p>
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <div className="flex justify-center">
                   <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
                     <InputOTPGroup>
@@ -240,15 +246,17 @@ export default function AuthPage() {
                   </InputOTP>
                 </div>
 
-                <Button
-                  size="lg"
-                  className="w-full"
-                  disabled={loading || otpCode.length !== 6}
-                  onClick={handleVerifyOtp}
-                >
-                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  {t("auth.verifyAndCreate")}
-                </Button>
+                <motion.div whileTap={{ scale: 0.98 }}>
+                  <Button
+                    size="lg"
+                    className="w-full"
+                    disabled={loading || otpCode.length !== 6}
+                    onClick={handleVerifyOtp}
+                  >
+                    {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
+                    {t("auth.verifyAndCreate")}
+                  </Button>
+                </motion.div>
 
                 <p className="text-center text-sm text-muted-foreground">
                   {t("auth.didntReceive")}{" "}
@@ -256,7 +264,7 @@ export default function AuthPage() {
                     type="button"
                     onClick={handleResendCode}
                     disabled={loading}
-                    className="text-accent hover:underline font-medium"
+                    className="text-foreground hover:underline font-bold"
                   >
                     {t("auth.resend")}
                   </button>
@@ -265,117 +273,117 @@ export default function AuthPage() {
             </div>
           ) : (
             <div>
-              <div className="mb-8">
-                <div className="lg:hidden w-10 h-10 bg-foreground rounded-xl flex items-center justify-center mb-5">
-                  <GraduationCap className="w-5 h-5 text-background" />
+              <div className="mb-10">
+                <div className="lg:hidden w-14 h-14 bg-foreground flex items-center justify-center mb-6">
+                  <GraduationCap className="w-7 h-7 text-background" />
                 </div>
-                <h1 className="text-2xl font-bold tracking-tight mb-2">
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3 uppercase">
                   {isSignUp ? t("auth.createAccount") : t("auth.welcomeBack")}
                 </h1>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-muted-foreground">
                   {isSignUp
                     ? t("auth.startJourney")
                     : t("auth.signInToContinue")}
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 {isSignUp && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="fullName" className="text-sm font-medium">
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName" className="text-sm font-bold uppercase tracking-wide">
                       {t("auth.fullName")}
                     </Label>
                     <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                       <Input
                         id="fullName"
                         placeholder="John Doe"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        className="pl-10"
+                        className="pl-12"
                         required
                       />
                     </div>
                   </div>
                 )}
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-sm font-medium">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-bold uppercase tracking-wide">
                     {t("auth.email")}
                   </Label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       id="email"
                       type="email"
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="pl-10"
+                      className="pl-12"
                       required
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-sm font-medium">
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-sm font-bold uppercase tracking-wide">
                     {t("auth.password")}
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       id="password"
                       type="password"
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10"
+                      className="pl-12"
                       required
                     />
                   </div>
                 </div>
 
                 {isSignUp && (
-                  <div className="flex items-start space-x-2.5 pt-1">
+                  <div className="flex items-start space-x-3 pt-2">
                     <Checkbox
                       id="terms"
                       checked={agreedToTerms}
                       onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
-                      className="mt-0.5"
+                      className="mt-1 border-2 border-foreground"
                     />
                     <Label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
                       {t("auth.agreeToTerms").split(t("auth.privacyPolicy"))[0]}
-                      <Link to="/privacy-policy" className="text-accent hover:underline font-medium">
+                      <Link to="/privacy-policy" className="text-foreground hover:underline font-bold">
                         {t("auth.privacyPolicy")}
                       </Link>{" "}
                       {t("common.and")}{" "}
-                      <Link to="/terms-of-service" className="text-accent hover:underline font-medium">
+                      <Link to="/terms-of-service" className="text-foreground hover:underline font-bold">
                         {t("auth.termsOfService")}
                       </Link>
                     </Label>
                   </div>
                 )}
 
-                <div className="pt-1">
-                  <Button
-                    type="submit"
+                <motion.div whileTap={{ scale: 0.98 }} className="pt-2">
+                  <Button 
+                    type="submit" 
                     size="lg"
                     className="w-full"
                     disabled={loading || (isSignUp && !agreedToTerms)}
                   >
-                    {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
                     {isSignUp ? t("auth.signUp") : t("auth.signIn")}
                   </Button>
-                </div>
+                </motion.div>
               </form>
 
-              <div className="mt-8 pt-6 border-t border-border">
+              <div className="mt-10 pt-6 border-t-2 border-foreground/10">
                 <p className="text-center text-sm text-muted-foreground">
                   {isSignUp ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
                   <button
                     type="button"
                     onClick={() => setIsSignUp(!isSignUp)}
-                    className="text-accent hover:underline font-medium"
+                    className="text-foreground hover:underline font-bold uppercase"
                   >
                     {isSignUp ? t("auth.signIn") : t("auth.signUp")}
                   </button>

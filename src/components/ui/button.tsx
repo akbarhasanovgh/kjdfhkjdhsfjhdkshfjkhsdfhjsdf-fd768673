@@ -5,27 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-bold ring-offset-background transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 uppercase tracking-wide",
   {
     variants: {
       variant: {
-        default: "bg-foreground text-background rounded-full hover:opacity-90",
-        destructive: "bg-destructive text-destructive-foreground rounded-full hover:opacity-90",
-        outline: "border border-border bg-transparent text-foreground rounded-full hover:bg-secondary",
-        secondary: "bg-secondary text-secondary-foreground rounded-full hover:bg-secondary/80",
-        ghost: "hover:bg-secondary text-foreground rounded-lg",
-        link: "text-foreground underline-offset-4 hover:underline",
-        accent: "bg-accent text-accent-foreground rounded-full hover:opacity-90",
-        // Legacy variants mapped to new system
-        coral: "bg-accent text-accent-foreground rounded-full hover:opacity-90",
-        blue: "bg-accent text-accent-foreground rounded-full hover:opacity-90",
+        default: "bg-foreground text-background border-2 border-foreground hover:bg-transparent hover:text-foreground",
+        destructive: "bg-destructive text-destructive-foreground border-2 border-destructive hover:bg-transparent hover:text-destructive",
+        outline: "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
+        secondary: "bg-secondary text-secondary-foreground border-2 border-secondary hover:bg-secondary/80",
+        ghost: "hover:bg-secondary hover:text-foreground border-2 border-transparent",
+        link: "text-foreground underline-offset-4 hover:underline border-none",
+        coral: "bg-coral text-white border-2 border-coral hover:bg-transparent hover:text-coral",
+        blue: "bg-blue-brand text-white border-2 border-blue-brand hover:bg-transparent hover:text-blue-brand",
       },
       size: {
-        default: "h-10 px-5 py-2",
+        default: "h-11 px-6 py-2",
         sm: "h-9 px-4 text-sm",
-        lg: "h-12 px-8 text-base",
-        xl: "h-14 px-10 text-base",
-        icon: "h-10 w-10",
+        lg: "h-14 px-8",
+        xl: "h-16 px-10 text-base",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {
