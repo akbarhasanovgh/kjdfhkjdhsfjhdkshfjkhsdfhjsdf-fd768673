@@ -1,74 +1,78 @@
-import { useRef, useMemo } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
-
-function PathLines({ mouse, progress = 0 }: { mouse: React.MutableRefObject<{ x: number; y: number }>; progress: number }) {
-  const group = useRef<THREE.Group>(null);
-
-  const curves = useMemo(() => {
-    const paths: THREE.CatmullRomCurve3[] = [];
-    for (let i = 0; i < 8; i++) {
-      const points: THREE.Vector3[] = [];
-      const yOffset = (i - 4) * 0.6;
-      for (let j = 0; j < 6; j++) {
-        points.push(new THREE.Vector3(
-          -4 + j * 1.6,
-          yOffset + Math.sin(j * 0.8 + i) * 0.4,
-          (Math.random() - 0.5) * 1
-        ));
-      }
-      paths.push(new THREE.CatmullRomCurve3(points));
-    }
-    return paths;
-  }, []);
-
-  useFrame((state) => {
-    if (!group.current) return;
-    group.current.rotation.y = mouse.current.x * 0.08;
-    group.current.rotation.x = mouse.current.y * 0.05;
-    group.current.children.forEach((child, i) => {
-      if (child instanceof THREE.Line) {
-        (child.material as THREE.LineBasicMaterial).opacity = 0.05 + progress * 0.12;
-      }
-    });
-  });
-
-  return (
-    <group ref={group}>
-      {curves.map((curve, i) => {
-        const points = curve.getPoints(50);
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        return (
-          <line key={i}>
-            <bufferGeometry attach="geometry" {...geometry} />
-            <lineBasicMaterial attach="material" color="#3b82f6" transparent opacity={0.06} />
-          </line>
-        );
-      })}
-    </group>
-  );
-}
+import { useRef, useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 export function PathwayCanvas({ className, progress = 0 }: { className?: string; progress?: number }) {
-  const mouse = useRef({ x: 0, y: 0 });
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animRef = useRef<number>(0);
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      canvas.width = canvas.offsetWidth * dpr;
+      canvas.height = canvas.offsetHeight * dpr;
+      ctx.scale(dpr, dpr);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const animate = (time: number) => {
+      animRef.current = requestAnimationFrame(animate);
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const p = progressRef.current;
+      const lineCount = 6;
+      const t = time * 0.0003;
+
+      for (let i = 0; i < lineCount; i++) {
+        ctx.beginPath();
+        const yBase = (h / (lineCount + 1)) * (i + 1);
+        ctx.moveTo(0, yBase);
+
+        for (let x = 0; x <= w; x += 4) {
+          const y = yBase + Math.sin(x * 0.008 + t + i * 1.2) * 20 * (0.3 + p * 0.7);
+          ctx.lineTo(x, y);
+        }
+
+        const alpha = 0.03 + p * 0.06;
+        ctx.strokeStyle = `rgba(59, 130, 246, ${alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Convergence point
+      if (p > 0.3) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = 40 + p * 30;
+        const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        gradient.addColorStop(0, `rgba(59, 130, 246, ${p * 0.15})`);
+        gradient.addColorStop(1, "rgba(59, 130, 246, 0)");
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    animRef.current = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(animRef.current);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
 
   return (
-    <div
-      className={className}
-      onMouseMove={(e) => {
-        mouse.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouse.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
-      }}
-    >
-      <Canvas
-        camera={{ position: [0, 0, 5], fov: 45 }}
-        dpr={[1, 1.5]}
-        gl={{ alpha: true, antialias: true }}
-        style={{ background: "transparent" }}
-      >
-        <ambientLight intensity={0.3} />
-        <PathLines mouse={mouse} progress={progress} />
-      </Canvas>
+    <div className={cn("relative", className)}>
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
 }
