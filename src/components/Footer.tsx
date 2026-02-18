@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 import { usePT } from "@/hooks/usePlatformTexts";
 
 export function Footer() {
@@ -13,33 +15,55 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t border-border bg-background mt-auto">
+    <footer className="border-t-2 border-foreground bg-background mt-auto">
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="py-10 sm:py-12">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-foreground flex items-center justify-center">
-                <GraduationCap className="w-4 h-4 text-background" strokeWidth={1.5} />
-              </div>
-              <span className="font-semibold text-sm tracking-tight">EduPath</span>
+        {/* Main Footer */}
+        <div className="py-12 sm:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            {/* Left - Brand */}
+            <div>
+              <Link to="/" className="inline-flex items-center gap-3 group mb-6">
+                <div className="w-12 h-12 bg-foreground flex items-center justify-center transition-transform duration-200 group-hover:rotate-[-5deg]">
+                  <GraduationCap className="w-7 h-7 text-background" />
+                </div>
+                <span className="font-black text-2xl tracking-tight uppercase">EduPath</span>
+              </Link>
+              <p className="text-muted-foreground max-w-sm leading-relaxed">
+                {pt("description", "Sun'iy intellekt yordamida universitetga qabul jarayonida ishonchli yo'ldoshingiz.")}
+              </p>
             </div>
-            <div className="flex flex-wrap gap-6">
+
+            {/* Right - Links */}
+            <div className="flex flex-wrap gap-8 md:justify-end">
               {footerLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  className={cn(
+                    "font-bold uppercase tracking-wide text-sm",
+                    "text-foreground/70 hover:text-foreground",
+                    "transition-colors duration-200",
+                    "flex items-center gap-1 group"
+                  )}
                 >
                   {link.label}
+                  <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
               ))}
             </div>
           </div>
         </div>
-        <div className="py-4 border-t border-border/60">
-          <p className="text-xs text-muted-foreground">
-            © {currentYear} EduPath · {pt("disclaimer", "Bu platforma orqali o'qishingiz samaradorligini oshirishingiz mumkin.")}
-          </p>
+
+        {/* Bottom Bar */}
+        <div className="py-6 border-t border-foreground/10">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs text-muted-foreground text-center sm:text-left">
+              {pt("disclaimer", "Bu platforma orqali o'qishingiz samaradorligini oshirishingiz mumkin. Biz hech qanday universitet bilan aloqaga ega emasmiz.")}
+            </p>
+            <p className="text-xs text-muted-foreground font-medium">
+              © {currentYear} EduPath
+            </p>
+          </div>
         </div>
       </div>
     </footer>
