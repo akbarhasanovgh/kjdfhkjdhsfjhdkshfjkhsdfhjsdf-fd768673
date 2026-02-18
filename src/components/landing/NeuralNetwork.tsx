@@ -1,177 +1,145 @@
-import { useRef, useMemo, useCallback, useState, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import { useRef, useEffect, useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/* ─── Detect WebGL support & mobile ─── */
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
 }
 
-function useIsMobileDevice() {
-  const [isMobile, setIsMobile] = useState(false);
+function useIsMobile() {
+  const [m, setM] = useState(false);
   useEffect(() => {
     const mql = window.matchMedia("(max-width: 768px)");
-    setIsMobile(mql.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mql.addEventListener("change", handler);
-    return () => mql.removeEventListener("change", handler);
+    setM(mql.matches);
+    const h = (e: MediaQueryListEvent) => setM(e.matches);
+    mql.addEventListener("change", h);
+    return () => mql.removeEventListener("change", h);
   }, []);
-  return isMobile;
+  return m;
 }
 
-/* ─── Nodes ─── */
-function Nodes({ count, mouse }: { count: number; mouse: React.MutableRefObject<{ x: number; y: number }> }) {
-  const mesh = useRef<THREE.Points>(null);
-  const lines = useRef<THREE.LineSegments>(null);
-  const frameSkip = useRef(0);
-
-  const particles = useMemo(() => {
-    const positions = new Float32Array(count * 3);
-    const velocities = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 8;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 6;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 4;
-      velocities[i * 3] = (Math.random() - 0.5) * 0.003;
-      velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.003;
-      velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.002;
-    }
-    return { positions, velocities };
-  }, [count]);
-
-  useFrame((state) => {
-    if (!mesh.current || !lines.current) return;
-
-    // Skip every other frame on low particle counts (mobile optimization)
-    if (count < 30) {
-      frameSkip.current++;
-      if (frameSkip.current % 2 !== 0) return;
-    }
-
-    const positions = mesh.current.geometry.attributes.position.array as Float32Array;
-    const time = state.clock.elapsedTime;
-
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] += particles.velocities[i * 3] + Math.sin(time * 0.3 + i) * 0.001;
-      positions[i * 3 + 1] += particles.velocities[i * 3 + 1] + Math.cos(time * 0.2 + i) * 0.001;
-      positions[i * 3 + 2] += particles.velocities[i * 3 + 2];
-
-      for (let j = 0; j < 3; j++) {
-        const limit = j === 2 ? 2 : j === 1 ? 3 : 4;
-        if (Math.abs(positions[i * 3 + j]) > limit) {
-          particles.velocities[i * 3 + j] *= -1;
-        }
-      }
-    }
-    mesh.current.geometry.attributes.position.needsUpdate = true;
-
-    mesh.current.rotation.y = mouse.current.x * 0.15;
-    mesh.current.rotation.x = mouse.current.y * 0.1;
-
-    // Build connections — fewer checks on mobile
-    const linePositions: number[] = [];
-    const threshold = count < 30 ? 2.2 : 1.8;
-    for (let i = 0; i < count; i++) {
-      for (let j = i + 1; j < count; j++) {
-        const dx = positions[i * 3] - positions[j * 3];
-        const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
-        const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist < threshold) {
-          linePositions.push(
-            positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
-            positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]
-          );
-        }
-      }
-    }
-    const lineGeo = lines.current.geometry;
-    lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
-    lineGeo.computeBoundingSphere();
-
-    lines.current.rotation.y = mouse.current.x * 0.15;
-    lines.current.rotation.x = mouse.current.y * 0.1;
-  });
-
-  return (
-    <>
-      <points ref={mesh}>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            count={count}
-            array={particles.positions}
-            itemSize={3}
-          />
-        </bufferGeometry>
-        <pointsMaterial size={0.04} color="#3b82f6" transparent opacity={0.6} sizeAttenuation />
-      </points>
-      <lineSegments ref={lines}>
-        <bufferGeometry />
-        <lineBasicMaterial color="#3b82f6" transparent opacity={0.08} />
-      </lineSegments>
-    </>
-  );
-}
-
-/* ─── CSS Fallback for no-WebGL ─── */
-function CSSFallback({ className }: { className?: string }) {
-  return (
-    <div className={cn("relative overflow-hidden", className)}>
-      {/* Animated gradient orbs as fallback */}
-      <div className="absolute top-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-accent/5 blur-[120px] animate-float" />
-      <div className="absolute bottom-1/3 left-1/4 w-[300px] h-[300px] rounded-full bg-accent/3 blur-[100px] animate-float" style={{ animationDelay: "-3s" }} />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full bg-accent/4 blur-[80px] animate-pulse-subtle" />
-      {/* Dot grid pattern */}
-      <div className="absolute inset-0 bg-dots opacity-40" />
-    </div>
-  );
-}
-
-/* ─── Exported component ─── */
 export function NeuralNetworkBg({ className }: { className?: string }) {
-  const mouse = useRef({ x: 0, y: 0 });
-  const isMobile = useIsMobileDevice();
-  const [hasWebGL, setHasWebGL] = useState(true);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouse = useRef({ x: 0.5, y: 0.5 });
+  const animRef = useRef<number>(0);
+  const isMobile = useIsMobile();
+  const particles = useRef<Particle[]>([]);
 
   useEffect(() => {
-    setHasWebGL(supportsWebGL());
-  }, []);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const count = isMobile ? 25 : 60;
+    const connectionDist = isMobile ? 120 : 150;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio, isMobile ? 1 : 2);
+      canvas.width = canvas.offsetWidth * dpr;
+      canvas.height = canvas.offsetHeight * dpr;
+      ctx.scale(dpr, dpr);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    // Init particles
+    particles.current = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.offsetWidth,
+      y: Math.random() * canvas.offsetHeight,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+    }));
+
+    let lastTime = 0;
+    const fps = isMobile ? 30 : 60;
+    const interval = 1000 / fps;
+
+    const animate = (time: number) => {
+      animRef.current = requestAnimationFrame(animate);
+      const delta = time - lastTime;
+      if (delta < interval) return;
+      lastTime = time - (delta % interval);
+
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const pts = particles.current;
+
+      // Update
+      for (const p of pts) {
+        // Subtle mouse attraction
+        const dx = mouse.current.x * w - p.x;
+        const dy = mouse.current.y * h - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 300 && !isMobile) {
+          p.vx += dx * 0.00003;
+          p.vy += dy * 0.00003;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Damping
+        p.vx *= 0.999;
+        p.vy *= 0.999;
+
+        // Bounds
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+        p.x = Math.max(0, Math.min(w, p.x));
+        p.y = Math.max(0, Math.min(h, p.y));
+      }
+
+      // Draw connections
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.06)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x;
+          const dy = pts[i].y - pts[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < connectionDist) {
+            const alpha = (1 - d / connectionDist) * 0.08;
+            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw nodes
+      for (const p of pts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(59, 130, 246, 0.3)";
+        ctx.fill();
+      }
+    };
+
+    animRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animRef.current);
+      window.removeEventListener("resize", resize);
+    };
+  }, [isMobile]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    mouse.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouse.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouse.current.x = (e.clientX - rect.left) / rect.width;
+    mouse.current.y = (e.clientY - rect.top) / rect.height;
   }, []);
 
-  if (!hasWebGL) {
-    return <CSSFallback className={className} />;
-  }
-
-  // Mobile: 20 particles, desktop: 50
-  const particleCount = isMobile ? 20 : 50;
-
   return (
-    <div className={className} onMouseMove={!isMobile ? handleMouseMove : undefined}>
-      <Canvas
-        camera={{ position: [0, 0, 5], fov: 50 }}
-        dpr={isMobile ? [1, 1] : [1, 1.5]}
-        gl={{
-          alpha: true,
-          antialias: !isMobile,
-          powerPreference: isMobile ? "low-power" : "high-performance",
-        }}
-        style={{ background: "transparent" }}
-        frameloop={isMobile ? "demand" : "always"}
-      >
-        <ambientLight intensity={0.5} />
-        <Nodes count={particleCount} mouse={mouse} />
-      </Canvas>
+    <div className={cn("relative", className)} onMouseMove={!isMobile ? handleMouseMove : undefined}>
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );
 }
