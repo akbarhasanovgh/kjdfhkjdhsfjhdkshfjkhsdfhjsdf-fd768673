@@ -1,26 +1,23 @@
-import { useState, useMemo, useCallback, memo } from "react";
+import { useState, useMemo, useCallback, memo, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useNavigate, Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities, University } from "@/hooks/useUniversities";
 import { useSubscription } from "@/hooks/useSubscription";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight } from "lucide-react";
+import { Search, ExternalLink, MapPin, Crown, Sparkles, ArrowRight } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
-import { useRef, useEffect } from "react";
 
 // ============================================
-// MEMOIZED UNIVERSITY CARD
-// Prevents unnecessary re-renders in large lists
+// University Card — Clean, content-first
 // ============================================
 const UniversityCard = memo(function UniversityCard({
   uni,
@@ -28,123 +25,129 @@ const UniversityCard = memo(function UniversityCard({
   isPremium,
   onGetRoadmap,
   t
-
-
-
-
-
-
-}: {uni: University;index: number;isPremium: boolean;onGetRoadmap: (name: string) => void;t: (key: string) => string;}) {
+}: {
+  uni: University;
+  index: number;
+  isPremium: boolean;
+  onGetRoadmap: (name: string) => void;
+  t: (key: string) => string;
+}) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.02, 0.2), duration: 0.3 }}
-      whileHover={{ y: -6 }}>
-
-      <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-        <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <CardTitle className="text-base font-bold uppercase tracking-tight leading-snug line-clamp-2">
-                {uni.name}
-              </CardTitle>
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{uni.city}, {uni.country}</span>
-              </div>
+      transition={{ delay: Math.min(index * 0.02, 0.15), duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className="group"
+    >
+      <div className={cn(
+        "h-full rounded-2xl bg-card p-6 sm:p-7",
+        "border border-border/60",
+        "hover:shadow-lg hover:border-border transition-all duration-500 ease-out"
+      )}>
+        {/* Top row: Name + Ranking */}
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base sm:text-lg font-semibold tracking-tight leading-snug line-clamp-2 mb-1.5">
+              {uni.name}
+            </h3>
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              <span className="truncate">{uni.city}, {uni.country}</span>
             </div>
-            {uni.ranking &&
-            <Badge className="shrink-0 bg-foreground text-background font-black">
-                #{uni.ranking}
-              </Badge>
-            }
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4 p-5">
-          {/* Popular fields */}
-          <div className="flex flex-wrap gap-1.5">
-            {uni.popular_fields?.slice(0, 3).map((f) =>
-            <Badge key={f} variant="secondary" className="text-xs">
+          {uni.ranking && (
+            <span className="text-2xl sm:text-3xl font-black text-foreground/10 tabular-nums leading-none">
+              {uni.ranking}
+            </span>
+          )}
+        </div>
+
+        {/* Fields */}
+        {uni.popular_fields && uni.popular_fields.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {uni.popular_fields.slice(0, 3).map((f) => (
+              <span
+                key={f}
+                className="text-xs px-2.5 py-1 rounded-full bg-secondary text-muted-foreground"
+              >
                 {f}
-              </Badge>
-            )}
+              </span>
+            ))}
           </div>
+        )}
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            {uni.sat_min &&
-            <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">SAT Min</p>
-                <p className="font-black text-lg">{uni.sat_min}+</p>
-              </div>
-            }
-            {uni.ielts_min &&
-            <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">IELTS</p>
-                <p className="font-black text-lg">{uni.ielts_min}+</p>
-              </div>
-            }
-            {uni.acceptance_rate &&
-            <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">​QABUL  </p>
-                <p className="font-black text-lg">{uni.acceptance_rate}%</p>
-              </div>
-            }
-            {uni.tuition_usd &&
-            <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">TO'LOV</p>
-                <p className="font-black text-lg">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
-              </div>
-            }
-          </div>
+        {/* Stats — minimal */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 mb-6">
+          {uni.sat_min && (
+            <div>
+              <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-0.5">SAT</p>
+              <p className="text-lg font-semibold tabular-nums">{uni.sat_min}+</p>
+            </div>
+          )}
+          {uni.ielts_min && (
+            <div>
+              <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-0.5">IELTS</p>
+              <p className="text-lg font-semibold tabular-nums">{uni.ielts_min}+</p>
+            </div>
+          )}
+          {uni.acceptance_rate && (
+            <div>
+              <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-0.5">Qabul</p>
+              <p className="text-lg font-semibold tabular-nums">{uni.acceptance_rate}%</p>
+            </div>
+          )}
+          {uni.tuition_usd && (
+            <div>
+              <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-0.5">To'lov</p>
+              <p className="text-lg font-semibold tabular-nums">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
+            </div>
+          )}
+        </div>
 
-          {/* Actions */}
-          <div className="flex flex-col gap-2 pt-2">
-            {isPremium ?
-            <Button
-              size="sm"
-              className="w-full group/btn"
-              onClick={() => onGetRoadmap(uni.name)}>
-
-                <Sparkles className="h-4 w-4 mr-2" />
-                Roadmap olish
-                <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-              </Button> :
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground"
-              asChild>
-
-                <Link to="/pricing">
-                  <Crown className="h-4 w-4 mr-2" />
-                  ROADMAP OLISH
-                </Link>
-              </Button>
-            }
-            {uni.website &&
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full text-muted-foreground hover:text-foreground"
-              asChild>
-
-                <a href={uni.website} target="_blank" rel="noopener noreferrer">
-                  {t("universities.visitWebsite")} 
-                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
-                </a>
-              </Button>
-            }
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>);
-
+        {/* Actions */}
+        <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
+          {isPremium ? (
+            <button
+              onClick={() => onGetRoadmap(uni.name)}
+              className={cn(
+                "w-full flex items-center justify-center gap-2 h-10 rounded-full",
+                "bg-foreground text-background text-sm font-medium",
+                "hover:opacity-90 active:scale-[0.98] transition-all duration-200"
+              )}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Roadmap olish
+            </button>
+          ) : (
+            <Link
+              to="/pricing"
+              className={cn(
+                "w-full flex items-center justify-center gap-2 h-10 rounded-full",
+                "border border-border text-sm font-medium text-muted-foreground",
+                "hover:border-foreground hover:text-foreground transition-all duration-200"
+              )}
+            >
+              <Crown className="h-3.5 w-3.5" />
+              Roadmap olish
+            </Link>
+          )}
+          {uni.website && (
+            <a
+              href={uni.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full flex items-center justify-center gap-1.5 h-9 text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
+            >
+              {t("universities.visitWebsite")}
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
 });
 
-// Pagination constant for infinite scroll
 const PAGE_SIZE = 18;
 
 export default function UniversitiesPage() {
@@ -158,7 +161,6 @@ export default function UniversitiesPage() {
   const { isPremium } = useSubscription();
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Memoized roadmap handler
   const handleGetRoadmap = useCallback((universityName: string) => {
     if (!isPremium) {
       toast.error("Roadmap olish uchun Premium yoki Elite obunasi kerak!");
@@ -188,44 +190,40 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
   }, [isPremium, navigate]);
 
   const { data: universities, isLoading } = useUniversities({
-    country: country || undefined
+    country: country || undefined,
   });
 
   const debouncedSearch = useDebounce(search, 200);
 
-  // Memoized filtered and sorted list
   const filteredUniversities = useMemo(() => {
     if (!universities) return [];
-
-    return universities.
-    filter((uni) =>
-    uni.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-    uni.city?.toLowerCase().includes(debouncedSearch.toLowerCase())
-    ).
-    sort((a, b) => {
-      if (sortBy === "ranking") return (a.ranking || 999) - (b.ranking || 999);
-      if (sortBy === "tuition") return (a.tuition_usd || 0) - (b.tuition_usd || 0);
-      if (sortBy === "acceptance") return (b.acceptance_rate || 0) - (a.acceptance_rate || 0);
-      return 0;
-    });
+    return universities
+      .filter(
+        (uni) =>
+          uni.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+          uni.city?.toLowerCase().includes(debouncedSearch.toLowerCase())
+      )
+      .sort((a, b) => {
+        if (sortBy === "ranking") return (a.ranking || 999) - (b.ranking || 999);
+        if (sortBy === "tuition") return (a.tuition_usd || 0) - (b.tuition_usd || 0);
+        if (sortBy === "acceptance") return (b.acceptance_rate || 0) - (a.acceptance_rate || 0);
+        return 0;
+      });
   }, [universities, debouncedSearch, sortBy]);
 
-  // Visible items for infinite scroll
-  const visibleUniversities = useMemo(() => {
-    return filteredUniversities.slice(0, displayCount);
-  }, [filteredUniversities, displayCount]);
+  const visibleUniversities = useMemo(
+    () => filteredUniversities.slice(0, displayCount),
+    [filteredUniversities, displayCount]
+  );
 
   const hasMore = displayCount < filteredUniversities.length;
 
-  // Reset display count when filters change
   useEffect(() => {
     setDisplayCount(PAGE_SIZE);
   }, [debouncedSearch, country, sortBy]);
 
-  // Infinite scroll with intersection observer
   useEffect(() => {
     if (!hasMore || !loadMoreRef.current) return;
-
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -234,147 +232,131 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
       },
       { rootMargin: "200px" }
     );
-
     observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
   }, [hasMore, filteredUniversities.length]);
 
-  const countries = useMemo(() =>
-  [...new Set(universities?.map((u) => u.country))].sort(),
-  [universities]
+  const countries = useMemo(
+    () => [...new Set(universities?.map((u) => u.country))].sort(),
+    [universities]
   );
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen">
-        {/* Header - Responsive */}
-        <div className="border-b-2 border-foreground bg-blue-brand text-white">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}>
-
-              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <Building2 className="h-6 w-6 sm:h-7 sm:w-7 text-blue-brand" />
-                </div>
-              </div>
-              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
-                {pt("title", t("universities.title"))}
-              </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                {pt("subtitle", t("universities.subtitle"))}
-              </p>
-            </motion.div>
-          </div>
+      <div className="min-h-screen bg-background">
+        {/* Header — Clean, typographic */}
+        <div className="px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12 pb-6 sm:pb-8 max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <p className="text-sm font-medium uppercase tracking-[0.15em] text-muted-foreground mb-3">
+              {pt("title", t("universities.title"))}
+            </p>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight">
+              O'zingizga mos
+              <br />
+              universitetni toping.
+            </h1>
+          </motion.div>
         </div>
 
-        {/* Filters Section - Stack on mobile */}
-        <div className="border-b-2 border-foreground bg-secondary">
-          <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="flex flex-col gap-3">
-
-              {/* Search - Full width on mobile */}
-              <div className="relative">
-                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
-                <Input
-                  placeholder={t("universities.searchPlaceholder")}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base" />
-
-              </div>
-              
-              {/* Filters - Side by side */}
-              <div className="flex gap-2 sm:gap-3">
-                <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-                  <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
-                    <SelectValue placeholder={t("universities.allCountries")} />
-                  </SelectTrigger>
-                  <SelectContent className="z-50 bg-popover max-h-[50vh]">
-                    <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
-                    {countries.filter(Boolean).map((c) =>
+        {/* Filters — Minimal, inline */}
+        <div className="px-4 sm:px-6 lg:px-10 pb-6 sm:pb-8 max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="flex flex-col sm:flex-row gap-3"
+          >
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+              <Input
+                placeholder={t("universities.searchPlaceholder")}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-11 h-11 rounded-xl border-border/60 bg-secondary/50 focus:bg-card text-sm transition-colors duration-300"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
+                <SelectTrigger className="h-11 rounded-xl border-border/60 bg-secondary/50 text-sm min-w-[130px]">
+                  <SelectValue placeholder={t("universities.allCountries")} />
+                </SelectTrigger>
+                <SelectContent className="z-50 bg-popover max-h-[50vh]">
+                  <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
+                  {countries.filter(Boolean).map((c) => (
                     <SelectItem key={c} value={c}>{c}</SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
-                    <SelectValue placeholder={t("universities.ranking")} />
-                  </SelectTrigger>
-                  <SelectContent className="z-50 bg-popover">
-                    <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
-                    <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
-                    <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </motion.div>
-          </div>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="h-11 rounded-xl border-border/60 bg-secondary/50 text-sm min-w-[120px]">
+                  <SelectValue placeholder={t("universities.ranking")} />
+                </SelectTrigger>
+                <SelectContent className="z-50 bg-popover">
+                  <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
+                  <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
+                  <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Divider */}
+        <div className="px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
+          <div className="h-px bg-border/50" />
         </div>
 
         {/* Content */}
-        <div className="p-3 sm:p-4 lg:p-6 xl:p-10 max-w-7xl mx-auto">
-          {/* Results count */}
-          <motion.div
+        <div className="px-4 sm:px-6 lg:px-10 py-6 sm:py-8 max-w-7xl mx-auto">
+          {/* Count */}
+          <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="flex items-center justify-between mb-4 sm:mb-6">
+            className="text-sm text-muted-foreground mb-6"
+          >
+            {filteredUniversities?.length || 0} natija
+          </motion.p>
 
-            <p className="text-xs sm:text-sm text-muted-foreground font-bold uppercase tracking-wide">
-              {filteredUniversities?.length || 0} Universities
-            </p>
-          </motion.div>
-
-          {isLoading ?
-          <LogoLoader /> :
-          visibleUniversities && visibleUniversities.length > 0 ?
-          <>
-              {/* Responsive grid - 1 col on mobile, 2 on tablet, 3 on desktop */}
-              <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                {visibleUniversities.map((uni, i) =>
-              <UniversityCard
-                key={uni.id}
-                uni={uni}
-                index={i}
-                isPremium={isPremium}
-                onGetRoadmap={handleGetRoadmap}
-                t={t} />
-
-              )}
+          {isLoading ? (
+            <LogoLoader />
+          ) : visibleUniversities && visibleUniversities.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                {visibleUniversities.map((uni, i) => (
+                  <UniversityCard
+                    key={uni.id}
+                    uni={uni}
+                    index={i}
+                    isPremium={isPremium}
+                    onGetRoadmap={handleGetRoadmap}
+                    t={t}
+                  />
+                ))}
               </div>
-              
-              {/* Infinite scroll trigger */}
-              {hasMore &&
-            <div
-              ref={loadMoreRef}
-              className="flex items-center justify-center py-6 sm:py-8">
 
-                  <div className="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+              {hasMore && (
+                <div ref={loadMoreRef} className="flex items-center justify-center py-10">
+                  <div className="w-5 h-5 border-2 border-foreground/20 border-t-foreground/60 rounded-full animate-spin" />
                 </div>
-            }
-            </> :
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-12 sm:py-20">
-
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                <Building2 className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
-              </div>
-              <p className="font-bold uppercase tracking-tight text-base sm:text-lg mb-2">No Universities Found</p>
-              <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>
+              )}
+            </>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-20"
+            >
+              <p className="text-lg font-semibold mb-2">Hech narsa topilmadi</p>
+              <p className="text-sm text-muted-foreground">{t("universities.noUniversities")}</p>
             </motion.div>
-          }
+          )}
         </div>
       </div>
-    </SidebarLayout>);
-
+    </SidebarLayout>
+  );
 }
