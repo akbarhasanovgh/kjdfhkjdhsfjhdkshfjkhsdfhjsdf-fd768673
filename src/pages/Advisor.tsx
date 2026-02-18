@@ -7,7 +7,6 @@ import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { useState, useRef, useEffect } from "react";
 import { Brain, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -212,45 +211,50 @@ export default function Advisor() {
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-4rem)] flex flex-col">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-foreground text-background">
-          <div className="container max-w-4xl py-6 sm:py-8 px-4">
+        <div className="border-b border-border/40">
+          <div className="container max-w-3xl py-8 sm:py-12 px-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="flex items-center justify-between gap-4"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-coral flex items-center justify-center">
-                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
-                    {t("advisor.title")}
-                  </h1>
-                  <p className="text-sm text-background/70">{t("advisor.subtitle")}</p>
+              <div>
+                <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground mb-2">
+                  AI Assistant
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  {t("advisor.title")}
+                </h1>
+                <p className="text-sm text-muted-foreground mt-1">{t("advisor.subtitle")}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                {user && <UsageBadge usageType="ai_requests" />}
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <Brain className="w-5 h-5 text-primary" strokeWidth={1.5} />
                 </div>
               </div>
-              {user && <UsageBadge usageType="ai_requests" />}
             </motion.div>
           </div>
         </div>
 
         {/* Chat Area */}
-        <div className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 flex flex-col">
-          <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+        <div className="flex-1 container max-w-3xl py-6 sm:py-8 px-4 flex flex-col">
+          <div className="flex-1 overflow-y-auto space-y-5 mb-6">
             {messages.length === 0 && (
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center py-16 sm:py-24"
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="text-center py-20 sm:py-28"
               >
-                <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                  <Brain className="w-10 h-10 opacity-50" />
+                <div className="w-16 h-16 rounded-3xl bg-secondary/60 flex items-center justify-center mx-auto mb-6">
+                  <Brain className="w-8 h-8 text-muted-foreground/50" strokeWidth={1.5} />
                 </div>
-                <h2 className="text-xl font-bold uppercase tracking-tight mb-2">
+                <h2 className="text-lg font-semibold tracking-tight mb-1.5">
                   {t("advisor.emptyState")}
                 </h2>
-                <p className="text-muted-foreground max-w-md mx-auto">
+                <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
                   {t("advisor.trySuggestion")}
                 </p>
                 
@@ -261,18 +265,16 @@ export default function Advisor() {
                     { key: "reviewExtras", fallback: "Review my extracurriculars" },
                     { key: "satTips", fallback: "SAT preparation tips" },
                   ].map(({ key, fallback }) => (
-                    <Button
+                    <button
                       key={key}
-                      variant="outline"
-                      size="sm"
                       onClick={() => {
                         setInput(t(`advisor.quickPrompts.${key}`, fallback));
                       }}
-                      className="text-xs"
+                      className="px-4 py-2.5 rounded-full bg-secondary/60 hover:bg-secondary text-sm font-medium transition-all duration-300 flex items-center gap-1.5"
                     >
-                      <Sparkles className="h-3 w-3 mr-1" />
+                      <Sparkles className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />
                       {t(`advisor.quickPrompts.${key}`, fallback)}
-                    </Button>
+                    </button>
                   ))}
                 </div>
               </motion.div>
@@ -281,25 +283,24 @@ export default function Advisor() {
             {messages.map((msg, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
                 className={cn(
                   "relative group",
-                  msg.role === "user" ? "ml-8 sm:ml-16" : "mr-8 sm:mr-16"
+                  msg.role === "user" ? "ml-10 sm:ml-20" : "mr-4 sm:mr-12"
                 )}
               >
-                <Card className={cn(
-                  "border-2",
+                <div className={cn(
+                  "rounded-2xl px-5 py-4 transition-all duration-300",
                   msg.role === "user" 
-                    ? "bg-foreground text-background border-foreground" 
-                    : "bg-secondary border-foreground/20"
+                    ? "bg-primary text-primary-foreground" 
+                    : "bg-secondary/50 border border-border/40"
                 )}>
-                  <CardContent className="p-4 sm:p-5">
-                    <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                      {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
-                    </div>
-                  </CardContent>
-                </Card>
+                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                    {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+                  </div>
+                </div>
                 
                 {/* Save button for assistant messages */}
                 {msg.role === "assistant" && user && msg.content.length > 200 && (
@@ -310,22 +311,20 @@ export default function Advisor() {
                       className="absolute -bottom-3 right-4"
                     >
                       {savedMessages.has(i) ? (
-                        <div className="flex items-center gap-1 text-xs bg-green-brand text-white px-3 py-1.5 font-bold uppercase tracking-wide">
+                        <div className="flex items-center gap-1.5 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-full font-medium">
                           <Bookmark className="h-3 w-3 fill-current" />
                           Saved
                         </div>
                       ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 text-xs gap-1 bg-background font-bold uppercase"
+                        <button
+                          className="flex items-center gap-1.5 text-xs bg-background border border-border/60 px-3 py-1.5 rounded-full font-medium hover:bg-secondary transition-all duration-300"
                           onClick={() => handleSaveRoadmap(msg.content, i)}
                           disabled={createNotebook.isPending}
                         >
-                          {!isPremium && <Lock className="h-3 w-3" />}
-                          <Bookmark className="h-3 w-3" />
+                          {!isPremium && <Lock className="h-3 w-3" strokeWidth={1.5} />}
+                          <Bookmark className="h-3 w-3" strokeWidth={1.5} />
                           {isPremium ? "Save" : "Premium"}
-                        </Button>
+                        </button>
                       )}
                     </motion.div>
                   </AnimatePresence>
@@ -334,9 +333,9 @@ export default function Advisor() {
             ))}
             
             {isLoading && messages[messages.length - 1]?.role === "user" && (
-              <div className="flex items-center gap-3 p-4 bg-secondary border-2 border-foreground/20 mr-8 sm:mr-16">
-                <Loader2 className="w-5 h-5 animate-spin" /> 
-                <span className="text-sm font-medium">{t("advisor.thinking")}</span>
+              <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-secondary/50 border border-border/40 mr-4 sm:mr-12">
+                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" /> 
+                <span className="text-sm text-muted-foreground">{t("advisor.thinking")}</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -344,39 +343,37 @@ export default function Advisor() {
 
           {/* Input Area */}
           {user && !canPerformAction("ai_requests") ? (
-            <Card className="border-2 border-yellow-brand bg-yellow-brand/10">
-              <CardContent className="py-6 text-center">
-                <div className="w-12 h-12 bg-yellow-brand flex items-center justify-center mx-auto mb-3">
-                  <Lock className="h-6 w-6 text-foreground" />
-                </div>
-                <p className="font-bold uppercase tracking-tight mb-1">{t("advisor.monthlyLimitReached")}</p>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {t("advisor.usedAllRequests")}
-                </p>
-                <Button asChild>
-                  <Link to="/pricing">
-                    {t("advisor.upgradeForMore")}
-                    <ArrowUpRight className="h-4 w-4 ml-2" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="rounded-2xl border border-border/60 bg-secondary/30 p-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                <Lock className="h-5 w-5 text-primary" strokeWidth={1.5} />
+              </div>
+              <p className="font-semibold tracking-tight mb-1">{t("advisor.monthlyLimitReached")}</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                {t("advisor.usedAllRequests")}
+              </p>
+              <Button asChild className="rounded-full px-6">
+                <Link to="/pricing">
+                  {t("advisor.upgradeForMore")}
+                  <ArrowUpRight className="h-4 w-4 ml-2" strokeWidth={1.5} />
+                </Link>
+              </Button>
+            </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex gap-3">
+            <form onSubmit={handleSubmit} className="flex gap-2.5">
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t("advisor.placeholder")}
                 disabled={isLoading}
-                className="h-12 text-base"
+                className="h-12 text-base rounded-2xl bg-secondary/40 border-border/40 focus:border-primary/30 px-5"
               />
               <Button 
                 type="submit" 
                 disabled={isLoading || !input.trim()} 
                 size="icon" 
-                className="h-12 w-12 shrink-0"
+                className="h-12 w-12 shrink-0 rounded-2xl"
               >
-                <Send className="w-5 h-5" />
+                <Send className="w-4 h-4" strokeWidth={1.5} />
               </Button>
             </form>
           )}
