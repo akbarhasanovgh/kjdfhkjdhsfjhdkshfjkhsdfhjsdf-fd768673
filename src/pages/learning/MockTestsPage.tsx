@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator } from "lucide-react";
+import { motion } from "framer-motion";
+import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, Calculator } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -22,7 +21,6 @@ const SAT_ENGLISH_DOMAINS = [
   "Standard English Conventions",
 ];
 
-// Math domains come dynamically from the API counts
 const SAT_MATH_DOMAIN_ORDER = [
   "Algebra",
   "Advanced Math",
@@ -34,21 +32,20 @@ interface DomainAccordionProps {
   domain: string;
   count: number;
   onStart: (domain: string) => void;
-  accentColor: string;
 }
 
-function DomainAccordion({ domain, count, onStart, accentColor }: DomainAccordionProps) {
+function DomainAccordion({ domain, count, onStart }: DomainAccordionProps) {
   return (
     <button
       onClick={() => onStart(domain)}
-      className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors"
+      className="w-full flex items-center justify-between py-4 px-1 border-b border-border/40 last:border-b-0 hover:bg-secondary/30 transition-all duration-300 rounded-lg group"
     >
-      <span className="font-bold text-sm text-left">{domain}</span>
+      <span className="font-medium text-sm text-left">{domain}</span>
       <div className="flex items-center gap-3 shrink-0">
-        <Badge className={cn("font-black text-xs border-0", accentColor)}>
-          {count}
-        </Badge>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+        <span className="text-xs text-muted-foreground font-medium tabular-nums">
+          {count} questions
+        </span>
+        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
       </div>
     </button>
   );
@@ -82,17 +79,21 @@ export default function MockTestsPage() {
   if (!user) {
     return (
       <SidebarLayout>
-        <div className="p-6 text-center py-20">
-          <div className="w-20 h-20 bg-coral border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-            <BookOpen className="h-10 w-10 text-foreground" />
-          </div>
-          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Testlarni topshirish uchun tizimga kiring</h2>
-          <p className="text-muted-foreground mb-6">Natijalaringizni kuzating va saqlang</p>
-          <Link to="/auth">
-            <Button className="bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-              Kirish
-            </Button>
-          </Link>
+        <div className="flex items-center justify-center min-h-[60vh] p-6">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} 
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center max-w-sm"
+          >
+            <div className="w-16 h-16 rounded-3xl bg-secondary/60 flex items-center justify-center mx-auto mb-5">
+              <BookOpen className="h-7 w-7 text-muted-foreground/50" strokeWidth={1.5} />
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight mb-2">Testlarni topshirish uchun tizimga kiring</h2>
+            <p className="text-sm text-muted-foreground mb-6">Natijalaringizni kuzating va saqlang</p>
+            <Link to="/auth">
+              <Button className="rounded-full px-8">Kirish</Button>
+            </Link>
+          </motion.div>
         </div>
       </SidebarLayout>
     );
@@ -110,22 +111,20 @@ export default function MockTestsPage() {
     );
   }
 
-  // Loading questions for a domain
   if (activeDomain && questionsLoading) {
     return (
       <SidebarLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-blue-brand" />
-             <p className="font-bold uppercase tracking-tight">Savollar yuklanmoqda...</p>
-            <p className="text-sm text-muted-foreground mt-1">{activeDomain}</p>
+            <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-muted-foreground" strokeWidth={1.5} />
+            <p className="font-medium text-sm">Savollar yuklanmoqda...</p>
+            <p className="text-xs text-muted-foreground mt-1">{activeDomain}</p>
           </div>
         </div>
       </SidebarLayout>
     );
   }
 
-  // Question runner
   if (activeDomain && domainQuestions && domainQuestions.length > 0) {
     return (
       <SkillQuestionRunner
@@ -138,7 +137,6 @@ export default function MockTestsPage() {
     );
   }
 
-  // Results view
   if (view === "results") {
     return (
       <SidebarLayout>
@@ -154,46 +152,45 @@ export default function MockTestsPage() {
     return (
       <SidebarLayout>
         <div className="min-h-screen">
-          <div className="bg-blue-brand border-b-4 border-foreground">
-            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
-              <div className="flex items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT English</h1>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {englishLoading ? "..." : totalEnglish.toLocaleString()}
-                    </Badge>
-                  </div>
-                  <p className="text-white/80 text-sm font-medium mt-1">Digital SAT Reading & Writing</p>
-                </div>
+          <div className="border-b border-border/40">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+              <div className="flex items-center gap-3 mb-4">
+                <button
+                  onClick={() => setView("home")}
+                  className="w-9 h-9 rounded-xl bg-secondary/60 flex items-center justify-center hover:bg-secondary transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+                <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground">Practice</p>
               </div>
+              <div className="flex items-center justify-between">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">SAT English</h1>
+                <span className="text-sm text-muted-foreground font-medium tabular-nums">
+                  {englishLoading ? "..." : totalEnglish.toLocaleString()} questions
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">Digital SAT Reading & Writing</p>
             </div>
           </div>
 
-          <div className="max-w-4xl mx-auto px-4 py-6">
-            <Card className="border-2 border-foreground">
-              <CardContent className="p-4 sm:p-6">
-                {englishLoading ? (
-                  <div className="flex items-center justify-center py-10">
-                    <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                   <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
-                 </div>
-                ) : (
-                  SAT_ENGLISH_DOMAINS.map((domain) => (
-                    <DomainAccordion
-                      key={domain}
-                      domain={domain}
-                      count={englishCounts[domain] || 0}
-                      onStart={(d) => startDomain("ENGLISH", d)}
-                      accentColor="bg-green-brand/20 text-green-brand"
-                    />
-                  ))
-                )}
-              </CardContent>
-            </Card>
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+            <div className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6">
+              {englishLoading ? (
+                <div className="flex items-center justify-center py-10">
+                  <Loader2 className="h-5 w-5 animate-spin mr-2 text-muted-foreground" strokeWidth={1.5} />
+                  <span className="text-sm text-muted-foreground">Yuklanmoqda...</span>
+                </div>
+              ) : (
+                SAT_ENGLISH_DOMAINS.map((domain) => (
+                  <DomainAccordion
+                    key={domain}
+                    domain={domain}
+                    count={englishCounts[domain] || 0}
+                    onStart={(d) => startDomain("ENGLISH", d)}
+                  />
+                ))
+              )}
+            </div>
           </div>
         </div>
       </SidebarLayout>
@@ -205,33 +202,34 @@ export default function MockTestsPage() {
     return (
       <SidebarLayout>
         <div className="min-h-screen">
-          <div className="bg-purple-600 border-b-4 border-foreground">
-            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
-              <div className="flex items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math</h1>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {mathLoading ? "..." : totalMath.toLocaleString()}
-                    </Badge>
-                  </div>
-                  <p className="text-white/80 text-sm font-medium mt-1">Digital SAT Mathematics</p>
-                </div>
+          <div className="border-b border-border/40">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+              <div className="flex items-center gap-3 mb-4">
+                <button
+                  onClick={() => setView("home")}
+                  className="w-9 h-9 rounded-xl bg-secondary/60 flex items-center justify-center hover:bg-secondary transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+                <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground">Practice</p>
               </div>
+              <div className="flex items-center justify-between">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">SAT Math</h1>
+                <span className="text-sm text-muted-foreground font-medium tabular-nums">
+                  {mathLoading ? "..." : totalMath.toLocaleString()} questions
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">Digital SAT Mathematics</p>
             </div>
           </div>
 
-          <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-3">
             {mathLoading ? (
               <div className="flex items-center justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
+                <Loader2 className="h-5 w-5 animate-spin mr-2 text-muted-foreground" strokeWidth={1.5} />
+                <span className="text-sm text-muted-foreground">Yuklanmoqda...</span>
               </div>
             ) : (
-              // Use known domain order, plus any extra domains from API
               (() => {
                 const allDomains = Object.keys(mathCounts);
                 const orderedDomains = [
@@ -239,16 +237,13 @@ export default function MockTestsPage() {
                   ...allDomains.filter((d) => !SAT_MATH_DOMAIN_ORDER.includes(d)),
                 ];
                 return orderedDomains.map((domain) => (
-                  <Card key={domain} className="border-2 border-foreground">
-                    <CardContent className="p-0">
-                      <DomainAccordion
-                        domain={domain}
-                        count={mathCounts[domain] || 0}
-                        onStart={(d) => startDomain("MATH", d)}
-                        accentColor="bg-purple-500/20 text-purple-600 dark:text-purple-400"
-                      />
-                    </CardContent>
-                  </Card>
+                  <div key={domain} className="rounded-2xl border border-border/60 bg-card p-1">
+                    <DomainAccordion
+                      domain={domain}
+                      count={mathCounts[domain] || 0}
+                      onStart={(d) => startDomain("MATH", d)}
+                    />
+                  </div>
                 ));
               })()
             )}
@@ -263,29 +258,31 @@ export default function MockTestsPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="bg-coral border-b-4 border-foreground">
-          <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
+        <div className="border-b border-border/40">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+              transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
             >
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <FileText className="h-8 w-8 text-white" />
-                </div>
-                <div>
-                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">{pt("title", "Testlar")}</h1>
-                   <p className="text-foreground/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
-                </div>
+              <div>
+                <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground mb-2">
+                  Exam Prep
+                </p>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
+                  {pt("title", "Testlar")}
+                </h1>
+                <p className="text-sm text-muted-foreground mt-1.5">
+                  {pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}
+                </p>
               </div>
               <Button
                 variant="outline"
                 onClick={() => setView("results")}
-                className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
+                className="rounded-full px-5 border-border/60 hover:bg-secondary/60 self-start sm:self-auto"
               >
-                <Trophy className="h-4 w-4 mr-2" />
+                <Trophy className="h-4 w-4 mr-2" strokeWidth={1.5} />
                 Natijalar
               </Button>
             </motion.div>
@@ -293,96 +290,93 @@ export default function MockTestsPage() {
         </div>
 
         {/* Exam cards */}
-        <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* SAT English Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.3 }}>
-              <Card
-                className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }}>
+              <button
+                className="w-full text-left rounded-2xl border border-border/60 bg-card p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-500 group"
                 onClick={() => setView("sat-english")}
               >
-                <div className="h-3 bg-blue-brand" />
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT English</CardTitle>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {englishLoading ? "..." : totalEnglish.toLocaleString()}
-                    </Badge>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <BookOpen className="h-5 w-5 text-primary" strokeWidth={1.5} />
                   </div>
-                  <p className="text-muted-foreground text-sm font-medium">Reading & Writing</p>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-2 mb-4">
-                    {SAT_ENGLISH_DOMAINS.map((domain) => (
-                      <div key={domain} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{domain}</span>
-                        <Badge variant="outline" className="text-xs font-bold">{englishLoading ? "..." : englishCounts[domain] || 0}</Badge>
-                      </div>
-                    ))}
-                  </div>
-                   <div className="flex items-center justify-end text-sm font-bold text-blue-brand group-hover:translate-x-1 transition-transform">
-                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
-                  </div>
-                </CardContent>
-              </Card>
+                  <span className="text-xs text-muted-foreground font-medium tabular-nums">
+                    {englishLoading ? "..." : totalEnglish.toLocaleString()}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold tracking-tight mb-0.5">SAT English</h3>
+                <p className="text-xs text-muted-foreground mb-5">Reading & Writing</p>
+                
+                <div className="space-y-2.5">
+                  {SAT_ENGLISH_DOMAINS.map((domain) => (
+                    <div key={domain} className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">{domain}</span>
+                      <span className="text-xs font-medium tabular-nums">{englishLoading ? "..." : englishCounts[domain] || 0}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="flex items-center justify-end text-xs font-medium text-primary mt-5 group-hover:translate-x-0.5 transition-transform">
+                  Ochish <ChevronRight className="h-3.5 w-3.5 ml-0.5" strokeWidth={1.5} />
+                </div>
+              </button>
             </motion.div>
 
             {/* SAT Math Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.3 }}>
-              <Card
-                className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5 }}>
+              <button
+                className="w-full text-left rounded-2xl border border-border/60 bg-card p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-500 group"
                 onClick={() => setView("sat-math")}
               >
-                <div className="h-3 bg-purple-600" />
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {mathLoading ? "..." : totalMath.toLocaleString()}
-                    </Badge>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-accent/60 flex items-center justify-center">
+                    <Calculator className="h-5 w-5 text-foreground/70" strokeWidth={1.5} />
                   </div>
-                  <p className="text-muted-foreground text-sm font-medium">Mathematics</p>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-2 mb-4">
-                    {SAT_MATH_DOMAIN_ORDER.map((domain) => (
-                      <div key={domain} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{domain}</span>
-                        <Badge variant="outline" className="text-xs font-bold">
-                          {mathLoading ? "..." : mathCounts[domain] || 0}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                   <div className="flex items-center justify-end text-sm font-bold text-purple-600 group-hover:translate-x-1 transition-transform">
-                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
-                  </div>
-                </CardContent>
-              </Card>
+                  <span className="text-xs text-muted-foreground font-medium tabular-nums">
+                    {mathLoading ? "..." : totalMath.toLocaleString()}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold tracking-tight mb-0.5">SAT Math</h3>
+                <p className="text-xs text-muted-foreground mb-5">Mathematics</p>
+                
+                <div className="space-y-2.5">
+                  {SAT_MATH_DOMAIN_ORDER.map((domain) => (
+                    <div key={domain} className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">{domain}</span>
+                      <span className="text-xs font-medium tabular-nums">{mathLoading ? "..." : mathCounts[domain] || 0}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="flex items-center justify-end text-xs font-medium text-primary mt-5 group-hover:translate-x-0.5 transition-transform">
+                  Ochish <ChevronRight className="h-3.5 w-3.5 ml-0.5" strokeWidth={1.5} />
+                </div>
+              </button>
             </motion.div>
 
             {/* IELTS Card - Coming soon */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
-              <Card className={cn("overflow-hidden opacity-60 border-2 border-foreground")}>
-                <div className="h-3 bg-green-brand" />
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-2xl font-black uppercase tracking-tight">IELTS</CardTitle>
-                    <Badge className="bg-secondary text-muted-foreground font-black text-sm border-0 px-3 py-1">Tez kunda</Badge>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.5 }}>
+              <div className="rounded-2xl border border-border/40 bg-card/50 p-6 opacity-60">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-secondary/60 flex items-center justify-center">
+                    <FileText className="h-5 w-5 text-muted-foreground/50" strokeWidth={1.5} />
                   </div>
-                  <p className="text-muted-foreground text-sm font-medium">International English Language Testing System</p>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-2 mb-4">
-                    {["Reading", "Writing", "Listening"].map((section) => (
-                      <div key={section} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{section}</span>
-                        <Badge variant="outline" className="text-xs font-bold">—</Badge>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                  <span className="text-[10px] font-medium tracking-widest uppercase text-muted-foreground">Tez kunda</span>
+                </div>
+                <h3 className="text-lg font-semibold tracking-tight mb-0.5">IELTS</h3>
+                <p className="text-xs text-muted-foreground mb-5">International English Language Testing System</p>
+                
+                <div className="space-y-2.5">
+                  {["Reading", "Writing", "Listening"].map((section) => (
+                    <div key={section} className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">{section}</span>
+                      <span className="text-xs text-muted-foreground">—</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </motion.div>
           </div>
         </div>
