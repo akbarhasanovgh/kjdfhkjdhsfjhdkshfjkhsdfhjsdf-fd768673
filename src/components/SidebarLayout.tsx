@@ -12,13 +12,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 interface SidebarLayoutProps {
   children: ReactNode;
-  /** Hide bottom nav for specific pages like course player */
   hideBottomNav?: boolean;
 }
 
 function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayoutProps) {
   const { user, signOut } = useAuth();
-  
   useTrackPageView();
 
   const handleSignOut = useCallback(() => {
@@ -30,56 +28,48 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
         <SidebarInset className="flex-1 flex flex-col min-w-0">
-          {/* Header - Compact on mobile */}
+          {/* Header — Minimal, deferred */}
           <header className={cn(
-            "h-14 border-b-2 border-foreground/10",
-            "flex items-center justify-between px-3 sm:px-4 md:px-6",
+            "h-12 border-b border-border/40",
+            "flex items-center justify-between px-4 sm:px-5",
             "sticky top-0 z-40",
-            "bg-background/95 backdrop-blur-xl",
+            "bg-background/80 backdrop-blur-xl",
             "safe-area-top"
           )}>
-            {/* Left - Menu trigger */}
             <SidebarTrigger className={cn(
-              "h-10 w-10",
-              "hover:bg-secondary active:scale-95",
+              "h-9 w-9 rounded-lg",
+              "hover:bg-foreground/[0.04] active:scale-95",
               "transition-all duration-150",
               "flex items-center justify-center",
-              "text-muted-foreground hover:text-foreground",
-              "border-2 border-transparent hover:border-foreground/20"
+              "text-muted-foreground hover:text-foreground"
             )}>
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
             </SidebarTrigger>
-            
-            {/* Right - Actions */}
+
             {user && (
-              <div className="flex items-center gap-1">
-                {/* Sign out - hidden on mobile, shown in bottom nav */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={handleSignOut}
-                      className={cn(
-                        "h-10 w-10 hidden sm:flex",
-                        "hover:bg-destructive/10 hover:text-destructive active:scale-95",
-                        "transition-all duration-150",
-                        "text-muted-foreground"
-                      )}
-                    >
-                      <LogOut className="h-5 w-5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">Sign Out</TooltipContent>
-                </Tooltip>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleSignOut}
+                    className={cn(
+                      "h-9 w-9 rounded-lg hidden sm:flex",
+                      "hover:bg-destructive/10 hover:text-destructive",
+                      "text-muted-foreground/50"
+                    )}
+                  >
+                    <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Chiqish</TooltipContent>
+              </Tooltip>
             )}
           </header>
-          
-          {/* Main Content */}
+
+          {/* Main */}
           <main className={cn(
             "flex-1 overflow-auto scroll-smooth-container scrollbar-thin momentum-scroll",
-            // Add bottom padding for mobile nav
             !hideBottomNav && user && "has-bottom-nav"
           )}>
             <PageTransition>
@@ -87,8 +77,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
             </PageTransition>
           </main>
         </SidebarInset>
-        
-        {/* Mobile Bottom Navigation */}
+
         {!hideBottomNav && <MobileBottomNav />}
       </div>
     </SidebarProvider>
