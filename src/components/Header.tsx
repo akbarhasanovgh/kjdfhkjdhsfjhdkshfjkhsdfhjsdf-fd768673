@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { GraduationCap, LogOut, User, School, Brain, BookOpen, LayoutDashboard, Menu, X } from "lucide-react";
+import { GraduationCap, LogOut, User, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
@@ -50,8 +50,7 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/advisor", label: pt("advisor", "AI Ustoz") },
-                { to: "/learning", label: pt("learn", "Kurslar") },
+                { to: "/explore", label: pt("explore", "Tadqiqot") },
               ].map((item, i) => (
                 <Link 
                   key={item.to} 
@@ -125,8 +124,7 @@ export function Header() {
           {user && (
             <div className="flex items-center gap-0.5">
               {[
-                { to: "/advisor", icon: Brain },
-                { to: "/learning", icon: BookOpen },
+                { to: "/explore", icon: Compass },
               ].map((item) => (
                 <Link key={item.to} to={item.to} {...prefetchOnHover(item.to)}>
                   <Button 
