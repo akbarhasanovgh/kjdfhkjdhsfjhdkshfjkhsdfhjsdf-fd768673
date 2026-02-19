@@ -7,6 +7,13 @@ const corsHeaders = {
 
 const CB_BASE = "https://qbank-api.collegeboard.org/msreportingquestionbank-prod/questionbank";
 
+const CB_HEADERS = {
+  "Content-Type": "application/json",
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "Origin": "https://satsuitequestionbank.collegeboard.org",
+  "Referer": "https://satsuitequestionbank.collegeboard.org/",
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -17,7 +24,7 @@ serve(async (req) => {
     const action = url.searchParams.get("action") || "get-questions";
 
     if (action === "lookup") {
-      const response = await fetch(`${CB_BASE}/lookup`);
+      const response = await fetch(`${CB_BASE}/lookup`, { headers: CB_HEADERS });
       if (!response.ok) throw new Error(`CB lookup returned ${response.status}`);
       const data = await response.json();
       return new Response(JSON.stringify(data), {
@@ -28,22 +35,20 @@ serve(async (req) => {
     if (action === "get-questions") {
       const body = await req.json();
       
-      // Build CB API request body
-      const cbBody: Record<string, unknown> = {};
-      if (body.asmts) cbBody.asmts = body.asmts;
-      if (body.test) cbBody.test = body.test;
-      if (body.domain) cbBody.domain = body.domain;
-      if (body.skill) cbBody.skill = body.skill;
-      if (body.difficulty) cbBody.difficulty = body.difficulty;
-      if (body.calc) cbBody.calc = body.calc;
-      // Include any extra fields
-      if (body.exclude_active) cbBody.exclude_active = body.exclude_active;
+      // Build CB API request body matching the exact format the CB frontend sends
+      const cbBody: Record<string, unknown> = {
+        asmts: body.asmts || "99",
+        test: body.test || "1",
+        domain: body.domain || "",
+        skill: body.skill ?? "",
+        difficulty: Array.isArray(body.difficulty) && body.difficulty.length > 0 ? body.difficulty : [],
+      };
       
       console.log("Requesting CB with body:", JSON.stringify(cbBody));
       
       const response = await fetch(`${CB_BASE}/digital/get-questions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: CB_HEADERS,
         body: JSON.stringify(cbBody),
       });
       
@@ -68,33 +73,43 @@ serve(async (req) => {
     }
 
     if (action === "test") {
-      // Quick test: fetch 1 RW question from domain 1
-      const testBody = {
-        asmts: "99",
-        test: "1",
-        domain: "1",
-        skill: "",
-        difficulty: [],
-      };
+      const results: Record<string, unknown>[] = [];
       
-      console.log("Test request to CB:", JSON.stringify(testBody));
+      // Try multiple body formats to find what works
+      const testBodies = [
+        { label: "all-fields-empty-arrays", body: { asmts: "99", test: "1", domain: "", skill: "", difficulty: [] } },
+        { label: "domain-1-skill-empty", body: { asmts: "99", test: "1", domain: "1", skill: "", difficulty: [] } },
+        { label: "domain-INI-format", body: { asmts: "99", test: "1", domain: "INI", skill: "", difficulty: [] } },
+        { label: "with-difficulty-strings", body: { asmts: "99", test: "1", domain: "", skill: "", difficulty: ["E", "M", "H"] } },
+        { label: "with-difficulty-nums", body: { asmts: "99", test: "1", domain: "", skill: "", difficulty: [1, 2, 3] } },
+        { label: "no-domain-no-skill", body: { asmts: "99", test: "1", difficulty: [] } },
+        { label: "minimal", body: { asmts: "99", test: "1" } },
+      ];
       
-      const response = await fetch(`${CB_BASE}/digital/get-questions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(testBody),
-      });
+      for (const t of testBodies) {
+        try {
+          console.log(`Testing format: ${t.label}`, JSON.stringify(t.body));
+          const response = await fetch(`${CB_BASE}/digital/get-questions`, {
+            method: "POST",
+            headers: CB_HEADERS,
+            body: JSON.stringify(t.body),
+          });
+          const text = await response.text();
+          results.push({
+            label: t.label,
+            status: response.status,
+            preview: text.substring(0, 300),
+          });
+          console.log(`Result for ${t.label}: status=${response.status}, preview=${text.substring(0, 200)}`);
+          
+          // If we got a success, stop trying
+          if (response.ok) break;
+        } catch (err) {
+          results.push({ label: t.label, error: err.message });
+        }
+      }
       
-      const text = await response.text();
-      console.log("Test response status:", response.status);
-      console.log("Test response length:", text.length);
-      console.log("Test response preview:", text.substring(0, 1000));
-      
-      return new Response(JSON.stringify({
-        status: response.status,
-        length: text.length,
-        preview: text.substring(0, 2000),
-      }), {
+      return new Response(JSON.stringify({ results }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
