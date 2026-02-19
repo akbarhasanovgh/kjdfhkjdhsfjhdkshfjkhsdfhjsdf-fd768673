@@ -83,112 +83,110 @@ export default function Index() {
     <Layout>
       {/* Hero Section */}
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-background">
-        <div className="container relative px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
+        
+        {/* ═══ Background ornamental layer ═══ */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          {/* Large mandala — top right */}
+          <motion.svg
+            className="absolute -top-20 -right-20 w-[500px] h-[500px] sm:w-[600px] sm:h-[600px] md:w-[700px] md:h-[700px]"
+            viewBox="0 0 700 700"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 180, repeat: Infinity, ease: "linear" }}
+          >
+            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => (
+              <g key={angle} transform={`rotate(${angle} 350 350)`}>
+                <path d="M350 60 L370 110 L350 160 L330 110 Z" fill="none" stroke="hsl(var(--foreground))" strokeWidth="1" opacity="0.06" />
+                <path d="M340 90 Q350 75 360 90" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.8" opacity="0.08" />
+                <circle cx="350" cy="55" r="3" fill="hsl(var(--primary))" opacity="0.06" />
+              </g>
+            ))}
+            <circle cx="350" cy="350" r="280" fill="none" stroke="hsl(var(--foreground))" strokeWidth="0.5" opacity="0.05" strokeDasharray="6 12" />
+            <circle cx="350" cy="350" r="220" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.04" strokeDasharray="3 9" />
+          </motion.svg>
+
+          {/* Large mandala — bottom left */}
+          <motion.svg
+            className="absolute -bottom-32 -left-32 w-[500px] h-[500px] sm:w-[650px] sm:h-[650px]"
+            viewBox="0 0 650 650"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 200, repeat: Infinity, ease: "linear" }}
+          >
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+              <g key={angle} transform={`rotate(${angle} 325 325)`}>
+                <path d="M325 50 Q345 80 335 110 Q325 95 315 110 Q305 80 325 50" fill="hsl(var(--primary))" opacity="0.05" />
+                <path d="M310 100 L325 70 L340 100" fill="none" stroke="hsl(var(--foreground))" strokeWidth="0.8" opacity="0.06" />
+              </g>
+            ))}
+            <circle cx="325" cy="325" r="260" fill="none" stroke="hsl(var(--foreground))" strokeWidth="0.5" opacity="0.04" />
+          </motion.svg>
+
+          {/* Diamond grid pattern — scattered */}
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1200 800">
+            {[
+              { x: 100, y: 120 }, { x: 200, y: 650 }, { x: 1050, y: 180 },
+              { x: 1100, y: 600 }, { x: 600, y: 80 }, { x: 550, y: 720 },
+              { x: 80, y: 400 }, { x: 1120, y: 380 },
+            ].map(({ x, y }, i) => (
+              <g key={i}>
+                <rect x={x-16} y={y-16} width={32} height={32} fill="none" stroke="hsl(var(--foreground))" strokeWidth="1" opacity="0.05" transform={`rotate(45 ${x} ${y})`} />
+                <rect x={x-8} y={y-8} width={16} height={16} fill="hsl(var(--primary))" opacity="0.04" transform={`rotate(45 ${x} ${y})`} />
+                <rect x={x-3} y={y-3} width={6} height={6} fill="hsl(var(--foreground))" opacity="0.06" transform={`rotate(45 ${x} ${y})`} />
+              </g>
+            ))}
+          </svg>
+
+          {/* Floral vine — left edge */}
+          <motion.svg
+            className="absolute left-0 top-1/4 w-16 h-64 sm:w-24 sm:h-80"
+            viewBox="0 0 80 300"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1.5, delay: 0.5 }}
+          >
+            <path d="M40 0 Q60 50 40 100 Q20 150 40 200 Q60 250 40 300" fill="none" stroke="hsl(var(--foreground))" strokeWidth="1" opacity="0.06" />
+            {[50, 100, 150, 200, 250].map((cy, i) => (
+              <g key={i}>
+                <path d={`M40 ${cy} Q${i % 2 === 0 ? 65 : 15} ${cy - 15} ${i % 2 === 0 ? 55 : 25} ${cy - 25}`} fill="none" stroke="hsl(var(--primary))" strokeWidth="0.8" opacity="0.08" />
+                <circle cx={i % 2 === 0 ? 55 : 25} cy={cy - 25} r="3" fill="hsl(var(--primary))" opacity="0.06" />
+              </g>
+            ))}
+          </motion.svg>
+
+          {/* Floral vine — right edge */}
+          <motion.svg
+            className="absolute right-0 top-1/3 w-16 h-64 sm:w-24 sm:h-80"
+            viewBox="0 0 80 300"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1.5, delay: 0.7 }}
+          >
+            <path d="M40 0 Q20 50 40 100 Q60 150 40 200 Q20 250 40 300" fill="none" stroke="hsl(var(--foreground))" strokeWidth="1" opacity="0.06" />
+            {[50, 100, 150, 200, 250].map((cy, i) => (
+              <g key={i}>
+                <path d={`M40 ${cy} Q${i % 2 === 0 ? 15 : 65} ${cy - 15} ${i % 2 === 0 ? 25 : 55} ${cy - 25}`} fill="none" stroke="hsl(var(--primary))" strokeWidth="0.8" opacity="0.08" />
+                <circle cx={i % 2 === 0 ? 25 : 55} cy={cy - 25} r="3" fill="hsl(var(--primary))" opacity="0.06" />
+              </g>
+            ))}
+          </motion.svg>
+
+          {/* Mascot — background watermark */}
+          <motion.img
+            src={mascotBars}
+            alt=""
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[500px] object-contain opacity-[0.04]"
+            animate={{ y: [0, -10, 0], scale: [1, 1.02, 1] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+
+        {/* ═══ Foreground content ═══ */}
+        <div className="container relative z-10 px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
           <motion.div
             initial="initial"
             animate="animate"
             variants={staggerContainer}
             className="max-w-4xl text-center flex flex-col items-center"
           >
-            {/* Mascot — Uzbek ornamental composition */}
-            <motion.div
-              variants={fadeInUp}
-              className="mb-8 sm:mb-10 relative flex items-center justify-center"
-              style={{ width: "clamp(280px, 50vw, 400px)", height: "clamp(280px, 50vw, 400px)" }}
-            >
-              {/* Outer mandala ring — slow rotation */}
-              <motion.svg
-                className="absolute inset-0 w-full h-full"
-                viewBox="0 0 400 400"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
-              >
-                {/* 8 diamond petals around the ring */}
-                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-                  <g key={angle} transform={`rotate(${angle} 200 200)`}>
-                    <path
-                      d="M200 30 L215 60 L200 90 L185 60 Z"
-                      fill="none"
-                      stroke="hsl(var(--foreground))"
-                      strokeWidth="1.5"
-                      opacity="0.12"
-                    />
-                    <circle cx="200" cy="28" r="2.5" fill="hsl(var(--foreground))" opacity="0.1" />
-                  </g>
-                ))}
-                {/* Ornamental circle border */}
-                <circle cx="200" cy="200" r="175" fill="none" stroke="hsl(var(--foreground))" strokeWidth="1" opacity="0.08" strokeDasharray="4 8" />
-              </motion.svg>
-
-              {/* Inner arabesque ring — counter rotation */}
-              <motion.svg
-                className="absolute w-[75%] h-[75%]"
-                viewBox="0 0 300 300"
-                animate={{ rotate: -360 }}
-                transition={{ duration: 80, repeat: Infinity, ease: "linear" }}
-              >
-                {/* 6 floral arch motifs */}
-                {[0, 60, 120, 180, 240, 300].map((angle) => (
-                  <g key={angle} transform={`rotate(${angle} 150 150)`}>
-                    <path
-                      d="M150 20 Q165 40 155 55 Q150 45 145 55 Q135 40 150 20"
-                      fill="hsl(var(--primary))"
-                      opacity="0.15"
-                    />
-                    <path
-                      d="M140 50 Q150 35 160 50"
-                      fill="none"
-                      stroke="hsl(var(--primary))"
-                      strokeWidth="1"
-                      opacity="0.2"
-                    />
-                  </g>
-                ))}
-                <circle cx="150" cy="150" r="125" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.8" opacity="0.1" />
-              </motion.svg>
-
-              {/* Corner diamond ornaments — static */}
-              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 400">
-                {/* 4 corner diamond clusters */}
-                {[
-                  { x: 55, y: 55 },
-                  { x: 345, y: 55 },
-                  { x: 55, y: 345 },
-                  { x: 345, y: 345 },
-                ].map(({ x, y }, i) => (
-                  <g key={i}>
-                    <rect
-                      x={x - 12} y={y - 12} width={24} height={24}
-                      fill="none" stroke="hsl(var(--foreground))" strokeWidth="1.2" opacity="0.08"
-                      transform={`rotate(45 ${x} ${y})`}
-                    />
-                    <rect
-                      x={x - 6} y={y - 6} width={12} height={12}
-                      fill="hsl(var(--primary))" opacity="0.08"
-                      transform={`rotate(45 ${x} ${y})`}
-                    />
-                  </g>
-                ))}
-              </svg>
-
-              {/* Pulsing glow behind mascot */}
-              <motion.div
-                className="absolute w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-primary/5"
-                animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.6, 0.3] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              />
-
-              {/* The mascot image */}
-              <motion.img
-                src={mascotBars}
-                alt="Bars — Sher va Quyosh"
-                className="relative z-10 w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 object-contain"
-                style={{ filter: "drop-shadow(0 8px 24px rgba(0,0,0,0.12))" }}
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              />
-            </motion.div>
-
             {/* Badge */}
             <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
               <div className={cn(
@@ -227,7 +225,6 @@ export default function Index() {
                 </motion.div>
               </Link>
             </motion.div>
-
           </motion.div>
         </div>
       </section>
