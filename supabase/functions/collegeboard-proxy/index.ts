@@ -7,6 +7,39 @@ const corsHeaders = {
 
 const CB_BASE = "https://qbank-api.collegeboard.org/msreportingquestionbank-prod/questionbank";
 
+const CB_HEADERS_JSON = {
+  Accept: "application/json, text/plain, */*",
+  "Accept-Language": "en-US,en;q=0.5",
+  "Content-Type": "application/json",
+  Referer: "https://satsuitequestionbank.collegeboard.org/",
+};
+
+async function fetchQuestionDetail(externalId: string, ibn?: string | null) {
+  const res = await fetch(`${CB_BASE}/digital/get-question`, {
+    method: "POST",
+    headers: CB_HEADERS_JSON,
+    body: JSON.stringify({ external_id: externalId }),
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+    if (data?.type) return data;
+  } else {
+    await res.text().catch(() => {});
+  }
+
+  // Fallback: try ibn-based disclosed JSON
+  if (ibn) {
+    const fallback = await fetch(`https://saic.collegeboard.org/disclosed/${ibn}.json`, {
+      headers: { Accept: "application/json, text/plain, */*" },
+    });
+    if (fallback.ok) return fallback.json();
+    await fallback.text().catch(() => {});
+  }
+
+  return null;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -19,10 +52,7 @@ serve(async (req) => {
     // ── LOOKUP ──
     if (action === "lookup") {
       const response = await fetch(`${CB_BASE}/lookup`, {
-        headers: {
-          Accept: "application/json, text/plain, */*",
-          "Accept-Language": "en-US,en;q=0.5",
-        },
+        headers: { Accept: "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.5" },
       });
       if (!response.ok) throw new Error(`CB lookup returned ${response.status}`);
       const data = await response.json();
@@ -31,19 +61,14 @@ serve(async (req) => {
       });
     }
 
-    // ── GET-QUESTIONS (list of question IDs for a test/section/domain) ──
+    // ── GET-QUESTIONS (list only, no details) ──
     if (action === "get-questions") {
       const body = await req.json();
-
-      // Build the body exactly like the working script:
-      // { asmtEventId: number, test: number, domain: "comma,separated,primaryClassCd" }
       const cbBody = {
-        asmtEventId: parseInt(String(body.asmtEventId || body.asmts || "99")),
+        asmtEventId: parseInt(String(body.asmtEventId || "99")),
         test: parseInt(String(body.test || "1")),
         domain: body.domain || "",
       };
-
-      console.log("Requesting CB get-questions with body:", JSON.stringify(cbBody));
 
       const response = await fetch(`${CB_BASE}/digital/get-questions`, {
         method: "POST",
@@ -57,8 +82,6 @@ serve(async (req) => {
       });
 
       const responseText = await response.text();
-      console.log("CB get-questions status:", response.status, "preview:", responseText.substring(0, 300));
-
       if (!response.ok) {
         throw new Error(`CB get-questions returned ${response.status}: ${responseText.substring(0, 500)}`);
       }
@@ -73,51 +96,46 @@ serve(async (req) => {
       });
     }
 
-    // ── GET-QUESTION (single question detail by external_id) ──
+    // ── BATCH-DETAILS: fetch details for multiple questions at once ──
+    if (action === "batch-details") {
+      const body = await req.json();
+      const items: { external_id: string; ibn?: string }[] = body.items || [];
+
+      if (items.length === 0) {
+        return new Response(JSON.stringify([]), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Fetch in parallel with concurrency limit of 10
+      const CONCURRENCY = 10;
+      const results: (Record<string, unknown> | null)[] = new Array(items.length).fill(null);
+
+      for (let i = 0; i < items.length; i += CONCURRENCY) {
+        const batch = items.slice(i, i + CONCURRENCY);
+        const promises = batch.map((item, batchIdx) =>
+          fetchQuestionDetail(item.external_id, item.ibn)
+            .then((detail) => { results[i + batchIdx] = detail; })
+            .catch(() => { results[i + batchIdx] = null; })
+        );
+        await Promise.all(promises);
+      }
+
+      return new Response(JSON.stringify(results), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── GET-QUESTION (single, kept for backward compat) ──
     if (action === "get-question") {
       const body = await req.json();
       const externalId = body.external_id;
       if (!externalId) throw new Error("external_id is required");
 
-      const response = await fetch(`${CB_BASE}/digital/get-question`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json, text/plain, */*",
-          "Accept-Language": "en-US,en;q=0.5",
-          "Content-Type": "application/json",
-          Referer: "https://satsuitequestionbank.collegeboard.org/",
-        },
-        body: JSON.stringify({ external_id: externalId }),
-      });
+      const detail = await fetchQuestionDetail(externalId, body.ibn);
+      if (!detail) throw new Error("Failed to fetch question detail");
 
-      const responseText = await response.text();
-      console.log("CB get-question status:", response.status);
-
-      if (!response.ok) {
-        // Fallback: try ibn-based disclosed JSON
-        if (body.ibn) {
-          const fallback = await fetch(`https://saic.collegeboard.org/disclosed/${body.ibn}.json`, {
-            headers: {
-              Accept: "application/json, text/plain, */*",
-              "Accept-Language": "en-US,en;q=0.5",
-            },
-          });
-          if (fallback.ok) {
-            const fallbackData = await fallback.json();
-            return new Response(JSON.stringify(fallbackData), {
-              headers: { ...corsHeaders, "Content-Type": "application/json" },
-            });
-          }
-        }
-        throw new Error(`CB get-question returned ${response.status}: ${responseText.substring(0, 500)}`);
-      }
-
-      let data;
-      try { data = JSON.parse(responseText); } catch {
-        throw new Error(`CB returned non-JSON: ${responseText.substring(0, 200)}`);
-      }
-
-      return new Response(JSON.stringify(data), {
+      return new Response(JSON.stringify(detail), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

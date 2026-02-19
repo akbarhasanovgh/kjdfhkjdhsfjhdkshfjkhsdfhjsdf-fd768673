@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator, GraduationCap } from "lucide-react";
+import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator, GraduationCap, Filter } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -55,8 +55,37 @@ function DomainAccordion({ domain, count, onStart, accentColor }: DomainAccordio
   );
 }
 
+function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onChange: (v: DifficultyFilter) => void }) {
+  const options: { label: string; code: DifficultyFilter; color: string }[] = [
+    { label: "All", code: null, color: "bg-foreground text-background" },
+    { label: "Easy", code: "E", color: "bg-green-brand text-white" },
+    { label: "Medium", code: "M", color: "bg-yellow-brand text-foreground" },
+    { label: "Hard", code: "H", color: "bg-coral text-white" },
+  ];
+  return (
+    <div className="flex items-center gap-2 mb-4">
+      <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+      {options.map((opt) => (
+        <button
+          key={opt.label}
+          onClick={() => onChange(opt.code)}
+          className={cn(
+            "px-3 py-1.5 text-xs font-bold uppercase border-2 transition-all",
+            value === opt.code
+              ? `${opt.color} border-foreground shadow-brutal-sm`
+              : "bg-secondary text-muted-foreground border-foreground/20 hover:border-foreground/40"
+          )}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type ExamView = "home" | "sat-english" | "sat-math" | "cb-english" | "cb-math" | "results";
 type ActiveDomain = string | null;
+type DifficultyFilter = "E" | "M" | "H" | null;
 
 export default function MockTestsPage() {
   const pt = usePT("tests");
@@ -70,6 +99,7 @@ export default function MockTestsPage() {
   const [cbDomainId, setCbDomainId] = useState<string | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
   const [cbSkillId, setCbSkillId] = useState<string | null>(null);
+  const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
 
   const { data: englishData, isLoading: englishLoading } = usePineSATCounts("ENGLISH");
   const { data: mathData, isLoading: mathLoading } = usePineSATCounts("MATH");
@@ -77,7 +107,7 @@ export default function MockTestsPage() {
   
   // CB data
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
-  const { data: cbQuestions, isLoading: cbQuestionsLoading } = useCBQuestions(cbTest, cbDomainId, cbSkillId);
+  const { data: cbQuestions, isLoading: cbQuestionsLoading } = useCBQuestions(cbTest, cbDomainId, cbDifficulty);
 
   const totalEnglish = englishData?.total || 0;
   const englishCounts = englishData?.counts || {};
@@ -101,6 +131,7 @@ export default function MockTestsPage() {
     setCbDomainId(null);
     setCbDomainName("");
     setCbSkillId(null);
+    setCbDifficulty(null);
   };
 
   if (!user) {
@@ -210,6 +241,7 @@ export default function MockTestsPage() {
             </div>
           </div>
           <div className="max-w-4xl mx-auto px-4 py-6">
+            <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
             {cbLookupLoading ? (
               <div className="flex items-center justify-center py-10">
                 <Loader2 className="h-6 w-6 animate-spin mr-2" />
@@ -268,6 +300,7 @@ export default function MockTestsPage() {
             </div>
           </div>
           <div className="max-w-4xl mx-auto px-4 py-6">
+            <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
             {cbLookupLoading ? (
               <div className="flex items-center justify-center py-10">
                 <Loader2 className="h-6 w-6 animate-spin mr-2" />
