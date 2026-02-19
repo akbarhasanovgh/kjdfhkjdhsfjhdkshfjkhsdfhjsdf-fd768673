@@ -151,13 +151,7 @@ export default function Index() {
               {tx.hero_line3 || "YO'L OCHING"}
             </motion.h1>
 
-            {/* Subtitle */}
-            <motion.p 
-              variants={fadeInUp}
-              className="text-lg sm:text-xl text-muted-foreground max-w-xl mb-10 sm:mb-14 leading-relaxed"
-            >
-              {tx.hero_subtitle || "Sun'iy intellekt yordamida o'zingizga mos universitetni toping, shaxsiy yo'l xaritangizni tuzing va muvaffaqiyatga erishish uchun tayyorlaning."}
-            </motion.p>
+
 
             {/* CTA */}
             <motion.div 
