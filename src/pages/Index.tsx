@@ -82,43 +82,8 @@ export default function Index() {
     <Layout>
       {/* Hero Section */}
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-background">
-        {/* Geometric Background Elements */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {/* Large circle - coral */}
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute -top-20 -right-20 sm:top-10 sm:right-10 w-48 h-48 sm:w-80 sm:h-80 md:w-[400px] md:h-[400px] rounded-full bg-coral/90"
-          />
-          
-          {/* Blue rectangle */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-1/3 -left-10 w-40 sm:w-60 md:w-80 h-8 sm:h-12 bg-blue-brand origin-left"
-          />
-          
-          {/* Yellow pill shape */}
-          <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-20 right-10 sm:right-20 w-20 sm:w-32 h-48 sm:h-64 rounded-full bg-yellow-brand"
-          />
-          
-          {/* Small circles */}
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.8 }}
-            className="absolute top-1/2 left-1/4 w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-pink-brand hidden sm:block"
-          />
-          
-          {/* Grid pattern overlay */}
-          <div className="absolute inset-0 bg-grid-pattern opacity-30" />
-        </div>
+
+
         
         <div className="container relative px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
           <motion.div
