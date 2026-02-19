@@ -50,7 +50,6 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/explore/universities", label: pt("universities", "Universitetlar") },
                 { to: "/advisor", label: pt("advisor", "AI Ustoz") },
                 { to: "/learning", label: pt("learn", "Kurslar") },
               ].map((item, i) => (
@@ -93,14 +92,6 @@ export function Header() {
             </>
           ) : (
             <>
-              <Link to="/explore/universities">
-                <Button 
-                  variant="ghost" 
-                  className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
-                >
-                  {pt("universities", "Universitetlar")}
-                </Button>
-              </Link>
               <Link to="/auth">
                 <Button 
                   variant="ghost" 
@@ -134,7 +125,6 @@ export function Header() {
           {user && (
             <div className="flex items-center gap-0.5">
               {[
-                { to: "/explore/universities", icon: School },
                 { to: "/advisor", icon: Brain },
                 { to: "/learning", icon: BookOpen },
               ].map((item) => (
