@@ -1,7 +1,7 @@
 import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useUserBadges } from "@/hooks/useBadges";
-import { useLearningProgressStats } from "@/hooks/useLearningProgress";
+
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAutoAwardBadges } from "@/hooks/useAutoAwardBadges";
 import { useAuth } from "@/lib/auth";
@@ -96,7 +96,7 @@ export default function Profile() {
   const { user } = useAuth();
   const { profile, isLoading, updateProfile } = useProfile();
   const { data: userBadges } = useUserBadges();
-  const { data: progressStats, isLoading: loadingProgress } = useLearningProgressStats();
+  
   const { tier, getLimits } = useSubscription();
   const limits = getLimits();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -538,34 +538,13 @@ export default function Profile() {
                     </div>
                     O'rganish jarayoni
                   </h3>
-                  {loadingProgress ? (
-                    <div className="text-center py-6 text-muted-foreground text-xs">Yuklanmoqda...</div>
-                  ) : (
-                    <div className="grid grid-cols-3 gap-3">
-                      {[
-                        { icon: PlayCircle, label: "Videolar", value: progressStats?.totalVideosCompleted || 0, color: "bg-coral" },
-                        { icon: Clock, label: "Vaqt", value: formatHours(progressStats?.totalWatchedMinutes || 0), color: "bg-blue-brand" },
-                        { icon: BookOpen, label: "Davom", value: progressStats?.coursesInProgress || 0, color: "bg-yellow-brand" },
-                      ].map(stat => (
-                        <div key={stat.label} className="border-2 border-foreground p-3 text-center bg-secondary/50">
-                          <div className={cn("w-8 h-8 mx-auto mb-2 flex items-center justify-center border border-foreground", stat.color)}>
-                            <stat.icon className="h-4 w-4 text-white" />
-                          </div>
-                          <div className="text-2xl font-black">{stat.value}</div>
-                          <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{stat.label}</div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {(progressStats?.totalVideosCompleted || 0) === 0 && !loadingProgress && (
-                    <div className="mt-4 text-center">
-                      <Link to="/learning">
-                        <Button size="sm" className="h-9 text-xs font-bold uppercase bg-green-brand text-white border border-foreground">
-                          <PlayCircle className="h-3 w-3 mr-1.5" /> O'rganishni boshlash
-                        </Button>
-                      </Link>
-                    </div>
-                  )}
+                  <div className="text-center py-4">
+                    <Link to="/learning">
+                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-green-brand text-white border border-foreground">
+                        <PlayCircle className="h-3 w-3 mr-1.5" /> O'rganishni boshlash
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </motion.div>
