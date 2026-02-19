@@ -35,6 +35,35 @@ interface CBQuestionListItem {
   [key: string]: any;
 }
 
+// Strip HTML tags and decode common entities
+function stripHtml(html: string): string {
+  if (!html) return "";
+  // Decode HTML entities
+  const txt = html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&ldquo;/g, "\u201C")
+    .replace(/&rdquo;/g, "\u201D")
+    .replace(/&lsquo;/g, "\u2018")
+    .replace(/&rsquo;/g, "\u2019")
+    .replace(/&mdash;/g, "\u2014")
+    .replace(/&ndash;/g, "\u2013")
+    .replace(/&hellip;/g, "\u2026")
+    .replace(/&eacute;/g, "\u00E9")
+    .replace(/&Aacute;/g, "\u00C1")
+    .replace(/&oacute;/g, "\u00F3")
+    .replace(/&iacute;/g, "\u00ED")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return txt;
+}
+
 // CB question detail (from get-question)
 interface CBQuestionDetail {
   type?: string;
@@ -96,11 +125,11 @@ function normalizeDetail(q: CBQuestionDetail): NormalizedQuestion | null {
       domain: q.domain || "",
       skill: q.skill || q.domain || "",
       difficulty: (q.difficulty || "medium").toLowerCase(),
-      question_text: q.stem || "",
-      passage_text: q.stimulus || "",
-      options,
+      question_text: stripHtml(q.stem || ""),
+      passage_text: stripHtml(q.stimulus || ""),
+      options: options.map(stripHtml),
       correct_answer: correctIndex >= 0 ? correctIndex : 0,
-      explanation: q.rationale || "",
+      explanation: stripHtml(q.rationale || ""),
     };
   } catch {
     return null;
