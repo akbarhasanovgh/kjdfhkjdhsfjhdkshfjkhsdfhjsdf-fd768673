@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import mascotHumo from "@/assets/mascot-humo.png";
+import mascotBars from "@/assets/mascot-bars.png";
 import { Layout } from "@/components/Layout";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
@@ -96,8 +96,8 @@ export default function Index() {
               className="mb-6 sm:mb-8"
             >
               <motion.img
-                src={mascotHumo}
-                alt="EduPath Humo mascot"
+                src={mascotBars}
+                alt="EduPath Bars mascot"
                 className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain drop-shadow-lg"
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
