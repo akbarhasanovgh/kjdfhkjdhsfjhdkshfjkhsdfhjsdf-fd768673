@@ -90,17 +90,31 @@ export default function Index() {
             variants={staggerContainer}
             className="max-w-4xl text-center flex flex-col items-center"
           >
-            {/* Mascot */}
+            {/* Mascot — Bauhaus composition */}
             <motion.div
               variants={fadeInUp}
-              className="mb-6 sm:mb-8"
+              className="mb-8 sm:mb-10 relative flex items-center justify-center"
             >
+              {/* Geometric frame elements */}
+              <motion.div
+                className="absolute w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 border-2 border-foreground/10 rounded-full"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+              />
+              <motion.div
+                className="absolute w-52 h-52 sm:w-64 sm:h-64 md:w-72 md:h-72 border border-foreground/5 rounded-full"
+                animate={{ rotate: -360 }}
+                transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+              />
+              
+              {/* The mascot image */}
               <motion.img
                 src={mascotBars}
-                alt="EduPath Bars mascot"
-                className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain drop-shadow-lg"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                alt="Bars — Sher va Quyosh"
+                className="relative z-10 w-40 h-40 sm:w-52 sm:h-52 md:w-60 md:h-60 object-contain"
+                style={{ filter: "drop-shadow(0 8px 24px rgba(0,0,0,0.12))" }}
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               />
             </motion.div>
 
