@@ -67,6 +67,7 @@ const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 
 // Interactive pages
+const InteractivePage = lazy(() => import("./pages/InteractivePage"));
 const BattlePage = lazy(() => import("./pages/interactive/BattlePage"));
 
 // Memoized protected route to prevent re-renders
@@ -129,6 +130,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
       
       {/* Interactive */}
+      <Route path="/interactive" element={<ProtectedRoute><SuspenseWrapper><InteractivePage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/interactive/battle" element={<ProtectedRoute><SuspenseWrapper><BattlePage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Legal */}
