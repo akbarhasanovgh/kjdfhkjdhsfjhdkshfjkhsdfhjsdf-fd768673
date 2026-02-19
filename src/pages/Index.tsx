@@ -90,28 +90,99 @@ export default function Index() {
             variants={staggerContainer}
             className="max-w-4xl text-center flex flex-col items-center"
           >
-            {/* Mascot — Bauhaus composition */}
+            {/* Mascot — Uzbek ornamental composition */}
             <motion.div
               variants={fadeInUp}
               className="mb-8 sm:mb-10 relative flex items-center justify-center"
+              style={{ width: "clamp(280px, 50vw, 400px)", height: "clamp(280px, 50vw, 400px)" }}
             >
-              {/* Geometric frame elements */}
-              <motion.div
-                className="absolute w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 border-2 border-foreground/10 rounded-full"
+              {/* Outer mandala ring — slow rotation */}
+              <motion.svg
+                className="absolute inset-0 w-full h-full"
+                viewBox="0 0 400 400"
                 animate={{ rotate: 360 }}
-                transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-              />
-              <motion.div
-                className="absolute w-52 h-52 sm:w-64 sm:h-64 md:w-72 md:h-72 border border-foreground/5 rounded-full"
+                transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
+              >
+                {/* 8 diamond petals around the ring */}
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+                  <g key={angle} transform={`rotate(${angle} 200 200)`}>
+                    <path
+                      d="M200 30 L215 60 L200 90 L185 60 Z"
+                      fill="none"
+                      stroke="hsl(var(--foreground))"
+                      strokeWidth="1.5"
+                      opacity="0.12"
+                    />
+                    <circle cx="200" cy="28" r="2.5" fill="hsl(var(--foreground))" opacity="0.1" />
+                  </g>
+                ))}
+                {/* Ornamental circle border */}
+                <circle cx="200" cy="200" r="175" fill="none" stroke="hsl(var(--foreground))" strokeWidth="1" opacity="0.08" strokeDasharray="4 8" />
+              </motion.svg>
+
+              {/* Inner arabesque ring — counter rotation */}
+              <motion.svg
+                className="absolute w-[75%] h-[75%]"
+                viewBox="0 0 300 300"
                 animate={{ rotate: -360 }}
-                transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 80, repeat: Infinity, ease: "linear" }}
+              >
+                {/* 6 floral arch motifs */}
+                {[0, 60, 120, 180, 240, 300].map((angle) => (
+                  <g key={angle} transform={`rotate(${angle} 150 150)`}>
+                    <path
+                      d="M150 20 Q165 40 155 55 Q150 45 145 55 Q135 40 150 20"
+                      fill="hsl(var(--primary))"
+                      opacity="0.15"
+                    />
+                    <path
+                      d="M140 50 Q150 35 160 50"
+                      fill="none"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth="1"
+                      opacity="0.2"
+                    />
+                  </g>
+                ))}
+                <circle cx="150" cy="150" r="125" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.8" opacity="0.1" />
+              </motion.svg>
+
+              {/* Corner diamond ornaments — static */}
+              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 400">
+                {/* 4 corner diamond clusters */}
+                {[
+                  { x: 55, y: 55 },
+                  { x: 345, y: 55 },
+                  { x: 55, y: 345 },
+                  { x: 345, y: 345 },
+                ].map(({ x, y }, i) => (
+                  <g key={i}>
+                    <rect
+                      x={x - 12} y={y - 12} width={24} height={24}
+                      fill="none" stroke="hsl(var(--foreground))" strokeWidth="1.2" opacity="0.08"
+                      transform={`rotate(45 ${x} ${y})`}
+                    />
+                    <rect
+                      x={x - 6} y={y - 6} width={12} height={12}
+                      fill="hsl(var(--primary))" opacity="0.08"
+                      transform={`rotate(45 ${x} ${y})`}
+                    />
+                  </g>
+                ))}
+              </svg>
+
+              {/* Pulsing glow behind mascot */}
+              <motion.div
+                className="absolute w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-primary/5"
+                animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.6, 0.3] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
               />
-              
+
               {/* The mascot image */}
               <motion.img
                 src={mascotBars}
                 alt="Bars — Sher va Quyosh"
-                className="relative z-10 w-40 h-40 sm:w-52 sm:h-52 md:w-60 md:h-60 object-contain"
+                className="relative z-10 w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 object-contain"
                 style={{ filter: "drop-shadow(0 8px 24px rgba(0,0,0,0.12))" }}
                 animate={{ y: [0, -6, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
