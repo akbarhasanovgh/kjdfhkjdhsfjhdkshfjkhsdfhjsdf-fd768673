@@ -20,7 +20,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer } from "@/components/learning/MathRenderer";
 
-// Detects if a question references "underlined" text and underlines the matching portion in the passage
+// Detects if a question references "underlined" text and underlines the matching portion in the passage.
+// Only shows underline if we actually find the option text IN the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
   const mentionsUnderline = /underline/i.test(question);
 
@@ -53,8 +54,6 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
     const normalizedOpt = normalize(trimmed);
     const fuzzyIdx = normalizedPassage.indexOf(normalizedOpt);
     if (fuzzyIdx !== -1 && trimmed.length > bestMatch.length) {
-      // Map normalized position back to original passage
-      let charCount = 0;
       let origStart = -1;
       for (let i = 0; i < passage.length; i++) {
         const normalized = normalize(passage.slice(0, i + 1));
@@ -71,6 +70,7 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
     }
   }
 
+  // If no match found, DON'T show any underline — avoids "choose underlined" with nothing underlined
   if (bestStart === -1 || !bestMatch) {
     return <>{passage}</>;
   }
