@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { NormalizedQuestion } from "./usePineSAT";
 
-const CB_BASE = "https://qbank-api.collegeboard.org/msreportingquestionbank-prod/questionbank";
-
 // CB lookup response types
 export interface CBSkill {
   text: string;
@@ -28,43 +26,69 @@ export interface CBLookupData {
   };
 }
 
-// CB question response - based on common patterns from EQB
-interface CBAnswerOption {
-  id: string;
-  content: string;
+// CB question list item (from get-questions)
+interface CBQuestionListItem {
+  external_id: string;
+  ibn?: string;
+  uId?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
 }
 
-interface CBQuestionItem {
-  external_id?: string;
-  id?: string;
+// CB question detail (from get-question)
+interface CBQuestionDetail {
+  type?: string;
   stem?: string;
   stimulus?: string;
-  answerOptions?: CBAnswerOption[];
+  answerOptions?: { id: string; content: string }[];
   correct_answer?: string[];
   rationale?: string;
   difficulty?: string;
   domain?: string;
   skill?: string;
-  primaryClassCd?: string;
-  keys?: { id: string }[];
+  keys?: (string | { id: string })[];
+  external_id?: string;
+  id?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
 
-// Normalize CB question to our standard format
-function normalizeCBQuestion(q: CBQuestionItem): NormalizedQuestion | null {
+const proxyUrl = () => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/collegeboard-proxy`;
+
+async function proxyFetch(action: string, body?: unknown) {
+  const res = await fetch(`${proxyUrl()}?action=${action}`, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      "Content-Type": "application/json",
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const err = await res.text().catch(() => "");
+    throw new Error(`Proxy error ${res.status}: ${err.substring(0, 200)}`);
+  }
+  return res.json();
+}
+
+// Normalize a detailed CB question into our format
+function normalizeDetail(q: CBQuestionDetail): NormalizedQuestion | null {
   try {
     const options = q.answerOptions?.map((o) => o.content) || [];
     if (options.length === 0) return null;
 
-    // Find correct answer index
     let correctIndex = 0;
     if (q.keys && q.keys.length > 0) {
-      const correctId = q.keys[0].id;
+      const correctKey = q.keys[0];
+      // keys can be string IDs or objects with .id
+      const correctId = typeof correctKey === "string" ? correctKey : (correctKey as { id: string }).id;
       correctIndex = q.answerOptions?.findIndex((o) => o.id === correctId) ?? 0;
     } else if (q.correct_answer && q.correct_answer.length > 0) {
-      const correctId = q.correct_answer[0];
-      correctIndex = q.answerOptions?.findIndex((o) => o.id === correctId) ?? 0;
+      // correct_answer is letter-based ["B"] – convert to index
+      const letter = q.correct_answer[0];
+      const letterIndex = "ABCD".indexOf(letter.toUpperCase());
+      correctIndex = letterIndex >= 0 ? letterIndex : 0;
     }
 
     return {
@@ -83,106 +107,65 @@ function normalizeCBQuestion(q: CBQuestionItem): NormalizedQuestion | null {
   }
 }
 
-// Try fetching via edge function proxy first, fall back to direct
-async function fetchCB(path: string, method: "GET" | "POST" = "GET", body?: unknown) {
-  // Try via edge function proxy
-  const proxyUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/collegeboard-proxy`;
-  
-  try {
-    const proxyResponse = await fetch(
-      method === "GET" ? `${proxyUrl}?action=${path}` : `${proxyUrl}?action=${path}`,
-      {
-        method: body ? "POST" : "GET",
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          "Content-Type": "application/json",
-        },
-        body: body ? JSON.stringify(body) : undefined,
-      }
-    );
-    if (proxyResponse.ok) {
-      return proxyResponse.json();
-    }
-  } catch {
-    // Proxy failed, try direct
-  }
-
-  // Direct call (may fail due to CORS)
-  if (path === "lookup") {
-    const response = await fetch(`${CB_BASE}/lookup`);
-    if (!response.ok) throw new Error(`CB API error: ${response.status}`);
-    return response.json();
-  }
-
-  if (path === "get-questions") {
-    const response = await fetch(`${CB_BASE}/digital/get-questions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!response.ok) throw new Error(`CB API error: ${response.status}`);
-    return response.json();
-  }
-
-  throw new Error(`Unknown CB path: ${path}`);
-}
-
 // Fetch lookup data (domains, skills, difficulties)
 export function useCBLookup() {
   return useQuery<CBLookupData>({
     queryKey: ["cb-lookup"],
-    queryFn: () => fetchCB("lookup"),
+    queryFn: () => proxyFetch("lookup"),
     staleTime: 30 * 60 * 1000,
     retry: 2,
   });
 }
 
 // Fetch questions from College Board
+// test: "rw" (R&W section, test=1) or "math" (test=2)
+// domainCds: comma-separated primaryClassCd values for the domain(s)
+// asmtEventId: assessment event id (default 99 = SAT)
 export function useCBQuestions(
   test: "rw" | "math" | null,
-  domainId: string | null,
-  skillId?: string | null
+  domainCds: string | null,
+  _skillId?: string | null, // skills are baked into domain filtering on CB side
+  asmtEventId: number = 99
 ) {
   return useQuery({
-    queryKey: ["cb-questions", test, domainId, skillId],
+    queryKey: ["cb-questions", test, domainCds, asmtEventId],
     queryFn: async (): Promise<NormalizedQuestion[]> => {
-      const body: Record<string, unknown> = {
-        asmts: "99", // SAT
-        test: test === "math" ? "2" : "1",
+      // Step 1: Get question list (external_ids)
+      const listBody = {
+        asmtEventId,
+        test: test === "math" ? 2 : 1,
+        domain: domainCds || "",
       };
-      if (domainId) body.domain = domainId;
-      if (skillId) body.skill = skillId;
-      body.difficulty = [];
 
-      const data = await fetchCB("get-questions", "POST", body);
+      const questionList: CBQuestionListItem[] = await proxyFetch("get-questions", listBody);
 
-      // Parse response - CB returns various formats
-      let rawQuestions: CBQuestionItem[] = [];
-      if (Array.isArray(data)) {
-        rawQuestions = data;
-      } else if (data?.questions) {
-        rawQuestions = data.questions;
-      } else if (data?.data) {
-        rawQuestions = data.data;
-      } else if (data?.lookupData) {
-        // This is a lookup response, not questions
-        rawQuestions = [];
-      } else {
-        // Try to find any array in the response
-        for (const key of Object.keys(data || {})) {
-          if (Array.isArray(data[key])) {
-            rawQuestions = data[key];
-            break;
+      if (!Array.isArray(questionList) || questionList.length === 0) {
+        return [];
+      }
+
+      // Step 2: Fetch details for each question (batch with concurrency limit)
+      const BATCH_SIZE = 8;
+      const results: NormalizedQuestion[] = [];
+
+      for (let i = 0; i < questionList.length; i += BATCH_SIZE) {
+        const batch = questionList.slice(i, i + BATCH_SIZE);
+        const details = await Promise.allSettled(
+          batch.map((q) =>
+            proxyFetch("get-question", { external_id: q.external_id, ibn: q.ibn })
+          )
+        );
+
+        for (const d of details) {
+          if (d.status === "fulfilled") {
+            const normalized = normalizeDetail(d.value as CBQuestionDetail);
+            if (normalized) results.push(normalized);
           }
         }
       }
 
-      return rawQuestions
-        .map(normalizeCBQuestion)
-        .filter((q): q is NormalizedQuestion => q !== null);
+      return results;
     },
-    enabled: !!test && !!domainId,
-    staleTime: 5 * 60 * 1000,
+    enabled: !!test && !!domainCds,
+    staleTime: 10 * 60 * 1000,
   });
 }

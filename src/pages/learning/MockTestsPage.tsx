@@ -225,7 +225,7 @@ export default function MockTestsPage() {
                     {domain.skill.map((skill) => (
                       <button
                         key={skill.id}
-                        onClick={() => startCBDomain("rw", domain.id, `${domain.text} — ${skill.text}`, skill.id)}
+                        onClick={() => startCBDomain("rw", domain.primaryClassCd, `${domain.text} — ${skill.text}`, skill.id)}
                         className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
                       >
                         <span className="text-sm text-left">{skill.text}</span>
@@ -233,7 +233,7 @@ export default function MockTestsPage() {
                       </button>
                     ))}
                     <button
-                      onClick={() => startCBDomain("rw", domain.id, domain.text)}
+                      onClick={() => startCBDomain("rw", domain.primaryClassCd, domain.text)}
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
                       <span className="font-bold text-sm text-green-brand">Hammasi</span>
@@ -283,7 +283,7 @@ export default function MockTestsPage() {
                     {domain.skill.map((skill) => (
                       <button
                         key={skill.id}
-                        onClick={() => startCBDomain("math", domain.id, `${domain.text} — ${skill.text}`, skill.id)}
+                        onClick={() => startCBDomain("math", domain.primaryClassCd, `${domain.text} — ${skill.text}`, skill.id)}
                         className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
                       >
                         <span className="text-sm text-left">{skill.text}</span>
@@ -291,7 +291,7 @@ export default function MockTestsPage() {
                       </button>
                     ))}
                     <button
-                      onClick={() => startCBDomain("math", domain.id, domain.text)}
+                      onClick={() => startCBDomain("math", domain.primaryClassCd, domain.text)}
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
                       <span className="font-bold text-sm text-orange-500">Hammasi</span>
