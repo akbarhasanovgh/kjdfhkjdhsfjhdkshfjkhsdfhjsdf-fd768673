@@ -775,7 +775,7 @@ ${plainTextEssay}
                   <Link to="/pricing">
                     <Button className="gap-2 bg-yellow-brand text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                       <Lock className="h-4 w-4" />
-                      KO'PROQ YARATISH UCHUN OBUNA BO'LING!
+                      KO'PROQ YARATISH UCHUN OBUNA OLING!
                     </Button>
                   </Link>
                 )}
