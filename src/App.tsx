@@ -19,11 +19,8 @@ import NotFound from "./pages/NotFound";
 const Profile = lazy(() => import("./pages/Profile"));
 const Advisor = lazy(() => import("./pages/Advisor"));
 
-// Explore pages
-const UniversitiesPage = lazy(() => import("./pages/explore/UniversitiesPage"));
-
-const ScholarshipsPage = lazy(() => import("./pages/explore/ScholarshipsPage"));
-const ExtracurricularsPage = lazy(() => import("./pages/ExtracurricularsPage"));
+// Explore page (merged)
+const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
@@ -102,13 +99,13 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/" element={<Index />} />
       <Route path="/auth" element={<Auth />} />
       
-      {/* Explore routes */}
-      <Route path="/explore/universities" element={<SuspenseWrapper><UniversitiesPage /></SuspenseWrapper>} />
-      
-      <Route path="/explore/extracurriculars" element={<SuspenseWrapper><ExtracurricularsPage /></SuspenseWrapper>} />
-      <Route path="/explore/scholarships" element={<SuspenseWrapper><ScholarshipsPage /></SuspenseWrapper>} />
-      <Route path="/universities" element={<Navigate to="/explore/universities" replace />} />
-      <Route path="/extracurriculars" element={<Navigate to="/explore/extracurriculars" replace />} />
+      {/* Explore */}
+      <Route path="/explore" element={<SuspenseWrapper><ExplorePage /></SuspenseWrapper>} />
+      <Route path="/explore/universities" element={<Navigate to="/explore" replace />} />
+      <Route path="/explore/extracurriculars" element={<Navigate to="/explore" replace />} />
+      <Route path="/explore/scholarships" element={<Navigate to="/explore" replace />} />
+      <Route path="/universities" element={<Navigate to="/explore" replace />} />
+      <Route path="/extracurriculars" element={<Navigate to="/explore" replace />} />
       
       {/* Search */}
       <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
