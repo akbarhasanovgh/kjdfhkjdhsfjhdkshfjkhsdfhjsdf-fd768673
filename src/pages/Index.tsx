@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import mascotHumo from "@/assets/mascot-humo.png";
 import { Layout } from "@/components/Layout";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
@@ -82,9 +83,6 @@ export default function Index() {
     <Layout>
       {/* Hero Section */}
       <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-background">
-
-
-        
         <div className="container relative px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
           <motion.div
             initial="initial"
@@ -92,6 +90,20 @@ export default function Index() {
             variants={staggerContainer}
             className="max-w-4xl text-center flex flex-col items-center"
           >
+            {/* Mascot */}
+            <motion.div
+              variants={fadeInUp}
+              className="mb-6 sm:mb-8"
+            >
+              <motion.img
+                src={mascotHumo}
+                alt="EduPath Humo mascot"
+                className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain drop-shadow-lg"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </motion.div>
+
             {/* Badge */}
             <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
               <div className={cn(
@@ -107,7 +119,7 @@ export default function Index() {
             {/* Heading */}
             <motion.h1 
               variants={fadeInUp}
-              className="text-display mb-6 sm:mb-8"
+              className="text-display mb-8 sm:mb-10"
             >
               {tx.hero_line1 || "ORZUINGIZDAGI"}
               <br />
@@ -115,8 +127,6 @@ export default function Index() {
               <br />
               {tx.hero_line3 || "YO'L OCHING"}
             </motion.h1>
-
-
 
             {/* CTA */}
             <motion.div 
