@@ -5,12 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator } from "lucide-react";
+import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator, GraduationCap } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
 import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
 import { usePineSATCounts, usePineSATQuestions, SATSection } from "@/hooks/usePineSAT";
+import { useCBLookup, useCBQuestions } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -54,7 +55,7 @@ function DomainAccordion({ domain, count, onStart, accentColor }: DomainAccordio
   );
 }
 
-type ExamView = "home" | "sat-english" | "sat-math" | "results";
+type ExamView = "home" | "sat-english" | "sat-math" | "cb-english" | "cb-math" | "results";
 type ActiveDomain = string | null;
 
 export default function MockTestsPage() {
@@ -64,10 +65,19 @@ export default function MockTestsPage() {
   const [view, setView] = useState<ExamView>("home");
   const [activeDomain, setActiveDomain] = useState<ActiveDomain>(null);
   const [activeSection, setActiveSection] = useState<SATSection>("ENGLISH");
+  // CB state
+  const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
+  const [cbDomainId, setCbDomainId] = useState<string | null>(null);
+  const [cbDomainName, setCbDomainName] = useState<string>("");
+  const [cbSkillId, setCbSkillId] = useState<string | null>(null);
 
   const { data: englishData, isLoading: englishLoading } = usePineSATCounts("ENGLISH");
   const { data: mathData, isLoading: mathLoading } = usePineSATCounts("MATH");
   const { data: domainQuestions, isLoading: questionsLoading } = usePineSATQuestions(activeSection, activeDomain);
+  
+  // CB data
+  const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
+  const { data: cbQuestions, isLoading: cbQuestionsLoading } = useCBQuestions(cbTest, cbDomainId, cbSkillId);
 
   const totalEnglish = englishData?.total || 0;
   const englishCounts = englishData?.counts || {};
@@ -77,6 +87,20 @@ export default function MockTestsPage() {
   const startDomain = (section: SATSection, domain: string) => {
     setActiveSection(section);
     setActiveDomain(domain);
+  };
+
+  const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string, skillId?: string) => {
+    setCbTest(test);
+    setCbDomainId(domainId);
+    setCbDomainName(domainName);
+    setCbSkillId(skillId || null);
+  };
+
+  const exitCB = () => {
+    setCbTest(null);
+    setCbDomainId(null);
+    setCbDomainName("");
+    setCbSkillId(null);
   };
 
   if (!user) {
@@ -138,7 +162,151 @@ export default function MockTestsPage() {
     );
   }
 
-  // Results view
+  // CB Loading
+  if (cbDomainId && cbQuestionsLoading) {
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-green-brand" />
+            <p className="font-bold uppercase tracking-tight">College Board savollar yuklanmoqda...</p>
+            <p className="text-sm text-muted-foreground mt-1">{cbDomainName}</p>
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  // CB Question runner
+  if (cbDomainId && cbQuestions && cbQuestions.length > 0) {
+    return (
+      <SkillQuestionRunner
+        examType={cbTest === "math" ? "sat-math" : "sat"}
+        domain={cbDomainName}
+        skill={cbDomainName}
+        questions={cbQuestions}
+        onExit={exitCB}
+      />
+    );
+  }
+
+  // CB domain views
+  if (view === "cb-english") {
+    const rwDomains = cbLookup?.lookupData?.domain?.["R&W"] || [];
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen">
+          <div className="bg-green-brand border-b-4 border-foreground">
+            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex-1">
+                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT English (CB)</h1>
+                  <p className="text-white/80 text-sm font-medium mt-1">College Board — Reading & Writing</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            {cbLookupLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <Loader2 className="h-6 w-6 animate-spin mr-2" />
+                <span className="font-bold">Yuklanmoqda...</span>
+              </div>
+            ) : (
+              rwDomains.map((domain) => (
+                <Card key={domain.id} className="border-2 border-foreground mb-4">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg font-black uppercase">{domain.text}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    {domain.skill.map((skill) => (
+                      <button
+                        key={skill.id}
+                        onClick={() => startCBDomain("rw", domain.id, `${domain.text} — ${skill.text}`, skill.id)}
+                        className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
+                      >
+                        <span className="text-sm text-left">{skill.text}</span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => startCBDomain("rw", domain.id, domain.text)}
+                      className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
+                    >
+                      <span className="font-bold text-sm text-green-brand">Hammasi</span>
+                      <ChevronRight className="h-4 w-4 text-green-brand shrink-0" />
+                    </button>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  if (view === "cb-math") {
+    const mathDomains = cbLookup?.lookupData?.domain?.Math || [];
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen">
+          <div className="bg-orange-500 border-b-4 border-foreground">
+            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex-1">
+                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math (CB)</h1>
+                  <p className="text-white/80 text-sm font-medium mt-1">College Board — Mathematics</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            {cbLookupLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <Loader2 className="h-6 w-6 animate-spin mr-2" />
+                <span className="font-bold">Yuklanmoqda...</span>
+              </div>
+            ) : (
+              mathDomains.map((domain) => (
+                <Card key={domain.id} className="border-2 border-foreground mb-4">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg font-black uppercase">{domain.text}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    {domain.skill.map((skill) => (
+                      <button
+                        key={skill.id}
+                        onClick={() => startCBDomain("math", domain.id, `${domain.text} — ${skill.text}`, skill.id)}
+                        className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
+                      >
+                        <span className="text-sm text-left">{skill.text}</span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => startCBDomain("math", domain.id, domain.text)}
+                      className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
+                    >
+                      <span className="font-bold text-sm text-orange-500">Hammasi</span>
+                      <ChevronRight className="h-4 w-4 text-orange-500 shrink-0" />
+                    </button>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
   if (view === "results") {
     return (
       <SidebarLayout>
@@ -361,10 +529,74 @@ export default function MockTestsPage() {
               </Card>
             </motion.div>
 
-            {/* IELTS Card - Coming soon */}
+            {/* CB SAT English Card */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
-              <Card className={cn("overflow-hidden opacity-60 border-2 border-foreground")}>
+              <Card
+                className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
+                onClick={() => setView("cb-english")}
+              >
                 <div className="h-3 bg-green-brand" />
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT English</CardTitle>
+                    <Badge className="bg-green-brand/20 text-green-brand font-black text-xs border-0 px-2 py-0.5">
+                      <GraduationCap className="h-3 w-3 mr-1" /> College Board
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground text-sm font-medium">Official College Board Questions</p>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="space-y-2 mb-4">
+                    {(cbLookup?.lookupData?.domain?.["R&W"] || []).map((d) => (
+                      <div key={d.id} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{d.text}</span>
+                        <Badge variant="outline" className="text-xs font-bold">{d.skill.length} skills</Badge>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-end text-sm font-bold text-green-brand group-hover:translate-x-1 transition-transform">
+                    Ochish <ChevronRight className="h-4 w-4 ml-1" />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* CB SAT Math Card */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.3 }}>
+              <Card
+                className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
+                onClick={() => setView("cb-math")}
+              >
+                <div className="h-3 bg-orange-500" />
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
+                    <Badge className="bg-orange-500/20 text-orange-500 font-black text-xs border-0 px-2 py-0.5">
+                      <GraduationCap className="h-3 w-3 mr-1" /> College Board
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground text-sm font-medium">Official College Board Questions</p>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="space-y-2 mb-4">
+                    {(cbLookup?.lookupData?.domain?.Math || []).map((d) => (
+                      <div key={d.id} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{d.text}</span>
+                        <Badge variant="outline" className="text-xs font-bold">{d.skill.length} skills</Badge>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-end text-sm font-bold text-orange-500 group-hover:translate-x-1 transition-transform">
+                    Ochish <ChevronRight className="h-4 w-4 ml-1" />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* IELTS Card - Coming soon */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.3 }}>
+              <Card className={cn("overflow-hidden opacity-60 border-2 border-foreground")}>
+                <div className="h-3 bg-secondary" />
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">IELTS</CardTitle>
