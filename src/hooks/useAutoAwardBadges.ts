@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useBadges, useUserBadges } from "@/hooks/useBadges";
 import { useProfile } from "@/hooks/useProfile";
-import { useLearningProgressStats } from "@/hooks/useLearningProgress";
+
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -11,7 +11,7 @@ export function useAutoAwardBadges() {
   const { data: allBadges } = useBadges();
   const { data: userBadges } = useUserBadges(user?.id);
   const { profile } = useProfile();
-  const { data: progressStats } = useLearningProgressStats();
+  
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -70,10 +70,8 @@ export function useAutoAwardBadges() {
             met = totalNotes >= (criteria.value || 1);
             break;
           case "courses_viewed":
-            met = (progressStats?.totalVideosCompleted || 0) >= (criteria.value || 1);
-            break;
           case "watch_hours":
-            met = ((progressStats?.totalWatchedMinutes || 0) / 60) >= (criteria.value || 10);
+            met = false;
             break;
           case "sat_score":
             met = (profile.sat_score || 0) >= (criteria.value || 1400);
@@ -106,5 +104,5 @@ export function useAutoAwardBadges() {
     };
 
     checkBadges();
-  }, [user, allBadges, userBadges, profile, progressStats, queryClient]);
+  }, [user, allBadges, userBadges, profile, queryClient]);
 }

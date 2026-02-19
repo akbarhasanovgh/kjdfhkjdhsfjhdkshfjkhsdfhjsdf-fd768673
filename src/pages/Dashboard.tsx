@@ -3,7 +3,7 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { Layout } from "@/components/Layout";
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
-import { useLearningProgressStats } from "@/hooks/useLearningProgress";
+
 import { useSubscription } from "@/hooks/useSubscription";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export default function Dashboard() {
   const pt = usePT("dashboard");
   const { profile, isLoading } = useProfile();
   const { data: universities } = useUniversities();
-  const { data: progressStats, isLoading: loadingProgress } = useLearningProgressStats();
+  
   const { tier, getLimits } = useSubscription();
 
   const limits = getLimits();
@@ -104,7 +104,7 @@ export default function Dashboard() {
   const quickActions = [
     { to: "/advisor", icon: MessageSquare, label: "AI Coach", color: "bg-coral" },
     { to: "/explore/universities", icon: GraduationCap, label: "Universities", color: "bg-blue-brand" },
-    { to: "/learning", icon: BookOpen, label: "Courses", color: "bg-green-brand" },
+    { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-yellow-brand" },
     { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-yellow-brand" },
   ];
 
@@ -274,69 +274,6 @@ export default function Dashboard() {
               </Card>
             </motion.div>
 
-            {/* Learning Progress */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.3 }}
-              className="lg:col-span-2"
-            >
-              <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-green-brand" />
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-                    <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
-                      <BookOpen className="w-4 h-4 text-white" />
-                    </div>
-                    {pt("learning_progress", "Learning Progress")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {loadingProgress ? (
-                    <div className="text-center py-8 text-muted-foreground text-sm font-medium">
-                      Loading progress...
-                    </div>
-                  ) : (
-                    <div className="space-y-6">
-                      {/* Stats Grid */}
-                      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                        {[
-                          { icon: PlayCircle, label: "Videos", value: progressStats?.totalVideosCompleted || 0, color: "bg-coral" },
-                          { icon: Clock, label: "Time", value: formatHours(progressStats?.totalWatchedMinutes || 0), color: "bg-blue-brand" },
-                          { icon: BookOpen, label: "In Progress", value: progressStats?.coursesInProgress || 0, color: "bg-yellow-brand" },
-                        ].map((stat) => (
-                          <div 
-                            key={stat.label} 
-                            className="p-4 border-2 border-foreground bg-secondary"
-                          >
-                            <div className="flex items-center gap-2 mb-3">
-                              <div className={cn("w-8 h-8 flex items-center justify-center border-2 border-foreground", stat.color)}>
-                                <stat.icon className="h-4 w-4 text-white" />
-                              </div>
-                            </div>
-                            <div className="text-2xl sm:text-3xl font-black">{stat.value}</div>
-                            <div className="text-xs text-muted-foreground uppercase tracking-wide font-bold">{stat.label}</div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* CTA */}
-                      {(progressStats?.totalVideosCompleted || 0) === 0 && (
-                        <div className="text-center pt-4 border-t-2 border-foreground">
-                          <p className="text-sm text-muted-foreground mb-4 font-medium">Start learning to track your progress</p>
-                          <Link to="/learning">
-                            <Button className="font-bold uppercase tracking-wide bg-green-brand text-white border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-                              <PlayCircle className="h-4 w-4 mr-2" />
-                              Go to Study Hub
-                            </Button>
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
 
           {/* Achievements Board */}
