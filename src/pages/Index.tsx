@@ -120,21 +120,21 @@ export default function Index() {
           <div className="absolute inset-0 bg-grid-pattern opacity-30" />
         </div>
         
-        <div className="container relative px-4 sm:px-6 py-24 sm:py-32 md:py-40">
+        <div className="container relative px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
           <motion.div
             initial="initial"
             animate="animate"
             variants={staggerContainer}
-            className="max-w-4xl"
+            className="max-w-4xl text-center flex flex-col items-center"
           >
             {/* Badge */}
             <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
               <div className={cn(
-                "inline-flex items-center gap-2 px-4 py-2",
-                "border-2 border-foreground bg-background",
-                "text-sm font-bold uppercase tracking-wide"
+                "inline-flex items-center gap-2 px-5 py-2.5 rounded-full",
+                "border border-foreground/20 bg-background/80 backdrop-blur-sm",
+                "text-sm font-bold uppercase tracking-wide shadow-sm"
               )}>
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 text-coral" />
                 <span>{tx.hero_badge || "AI bilan ishlaydigan platforma"}</span>
               </div>
             </motion.div>
@@ -162,11 +162,11 @@ export default function Index() {
             {/* CTAs */}
             <motion.div 
               variants={fadeInUp}
-              className="flex flex-col sm:flex-row gap-4"
+              className="flex flex-col sm:flex-row gap-4 justify-center"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button size="lg" className="w-full sm:w-auto group">
+                  <Button size="xl" className="w-full sm:w-auto group rounded-full px-10">
                     {tx.hero_cta_primary || "Boshlash"}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
@@ -174,7 +174,7 @@ export default function Index() {
               </Link>
               <Link to="/explore/universities">
                 <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto">
+                  <Button size="xl" variant="outline" className="w-full sm:w-auto rounded-full px-10">
                     {tx.hero_cta_secondary || "Universitetlarni ko'rish"}
                   </Button>
                 </motion.div>
