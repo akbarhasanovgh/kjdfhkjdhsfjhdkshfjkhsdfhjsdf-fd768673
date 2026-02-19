@@ -4,8 +4,6 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { useScholarships } from "@/hooks/useScholarships";
 
-import { useCourses } from "@/hooks/useCourses";
-import { useLearningCourses } from "@/hooks/useLearningCourses";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,8 +29,6 @@ export default function SearchPage() {
   const { data: universities } = useUniversities();
   const { data: scholarships } = useScholarships();
   
-  const { data: courses } = useCourses();
-  const { data: learningCourses } = useLearningCourses();
   
 
   const getResults = (): SearchResult[] => {
@@ -54,17 +50,6 @@ export default function SearchPage() {
     });
 
 
-    courses?.forEach((c) => {
-      if (c.title.toLowerCase().includes(q) || c.provider.toLowerCase().includes(q)) {
-        results.push({ id: c.id, type: "course", title: c.title, subtitle: c.provider, link: "/learning/courses" });
-      }
-    });
-
-    learningCourses?.forEach((c) => {
-      if (c.title.toLowerCase().includes(q) || (c.description || "").toLowerCase().includes(q)) {
-        results.push({ id: c.id, type: "studyhub", title: c.title, subtitle: c.instructor || c.category, link: `/learning/study/${c.id}` });
-      }
-    });
 
 
     return results.slice(0, 20);
