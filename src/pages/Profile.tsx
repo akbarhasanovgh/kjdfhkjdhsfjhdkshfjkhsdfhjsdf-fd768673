@@ -11,14 +11,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
 import { 
   Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
-  Crown, Sparkles, Code, MessageSquare, NotebookPen, TrendingUp, Zap,
-  PlayCircle, Clock, BookOpen
+  Crown, Sparkles, Zap, PlayCircle, Clock, BookOpen, TrendingUp, Globe, ChevronRight
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
@@ -76,7 +74,6 @@ const ALL_MAJORS = [
 
 const GRADES = ["9th Grade", "10th Grade", "11th Grade", "12th Grade", "Gap Year", "University Transfer"];
 
-// Readiness score calculation
 function calcReadiness(satScore?: number | null, ieltsScore?: number | null, toeflScore?: number | null, hasEC = false, completion = 0) {
   let score = 0, factors = 0;
   if (satScore) { factors++; score += satScore >= 1500 ? 3 : satScore >= 1400 ? 2.5 : satScore >= 1300 ? 2 : satScore >= 1200 ? 1.5 : satScore >= 1100 ? 1 : 0.5; }
@@ -87,6 +84,11 @@ function calcReadiness(satScore?: number | null, ieltsScore?: number | null, toe
   if (factors === 0) return 0;
   return Math.max(1, Math.min(10, Math.round((score / (factors * 3)) * 10)));
 }
+
+const fadeIn = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+};
 
 export default function Profile() {
   const { t } = useTranslation();
@@ -177,57 +179,102 @@ export default function Profile() {
   };
 
   const getScoreColor = () => {
-    if (readiness >= 8) return "bg-green-brand";
-    if (readiness >= 6) return "bg-yellow-brand";
-    if (readiness >= 4) return "bg-coral";
-    return "bg-pink-brand";
-  };
-
-  const getScoreTextColor = () => {
     if (readiness >= 8) return "text-green-brand";
     if (readiness >= 6) return "text-yellow-brand";
     if (readiness >= 4) return "text-coral";
     return "text-pink-brand";
   };
 
+  const getScoreBg = () => {
+    if (readiness >= 8) return "bg-green-brand";
+    if (readiness >= 6) return "bg-yellow-brand";
+    if (readiness >= 4) return "bg-coral";
+    return "bg-pink-brand";
+  };
+
   const tierColor = tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary";
   const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Bepul";
-  const tierIcon = tier === "elite" ? Sparkles : tier === "premium" ? Crown : Zap;
-  const TierIcon = tierIcon;
+  const TierIcon = tier === "elite" ? Sparkles : tier === "premium" ? Crown : Zap;
+
+  const circumference = 2 * Math.PI * 42;
 
   return (
-    <Layout>
-      <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden">
-        {/* Compact Header */}
-        <div className="bg-pink-brand border-b-4 border-foreground shrink-0">
-          <div className="container px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-3 sm:py-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <User className="h-5 w-5 sm:h-6 sm:w-6 text-pink-brand" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h1 className="text-lg sm:text-xl font-black tracking-tight uppercase text-foreground truncate">
+    <Layout showFooter={false}>
+      <div className="min-h-[calc(100vh-64px)] bg-background">
+        {/* ═══ Hero Banner ═══ */}
+        <div className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-foreground" />
+          {/* Decorative geometry */}
+          <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.06]">
+            <svg viewBox="0 0 200 200" className="w-full h-full">
+              {[0, 45, 90, 135].map(a => (
+                <rect key={a} x="80" y="80" width="40" height="40" fill="white" transform={`rotate(${a} 100 100)`} />
+              ))}
+              <circle cx="100" cy="100" r="60" fill="none" stroke="white" strokeWidth="1" />
+            </svg>
+          </div>
+
+          <div className="container relative px-4 sm:px-6 max-w-5xl mx-auto py-8 sm:py-10">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-4 sm:gap-5">
+                {/* Avatar */}
+                <motion.div 
+                  {...fadeIn} 
+                  className="w-16 h-16 sm:w-20 sm:h-20 bg-background border-4 border-background flex items-center justify-center shrink-0"
+                >
+                  <User className="h-8 w-8 sm:h-10 sm:w-10 text-foreground" />
+                </motion.div>
+                
+                <motion.div {...fadeIn} transition={{ delay: 0.05 }} className="min-w-0">
+                  <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-background truncate">
                       {profile?.full_name || "Profil"}
                     </h1>
-                    <Badge className={cn("font-bold uppercase border-2 border-foreground text-xs shrink-0", tier === "free" ? "bg-secondary" : tier === "premium" ? "bg-blue-brand text-white" : "bg-coral text-white")}>
+                    <Badge className={cn(
+                      "font-black uppercase text-[10px] tracking-wider border-2 shrink-0",
+                      tier === "free" 
+                        ? "bg-background/20 text-background border-background/30" 
+                        : tier === "premium" 
+                          ? "bg-blue-brand text-white border-blue-brand" 
+                          : "bg-coral text-white border-coral"
+                    )}>
                       <TierIcon className="w-3 h-3 mr-0.5" /> {tierLabel}
                     </Badge>
                   </div>
-                  <p className="text-foreground/70 font-medium text-xs sm:text-sm truncate">
+                  <p className="text-background/60 font-medium text-sm truncate">
                     {profile?.email || user?.email}
-                    {profile?.country && <span className="ml-2 text-foreground/50">· {profile.country}</span>}
-                    {profile?.grade && <span className="text-foreground/50"> · {profile.grade}</span>}
                   </p>
-                </div>
+                  <div className="flex items-center gap-3 mt-2 flex-wrap">
+                    {profile?.country && (
+                      <span className="inline-flex items-center gap-1 text-xs text-background/50 font-bold">
+                        <MapPin className="w-3 h-3" /> {profile.country}
+                      </span>
+                    )}
+                    {profile?.grade && (
+                      <span className="inline-flex items-center gap-1 text-xs text-background/50 font-bold">
+                        <GraduationCap className="w-3 h-3" /> {profile.grade}
+                      </span>
+                    )}
+                    {profile?.field_of_study && (
+                      <span className="inline-flex items-center gap-1 text-xs text-background/50 font-bold">
+                        <BookOpen className="w-3 h-3" /> {profile.field_of_study}
+                      </span>
+                    )}
+                  </div>
+                </motion.div>
               </div>
+
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button size="sm" className="font-bold uppercase text-xs bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal shrink-0">
-                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
-                    <span className="hidden sm:inline">Tahrirlash</span>
-                  </Button>
+                  <motion.div {...fadeIn} transition={{ delay: 0.1 }}>
+                    <Button 
+                      size="sm" 
+                      className="font-bold uppercase text-xs bg-background text-foreground hover:bg-background/90 shrink-0"
+                    >
+                      <Pencil className="h-3.5 w-3.5 mr-1.5" />
+                      <span className="hidden sm:inline">Tahrirlash</span>
+                    </Button>
+                  </motion.div>
                 </SheetTrigger>
                 <SheetContent className="w-full sm:max-w-lg border-l-4 border-foreground p-0 overflow-hidden">
                   <SheetHeader className="px-5 py-4 border-b-2 border-foreground bg-blue-brand/5">
@@ -330,169 +377,204 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Main Content - scrollable on mobile, fits on desktop */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="container px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-3 sm:py-4">
-            {/* Top Row: Readiness + Profile Info + Subscription */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-3 sm:mb-4">
-              
-              {/* Readiness Score - Compact */}
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-                <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                  <div className={cn("h-1.5", getScoreColor())} />
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-4">
-                      {/* Circle */}
-                      <div className="relative shrink-0">
-                        <svg className="w-20 h-20 -rotate-90" viewBox="0 0 100 100">
-                          <circle cx="50" cy="50" r="42" stroke="currentColor" strokeWidth="8" fill="none" className="text-secondary" />
-                          <motion.circle cx="50" cy="50" r="42" stroke="currentColor" strokeWidth="8" fill="none" className={getScoreTextColor()}
-                            initial={{ strokeDashoffset: 2 * Math.PI * 42 }}
-                            animate={{ strokeDashoffset: readiness > 0 ? (2 * Math.PI * 42) - (readiness / 10) * (2 * Math.PI * 42) : 2 * Math.PI * 42 }}
-                            transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
-                            style={{ strokeDasharray: 2 * Math.PI * 42 }}
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center">
-                          <span className={cn("text-2xl font-black", getScoreTextColor())}>{readiness > 0 ? readiness : "?"}</span>
-                          <span className="text-[10px] text-muted-foreground font-bold">/10</span>
-                        </div>
+        {/* ═══ Main Content ═══ */}
+        <div className="container px-4 sm:px-6 max-w-5xl mx-auto py-6 sm:py-8 space-y-6">
+          
+          {/* Row 1: Readiness Score + Test Scores */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 sm:gap-5">
+            
+            {/* Readiness Score — large */}
+            <motion.div {...fadeIn} transition={{ delay: 0.1 }} className="md:col-span-2">
+              <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
+                <div className={cn("h-2", getScoreBg())} />
+                <div className="p-5 sm:p-6 flex flex-col items-center text-center">
+                  <div className="relative mb-4">
+                    <svg className="w-32 h-32 -rotate-90" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="42" stroke="currentColor" strokeWidth="7" fill="none" className="text-secondary" />
+                      <motion.circle cx="50" cy="50" r="42" stroke="currentColor" strokeWidth="7" fill="none" className={getScoreColor()}
+                        initial={{ strokeDashoffset: circumference }}
+                        animate={{ strokeDashoffset: readiness > 0 ? circumference - (readiness / 10) * circumference : circumference }}
+                        transition={{ duration: 1.2, ease: "easeOut", delay: 0.3 }}
+                        style={{ strokeDasharray: circumference }}
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <motion.span 
+                        className={cn("text-4xl font-black", getScoreColor())}
+                        initial={{ scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: 0.5 }}
+                      >
+                        {readiness > 0 ? readiness : "?"}
+                      </motion.span>
+                      <span className="text-xs text-muted-foreground font-bold">/10</span>
+                    </div>
+                  </div>
+                  <h3 className="font-black text-base uppercase tracking-tight mb-1">Tayorlik darajasi</h3>
+                  <p className="text-xs text-muted-foreground font-medium mb-4">
+                    {readiness >= 7 ? "Ajoyib natija!" : readiness >= 4 ? "Yaxshi yo'ldasiz" : "Profilni to'ldiring"}
+                  </p>
+                  <Link to="/learning/mock-tests" className="w-full">
+                    <Button size="sm" className="w-full h-9 text-xs font-bold uppercase bg-foreground text-background border-2 border-foreground">
+                      <TrendingUp className="h-3 w-3 mr-1.5" /> Test topshirish
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Test Scores + Target Countries */}
+            <motion.div {...fadeIn} transition={{ delay: 0.15 }} className="md:col-span-3">
+              <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
+                <div className="h-2 bg-blue-brand" />
+                <div className="p-5 sm:p-6">
+                  <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
+                    <div className="w-7 h-7 bg-blue-brand border border-foreground flex items-center justify-center">
+                      <FileText className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    Akademik ma'lumotlar
+                  </h3>
+                  
+                  {/* Score cards */}
+                  <div className="grid grid-cols-3 gap-3 mb-5">
+                    {[
+                      { label: "SAT", value: profile?.sat_score, max: 1600, color: "bg-coral" },
+                      { label: "IELTS", value: profile?.ielts_score, max: 9, color: "bg-green-brand" },
+                      { label: "TOEFL", value: profile?.toefl_score, max: 120, color: "bg-blue-brand" },
+                    ].map(item => (
+                      <div key={item.label} className="border-2 border-foreground p-3 text-center">
+                        <span className="text-[10px] font-black uppercase text-muted-foreground tracking-wider">{item.label}</span>
+                        <div className="text-2xl font-black mt-1">{item.value || "—"}</div>
+                        {item.value && (
+                          <div className="mt-1.5">
+                            <Progress value={(Number(item.value) / item.max) * 100} className="h-1" />
+                          </div>
+                        )}
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="font-black text-sm uppercase tracking-tight mb-1">Tayorlik darajasi</h3>
-                        <p className="text-xs text-muted-foreground font-medium mb-2">
-                          {readiness >= 7 ? "Ajoyib natija!" : readiness >= 4 ? "Yaxshi yo'ldasiz" : "Profilni to'ldiring"}
-                        </p>
-                        <div className="flex gap-1.5">
-                          <Link to="/learning/mock-tests">
-                            <Button size="sm" className="h-7 text-[10px] font-bold uppercase bg-coral text-white border border-foreground">
-                              Test topshirish
-                            </Button>
-                          </Link>
-                        </div>
+                    ))}
+                  </div>
+
+                  {/* Target countries */}
+                  {(profile?.target_countries?.length || 0) > 0 && (
+                    <div>
+                      <span className="text-[10px] font-black uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 mb-2">
+                        <Globe className="w-3 h-3" /> Maqsadli mamlakatlar
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {profile?.target_countries?.map(c => (
+                          <span key={c} className="px-2.5 py-1 text-xs font-bold border-2 border-foreground bg-secondary">
+                            {c}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </div>
 
-              {/* Quick Stats */}
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.3 }}>
-                <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                  <div className="h-1.5 bg-blue-brand" />
-                  <CardContent className="p-4">
-                    <h3 className="font-black text-sm uppercase tracking-tight mb-3 flex items-center gap-2">
-                      <div className="w-6 h-6 bg-blue-brand border border-foreground flex items-center justify-center">
-                        <FileText className="h-3 w-3 text-white" />
-                      </div>
-                      Ma'lumotlarim
-                    </h3>
-                    <div className="space-y-2">
-                      {[
-                        { label: "Qiziqish", value: profile?.field_of_study || "—", icon: GraduationCap },
-                        { label: "SAT", value: profile?.sat_score ? `${profile.sat_score}` : "—", icon: Target },
-                        { label: "IELTS", value: profile?.ielts_score ? `${profile.ielts_score}` : "—", icon: FileText },
-                        { label: "Mamlakatlar", value: profile?.target_countries?.length ? `${profile.target_countries.length} ta` : "—", icon: MapPin },
-                      ].map(item => (
-                        <div key={item.label} className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground font-bold uppercase">{item.label}</span>
-                          <span className="font-black truncate max-w-[120px] text-right">{item.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              {/* Subscription */}
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.3 }}>
-                <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                  <div className="h-1.5 bg-coral" />
-                  <CardContent className="p-4">
-                    <h3 className="font-black text-sm uppercase tracking-tight mb-3 flex items-center gap-2">
-                      <div className={cn("w-6 h-6 flex items-center justify-center border border-foreground", tierColor)}>
-                        <Crown className={cn("h-3 w-3", tier === "free" ? "text-foreground" : "text-white")} />
+          {/* Row 2: Subscription + Learning Progress */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            
+            {/* Subscription */}
+            <motion.div {...fadeIn} transition={{ delay: 0.2 }}>
+              <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
+                <div className="h-2 bg-coral" />
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-black text-sm uppercase tracking-tight flex items-center gap-2">
+                      <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
+                        <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-white")} />
                       </div>
                       Obuna
                     </h3>
-                    <div className="space-y-2">
+                    <Badge className={cn(
+                      "font-black uppercase text-[10px] border-2 border-foreground",
+                      tier === "free" ? "bg-secondary" : tier === "premium" ? "bg-blue-brand text-white" : "bg-coral text-white"
+                    )}>
+                      {tierLabel}
+                    </Badge>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {[
+                      { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
+                      { label: "Qaydlar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
+                      { label: "Tahlil", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-yellow-brand", icon: Target },
+                    ].map(item => (
+                      <div key={item.label}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs text-muted-foreground font-bold uppercase flex items-center gap-1.5">
+                            <item.icon className="w-3 h-3" /> {item.label}
+                          </span>
+                          <span className="text-xs font-black">{item.used}/{item.max}</span>
+                        </div>
+                        <Progress value={(item.used / item.max) * 100} className="h-2" />
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {tier === "free" && (
+                    <Link to="/pricing" className="block mt-4">
+                      <Button className="w-full h-9 text-xs font-bold uppercase bg-foreground text-background border-2 border-foreground group">
+                        <Crown className="h-3 w-3 mr-1.5" /> Obunani yangilash
+                        <ChevronRight className="h-3 w-3 ml-auto group-hover:translate-x-0.5 transition-transform" />
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Learning Progress */}
+            <motion.div {...fadeIn} transition={{ delay: 0.25 }}>
+              <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
+                <div className="h-2 bg-green-brand" />
+                <div className="p-5 sm:p-6">
+                  <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
+                    <div className="w-7 h-7 bg-green-brand border border-foreground flex items-center justify-center">
+                      <BookOpen className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    O'rganish jarayoni
+                  </h3>
+                  {loadingProgress ? (
+                    <div className="text-center py-6 text-muted-foreground text-xs">Yuklanmoqda...</div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-3">
                       {[
-                        { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
-                        { label: "Qaydlar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
-                        { label: "Tahlil", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-yellow-brand" },
-                      ].map(item => (
-                        <div key={item.label} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-muted-foreground font-bold uppercase">{item.label}</span>
-                            <span className="font-black">{item.used}/{item.max}</span>
+                        { icon: PlayCircle, label: "Videolar", value: progressStats?.totalVideosCompleted || 0, color: "bg-coral" },
+                        { icon: Clock, label: "Vaqt", value: formatHours(progressStats?.totalWatchedMinutes || 0), color: "bg-blue-brand" },
+                        { icon: BookOpen, label: "Davom", value: progressStats?.coursesInProgress || 0, color: "bg-yellow-brand" },
+                      ].map(stat => (
+                        <div key={stat.label} className="border-2 border-foreground p-3 text-center bg-secondary/50">
+                          <div className={cn("w-8 h-8 mx-auto mb-2 flex items-center justify-center border border-foreground", stat.color)}>
+                            <stat.icon className="h-4 w-4 text-white" />
                           </div>
-                          <Progress value={(item.used / item.max) * 100} className="h-1.5" />
+                          <div className="text-2xl font-black">{stat.value}</div>
+                          <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{stat.label}</div>
                         </div>
                       ))}
                     </div>
-                    {tier === "free" && (
-                      <Link to="/pricing" className="block mt-3">
-                        <Button size="sm" className="w-full h-8 text-xs font-bold uppercase bg-foreground text-background border-2 border-foreground">
-                          <Crown className="h-3 w-3 mr-1" /> Obunani yangilash
+                  )}
+                  {(progressStats?.totalVideosCompleted || 0) === 0 && !loadingProgress && (
+                    <div className="mt-4 text-center">
+                      <Link to="/learning">
+                        <Button size="sm" className="h-9 text-xs font-bold uppercase bg-green-brand text-white border border-foreground">
+                          <PlayCircle className="h-3 w-3 mr-1.5" /> O'rganishni boshlash
                         </Button>
                       </Link>
-                    )}
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
-
-            {/* Bottom Row: Learning Progress + Achievements */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-              {/* Learning Progress */}
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.3 }}>
-                <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                  <div className="h-1.5 bg-green-brand" />
-                  <CardContent className="p-4">
-                    <h3 className="font-black text-sm uppercase tracking-tight mb-3 flex items-center gap-2">
-                      <div className="w-6 h-6 bg-green-brand border border-foreground flex items-center justify-center">
-                        <BookOpen className="h-3 w-3 text-white" />
-                      </div>
-                      O'rganish jarayoni
-                    </h3>
-                    {loadingProgress ? (
-                      <div className="text-center py-4 text-muted-foreground text-xs">Yuklanmoqda...</div>
-                    ) : (
-                      <div className="grid grid-cols-3 gap-2">
-                        {[
-                          { icon: PlayCircle, label: "Videolar", value: progressStats?.totalVideosCompleted || 0, color: "bg-coral" },
-                          { icon: Clock, label: "Vaqt", value: formatHours(progressStats?.totalWatchedMinutes || 0), color: "bg-blue-brand" },
-                          { icon: BookOpen, label: "Davom", value: progressStats?.coursesInProgress || 0, color: "bg-yellow-brand" },
-                        ].map(stat => (
-                          <div key={stat.label} className="p-3 border-2 border-foreground bg-secondary text-center">
-                            <div className={cn("w-7 h-7 mx-auto mb-2 flex items-center justify-center border border-foreground", stat.color)}>
-                              <stat.icon className="h-3.5 w-3.5 text-white" />
-                            </div>
-                            <div className="text-xl font-black">{stat.value}</div>
-                            <div className="text-[10px] text-muted-foreground uppercase font-bold">{stat.label}</div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {(progressStats?.totalVideosCompleted || 0) === 0 && !loadingProgress && (
-                      <div className="mt-3 text-center">
-                        <Link to="/learning">
-                          <Button size="sm" className="h-8 text-xs font-bold uppercase bg-green-brand text-white border border-foreground">
-                            <PlayCircle className="h-3 w-3 mr-1" /> O'rganishni boshlash
-                          </Button>
-                        </Link>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              {/* Achievements - Compact */}
-              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
-                <AchievementsBoard />
-              </motion.div>
-            </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
           </div>
+
+          {/* Row 3: Achievements */}
+          <motion.div {...fadeIn} transition={{ delay: 0.3 }}>
+            <AchievementsBoard />
+          </motion.div>
         </div>
       </div>
     </Layout>
