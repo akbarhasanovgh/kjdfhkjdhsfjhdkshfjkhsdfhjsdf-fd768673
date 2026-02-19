@@ -25,6 +25,12 @@ const UniversitiesPage = lazy(() => import("./pages/explore/UniversitiesPage"));
 const ScholarshipsPage = lazy(() => import("./pages/explore/ScholarshipsPage"));
 const ExtracurricularsPage = lazy(() => import("./pages/ExtracurricularsPage"));
 
+// Learning pages
+const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
+const CoursePlayerPage = lazy(() => import("./pages/learning/CoursePlayerPage"));
+const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
+const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
+const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -39,12 +45,14 @@ const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminAnalyticsPage = lazy(() => import("./pages/admin/AdminAnalyticsPage"));
 const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
 const AdminUniversitiesPage = lazy(() => import("./pages/admin/AdminUniversitiesPage"));
+const AdminCoursesPage = lazy(() => import("./pages/admin/AdminCoursesPage"));
+const AdminStudyHubPage = lazy(() => import("./pages/admin/AdminStudyHubPage"));
 const AdminMockTestsPage = lazy(() => import("./pages/admin/AdminMockTestsPage"));
 const AdminCustomTestsPage = lazy(() => import("./pages/admin/AdminCustomTestsPage"));
 const AdminBlogPage = lazy(() => import("./pages/admin/AdminBlogPage"));
 
 
-
+const AdminVideosPage = lazy(() => import("./pages/admin/AdminVideosPage"));
 const AdminBadgesPage = lazy(() => import("./pages/admin/AdminBadgesPage"));
 const AdminNotificationsPage = lazy(() => import("./pages/admin/AdminNotificationsPage"));
 const AdminExtracurricularsPage = lazy(() => import("./pages/admin/AdminExtracurricularsPage"));
@@ -109,6 +117,15 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Tools */}
       <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
       
+      {/* Learning */}
+      <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
+      <Route path="/learning/study" element={<Navigate to="/learning" replace />} />
+      <Route path="/learning/dictionary" element={<Navigate to="/learning" replace />} />
+      <Route path="/learning/study/:courseId" element={<SuspenseWrapper><CoursePlayerPage /></SuspenseWrapper>} />
+      <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
@@ -136,9 +153,11 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/users" element={<SuspenseWrapper><AdminUsersPage /></SuspenseWrapper>} />
       <Route path="/admin/universities" element={<SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper>} />
       
+      <Route path="/admin/courses" element={<SuspenseWrapper><AdminCoursesPage /></SuspenseWrapper>} />
+      <Route path="/admin/study-hub" element={<SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper>} />
       <Route path="/admin/mock-tests" element={<SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper>} />
       <Route path="/admin/custom-tests" element={<SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper>} />
-      
+      <Route path="/admin/videos" element={<SuspenseWrapper><AdminVideosPage /></SuspenseWrapper>} />
       <Route path="/admin/extracurriculars" element={<SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper>} />
       <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
       <Route path="/admin/blog" element={<SuspenseWrapper><AdminBlogPage /></SuspenseWrapper>} />
