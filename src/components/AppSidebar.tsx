@@ -56,10 +56,7 @@ export function AppSidebar() {
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   const exploreItems = [
-    { title: pt("universities", t("nav.universities")), url: "/explore/universities", icon: Building2 },
-    
-    { title: pt("extracurriculars", t("nav.extracurriculars")), url: "/explore/extracurriculars", icon: Lightbulb },
-    { title: pt("scholarships", t("nav.scholarships")), url: "/explore/scholarships", icon: Award },
+    { title: pt("explore", "Tadqiqot"), url: "/explore", icon: Building2 },
   ];
 
   const toolsItems = [
