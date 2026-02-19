@@ -13,7 +13,7 @@ import {
   LayoutDashboard,
   Search,
   ClipboardCheck,
-  
+  Gamepad2,
   ArrowUpRight,
   BookOpen,
 } from "lucide-react";
@@ -41,6 +41,7 @@ const sectionColors = {
   explore: "bg-blue-brand",
   tools: "bg-coral",
   learning: "bg-green-brand",
+  interactive: "bg-yellow-brand",
   upgrade: "bg-yellow-brand",
   account: "bg-pink-brand",
 };
@@ -66,6 +67,10 @@ export function AppSidebar() {
   const learningItems = [
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: pt("notebook", t("nav.notebook")), url: "/learning/notebook", icon: Notebook },
+  ];
+
+  const interactiveItems = [
+    { title: "Interaktiv", url: "/interactive", icon: Gamepad2 },
   ];
 
   const accountItems = [
@@ -241,7 +246,7 @@ export function AppSidebar() {
         {renderSection(t("nav.explore"), exploreItems, "explore")}
         {renderSection(t("nav.tools"), toolsItems, "tools")}
         {renderSection(t("nav.learning"), learningItems, "learning")}
-        
+        {renderSection("INTERAKTIV", interactiveItems, "interactive")}
         
         {user && renderSection(t("nav.account"), accountItems, "account")}
       </SidebarContent>
