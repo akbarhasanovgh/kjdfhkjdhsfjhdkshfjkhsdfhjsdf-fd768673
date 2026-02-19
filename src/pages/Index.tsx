@@ -130,11 +130,11 @@ export default function Index() {
             {/* Badge */}
             <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
               <div className={cn(
-                "inline-flex items-center gap-2 px-5 py-2.5 rounded-full",
-                "border border-foreground/20 bg-background/80 backdrop-blur-sm",
-                "text-sm font-bold uppercase tracking-wide shadow-sm"
+                "inline-flex items-center gap-2 px-4 py-2",
+                "border-2 border-foreground bg-background",
+                "text-sm font-bold uppercase tracking-wide"
               )}>
-                <Sparkles className="w-4 h-4 text-coral" />
+                <Sparkles className="w-4 h-4" />
                 <span>{tx.hero_badge || "AI bilan ishlaydigan platforma"}</span>
               </div>
             </motion.div>
@@ -166,7 +166,7 @@ export default function Index() {
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button size="xl" className="w-full sm:w-auto group rounded-full px-10">
+                  <Button size="xl" className="w-full sm:w-auto group">
                     {tx.hero_cta_primary || "Boshlash"}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
@@ -174,7 +174,7 @@ export default function Index() {
               </Link>
               <Link to="/explore/universities">
                 <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button size="xl" variant="outline" className="w-full sm:w-auto rounded-full px-10">
+                  <Button size="xl" variant="outline" className="w-full sm:w-auto">
                     {tx.hero_cta_secondary || "Universitetlarni ko'rish"}
                   </Button>
                 </motion.div>
