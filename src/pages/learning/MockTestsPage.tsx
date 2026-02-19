@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator, GraduationCap, Filter } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -11,7 +12,7 @@ import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
 import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
 import { usePineSATCounts, usePineSATQuestions, SATSection } from "@/hooks/usePineSAT";
-import { useCBLookup, useCBQuestions } from "@/hooks/useCollegeBoard";
+import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,6 @@ const SAT_ENGLISH_DOMAINS = [
   "Standard English Conventions",
 ];
 
-// Math domains come dynamically from the API counts
 const SAT_MATH_DOMAIN_ORDER = [
   "Algebra",
   "Advanced Math",
@@ -55,6 +55,8 @@ function DomainAccordion({ domain, count, onStart, accentColor }: DomainAccordio
   );
 }
 
+type DifficultyFilter = "E" | "M" | "H" | null;
+
 function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onChange: (v: DifficultyFilter) => void }) {
   const options: { label: string; code: DifficultyFilter; color: string }[] = [
     { label: "All", code: null, color: "bg-foreground text-background" },
@@ -85,7 +87,6 @@ function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onC
 
 type ExamView = "home" | "sat-english" | "sat-math" | "cb-english" | "cb-math" | "results";
 type ActiveDomain = string | null;
-type DifficultyFilter = "E" | "M" | "H" | null;
 
 export default function MockTestsPage() {
   const pt = usePT("tests");
@@ -96,18 +97,16 @@ export default function MockTestsPage() {
   const [activeSection, setActiveSection] = useState<SATSection>("ENGLISH");
   // CB state
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
-  const [cbDomainId, setCbDomainId] = useState<string | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
-  const [cbSkillId, setCbSkillId] = useState<string | null>(null);
   const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
 
   const { data: englishData, isLoading: englishLoading } = usePineSATCounts("ENGLISH");
   const { data: mathData, isLoading: mathLoading } = usePineSATCounts("MATH");
   const { data: domainQuestions, isLoading: questionsLoading } = usePineSATQuestions(activeSection, activeDomain);
   
-  // CB data
+  // CB data with progress
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
-  const { data: cbQuestions, isLoading: cbQuestionsLoading } = useCBQuestions(cbTest, cbDomainId, cbDifficulty);
+  const { questions: cbQuestions, progress: cbProgress, fetchQuestions: cbFetch, reset: cbReset } = useCBQuestionsWithProgress();
 
   const totalEnglish = englishData?.total || 0;
   const englishCounts = englishData?.counts || {};
@@ -119,20 +118,22 @@ export default function MockTestsPage() {
     setActiveDomain(domain);
   };
 
-  const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string, skillId?: string) => {
+  const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
     setCbTest(test);
-    setCbDomainId(domainId);
     setCbDomainName(domainName);
-    setCbSkillId(skillId || null);
+    cbFetch(test, domainId, cbDifficulty);
   };
 
   const exitCB = () => {
     setCbTest(null);
-    setCbDomainId(null);
     setCbDomainName("");
-    setCbSkillId(null);
-    setCbDifficulty(null);
+    cbReset();
   };
+
+  // CB is actively loading
+  const cbIsLoading = cbProgress.phase === "listing" || cbProgress.phase === "details";
+  const cbIsDone = cbProgress.phase === "done";
+  const cbProgressPercent = cbProgress.total > 0 ? Math.round((cbProgress.loaded / cbProgress.total) * 100) : 0;
 
   if (!user) {
     return (
@@ -165,7 +166,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // Loading questions for a domain
+  // Loading questions for a PineSAT domain
   if (activeDomain && questionsLoading) {
     return (
       <SidebarLayout>
@@ -180,7 +181,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // Question runner
+  // PineSAT Question runner
   if (activeDomain && domainQuestions && domainQuestions.length > 0) {
     return (
       <SkillQuestionRunner
@@ -193,23 +194,36 @@ export default function MockTestsPage() {
     );
   }
 
-  // CB Loading
-  if (cbDomainId && cbQuestionsLoading) {
+  // CB Loading with progress
+  if (cbTest && cbIsLoading) {
+    const accentColor = cbTest === "math" ? "bg-orange-500" : "bg-green-brand";
     return (
       <SidebarLayout>
         <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-green-brand" />
-            <p className="font-bold uppercase tracking-tight">College Board savollar yuklanmoqda...</p>
-            <p className="text-sm text-muted-foreground mt-1">{cbDomainName}</p>
+          <div className="text-center w-full max-w-sm px-6">
+            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-orange-500" : "text-green-brand")} />
+            <p className="font-black uppercase tracking-tight text-lg mb-1">
+              {cbProgress.phase === "listing" ? "Savollar ro'yxati yuklanmoqda..." : "Savollar yuklanmoqda..."}
+            </p>
+            <p className="text-sm text-muted-foreground mb-4">{cbDomainName}</p>
+            
+            {cbProgress.phase === "details" && cbProgress.total > 0 && (
+              <div className="space-y-2">
+                <Progress value={cbProgressPercent} className="h-3 border border-foreground" />
+                <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
+                  <span>{cbProgress.loaded} / {cbProgress.total} savol</span>
+                  <span>{cbProgressPercent}%</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </SidebarLayout>
     );
   }
 
-  // CB Question runner
-  if (cbDomainId && cbQuestions && cbQuestions.length > 0) {
+  // CB Question runner - show when done and has questions
+  if (cbTest && cbIsDone && cbQuestions.length > 0) {
     return (
       <SkillQuestionRunner
         examType={cbTest === "math" ? "sat-math" : "sat"}
@@ -218,6 +232,39 @@ export default function MockTestsPage() {
         questions={cbQuestions}
         onExit={exitCB}
       />
+    );
+  }
+
+  // CB error or no questions
+  if (cbTest && cbProgress.phase === "error") {
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center max-w-sm">
+            <p className="font-black uppercase text-lg mb-2 text-destructive">Xatolik yuz berdi</p>
+            <p className="text-sm text-muted-foreground mb-4">{cbProgress.error}</p>
+            <Button onClick={exitCB} variant="outline" className="border-2 border-foreground font-bold">
+              <ArrowLeft className="h-4 w-4 mr-2" /> Ortga
+            </Button>
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
+  if (cbTest && cbIsDone && cbQuestions.length === 0) {
+    return (
+      <SidebarLayout>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center max-w-sm">
+            <p className="font-black uppercase text-lg mb-2">Savollar topilmadi</p>
+            <p className="text-sm text-muted-foreground mb-4">{cbDomainName}</p>
+            <Button onClick={exitCB} variant="outline" className="border-2 border-foreground font-bold">
+              <ArrowLeft className="h-4 w-4 mr-2" /> Ortga
+            </Button>
+          </div>
+        </div>
+      </SidebarLayout>
     );
   }
 
@@ -257,7 +304,7 @@ export default function MockTestsPage() {
                     {domain.skill.map((skill) => (
                       <button
                         key={skill.id}
-                        onClick={() => startCBDomain("rw", domain.primaryClassCd, `${domain.text} — ${skill.text}`, skill.id)}
+                        onClick={() => startCBDomain("rw", domain.primaryClassCd, `${domain.text} — ${skill.text}`)}
                         className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
                       >
                         <span className="text-sm text-left">{skill.text}</span>
@@ -316,7 +363,7 @@ export default function MockTestsPage() {
                     {domain.skill.map((skill) => (
                       <button
                         key={skill.id}
-                        onClick={() => startCBDomain("math", domain.primaryClassCd, `${domain.text} — ${skill.text}`, skill.id)}
+                        onClick={() => startCBDomain("math", domain.primaryClassCd, `${domain.text} — ${skill.text}`)}
                         className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
                       >
                         <span className="text-sm text-left">{skill.text}</span>
@@ -432,7 +479,6 @@ export default function MockTestsPage() {
                 <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
               </div>
             ) : (
-              // Use known domain order, plus any extra domains from API
               (() => {
                 const allDomains = Object.keys(mathCounts);
                 const orderedDomains = [

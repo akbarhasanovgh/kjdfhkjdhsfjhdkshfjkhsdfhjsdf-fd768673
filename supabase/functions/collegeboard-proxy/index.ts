@@ -107,8 +107,8 @@ serve(async (req) => {
         });
       }
 
-      // Fetch in parallel with concurrency limit of 10
-      const CONCURRENCY = 10;
+      // Fetch in parallel with concurrency limit of 15
+      const CONCURRENCY = 15;
       const results: (Record<string, unknown> | null)[] = new Array(items.length).fill(null);
 
       for (let i = 0; i < items.length; i += CONCURRENCY) {

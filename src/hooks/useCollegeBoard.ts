@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState, useCallback, useRef } from "react";
 import type { NormalizedQuestion } from "./usePineSAT";
 
 // CB lookup response types
@@ -169,30 +170,48 @@ export function useCBLookup() {
   });
 }
 
-// Fetch questions from College Board
-// test: "rw" (R&W section, test=1) or "math" (test=2)
-// domainCds: comma-separated primaryClassCd values for the domain(s)
-// difficulty: "E", "M", "H" or null for all
-export function useCBQuestions(
-  test: "rw" | "math" | null,
-  domainCds: string | null,
-  difficulty: string | null = null,
-  asmtEventId: number = 99
-) {
-  return useQuery({
-    queryKey: ["cb-questions", test, domainCds, difficulty, asmtEventId],
-    queryFn: async (): Promise<NormalizedQuestion[]> => {
-      // Step 1: Get question list (with metadata: difficulty, skill, etc.)
+// ── Progress state for CB question fetching ──
+export interface CBFetchProgress {
+  phase: "idle" | "listing" | "details" | "done" | "error";
+  total: number;
+  loaded: number;
+  error?: string;
+}
+
+const BATCH_SIZE = 30; // Questions per batch-details call
+
+/**
+ * Fetch ALL questions from College Board with progress reporting.
+ * Returns state + trigger function instead of useQuery, to allow progress updates.
+ */
+export function useCBQuestionsWithProgress() {
+  const [questions, setQuestions] = useState<NormalizedQuestion[]>([]);
+  const [progress, setProgress] = useState<CBFetchProgress>({ phase: "idle", total: 0, loaded: 0 });
+  const abortRef = useRef(false);
+
+  const fetchQuestions = useCallback(async (
+    test: "rw" | "math",
+    domainCds: string,
+    difficulty: string | null = null,
+    asmtEventId: number = 99
+  ) => {
+    abortRef.current = false;
+    setQuestions([]);
+    setProgress({ phase: "listing", total: 0, loaded: 0 });
+
+    try {
+      // Step 1: Get question list
       const listBody = {
         asmtEventId,
         test: test === "math" ? 2 : 1,
-        domain: domainCds || "",
+        domain: domainCds,
       };
 
       let questionList: CBQuestionListItem[] = await proxyFetch("get-questions", listBody);
 
       if (!Array.isArray(questionList) || questionList.length === 0) {
-        return [];
+        setProgress({ phase: "done", total: 0, loaded: 0 });
+        return;
       }
 
       // Filter by difficulty if specified
@@ -202,27 +221,107 @@ export function useCBQuestions(
         );
       }
 
+      if (questionList.length === 0) {
+        setProgress({ phase: "done", total: 0, loaded: 0 });
+        return;
+      }
+
+      const total = questionList.length;
+      setProgress({ phase: "details", total, loaded: 0 });
+
+      // Step 2: Fetch details in batches with progress
+      const allResults: NormalizedQuestion[] = [];
+      
+      for (let i = 0; i < questionList.length; i += BATCH_SIZE) {
+        if (abortRef.current) break;
+
+        const batch = questionList.slice(i, i + BATCH_SIZE);
+        const items = batch.map((q) => ({
+          external_id: q.external_id,
+          ibn: q.ibn || undefined,
+        }));
+
+        try {
+          const details: (CBQuestionDetail | null)[] = await proxyFetch("batch-details", { items });
+
+          for (let j = 0; j < batch.length; j++) {
+            const normalized = normalizeDetail(details[j] as CBQuestionDetail | null, batch[j]);
+            if (normalized) allResults.push(normalized);
+          }
+        } catch (err) {
+          console.warn("Batch failed, skipping:", err);
+        }
+
+        const loaded = Math.min(i + BATCH_SIZE, total);
+        setQuestions([...allResults]);
+        setProgress({ phase: "details", total, loaded });
+      }
+
+      setQuestions([...allResults]);
+      setProgress({ phase: "done", total, loaded: total });
+    } catch (err) {
+      console.error("CB fetch error:", err);
+      setProgress({ phase: "error", total: 0, loaded: 0, error: String(err) });
+    }
+  }, []);
+
+  const abort = useCallback(() => {
+    abortRef.current = true;
+  }, []);
+
+  const reset = useCallback(() => {
+    abortRef.current = true;
+    setQuestions([]);
+    setProgress({ phase: "idle", total: 0, loaded: 0 });
+  }, []);
+
+  return { questions, progress, fetchQuestions, abort, reset };
+}
+
+// Keep old hook for backward compat but it delegates to the new one
+export function useCBQuestions(
+  test: "rw" | "math" | null,
+  domainCds: string | null,
+  difficulty: string | null = null,
+  asmtEventId: number = 99
+) {
+  return useQuery({
+    queryKey: ["cb-questions", test, domainCds, difficulty, asmtEventId],
+    queryFn: async (): Promise<NormalizedQuestion[]> => {
+      const listBody = {
+        asmtEventId,
+        test: test === "math" ? 2 : 1,
+        domain: domainCds || "",
+      };
+
+      let questionList: CBQuestionListItem[] = await proxyFetch("get-questions", listBody);
+
+      if (!Array.isArray(questionList) || questionList.length === 0) return [];
+
+      if (difficulty) {
+        questionList = questionList.filter(
+          (q) => q.difficulty?.toUpperCase() === difficulty.toUpperCase()
+        );
+      }
+
       if (questionList.length === 0) return [];
 
-      // Limit to 50 questions max to keep it fast
-      const limited = questionList.slice(0, 50);
-
-      // Step 2: Batch fetch all details in ONE proxy call
-      const items = limited.map((q) => ({
+      // Fetch ALL - no limit
+      const items = questionList.map((q) => ({
         external_id: q.external_id,
         ibn: q.ibn || undefined,
       }));
 
-      const details: (CBQuestionDetail | null)[] = await proxyFetch("batch-details", { items });
-
-      // Step 3: Normalize
+      // Batch in chunks of 30
       const results: NormalizedQuestion[] = [];
-      for (let i = 0; i < limited.length; i++) {
-        const normalized = normalizeDetail(
-          details[i] as CBQuestionDetail | null,
-          limited[i]
-        );
-        if (normalized) results.push(normalized);
+      for (let i = 0; i < items.length; i += BATCH_SIZE) {
+        const batch = items.slice(i, i + BATCH_SIZE);
+        const batchList = questionList.slice(i, i + BATCH_SIZE);
+        const details: (CBQuestionDetail | null)[] = await proxyFetch("batch-details", { items: batch });
+        for (let j = 0; j < batchList.length; j++) {
+          const normalized = normalizeDetail(details[j] as CBQuestionDetail | null, batchList[j]);
+          if (normalized) results.push(normalized);
+        }
       }
 
       return results;
