@@ -159,23 +159,16 @@ export default function Index() {
               {tx.hero_subtitle || "Sun'iy intellekt yordamida o'zingizga mos universitetni toping, shaxsiy yo'l xaritangizni tuzing va muvaffaqiyatga erishish uchun tayyorlaning."}
             </motion.p>
 
-            {/* CTAs */}
+            {/* CTA */}
             <motion.div 
               variants={fadeInUp}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
+              className="w-full max-w-md"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button size="xl" className="w-full sm:w-auto group">
+                  <Button size="xl" className="w-full group">
                     {tx.hero_cta_primary || "Boshlash"}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </motion.div>
-              </Link>
-              <Link to="/explore/universities">
-                <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button size="xl" variant="outline" className="w-full sm:w-auto">
-                    {tx.hero_cta_secondary || "Universitetlarni ko'rish"}
                   </Button>
                 </motion.div>
               </Link>
