@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring, MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useInView, MotionValue } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
 import { useAuth } from "@/lib/auth";
@@ -19,29 +19,28 @@ import { cn } from "@/lib/utils";
 import { useRef, useEffect, useState, ReactNode } from "react";
 
 /* ─────────────────────────────────────────────
-   Apple Animation Principles:
-   1. Spring physics — natural, weighty motion
-   2. Scroll-linked transforms — parallax, scale, opacity
-   3. Stagger with deceleration — items arrive, then settle
-   4. Purposeful delay — content appears when user is ready
-   5. Micro-interactions — subtle feedback on hover/tap
-   6. Reduced motion respect
+   Gemini + Apple Design Principles:
+   1. Directional gradients — sharp leading edge, diffused tail
+   2. Morphing shapes — circles as foundational form
+   3. Intentional motion — every animation has purpose
+   4. Soft containers — rounded, ethereal, warm
+   5. "Thinking state" — inner activity conveys intelligence
+   6. Spring physics — natural, weighted motion
    ───────────────────────────────────────────── */
 
-// Apple-style spring config: slightly underdamped for a "settle" feel
-const appleSpring = { type: "spring" as const, stiffness: 120, damping: 20, mass: 0.8 };
-const appleSlow   = { type: "spring" as const, stiffness: 80,  damping: 24, mass: 1 };
+const spring = { type: "spring" as const, stiffness: 120, damping: 20, mass: 0.8 };
+const springGentle = { type: "spring" as const, stiffness: 80, damping: 24, mass: 1 };
 
-// Scroll-reveal wrapper (Apple "rise into place" pattern)
+// Gemini-style reveal: soft blur-up with scale
 function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 40, filter: "blur(6px)" }}
-      animate={isInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-      transition={{ ...appleSlow, delay }}
+      initial={{ opacity: 0, y: 32, scale: 0.98, filter: "blur(8px)" }}
+      animate={isInView ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : {}}
+      transition={{ ...springGentle, delay }}
       className={className}
     >
       {children}
@@ -49,7 +48,7 @@ function Reveal({ children, className, delay = 0 }: { children: ReactNode; class
   );
 }
 
-// Animated counter for stats (Apple "count up" effect)
+// Animated counter
 function AnimatedValue({ value, isInView }: { value: string; isInView: boolean }) {
   const numMatch = value.match(/^(\d+)/);
   const suffix = value.replace(/^\d+/, "");
@@ -61,14 +60,13 @@ function AnimatedValue({ value, isInView }: { value: string; isInView: boolean }
     let frame: number;
     const duration = 1200;
     const start = performance.now();
-    const animate = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      // Apple ease-out deceleration curve
-      const eased = 1 - Math.pow(1 - progress, 4);
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 4);
       setDisplay(Math.round(eased * target));
-      if (progress < 1) frame = requestAnimationFrame(animate);
+      if (p < 1) frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(animate);
+    frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [isInView, target]);
 
@@ -76,18 +74,39 @@ function AnimatedValue({ value, isInView }: { value: string; isInView: boolean }
   return <span>{display}{suffix}</span>;
 }
 
-// Floating ambient orb with slow drift
-function AmbientOrb({ className }: { className: string }) {
+// Gemini-style gradient orb — directional energy with sharp leading edge + diffused tail
+function GradientOrb({ 
+  className, 
+  colors, 
+  duration = 18,
+  morphing = false,
+}: { 
+  className: string; 
+  colors: string;
+  duration?: number;
+  morphing?: boolean;
+}) {
   return (
     <motion.div
-      className={className}
-      animate={{
-        x: [0, 30, -20, 0],
-        y: [0, -25, 15, 0],
-        scale: [1, 1.08, 0.95, 1],
+      className={cn("absolute rounded-full", colors, className)}
+      animate={morphing ? {
+        // Gemini "thinking state" — morphing circle shape
+        borderRadius: [
+          "50% 50% 50% 50%",
+          "40% 60% 60% 40%",
+          "60% 40% 40% 60%",
+          "45% 55% 55% 45%",
+          "50% 50% 50% 50%",
+        ],
+        scale: [1, 1.05, 0.97, 1.03, 1],
+        rotate: [0, 45, -20, 30, 0],
+      } : {
+        x: [0, 20, -15, 0],
+        y: [0, -20, 10, 0],
+        scale: [1, 1.06, 0.96, 1],
       }}
       transition={{
-        duration: 20,
+        duration,
         repeat: Infinity,
         ease: "easeInOut",
       }}
@@ -95,47 +114,101 @@ function AmbientOrb({ className }: { className: string }) {
   );
 }
 
+// Gemini sparkle icon — pulsing "alive" indicator
+function SparkleIcon() {
+  return (
+    <motion.div
+      className="relative"
+      animate={{ 
+        scale: [1, 1.2, 1],
+      }}
+      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+    >
+      <Sparkles className="w-4 h-4 text-accent" />
+      <motion.div
+        className="absolute inset-0 rounded-full"
+        animate={{ 
+          boxShadow: [
+            "0 0 0 0 hsla(174, 72%, 46%, 0)",
+            "0 0 12px 4px hsla(174, 72%, 46%, 0.3)",
+            "0 0 0 0 hsla(174, 72%, 46%, 0)",
+          ],
+        }}
+        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </motion.div>
+  );
+}
+
 export default function Index() {
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
 
-  // ── Hero scroll transforms (parallax + fade + scale) ──
+  // Hero scroll transforms
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const heroScale  = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-  const heroBlur   = useTransform(scrollYProgress, [0, 0.7], [0, 8]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const heroBlur = useTransform(scrollYProgress, [0, 0.7], [0, 8]);
 
-  // Stats in-view
   const statsRef = useRef<HTMLDivElement>(null);
   const statsInView = useInView(statsRef, { once: true, margin: "-60px" });
 
   const features = [
-    { icon: Target, title: tx.feature1_title || "Universitetni topish", description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi", iconColor: "text-accent" },
-    { icon: GraduationCap, title: tx.feature2_title || "Testga tayyorgarlik", description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar", iconColor: "text-blue-brand" },
-    { icon: Users, title: tx.feature3_title || "Faoliyat", description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami", iconColor: "text-coral" },
-    { icon: Brain, title: tx.feature4_title || "AI Ustoz", description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz", iconColor: "text-pink-brand" },
+    { icon: Target, title: tx.feature1_title || "Universitetni topish", description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi", gradient: "from-accent/10 to-accent/[0.02]" },
+    { icon: GraduationCap, title: tx.feature2_title || "Testga tayyorgarlik", description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar", gradient: "from-blue-brand/10 to-blue-brand/[0.02]" },
+    { icon: Users, title: tx.feature3_title || "Faoliyat", description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami", gradient: "from-coral/10 to-coral/[0.02]" },
+    { icon: Brain, title: tx.feature4_title || "AI Ustoz", description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz", gradient: "from-pink-brand/10 to-pink-brand/[0.02]" },
   ];
 
   const stats = [
-    { value: "50+",  label: "Universitetlar" },
+    { value: "50+", label: "Universitetlar" },
     { value: "10K+", label: "Savollar" },
-    { value: "AI",   label: "Ustoz" },
-    { value: "24/7",  label: "Qo'llab-quvvatlash" },
+    { value: "AI", label: "Ustoz" },
+    { value: "24/7", label: "Qo'llab-quvvatlash" },
   ];
 
   return (
     <Layout>
       {/* ═══════════════ HERO ═══════════════ */}
       <section ref={heroRef} className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden">
-        {/* Animated ambient gradient orbs */}
+        {/* Gemini-style gradient field — directional orbs with morphing "thinking" shapes */}
         <div className="absolute inset-0 z-0 overflow-hidden">
-          <AmbientOrb className="absolute -top-[30%] -left-[10%] w-[60vw] h-[60vw] rounded-full bg-accent/[0.07] blur-[120px]" />
-          <AmbientOrb className="absolute -top-[10%] -right-[15%] w-[50vw] h-[50vw] rounded-full bg-blue-brand/[0.06] blur-[120px]" />
-          <AmbientOrb className="absolute -bottom-[20%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-pink-brand/[0.05] blur-[120px]" />
+          {/* Primary orb — sharp leading edge from top-left, diffuses outward */}
+          <GradientOrb
+            className="-top-[25%] -left-[15%] w-[55vw] h-[55vw]"
+            colors="bg-gradient-radial from-accent/[0.12] via-accent/[0.04] to-transparent blur-[100px]"
+            morphing
+            duration={22}
+          />
+          {/* Secondary — cool blue energy from right */}
+          <GradientOrb
+            className="-top-[5%] -right-[12%] w-[45vw] h-[45vw]"
+            colors="bg-gradient-radial from-blue-brand/[0.10] via-blue-brand/[0.03] to-transparent blur-[90px]"
+            duration={26}
+          />
+          {/* Tertiary — warm accent at bottom */}
+          <GradientOrb
+            className="-bottom-[15%] left-[15%] w-[40vw] h-[40vw]"
+            colors="bg-gradient-radial from-pink-brand/[0.08] via-pink-brand/[0.02] to-transparent blur-[80px]"
+            morphing
+            duration={20}
+          />
+          {/* Subtle center glow — Gemini "active state" */}
+          <motion.div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[30vw] h-[30vw] rounded-full"
+            style={{
+              background: "radial-gradient(circle, hsla(174, 72%, 46%, 0.05) 0%, transparent 70%)",
+            }}
+            animate={{
+              scale: [1, 1.15, 1],
+              opacity: [0.5, 0.8, 0.5],
+            }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          />
         </div>
 
-        {/* Content with scroll-linked parallax */}
+        {/* Content */}
         <motion.div
           style={{
             opacity: heroOpacity,
@@ -145,25 +218,20 @@ export default function Index() {
           className="relative z-10 container px-4 sm:px-6 py-32 sm:py-40"
         >
           <div className="max-w-3xl mx-auto text-center">
-            {/* Badge — enters with spring bounce */}
+            {/* Badge — Gemini-style pill with sparkle */}
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ ...appleSpring, delay: 0.2 }}
+              transition={{ ...spring, delay: 0.2 }}
               className="mb-8"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground/[0.04] backdrop-blur-md border border-foreground/[0.06] text-muted-foreground text-sm font-display font-medium">
-                <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", repeatDelay: 3 }}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-accent" />
-                </motion.div>
+              <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-foreground/[0.03] backdrop-blur-xl border border-foreground/[0.06] text-muted-foreground text-sm font-display font-medium">
+                <SparkleIcon />
                 <span>{tx.hero_badge || "AI bilan ishlaydigan platforma"}</span>
               </div>
             </motion.div>
 
-            {/* Heading — staggered word reveal with blur-up */}
+            {/* Heading — staggered line reveal */}
             <motion.h1
               className="text-display mb-6"
               initial="hidden"
@@ -182,8 +250,8 @@ export default function Index() {
                   key={i}
                   className={cn("block", line.gradient && "text-gradient")}
                   variants={{
-                    hidden: { opacity: 0, y: 30, filter: "blur(8px)" },
-                    visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: appleSlow },
+                    hidden: { opacity: 0, y: 24, filter: "blur(10px)" },
+                    visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: springGentle },
                   }}
                 >
                   {line.text}
@@ -193,34 +261,34 @@ export default function Index() {
 
             {/* Subtitle */}
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...appleSlow, delay: 0.9 }}
-              className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed"
+              transition={{ ...springGentle, delay: 0.9 }}
+              className="text-lg sm:text-xl text-muted-foreground mb-12 max-w-lg mx-auto leading-relaxed"
             >
               {tx.hero_subtitle || "Sun'iy intellekt yordamida o'qishga qabul jarayonini osonlashtiring"}
             </motion.p>
 
             {/* CTA buttons */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...appleSlow, delay: 1.1 }}
+              transition={{ ...springGentle, delay: 1.1 }}
               className="flex flex-col sm:flex-row gap-3 justify-center items-center"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div
                   whileHover={{ scale: 1.04, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={appleSpring}
+                  whileTap={{ scale: 0.97 }}
+                  transition={spring}
                 >
                   <Button
                     size="lg"
-                    className="h-12 px-8 rounded-full text-base font-semibold shadow-lg shadow-primary/20"
+                    className="h-13 px-9 rounded-full text-base font-display font-semibold shadow-lg shadow-primary/20"
                   >
                     {tx.hero_cta_primary || "Boshlash"}
                     <motion.span
-                      className="inline-block ml-1"
+                      className="inline-block ml-1.5"
                       animate={{ x: [0, 4, 0] }}
                       transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut", repeatDelay: 2 }}
                     >
@@ -233,12 +301,12 @@ export default function Index() {
                 <motion.div
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  transition={appleSpring}
+                  transition={spring}
                 >
                   <Button
                     variant="outline"
                     size="lg"
-                    className="h-12 px-8 rounded-full text-base font-medium bg-background/60 backdrop-blur-sm border-foreground/[0.08] hover:bg-background/80"
+                    className="h-13 px-9 rounded-full text-base font-display font-medium bg-background/50 backdrop-blur-xl border-foreground/[0.08] hover:bg-background/70"
                   >
                     {tx.hero_cta_secondary || "Tadqiq qilish"}
                   </Button>
@@ -250,20 +318,27 @@ export default function Index() {
       </section>
 
       {/* ═══════════════ STATS ═══════════════ */}
-      <section className="relative z-20 -mt-20 pb-20 sm:pb-28" ref={statsRef}>
+      <section className="relative z-20 -mt-16 pb-20 sm:pb-28" ref={statsRef}>
         <div className="container px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {stats.map((stat, i) => (
               <Reveal key={stat.label} delay={i * 0.08}>
                 <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 32px -8px hsla(0,0%,0%,0.1)" }}
-                  transition={appleSpring}
-                  className="text-center p-6 sm:p-8 rounded-2xl bg-background/60 backdrop-blur-xl border border-foreground/[0.06] shadow-sm"
+                  whileHover={{ y: -4, boxShadow: "0 16px 40px -10px hsla(174,72%,46%,0.12)" }}
+                  transition={spring}
+                  className="relative text-center p-6 sm:p-8 rounded-[1.25rem] bg-background/60 backdrop-blur-2xl border border-foreground/[0.05] shadow-sm overflow-hidden group"
                 >
-                  <p className="text-3xl sm:text-4xl font-display font-bold text-gradient mb-1">
+                  {/* Gemini-style inner glow on hover */}
+                  <motion.div
+                    className="absolute inset-0 rounded-[1.25rem] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                    style={{
+                      background: "radial-gradient(circle at 50% 0%, hsla(174,72%,46%,0.06) 0%, transparent 60%)",
+                    }}
+                  />
+                  <p className="relative text-3xl sm:text-4xl font-display font-bold text-gradient mb-1">
                     <AnimatedValue value={stat.value} isInView={statsInView} />
                   </p>
-                  <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
+                  <p className="relative text-sm text-muted-foreground font-medium">{stat.label}</p>
                 </motion.div>
               </Reveal>
             ))}
@@ -274,7 +349,6 @@ export default function Index() {
       {/* ═══════════════ FEATURES ═══════════════ */}
       <section className="section-padding">
         <div className="container px-4 sm:px-6">
-          {/* Section Header */}
           <Reveal className="text-center mb-16 sm:mb-20">
             <p className="text-overline text-accent mb-4">
               {tx.features_label || "Imkoniyatlar"}
@@ -289,33 +363,35 @@ export default function Index() {
             </p>
           </Reveal>
 
-          {/* Feature Grid with staggered reveal */}
+          {/* Feature Grid — Gemini-style cards with directional gradient glow */}
           <div className="grid md:grid-cols-2 gap-4">
             {features.map((feature, i) => (
               <Reveal key={feature.title} delay={i * 0.1}>
                 <motion.div
-                  whileHover={{ y: -6, transition: appleSpring }}
+                  whileHover={{ y: -6, transition: spring }}
                   className="group h-full"
                 >
                   <div className={cn(
-                    "p-8 sm:p-10 h-full rounded-3xl",
-                    "bg-background/50 backdrop-blur-xl",
-                    "border border-foreground/[0.06]",
-                    "hover:shadow-lg hover:border-foreground/[0.1] transition-[box-shadow,border-color] duration-500"
+                    "relative p-8 sm:p-10 h-full rounded-[1.5rem] overflow-hidden",
+                    "bg-background/50 backdrop-blur-2xl",
+                    "border border-foreground/[0.05]",
+                    "hover:border-foreground/[0.1] transition-[border-color] duration-500"
                   )}>
+                    {/* Directional gradient glow — Gemini style: sharp at icon, diffuses outward */}
+                    <div className={cn(
+                      "absolute -top-8 -left-8 w-32 h-32 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-[40px]",
+                      `bg-gradient-to-br ${feature.gradient}`
+                    )} />
+
                     <motion.div
-                      className={cn(
-                        "w-11 h-11 rounded-2xl flex items-center justify-center mb-6",
-                        "bg-foreground/[0.04]",
-                        feature.iconColor,
-                      )}
-                      whileHover={{ scale: 1.15, rotate: 5 }}
-                      transition={appleSpring}
+                      className="relative w-12 h-12 rounded-2xl flex items-center justify-center mb-6 bg-foreground/[0.04]"
+                      whileHover={{ scale: 1.12, rotate: 5 }}
+                      transition={spring}
                     >
-                      <feature.icon className="w-5 h-5" />
+                      <feature.icon className="w-5 h-5 text-foreground/70" />
                     </motion.div>
-                    <h3 className="text-xl font-display font-semibold tracking-tight mb-3">{feature.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
+                    <h3 className="relative text-xl font-display font-semibold tracking-tight mb-3">{feature.title}</h3>
+                    <p className="relative text-muted-foreground leading-relaxed">{feature.description}</p>
                   </div>
                 </motion.div>
               </Reveal>
@@ -326,11 +402,15 @@ export default function Index() {
 
       {/* ═══════════════ BENEFITS ═══════════════ */}
       <section className="section-padding relative overflow-hidden">
-        <AmbientOrb className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50vw] h-[50vw] rounded-full bg-accent/[0.03] blur-[100px]" />
+        {/* Gemini-style ambient field */}
+        <GradientOrb
+          className="top-1/3 left-1/2 -translate-x-1/2 w-[50vw] h-[50vw]"
+          colors="bg-gradient-radial from-accent/[0.04] to-transparent blur-[100px]"
+          duration={24}
+        />
 
         <div className="container px-4 sm:px-6 relative">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            {/* Left Content */}
             <Reveal>
               <p className="text-overline text-accent mb-4">
                 {tx.benefits_label || "Nega EduPath"}
@@ -346,39 +426,44 @@ export default function Index() {
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div
                   whileHover={{ scale: 1.04, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={appleSpring}
+                  whileTap={{ scale: 0.97 }}
+                  transition={spring}
                   className="inline-block"
                 >
-                  <Button size="lg" className="h-12 px-8 rounded-full font-semibold shadow-lg shadow-primary/20">
+                  <Button size="lg" className="h-13 px-9 rounded-full font-display font-semibold shadow-lg shadow-primary/20">
                     {tx.benefits_cta || "Boshlash"}
-                    <ArrowRight className="w-4 h-4 ml-1" />
+                    <ArrowRight className="w-4 h-4 ml-1.5" />
                   </Button>
                 </motion.div>
               </Link>
             </Reveal>
 
-            {/* Right - Benefit Cards */}
+            {/* Benefit Cards — soft rounded Gemini containers */}
             <div className="space-y-3">
               {[
-                { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", iconColor: "text-yellow-brand" },
-                { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", iconColor: "text-blue-brand" },
-                { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", iconColor: "text-accent" },
+                { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", gradient: "from-yellow-brand/10" },
+                { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", gradient: "from-blue-brand/10" },
+                { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", gradient: "from-accent/10" },
               ].map((benefit, i) => (
                 <Reveal key={benefit.title} delay={i * 0.12}>
                   <motion.div
-                    whileHover={{ x: 6, boxShadow: "0 8px 24px -6px hsla(0,0%,0%,0.08)" }}
-                    transition={appleSpring}
-                    className="flex items-start gap-4 p-5 rounded-2xl bg-background/50 backdrop-blur-xl border border-foreground/[0.06] hover:border-foreground/[0.1] transition-[border-color] duration-500"
+                    whileHover={{ x: 6, boxShadow: "0 12px 32px -8px hsla(174,72%,46%,0.08)" }}
+                    transition={spring}
+                    className="group relative flex items-start gap-4 p-5 rounded-[1.25rem] bg-background/50 backdrop-blur-2xl border border-foreground/[0.05] hover:border-foreground/[0.08] transition-[border-color] duration-500 overflow-hidden"
                   >
+                    {/* Directional glow from icon */}
+                    <div className={cn(
+                      "absolute -top-4 -left-4 w-20 h-20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-[30px]",
+                      `bg-gradient-to-br ${benefit.gradient} to-transparent`
+                    )} />
                     <motion.div
-                      className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-foreground/[0.04]", benefit.iconColor)}
-                      whileHover={{ scale: 1.15, rotate: -5 }}
-                      transition={appleSpring}
+                      className="relative w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-foreground/[0.04]"
+                      whileHover={{ scale: 1.12, rotate: -5 }}
+                      transition={spring}
                     >
-                      <benefit.icon className="w-5 h-5" />
+                      <benefit.icon className="w-5 h-5 text-foreground/70" />
                     </motion.div>
-                    <div>
+                    <div className="relative">
                       <h3 className="font-display font-semibold tracking-tight mb-1">{benefit.title}</h3>
                       <p className="text-muted-foreground text-sm leading-relaxed">{benefit.description}</p>
                     </div>
@@ -392,16 +477,24 @@ export default function Index() {
 
       {/* ═══════════════ FINAL CTA ═══════════════ */}
       <section className="section-padding relative overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden">
-          <AmbientOrb className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] rounded-full bg-accent/[0.04] blur-[100px]" />
-          <AmbientOrb className="absolute top-1/3 right-1/4 w-[30vw] h-[30vw] rounded-full bg-blue-brand/[0.03] blur-[80px]" />
-        </div>
+        {/* Centered radial glow — Gemini "ready state" */}
+        <motion.div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[35vw] h-[35vw] rounded-full"
+          style={{
+            background: "radial-gradient(circle, hsla(174,72%,46%,0.06) 0%, hsla(215,100%,55%,0.02) 50%, transparent 70%)",
+          }}
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.6, 1, 0.6],
+          }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        />
 
         <div className="container px-4 sm:px-6 relative">
           <Reveal className="max-w-3xl mx-auto text-center">
             <motion.div
-              whileHover={{ scale: 1.08, rotate: 3 }}
-              transition={appleSpring}
+              whileHover={{ scale: 1.1 }}
+              transition={spring}
               className="w-14 h-14 rounded-2xl bg-foreground/[0.04] backdrop-blur-sm flex items-center justify-center mx-auto mb-8"
             >
               <GraduationCap className="w-7 h-7 text-accent" />
@@ -411,21 +504,21 @@ export default function Index() {
               <br />
               <span className="text-gradient">{tx.cta_heading_line2 || "topishga tayyormisiz?"}</span>
             </h2>
-            <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
+            <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto leading-relaxed">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }} transition={appleSpring}>
-                  <Button size="lg" className="h-12 px-8 rounded-full font-semibold shadow-lg shadow-primary/20">
+                <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} transition={spring}>
+                  <Button size="lg" className="h-13 px-9 rounded-full font-display font-semibold shadow-lg shadow-primary/20">
                     {tx.cta_primary || "Boshlash"}
-                    <ArrowRight className="w-4 h-4 ml-1" />
+                    <ArrowRight className="w-4 h-4 ml-1.5" />
                   </Button>
                 </motion.div>
               </Link>
               <Link to="/pricing">
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={appleSpring}>
-                  <Button size="lg" variant="outline" className="h-12 px-8 rounded-full font-medium bg-background/60 backdrop-blur-sm border-foreground/[0.08]">
+                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={spring}>
+                  <Button size="lg" variant="outline" className="h-13 px-9 rounded-full font-display font-medium bg-background/50 backdrop-blur-xl border-foreground/[0.08]">
                     {tx.cta_secondary || "Obuna rejalarini ko'rish"}
                   </Button>
                 </motion.div>
