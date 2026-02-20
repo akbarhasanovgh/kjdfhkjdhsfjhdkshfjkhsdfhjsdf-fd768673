@@ -152,7 +152,7 @@ export default function Index() {
               transition={{ ...appleSpring, delay: 0.2 }}
               className="mb-8"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground/[0.04] backdrop-blur-md border border-foreground/[0.06] text-muted-foreground text-sm font-medium">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground/[0.04] backdrop-blur-md border border-foreground/[0.06] text-muted-foreground text-sm font-display font-medium">
                 <motion.div
                   animate={{ rotate: [0, 10, -10, 0] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", repeatDelay: 3 }}
@@ -260,7 +260,7 @@ export default function Index() {
                   transition={appleSpring}
                   className="text-center p-6 sm:p-8 rounded-2xl bg-background/60 backdrop-blur-xl border border-foreground/[0.06] shadow-sm"
                 >
-                  <p className="text-3xl sm:text-4xl font-bold text-gradient mb-1">
+                  <p className="text-3xl sm:text-4xl font-display font-bold text-gradient mb-1">
                     <AnimatedValue value={stat.value} isInView={statsInView} />
                   </p>
                   <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
@@ -276,7 +276,7 @@ export default function Index() {
         <div className="container px-4 sm:px-6">
           {/* Section Header */}
           <Reveal className="text-center mb-16 sm:mb-20">
-            <p className="text-sm font-semibold uppercase tracking-widest text-accent mb-4">
+            <p className="text-overline text-accent mb-4">
               {tx.features_label || "Imkoniyatlar"}
             </p>
             <h2 className="text-headline mb-6">
@@ -314,7 +314,7 @@ export default function Index() {
                     >
                       <feature.icon className="w-5 h-5" />
                     </motion.div>
-                    <h3 className="text-xl font-semibold tracking-tight mb-3">{feature.title}</h3>
+                    <h3 className="text-xl font-display font-semibold tracking-tight mb-3">{feature.title}</h3>
                     <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
                   </div>
                 </motion.div>
@@ -332,7 +332,7 @@ export default function Index() {
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             {/* Left Content */}
             <Reveal>
-              <p className="text-sm font-semibold uppercase tracking-widest text-accent mb-4">
+              <p className="text-overline text-accent mb-4">
                 {tx.benefits_label || "Nega EduPath"}
               </p>
               <h2 className="text-headline mb-6">
@@ -379,7 +379,7 @@ export default function Index() {
                       <benefit.icon className="w-5 h-5" />
                     </motion.div>
                     <div>
-                      <h3 className="font-semibold tracking-tight mb-1">{benefit.title}</h3>
+                      <h3 className="font-display font-semibold tracking-tight mb-1">{benefit.title}</h3>
                       <p className="text-muted-foreground text-sm leading-relaxed">{benefit.description}</p>
                     </div>
                   </motion.div>

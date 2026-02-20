@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -220,24 +220,47 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Responsive typography */
+  /* Responsive typography — Display font (Sora) for headlines, Inter for body
+     Following Google Fonts guide:
+     - Display sizes (>24pt): expressive, tighter tracking
+     - Medium sizes (16-24pt): balanced weight, moderate tracking
+     - Body sizes (<16pt): high legibility, taller x-height (Inter)
+  */
   .text-display {
+    font-family: "Sora", "Inter", system-ui, sans-serif;
     font-size: clamp(2.5rem, 5vw + 1rem, 5rem);
-    @apply font-bold tracking-tight leading-[1.05];
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
   }
 
   .text-headline {
+    font-family: "Sora", "Inter", system-ui, sans-serif;
     font-size: clamp(1.75rem, 3vw + 0.5rem, 3.5rem);
-    @apply font-bold tracking-tight leading-[1.1];
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
 
   .text-title {
+    font-family: "Sora", "Inter", system-ui, sans-serif;
     font-size: clamp(1.5rem, 2vw + 0.5rem, 2.5rem);
-    @apply font-semibold tracking-tight;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
   }
 
   .text-subtitle {
+    font-family: "Sora", "Inter", system-ui, sans-serif;
     @apply text-lg sm:text-xl font-medium;
+    letter-spacing: -0.015em;
+  }
+
+  /* Label/overline — small caps style, wide tracking (per guide: small caps for titles/headers) */
+  .text-overline {
+    font-family: "Sora", "Inter", system-ui, sans-serif;
+    @apply text-xs sm:text-sm font-semibold uppercase;
+    letter-spacing: 0.12em;
   }
 
   /* Animations */
