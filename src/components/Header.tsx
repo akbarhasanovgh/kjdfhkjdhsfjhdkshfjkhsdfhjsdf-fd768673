@@ -32,8 +32,8 @@ export function Header() {
         className={cn(
           "fixed z-50 left-1/2 -translate-x-1/2 transition-all duration-500 ease-out",
           isSticky
-            ? "top-3 w-[calc(100%-1.5rem)] max-w-4xl"
-            : "top-5 w-[calc(100%-2rem)] max-w-5xl"
+            ? "top-3"
+            : "top-5"
         )}
       >
         <div
