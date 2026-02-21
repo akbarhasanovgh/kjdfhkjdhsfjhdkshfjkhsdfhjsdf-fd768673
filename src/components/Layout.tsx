@@ -12,7 +12,7 @@ export function Layout({ children, showFooter = true }: LayoutProps) {
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden bg-background">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <PageTransition>
           {children}
         </PageTransition>
