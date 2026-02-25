@@ -5,55 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronDown, ChevronRight, ArrowLeft, Headphones, PenTool, Loader2, Calculator, GraduationCap, Filter } from "lucide-react";
+import { motion } from "framer-motion";
+import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
 import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
-import { usePineSATCounts, usePineSATQuestions, SATSection } from "@/hooks/usePineSAT";
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-
-const SAT_ENGLISH_DOMAINS = [
-  "Craft and Structure",
-  "Expression of Ideas",
-  "Information and Ideas",
-  "Standard English Conventions",
-];
-
-const SAT_MATH_DOMAIN_ORDER = [
-  "Algebra",
-  "Advanced Math",
-  "Problem-Solving and Data Analysis",
-  "Geometry and Trigonometry",
-];
-
-interface DomainAccordionProps {
-  domain: string;
-  count: number;
-  onStart: (domain: string) => void;
-  accentColor: string;
-}
-
-function DomainAccordion({ domain, count, onStart, accentColor }: DomainAccordionProps) {
-  return (
-    <button
-      onClick={() => onStart(domain)}
-      className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors"
-    >
-      <span className="font-bold text-sm text-left">{domain}</span>
-      <div className="flex items-center gap-3 shrink-0">
-        <Badge className={cn("font-black text-xs border-0", accentColor)}>
-          {count}
-        </Badge>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-      </div>
-    </button>
-  );
-}
 
 type DifficultyFilter = "E" | "M" | "H" | null;
 
@@ -85,38 +46,21 @@ function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onC
   );
 }
 
-type ExamView = "home" | "sat-english" | "sat-math" | "cb-english" | "cb-math" | "results";
-type ActiveDomain = string | null;
+type ExamView = "home" | "cb-english" | "cb-math" | "results";
 
 export default function MockTestsPage() {
   const pt = usePT("tests");
   const { user } = useAuth();
   const { canAccessMockTests } = useSubscription();
   const [view, setView] = useState<ExamView>("home");
-  const [activeDomain, setActiveDomain] = useState<ActiveDomain>(null);
-  const [activeSection, setActiveSection] = useState<SATSection>("ENGLISH");
   // CB state
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
   const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
 
-  const { data: englishData, isLoading: englishLoading } = usePineSATCounts("ENGLISH");
-  const { data: mathData, isLoading: mathLoading } = usePineSATCounts("MATH");
-  const { data: domainQuestions, isLoading: questionsLoading } = usePineSATQuestions(activeSection, activeDomain);
-  
   // CB data with progress
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
   const { questions: cbQuestions, progress: cbProgress, fetchQuestions: cbFetch, reset: cbReset } = useCBQuestionsWithProgress();
-
-  const totalEnglish = englishData?.total || 0;
-  const englishCounts = englishData?.counts || {};
-  const totalMath = mathData?.total || 0;
-  const mathCounts = mathData?.counts || {};
-
-  const startDomain = (section: SATSection, domain: string) => {
-    setActiveSection(section);
-    setActiveDomain(domain);
-  };
 
   const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
     setCbTest(test);
@@ -130,7 +74,6 @@ export default function MockTestsPage() {
     cbReset();
   };
 
-  // CB is actively loading
   const cbIsLoading = cbProgress.phase === "listing" || cbProgress.phase === "details";
   const cbIsDone = cbProgress.phase === "done";
   const cbProgressPercent = cbProgress.total > 0 ? Math.round((cbProgress.loaded / cbProgress.total) * 100) : 0;
@@ -166,34 +109,6 @@ export default function MockTestsPage() {
     );
   }
 
-  // Loading questions for a PineSAT domain
-  if (activeDomain && questionsLoading) {
-    return (
-      <SidebarLayout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-blue-brand" />
-             <p className="font-bold uppercase tracking-tight">Savollar yuklanmoqda...</p>
-            <p className="text-sm text-muted-foreground mt-1">{activeDomain}</p>
-          </div>
-        </div>
-      </SidebarLayout>
-    );
-  }
-
-  // PineSAT Question runner
-  if (activeDomain && domainQuestions && domainQuestions.length > 0) {
-    return (
-      <SkillQuestionRunner
-        examType={activeSection === "MATH" ? "sat-math" : "sat"}
-        domain={activeDomain}
-        skill={activeDomain}
-        questions={domainQuestions}
-        onExit={() => setActiveDomain(null)}
-      />
-    );
-  }
-
   // CB Loading with progress
   if (cbTest && cbIsLoading) {
     const accentColor = cbTest === "math" ? "bg-orange-500" : "bg-green-brand";
@@ -222,7 +137,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // CB Question runner - show when done and has questions
+  // CB Question runner
   if (cbTest && cbIsDone && cbQuestions.length > 0) {
     return (
       <SkillQuestionRunner
@@ -235,7 +150,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // CB error or no questions
+  // CB error
   if (cbTest && cbProgress.phase === "error") {
     return (
       <SidebarLayout>
@@ -268,7 +183,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // CB domain views
+  // CB English domain view
   if (view === "cb-english") {
     const rwDomains = cbLookup?.lookupData?.domain?.["R&W"] || [];
     return (
@@ -281,7 +196,7 @@ export default function MockTestsPage() {
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex-1">
-                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT English (CB)</h1>
+                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT English</h1>
                   <p className="text-white/80 text-sm font-medium mt-1">College Board — Reading & Writing</p>
                 </div>
               </div>
@@ -328,6 +243,7 @@ export default function MockTestsPage() {
     );
   }
 
+  // CB Math domain view
   if (view === "cb-math") {
     const mathDomains = cbLookup?.lookupData?.domain?.Math || [];
     return (
@@ -340,7 +256,7 @@ export default function MockTestsPage() {
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex-1">
-                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math (CB)</h1>
+                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math</h1>
                   <p className="text-white/80 text-sm font-medium mt-1">College Board — Mathematics</p>
                 </div>
               </div>
@@ -397,115 +313,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // SAT English category view
-  if (view === "sat-english") {
-    return (
-      <SidebarLayout>
-        <div className="min-h-screen">
-          <div className="bg-blue-brand border-b-4 border-foreground">
-            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
-              <div className="flex items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT English</h1>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {englishLoading ? "..." : totalEnglish.toLocaleString()}
-                    </Badge>
-                  </div>
-                  <p className="text-white/80 text-sm font-medium mt-1">Digital SAT Reading & Writing</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="max-w-4xl mx-auto px-4 py-6">
-            <Card className="border-2 border-foreground">
-              <CardContent className="p-4 sm:p-6">
-                {englishLoading ? (
-                  <div className="flex items-center justify-center py-10">
-                    <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                   <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
-                 </div>
-                ) : (
-                  SAT_ENGLISH_DOMAINS.map((domain) => (
-                    <DomainAccordion
-                      key={domain}
-                      domain={domain}
-                      count={englishCounts[domain] || 0}
-                      onStart={(d) => startDomain("ENGLISH", d)}
-                      accentColor="bg-green-brand/20 text-green-brand"
-                    />
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </SidebarLayout>
-    );
-  }
-
-  // SAT Math category view
-  if (view === "sat-math") {
-    return (
-      <SidebarLayout>
-        <div className="min-h-screen">
-          <div className="bg-purple-600 border-b-4 border-foreground">
-            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
-              <div className="flex items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math</h1>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {mathLoading ? "..." : totalMath.toLocaleString()}
-                    </Badge>
-                  </div>
-                  <p className="text-white/80 text-sm font-medium mt-1">Digital SAT Mathematics</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-            {mathLoading ? (
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                <span className="font-bold">Kategoriyalar yuklanmoqda...</span>
-              </div>
-            ) : (
-              (() => {
-                const allDomains = Object.keys(mathCounts);
-                const orderedDomains = [
-                  ...SAT_MATH_DOMAIN_ORDER.filter((d) => allDomains.includes(d)),
-                  ...allDomains.filter((d) => !SAT_MATH_DOMAIN_ORDER.includes(d)),
-                ];
-                return orderedDomains.map((domain) => (
-                  <Card key={domain} className="border-2 border-foreground">
-                    <CardContent className="p-0">
-                      <DomainAccordion
-                        domain={domain}
-                        count={mathCounts[domain] || 0}
-                        onStart={(d) => startDomain("MATH", d)}
-                        accentColor="bg-purple-500/20 text-purple-600 dark:text-purple-400"
-                      />
-                    </CardContent>
-                  </Card>
-                ));
-              })()
-            )}
-          </div>
-        </div>
-      </SidebarLayout>
-    );
-  }
-
-  // Home view
+  // Home view — only CB cards + IELTS
   return (
     <SidebarLayout>
       <div className="min-h-screen">
@@ -542,74 +350,8 @@ export default function MockTestsPage() {
         {/* Exam cards */}
         <div className="max-w-5xl mx-auto px-4 py-8">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* SAT English Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.3 }}>
-              <Card
-                className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
-                onClick={() => setView("sat-english")}
-              >
-                <div className="h-3 bg-blue-brand" />
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT English</CardTitle>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {englishLoading ? "..." : totalEnglish.toLocaleString()}
-                    </Badge>
-                  </div>
-                  <p className="text-muted-foreground text-sm font-medium">Reading & Writing</p>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-2 mb-4">
-                    {SAT_ENGLISH_DOMAINS.map((domain) => (
-                      <div key={domain} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{domain}</span>
-                        <Badge variant="outline" className="text-xs font-bold">{englishLoading ? "..." : englishCounts[domain] || 0}</Badge>
-                      </div>
-                    ))}
-                  </div>
-                   <div className="flex items-center justify-end text-sm font-bold text-blue-brand group-hover:translate-x-1 transition-transform">
-                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* SAT Math Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.3 }}>
-              <Card
-                className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
-                onClick={() => setView("sat-math")}
-              >
-                <div className="h-3 bg-purple-600" />
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
-                    <Badge className="bg-yellow-brand text-foreground font-black text-sm border-0 px-3 py-1">
-                      {mathLoading ? "..." : totalMath.toLocaleString()}
-                    </Badge>
-                  </div>
-                  <p className="text-muted-foreground text-sm font-medium">Mathematics</p>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="space-y-2 mb-4">
-                    {SAT_MATH_DOMAIN_ORDER.map((domain) => (
-                      <div key={domain} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{domain}</span>
-                        <Badge variant="outline" className="text-xs font-bold">
-                          {mathLoading ? "..." : mathCounts[domain] || 0}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                   <div className="flex items-center justify-end text-sm font-bold text-purple-600 group-hover:translate-x-1 transition-transform">
-                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
             {/* CB SAT English Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.3 }}>
               <Card
                 className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
                 onClick={() => setView("cb-english")}
@@ -641,7 +383,7 @@ export default function MockTestsPage() {
             </motion.div>
 
             {/* CB SAT Math Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.3 }}>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.3 }}>
               <Card
                 className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
                 onClick={() => setView("cb-math")}
@@ -673,7 +415,7 @@ export default function MockTestsPage() {
             </motion.div>
 
             {/* IELTS Card - Coming soon */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.3 }}>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
               <Card className={cn("overflow-hidden opacity-60 border-2 border-foreground")}>
                 <div className="h-3 bg-secondary" />
                 <CardHeader className="pb-3">
