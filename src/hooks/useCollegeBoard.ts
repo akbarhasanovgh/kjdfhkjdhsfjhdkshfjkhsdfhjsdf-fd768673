@@ -54,28 +54,116 @@ interface CBQuestionDetail {
   [key: string]: any;
 }
 
+// ─── Smart HTML → clean text conversion ───
+
+/** Extract all <svg>...</svg> blocks from HTML, return [cleanedHtml, svgHtml] */
+function extractSvg(html: string): [string, string] {
+  const svgRegex = /<svg[\s\S]*?<\/svg>/gi;
+  const svgs: string[] = [];
+  const cleaned = html.replace(svgRegex, (match) => {
+    svgs.push(match);
+    return "";
+  });
+  return [cleaned, svgs.join("\n")];
+}
+
+/** Extract <style>...</style> and inline style CSS from text */
+function stripStyleTags(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/\s*style="[^"]*"/gi, "");
+}
+
+/** Convert HTML <table> to readable plain text */
+function tableToText(html: string): string {
+  // Check if there are tables
+  if (!/<table/i.test(html)) return html;
+
+  return html.replace(/<table[\s\S]*?<\/table>/gi, (tableHtml) => {
+    const rows: string[][] = [];
+    const rowMatches = tableHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+    for (const row of rowMatches) {
+      const cells: string[] = [];
+      const cellMatches = row.match(/<t[dh][\s\S]*?<\/t[dh]>/gi) || [];
+      for (const cell of cellMatches) {
+        // Get text content of cell
+        const text = cell.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+        cells.push(text);
+      }
+      if (cells.length > 0) rows.push(cells);
+    }
+    if (rows.length === 0) return "";
+    
+    // Format as aligned text table
+    const colWidths = rows[0].map((_, colIdx) =>
+      Math.max(...rows.map((r) => (r[colIdx] || "").length))
+    );
+    return rows
+      .map((row) =>
+        row.map((cell, i) => cell.padEnd(colWidths[i] || 0)).join("  |  ")
+      )
+      .join("\n");
+  });
+}
+
 /**
- * Decode HTML to plain text using a temporary DOM element.
- * Handles ALL HTML entities (°, š, á, etc.) and strips tags.
+ * Smart HTML cleaner for College Board content.
+ * - Preserves LaTeX delimiters \( \) \[ \]
+ * - Converts tables to readable text
+ * - Strips SVGs (handled separately)
+ * - Strips style tags and CSS
+ * - Decodes all HTML entities via DOMParser
  */
-function stripHtml(html: string): string {
+function cleanCBHtml(html: string): string {
   if (!html) return "";
 
-  // Use the browser's DOMParser to decode entities and strip tags
-  try {
-    // Replace <br> and </p><p> with newlines before parsing
-    let prepared = html
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n");
+  // Strip style tags and CSS
+  let text = stripStyleTags(html);
 
-    const doc = new DOMParser().parseFromString(prepared, "text/html");
-    const text = doc.body.textContent || "";
-    return text.replace(/\n{3,}/g, "\n\n").trim();
+  // Remove SVGs (they're extracted separately)
+  text = text.replace(/<svg[\s\S]*?<\/svg>/gi, "");
+
+  // Convert tables to text before stripping tags
+  text = tableToText(text);
+
+  // Protect LaTeX delimiters by replacing with placeholders
+  const latexPlaceholders: string[] = [];
+  // \( ... \) inline math
+  text = text.replace(/\\\([\s\S]*?\\\)/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+  // \[ ... \] display math
+  text = text.replace(/\\\[[\s\S]*?\\\]/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+  // $$ ... $$ display math
+  text = text.replace(/\$\$[\s\S]*?\$\$/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+  // $ ... $ inline math (not currency like $5)
+  text = text.replace(/(?<![\\$\d])\$(?!\d)((?:[^$\\]|\\.)+?)\$/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+
+  // Convert <br> and paragraph breaks to newlines
+  text = text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<\/div>\s*<div[^>]*>/gi, "\n")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "• ");
+
+  // Use DOMParser to decode all HTML entities and strip remaining tags
+  try {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    text = doc.body.textContent || "";
   } catch {
-    // Fallback: regex-based stripping
-    return html
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    // Fallback: regex strip
+    text = text
       .replace(/<[^>]*>/g, "")
       .replace(/&nbsp;/g, " ")
       .replace(/&amp;/g, "&")
@@ -87,11 +175,69 @@ function stripHtml(html: string): string {
       .replace(/&rsquo;/g, "\u2019")
       .replace(/&mdash;/g, "\u2014")
       .replace(/&ndash;/g, "\u2013")
+      .replace(/&deg;/g, "°")
       .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-      .replace(/&[a-zA-Z]+;/g, "") // strip remaining unknown entities
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+      .replace(/&[a-zA-Z]+;/g, "");
   }
+
+  // Restore LaTeX placeholders
+  for (let i = 0; i < latexPlaceholders.length; i++) {
+    text = text.replace(`%%LATEX${i}%%`, latexPlaceholders[i]);
+  }
+
+  return text.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/**
+ * For answer options: lighter cleaning that preserves math.
+ * Also handles cases where options contain raw LaTeX without delimiters.
+ */
+function cleanCBOption(html: string): string {
+  if (!html) return "";
+  
+  // Strip style/svg first
+  let text = stripStyleTags(html);
+  text = text.replace(/<svg[\s\S]*?<\/svg>/gi, "");
+
+  // Check if it has LaTeX delimiters already
+  const hasLatex = /\\\(|\\\[|\$/.test(text);
+
+  // Protect LaTeX
+  const latexPlaceholders: string[] = [];
+  if (hasLatex) {
+    text = text.replace(/\\\([\s\S]*?\\\)/g, (m) => {
+      latexPlaceholders.push(m);
+      return `%%LATEX${latexPlaceholders.length - 1}%%`;
+    });
+    text = text.replace(/\\\[[\s\S]*?\\\]/g, (m) => {
+      latexPlaceholders.push(m);
+      return `%%LATEX${latexPlaceholders.length - 1}%%`;
+    });
+    text = text.replace(/\$\$[\s\S]*?\$\$/g, (m) => {
+      latexPlaceholders.push(m);
+      return `%%LATEX${latexPlaceholders.length - 1}%%`;
+    });
+    text = text.replace(/(?<![\\$\d])\$(?!\d)((?:[^$\\]|\\.)+?)\$/g, (m) => {
+      latexPlaceholders.push(m);
+      return `%%LATEX${latexPlaceholders.length - 1}%%`;
+    });
+  }
+
+  // Decode HTML
+  text = text.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "");
+  try {
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    text = doc.body.textContent || "";
+  } catch {
+    text = text.replace(/&[a-zA-Z]+;/g, "").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+  }
+
+  // Restore LaTeX
+  for (let i = 0; i < latexPlaceholders.length; i++) {
+    text = text.replace(`%%LATEX${i}%%`, latexPlaceholders[i]);
+  }
+
+  return text.trim();
 }
 
 /** Map CB difficulty codes to readable labels */
@@ -130,8 +276,8 @@ function normalizeDetail(
 ): NormalizedQuestion | null {
   if (!detail) return null;
   try {
-    const options = detail.answerOptions?.map((o) => o.content) || [];
-    if (options.length === 0) return null;
+    const rawOptions = detail.answerOptions?.map((o) => o.content) || [];
+    if (rawOptions.length === 0) return null;
 
     let correctIndex = 0;
     if (detail.keys && detail.keys.length > 0) {
@@ -144,16 +290,22 @@ function normalizeDetail(
       correctIndex = letterIndex >= 0 ? letterIndex : 0;
     }
 
+    // Extract SVGs from stem and stimulus
+    const [cleanStem, stemSvg] = extractSvg(detail.stem || "");
+    const [cleanStimulus, stimulusSvg] = extractSvg(detail.stimulus || "");
+    const allSvg = [stemSvg, stimulusSvg].filter(Boolean).join("\n");
+
     return {
       id: detail.external_id || listItem.external_id || crypto.randomUUID(),
       domain: listItem.primary_class_cd_desc || "",
       skill: listItem.skill_desc || listItem.primary_class_cd_desc || "",
       difficulty: mapDifficulty(listItem.difficulty),
-      question_text: stripHtml(detail.stem || ""),
-      passage_text: stripHtml(detail.stimulus || ""),
-      options: options.map(stripHtml),
+      question_text: cleanCBHtml(cleanStem),
+      passage_text: cleanCBHtml(cleanStimulus),
+      options: rawOptions.map(cleanCBOption),
       correct_answer: correctIndex >= 0 ? correctIndex : 0,
-      explanation: stripHtml(detail.rationale || ""),
+      explanation: cleanCBHtml(detail.rationale || ""),
+      svg_content: allSvg || undefined,
     };
   } catch {
     return null;
@@ -178,11 +330,10 @@ export interface CBFetchProgress {
   error?: string;
 }
 
-const BATCH_SIZE = 30; // Questions per batch-details call
+const BATCH_SIZE = 30;
 
 /**
  * Fetch ALL questions from College Board with progress reporting.
- * Returns state + trigger function instead of useQuery, to allow progress updates.
  */
 export function useCBQuestionsWithProgress() {
   const [questions, setQuestions] = useState<NormalizedQuestion[]>([]);
@@ -200,7 +351,6 @@ export function useCBQuestionsWithProgress() {
     setProgress({ phase: "listing", total: 0, loaded: 0 });
 
     try {
-      // Step 1: Get question list
       const listBody = {
         asmtEventId,
         test: test === "math" ? 2 : 1,
@@ -214,7 +364,6 @@ export function useCBQuestionsWithProgress() {
         return;
       }
 
-      // Filter by difficulty if specified
       if (difficulty) {
         questionList = questionList.filter(
           (q) => q.difficulty?.toUpperCase() === difficulty.toUpperCase()
@@ -229,7 +378,6 @@ export function useCBQuestionsWithProgress() {
       const total = questionList.length;
       setProgress({ phase: "details", total, loaded: 0 });
 
-      // Step 2: Fetch details in batches with progress
       const allResults: NormalizedQuestion[] = [];
       
       for (let i = 0; i < questionList.length; i += BATCH_SIZE) {
@@ -278,7 +426,7 @@ export function useCBQuestionsWithProgress() {
   return { questions, progress, fetchQuestions, abort, reset };
 }
 
-// Keep old hook for backward compat but it delegates to the new one
+// Keep old hook for backward compat
 export function useCBQuestions(
   test: "rw" | "math" | null,
   domainCds: string | null,
@@ -295,7 +443,6 @@ export function useCBQuestions(
       };
 
       let questionList: CBQuestionListItem[] = await proxyFetch("get-questions", listBody);
-
       if (!Array.isArray(questionList) || questionList.length === 0) return [];
 
       if (difficulty) {
@@ -303,23 +450,18 @@ export function useCBQuestions(
           (q) => q.difficulty?.toUpperCase() === difficulty.toUpperCase()
         );
       }
-
       if (questionList.length === 0) return [];
 
-      // Fetch ALL - no limit
-      const items = questionList.map((q) => ({
-        external_id: q.external_id,
-        ibn: q.ibn || undefined,
-      }));
-
-      // Batch in chunks of 30
       const results: NormalizedQuestion[] = [];
-      for (let i = 0; i < items.length; i += BATCH_SIZE) {
-        const batch = items.slice(i, i + BATCH_SIZE);
-        const batchList = questionList.slice(i, i + BATCH_SIZE);
-        const details: (CBQuestionDetail | null)[] = await proxyFetch("batch-details", { items: batch });
-        for (let j = 0; j < batchList.length; j++) {
-          const normalized = normalizeDetail(details[j] as CBQuestionDetail | null, batchList[j]);
+      for (let i = 0; i < questionList.length; i += BATCH_SIZE) {
+        const batch = questionList.slice(i, i + BATCH_SIZE);
+        const items = batch.map((q) => ({
+          external_id: q.external_id,
+          ibn: q.ibn || undefined,
+        }));
+        const details: (CBQuestionDetail | null)[] = await proxyFetch("batch-details", { items });
+        for (let j = 0; j < batch.length; j++) {
+          const normalized = normalizeDetail(details[j] as CBQuestionDetail | null, batch[j]);
           if (normalized) results.push(normalized);
         }
       }
