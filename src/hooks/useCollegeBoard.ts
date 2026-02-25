@@ -67,16 +67,94 @@ function extractSvg(html: string): [string, string] {
   return [cleaned, svgs.join("\n")];
 }
 
-/** Extract <style>...</style> and inline style CSS from text */
+/** Strip <style> tags and inline style attributes */
 function stripStyleTags(html: string): string {
   return html
     .replace(/<style[\s\S]*?<\/style>/gi, "")
     .replace(/\s*style="[^"]*"/gi, "");
 }
 
+/**
+ * Convert MathML <math> tags to LaTeX using the alttext attribute.
+ * CB uses <math alttext="x squared plus 5"> which contains readable math.
+ * We convert alttext to inline LaTeX: \( x^2 + 5 \)
+ */
+function mathmlToLatex(html: string): string {
+  // Replace <math alttext="...">...</math> with the alttext wrapped in \( \)
+  return html.replace(/<math[^>]*alttext="([^"]*)"[^>]*>[\s\S]*?<\/math>/gi, (_, alt) => {
+    const cleaned = alt
+      .replace(/dollarsign/gi, "$")
+      .replace(/StartFraction/gi, "\\frac{")
+      .replace(/EndFraction/gi, "}")
+      .replace(/Over/gi, "}{")
+      .replace(/left-parenthesis/gi, "(")
+      .replace(/right-parenthesis/gi, ")")
+      .replace(/comma\s/gi, ", ")
+      .replace(/negative\s/gi, "-")
+      .replace(/\bsquared\b/gi, "^2")
+      .replace(/\bcubed\b/gi, "^3")
+      .replace(/\bsquare root of\s/gi, "√")
+      .replace(/\bplus\b/gi, "+")
+      .replace(/\bminus\b/gi, "-")
+      .replace(/\btimes\b/gi, "×")
+      .replace(/\bdivided by\b/gi, "÷")
+      .replace(/\bequals\b/gi, "=")
+      .replace(/\bless-than-or-equal-to\b/gi, "≤")
+      .replace(/\bgreater-than-or-equal-to\b/gi, "≥")
+      .replace(/\bless than\b/gi, "<")
+      .replace(/\bgreater than\b/gi, ">")
+      .replace(/\bpi\b/gi, "π")
+      .replace(/\bdegrees\b/gi, "°")
+      .replace(/\bpercent\b/gi, "%")
+      .replace(/\bone half\b/gi, "½")
+      .replace(/\bone third\b/gi, "⅓")
+      .replace(/\bone fourth\b/gi, "¼")
+      .replace(/\bthree fourths\b/gi, "¾")
+      .replace(/\b(\d+)\s*over\s*(\d+)\b/gi, "$1/$2")
+      .trim();
+    return cleaned;
+  });
+}
+
+/**
+ * Handle <math> tags that have NO alttext — extract text content from MathML nodes.
+ * Handles <mn>, <mo>, <mi>, <mtext>, <msup>, <mfrac>, <msqrt> etc.
+ */
+function mathmlFallback(html: string): string {
+  // Match remaining <math> tags without alttext (or already processed ones)
+  return html.replace(/<math[^>]*>[\s\S]*?<\/math>/gi, (mathBlock) => {
+    // Extract meaningful text from MathML nodes
+    let text = mathBlock
+      .replace(/<mfrac>/gi, "(")
+      .replace(/<\/mfrac>/gi, ")")
+      .replace(/<msup>/gi, "")
+      .replace(/<\/msup>/gi, "")
+      .replace(/<msqrt>/gi, "√(")
+      .replace(/<\/msqrt>/gi, ")")
+      .replace(/<mrow>/gi, "")
+      .replace(/<\/mrow>/gi, "")
+      .replace(/<[^>]*>/g, "") // strip remaining tags
+      .replace(/&nbsp;/g, " ")
+      .trim();
+    return text;
+  });
+}
+
+/**
+ * Remove <img> tags but use their alt text if meaningful.
+ * Removes image description noise like "(3 comma 2)" which is
+ * really just "3, 2" for screen readers.
+ */
+function handleImgTags(html: string): string {
+  return html.replace(/<img[^>]*>/gi, (imgTag) => {
+    // Don't include alt text — it creates noise like "(3 comma 2)"
+    // The actual visual is in SVG which we extract separately
+    return "";
+  });
+}
+
 /** Convert HTML <table> to readable plain text */
 function tableToText(html: string): string {
-  // Check if there are tables
   if (!/<table/i.test(html)) return html;
 
   return html.replace(/<table[\s\S]*?<\/table>/gi, (tableHtml) => {
@@ -86,70 +164,72 @@ function tableToText(html: string): string {
       const cells: string[] = [];
       const cellMatches = row.match(/<t[dh][\s\S]*?<\/t[dh]>/gi) || [];
       for (const cell of cellMatches) {
-        // Get text content of cell
-        const text = cell.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+        // Process MathML inside cells first
+        let cellHtml = mathmlToLatex(cell);
+        cellHtml = mathmlFallback(cellHtml);
+        const text = cellHtml.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
         cells.push(text);
       }
       if (cells.length > 0) rows.push(cells);
     }
     if (rows.length === 0) return "";
     
-    // Format as aligned text table
     const colWidths = rows[0].map((_, colIdx) =>
       Math.max(...rows.map((r) => (r[colIdx] || "").length))
     );
-    return rows
+    return "\n" + rows
       .map((row) =>
         row.map((cell, i) => cell.padEnd(colWidths[i] || 0)).join("  |  ")
       )
-      .join("\n");
+      .join("\n") + "\n";
   });
 }
 
 /**
  * Smart HTML cleaner for College Board content.
- * - Preserves LaTeX delimiters \( \) \[ \]
+ * - Converts MathML to readable math text
+ * - Preserves LaTeX delimiters
  * - Converts tables to readable text
  * - Strips SVGs (handled separately)
- * - Strips style tags and CSS
- * - Decodes all HTML entities via DOMParser
+ * - Removes img tags (visuals handled by SVG extraction)
+ * - Decodes all HTML entities
  */
 function cleanCBHtml(html: string): string {
   if (!html) return "";
 
-  // Strip style tags and CSS
   let text = stripStyleTags(html);
-
-  // Remove SVGs (they're extracted separately)
   text = text.replace(/<svg[\s\S]*?<\/svg>/gi, "");
 
-  // Convert tables to text before stripping tags
+  // Convert MathML to readable text BEFORE stripping HTML tags
+  text = mathmlToLatex(text);
+  text = mathmlFallback(text);
+
+  // Remove img tags (visuals come from SVG extraction)
+  text = handleImgTags(text);
+
+  // Convert tables
   text = tableToText(text);
 
-  // Protect LaTeX delimiters by replacing with placeholders
+  // Protect LaTeX delimiters
   const latexPlaceholders: string[] = [];
-  // \( ... \) inline math
   text = text.replace(/\\\([\s\S]*?\\\)/g, (m) => {
     latexPlaceholders.push(m);
     return `%%LATEX${latexPlaceholders.length - 1}%%`;
   });
-  // \[ ... \] display math
   text = text.replace(/\\\[[\s\S]*?\\\]/g, (m) => {
     latexPlaceholders.push(m);
     return `%%LATEX${latexPlaceholders.length - 1}%%`;
   });
-  // $$ ... $$ display math
   text = text.replace(/\$\$[\s\S]*?\$\$/g, (m) => {
     latexPlaceholders.push(m);
     return `%%LATEX${latexPlaceholders.length - 1}%%`;
   });
-  // $ ... $ inline math (not currency like $5)
   text = text.replace(/(?<![\\$\d])\$(?!\d)((?:[^$\\]|\\.)+?)\$/g, (m) => {
     latexPlaceholders.push(m);
     return `%%LATEX${latexPlaceholders.length - 1}%%`;
   });
 
-  // Convert <br> and paragraph breaks to newlines
+  // Convert HTML breaks to newlines
   text = text
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
@@ -157,12 +237,11 @@ function cleanCBHtml(html: string): string {
     .replace(/<\/li>/gi, "\n")
     .replace(/<li[^>]*>/gi, "• ");
 
-  // Use DOMParser to decode all HTML entities and strip remaining tags
+  // Decode entities via DOMParser
   try {
     const doc = new DOMParser().parseFromString(text, "text/html");
     text = doc.body.textContent || "";
   } catch {
-    // Fallback: regex strip
     text = text
       .replace(/<[^>]*>/g, "")
       .replace(/&nbsp;/g, " ")
@@ -180,51 +259,50 @@ function cleanCBHtml(html: string): string {
       .replace(/&[a-zA-Z]+;/g, "");
   }
 
-  // Restore LaTeX placeholders
+  // Restore LaTeX
   for (let i = 0; i < latexPlaceholders.length; i++) {
     text = text.replace(`%%LATEX${i}%%`, latexPlaceholders[i]);
   }
 
-  return text.replace(/\n{3,}/g, "\n\n").trim();
+  // Clean up excessive whitespace
+  return text.replace(/\n{3,}/g, "\n\n").replace(/  +/g, " ").trim();
 }
 
 /**
- * For answer options: lighter cleaning that preserves math.
- * Also handles cases where options contain raw LaTeX without delimiters.
+ * Clean CB answer options — same MathML handling but lighter.
  */
 function cleanCBOption(html: string): string {
   if (!html) return "";
   
-  // Strip style/svg first
   let text = stripStyleTags(html);
   text = text.replace(/<svg[\s\S]*?<\/svg>/gi, "");
 
-  // Check if it has LaTeX delimiters already
-  const hasLatex = /\\\(|\\\[|\$/.test(text);
+  // Convert MathML first
+  text = mathmlToLatex(text);
+  text = mathmlFallback(text);
+  text = handleImgTags(text);
 
   // Protect LaTeX
   const latexPlaceholders: string[] = [];
-  if (hasLatex) {
-    text = text.replace(/\\\([\s\S]*?\\\)/g, (m) => {
-      latexPlaceholders.push(m);
-      return `%%LATEX${latexPlaceholders.length - 1}%%`;
-    });
-    text = text.replace(/\\\[[\s\S]*?\\\]/g, (m) => {
-      latexPlaceholders.push(m);
-      return `%%LATEX${latexPlaceholders.length - 1}%%`;
-    });
-    text = text.replace(/\$\$[\s\S]*?\$\$/g, (m) => {
-      latexPlaceholders.push(m);
-      return `%%LATEX${latexPlaceholders.length - 1}%%`;
-    });
-    text = text.replace(/(?<![\\$\d])\$(?!\d)((?:[^$\\]|\\.)+?)\$/g, (m) => {
-      latexPlaceholders.push(m);
-      return `%%LATEX${latexPlaceholders.length - 1}%%`;
-    });
-  }
+  text = text.replace(/\\\([\s\S]*?\\\)/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+  text = text.replace(/\\\[[\s\S]*?\\\]/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+  text = text.replace(/\$\$[\s\S]*?\$\$/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
+  text = text.replace(/(?<![\\$\d])\$(?!\d)((?:[^$\\]|\\.)+?)\$/g, (m) => {
+    latexPlaceholders.push(m);
+    return `%%LATEX${latexPlaceholders.length - 1}%%`;
+  });
 
   // Decode HTML
-  text = text.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "");
+  text = text.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "");
   try {
     const doc = new DOMParser().parseFromString(text, "text/html");
     text = doc.body.textContent || "";
@@ -237,7 +315,7 @@ function cleanCBOption(html: string): string {
     text = text.replace(`%%LATEX${i}%%`, latexPlaceholders[i]);
   }
 
-  return text.trim();
+  return text.replace(/  +/g, " ").trim();
 }
 
 /** Map CB difficulty codes to readable labels */

@@ -424,13 +424,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             >
               <Card className="border-2 border-foreground flex-1 flex flex-col">
                 <CardContent className="p-4 flex-1 flex flex-col">
-                  {/* SVG visual only shown here if there's no passage panel to hold it */}
-                  {current?.svg_content && !current?.passage_text && (
-                    <div
-                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
-                      dangerouslySetInnerHTML={{ __html: current.svg_content }}
-                    />
-                  )}
+                  {/* SVG is always shown in the passage/visual panel on the left */}
                   <p className="text-base font-bold mb-4"><MathRenderer text={current?.question_text || ""} /></p>
                   <div className="space-y-2 flex-1">
                     {current?.options.map((option, idx) => {
