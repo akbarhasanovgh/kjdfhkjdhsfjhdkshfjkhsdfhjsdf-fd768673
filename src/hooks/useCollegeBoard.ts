@@ -75,55 +75,123 @@ function stripStyleTags(html: string): string {
 }
 
 /**
- * Convert MathML <math> tags to LaTeX using the alttext attribute.
- * CB uses <math alttext="x squared plus 5"> which contains readable math.
- * We convert alttext to inline LaTeX: \( x^2 + 5 \)
+ * Convert CB MathML alttext to clean math notation.
+ * CB uses verbose English like "upper P left parenthesis t right parenthesis Superscript t"
+ * We convert to: P(t)^t
  */
+function convertAltText(alt: string): string {
+  let t = alt;
+
+  // Fractions: "StartFraction x Over y EndFraction" → "(x/y)"
+  t = t.replace(/StartFraction\s*([\s\S]*?)\s*Over\s*([\s\S]*?)\s*EndFraction/gi, 
+    (_, num, den) => `(${num.trim()}/${den.trim()})`);
+
+  // Roots: "StartRoot x EndRoot" → "√(x)"
+  t = t.replace(/StartRoot\s*([\s\S]*?)\s*EndRoot/gi, (_, inner) => `√(${inner.trim()})`);
+
+  // Absolute value: "StartAbsoluteValue x EndAbsoluteValue" → "|x|"
+  t = t.replace(/StartAbsoluteValue\s*([\s\S]*?)\s*EndAbsoluteValue/gi, (_, inner) => `|${inner.trim()}|`);
+
+  // Superscript: "Superscript x Baseline" or "Superscript x" → "^(x)"
+  t = t.replace(/\s*Superscript\s+([\w\d.+\-*/() ]+?)\s*(?:Baseline|$)/gi, (_, exp) => `^(${exp.trim()})`);
+  t = t.replace(/\s*Superscript\s+(\S+)/gi, (_, exp) => `^(${exp.trim()})`);
+
+  // Subscript: "Subscript x Baseline" or "Subscript x" → "_(x)"
+  t = t.replace(/\s*Subscript\s+([\w\d.+\-*/() ]+?)\s*(?:Baseline|$)/gi, (_, sub) => `_(${sub.trim()})`);
+  t = t.replace(/\s*Subscript\s+(\S+)/gi, (_, sub) => `_(${sub.trim()})`);
+
+  // Remove leftover "Baseline"
+  t = t.replace(/\s*Baseline\b/gi, "");
+
+  // Parentheses
+  t = t.replace(/left[- ]parenthesis/gi, "(");
+  t = t.replace(/right[- ]parenthesis/gi, ")");
+  t = t.replace(/open[- ]parenthesis/gi, "(");
+  t = t.replace(/close[- ]parenthesis/gi, ")");
+
+  // Brackets
+  t = t.replace(/left[- ]bracket/gi, "[");
+  t = t.replace(/right[- ]bracket/gi, "]");
+  t = t.replace(/left[- ]brace/gi, "{");
+  t = t.replace(/right[- ]brace/gi, "}");
+
+  // "upper X" → "X" (uppercase variable names)
+  t = t.replace(/\bupper\s+([A-Za-z])/gi, (_, letter) => letter.toUpperCase());
+
+  // "lower X" → "x"
+  t = t.replace(/\blower\s+([A-Za-z])/gi, (_, letter) => letter.toLowerCase());
+
+  // Dollar sign
+  t = t.replace(/dollar\s*sign/gi, "$");
+
+  // Operators
+  t = t.replace(/\bis approximately equal to\b/gi, "≈");
+  t = t.replace(/\bis equal to\b/gi, "=");
+  t = t.replace(/\bis not equal to\b/gi, "≠");
+  t = t.replace(/\bis less than or equal to\b/gi, "≤");
+  t = t.replace(/\bis greater than or equal to\b/gi, "≥");
+  t = t.replace(/\bless-than-or-equal-to\b/gi, "≤");
+  t = t.replace(/\bgreater-than-or-equal-to\b/gi, "≥");
+  t = t.replace(/\bis less than\b/gi, "<");
+  t = t.replace(/\bis greater than\b/gi, ">");
+  t = t.replace(/\bless than\b/gi, "<");
+  t = t.replace(/\bgreater than\b/gi, ">");
+  t = t.replace(/\bequals\b/gi, "=");
+  t = t.replace(/\bplus\b/gi, "+");
+  t = t.replace(/\bminus\b/gi, "−");
+  t = t.replace(/\btimes\b/gi, "×");
+  t = t.replace(/\bdivided by\b/gi, "÷");
+  t = t.replace(/\bnegative\s/gi, "-");
+
+  // Powers
+  t = t.replace(/\bsquared\b/gi, "²");
+  t = t.replace(/\bcubed\b/gi, "³");
+  t = t.replace(/\bsquare root of\s*/gi, "√");
+
+  // Special values
+  t = t.replace(/\bpi\b/gi, "π");
+  t = t.replace(/\bdegrees\b/gi, "°");
+  t = t.replace(/\bpercent\b/gi, "%");
+  t = t.replace(/\binfinity\b/gi, "∞");
+
+  // Fractions as words
+  t = t.replace(/\bone half\b/gi, "½");
+  t = t.replace(/\bone third\b/gi, "⅓");
+  t = t.replace(/\bone fourth\b/gi, "¼");
+  t = t.replace(/\bthree fourths\b/gi, "¾");
+
+  // "x comma y" → "x, y"
+  t = t.replace(/\bcomma\b/gi, ",");
+
+  // "the quantity" → just space
+  t = t.replace(/\bthe quantity\b/gi, "");
+
+  // "period" at end
+  t = t.replace(/\bperiod\b/gi, ".");
+
+  // Clean up multiple spaces
+  t = t.replace(/\s{2,}/g, " ").trim();
+
+  // Clean up spacing around math symbols
+  t = t.replace(/\(\s+/g, "(");
+  t = t.replace(/\s+\)/g, ")");
+  t = t.replace(/\^\(\s*(\w)\s*\)/g, "^$1"); // ^(t) → ^t for single char
+
+  return t;
+}
+
 function mathmlToLatex(html: string): string {
-  // Replace <math alttext="...">...</math> with the alttext wrapped in \( \)
+  // Replace <math alttext="...">...</math> with converted alttext
   return html.replace(/<math[^>]*alttext="([^"]*)"[^>]*>[\s\S]*?<\/math>/gi, (_, alt) => {
-    const cleaned = alt
-      .replace(/dollarsign/gi, "$")
-      .replace(/StartFraction/gi, "\\frac{")
-      .replace(/EndFraction/gi, "}")
-      .replace(/Over/gi, "}{")
-      .replace(/left-parenthesis/gi, "(")
-      .replace(/right-parenthesis/gi, ")")
-      .replace(/comma\s/gi, ", ")
-      .replace(/negative\s/gi, "-")
-      .replace(/\bsquared\b/gi, "^2")
-      .replace(/\bcubed\b/gi, "^3")
-      .replace(/\bsquare root of\s/gi, "√")
-      .replace(/\bplus\b/gi, "+")
-      .replace(/\bminus\b/gi, "-")
-      .replace(/\btimes\b/gi, "×")
-      .replace(/\bdivided by\b/gi, "÷")
-      .replace(/\bequals\b/gi, "=")
-      .replace(/\bless-than-or-equal-to\b/gi, "≤")
-      .replace(/\bgreater-than-or-equal-to\b/gi, "≥")
-      .replace(/\bless than\b/gi, "<")
-      .replace(/\bgreater than\b/gi, ">")
-      .replace(/\bpi\b/gi, "π")
-      .replace(/\bdegrees\b/gi, "°")
-      .replace(/\bpercent\b/gi, "%")
-      .replace(/\bone half\b/gi, "½")
-      .replace(/\bone third\b/gi, "⅓")
-      .replace(/\bone fourth\b/gi, "¼")
-      .replace(/\bthree fourths\b/gi, "¾")
-      .replace(/\b(\d+)\s*over\s*(\d+)\b/gi, "$1/$2")
-      .trim();
-    return cleaned;
+    return convertAltText(alt);
   });
 }
 
 /**
  * Handle <math> tags that have NO alttext — extract text content from MathML nodes.
- * Handles <mn>, <mo>, <mi>, <mtext>, <msup>, <mfrac>, <msqrt> etc.
  */
 function mathmlFallback(html: string): string {
-  // Match remaining <math> tags without alttext (or already processed ones)
   return html.replace(/<math[^>]*>[\s\S]*?<\/math>/gi, (mathBlock) => {
-    // Extract meaningful text from MathML nodes
     let text = mathBlock
       .replace(/<mfrac>/gi, "(")
       .replace(/<\/mfrac>/gi, ")")
@@ -133,7 +201,7 @@ function mathmlFallback(html: string): string {
       .replace(/<\/msqrt>/gi, ")")
       .replace(/<mrow>/gi, "")
       .replace(/<\/mrow>/gi, "")
-      .replace(/<[^>]*>/g, "") // strip remaining tags
+      .replace(/<[^>]*>/g, "")
       .replace(/&nbsp;/g, " ")
       .trim();
     return text;
