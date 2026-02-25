@@ -385,19 +385,28 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
       {/* Main content: passage + question side by side */}
       <div className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-4 py-4">
-        <div className={cn("grid gap-4 h-full", current?.passage_text ? "lg:grid-cols-2" : "")}>
-          {/* Passage panel - only show if there's passage text */}
-          {current?.passage_text ? (
+        <div className={cn("grid gap-4 h-full", (current?.passage_text || current?.svg_content) ? "lg:grid-cols-2" : "")}>
+          {/* Passage panel - only show if there's passage text or SVG */}
+          {(current?.passage_text || current?.svg_content) ? (
             <Card className="border-2 border-foreground flex flex-col">
               <CardContent className="p-4 flex-1">
                 <ScrollArea className="h-[250px] lg:h-[450px]">
-                  <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                    <PassageWithUnderline
-                      passage={current.passage_text}
-                      question={current.question_text || ""}
-                      options={current.options || []}
+                  {/* SVG visual (charts, graphs, diagrams) */}
+                  {current?.svg_content && (
+                    <div
+                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
+                      dangerouslySetInnerHTML={{ __html: current.svg_content }}
                     />
-                  </div>
+                  )}
+                  {current?.passage_text && (
+                    <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
+                      <PassageWithUnderline
+                        passage={current.passage_text}
+                        question={current.question_text || ""}
+                        options={current.options || []}
+                      />
+                    </div>
+                  )}
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -415,10 +424,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             >
               <Card className="border-2 border-foreground flex-1 flex flex-col">
                 <CardContent className="p-4 flex-1 flex flex-col">
-                  {/* SVG visual for math questions */}
-                  {current?.svg_content && (
+                  {/* SVG visual only shown here if there's no passage panel to hold it */}
+                  {current?.svg_content && !current?.passage_text && (
                     <div
-                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
                       dangerouslySetInnerHTML={{ __html: current.svg_content }}
                     />
                   )}
