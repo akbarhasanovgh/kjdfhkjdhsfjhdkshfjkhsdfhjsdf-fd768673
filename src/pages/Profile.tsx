@@ -410,7 +410,7 @@ export default function Profile() {
                       <span className="text-xs text-muted-foreground font-bold">/10</span>
                     </div>
                   </div>
-                  <h3 className="font-black text-base uppercase tracking-tight mb-1">Tayorlik darajasi</h3>
+                  <h3 className="font-black text-base uppercase tracking-tight mb-1">TAYYORLIK DARAJASI</h3>
                   <p className="text-xs text-muted-foreground font-medium mb-4">
                     {readiness >= 7 ? "Ajoyib natija!" : readiness >= 4 ? "Yaxshi yo'ldasiz" : "Profilni to'ldiring"}
                   </p>
