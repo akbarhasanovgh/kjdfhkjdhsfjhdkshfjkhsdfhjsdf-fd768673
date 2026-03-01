@@ -1,20 +1,26 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter } from "lucide-react";
+import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { MockTestResults } from "@/components/learning/MockTestResults";
 import { useSubscription } from "@/hooks/useSubscription";
-import { SubscriptionGuard } from "@/components/subscription/SubscriptionGuard";
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 type DifficultyFilter = "E" | "M" | "H" | null;
 
@@ -52,7 +58,9 @@ export default function MockTestsPage() {
   const pt = usePT("tests");
   const { user } = useAuth();
   const { canAccessMockTests } = useSubscription();
+  const navigate = useNavigate();
   const [view, setView] = useState<ExamView>("home");
+  const [showPremiumDialog, setShowPremiumDialog] = useState(false);
   // CB state
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
@@ -63,6 +71,10 @@ export default function MockTestsPage() {
   const { questions: cbQuestions, progress: cbProgress, fetchQuestions: cbFetch, reset: cbReset } = useCBQuestionsWithProgress();
 
   const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
+    if (!canAccessMockTests) {
+      setShowPremiumDialog(true);
+      return;
+    }
     setCbTest(test);
     setCbDomainName(domainName);
     cbFetch(test, domainId, cbDifficulty);
@@ -78,9 +90,40 @@ export default function MockTestsPage() {
   const cbIsDone = cbProgress.phase === "done";
   const cbProgressPercent = cbProgress.total > 0 ? Math.round((cbProgress.loaded / cbProgress.total) * 100) : 0;
 
+  const premiumDialog = (
+    <Dialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
+      <DialogContent className="border-2 border-foreground shadow-brutal max-w-sm text-center">
+        <DialogHeader className="items-center">
+          <div className="w-16 h-16 bg-coral/10 border-2 border-foreground flex items-center justify-center mx-auto mb-2">
+            <Lock className="h-8 w-8 text-coral" />
+          </div>
+          <DialogTitle className="text-xl font-black uppercase tracking-tight">
+            Premium yoki Elite kerak
+          </DialogTitle>
+          <DialogDescription className="text-muted-foreground">
+            SAT va IELTS testlarini yechish uchun obuna bo'ling. 2000+ savollar kutmoqda!
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-3 mt-2">
+          <Button
+            onClick={() => { setShowPremiumDialog(false); navigate("/pricing"); }}
+            className="bg-coral text-white border-2 border-foreground font-bold uppercase shadow-brutal-sm hover:shadow-brutal"
+          >
+            <Sparkles className="h-4 w-4 mr-2" />
+            OBUNA BO'LISH
+          </Button>
+          <Button variant="ghost" onClick={() => setShowPremiumDialog(false)} className="font-bold uppercase text-muted-foreground">
+            Ortga
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (!user) {
     return (
       <SidebarLayout>
+        {premiumDialog}
         <div className="p-6 text-center py-20">
           <div className="w-20 h-20 bg-coral border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
             <BookOpen className="h-10 w-10 text-foreground" />
@@ -92,18 +135,6 @@ export default function MockTestsPage() {
               Kirish
             </Button>
           </Link>
-        </div>
-      </SidebarLayout>
-    );
-  }
-
-  if (!canAccessMockTests) {
-    return (
-      <SidebarLayout>
-        <div className="p-6 max-w-2xl mx-auto">
-          <SubscriptionGuard requiredTier="premium" featureName="Tests">
-            <div />
-          </SubscriptionGuard>
         </div>
       </SidebarLayout>
     );
@@ -188,6 +219,7 @@ export default function MockTestsPage() {
     const rwDomains = cbLookup?.lookupData?.domain?.["R&W"] || [];
     return (
       <SidebarLayout>
+        {premiumDialog}
         <div className="min-h-screen">
           <div className="bg-green-brand border-b-4 border-foreground">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
@@ -248,6 +280,7 @@ export default function MockTestsPage() {
     const mathDomains = cbLookup?.lookupData?.domain?.Math || [];
     return (
       <SidebarLayout>
+        {premiumDialog}
         <div className="min-h-screen">
           <div className="bg-orange-500 border-b-4 border-foreground">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
@@ -316,6 +349,7 @@ export default function MockTestsPage() {
   // Home view — only CB cards + IELTS
   return (
     <SidebarLayout>
+      {premiumDialog}
       <div className="min-h-screen">
         {/* Header */}
         <div className="bg-coral border-b-4 border-foreground">
