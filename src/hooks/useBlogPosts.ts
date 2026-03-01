@@ -17,6 +17,8 @@ export interface BlogPost {
 export function useBlogPosts(category?: string) {
   return useQuery({
     queryKey: ["blog-posts", category],
+    staleTime: 15 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
     queryFn: async () => {
       let query = supabase
         .from("blog_posts")
