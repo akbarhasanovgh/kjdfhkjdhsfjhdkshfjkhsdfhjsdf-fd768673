@@ -218,19 +218,19 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const handleAskAI = (customPrompt?: string) => {
     if (!current) return;
     const questionContext = `
-SAVOL KONTEKSTI (bu ma'lumotlarni foydalanuvchiga ko'rsatma, faqat tushuntirish uchun foydalan):
-Test turi: ${examType === "sat-math" ? "SAT Math" : "SAT English"}
-Domen: ${domain}
-Qiyinchilik: ${current.difficulty}
+QUESTION CONTEXT (use this to explain, don't show raw data to the user):
+Test type: ${examType === "sat-math" ? "SAT Math" : "SAT English"}
+Domain: ${domain}
+Difficulty: ${current.difficulty}
 ${current.passage_text ? `Passage: ${current.passage_text.substring(0, 500)}...` : ""}
-Savol: ${current.question_text}
-Variantlar: ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join(" | ")}
-To'g'ri javob: ${String.fromCharCode(65 + current.correct_answer)}) ${current.options[current.correct_answer]}
-${checkedQuestions.has(currentIndex) && selectedOption !== null ? `O'quvchi tanlagan javob: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
+Question: ${current.question_text}
+Options: ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join(" | ")}
+Correct answer: ${String.fromCharCode(65 + current.correct_answer)}) ${current.options[current.correct_answer]}
+${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's answer: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
 
-MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar o'quvchi noto'g'ri javob bergan bo'lsa, nima uchun uning javobi noto'g'ri ekanini ham tushuntir. FORMATLASH: Hech qachon **, ##, ### ishlatma. Oddiy matn yoz.`;
+IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
-    const prompt = customPrompt || "Bu savolni menga tushuntirib bering";
+    const prompt = customPrompt || "Explain this question to me step by step";
     aiSend(prompt, prompt, questionContext);
   };
 
@@ -616,7 +616,7 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                           className="mt-3 w-full border-2 border-blue-brand/30 text-blue-brand hover:bg-blue-brand/5 font-bold text-xs uppercase gap-2"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
-                          AI Ustoz bilan tushuntirish
+                          Explain with AI Tutor
                         </Button>
                       )}
                     </CardContent>
@@ -644,8 +644,8 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                     <Bot className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-black uppercase">AI Ustoz</p>
-                    <p className="text-[10px] text-muted-foreground">Savolni tushuntiradi</p>
+                    <p className="text-sm font-black uppercase">AI Tutor</p>
+                    <p className="text-[10px] text-muted-foreground">Explains questions step by step</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -654,7 +654,7 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                     size="sm"
                     onClick={() => { aiClear(); }}
                     className="h-7 w-7 p-0 text-muted-foreground"
-                    title="Suhbatni tozalash"
+                    title="Clear chat"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </Button>
@@ -676,26 +676,26 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                     <div className="w-12 h-12 bg-blue-brand/10 border-2 border-blue-brand/20 flex items-center justify-center mb-3">
                       <Sparkles className="h-6 w-6 text-blue-brand" />
                     </div>
-                    <p className="text-sm font-bold mb-1">AI Ustoz</p>
-                    <p className="text-xs text-muted-foreground mb-4">Savol haqida so'rang yoki tayyor tugmalardan birini bosing</p>
+                    <p className="text-sm font-bold mb-1">AI Tutor</p>
+                    <p className="text-xs text-muted-foreground mb-4">Ask about the question or use a quick action below</p>
                     <div className="space-y-2 w-full">
                       <button
-                        onClick={() => handleAskAI("Bu savolni menga bosqichma-bosqich tushuntirib bering")}
+                        onClick={() => handleAskAI("Explain this question to me step by step")}
                         className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
                       >
-                        📖 Savolni tushuntiring
+                        📖 Explain the question
                       </button>
                       <button
-                        onClick={() => handleAskAI("Bu savoldagi har bir variantni tahlil qiling va nima uchun to'g'ri javob to'g'ri ekanini tushuntiring")}
+                        onClick={() => handleAskAI("Analyze each answer choice and explain why the correct answer is right")}
                         className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
                       >
-                        🔍 Variantlarni tahlil qiling
+                        🔍 Analyze answer choices
                       </button>
                       <button
-                        onClick={() => handleAskAI("Bu mavzudagi savollarni yechish uchun umumiy strategiya va usullarni o'rgating")}
+                        onClick={() => handleAskAI("Teach me the general strategy and approach for solving this type of question")}
                         className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
                       >
-                        💡 Strategiya o'rgating
+                        💡 Teach me the strategy
                       </button>
                     </div>
                   </div>
@@ -723,7 +723,7 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                     {aiLoading && (
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        AI Ustoz javob yozmoqda...
+                        AI Tutor is typing...
                       </div>
                     )}
                     <div ref={aiChatEndRef} />
@@ -738,7 +738,7 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                     type="text"
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
-                    placeholder="Savol yozing..."
+                    placeholder="Ask a question..."
                     className="flex-1 text-sm px-3 py-2 border-2 border-foreground/20 bg-background focus:border-blue-brand focus:outline-none transition-colors"
                     disabled={aiLoading}
                   />
@@ -790,7 +790,7 @@ MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar
                 )}
               >
                 <Bot className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">AI Ustoz</span>
+                <span className="hidden sm:inline">AI Tutor</span>
               </Button>
             </div>
             <span className="text-[10px] font-bold text-muted-foreground">
