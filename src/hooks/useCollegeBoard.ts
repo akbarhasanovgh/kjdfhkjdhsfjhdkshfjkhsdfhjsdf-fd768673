@@ -70,7 +70,11 @@ function stripHtml(html: string): string {
 
     const doc = new DOMParser().parseFromString(prepared, "text/html");
     const text = doc.body.textContent || "";
-    return text.replace(/\n{3,}/g, "\n\n").trim();
+    return text
+      .replace(/_{1,}\s*blank\b/gi, "______")
+      .replace(/\bblank\b(?=\s|$)/gi, "______")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
   } catch {
     // Fallback: regex-based stripping
     return html
