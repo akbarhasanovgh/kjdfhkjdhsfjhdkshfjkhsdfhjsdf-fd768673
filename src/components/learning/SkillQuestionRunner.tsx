@@ -28,6 +28,7 @@ import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer } from "@/components/learning/MathRenderer";
+import { supabase } from "@/integrations/supabase/client";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
@@ -214,9 +215,37 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   };
 
-  // AI Ustoz: explain current question
-  const handleAskAI = (customPrompt?: string) => {
+  // AI Tutor: explain current question (with usage limits)
+  const handleAskAI = async (customPrompt?: string) => {
     if (!current) return;
+    if (!user) {
+      toast.error("Please log in to use AI Tutor");
+      return;
+    }
+
+    // Check usage limit before sending
+    try {
+      const { data: canUse, error: limitError } = await supabase.rpc("check_usage_limit", {
+        target_user_id: user.id,
+        limit_type: "ai_requests",
+      });
+      if (limitError) throw limitError;
+      if (!canUse) {
+        toast.error("You've reached your AI usage limit. Upgrade your plan for more.");
+        return;
+      }
+
+      // Increment usage
+      await supabase.rpc("increment_usage", {
+        target_user_id: user.id,
+        limit_type: "ai_requests",
+      });
+    } catch (err) {
+      console.error("Usage limit check failed:", err);
+      toast.error("Could not verify usage limit. Please try again.");
+      return;
+    }
+
     const questionContext = `
 QUESTION CONTEXT (use this to explain, don't show raw data to the user):
 Test type: ${examType === "sat-math" ? "SAT Math" : "SAT English"}
