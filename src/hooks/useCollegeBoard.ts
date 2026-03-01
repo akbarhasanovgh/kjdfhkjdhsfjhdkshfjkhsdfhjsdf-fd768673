@@ -55,24 +55,42 @@ interface CBQuestionDetail {
 }
 
 /**
+ * Extract SVG content from HTML string, returning { svg, rest }.
+ */
+function extractSvg(html: string): { svg: string; rest: string } {
+  if (!html) return { svg: "", rest: "" };
+  const svgMatch = html.match(/<svg[\s\S]*?<\/svg>/i);
+  const svg = svgMatch ? svgMatch[0] : "";
+  const rest = svg ? html.replace(svg, "") : html;
+  return { svg, rest };
+}
+
+/**
  * Decode HTML to plain text using a temporary DOM element.
  * Handles ALL HTML entities (°, š, á, etc.) and strips tags.
+ * Adds spacing between block-level elements so text doesn't concatenate.
  */
 function stripHtml(html: string): string {
   if (!html) return "";
 
-  // Use the browser's DOMParser to decode entities and strip tags
   try {
-    // Replace <br> and </p><p> with newlines before parsing
+    // Add spacing around block elements, table cells, SVG text, etc.
     let prepared = html
+      .replace(/<svg[\s\S]*?<\/svg>/gi, "") // remove SVGs (handled separately)
       .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n");
+      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+      .replace(/<\/(td|th)>/gi, " | ")
+      .replace(/<\/(li|div|h[1-6]|caption|figcaption|blockquote)>/gi, "\n")
+      .replace(/<(tr|thead|tbody)[^>]*>/gi, "")
+      .replace(/<\/tr>/gi, "\n")
+      .replace(/<\/(table|figure)>/gi, "\n\n");
 
     const doc = new DOMParser().parseFromString(prepared, "text/html");
     const text = doc.body.textContent || "";
     return text
       .replace(/_{1,}\s*blank\b/gi, "______")
       .replace(/\bblank\b(?=\s|$)/gi, "______")
+      .replace(/ {2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
   } catch {
@@ -148,6 +166,11 @@ function normalizeDetail(
       correctIndex = letterIndex >= 0 ? letterIndex : 0;
     }
 
+    // Extract SVG from stimulus and stem
+    const stimulusSvg = extractSvg(detail.stimulus || "");
+    const stemSvg = extractSvg(detail.stem || "");
+    const svgContent = stimulusSvg.svg || stemSvg.svg || undefined;
+
     return {
       id: detail.external_id || listItem.external_id || crypto.randomUUID(),
       domain: listItem.primary_class_cd_desc || "",
@@ -158,6 +181,7 @@ function normalizeDetail(
       options: options.map(stripHtml),
       correct_answer: correctIndex >= 0 ? correctIndex : 0,
       explanation: stripHtml(detail.rationale || ""),
+      svg_content: svgContent,
     };
   } catch {
     return null;

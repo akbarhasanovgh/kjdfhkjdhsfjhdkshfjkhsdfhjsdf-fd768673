@@ -391,6 +391,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             <Card className="border-2 border-foreground flex flex-col">
               <CardContent className="p-4 flex-1">
                 <ScrollArea className="h-[250px] lg:h-[450px]">
+                  {/* SVG visual embedded in passage (e.g. charts/graphs) */}
+                  {current?.svg_content && (
+                    <div
+                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                      dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                    />
+                  )}
                   <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
                     <PassageWithUnderline
                       passage={current.passage_text}
@@ -415,8 +422,8 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
             >
               <Card className="border-2 border-foreground flex-1 flex flex-col">
                 <CardContent className="p-4 flex-1 flex flex-col">
-                  {/* SVG visual for math questions */}
-                  {current?.svg_content && (
+                  {/* SVG visual for math questions (only when no passage panel) */}
+                  {current?.svg_content && !current?.passage_text && (
                     <div
                       className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center"
                       dangerouslySetInnerHTML={{ __html: current.svg_content }}
