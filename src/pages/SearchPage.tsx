@@ -164,14 +164,6 @@ export default function SearchPage() {
                   </CardContent>
                 </Card>
               </Link>
-              <Link to="/learning/study">
-                <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <PlayCircle className="h-5 w-5 text-primary" />
-                    <span>{t("search.studyHubCourses")}</span>
-                  </CardContent>
-                </Card>
-              </Link>
               <Link to="/interactive/battle">
                 <Card className="hover:shadow-md transition-all hover:border-coral/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
