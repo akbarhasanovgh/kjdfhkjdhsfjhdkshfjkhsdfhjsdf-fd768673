@@ -29,7 +29,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
-        <SidebarInset className="flex-1 flex flex-col min-w-0">
+        <SidebarInset className="flex-1 flex flex-col min-w-0 max-h-screen overflow-hidden">
           {/* Header - Compact on mobile */}
           <header className={cn(
             "h-14 border-b-2 border-foreground/10",
@@ -77,15 +77,17 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
           </header>
           
           {/* Main Content */}
-          <main className={cn(
-            "flex-1 overflow-auto scroll-smooth-container scrollbar-thin momentum-scroll",
-            // Add bottom padding for mobile nav
-            !hideBottomNav && user && "has-bottom-nav"
-          )}>
+          <div
+            tabIndex={0}
+            className={cn(
+              "flex-1 overflow-y-auto scroll-smooth focus:outline-none",
+              !hideBottomNav && user && "has-bottom-nav"
+            )}
+          >
             <PageTransition>
               {children}
             </PageTransition>
-          </main>
+          </div>
         </SidebarInset>
         
         {/* Mobile Bottom Navigation */}
