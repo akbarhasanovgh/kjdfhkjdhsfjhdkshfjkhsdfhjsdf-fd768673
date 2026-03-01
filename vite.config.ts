@@ -19,36 +19,34 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // Optimize chunk splitting for better caching
     rollupOptions: {
       output: {
         manualChunks: {
-          // Vendor chunks - rarely change, cache long
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-ui': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-tabs', '@radix-ui/react-tooltip', '@radix-ui/react-select'],
           'vendor-query': ['@tanstack/react-query'],
-          'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge'],
+          'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge', 'class-variance-authority'],
           'vendor-motion': ['framer-motion'],
           'vendor-supabase': ['@supabase/supabase-js'],
+          'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+          'vendor-markdown': ['react-markdown'],
+          'vendor-math': ['katex'],
         },
-        // Add content hash for cache busting
         chunkFileNames: 'assets/[name]-[hash].js',
         entryFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
-    // Enable minification with terser for better compression
     minify: 'esbuild',
-    // Generate source maps for production debugging (only in dev)
-    sourcemap: mode === 'development',
-    // Target modern browsers for smaller bundles
+    sourcemap: false,
     target: 'es2020',
-    // CSS code splitting for better caching
     cssCodeSplit: true,
-    // Increase chunk size warning limit for large chunks
-    chunkSizeWarningLimit: 1000,
-    // Report compressed size
+    chunkSizeWarningLimit: 500,
     reportCompressedSize: false,
+    // Tree-shake unused code aggressively
+    commonjsOptions: {
+      transformMixedEsModules: true,
+    },
   },
   // Optimize dependencies
   optimizeDeps: {

@@ -36,10 +36,10 @@ export const queryClient = new QueryClient({
   mutationCache,
   defaultOptions: {
     queries: {
-      // Data stays fresh for 5 minutes (reduces network requests)
-      staleTime: 5 * 60 * 1000,
-      // Cache persists for 30 minutes (memory efficiency)
-      gcTime: 30 * 60 * 1000,
+      // Data stays fresh for 10 minutes (reduces DB reads = less cost)
+      staleTime: 10 * 60 * 1000,
+      // Cache persists for 1 hour (memory efficiency)
+      gcTime: 60 * 60 * 1000,
       // Smart retry with exponential backoff
       retry: (failureCount, error) => {
         // Don't retry on 4xx errors (client errors)

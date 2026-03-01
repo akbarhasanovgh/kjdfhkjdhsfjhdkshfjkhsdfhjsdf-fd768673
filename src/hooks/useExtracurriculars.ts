@@ -22,6 +22,8 @@ export interface ExtracurricularIdea {
 export function useExtracurricularCategories() {
   return useQuery({
     queryKey: ["extracurricular-categories"],
+    staleTime: 60 * 60 * 1000, // Categories rarely change
+    gcTime: 2 * 60 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("extracurricular_categories")
