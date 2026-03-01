@@ -13,15 +13,23 @@ import {
   RotateCcw,
   Clock,
   ArrowLeft,
+  Bot,
+  Send,
+  X,
+  Sparkles,
+  MessageCircle,
+  Loader2,
 } from "lucide-react";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
+import { useAuth } from "@/lib/auth";
+import { useProfile } from "@/hooks/useProfile";
+import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer } from "@/components/learning/MathRenderer";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
-// Only shows underline if we actually find the option text IN the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
   const mentionsUnderline = /underline/i.test(question);
 
@@ -29,7 +37,6 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
     return <>{passage}</>;
   }
 
-  // Normalize: strip punctuation for fuzzy matching
   const normalize = (s: string) => s.replace(/[,;:'"]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
   const normalizedPassage = normalize(passage);
 
@@ -41,7 +48,6 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
     const trimmed = opt.trim();
     if (trimmed.length < 5) continue;
 
-    // Exact match
     const exactIdx = passage.indexOf(trimmed);
     if (exactIdx !== -1 && trimmed.length > bestMatch.length) {
       bestMatch = trimmed;
@@ -50,7 +56,6 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
       continue;
     }
 
-    // Fuzzy match (ignoring commas/punctuation differences)
     const normalizedOpt = normalize(trimmed);
     const fuzzyIdx = normalizedPassage.indexOf(normalizedOpt);
     if (fuzzyIdx !== -1 && trimmed.length > bestMatch.length) {
@@ -70,7 +75,6 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
     }
   }
 
-  // If no match found, DON'T show any underline — avoids "choose underlined" with nothing underlined
   if (bestStart === -1 || !bestMatch) {
     return <>{passage}</>;
   }
@@ -106,11 +110,19 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const [questionElapsed, setQuestionElapsed] = useState(0);
+  const [showAI, setShowAI] = useState(false);
+  const [aiInput, setAiInput] = useState("");
+  const [showGrid, setShowGrid] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
+  const aiChatEndRef = useRef<HTMLDivElement>(null);
+
+  const { user } = useAuth();
+  const { profile } = useProfile();
+  const { messages: aiMessages, isLoading: aiLoading, sendMessage: aiSend, clearMessages: aiClear } = useAIAdvisor(profile || null);
 
   const { mutate: saveResult } = useSaveMockTestResult();
 
-  // Per-question timer: resets when currentIndex changes
+  // Per-question timer
   useEffect(() => {
     setQuestionStartTime(Date.now());
     setQuestionElapsed(0);
@@ -123,6 +135,11 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     return () => clearInterval(timerRef.current);
   }, [questionStartTime]);
 
+  // Auto-scroll AI chat
+  useEffect(() => {
+    aiChatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [aiMessages]);
+
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
     const sec = s % 60;
@@ -132,20 +149,17 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
 
-  // When selecting an option (before checking)
   const handleSelectOption = (idx: number) => {
-    if (checkedQuestions.has(currentIndex)) return; // Already checked, don't change
+    if (checkedQuestions.has(currentIndex)) return;
     setSelectedOption(idx);
   };
 
-  // Check button: locks answer and reveals correct/wrong
   const handleCheck = () => {
     if (selectedOption === null) return;
     setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
     setCheckedQuestions((prev) => new Set(prev).add(currentIndex));
   };
 
-  // Sync selectedOption when navigating to a question
   useEffect(() => {
     if (answers[currentIndex] !== undefined) {
       setSelectedOption(answers[currentIndex]);
@@ -162,7 +176,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     });
   };
 
-  const jumpTo = (idx: number) => setCurrentIndex(idx);
+  const jumpTo = (idx: number) => {
+    setCurrentIndex(idx);
+    setShowGrid(false);
+  };
 
   const calculateResults = useCallback(() => {
     let correct = 0;
@@ -191,10 +208,37 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         time_taken_seconds: questionElapsed,
       },
       {
-        onSuccess: () => toast.success("Results saved!"),
-        onError: () => toast.error("Failed to save results"),
+        onSuccess: () => toast.success("Natijalar saqlandi!"),
+        onError: () => toast.error("Natijalarni saqlashda xatolik"),
       }
     );
+  };
+
+  // AI Ustoz: explain current question
+  const handleAskAI = (customPrompt?: string) => {
+    if (!current) return;
+    const questionContext = `
+SAVOL KONTEKSTI (bu ma'lumotlarni foydalanuvchiga ko'rsatma, faqat tushuntirish uchun foydalan):
+Test turi: ${examType === "sat-math" ? "SAT Math" : "SAT English"}
+Domen: ${domain}
+Qiyinchilik: ${current.difficulty}
+${current.passage_text ? `Passage: ${current.passage_text.substring(0, 500)}...` : ""}
+Savol: ${current.question_text}
+Variantlar: ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join(" | ")}
+To'g'ri javob: ${String.fromCharCode(65 + current.correct_answer)}) ${current.options[current.correct_answer]}
+${checkedQuestions.has(currentIndex) && selectedOption !== null ? `O'quvchi tanlagan javob: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
+
+MUHIM: Bu savolni o'quvchiga tushunarli qilib, bosqichma-bosqich tushuntir. Agar o'quvchi noto'g'ri javob bergan bo'lsa, nima uchun uning javobi noto'g'ri ekanini ham tushuntir. FORMATLASH: Hech qachon **, ##, ### ishlatma. Oddiy matn yoz.`;
+
+    const prompt = customPrompt || "Bu savolni menga tushuntirib bering";
+    aiSend(prompt, prompt, questionContext);
+  };
+
+  const handleAISubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiInput.trim() || aiLoading) return;
+    handleAskAI(aiInput.trim());
+    setAiInput("");
   };
 
   const getDifficultyColor = (diff: string) => {
@@ -206,29 +250,16 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
-  const getDifficultyBorder = (diff: string) => {
-    switch (diff?.toLowerCase()) {
-      case "easy": return "border-green-brand";
-      case "medium": return "border-yellow-brand";
-      case "hard": return "border-coral";
-      default: return "border-foreground/20";
-    }
-  };
-
   const getGridColor = (idx: number) => {
     const q = questions[idx];
-    const diffBorder = getDifficultyBorder(q?.difficulty);
-
     if (testComplete) {
       if (answers[idx] === q.correct_answer) return "bg-green-brand text-white border-green-brand";
       if (answers[idx] !== undefined) return "bg-coral text-white border-coral";
-      return `bg-secondary ${diffBorder}`;
+      return "bg-secondary border-foreground/20";
     }
-    if (marked.has(idx)) return `bg-yellow-brand text-foreground border-yellow-brand`;
-    if (answers[idx] !== undefined) return `bg-blue-brand text-white border-blue-brand`;
+    if (marked.has(idx)) return "bg-yellow-brand text-foreground border-yellow-brand";
+    if (answers[idx] !== undefined) return "bg-blue-brand text-white border-blue-brand";
     if (idx === currentIndex) return "bg-foreground text-background border-foreground";
-
-    // Default: color border by difficulty
     switch (q?.difficulty?.toLowerCase()) {
       case "easy": return "bg-green-brand/15 text-green-brand border-green-brand/50";
       case "medium": return "bg-yellow-brand/15 text-foreground border-yellow-brand/50";
@@ -237,6 +268,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
+  // ── Results screen ──
   if (testComplete) {
     const results = calculateResults();
     return (
@@ -252,29 +284,29 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                     <RotateCcw className="h-10 w-10 text-yellow-brand" />
                   )}
                 </div>
-                <CardTitle className="text-xl font-black uppercase tracking-tight">Test Complete</CardTitle>
+                <CardTitle className="text-xl font-black uppercase tracking-tight">Test tugadi</CardTitle>
                 <p className="text-sm text-muted-foreground font-medium">{domain}</p>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid grid-cols-3 gap-4 mb-6">
                   <div className="text-center p-4 border-2 border-foreground">
                     <p className="text-3xl font-black text-blue-brand">{results.percentage}%</p>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">Score</p>
+                    <p className="text-xs font-bold uppercase text-muted-foreground">Ball</p>
                   </div>
                   <div className="text-center p-4 border-2 border-foreground">
                     <p className="text-3xl font-black text-green-brand">{results.correct}</p>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">Correct</p>
+                    <p className="text-xs font-bold uppercase text-muted-foreground">To'g'ri</p>
                   </div>
                   <div className="text-center p-4 border-2 border-foreground">
                     <p className="text-3xl font-black text-coral-brand">{results.total - results.correct}</p>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">Wrong</p>
+                    <p className="text-xs font-bold uppercase text-muted-foreground">Noto'g'ri</p>
                   </div>
                 </div>
                 <Button
                   onClick={onExit}
                   className="w-full bg-foreground text-background font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
                 >
-                  Back to Tests
+                  Testlarga qaytish
                 </Button>
               </CardContent>
             </Card>
@@ -283,7 +315,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
           {/* Answer review */}
           <Card className="border-2 border-foreground">
             <CardHeader className="border-b-2 border-foreground">
-              <CardTitle className="font-black uppercase tracking-tight">Answer Review</CardTitle>
+              <CardTitle className="font-black uppercase tracking-tight">Javoblar tahlili</CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-3">
               {questions.map((q, idx) => {
@@ -306,13 +338,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-sm mb-1">Q{idx + 1}: <MathRenderer text={q.question_text} /></p>
                         <p className="text-xs text-green-brand font-bold">
-                          Correct: <MathRenderer text={q.options[q.correct_answer]} />
+                          To'g'ri: <MathRenderer text={q.options[q.correct_answer]} />
                         </p>
                         {userAnswer !== undefined && userAnswer !== q.correct_answer && (
-                          <p className="text-xs text-coral-brand">Your answer: <MathRenderer text={q.options[userAnswer]} /></p>
+                          <p className="text-xs text-coral-brand">Sizning javob: <MathRenderer text={q.options[userAnswer]} /></p>
                         )}
                         {userAnswer === undefined && (
-                          <p className="text-xs text-yellow-brand font-bold">Not answered</p>
+                          <p className="text-xs text-yellow-brand font-bold">Javob berilmagan</p>
                         )}
                         <p className="text-xs text-muted-foreground mt-2 p-2 bg-secondary border border-foreground/10">
                           <MathRenderer text={q.explanation} />
@@ -329,255 +361,457 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   }
 
+  // ── Main test interface ──
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Top bar */}
-      <div className="border-b-2 border-foreground bg-background sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3">
-          <div className="flex items-center gap-2 flex-wrap mb-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onExit}
-              className="font-bold text-xs uppercase border border-foreground/20 px-2 py-1 h-auto"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-              Back
-            </Button>
-            <Badge variant="outline" className="font-bold text-xs uppercase">
-              {examType === "sat-math" ? "SAT — Math" : "SAT — English"}
-            </Badge>
-            <Badge variant="outline" className="font-bold text-xs">
-              Domain: <span className="font-black ml-1">{domain}</span>
-            </Badge>
-            {current?.difficulty && (
-              <Badge className={cn("font-bold text-xs border", getDifficultyColor(current.difficulty))}>
-                {current.difficulty}
+      {/* ── Compact top bar ── */}
+      <div className="border-b-2 border-foreground bg-card sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            {/* Left: back + info */}
+            <div className="flex items-center gap-2 min-w-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onExit}
+                className="font-bold text-xs uppercase px-2 py-1 h-7 shrink-0"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                Orqaga
+              </Button>
+              <Badge variant="outline" className="font-bold text-[10px] uppercase hidden sm:inline-flex">
+                {examType === "sat-math" ? "SAT Math" : "SAT English"}
               </Badge>
-            )}
-          </div>
+            </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-foreground text-background flex items-center justify-center font-black text-sm">
-                {currentIndex + 1}
-              </div>
+            {/* Center: question counter */}
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => currentIndex > 0 && setCurrentIndex(i => i - 1)}
+                disabled={currentIndex === 0}
+                className="h-7 w-7 p-0"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <button
+                onClick={() => setShowGrid(!showGrid)}
+                className="flex items-center gap-1.5 px-3 py-1 bg-foreground text-background font-black text-sm hover:bg-foreground/90 transition-colors"
+              >
+                <span>{currentIndex + 1}</span>
+                <span className="text-background/60">/</span>
+                <span className="text-background/60">{totalQuestions}</span>
+              </button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => currentIndex < totalQuestions - 1 && setCurrentIndex(i => i + 1)}
+                disabled={currentIndex === totalQuestions - 1}
+                className="h-7 w-7 p-0"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Right: actions */}
+            <div className="flex items-center gap-1.5">
+              {current?.difficulty && (
+                <Badge className={cn("font-bold text-[10px] border", getDifficultyColor(current.difficulty))}>
+                  {current.difficulty}
+                </Badge>
+              )}
               <Button
                 variant={marked.has(currentIndex) ? "default" : "ghost"}
                 size="sm"
                 onClick={toggleMark}
                 className={cn(
-                  "text-xs font-bold uppercase",
+                  "h-7 w-7 p-0",
                   marked.has(currentIndex) && "bg-yellow-brand text-foreground hover:bg-yellow-brand/80"
                 )}
+                title="Mark for Review"
               >
-                <Bookmark className="h-3.5 w-3.5 mr-1" />
-                Mark for Review
+                <Bookmark className="h-3.5 w-3.5" />
               </Button>
-            </div>
-            <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              {formatTime(questionElapsed)}
+              <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground">
+                <Clock className="h-3 w-3" />
+                {formatTime(questionElapsed)}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main content: passage + question side by side */}
-      <div className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-4 py-4">
-        <div className={cn("grid gap-4 h-full", current?.passage_text ? "lg:grid-cols-2" : "")}>
-          {/* Passage panel - only show if there's passage text */}
-          {current?.passage_text ? (
-            <Card className="border-2 border-foreground flex flex-col">
-              <CardContent className="p-4 flex-1">
-                <ScrollArea className="h-[250px] lg:h-[450px]">
-                  {/* SVG visual embedded in passage (e.g. charts/graphs) */}
-                  {current?.svg_content && (
-                    <div
-                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center"
-                      dangerouslySetInnerHTML={{ __html: current.svg_content }}
-                    />
-                  )}
-                  <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                    <PassageWithUnderline
-                      passage={current.passage_text}
-                      question={current.question_text || ""}
-                      options={current.options || []}
-                    />
-                  </div>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          ) : null}
+      {/* ── Question Grid Dropdown ── */}
+      <AnimatePresence>
+        {showGrid && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="border-b-2 border-foreground bg-card overflow-hidden sticky top-[49px] z-10"
+          >
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold uppercase text-muted-foreground">Savollar</p>
+                <div className="flex items-center gap-3 text-[10px]">
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-blue-brand border border-blue-brand inline-block" /> Javob berilgan</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-yellow-brand border border-yellow-brand inline-block" /> Belgilangan</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {questions.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => jumpTo(idx)}
+                    className={cn(
+                      "w-7 h-7 text-[10px] font-bold border transition-all",
+                      getGridColor(idx),
+                      idx === currentIndex && "ring-2 ring-foreground ring-offset-1"
+                    )}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          {/* Question panel */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentIndex}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.15 }}
-              className="flex flex-col"
-            >
-              <Card className="border-2 border-foreground flex-1 flex flex-col">
-                <CardContent className="p-4 flex-1 flex flex-col">
-                  {/* SVG visual for math questions (only when no passage panel) */}
-                  {current?.svg_content && !current?.passage_text && (
-                    <div
-                      className="mb-4 p-3 bg-white dark:bg-secondary border-2 border-foreground/10 overflow-x-auto flex justify-center"
-                      dangerouslySetInnerHTML={{ __html: current.svg_content }}
-                    />
-                  )}
-                  <p className="text-base font-bold mb-4"><MathRenderer text={current?.question_text || ""} /></p>
-                  <div className="space-y-2 flex-1">
-                    {current?.options.map((option, idx) => {
-                      const isChecked = checkedQuestions.has(currentIndex);
-                      const isSelected = selectedOption === idx;
-                      const isCorrect = idx === current.correct_answer;
-                      
-                      let borderClass = "border-foreground/20 hover:border-foreground/50 hover:bg-secondary";
-                      if (isChecked) {
-                        if (isCorrect) borderClass = "border-green-brand bg-green-brand/10";
-                        else if (isSelected) borderClass = "border-coral bg-coral/10";
-                        else borderClass = "border-foreground/10";
-                      } else if (isSelected) {
-                        borderClass = "border-blue-brand bg-blue-brand/5";
-                      }
+      {/* ── Main content area ── */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Main content: passage + question */}
+        <div className={cn("flex-1 overflow-y-auto", showAI ? "hidden lg:block" : "")}>
+          <div className="max-w-5xl mx-auto w-full px-3 sm:px-4 py-4">
+            {/* Domain info */}
+            <div className="mb-3">
+              <p className="text-xs font-bold uppercase text-muted-foreground tracking-wide">{domain}</p>
+            </div>
 
-                      let boxClass = "border-foreground/30";
-                      if (isChecked) {
-                        if (isCorrect) boxClass = "border-green-brand bg-green-brand text-white";
-                        else if (isSelected) boxClass = "border-coral bg-coral text-white";
-                      } else if (isSelected) {
-                        boxClass = "border-blue-brand bg-blue-brand text-white";
-                      }
+            <div className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
+              {/* Passage panel */}
+              {current?.passage_text ? (
+                <Card className="border-2 border-foreground flex flex-col">
+                  <CardContent className="p-4 flex-1">
+                    <ScrollArea className="h-[300px] lg:h-[calc(100vh-220px)]">
+                      {current?.svg_content && (
+                        <div
+                          className="mb-4 p-3 bg-card border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                          dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                        />
+                      )}
+                      <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
+                        <PassageWithUnderline
+                          passage={current.passage_text}
+                          question={current.question_text || ""}
+                          options={current.options || []}
+                        />
+                      </div>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              ) : null}
 
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => handleSelectOption(idx)}
-                          disabled={isChecked}
-                          className={cn(
-                            "w-full text-left p-3 border-2 transition-all min-h-[48px] flex items-center gap-3",
-                            borderClass,
-                            isChecked && "cursor-default"
-                          )}
+              {/* Question panel */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentIndex}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.15 }}
+                  className="flex flex-col"
+                >
+                  <Card className="border-2 border-foreground flex-1 flex flex-col">
+                    <CardContent className="p-4 flex-1 flex flex-col">
+                      {/* SVG for math (no passage) */}
+                      {current?.svg_content && !current?.passage_text && (
+                        <div
+                          className="mb-4 p-3 bg-card border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                          dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                        />
+                      )}
+                      <p className="text-base font-bold mb-4 leading-relaxed">
+                        <MathRenderer text={current?.question_text || ""} />
+                      </p>
+                      <div className="space-y-2 flex-1">
+                        {current?.options.map((option, idx) => {
+                          const isChecked = checkedQuestions.has(currentIndex);
+                          const isSelected = selectedOption === idx;
+                          const isCorrect = idx === current.correct_answer;
+
+                          let borderClass = "border-foreground/15 hover:border-foreground/40 hover:bg-secondary/50";
+                          if (isChecked) {
+                            if (isCorrect) borderClass = "border-green-brand bg-green-brand/10";
+                            else if (isSelected) borderClass = "border-coral bg-coral/10";
+                            else borderClass = "border-foreground/10";
+                          } else if (isSelected) {
+                            borderClass = "border-blue-brand bg-blue-brand/5";
+                          }
+
+                          let boxClass = "border-foreground/20 bg-background";
+                          if (isChecked) {
+                            if (isCorrect) boxClass = "border-green-brand bg-green-brand text-white";
+                            else if (isSelected) boxClass = "border-coral bg-coral text-white";
+                          } else if (isSelected) {
+                            boxClass = "border-blue-brand bg-blue-brand text-white";
+                          }
+
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => handleSelectOption(idx)}
+                              disabled={isChecked}
+                              className={cn(
+                                "w-full text-left p-3 border-2 transition-all min-h-[44px] flex items-center gap-3 group",
+                                borderClass,
+                                isChecked && "cursor-default"
+                              )}
+                            >
+                              <div className={cn(
+                                "w-7 h-7 border-2 flex items-center justify-center font-black text-xs shrink-0 transition-all",
+                                boxClass
+                              )}>
+                                {isChecked && isCorrect ? <CheckCircle2 className="h-3.5 w-3.5" /> :
+                                  isChecked && isSelected && !isCorrect ? <XCircle className="h-3.5 w-3.5" /> :
+                                    String.fromCharCode(65 + idx)}
+                              </div>
+                              <span className="text-sm"><MathRenderer text={option} /></span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Check button */}
+                      {selectedOption !== null && !checkedQuestions.has(currentIndex) && (
+                        <Button
+                          onClick={handleCheck}
+                          className="mt-4 w-full bg-blue-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
                         >
-                          <div className={cn("w-8 h-8 border-2 flex items-center justify-center font-black text-xs shrink-0", boxClass)}>
-                            {isChecked && isCorrect ? <CheckCircle2 className="h-4 w-4" /> : isChecked && isSelected && !isCorrect ? <XCircle className="h-4 w-4" /> : String.fromCharCode(65 + idx)}
-                          </div>
-                          <span className="text-sm"><MathRenderer text={option} /></span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                          Javobni tekshirish
+                        </Button>
+                      )}
 
-                  {/* Check button: appears after selecting an option, before checking */}
-                  {selectedOption !== null && !checkedQuestions.has(currentIndex) && (
-                    <Button
-                      onClick={handleCheck}
-                      className="mt-4 w-full bg-blue-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
-                    >
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
-                      Check Answer
-                    </Button>
-                  )}
+                      {/* Explanation after check */}
+                      {checkedQuestions.has(currentIndex) && current?.explanation && (
+                        <div className="mt-4 p-3 border-2 border-foreground/15 bg-secondary/50 text-sm">
+                          <p className="font-bold text-xs uppercase text-muted-foreground mb-1">Tushuntirish</p>
+                          <p className="leading-relaxed"><MathRenderer text={current.explanation} /></p>
+                        </div>
+                      )}
 
-                  {/* Show explanation after checking */}
-                  {checkedQuestions.has(currentIndex) && current?.explanation && (
-                    <div className="mt-4 p-3 border-2 border-foreground/20 bg-secondary text-sm">
-                      <p className="font-bold text-xs uppercase text-muted-foreground mb-1">Explanation</p>
-                      <p><MathRenderer text={current.explanation} /></p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Progress grid */}
-      <div className="border-t-2 border-foreground bg-background">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4">
-          <p className="text-center font-black uppercase tracking-tight text-sm mb-1">Question Progress</p>
-          <p className="text-center text-xs text-muted-foreground mb-3">Click any number to jump</p>
-
-          <div className="flex items-center justify-center gap-4 mb-3 flex-wrap">
-            <div className="flex items-center gap-1 text-xs">
-              <div className="w-3 h-3 bg-green-brand/15 border border-green-brand/50" />
-              <span>Easy</span>
-            </div>
-            <div className="flex items-center gap-1 text-xs">
-              <div className="w-3 h-3 bg-yellow-brand/15 border border-yellow-brand/50" />
-              <span>Medium</span>
-            </div>
-            <div className="flex items-center gap-1 text-xs">
-              <div className="w-3 h-3 bg-coral/15 border border-coral/50" />
-              <span>Hard</span>
-            </div>
-            <div className="flex items-center gap-1 text-xs">
-              <div className="w-3 h-3 bg-blue-brand border border-blue-brand" />
-              <span>Answered</span>
-            </div>
-            <div className="flex items-center gap-1 text-xs">
-              <div className="w-3 h-3 bg-yellow-brand border border-yellow-brand" />
-              <span>Marked</span>
+                      {/* AI Ustoz quick action after checking */}
+                      {checkedQuestions.has(currentIndex) && (
+                        <Button
+                          onClick={() => {
+                            setShowAI(true);
+                            if (aiMessages.length === 0) {
+                              handleAskAI();
+                            }
+                          }}
+                          variant="outline"
+                          className="mt-3 w-full border-2 border-blue-brand/30 text-blue-brand hover:bg-blue-brand/5 font-bold text-xs uppercase gap-2"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          AI Ustoz bilan tushuntirish
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-wrap gap-1.5 justify-center">
-            {questions.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => jumpTo(idx)}
+        {/* ── AI Ustoz Panel ── */}
+        <AnimatePresence>
+          {showAI && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: "100%", opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="lg:max-w-[400px] lg:w-[400px] w-full border-l-0 lg:border-l-2 border-foreground bg-card flex flex-col overflow-hidden"
+            >
+              {/* AI Header */}
+              <div className="flex items-center justify-between px-4 py-3 border-b-2 border-foreground bg-blue-brand/5">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 bg-blue-brand text-white flex items-center justify-center">
+                    <Bot className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-black uppercase">AI Ustoz</p>
+                    <p className="text-[10px] text-muted-foreground">Savolni tushuntiradi</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => { aiClear(); }}
+                    className="h-7 w-7 p-0 text-muted-foreground"
+                    title="Suhbatni tozalash"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAI(false)}
+                    className="h-7 w-7 p-0"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* AI Messages */}
+              <ScrollArea className="flex-1 px-4 py-3">
+                {aiMessages.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
+                    <div className="w-12 h-12 bg-blue-brand/10 border-2 border-blue-brand/20 flex items-center justify-center mb-3">
+                      <Sparkles className="h-6 w-6 text-blue-brand" />
+                    </div>
+                    <p className="text-sm font-bold mb-1">AI Ustoz</p>
+                    <p className="text-xs text-muted-foreground mb-4">Savol haqida so'rang yoki tayyor tugmalardan birini bosing</p>
+                    <div className="space-y-2 w-full">
+                      <button
+                        onClick={() => handleAskAI("Bu savolni menga bosqichma-bosqich tushuntirib bering")}
+                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
+                      >
+                        📖 Savolni tushuntiring
+                      </button>
+                      <button
+                        onClick={() => handleAskAI("Bu savoldagi har bir variantni tahlil qiling va nima uchun to'g'ri javob to'g'ri ekanini tushuntiring")}
+                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
+                      >
+                        🔍 Variantlarni tahlil qiling
+                      </button>
+                      <button
+                        onClick={() => handleAskAI("Bu mavzudagi savollarni yechish uchun umumiy strategiya va usullarni o'rgating")}
+                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
+                      >
+                        💡 Strategiya o'rgating
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {aiMessages.map((msg, idx) => (
+                      <div
+                        key={idx}
+                        className={cn(
+                          "text-sm",
+                          msg.role === "user" ? "flex justify-end" : ""
+                        )}
+                      >
+                        {msg.role === "user" ? (
+                          <div className="bg-foreground text-background px-3 py-2 max-w-[85%] text-xs">
+                            {msg.content}
+                          </div>
+                        ) : (
+                          <div className="bg-secondary/70 border border-foreground/10 px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap">
+                            {msg.content}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {aiLoading && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        AI Ustoz javob yozmoqda...
+                      </div>
+                    )}
+                    <div ref={aiChatEndRef} />
+                  </div>
+                )}
+              </ScrollArea>
+
+              {/* AI Input */}
+              <form onSubmit={handleAISubmit} className="border-t-2 border-foreground p-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={aiInput}
+                    onChange={(e) => setAiInput(e.target.value)}
+                    placeholder="Savol yozing..."
+                    className="flex-1 text-sm px-3 py-2 border-2 border-foreground/20 bg-background focus:border-blue-brand focus:outline-none transition-colors"
+                    disabled={aiLoading}
+                  />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={!aiInput.trim() || aiLoading}
+                    className="bg-blue-brand text-white border-2 border-foreground h-[38px] w-[38px] p-0"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* ── Footer nav ── */}
+      <div className="border-t-2 border-foreground bg-card sticky bottom-0 z-10">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
+                disabled={currentIndex === 0}
+                className="font-bold uppercase border-2 border-foreground h-8 text-xs"
+              >
+                <ChevronLeft className="h-3.5 w-3.5 mr-1" />
+                Oldingi
+              </Button>
+              {/* AI toggle button (mobile-friendly) */}
+              <Button
+                variant={showAI ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setShowAI(!showAI);
+                  if (!showAI && aiMessages.length === 0 && checkedQuestions.has(currentIndex)) {
+                    handleAskAI();
+                  }
+                }}
                 className={cn(
-                  "w-8 h-8 text-xs font-bold border transition-all",
-                  getGridColor(idx),
-                  idx === currentIndex && !testComplete && "ring-2 ring-foreground ring-offset-1"
+                  "h-8 text-xs font-bold uppercase border-2 gap-1",
+                  showAI
+                    ? "bg-blue-brand text-white border-blue-brand"
+                    : "border-foreground/30 text-blue-brand"
                 )}
               >
-                {idx + 1}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Footer nav */}
-      <div className="border-t-2 border-foreground bg-background sticky bottom-0">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
-              disabled={currentIndex === 0}
-              className="font-bold uppercase border-2 border-foreground"
-            >
-              <ChevronLeft className="h-4 w-4 mr-1" />
-              Previous
-            </Button>
-            <span className="text-xs font-bold text-muted-foreground">
-              {Object.keys(answers).length}/{totalQuestions} answered
+                <Bot className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">AI Ustoz</span>
+              </Button>
+            </div>
+            <span className="text-[10px] font-bold text-muted-foreground">
+              {Object.keys(answers).length}/{totalQuestions}
             </span>
             {currentIndex === totalQuestions - 1 ? (
               <Button
                 onClick={handleSubmit}
                 size="sm"
-                className="bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                className="bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal h-8 text-xs"
               >
-                Submit
+                Topshirish
               </Button>
             ) : (
               <Button
                 onClick={() => setCurrentIndex((i) => i + 1)}
                 size="sm"
-                className="bg-foreground text-background font-bold uppercase border-2 border-foreground"
+                className="bg-foreground text-background font-bold uppercase border-2 border-foreground h-8 text-xs"
               >
-                Next
-                <ChevronRight className="h-4 w-4 ml-1" />
+                Keyingi
+                <ChevronRight className="h-3.5 w-3.5 ml-1" />
               </Button>
             )}
           </div>
