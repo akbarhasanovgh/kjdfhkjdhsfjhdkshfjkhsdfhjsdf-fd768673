@@ -6,7 +6,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-
 interface UserProfile {
   full_name?: string;
   country?: string;
@@ -19,6 +18,13 @@ interface UserProfile {
   toefl_score?: number;
   has_tests?: boolean;
   extracurriculars?: string[];
+}
+
+// Truncate conversation to last N messages to save tokens
+function truncateMessages(messages: any[], maxMessages: number = 10): any[] {
+  if (messages.length <= maxMessages) return messages;
+  // Always keep last N messages for context
+  return messages.slice(-maxMessages);
 }
 
 serve(async (req) => {
@@ -43,14 +49,11 @@ serve(async (req) => {
 
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
     if (authError || !user) {
-      console.error("Auth error:", authError?.message);
       return new Response(
         JSON.stringify({ error: "Invalid or expired authentication token" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    console.log(`AI Advisor request from user: ${user.id}`);
 
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -63,7 +66,6 @@ serve(async (req) => {
     });
 
     if (limitError) {
-      console.error("Usage limit check error:", limitError);
       return new Response(
         JSON.stringify({ error: "Failed to check usage limits" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -86,86 +88,46 @@ serve(async (req) => {
       );
     }
 
-    if (messages.length > 50) {
-      return new Response(
-        JSON.stringify({ error: "Too many messages in conversation" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-    
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    const { error: incrementError } = await serviceClient.rpc("increment_usage", {
+    // Increment usage
+    await serviceClient.rpc("increment_usage", {
       target_user_id: user.id,
       limit_type: "ai_requests",
     });
 
-    if (incrementError) {
-      console.error("Failed to increment usage:", incrementError);
-    }
-
-    // Build a personalized context based on available profile data
+    // Build compact profile context
     let profileContext = "";
     if (profile) {
-      const profileParts: string[] = [];
+      const parts: string[] = [];
+      if (profile.full_name) parts.push(`Ism: ${profile.full_name}`);
+      if (profile.country) parts.push(`Mamlakat: ${profile.country}`);
+      if (profile.grade) parts.push(`Sinf: ${profile.grade}`);
+      if (profile.age) parts.push(`Yosh: ${profile.age}`);
+      if (profile.field_of_study) parts.push(`Soha: ${profile.field_of_study}`);
+      if (profile.target_countries?.length) parts.push(`Maqsad: ${profile.target_countries.join(', ')}`);
+      if (profile.sat_score) parts.push(`SAT: ${profile.sat_score}`);
+      if (profile.ielts_score) parts.push(`IELTS: ${profile.ielts_score}`);
+      if (profile.toefl_score) parts.push(`TOEFL: ${profile.toefl_score}`);
+      if (profile.extracurriculars?.length) parts.push(`Faoliyat: ${profile.extracurriculars.join(', ')}`);
       
-      if (profile.full_name) profileParts.push(`Student Name: ${profile.full_name}`);
-      if (profile.country) profileParts.push(`Home Country: ${profile.country}`);
-      if (profile.grade) profileParts.push(`Current Grade/Class: ${profile.grade}`);
-      if (profile.age) profileParts.push(`Age: ${profile.age} years old`);
-      if (profile.field_of_study) profileParts.push(`Field of Interest: ${profile.field_of_study}`);
-      if (profile.target_countries?.length) profileParts.push(`Target Countries for Study: ${profile.target_countries.join(', ')}`);
-      if (profile.sat_score) profileParts.push(`SAT Score: ${profile.sat_score}/1600`);
-      if (profile.ielts_score) profileParts.push(`IELTS Score: ${profile.ielts_score}/9`);
-      if (profile.toefl_score) profileParts.push(`TOEFL Score: ${profile.toefl_score}/120`);
-      if (profile.extracurriculars?.length) {
-        profileParts.push(`Current Extracurricular Activities:\n${profile.extracurriculars.map(e => `  - ${e}`).join('\n')}`);
-      }
-      
-      if (profileParts.length > 0) {
-        profileContext = `
-IMPORTANT - STUDENT PROFILE (Use this information to personalize ALL your responses):
-${profileParts.join('\n')}
-
-You MUST reference and use this profile information when giving advice. For example:
-- If they're from a specific country, mention relevant opportunities or challenges for students from that region
-- If they have test scores, evaluate if they meet requirements for universities they're asking about
-- If they have extracurriculars listed, build upon those rather than suggesting completely new ones
-- Address them by name if available to make the conversation personal`;
+      if (parts.length > 0) {
+        profileContext = `\nTALABA: ${parts.join(' | ')}`;
       }
     }
 
-    const systemPrompt = `Sen EduPath AI Ustozisan — universitetga qabul bo'yicha tajribali maslahatchi. Sening vazifang o'quvchilarga universitetga qabul yo'lida yordam berishdir.
+    // Compressed system prompt (~40% fewer tokens)
+    const systemPrompt = `Sen EduPath AI Ustozi — universitetga qabul maslahatchi. O'ZBEK TILIDA javob ber (foydalanuvchi boshqa tilda yozsa, o'sha tilda).
 
-MUHIM: Har doim O'ZBEK TILIDA javob ber. Faqat foydalanuvchi ingliz tilida yoki boshqa tilda yozsa, o'sha tilda javob ber. Aks holda, har doim o'zbek tilida gapir.
+Vazifalar: universitet tavsiyalari, testlar (SAT/IELTS/TOEFL), extracurricular, ariza jadvali, insho maslahat.
 
-Sening vazifalaring:
-- Shaxsiy profil asosida universitet tavsiyalari
-- Standart testlar (SAT, IELTS, TOEFL) bo'yicha yo'l-yo'riq
-- Qo'shimcha faoliyat bo'yicha maslahatlar
-- Ariza topshirish vaqt jadvali
-- Insho va shaxsiy bayonnoma bo'yicha maslahatlar
+Format: oddiy matn, **, ##, # ISHLATMA. Raqamli ro'yxat (1. 2.) yoki chiziqcha (-) OK. Qisqa, aniq, shaxsiy maslahat ber.${profileContext}`;
 
-FORMATLASH QOIDALARI:
-1. HECH QACHON **, ##, ###, yoki * belgilarini ishlatma
-2. HECH QACHON # bilan sarlavhalar yozma
-3. Oddiy, tushunarli xatboshilar bilan yoz
-4. Oddiy raqamli ro'yxatlar (1. 2. 3.) yoki chiziqchalar (-) ishlatish mumkin
-5. Suhbatdosh ohangda va oson o'qiladigan tarzda yoz
-6. Turli mavzularni qator tashlash bilan ajrat
-
-Muloqot uslubi:
-- Aniq, ishonchli va qo'llab-quvvatlovchi
-- Tavsiyalarda aniq bo'l
-- Avval o'quvchining hozirgi holatini tan ol, keyin maslahat ber
-- Har doim rag'batlantiruvchi, lekin haqiqatgo'y bo'l
-- HAR DOIM o'quvchining profil ma'lumotlaridan foydalanib, shaxsiy maslahat ber
-${profileContext}
-
-Esda tut: Faqat oddiy matn yoz. Markdown formatlash belgilari ishlatma. Asosan O'ZBEK TILIDA javob ber.`;
+    // COST OPTIMIZATION: Only send last 10 messages (saves massive tokens on long conversations)
+    const truncatedMessages = truncateMessages(messages, 10);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -177,30 +139,28 @@ Esda tut: Faqat oddiy matn yoz. Markdown formatlash belgilari ishlatma. Asosan O
         model: "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages,
+          ...truncatedMessages,
         ],
         stream: true,
+        max_tokens: 800, // Cap response length to save output tokens
       }),
     });
 
     if (!response.ok) {
       if (response.status === 429) {
         return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (response.status === 402) {
         return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
