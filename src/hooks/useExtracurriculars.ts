@@ -39,6 +39,8 @@ export function useExtracurricularCategories() {
 export function useExtracurricularIdeas(categoryId?: string) {
   return useQuery({
     queryKey: ["extracurricular-ideas", categoryId],
+    staleTime: 60 * 60 * 1000, // Ideas rarely change - 1 hour
+    gcTime: 2 * 60 * 60 * 1000,
     queryFn: async () => {
       let query = supabase.from("extracurricular_ideas").select("*").order("name", { ascending: true });
 

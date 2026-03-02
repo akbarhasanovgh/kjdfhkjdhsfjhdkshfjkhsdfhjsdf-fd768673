@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface BlogPost {
   id: string;
   title: string;
-  content: string;
+  content?: string; // Optional - not fetched in list view to save bandwidth
   excerpt: string | null;
   category: "university" | "world";
   tags: string[];
@@ -20,9 +20,10 @@ export function useBlogPosts(category?: string) {
     staleTime: 15 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     queryFn: async () => {
+      // COST: Only fetch columns needed for list view (exclude full content)
       let query = supabase
         .from("blog_posts")
-        .select("*")
+        .select("id, title, excerpt, category, tags, cover_image, author, created_at, updated_at, required_tier")
         .order("created_at", { ascending: false });
 
       if (category) {
