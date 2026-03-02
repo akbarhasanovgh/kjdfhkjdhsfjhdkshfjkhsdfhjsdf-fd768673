@@ -42,6 +42,9 @@ export function useAIAdvisor(profile: Profile | null) {
         throw new Error("Not authenticated");
       }
 
+      // COST OPTIMIZATION: Only send last 10 messages to reduce token usage
+      const recentMessages = messages.slice(-10);
+      
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`, {
         method: "POST",
         headers: {
@@ -49,9 +52,9 @@ export function useAIAdvisor(profile: Profile | null) {
           "Authorization": `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({ 
-          // Send the full prompt to AI, not the display message
-          messages: [...messages.map(m => ({ role: m.role, content: m.content })), aiMsg],
-          profile: profile ? {
+          messages: [...recentMessages.map(m => ({ role: m.role, content: m.content })), aiMsg],
+          // Only send profile on first message to save tokens
+          profile: messages.length === 0 && profile ? {
             full_name: profile.full_name,
             country: profile.country,
             grade: profile.grade,

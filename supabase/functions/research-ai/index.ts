@@ -49,14 +49,13 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    // Check research_ai specific limit
+    // Check research_ai limit only (removed double-counting ai_requests)
     const { data: canResearch, error: researchLimitError } = await serviceClient.rpc("check_usage_limit", {
       target_user_id: user.id,
       limit_type: "research_ai",
     });
 
     if (researchLimitError) {
-      console.error("Research limit check error:", researchLimitError);
       return new Response(
         JSON.stringify({ error: "Failed to check usage limits" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -70,51 +69,20 @@ serve(async (req) => {
       );
     }
 
-    // Check shared ai_requests limit
-    const { data: canAI, error: aiLimitError } = await serviceClient.rpc("check_usage_limit", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
-
-    if (aiLimitError) {
-      console.error("AI limit check error:", aiLimitError);
-      return new Response(
-        JSON.stringify({ error: "Failed to check usage limits" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    if (!canAI) {
-      return new Response(
-        JSON.stringify({ error: "Monthly AI request limit reached. Upgrade your plan for more AI requests." }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
     // AI actions require LOVABLE_API_KEY
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Increment both usage counters
+    // Increment only research_ai (removed double ai_requests increment)
     await serviceClient.rpc("increment_usage", {
       target_user_id: user.id,
       limit_type: "research_ai",
     });
-    await serviceClient.rpc("increment_usage", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
 
     if (action === "deep-dive") {
-      return await handleDeepDive(
-        LOVABLE_API_KEY,
-        articleTitle,
-        articleExtract,
-        question,
-        corsHeaders
-      );
+      return await handleDeepDive(LOVABLE_API_KEY, articleTitle, articleExtract, question, corsHeaders);
     }
 
     if (action === "compare") {
@@ -141,64 +109,53 @@ async function handleDeepDive(
   question: string,
   headers: Record<string, string>
 ) {
+  // COST: Truncate extract to 3000 chars (was 6000 — saves ~50% input tokens)
   const truncatedExtract =
-    articleExtract.length > 6000
-      ? articleExtract.slice(0, 6000) + "..."
+    articleExtract.length > 3000
+      ? articleExtract.slice(0, 3000) + "..."
       : articleExtract;
 
-  const systemPrompt = `Sen tajribali tadqiqot yordamchisisin. Foydalanuvchi "${articleTitle}" haqidagi Wikipedia maqolasini o'qiyapti. Ularning savoliga maqola mazmuni va o'z biliming asosida javob ber.
+  // Compressed system prompt
+  const systemPrompt = `Tadqiqot yordamchisi. "${articleTitle}" Wikipedia maqolasi haqida savollarga javob ber. O'ZBEK TILIDA (foydalanuvchi inglizcha yozsa, inglizcha).
 
-MUHIM: Har doim O'ZBEK TILIDA javob ber. Faqat foydalanuvchi ingliz tilida yozsa, ingliz tilida javob ber.
-
-MAQOLA MAZMUNI:
+MAQOLA:
 ${truncatedExtract}
 
-KO'RSATMALAR:
-- Foydalanuvchi savoliga to'liq javob ber
-- Maqola mazmunini asosiy manba sifatida ishlat
-- Kerak bo'lsa, o'z bilimingdan qo'shimcha ma'lumot ber
-- Faktlar, sanalar va tafsilotlar bilan aniq bo'l
-- Xatboshilar va oddiy ro'yxatlar bilan tushunarli formatlash ishalt
-- Agar savol maqolaga tegishli bo'lmasa, baribir yordam ber, lekin maqola doirasidan tashqarida ekanini ayt`;
+Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`;
 
-  const response = await fetch(
-    "https://ai.gateway.lovable.dev/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: question },
-        ],
-        stream: true,
-      }),
-    }
-  );
+  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash-lite",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: question },
+      ],
+      stream: true,
+      max_tokens: 600, // Cap response length
+    }),
+  });
 
   if (!response.ok) {
     if (response.status === 429) {
-      return new Response(
-        JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
-        { status: 429, headers: { ...headers, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Rate limit exceeded." }), {
+        status: 429, headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
     if (response.status === 402) {
-      return new Response(
-        JSON.stringify({ error: "AI credits exhausted." }),
-        { status: 402, headers: { ...headers, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
+        status: 402, headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
     const errorText = await response.text();
     console.error("AI gateway error:", response.status, errorText);
-    return new Response(
-      JSON.stringify({ error: "AI service temporarily unavailable" }),
-      { status: 500, headers: { ...headers, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
+      status: 500, headers: { ...headers, "Content-Type": "application/json" },
+    });
   }
 
   return new Response(response.body, {
@@ -218,69 +175,51 @@ async function handleCompare(
     );
   }
 
+  // COST: Truncate snippets to 1000 chars each (was 2000)
   const articlesText = articles
-    .map(
-      (a, i) =>
-        `ARTICLE ${i + 1}: "${a.title}"\n${a.snippet?.slice(0, 2000) || "No content"}`
-    )
-    .join("\n\n---\n\n");
+    .map((a, i) => `${i + 1}. "${a.title}": ${a.snippet?.slice(0, 1000) || "No content"}`)
+    .join("\n\n");
 
-  const systemPrompt = `Sen tajribali tadqiqot tahlilchisisin. Quyidagi maqolalarni solishtir va to'liq tahlil ber.
-
-MUHIM: Har doim O'ZBEK TILIDA javob ber. Faqat foydalanuvchi ingliz tilida yozsa, ingliz tilida javob ber.
+  // Compressed prompt
+  const systemPrompt = `Tadqiqot tahlilchi. Maqolalarni solishtir. O'ZBEK TILIDA javob ber.
 
 ${articlesText}
 
-QUYIDAGILARNI TAQDIM ET:
-1. Asosiy o'xshashliklar - maqolalar o'rtasidagi umumiy mavzular va faktlar
-2. Asosiy farqlar - maqolalar qayerda farq qiladi
-3. Bog'lanishlar - ko'zga tashlanmaydigan aloqalar
-4. Bilim bo'shliqlari - qo'shimcha tadqiqot talab qiladigan masalalar
-5. Xulosa - barcha maqolalarni birlashtirgan qisqacha tushuncha
+Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
 
-Batafsil, aniq va ta'limiy bo'l. Tushunarli formatlash ishalt.`;
-
-  const response = await fetch(
-    "https://ai.gateway.lovable.dev/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
-        messages: [
-          { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: `Compare these ${articles.length} articles and highlight similarities, differences, and connections.`,
-          },
-        ],
-        stream: true,
-      }),
-    }
-  );
+  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash-lite",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Compare these ${articles.length} articles.` },
+      ],
+      stream: true,
+      max_tokens: 600,
+    }),
+  });
 
   if (!response.ok) {
     if (response.status === 429) {
-      return new Response(
-        JSON.stringify({ error: "Rate limit exceeded." }),
-        { status: 429, headers: { ...headers, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Rate limit exceeded." }), {
+        status: 429, headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
     if (response.status === 402) {
-      return new Response(
-        JSON.stringify({ error: "AI credits exhausted." }),
-        { status: 402, headers: { ...headers, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
+        status: 402, headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
     const errorText = await response.text();
     console.error("AI gateway error:", response.status, errorText);
-    return new Response(
-      JSON.stringify({ error: "AI service temporarily unavailable" }),
-      { status: 500, headers: { ...headers, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
+      status: 500, headers: { ...headers, "Content-Type": "application/json" },
+    });
   }
 
   return new Response(response.body, {
@@ -288,10 +227,7 @@ Batafsil, aniq va ta'limiy bo'l. Tushunarli formatlash ishalt.`;
   });
 }
 
-async function handleYouTubeSearch(
-  query: string,
-  headers: Record<string, string>
-) {
+async function handleYouTubeSearch(query: string, headers: Record<string, string>) {
   const YOUTUBE_API_KEY = Deno.env.get("YOUTUBE_API_KEY");
   if (!YOUTUBE_API_KEY) {
     return new Response(
@@ -301,14 +237,14 @@ async function handleYouTubeSearch(
   }
 
   try {
+    // COST: Reduced maxResults from 6 to 4 (saves YouTube API quota)
     const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(
       query + " educational explained"
-    )}&type=video&maxResults=6&videoDuration=medium&relevanceLanguage=en&key=${YOUTUBE_API_KEY}`;
+    )}&type=video&maxResults=4&videoDuration=medium&relevanceLanguage=en&key=${YOUTUBE_API_KEY}`;
 
     const response = await fetch(searchUrl);
     if (!response.ok) {
-      const errText = await response.text();
-      console.error("YouTube API error:", response.status, errText);
+      console.error("YouTube API error:", response.status);
       return new Response(
         JSON.stringify({ videos: [], error: "YouTube search failed" }),
         { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
