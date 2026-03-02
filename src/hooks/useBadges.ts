@@ -22,6 +22,8 @@ export interface UserBadge {
 export function useBadges() {
   return useQuery({
     queryKey: ["badges"],
+    staleTime: 60 * 60 * 1000, // Badges rarely change - 1 hour
+    gcTime: 2 * 60 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("badges")

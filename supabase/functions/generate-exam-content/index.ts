@@ -246,7 +246,7 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash-lite",
+          model: "google/gemini-2.5-flash", // Use standard flash for exam quality (not lite)
           messages: [
             { role: "system", content: SAT_RW_SYSTEM },
             { role: "user", content: prompt },
@@ -383,7 +383,7 @@ serve(async (req) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: "google/gemini-2.5-flash-lite",
+            model: "google/gemini-2.5-flash", // Use standard flash for exam quality (not lite)
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: buildIeltsPrompt(body.exam_type, body.difficulty, body.topic) },
