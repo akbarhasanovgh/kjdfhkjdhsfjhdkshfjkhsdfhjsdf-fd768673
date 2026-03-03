@@ -11,56 +11,48 @@
 
 @layer base {
   :root {
-    /* Core - Warm cream background with pure black */
-    --background: 45 20% 98%;
-    --foreground: 0 0% 5%;
+    /* Pure Black & White */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
+    --card-foreground: 0 0% 0%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 5%;
+    --popover-foreground: 0 0% 0%;
 
-    /* Primary - Pure black for elegance */
-    --primary: 0 0% 5%;
+    --primary: 0 0% 0%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Soft warm gray */
-    --secondary: 45 15% 94%;
-    --secondary-foreground: 0 0% 5%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 0%;
 
-    /* Muted */
-    --muted: 45 10% 93%;
+    --muted: 0 0% 94%;
     --muted-foreground: 0 0% 40%;
 
-    /* Vibrant Accent Colors - Bauhaus Palette */
-    --accent: 15 95% 55%; /* Coral Orange */
+    --accent: 0 0% 0%;
     --accent-foreground: 0 0% 100%;
 
-    --coral: 15 95% 55%;
-    --blue: 215 100% 50%;
-    --yellow: 45 100% 55%;
-    --pink: 340 80% 75%;
-    --green: 145 60% 45%;
+    --coral: 0 0% 0%;
+    --blue: 0 0% 0%;
+    --yellow: 0 0% 90%;
+    --pink: 0 0% 85%;
+    --green: 0 0% 0%;
 
-    /* Success */
-    --success: 145 60% 45%;
+    --success: 0 0% 0%;
     --success-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 0% 0%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders - Defined lines */
     --border: 0 0% 85%;
     --input: 0 0% 85%;
-    --ring: 15 95% 55%;
+    --ring: 0 0% 0%;
 
     --radius: 0.5rem;
 
-    /* Typography scale */
     --font-display: 'Inter', sans-serif;
 
-    /* Premium Shadows */
     --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.04);
     --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.06);
     --shadow-md: 0 4px 12px -2px hsla(0, 0%, 0%, 0.08);
@@ -68,15 +60,14 @@
     --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.16);
     --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.24);
 
-    /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 5%;
-    --sidebar-primary: 15 95% 55%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 0 0% 0%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 45 15% 96%;
-    --sidebar-accent-foreground: 0 0% 5%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 0%;
     --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 15 95% 55%;
+    --sidebar-ring: 0 0% 0%;
   }
 }
 
@@ -98,7 +89,7 @@
   }
 
   ::selection {
-    background: hsl(var(--accent) / 0.2);
+    background: hsl(var(--foreground) / 0.15);
     color: inherit;
   }
 }
@@ -106,13 +97,11 @@
 @layer utilities {
   /* Bold text gradient */
   .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--coral)) 0%, hsl(var(--accent)) 100%);
+    @apply text-foreground;
   }
 
   .text-gradient-blue {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(var(--blue)) 0%, hsl(215, 100%, 65%) 100%);
+    @apply text-foreground;
   }
 
   /* Geometric background patterns */
