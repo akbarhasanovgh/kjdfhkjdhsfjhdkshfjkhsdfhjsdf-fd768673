@@ -124,76 +124,169 @@ export default function Index() {
         <InteractiveHeroBackground />
 
         {/* Minimalist hand-drawn scribbles */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none z-[2]" xmlns="http://www.w3.org/2000/svg">
-          {/* Top-right corner swoosh */}
-          <motion.path
-            d="M 85% 8% Q 90% 5%, 95% 9% Q 97% 12%, 93% 14%"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            className="text-foreground/10"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 1.8, duration: 1.2, ease: "easeOut" }}
-          />
-          {/* Small circle scribble - top left */}
-          <motion.circle
-            cx="12%"
-            cy="18%"
-            r="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            strokeLinecap="round"
-            strokeDasharray="4 6"
-            className="text-foreground/8"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ delay: 2.2, duration: 1 }}
-          />
-          {/* Wavy underline accent - bottom left */}
-          <motion.path
-            d="M 5% 78% Q 8% 75%, 11% 78% Q 14% 81%, 17% 78% Q 20% 75%, 23% 78%"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            className="text-foreground/8"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 2.5, duration: 1 }}
-          />
-          {/* Small X mark - right side */}
-          <motion.path
-            d="M 88% 72% L 91% 75% M 91% 72% L 88% 75%"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            className="text-foreground/10"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 2.8, duration: 0.6 }}
-          />
-          {/* Tiny arrow - bottom right */}
-          <motion.path
-            d="M 78% 88% L 82% 85% L 80% 88%"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-foreground/8"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 3, duration: 0.8 }}
-          />
-          {/* Dot cluster - left mid */}
-          <motion.circle cx="8%" cy="50%" r="2" className="text-foreground/6 fill-current" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.6 }} />
-          <motion.circle cx="10%" cy="48%" r="1.5" className="text-foreground/5 fill-current" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.8 }} />
-          <motion.circle cx="9%" cy="52%" r="1" className="text-foreground/4 fill-current" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 3 }} />
-        </svg>
+        <div className="absolute inset-0 pointer-events-none z-[2] overflow-hidden">
+          {/* Top-right swoosh */}
+          <motion.svg className="absolute top-[8%] right-[6%] w-32 h-24" viewBox="0 0 120 80" fill="none">
+            <motion.path
+              d="M 10 40 Q 30 10, 60 20 Q 90 30, 110 10"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/20"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 2, duration: 1.2, ease: "easeOut" }}
+            />
+          </motion.svg>
+
+          {/* Dashed circle - top left */}
+          <motion.svg className="absolute top-[12%] left-[8%] w-16 h-16" viewBox="0 0 50 50" fill="none">
+            <motion.circle
+              cx="25" cy="25" r="20"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeDasharray="3 5"
+              className="text-foreground/15"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 2.3, duration: 1.2 }}
+            />
+          </motion.svg>
+
+          {/* Wavy line - left side */}
+          <motion.svg className="absolute top-[45%] left-[4%] w-28 h-12" viewBox="0 0 100 40" fill="none">
+            <motion.path
+              d="M 5 20 Q 15 5, 25 20 Q 35 35, 45 20 Q 55 5, 65 20 Q 75 35, 85 20"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              className="text-foreground/15"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 2.6, duration: 1 }}
+            />
+          </motion.svg>
+
+          {/* X mark - right side */}
+          <motion.svg className="absolute top-[65%] right-[8%] w-10 h-10" viewBox="0 0 30 30" fill="none">
+            <motion.path
+              d="M 8 8 L 22 22 M 22 8 L 8 22"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/20"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 2.8, duration: 0.6 }}
+            />
+          </motion.svg>
+
+          {/* Star scribble - top center-right */}
+          <motion.svg className="absolute top-[20%] right-[22%] w-10 h-10" viewBox="0 0 30 30" fill="none">
+            <motion.path
+              d="M 15 3 L 15 27 M 3 15 L 27 15 M 6 6 L 24 24 M 24 6 L 6 24"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeLinecap="round"
+              className="text-foreground/12"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 3, duration: 0.8 }}
+            />
+          </motion.svg>
+
+          {/* Dots cluster - bottom left */}
+          <div className="absolute bottom-[18%] left-[10%] flex gap-2">
+            {[0, 1, 2].map(i => (
+              <motion.div
+                key={i}
+                className="w-1.5 h-1.5 rounded-full bg-foreground/15"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 2.8 + i * 0.15, type: "spring" }}
+              />
+            ))}
+          </div>
+
+          {/* Arrow pointing to CTA button */}
+          <motion.svg className="absolute top-[58%] right-[18%] sm:right-[28%] w-24 h-20" viewBox="0 0 90 70" fill="none">
+            <motion.path
+              d="M 80 10 Q 60 5, 50 25 Q 40 45, 30 50 L 15 58"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/25"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 2.2, duration: 1 }}
+            />
+            {/* arrowhead */}
+            <motion.path
+              d="M 15 58 L 22 52 M 15 58 L 12 50"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/25"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 3.2, duration: 0.4 }}
+            />
+          </motion.svg>
+
+          {/* Small curved arrow pointing to CTA from left */}
+          <motion.svg className="absolute top-[58%] left-[18%] sm:left-[28%] w-20 h-20" viewBox="0 0 70 70" fill="none">
+            <motion.path
+              d="M 5 15 Q 20 8, 35 25 Q 45 40, 55 52"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/25"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 2.4, duration: 1 }}
+            />
+            <motion.path
+              d="M 55 52 L 48 48 M 55 52 L 57 44"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/25"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 3.4, duration: 0.4 }}
+            />
+          </motion.svg>
+
+          {/* Underline scribble under heading area */}
+          <motion.svg className="absolute top-[48%] left-1/2 -translate-x-1/2 w-64 h-4" viewBox="0 0 200 12" fill="none">
+            <motion.path
+              d="M 5 8 Q 50 2, 100 8 Q 150 14, 195 6"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="text-foreground/15"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 1.8, duration: 1 }}
+            />
+          </motion.svg>
+
+          {/* Triangle scribble - bottom right */}
+          <motion.svg className="absolute bottom-[15%] right-[6%] w-12 h-12" viewBox="0 0 40 40" fill="none">
+            <motion.path
+              d="M 20 5 L 35 35 L 5 35 Z"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-foreground/12"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 3.2, duration: 1 }}
+            />
+          </motion.svg>
+        </div>
 
         {/* ═══ Foreground content with 3D tilt ═══ */}
         <div className="container relative z-10 px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
@@ -226,18 +319,19 @@ export default function Index() {
               </motion.div>
             </motion.div>
 
-            {/* Heading with character stagger */}
+            {/* Heading with character stagger + hover glow */}
             <motion.h1 
               variants={fadeInUp}
-              className="text-display mb-8 sm:mb-10"
+              className="text-display mb-8 sm:mb-10 relative"
             >
               {(tx.hero_line1 || "ORZUINGIZDAGI").split("").map((char, i) => (
                 <motion.span
-                  key={i}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.03, duration: 0.4 }}
-                  className="inline-block"
+                  key={`l1-${i}`}
+                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.4 + i * 0.04, duration: 0.5 }}
+                  whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
+                  className="inline-block cursor-default"
                   style={{ display: char === " " ? "inline" : "inline-block" }}
                 >
                   {char === " " ? "\u00A0" : char}
@@ -247,11 +341,12 @@ export default function Index() {
               <span>
                 {(tx.hero_line2 || "UNIVERSITETGA").split("").map((char, i) => (
                   <motion.span
-                    key={i}
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8 + i * 0.03, duration: 0.4 }}
-                    className="inline-block"
+                    key={`l2-${i}`}
+                    initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.8 + i * 0.04, duration: 0.5 }}
+                    whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
+                    className="inline-block cursor-default"
                     style={{ display: char === " " ? "inline" : "inline-block" }}
                   >
                     {char === " " ? "\u00A0" : char}
@@ -261,11 +356,12 @@ export default function Index() {
               <br />
               {(tx.hero_line3 || "YO'L OCHING").split("").map((char, i) => (
                 <motion.span
-                  key={i}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.2 + i * 0.03, duration: 0.4 }}
-                  className="inline-block"
+                  key={`l3-${i}`}
+                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 1.2 + i * 0.04, duration: 0.5 }}
+                  whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
+                  className="inline-block cursor-default"
                   style={{ display: char === " " ? "inline" : "inline-block" }}
                 >
                   {char === " " ? "\u00A0" : char}
@@ -273,10 +369,10 @@ export default function Index() {
               ))}
             </motion.h1>
 
-            {/* Magnetic CTA */}
+            {/* Magnetic CTA with glow */}
             <motion.div 
               variants={fadeInUp}
-              className="w-full max-w-md"
+              className="w-full max-w-md relative"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div 
@@ -286,8 +382,15 @@ export default function Index() {
                   animate={{ x: btnOffset.x, y: btnOffset.y }}
                   transition={{ type: "spring", stiffness: 300, damping: 15 }}
                   whileTap={{ scale: 0.96 }}
+                  className="relative"
                 >
-                  <Button size="xl" className="w-full group">
+                  {/* Pulsing glow behind button */}
+                  <motion.div
+                    className="absolute inset-0 bg-foreground/10 blur-2xl rounded-full"
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <Button size="xl" className="w-full group relative">
                     {tx.hero_cta_primary || "Boshlash"}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
