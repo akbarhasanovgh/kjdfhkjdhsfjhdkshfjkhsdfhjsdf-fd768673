@@ -14,8 +14,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useState, useEffect } from "react";
 import {
   Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
-  Crown, Sparkles, Zap, PlayCircle, BookOpen, TrendingUp, Globe, ChevronRight, ArrowRight,
-  Trophy, Flame, Star
+  Crown, Sparkles, Zap, PlayCircle, BookOpen, TrendingUp, Globe, ChevronRight, ArrowRight
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
@@ -172,11 +171,6 @@ export default function Profile() {
   const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Free";
   const circumference = 2 * Math.PI * 44;
 
-  const days = ["Du", "Se", "Cho", "Pa", "Ju", "Sh", "Ya"];
-  const today = new Date().getDay();
-  // Convert Sunday=0 to Monday=0 format
-  const todayIdx = today === 0 ? 6 : today - 1;
-
   return (
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-64px)] bg-background">
@@ -282,46 +276,8 @@ export default function Profile() {
             {/* ═══ LEFT COLUMN ═══ */}
             <div className="space-y-5">
 
-              {/* Streak / Activity Card */}
-              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.05 }}>
-                <div className="rounded-2xl border border-border/50 bg-card p-6">
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-3">
-                      <span className="text-4xl font-black text-foreground">{readiness > 0 ? readiness : "—"}</span>
-                      <Zap className="h-6 w-6 text-[hsl(45,100%,55%)] fill-[hsl(45,100%,55%)]" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Trophy className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-xs font-semibold text-muted-foreground">/10 ball</span>
-                    </div>
-                  </div>
-
-                  {/* Weekly streak dots */}
-                  <div className="flex items-center justify-between">
-                    {days.map((day, i) => (
-                      <div key={day} className="flex flex-col items-center gap-2">
-                        <div className={cn(
-                          "w-11 h-11 rounded-full flex items-center justify-center transition-all",
-                          i === todayIdx
-                            ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] shadow-md"
-                            : i < todayIdx
-                              ? "bg-muted text-muted-foreground"
-                              : "bg-muted/40 text-muted-foreground/40"
-                        )}>
-                          <Zap className="h-4 w-4" />
-                        </div>
-                        <span className={cn(
-                          "text-xs font-semibold",
-                          i === todayIdx ? "text-foreground" : "text-muted-foreground"
-                        )}>{day}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-
               {/* Score Cards */}
-              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.1 }}>
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.05 }}>
                 <div className="rounded-2xl border border-border/50 bg-card p-6">
                   <h3 className="text-base font-bold text-foreground mb-4">Test natijalari</h3>
                   <div className="space-y-4">
@@ -353,7 +309,7 @@ export default function Profile() {
               </motion.div>
 
               {/* Target Countries */}
-              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.15 }}>
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.1 }}>
                 <div className="rounded-2xl border border-border/50 bg-card p-6">
                   <div className="flex items-center gap-2 mb-4">
                     <Globe className="w-5 h-5 text-muted-foreground" />
@@ -374,7 +330,7 @@ export default function Profile() {
               </motion.div>
 
               {/* Subscription */}
-              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.2 }}>
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.15 }}>
                 <div className="rounded-2xl border border-border/50 bg-card p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
@@ -429,7 +385,6 @@ export default function Profile() {
                     {readiness >= 7 ? "YUQORI DARAJA" : readiness >= 4 ? "O'RTA DARAJA" : "BOSHLANG'ICH"}
                   </p>
 
-                  {/* Big circle */}
                   <div className="flex justify-center mb-6">
                     <div className="relative">
                       <svg className="w-36 h-36 -rotate-90" viewBox="0 0 100 100">
@@ -465,7 +420,6 @@ export default function Profile() {
                     }
                   </p>
 
-                  {/* Completion steps */}
                   <div className="space-y-2.5 mb-6">
                     {[
                       { label: "Mamlakat tanlash", done: !!profile?.country, icon: MapPin },
@@ -503,26 +457,29 @@ export default function Profile() {
                 </div>
               </motion.div>
 
-              {/* Quick Actions — Big buttons */}
+              {/* ═══ Davom eting — Jony Ive style action cards ═══ */}
               <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.15 }}>
-                <h3 className="text-base font-bold text-foreground mb-3">Davom eting</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <h3 className="text-lg font-bold text-foreground mb-4">Davom eting</h3>
+                <div className="space-y-3">
                   {[
-                    { to: "/learning", icon: BookOpen, label: "O'rganish", desc: "Darsliklar va kurslar", color: "hsl(215, 100%, 50%)" },
-                    { to: "/explore", icon: Globe, label: "Kashf qilish", desc: "Universitetlar va grantlar", color: "hsl(var(--accent))" },
-                    { to: "/advisor", icon: Sparkles, label: "AI Maslahat", desc: "Shaxsiy yo'l xaritasi", color: "hsl(340, 80%, 75%)" },
-                    { to: "/interactive", icon: Zap, label: "Battle", desc: "Bilimlar bellashuvi", color: "hsl(45, 100%, 55%)" },
+                    { to: "/learning", icon: BookOpen, label: "O'rganish", desc: "Video darsliklar, kurslar va interaktiv mashqlar", color: "hsl(215, 100%, 50%)", bg: "hsl(215, 100%, 97%)" },
+                    { to: "/explore", icon: Globe, label: "Kashf qilish", desc: "Universitetlar, grantlar va imkoniyatlarni izlang", color: "hsl(var(--accent))", bg: "hsl(15, 95%, 97%)" },
+                    { to: "/advisor", icon: Sparkles, label: "AI Maslahat", desc: "Shaxsiy yo'l xaritasi va universitetga tayyorgarlik", color: "hsl(280, 70%, 55%)", bg: "hsl(280, 70%, 97%)" },
+                    { to: "/interactive", icon: Zap, label: "Battle", desc: "Do'stlar bilan bilimlar bellashuvi", color: "hsl(45, 100%, 45%)", bg: "hsl(45, 100%, 97%)" },
                   ].map(item => (
-                    <Link key={item.to} to={item.to}>
-                      <div className="rounded-2xl border border-border/50 bg-card p-5 hover:shadow-md transition-shadow cursor-pointer h-full">
+                    <Link key={item.to} to={item.to} className="block group">
+                      <div className="rounded-2xl border border-border/50 bg-card p-5 hover:shadow-lg transition-all duration-300 flex items-center gap-5 cursor-pointer group-hover:border-border">
                         <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
-                          style={{ backgroundColor: `${item.color}15` }}
+                          className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105"
+                          style={{ backgroundColor: item.bg }}
                         >
-                          <item.icon className="h-5 w-5" style={{ color: item.color }} />
+                          <item.icon className="h-6 w-6" style={{ color: item.color }} />
                         </div>
-                        <p className="text-sm font-bold text-foreground">{item.label}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-base font-bold text-foreground">{item.label}</p>
+                          <p className="text-sm text-muted-foreground mt-0.5">{item.desc}</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 text-muted-foreground/40 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                       </div>
                     </Link>
                   ))}
