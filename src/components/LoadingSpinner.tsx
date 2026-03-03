@@ -64,11 +64,12 @@ export function FullPageLoader() {
 
 export function LogoLoader() {
   return (
-    <div className="flex-1 flex items-center justify-center min-h-[60vh]">
+    <div className="flex items-center justify-center min-h-[60vh] w-full">
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
+        className="flex items-center justify-center"
       >
         <GlowingLogo size={56} />
       </motion.div>
