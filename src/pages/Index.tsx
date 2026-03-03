@@ -57,25 +57,25 @@ export default function Index() {
       icon: Target, 
       title: tx.feature1_title || "Universitetni topish", 
       description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi",
-      color: "bg-coral"
+      color: "bg-foreground"
     },
     { 
       icon: GraduationCap, 
       title: tx.feature2_title || "Testga tayyorgarlik", 
       description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar",
-      color: "bg-blue-brand"
+      color: "bg-foreground"
     },
     { 
       icon: Users, 
       title: tx.feature3_title || "Faoliyat", 
       description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
-      color: "bg-yellow-brand"
+      color: "bg-foreground"
     },
     { 
       icon: Brain, 
       title: tx.feature4_title || "AI Ustoz", 
       description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
-      color: "bg-pink-brand"
+      color: "bg-foreground"
     },
   ];
 

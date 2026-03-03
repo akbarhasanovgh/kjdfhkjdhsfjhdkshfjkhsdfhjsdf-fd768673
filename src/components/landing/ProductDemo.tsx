@@ -77,9 +77,9 @@ function MockDashboard() {
         <motion.div 
           animate={isInView ? { rotate: [0, 15, -15, 0] } : {}}
           transition={{ delay: 1.2, duration: 0.6 }}
-          className="w-6 h-6 bg-accent/10 flex items-center justify-center"
+          className="w-6 h-6 bg-foreground/10 flex items-center justify-center"
         >
-          <Sparkles className="w-3 h-3 text-accent" />
+          <Sparkles className="w-3 h-3 text-foreground" />
         </motion.div>
       </div>
 
@@ -90,7 +90,7 @@ function MockDashboard() {
             <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
             <motion.circle 
               cx="18" cy="18" r="15" fill="none" 
-              stroke="hsl(var(--accent))" strokeWidth="3" strokeLinecap="round"
+              stroke="hsl(var(--foreground))" strokeWidth="3" strokeLinecap="round"
               strokeDasharray="94.25"
               initial={{ strokeDashoffset: 94.25 }}
               animate={isInView ? { strokeDashoffset: 94.25 * (1 - 0.82) } : {}}
@@ -167,8 +167,8 @@ function MockAIChat() {
   return (
     <div ref={ref} className="bg-card border-2 border-foreground p-5 sm:p-6 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 bg-accent flex items-center justify-center">
-          <Brain className="w-4 h-4 text-accent-foreground" />
+        <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+          <Brain className="w-4 h-4 text-background" />
         </div>
         <div>
           <span className="font-bold text-sm uppercase tracking-wide block">AI Ustoz</span>
@@ -205,7 +205,7 @@ function MockAIChat() {
           {[0, 1, 2].map(i => (
             <motion.div
               key={i}
-              className="w-1.5 h-1.5 bg-accent rounded-full"
+              className="w-1.5 h-1.5 bg-foreground/40 rounded-full"
               animate={{ scale: [1, 1.5, 1], opacity: [0.4, 1, 0.4] }}
               transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.2 }}
             />
@@ -259,7 +259,7 @@ function MockTestPreview() {
       <div className="flex items-center gap-2">
         <div className="flex-1 h-1 bg-secondary">
           <motion.div
-            className="h-full bg-accent"
+            className="h-full bg-foreground"
             initial={{ width: 0 }}
             animate={isInView ? { width: "35%" } : {}}
             transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -294,7 +294,7 @@ function MockTestPreview() {
             className={cn(
               "flex items-center gap-2.5 p-2.5 border-2 transition-all duration-300 text-xs",
               selected === i && showResult
-                ? "border-accent bg-accent/5"
+                ? "border-foreground bg-foreground/5"
                 : selected === i
                 ? "border-foreground bg-foreground/5"
                 : "border-foreground/10"
@@ -303,7 +303,7 @@ function MockTestPreview() {
             <div className={cn(
               "w-5 h-5 flex items-center justify-center text-[10px] font-black shrink-0 transition-all duration-300",
               selected === i && showResult
-                ? "bg-accent text-accent-foreground"
+                ? "bg-foreground text-background"
                 : selected === i
                 ? "bg-foreground text-background"
                 : "bg-secondary"
@@ -334,8 +334,8 @@ function MockUniversitySearch() {
   return (
     <div ref={ref} className="bg-card border-2 border-foreground p-5 sm:p-6 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 bg-accent flex items-center justify-center">
-          <Globe className="w-4 h-4 text-accent-foreground" />
+        <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+          <Globe className="w-4 h-4 text-background" />
         </div>
         <div>
           <span className="font-bold text-sm uppercase tracking-wide block">Universitetlar</span>
@@ -381,7 +381,7 @@ function MockUniversitySearch() {
             <div className="text-right shrink-0">
               <div className={cn(
                 "text-[10px] font-black px-1.5 py-0.5",
-                uni.match >= 90 ? "bg-accent/10 text-accent" : "bg-foreground/5 text-foreground"
+                uni.match >= 90 ? "bg-foreground/10 text-foreground" : "bg-foreground/5 text-foreground"
               )}>
                 {uni.match}% mos
               </div>
@@ -434,8 +434,8 @@ function MockBattle() {
           animate={isInView ? { opacity: 1, x: 0 } : {}}
           transition={{ delay: 0.3 }}
         >
-          <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto mb-2">
-            <span className="text-accent-foreground font-black text-sm">SEN</span>
+          <div className="w-12 h-12 bg-foreground flex items-center justify-center mx-auto mb-2">
+            <span className="text-background font-black text-sm">SEN</span>
           </div>
           <motion.span 
             key={score1}
@@ -486,7 +486,7 @@ function MockBattle() {
         </div>
         <div className="h-1.5 bg-secondary">
           <motion.div
-            className="h-full bg-accent"
+            className="h-full bg-foreground"
             animate={isInView ? { width: ["100%", "0%"] } : {}}
             transition={{ delay: 0.6, duration: 8, ease: "linear", repeat: Infinity }}
           />
@@ -512,8 +512,8 @@ function MockScholarships() {
   return (
     <div ref={ref} className="bg-card border-2 border-foreground p-5 sm:p-6 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 bg-accent flex items-center justify-center">
-          <Award className="w-4 h-4 text-accent-foreground" />
+        <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+          <Award className="w-4 h-4 text-background" />
         </div>
         <div>
           <span className="font-bold text-sm uppercase tracking-wide block">Grantlar</span>
@@ -530,7 +530,7 @@ function MockScholarships() {
             transition={{ delay: 0.3 + i * 0.15, duration: 0.5 }}
             className={cn(
               "p-3 border transition-all",
-              s.match ? "border-accent/30 bg-accent/5" : "border-foreground/10"
+              s.match ? "border-foreground/30 bg-foreground/5" : "border-foreground/10"
             )}
           >
             <div className="flex items-start justify-between gap-2">
@@ -545,7 +545,7 @@ function MockScholarships() {
                     initial={{ opacity: 0, scale: 0 }}
                     animate={isInView ? { opacity: 1, scale: 1 } : {}}
                     transition={{ delay: 0.8 + i * 0.15, type: "spring" }}
-                    className="text-[9px] text-accent font-bold mt-0.5"
+                    className="text-[9px] text-foreground font-bold mt-0.5"
                   >
                     ✦ Mos keladi
                   </motion.div>
@@ -601,7 +601,7 @@ function MockNotebook() {
             className="p-2.5 border border-foreground/10 hover:border-foreground/30 transition-colors"
           >
             <div className="flex items-center gap-1.5">
-              {note.pinned && <span className="text-accent text-[10px]">📌</span>}
+              {note.pinned && <span className="text-foreground text-[10px]">📌</span>}
               <span className="text-xs font-bold">{note.title}</span>
             </div>
             <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{note.preview}</p>
@@ -650,8 +650,8 @@ function MockLearning() {
   return (
     <div ref={ref} className="bg-card border-2 border-foreground p-5 sm:p-6 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 bg-accent flex items-center justify-center">
-          <GraduationCap className="w-4 h-4 text-accent-foreground" />
+        <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+          <GraduationCap className="w-4 h-4 text-background" />
         </div>
         <div>
           <span className="font-bold text-sm uppercase tracking-wide block">O'quv Kurslari</span>
@@ -676,7 +676,7 @@ function MockLearning() {
         <div className="absolute bottom-2 left-2 right-2">
           <div className="h-1 bg-background/20 rounded-full">
             <motion.div
-              className="h-full bg-accent rounded-full"
+              className="h-full bg-background rounded-full"
               initial={{ width: 0 }}
               animate={isInView ? { width: "45%" } : {}}
               transition={{ delay: 0.8, duration: 1 }}
@@ -700,7 +700,7 @@ function MockLearning() {
         >
           <div className={cn(
             "w-5 h-5 flex items-center justify-center shrink-0 text-[10px] font-black",
-            course.progress === 100 ? "bg-accent text-accent-foreground" : "bg-secondary"
+            course.progress === 100 ? "bg-foreground text-background" : "bg-secondary"
           )}>
             {course.progress === 100 ? "✓" : i + 1}
           </div>
@@ -770,7 +770,7 @@ export function ProductDemo() {
           <h2 className="text-headline mb-6">
             HAMMA NARSA
             <br />
-            <span className="text-accent">BITTA PLATFORMADA</span>
+            <span>BITTA PLATFORMADA</span>
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto leading-relaxed">
             Universitetga qabul jarayonining har bir bosqichi uchun — testlar, AI maslahatchi, grantlar, va ko'proq.
@@ -834,7 +834,7 @@ export function ProductDemo() {
               transition={{ type: "spring", stiffness: 400 }}
               className="flex flex-col items-center gap-2"
             >
-              <div className="w-11 h-11 bg-foreground flex items-center justify-center transition-colors hover:bg-accent">
+              <div className="w-11 h-11 bg-foreground flex items-center justify-center transition-colors hover:bg-foreground/80">
                 <item.icon className="w-4.5 h-4.5 text-background" />
               </div>
               <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
