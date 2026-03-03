@@ -215,34 +215,11 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   };
 
-  // AI Tutor: explain current question (with usage limits)
+  // AI Tutor: explain current question (no usage limits)
   const handleAskAI = async (customPrompt?: string) => {
     if (!current) return;
     if (!user) {
       toast.error("Please log in to use AI Tutor");
-      return;
-    }
-
-    // Check usage limit before sending
-    try {
-      const { data: canUse, error: limitError } = await supabase.rpc("check_usage_limit", {
-        target_user_id: user.id,
-        limit_type: "ai_requests",
-      });
-      if (limitError) throw limitError;
-      if (!canUse) {
-        toast.error("You've reached your AI usage limit. Upgrade your plan for more.");
-        return;
-      }
-
-      // Increment usage
-      await supabase.rpc("increment_usage", {
-        target_user_id: user.id,
-        limit_type: "ai_requests",
-      });
-    } catch (err) {
-      console.error("Usage limit check failed:", err);
-      toast.error("Could not verify usage limit. Please try again.");
       return;
     }
 
@@ -642,7 +619,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             }
                           }}
                           variant="outline"
-                          className="mt-3 w-full border-2 border-blue-brand/30 text-blue-brand hover:bg-blue-brand/5 font-bold text-xs uppercase gap-2"
+                          className="mt-3 w-full border-2 border-accent/30 text-accent hover:bg-accent/5 font-bold text-xs uppercase gap-2"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
                           Explain with AI Tutor
@@ -664,12 +641,12 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               animate={{ width: "100%", opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="lg:max-w-[400px] lg:w-[400px] w-full border-l-0 lg:border-l-2 border-foreground bg-card flex flex-col overflow-hidden"
+              className="lg:max-w-[400px] lg:w-[400px] w-full border-l-0 lg:border-l-2 border-foreground bg-card flex flex-col h-[calc(100vh-120px)] max-h-[calc(100vh-120px)]"
             >
               {/* AI Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b-2 border-foreground bg-blue-brand/5">
+              <div className="flex items-center justify-between px-4 py-3 border-b-2 border-foreground bg-accent/5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 bg-blue-brand text-white flex items-center justify-center">
+                  <div className="w-7 h-7 bg-accent text-white flex items-center justify-center">
                     <Bot className="h-4 w-4" />
                   </div>
                   <div>
@@ -698,31 +675,31 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 </div>
               </div>
 
-              {/* AI Messages */}
-              <ScrollArea className="flex-1 px-4 py-3">
+              {/* AI Messages - self-contained scroll */}
+              <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3">
                 {aiMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full py-8 text-center">
-                    <div className="w-12 h-12 bg-blue-brand/10 border-2 border-blue-brand/20 flex items-center justify-center mb-3">
-                      <Sparkles className="h-6 w-6 text-blue-brand" />
+                    <div className="w-12 h-12 bg-accent/10 border-2 border-accent/20 flex items-center justify-center mb-3">
+                      <Sparkles className="h-6 w-6 text-accent" />
                     </div>
                     <p className="text-sm font-bold mb-1">AI Tutor</p>
                     <p className="text-xs text-muted-foreground mb-4">Ask about the question or use a quick action below</p>
                     <div className="space-y-2 w-full">
                       <button
                         onClick={() => handleAskAI("Explain this question to me step by step")}
-                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
+                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-accent/30 hover:bg-accent/5 transition-all"
                       >
                         📖 Explain the question
                       </button>
                       <button
                         onClick={() => handleAskAI("Analyze each answer choice and explain why the correct answer is right")}
-                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
+                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-accent/30 hover:bg-accent/5 transition-all"
                       >
                         🔍 Analyze answer choices
                       </button>
                       <button
                         onClick={() => handleAskAI("Teach me the general strategy and approach for solving this type of question")}
-                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-blue-brand/30 hover:bg-blue-brand/5 transition-all"
+                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-accent/30 hover:bg-accent/5 transition-all"
                       >
                         💡 Teach me the strategy
                       </button>
@@ -758,24 +735,24 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     <div ref={aiChatEndRef} />
                   </div>
                 )}
-              </ScrollArea>
+              </div>
 
               {/* AI Input */}
-              <form onSubmit={handleAISubmit} className="border-t-2 border-foreground p-3">
+              <form onSubmit={handleAISubmit} className="border-t-2 border-foreground p-3 shrink-0">
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
                     placeholder="Ask a question..."
-                    className="flex-1 text-sm px-3 py-2 border-2 border-foreground/20 bg-background focus:border-blue-brand focus:outline-none transition-colors"
+                    className="flex-1 text-sm px-3 py-2 border-2 border-foreground/20 bg-background focus:border-accent focus:outline-none transition-colors"
                     disabled={aiLoading}
                   />
                   <Button
                     type="submit"
                     size="sm"
                     disabled={!aiInput.trim() || aiLoading}
-                    className="bg-blue-brand text-white border-2 border-foreground h-[38px] w-[38px] p-0"
+                    className="bg-accent text-white border-2 border-foreground h-[38px] w-[38px] p-0"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </Button>
@@ -814,8 +791,8 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 className={cn(
                   "h-8 text-xs font-bold uppercase border-2 gap-1",
                   showAI
-                    ? "bg-blue-brand text-white border-blue-brand"
-                    : "border-foreground/30 text-blue-brand"
+                    ? "bg-accent text-white border-accent"
+                    : "border-foreground/30 text-accent"
                 )}
               >
                 <Bot className="h-3.5 w-3.5" />
