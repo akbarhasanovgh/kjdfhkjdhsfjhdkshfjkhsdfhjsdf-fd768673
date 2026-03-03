@@ -123,6 +123,78 @@ export default function Index() {
         {/* Interactive particle background */}
         <InteractiveHeroBackground />
 
+        {/* Minimalist hand-drawn scribbles */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none z-[2]" xmlns="http://www.w3.org/2000/svg">
+          {/* Top-right corner swoosh */}
+          <motion.path
+            d="M 85% 8% Q 90% 5%, 95% 9% Q 97% 12%, 93% 14%"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            className="text-foreground/10"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 1.8, duration: 1.2, ease: "easeOut" }}
+          />
+          {/* Small circle scribble - top left */}
+          <motion.circle
+            cx="12%"
+            cy="18%"
+            r="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeDasharray="4 6"
+            className="text-foreground/8"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ delay: 2.2, duration: 1 }}
+          />
+          {/* Wavy underline accent - bottom left */}
+          <motion.path
+            d="M 5% 78% Q 8% 75%, 11% 78% Q 14% 81%, 17% 78% Q 20% 75%, 23% 78%"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            className="text-foreground/8"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 2.5, duration: 1 }}
+          />
+          {/* Small X mark - right side */}
+          <motion.path
+            d="M 88% 72% L 91% 75% M 91% 72% L 88% 75%"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            className="text-foreground/10"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 2.8, duration: 0.6 }}
+          />
+          {/* Tiny arrow - bottom right */}
+          <motion.path
+            d="M 78% 88% L 82% 85% L 80% 88%"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-foreground/8"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 3, duration: 0.8 }}
+          />
+          {/* Dot cluster - left mid */}
+          <motion.circle cx="8%" cy="50%" r="2" className="text-foreground/6 fill-current" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.6 }} />
+          <motion.circle cx="10%" cy="48%" r="1.5" className="text-foreground/5 fill-current" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.8 }} />
+          <motion.circle cx="9%" cy="52%" r="1" className="text-foreground/4 fill-current" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 3 }} />
+        </svg>
+
         {/* ═══ Foreground content with 3D tilt ═══ */}
         <div className="container relative z-10 px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
           <motion.div
