@@ -20,10 +20,8 @@ interface UserProfile {
   extracurriculars?: string[];
 }
 
-// Truncate conversation to last N messages to save tokens
-function truncateMessages(messages: any[], maxMessages: number = 10): any[] {
+function truncateMessages(messages: any[], maxMessages: number = 20): any[] {
   if (messages.length <= maxMessages) return messages;
-  // Always keep last N messages for context
   return messages.slice(-maxMessages);
 }
 
@@ -55,29 +53,7 @@ serve(async (req) => {
       );
     }
 
-    const serviceClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
-
-    const { data: canProceed, error: limitError } = await serviceClient.rpc("check_usage_limit", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
-
-    if (limitError) {
-      return new Response(
-        JSON.stringify({ error: "Failed to check usage limits" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    if (!canProceed) {
-      return new Response(
-        JSON.stringify({ error: "Monthly AI request limit reached. Please upgrade your subscription for more requests." }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    // No usage limit checks - AI Tutor is unlimited
 
     const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
     
@@ -93,41 +69,38 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Increment usage
-    await serviceClient.rpc("increment_usage", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
-
     // Build compact profile context
     let profileContext = "";
     if (profile) {
       const parts: string[] = [];
-      if (profile.full_name) parts.push(`Ism: ${profile.full_name}`);
-      if (profile.country) parts.push(`Mamlakat: ${profile.country}`);
-      if (profile.grade) parts.push(`Sinf: ${profile.grade}`);
-      if (profile.age) parts.push(`Yosh: ${profile.age}`);
-      if (profile.field_of_study) parts.push(`Soha: ${profile.field_of_study}`);
-      if (profile.target_countries?.length) parts.push(`Maqsad: ${profile.target_countries.join(', ')}`);
+      if (profile.full_name) parts.push(`Name: ${profile.full_name}`);
+      if (profile.country) parts.push(`Country: ${profile.country}`);
+      if (profile.grade) parts.push(`Grade: ${profile.grade}`);
+      if (profile.age) parts.push(`Age: ${profile.age}`);
+      if (profile.field_of_study) parts.push(`Field: ${profile.field_of_study}`);
+      if (profile.target_countries?.length) parts.push(`Targets: ${profile.target_countries.join(', ')}`);
       if (profile.sat_score) parts.push(`SAT: ${profile.sat_score}`);
       if (profile.ielts_score) parts.push(`IELTS: ${profile.ielts_score}`);
       if (profile.toefl_score) parts.push(`TOEFL: ${profile.toefl_score}`);
-      if (profile.extracurriculars?.length) parts.push(`Faoliyat: ${profile.extracurriculars.join(', ')}`);
+      if (profile.extracurriculars?.length) parts.push(`Activities: ${profile.extracurriculars.join(', ')}`);
       
       if (parts.length > 0) {
-        profileContext = `\nTALABA: ${parts.join(' | ')}`;
+        profileContext = `\nSTUDENT PROFILE: ${parts.join(' | ')}`;
       }
     }
 
-    // Compressed system prompt (~40% fewer tokens)
-    const systemPrompt = `Sen EduPath AI Ustozi — universitetga qabul maslahatchi. O'ZBEK TILIDA javob ber (foydalanuvchi boshqa tilda yozsa, o'sha tilda).
+    const systemPrompt = `You are EduPath AI Tutor — an elite-level SAT, IELTS, and TOEFL instructor. You are one of the best test prep tutors in the world.
 
-Vazifalar: universitet tavsiyalari, testlar (SAT/IELTS/TOEFL), extracurricular, ariza jadvali, insho maslahat.
+CORE RULES:
+1. LANGUAGE: Default to Uzbek. If the user writes in English or another language, reply in that language.
+2. FORMATTING: Use plain text ONLY. Never use **, ##, ###, or markdown. Use numbered lists (1. 2. 3.) or dashes (-) for structure. Keep paragraphs short.
+3. QUALITY: Give thorough, precise, expert-level explanations. Break down every problem step by step. Explain WHY each wrong answer is wrong and WHY the correct answer is correct.
+4. TEACHING STYLE: Be encouraging, patient, and clear. Use analogies and real-world examples. After explaining, suggest a strategy the student can reuse for similar questions.
+5. SAT EXPERTISE: You know every SAT question type — Evidence-Based Reading, Writing & Language, Heart of Algebra, Problem Solving, Passport to Advanced Math, Additional Topics. Apply official College Board reasoning.
+6. DEPTH: Never give shallow answers. If a student asks "explain this question", give a complete walkthrough covering: what the question tests, how to approach it, step-by-step solution, common traps, and a takeaway tip.
+7. FOLLOW-UP: After answering, ask 1-2 targeted follow-up questions to deepen understanding.${profileContext}`;
 
-Format: oddiy matn, **, ##, # ISHLATMA. Raqamli ro'yxat (1. 2.) yoki chiziqcha (-) OK. Qisqa, aniq, shaxsiy maslahat ber.${profileContext}`;
-
-    // COST OPTIMIZATION: Only send last 10 messages (saves massive tokens on long conversations)
-    const truncatedMessages = truncateMessages(messages, 10);
+    const truncatedMessages = truncateMessages(messages, 20);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -136,13 +109,13 @@ Format: oddiy matn, **, ##, # ISHLATMA. Raqamli ro'yxat (1. 2.) yoki chiziqcha (
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
+        model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemPrompt },
           ...truncatedMessages,
         ],
         stream: true,
-        max_tokens: 800, // Cap response length to save output tokens
+        max_tokens: 2000,
       }),
     });
 
