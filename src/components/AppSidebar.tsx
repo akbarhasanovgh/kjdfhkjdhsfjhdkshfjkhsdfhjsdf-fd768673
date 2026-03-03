@@ -164,47 +164,26 @@ export function AppSidebar() {
         "transition-all duration-300 ease-out"
       )}
     >
-      {/* Bauhaus Logo Header */}
+      {/* Logo Header */}
       <SidebarHeader className="p-0 border-b-2 border-foreground">
         <Link 
           to="/" 
-          className="flex items-center group relative overflow-hidden"
+          className="flex items-center justify-center group"
         >
-          {/* Geometric background pattern */}
-          <div className="absolute inset-0 opacity-[0.03]">
-            <div className="absolute top-0 left-0 w-1/2 h-full bg-coral" />
-            <div className="absolute top-0 right-0 w-1/2 h-full bg-blue-brand" />
-          </div>
-          
-          <div className="flex items-center gap-3 p-5 relative z-10">
-            {/* Logo with geometric composition */}
-            <div className="relative">
-              <motion.div 
+          <div className={cn("p-4", collapsed && "p-3")}>
+            <motion.div 
+              whileHover={{ rotate: -5 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <img 
+                src={edupathLogo} 
+                alt="EduPath" 
                 className={cn(
-                  "w-11 h-11",
-                  "flex items-center justify-center shrink-0",
-                )}
-                whileHover={{ rotate: -5 }}
-                transition={{ type: "spring", stiffness: 400, damping: 17 }}
-              >
-                <img src={edupathLogo} alt="EduPath" className="w-11 h-11 object-contain dark:invert" />
-              </motion.div>
-              
-              {/* Decorative corner accents */}
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-coral" />
-              <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-blue-brand" />
-            </div>
-            
-            {!collapsed && (
-              <div className="flex flex-col">
-                <span className="font-black text-xl tracking-tight uppercase leading-none">
-                  EduPath
-                </span>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-[0.25em] mt-0.5 font-bold">
-                   Ta'lim platformasi
-                </span>
-              </div>
-            )}
+                  "object-contain dark:invert transition-all duration-200",
+                  collapsed ? "w-8 h-8" : "w-12 h-12"
+                )} 
+              />
+            </motion.div>
           </div>
         </Link>
       </SidebarHeader>
