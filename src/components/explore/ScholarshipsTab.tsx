@@ -3,13 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, Link } from "react-router-dom";
 import { useScholarships, useSavedScholarships, useSaveScholarship } from "@/hooks/useScholarships";
 import { useSubscription } from "@/hooks/useSubscription";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, Crown, ArrowUpRight } from "lucide-react";
+import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, Crown, ArrowUpRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -99,109 +98,140 @@ ENGAGEMENT RULES:
   return (
     <div>
       {/* Filters */}
-      <div className="border-b-2 border-foreground bg-secondary">
-        <div className="p-4 sm:p-6 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col sm:flex-row gap-3">
+      <div className="border-b border-border/50 bg-background">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input placeholder={t("scholarships.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-12 h-12 text-base" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={t("scholarships.searchPlaceholder")}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 h-10 rounded-xl border-border/50 bg-muted/20 text-sm"
+              />
             </div>
             <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-              <SelectTrigger className="w-full sm:w-[200px] h-12">
+              <SelectTrigger className="w-full sm:w-[200px] h-10 rounded-xl border-border/50 text-sm">
                 <SelectValue placeholder={t("universities.allCountries")} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-xl">
                 <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
                 {countries.filter(Boolean).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
               </SelectContent>
             </Select>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mb-6">
-          <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide">
-            {scholarships?.length || 0} grant topildi
-          </p>
-        </motion.div>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <p className="text-xs text-muted-foreground font-medium mb-4">
+          {scholarships?.length || 0} grant topildi
+        </p>
 
         {isLoading ? (
-          <div className="text-center py-20">
-            <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4 animate-pulse">
-              <Award className="h-8 w-8 opacity-50" />
-            </div>
-            <p className="text-muted-foreground">{t("common.loading")}</p>
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         ) : scholarships && scholarships.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {scholarships.map((scholarship, i) => {
               const isSaved = savedIds?.includes(scholarship.id);
               return (
-                <motion.div key={scholarship.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.4 }} whileHover={{ y: -6 }}>
-                  <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-                    <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <CardTitle className="text-base font-bold uppercase tracking-tight leading-snug line-clamp-2">{scholarship.name}</CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1 truncate">{scholarship.provider}</p>
-                        </div>
-                        <Button variant="ghost" size="icon" onClick={() => handleSave(scholarship.id)} className={cn("shrink-0 h-10 w-10", isSaved && "text-coral")}>
-                          <Heart className={cn("h-5 w-5", isSaved && "fill-current")} />
-                        </Button>
+                <motion.div
+                  key={scholarship.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.3 }}
+                >
+                  <div className="rounded-2xl border border-border/50 bg-card p-5 hover:shadow-lg hover:border-border transition-all duration-300 h-full flex flex-col">
+                    {/* Header */}
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-bold text-foreground leading-snug line-clamp-2">{scholarship.name}</h3>
+                        <p className="text-xs text-muted-foreground mt-1 truncate">{scholarship.provider}</p>
                       </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4 p-5">
-                      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{scholarship.description}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {scholarship.amount_text && <Badge className="bg-green-brand text-white gap-1"><DollarSign className="h-3 w-3" />{scholarship.amount_text}</Badge>}
-                        {scholarship.deadline && <Badge variant="outline" className="gap-1"><Calendar className="h-3 w-3" />{format(new Date(scholarship.deadline), "MMM d, yyyy")}</Badge>}
-                        {scholarship.is_recurring && <Badge className="bg-blue-brand text-white">Full Funding</Badge>}
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {scholarship.countries?.slice(0, 3).map((c) => <Badge key={c} variant="secondary" className="text-xs gap-1"><MapPin className="h-2.5 w-2.5" />{c}</Badge>)}
-                        {scholarship.countries && scholarship.countries.length > 3 && <Badge variant="secondary" className="text-xs">+{scholarship.countries.length - 3}</Badge>}
-                      </div>
-                      {scholarship.eligibility && scholarship.eligibility.length > 0 && (
-                        <div className="text-xs text-muted-foreground bg-secondary p-3 border-2 border-foreground/10">
-                          <span className="font-bold uppercase tracking-wide">{t("scholarships.eligibility")}: </span>
-                          {scholarship.eligibility.slice(0, 2).join(", ")}
-                        </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleSave(scholarship.id)}
+                        className={cn("shrink-0 h-8 w-8 rounded-full", isSaved && "text-[hsl(var(--accent))]")}
+                      >
+                        <Heart className={cn("h-4 w-4", isSaved && "fill-current")} />
+                      </Button>
+                    </div>
+
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3">{scholarship.description}</p>
+
+                    {/* Badges */}
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {scholarship.amount_text && (
+                        <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]">
+                          {scholarship.amount_text}
+                        </span>
                       )}
-                      <div className="flex flex-col gap-2 pt-2">
-                        {scholarship.link && (
-                          <Button variant="outline" size="sm" className="w-full group/btn" asChild>
-                            <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
-                              {t("scholarships.apply")}<ExternalLink className="h-3.5 w-3.5 ml-auto" />
-                            </a>
-                          </Button>
-                        )}
-                        {isPremium ? (
-                          <Button size="sm" className="w-full group/btn" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
-                            <Bot className="h-4 w-4 mr-2" />Get AI Advice
-                            <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                          </Button>
-                        ) : (
-                          <Button variant="outline" size="sm" className="w-full border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground" asChild>
-                            <Link to="/pricing"><Crown className="h-4 w-4 mr-2" />AI MASLAHAT</Link>
-                          </Button>
-                        )}
+                      {scholarship.deadline && (
+                        <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-muted text-muted-foreground">
+                          {format(new Date(scholarship.deadline), "MMM d, yyyy")}
+                        </span>
+                      )}
+                      {scholarship.is_recurring && (
+                        <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[hsl(215,100%,50%)]/10 text-[hsl(215,100%,50%)]">
+                          Full Funding
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Countries */}
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {scholarship.countries?.slice(0, 3).map((c) => (
+                        <span key={c} className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-muted/50 text-muted-foreground">{c}</span>
+                      ))}
+                      {scholarship.countries && scholarship.countries.length > 3 && (
+                        <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-muted/50 text-muted-foreground">+{scholarship.countries.length - 3}</span>
+                      )}
+                    </div>
+
+                    {scholarship.eligibility && scholarship.eligibility.length > 0 && (
+                      <div className="text-[11px] text-muted-foreground bg-muted/20 p-2.5 rounded-xl mb-3">
+                        <span className="font-semibold">{t("scholarships.eligibility")}: </span>
+                        {scholarship.eligibility.slice(0, 2).join(", ")}
                       </div>
-                    </CardContent>
-                  </Card>
+                    )}
+
+                    {/* Actions */}
+                    <div className="flex flex-col gap-2 mt-auto pt-2">
+                      {scholarship.link && (
+                        <Button variant="outline" size="sm" className="w-full rounded-xl h-9 text-xs font-semibold" asChild>
+                          <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
+                            {t("scholarships.apply")}<ExternalLink className="h-3 w-3 ml-auto" />
+                          </a>
+                        </Button>
+                      )}
+                      {isPremium ? (
+                        <Button size="sm" className="w-full rounded-xl h-9 text-xs font-semibold bg-foreground text-background hover:bg-foreground/90" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
+                          <Bot className="h-3.5 w-3.5 mr-1.5" />AI Maslahat
+                          <ArrowUpRight className="h-3 w-3 ml-auto" />
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" className="w-full rounded-xl h-9 text-xs font-semibold border-[hsl(45,100%,45%)] text-[hsl(45,100%,45%)] hover:bg-[hsl(45,100%,45%)] hover:text-foreground" asChild>
+                          <Link to="/pricing"><Crown className="h-3.5 w-3.5 mr-1.5" />AI Maslahat</Link>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 </motion.div>
               );
             })}
           </div>
         ) : (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
-            <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-              <Award className="h-10 w-10 opacity-50" />
+          <div className="text-center py-20">
+            <div className="w-16 h-16 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-4">
+              <Award className="h-7 w-7 text-muted-foreground/40" />
             </div>
-            <p className="font-bold uppercase tracking-tight text-lg mb-2">Grantlar topilmadi</p>
-            <p className="text-muted-foreground">{t("scholarships.noScholarships")}</p>
-          </motion.div>
+            <p className="font-bold text-foreground mb-1">Grantlar topilmadi</p>
+            <p className="text-sm text-muted-foreground">{t("scholarships.noScholarships")}</p>
+          </div>
         )}
       </div>
     </div>
