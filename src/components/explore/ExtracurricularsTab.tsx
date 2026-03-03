@@ -6,6 +6,7 @@ import { useExtracurricularCategories, useExtracurricularIdeas } from "@/hooks/u
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
 import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,6 +31,12 @@ function formatAIResponse(content: string): string {
     .replace(/`([^`]+)`/g, '$1')
     .replace(/```[\s\S]*?```/g, (match) => match.replace(/```\w*\n?/g, '').trim());
 }
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5 },
+};
 
 export default function ExtracurricularsTab() {
   const { t } = useTranslation();
@@ -168,206 +175,170 @@ Please provide:
     }
   };
 
-  const getDifficultyColor = (difficulty: string | null) => {
+  const getDifficultyStyles = (difficulty: string | null) => {
     switch (difficulty) {
-      case "beginner": return "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]";
-      case "intermediate": return "bg-[hsl(45,100%,45%)]/10 text-[hsl(45,100%,45%)]";
-      case "advanced": return "bg-[hsl(var(--accent))]/10 text-[hsl(var(--accent))]";
-      default: return "bg-muted text-muted-foreground";
+      case "beginner": return "bg-green-brand text-white";
+      case "intermediate": return "bg-yellow-brand text-foreground";
+      case "advanced": return "bg-coral text-white";
+      default: return "bg-secondary";
     }
   };
 
-  const getImpactColor = (impact: string | null) => {
+  const getImpactStyles = (impact: string | null) => {
     switch (impact) {
-      case "high": return "bg-[hsl(215,100%,50%)]/10 text-[hsl(215,100%,50%)]";
-      case "medium": return "bg-muted text-muted-foreground";
-      case "low": return "bg-muted/50 text-muted-foreground/70";
-      default: return "bg-muted text-muted-foreground";
+      case "high": return "bg-blue-brand text-white";
+      case "medium": return "bg-secondary text-foreground";
+      case "low": return "bg-muted text-muted-foreground";
+      default: return "bg-secondary";
     }
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
       <Tabs defaultValue="analyze" className="w-full">
-        <TabsList className="mb-5 w-full sm:w-auto bg-muted/30 rounded-xl p-1 border border-border/50">
-          <TabsTrigger value="analyze" className="gap-2 text-xs font-semibold rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm">
-            <Bot className="h-3.5 w-3.5" />{t("extracurriculars.aiAnalysis")}
+        <TabsList className="mb-6 sm:mb-8 w-full sm:w-auto grid grid-cols-2 sm:flex bg-transparent border-2 border-foreground p-1">
+          <TabsTrigger value="analyze" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
+            <Bot className="h-4 w-4" />{t("extracurriculars.aiAnalysis")}
           </TabsTrigger>
-          <TabsTrigger value="ideas" className="gap-2 text-xs font-semibold rounded-lg data-[state=active]:bg-card data-[state=active]:shadow-sm">
-            <Lightbulb className="h-3.5 w-3.5" />{t("extracurriculars.activityIdeas")}
+          <TabsTrigger value="ideas" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
+            <Lightbulb className="h-4 w-4" />{t("extracurriculars.activityIdeas")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="analyze">
-          <div className="grid lg:grid-cols-2 gap-3">
-            {/* Usage */}
-            <div className="lg:col-span-2">
-              <div className={cn(
-                "rounded-2xl border p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3",
-                tier === "free" ? "border-[hsl(45,100%,45%)]/30 bg-[hsl(45,100%,45%)]/5" : "border-[hsl(215,100%,50%)]/30 bg-[hsl(215,100%,50%)]/5"
-              )}>
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-10 h-10 rounded-xl flex items-center justify-center",
-                    tier === "free" ? "bg-[hsl(45,100%,45%)]/15" : "bg-[hsl(215,100%,50%)]/15"
-                  )}>
-                    {tier === "free" ? <Lock className="h-4 w-4 text-[hsl(45,100%,45%)]" /> : <Crown className="h-4 w-4 text-[hsl(215,100%,50%)]" />}
+          <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
+            {/* Usage Card */}
+            <motion.div className="lg:col-span-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <Card className={cn("border-2", tier === "free" ? "border-yellow-brand bg-yellow-brand/10" : "border-blue-brand bg-blue-brand/10")}>
+                <CardContent className="py-4 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className={cn("w-12 h-12 flex items-center justify-center", tier === "free" ? "bg-yellow-brand" : "bg-blue-brand")}>
+                      {tier === "free" ? <Lock className="h-6 w-6 text-foreground" /> : <Crown className="h-6 w-6 text-white" />}
+                    </div>
+                    <div>
+                      <p className="font-bold uppercase tracking-tight">{limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max} tahlil ishlatildi</p>
+                      <p className="text-sm text-muted-foreground">
+                        {tier === "free" ? "Ko'proq imkoniyatlar uchun obuna oling!" : tier === "premium" ? "Premium: oyiga 3 ta" : "Elite: oyiga 10 ta"}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">{limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max} tahlil</p>
-                    <p className="text-xs text-muted-foreground">
-                      {tier === "free" ? "Ko'proq imkoniyat uchun obuna oling" : tier === "premium" ? "Premium: oyiga 3 ta" : "Elite: oyiga 10 ta"}
-                    </p>
-                  </div>
-                </div>
-                {tier === "free" && (
-                  <Link to="/pricing">
-                    <Button size="sm" className="rounded-xl h-9 text-xs font-semibold bg-foreground text-background hover:bg-foreground/90">
-                      <Crown className="h-3.5 w-3.5 mr-1.5" />Obuna
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            </div>
+                  {tier === "free" && (
+                    <Link to="/pricing">
+                      <Button variant="outline" className="gap-2"><Crown className="h-4 w-4" /> OBUNA</Button>
+                    </Link>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
 
-            {/* Input */}
-            <div className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-[hsl(215,100%,96%)] flex items-center justify-center">
-                  <GraduationCap className="h-4 w-4 text-[hsl(215,100%,50%)]" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">{t("extracurriculars.yourActivities")}</h3>
-                  <p className="text-xs text-muted-foreground">{t("extracurriculars.listActivities")}</p>
-                </div>
-              </div>
-              <Textarea
-                placeholder={t("extracurriculars.placeholder")}
-                value={userActivities}
-                onChange={(e) => setUserActivities(e.target.value)}
-                className="min-h-[200px] text-sm resize-none rounded-xl border-border/50 flex-1"
-              />
-              <Button
-                onClick={analyzeActivities}
-                disabled={isAnalyzing || !canAnalyze}
-                className="w-full mt-3 rounded-xl h-11 font-semibold text-sm bg-foreground text-background hover:bg-foreground/90"
-              >
-                {isAnalyzing ? (<><Loader2 className="h-4 w-4 animate-spin mr-1.5" />{t("extracurriculars.analyzing")}</>) :
-                  !canAnalyze ? (<><Lock className="h-4 w-4 mr-1.5" />Cheklov tugadi</>) :
-                    (<><Sparkles className="h-4 w-4 mr-1.5" />{t("extracurriculars.analyzeButton")}</>)}
-              </Button>
-            </div>
-
-            {/* Results */}
-            <div className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-[hsl(var(--accent))]/10 flex items-center justify-center">
-                  <Building2 className="h-4 w-4 text-[hsl(var(--accent))]" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground">{t("extracurriculars.aiResults")}</h3>
-              </div>
-              {aiAnalysis ? (
-                <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 flex-1">{aiAnalysis.analysis}</div>
-              ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
-                  <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center mb-3">
-                    <Building2 className="h-6 w-6 text-muted-foreground/40" />
+            {/* Input Card */}
+            <motion.div {...fadeInUp}>
+              <Card className="h-full">
+                <CardHeader className="border-b-2 border-foreground">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-brand flex items-center justify-center"><GraduationCap className="h-5 w-5 text-white" /></div>
+                    <div>
+                      <CardTitle className="text-lg font-bold uppercase tracking-tight">{t("extracurriculars.yourActivities")}</CardTitle>
+                      <CardDescription className="text-sm">{t("extracurriculars.listActivities")}</CardDescription>
+                    </div>
                   </div>
-                  <p className="text-sm font-semibold text-foreground mb-1">{t("extracurriculars.enterActivitiesPrompt")}</p>
-                  <p className="text-xs text-muted-foreground">{t("extracurriculars.getRecommendations")}</p>
-                </div>
-              )}
-            </div>
+                </CardHeader>
+                <CardContent className="p-4 sm:p-6 space-y-4">
+                  <Textarea placeholder={t("extracurriculars.placeholder")} value={userActivities} onChange={(e) => setUserActivities(e.target.value)} className="min-h-[220px] text-sm" />
+                  <Button onClick={analyzeActivities} disabled={isAnalyzing || !canAnalyze} className="w-full gap-2" size="lg">
+                    {isAnalyzing ? (<><Loader2 className="h-4 w-4 animate-spin" />{t("extracurriculars.analyzing")}</>) :
+                      !canAnalyze ? (<><Lock className="h-4 w-4" /> Cheklov tugadi</>) :
+                        (<><Sparkles className="h-4 w-4" />{t("extracurriculars.analyzeButton")}</>)}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Results Card */}
+            <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
+              <Card className="h-full">
+                <CardHeader className="border-b-2 border-foreground bg-secondary">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-coral flex items-center justify-center"><Building2 className="h-5 w-5 text-white" /></div>
+                    <CardTitle className="text-lg font-bold uppercase tracking-tight">{t("extracurriculars.aiResults")}</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4 sm:p-6">
+                  {aiAnalysis ? (
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="prose prose-sm max-w-none">
+                      <div className="whitespace-pre-wrap text-sm leading-relaxed">{aiAnalysis.analysis}</div>
+                    </motion.div>
+                  ) : (
+                    <div className="text-center text-muted-foreground py-16">
+                      <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4"><Building2 className="h-8 w-8 opacity-50" /></div>
+                      <p className="font-bold uppercase tracking-tight mb-1">{t("extracurriculars.enterActivitiesPrompt")}</p>
+                      <p className="text-sm">{t("extracurriculars.getRecommendations")}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
         </TabsContent>
 
         <TabsContent value="ideas">
-          <div className="grid lg:grid-cols-4 gap-3">
+          <div className="grid lg:grid-cols-4 gap-4 sm:gap-6">
             {/* Categories */}
-            <div className="space-y-1.5">
-              <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">{t("extracurriculars.categories")}</h3>
-              <div className="flex flex-wrap lg:flex-col gap-1.5">
+            <motion.div className="space-y-2" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+              <h3 className="font-bold uppercase tracking-tight text-sm mb-4">{t("extracurriculars.categories")}</h3>
+              <div className="flex flex-wrap lg:flex-col gap-2">
                 {categories?.map((cat) => {
                   const Icon = getIcon(cat.icon);
                   const isSelected = selectedCategory === cat.id;
                   return (
-                    <Button
-                      key={cat.id}
-                      variant="ghost"
-                      className={cn(
-                        "justify-start gap-2 h-9 text-xs font-medium rounded-xl transition-all",
-                        isSelected
-                          ? "bg-foreground text-background hover:bg-foreground/90"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                      )}
-                      onClick={() => setSelectedCategory(cat.id)}
-                    >
-                      <Icon className="h-3.5 w-3.5" /><span className="truncate">{cat.name}</span>
+                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm", isSelected && "shadow-brutal-sm")} onClick={() => setSelectedCategory(cat.id)}>
+                      <Icon className="h-4 w-4" /><span className="truncate">{cat.name}</span>
                     </Button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
 
             {/* Ideas Grid */}
             <div className="lg:col-span-3">
               {selectedCategory ? (
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-4">
                   {ideas?.map((idea, i) => (
-                    <motion.div
-                      key={idea.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: Math.min(i * 0.04, 0.3), duration: 0.3 }}
-                    >
-                      <div className="rounded-2xl border border-border/50 bg-card p-5 hover:shadow-lg hover:border-border transition-all duration-300 h-full flex flex-col">
-                        <h3 className="text-sm font-bold text-foreground mb-2">{idea.name}</h3>
-                        <p className="text-xs text-muted-foreground leading-relaxed mb-3">{idea.description}</p>
-                        <div className="flex flex-wrap gap-1.5 mb-3">
-                          {idea.difficulty && (
-                            <span className={cn("px-2 py-0.5 text-[10px] font-semibold rounded-full", getDifficultyColor(idea.difficulty))}>
-                              {t(`extracurriculars.${idea.difficulty}`)}
-                            </span>
-                          )}
-                          {idea.impact_level && (
-                            <span className={cn("px-2 py-0.5 text-[10px] font-semibold rounded-full", getImpactColor(idea.impact_level))}>
-                              {t(`extracurriculars.${idea.impact_level}`)} ta'sir
-                            </span>
-                          )}
-                        </div>
-                        {idea.time_commitment && (
-                          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mb-3">
-                            <Clock className="h-3 w-3" />{idea.time_commitment}
+                    <motion.div key={idea.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.3) }} whileHover={{ y: -4 }}>
+                      <Card className="h-full hover:shadow-brutal transition-all duration-300">
+                        <CardHeader className="pb-3 border-b-2 border-foreground/10">
+                          <CardTitle className="text-base font-bold uppercase tracking-tight">{idea.name}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4 space-y-4">
+                          <p className="text-sm text-muted-foreground leading-relaxed">{idea.description}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {idea.difficulty && <Badge className={getDifficultyStyles(idea.difficulty)}>{t(`extracurriculars.${idea.difficulty}`)}</Badge>}
+                            {idea.impact_level && <Badge className={getImpactStyles(idea.impact_level)}><TrendingUp className="h-3 w-3 mr-1" />{t(`extracurriculars.${idea.impact_level}`)} ta'sir</Badge>}
                           </div>
-                        )}
-                        {idea.resources && idea.resources.length > 0 && (
-                          <p className="text-[11px] text-muted-foreground mb-3">
-                            <span className="font-medium">{t("extracurriculars.resources")}: </span>{idea.resources.join(", ")}
-                          </p>
-                        )}
-                        <div className="mt-auto pt-2">
+                          {idea.time_commitment && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{idea.time_commitment}</div>}
+                          {idea.resources && idea.resources.length > 0 && (
+                            <div className="text-xs"><span className="text-muted-foreground font-medium">{t("extracurriculars.resources")}: </span>{idea.resources.join(", ")}</div>
+                          )}
                           {isPremium ? (
-                            <Button variant="outline" size="sm" className="w-full rounded-xl h-9 text-xs font-semibold group" onClick={() => handleGetAIAdvice(idea.name, idea.description, idea.difficulty, idea.impact_level, idea.time_commitment)}>
-                              <Bot className="h-3.5 w-3.5 mr-1.5" />AI maslahat
-                              <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            <Button variant="outline" size="sm" className="w-full gap-2 group" onClick={() => handleGetAIAdvice(idea.name, idea.description, idea.difficulty, idea.impact_level, idea.time_commitment)}>
+                              <Bot className="h-4 w-4" /> AI maslahat olish
+                              <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                             </Button>
                           ) : (
-                            <Button variant="outline" size="sm" className="w-full rounded-xl h-9 text-xs font-semibold border-[hsl(45,100%,45%)] text-[hsl(45,100%,45%)] hover:bg-[hsl(45,100%,45%)] hover:text-foreground" asChild>
-                              <Link to="/pricing"><Crown className="h-3.5 w-3.5 mr-1.5" />AI Qo'llanma</Link>
+                            <Button variant="outline" size="sm" className="w-full gap-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground" asChild>
+                              <Link to="/pricing"><Crown className="h-4 w-4" /> AI QO'LLANMA</Link>
                             </Button>
                           )}
-                        </div>
-                      </div>
+                        </CardContent>
+                      </Card>
                     </motion.div>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-20">
-                  <div className="w-16 h-16 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-4">
-                    <Lightbulb className="h-7 w-7 text-muted-foreground/40" />
-                  </div>
-                  <p className="font-bold text-foreground mb-1">Kategoriyani tanlang</p>
-                  <p className="text-sm text-muted-foreground">{t("extracurriculars.selectCategory")}</p>
+                  <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6"><Lightbulb className="h-10 w-10 opacity-50" /></div>
+                  <p className="font-bold uppercase tracking-tight text-lg mb-2">Kategoriyani tanlang</p>
+                  <p className="text-muted-foreground">{t("extracurriculars.selectCategory")}</p>
                 </div>
               )}
             </div>

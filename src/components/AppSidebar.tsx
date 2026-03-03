@@ -4,17 +4,47 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
-  Building2, Notebook, Bot, User, Search, ClipboardCheck, Gamepad2, ArrowUpRight,
+  Building2,
+  Award,
+  Lightbulb,
+  Notebook,
+  Bot,
+  User,
+  LayoutDashboard,
+  Search,
+  ClipboardCheck,
+  Gamepad2,
+  ArrowUpRight,
+  BookOpen,
 } from "lucide-react";
 import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarHeader, SidebarFooter, useSidebar,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+
+// Color accent for each section - Bauhaus palette
+const sectionColors = {
+  explore: "bg-blue-brand",
+  tools: "bg-coral",
+  learning: "bg-green-brand",
+  interactive: "bg-yellow-brand",
+  upgrade: "bg-yellow-brand",
+  account: "bg-pink-brand",
+};
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -26,110 +56,210 @@ export function AppSidebar() {
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
-  const allItems = [
-    { section: "Tadqiqot", items: [
-      { title: pt("explore", "Tadqiqot"), url: "/explore", icon: Building2, accent: "hsl(215, 100%, 50%)" },
-    ]},
-    { section: "Vositalar", items: [
-      { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot, accent: "hsl(280, 70%, 55%)" },
-    ]},
-    { section: "O'rganish", items: [
-      { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck, accent: "hsl(var(--success))" },
-      { title: pt("notebook", t("nav.notebook")), url: "/learning/notebook", icon: Notebook, accent: "hsl(var(--success))" },
-    ]},
-    { section: "Interaktiv", items: [
-      { title: "Interaktiv", url: "/interactive", icon: Gamepad2, accent: "hsl(45, 100%, 45%)" },
-    ]},
-    ...(user ? [{ section: "Hisob", items: [
-      { title: "Profil", url: "/profile", icon: User, accent: "hsl(var(--accent))" },
-    ]}] : []),
+  const exploreItems = [
+    { title: pt("explore", "Tadqiqot"), url: "/explore", icon: Building2 },
   ];
 
+  const toolsItems = [
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot },
+  ];
+
+  const learningItems = [
+    { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
+    { title: pt("notebook", t("nav.notebook")), url: "/learning/notebook", icon: Notebook },
+  ];
+
+  const interactiveItems = [
+    { title: "Interaktiv", url: "/interactive", icon: Gamepad2 },
+  ];
+
+  const accountItems = [
+    { title: "Profil", url: "/profile", icon: User },
+  ];
+
+  const renderMenuItems = (items: typeof exploreItems, accentColor: string) =>
+    items.map((item, index) => {
+      const active = isActive(item.url);
+      return (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton 
+            asChild 
+            isActive={active}
+            tooltip={collapsed ? item.title : undefined}
+          >
+            <NavLink 
+              to={item.url} 
+              className={cn(
+                "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
+                "transition-all duration-200 ease-out",
+                active 
+                  ? "bg-foreground text-background font-black" 
+                  : "text-foreground/70 hover:text-foreground hover:bg-secondary"
+              )}
+            >
+              {/* Geometric accent indicator */}
+              {active && (
+                <motion.div 
+                  layoutId="activeIndicator"
+                  className={cn("absolute left-0 top-0 bottom-0 w-1", accentColor)}
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                />
+              )}
+              
+              {/* Icon container */}
+              <div className={cn(
+                "w-8 h-8 flex items-center justify-center shrink-0 transition-all duration-200",
+                active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
+                "border border-foreground/10"
+              )}>
+                <item.icon className="h-4 w-4 shrink-0" />
+              </div>
+              
+              {!collapsed && (
+                <span className="text-sm uppercase tracking-wide font-bold">{item.title}</span>
+              )}
+              
+              {/* Hover geometric accent */}
+              {!active && (
+                <div className={cn(
+                  "absolute right-0 top-0 w-0 h-full transition-all duration-200",
+                  "group-hover/item:w-1",
+                  accentColor
+                )} />
+              )}
+            </NavLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      );
+    });
+
+  const renderSection = (
+    label: string, 
+    items: typeof exploreItems, 
+    colorKey: keyof typeof sectionColors
+  ) => (
+    <SidebarGroup className="mb-1">
+      <SidebarGroupLabel className={cn(
+        "flex items-center gap-2 px-3 mb-2",
+        "text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground"
+      )}>
+        {/* Geometric label accent */}
+        <div className={cn("w-2 h-2", sectionColors[colorKey])} />
+        {label}
+      </SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu className="space-y-0.5">
+          {renderMenuItems(items, sectionColors[colorKey])}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+
   return (
-    <Sidebar collapsible="offcanvas" className="border-r border-border/50 bg-background/80 backdrop-blur-2xl">
-      {/* Logo */}
-      <SidebarHeader className="p-0 border-b border-border/50">
-        <Link to="/" className="flex items-center justify-center">
-          <div className={cn("p-3.5", collapsed && "p-2.5")}>
-            <img
-              src={edupathLogo}
-              alt="EduPath"
-              className={cn("object-contain dark:invert", collapsed ? "w-7 h-7" : "w-10 h-10")}
-            />
+    <Sidebar 
+      collapsible="offcanvas" 
+      className={cn(
+        "border-r-2 border-foreground",
+        "bg-background",
+        "transition-all duration-300 ease-out"
+      )}
+    >
+      {/* Logo Header */}
+      <SidebarHeader className="p-0 border-b-2 border-foreground">
+        <Link 
+          to="/" 
+          className="flex items-center justify-center group"
+        >
+          <div className={cn("p-4", collapsed && "p-3")}>
+            <motion.div 
+              whileHover={{ rotate: -5 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            >
+              <img 
+                src={edupathLogo} 
+                alt="EduPath" 
+                className={cn(
+                  "object-contain dark:invert transition-all duration-200",
+                  collapsed ? "w-8 h-8" : "w-12 h-12"
+                )} 
+              />
+            </motion.div>
           </div>
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 py-4 overflow-y-auto">
-        {/* Search */}
+      <SidebarContent className="px-2 py-4 overflow-y-auto scrollbar-thin">
+        {/* Search Button */}
         {!collapsed && (
-          <div className="mb-4">
+          <div className="mb-4 px-2">
             <Link to="/search">
-              <Button
-                variant="outline"
-                className="w-full justify-start gap-2.5 h-10 rounded-xl border-border/50 bg-muted/30 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all"
+              <Button 
+                variant="outline" 
+                className={cn(
+                  "w-full justify-start gap-3 h-11",
+                  "border-2 border-foreground/20 hover:border-foreground",
+                  "bg-secondary/50 hover:bg-secondary",
+                  "transition-all duration-200",
+                  "group"
+                )}
               >
-                <Search className="h-3.5 w-3.5" />
-                <span className="text-sm font-medium">{t("common.search")}...</span>
-                <kbd className="ml-auto text-[10px] font-medium text-muted-foreground/60 bg-muted/50 px-1.5 py-0.5 rounded">⌘K</kbd>
+                <div className="w-6 h-6 bg-yellow-brand/20 flex items-center justify-center group-hover:bg-yellow-brand transition-colors">
+                  <Search className="h-3.5 w-3.5" />
+                </div>
+                <span className="text-sm font-bold">{t("common.search")}...</span>
+                <kbd className={cn(
+                  "ml-auto inline-flex h-5 select-none items-center gap-1 px-1.5",
+                  "bg-foreground text-background",
+                  "font-mono text-[10px] font-black"
+                )}>
+                  ⌘K
+                </kbd>
               </Button>
             </Link>
           </div>
         )}
 
-        {/* Sections */}
-        {allItems.map((section) => (
-          <SidebarGroup key={section.section} className="mb-1">
-            <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.15em] font-semibold text-muted-foreground/60 px-3 mb-1">
-              {section.section}
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu className="space-y-0.5">
-                {section.items.map((item) => {
-                  const active = isActive(item.url);
-                  return (
-                    <SidebarMenuItem key={item.url}>
-                      <SidebarMenuButton asChild isActive={active} tooltip={collapsed ? item.title : undefined}>
-                        <NavLink
-                          to={item.url}
-                          className={cn(
-                            "flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200",
-                            active
-                              ? "bg-foreground text-background font-semibold"
-                              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                          )}
-                        >
-                          <div className={cn(
-                            "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all",
-                            active ? "bg-background/15" : "bg-muted/40"
-                          )}>
-                            <item.icon className="h-3.5 w-3.5" />
-                          </div>
-                          {!collapsed && (
-                            <span className="text-[13px] font-medium">{item.title}</span>
-                          )}
-                          {active && !collapsed && (
-                            <div className="ml-auto w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.accent }} />
-                          )}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+        {/* Navigation Sections */}
+        {renderSection(t("nav.explore"), exploreItems, "explore")}
+        {renderSection(t("nav.tools"), toolsItems, "tools")}
+        {renderSection(t("nav.learning"), learningItems, "learning")}
+        {renderSection("INTERAKTIV", interactiveItems, "interactive")}
+        
+        {user && renderSection(t("nav.account"), accountItems, "account")}
       </SidebarContent>
 
-      <SidebarFooter className="p-3 border-t border-border/50">
+      {/* Bauhaus Footer */}
+      <SidebarFooter className="p-4 border-t-2 border-foreground mt-auto">
         {!user && !collapsed && (
           <Link to="/auth" className="w-full">
-            <Button className="w-full h-10 rounded-xl font-semibold text-sm bg-foreground text-background hover:bg-foreground/90">
-              {t("nav.login")}
-              <ArrowUpRight className="w-3.5 h-3.5 ml-1.5" />
+            <Button className={cn(
+              "w-full font-black uppercase tracking-wide",
+              "bg-foreground text-background",
+              "border-2 border-foreground",
+              "hover:bg-coral hover:border-coral",
+              "transition-all duration-200",
+              "group relative overflow-hidden"
+            )}>
+              {/* Geometric hover effect */}
+              <div className="absolute inset-0 bg-coral translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
+              <span className="relative z-10 flex items-center">
+                {t("nav.login")}
+                <ArrowUpRight className="w-4 h-4 ml-2" />
+              </span>
             </Button>
           </Link>
+        )}
+        
+        {/* Decorative Bauhaus composition */}
+        {collapsed && (
+          <div className="flex justify-center">
+            <div className="grid grid-cols-2 gap-0.5 w-6 h-6">
+              <div className="bg-coral" />
+              <div className="bg-blue-brand" />
+              <div className="bg-yellow-brand" />
+              <div className="bg-foreground" />
+            </div>
+          </div>
         )}
       </SidebarFooter>
     </Sidebar>

@@ -1,6 +1,12 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Building2, Bot, BookOpen, User } from "lucide-react";
+import { 
+  LayoutDashboard, 
+  Building2, 
+  Bot, 
+  BookOpen, 
+  User 
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
@@ -11,14 +17,14 @@ interface NavItem {
   labelKey: string;
   defaultLabel: string;
   path: string;
-  accent: string;
+  color: string;
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", accent: "hsl(215, 100%, 50%)" },
-  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", accent: "hsl(280, 70%, 55%)" },
-  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", accent: "hsl(var(--success))" },
-  { icon: User, labelKey: "profile", defaultLabel: "Profil", path: "/profile", accent: "hsl(var(--accent))" },
+  { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", color: "bg-coral" },
+  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
+  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-green-brand" },
+  { icon: User, labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand" },
 ];
 
 function MobileBottomNavComponent() {
@@ -26,43 +32,70 @@ function MobileBottomNavComponent() {
   const { user } = useAuth();
   const pt = usePT("nav");
 
+  // Don't show if not logged in
   if (!user) return null;
 
-  const isActive = (path: string) =>
-    location.pathname === path || location.pathname.startsWith(path + "/");
+  // Check if current path matches
+  const isActive = (path: string) => {
+    return location.pathname === path || location.pathname.startsWith(path + "/");
+  };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/80 backdrop-blur-2xl border-t border-border/50 safe-area-bottom">
-      <div className="flex items-stretch justify-around h-14 max-w-md mx-auto">
+    <nav 
+      className={cn(
+        "fixed bottom-0 left-0 right-0 z-50",
+        "md:hidden", // Only show on mobile
+        "bg-background/95 backdrop-blur-xl",
+        "border-t-2 border-foreground",
+        "safe-area-bottom"
+      )}
+    >
+      <div className="flex items-stretch justify-around h-16">
         {navItemsConfig.map((item) => {
           const active = isActive(item.path);
+          
           return (
             <Link
               key={item.path}
               to={item.path}
               className={cn(
-                "flex-1 flex flex-col items-center justify-center gap-0.5 relative py-1.5",
-                "transition-all duration-200 active:scale-95",
+                "flex-1 flex flex-col items-center justify-center gap-0.5",
+                "relative py-2 px-1",
+                "transition-all duration-200",
+                "active:scale-95",
                 active ? "text-foreground" : "text-muted-foreground"
               )}
             >
+              {/* Active indicator - geometric block */}
               {active && (
                 <motion.div
-                  layoutId="bottomNavDot"
-                  className="absolute top-1 w-1 h-1 rounded-full"
-                  style={{ backgroundColor: item.accent }}
+                  layoutId="bottomNavIndicator"
+                  className={cn(
+                    "absolute top-0 left-1/2 -translate-x-1/2",
+                    "w-8 h-1",
+                    item.color
+                  )}
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
+              
+              {/* Icon container */}
               <div className={cn(
-                "w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200",
-                active ? "bg-foreground text-background" : "text-muted-foreground"
+                "w-10 h-10 flex items-center justify-center",
+                "transition-all duration-200",
+                active && cn("border-2 border-foreground", item.color)
               )}>
-                <item.icon className="w-[18px] h-[18px]" />
+                <item.icon className={cn(
+                  "w-5 h-5",
+                  active && "text-white"
+                )} />
               </div>
+              
+              {/* Label */}
               <span className={cn(
-                "text-[10px] font-medium transition-all",
-                active ? "text-foreground font-semibold" : "text-muted-foreground"
+                "text-[10px] font-bold uppercase tracking-wide",
+                "transition-all duration-200",
+                active && "text-foreground"
               )}>
                 {pt(item.labelKey, item.defaultLabel)}
               </span>
