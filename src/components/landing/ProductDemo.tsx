@@ -42,9 +42,9 @@ function MockDashboard() {
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
   const stats = [
-    { label: "SAT Ball", value: 1420, color: "bg-coral" },
-    { label: "IELTS", value: 7.5, color: "bg-blue-brand" },
-    { label: "Testlar", value: 24, color: "bg-yellow-brand" },
+    { label: "SAT Ball", value: 1420, color: "bg-foreground" },
+    { label: "IELTS", value: 7.5, color: "bg-foreground" },
+    { label: "Testlar", value: 24, color: "bg-foreground" },
   ];
 
   return (
@@ -57,8 +57,8 @@ function MockDashboard() {
           </div>
           <span className="font-bold text-sm uppercase tracking-wide">Dashboard</span>
         </div>
-        <div className="w-6 h-6 bg-coral/20 flex items-center justify-center">
-          <Sparkles className="w-3 h-3 text-coral" />
+        <div className="w-6 h-6 bg-foreground/10 flex items-center justify-center">
+          <Sparkles className="w-3 h-3 text-foreground" />
         </div>
       </div>
 
@@ -91,8 +91,8 @@ function MockDashboard() {
       {/* Progress Bars */}
       <div className="space-y-2">
         {[
-          { label: "Readiness", pct: 78, color: "bg-coral" },
-          { label: "Mock Tests", pct: 65, color: "bg-blue-brand" },
+          { label: "Readiness", pct: 78, color: "bg-foreground" },
+          { label: "Mock Tests", pct: 65, color: "bg-foreground" },
         ].map((bar, i) => (
           <div key={bar.label}>
             <div className="flex justify-between text-xs font-bold uppercase tracking-wide mb-1">
@@ -126,8 +126,8 @@ function MockAIChat() {
   return (
     <div ref={ref} className="bg-card border-2 border-foreground p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-2 mb-2">
-        <div className="w-8 h-8 bg-coral flex items-center justify-center">
-          <Brain className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+          <Brain className="w-4 h-4 text-background" />
         </div>
         <span className="font-bold text-sm uppercase tracking-wide">AI Ustoz</span>
       </div>
@@ -178,8 +178,8 @@ function MockTestPreview() {
   return (
     <div ref={ref} className="bg-card border-2 border-foreground p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-blue-brand flex items-center justify-center">
-          <BookOpen className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 bg-foreground flex items-center justify-center">
+          <BookOpen className="w-4 h-4 text-background" />
         </div>
         <span className="font-bold text-sm uppercase tracking-wide">Mock Test</span>
       </div>
@@ -207,17 +207,17 @@ function MockTestPreview() {
             className={cn(
               "flex items-center gap-3 p-2.5 border-2 transition-all cursor-pointer",
               i === 1 
-                ? "border-coral bg-coral/5" 
+                ? "border-foreground bg-foreground/5" 
                 : "border-foreground/10 hover:border-foreground/30"
             )}
           >
             <div className={cn(
               "w-6 h-6 flex items-center justify-center text-xs font-black shrink-0",
-              i === 1 ? "bg-coral text-white" : "bg-secondary"
+              i === 1 ? "bg-foreground text-background" : "bg-secondary"
             )}>
               {opt}
             </div>
-            <div className={cn("h-2 rounded-none", i === 1 ? "bg-coral/30" : "bg-foreground/10")} 
+            <div className={cn("h-2 rounded-none", i === 1 ? "bg-foreground/30" : "bg-foreground/10")} 
               style={{ width: `${50 + Math.random() * 40}%` }} 
             />
           </motion.div>
@@ -261,7 +261,7 @@ export function ProductDemo() {
           <h2 className="text-headline mb-6">
             PLATFORMANI
             <br />
-            <span className="text-coral">ICHIDAN KO'RING</span>
+            <span>ICHIDAN KO'RING</span>
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto leading-relaxed">
             Real vaqtda natijalar, AI tavsiyalar va testlar — barchasi bitta platformada.
@@ -301,9 +301,9 @@ export function ProductDemo() {
           transition={{ delay: 0.8, duration: 0.6 }}
         >
           {[
-            { icon: Target, label: "Universitetlar", color: "bg-coral" },
-            { icon: Brain, label: "AI Ustoz", color: "bg-blue-brand" },
-            { icon: Trophy, label: "Muvaffaqiyat", color: "bg-yellow-brand" },
+            { icon: Target, label: "Universitetlar", color: "bg-foreground" },
+            { icon: Brain, label: "AI Ustoz", color: "bg-foreground" },
+            { icon: Trophy, label: "Muvaffaqiyat", color: "bg-foreground" },
           ].map((item, i) => (
             <motion.div
               key={item.label}
@@ -312,7 +312,7 @@ export function ProductDemo() {
               className="flex flex-col items-center gap-2"
             >
               <div className={cn("w-12 h-12 flex items-center justify-center", item.color)}>
-                <item.icon className="w-5 h-5 text-white" />
+                <item.icon className="w-5 h-5 text-background" />
               </div>
               <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                 {item.label}

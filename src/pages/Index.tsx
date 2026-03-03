@@ -112,7 +112,7 @@ export default function Index() {
             >
               {tx.hero_line1 || "ORZUINGIZDAGI"}
               <br />
-              <span className="text-coral">{tx.hero_line2 || "UNIVERSITETGA"}</span>
+              <span>{tx.hero_line2 || "UNIVERSITETGA"}</span>
               <br />
               {tx.hero_line3 || "YO'L OCHING"}
             </motion.h1>
@@ -157,7 +157,7 @@ export default function Index() {
                     <br />
                     {tx.features_heading_line2 || "UCHUN KERAK"}
                     <br />
-                    <span className="text-coral">{tx.features_heading_line3 || "BO'LGAN HAMMA NARSA"}</span>
+                    <span>{tx.features_heading_line3 || "BO'LGAN HAMMA NARSA"}</span>
                   </h2>
                 </div>
                 <p className="text-muted-foreground max-w-md leading-relaxed md:text-right">
@@ -188,7 +188,7 @@ export default function Index() {
                       feature.color,
                       "transition-transform duration-300 group-hover:scale-110"
                     )}>
-                      <feature.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                      <feature.icon className="w-7 h-7 sm:w-8 sm:h-8 text-background" />
                     </div>
 
                     {/* Content */}
@@ -211,7 +211,7 @@ export default function Index() {
       {/* Benefits Section */}
       <section className="section-padding border-t-2 border-foreground relative overflow-hidden">
         {/* Geometric accent */}
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-coral/10 hidden lg:block" />
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-foreground/5 hidden lg:block" />
         
         <div className="container px-4 sm:px-6 relative">
           <motion.div
@@ -227,7 +227,7 @@ export default function Index() {
                 <h2 className="text-headline mb-6">
                   {tx.benefits_heading_line1 || "MAQSADGA"}
                   <br />
-                  <span className="text-blue-brand">{tx.benefits_heading_line2 || "INTILUVCHI"}</span>
+                  <span>{tx.benefits_heading_line2 || "INTILUVCHI"}</span>
                   <br />
                   {tx.benefits_heading_line3 || "O'QUVCHILAR UCHUN"}
                 </h2>
@@ -245,9 +245,9 @@ export default function Index() {
               {/* Right - Benefit Cards */}
               <div className="space-y-4">
                 {[
-                  { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-yellow-brand" },
-                  { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-blue-brand" },
-                  { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-coral" },
+                  { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-foreground" },
+                  { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-foreground" },
+                  { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-foreground" },
                 ].map((benefit, i) => (
                   <motion.div
                     key={benefit.title}
@@ -263,7 +263,7 @@ export default function Index() {
                       "w-12 h-12 flex items-center justify-center shrink-0",
                       benefit.color
                     )}>
-                      <benefit.icon className="w-6 h-6 text-white" />
+                      <benefit.icon className="w-6 h-6 text-background" />
                     </div>
                     <div>
                       <h3 className="font-bold uppercase tracking-tight mb-1">{benefit.title}</h3>
@@ -293,7 +293,7 @@ export default function Index() {
             <h2 className="text-headline mb-8 text-background">
               {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
               <br />
-              <span className="text-coral">{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
+              <span>{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
             </h2>
             <p className="text-lg text-background/70 mb-12 max-w-xl mx-auto">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
