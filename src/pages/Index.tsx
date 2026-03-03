@@ -135,6 +135,9 @@ export default function Index() {
         </div>
       </section>
 
+      {/* Product Demo - Apple-style animated showcase */}
+      <ProductDemo />
+
       {/* Features Section */}
       <section className="section-padding border-t-2 border-foreground bg-secondary">
         <div className="container px-4 sm:px-6">
@@ -204,9 +207,6 @@ export default function Index() {
           </motion.div>
         </div>
       </section>
-
-      {/* Product Demo - Apple-style animated showcase */}
-      <ProductDemo />
 
       {/* Benefits Section */}
       <section className="section-padding border-t-2 border-foreground relative overflow-hidden">
