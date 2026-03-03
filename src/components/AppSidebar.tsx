@@ -2,8 +2,8 @@ import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
+import edupathLogo from "@/assets/edupath-logo.png";
 import {
-  GraduationCap,
   Building2,
   Award,
   Lightbulb,
@@ -182,14 +182,12 @@ export function AppSidebar() {
               <motion.div 
                 className={cn(
                   "w-11 h-11",
-                  "bg-foreground",
                   "flex items-center justify-center shrink-0",
-                  "border-2 border-foreground"
                 )}
                 whileHover={{ rotate: -5 }}
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
-                <GraduationCap className="w-5 h-5 text-background" />
+                <img src={edupathLogo} alt="EduPath" className="w-11 h-11 object-contain dark:invert" />
               </motion.div>
               
               {/* Decorative corner accents */}
