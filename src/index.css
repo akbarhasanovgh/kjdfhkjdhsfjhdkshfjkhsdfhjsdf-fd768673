@@ -30,16 +30,16 @@
     --muted: 0 0% 94%;
     --muted-foreground: 0 0% 40%;
 
-    --accent: 220 90% 56%;
+    --accent: 25 95% 53%;
     --accent-foreground: 0 0% 100%;
 
-    --coral: 220 90% 56%;
-    --blue: 220 90% 56%;
+    --coral: 25 95% 53%;
+    --blue: 25 95% 53%;
     --yellow: 0 0% 90%;
     --pink: 0 0% 85%;
-    --green: 220 90% 56%;
+    --green: 25 95% 53%;
 
-    --success: 220 90% 56%;
+    --success: 25 95% 53%;
     --success-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -47,7 +47,7 @@
 
     --border: 0 0% 85%;
     --input: 0 0% 85%;
-    --ring: 220 90% 56%;
+    --ring: 25 95% 53%;
 
     --radius: 0.5rem;
 
@@ -62,12 +62,12 @@
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 0%;
-    --sidebar-primary: 220 90% 56%;
+    --sidebar-primary: 25 95% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 90% 96%;
+    --sidebar-accent: 25 95% 95%;
     --sidebar-accent-foreground: 0 0% 0%;
     --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 220 90% 56%;
+    --sidebar-ring: 25 95% 53%;
   }
 }
 
