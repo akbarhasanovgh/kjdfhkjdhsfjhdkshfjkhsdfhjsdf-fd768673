@@ -38,12 +38,12 @@ import { motion } from "framer-motion";
 
 // Color accent for each section - Bauhaus palette
 const sectionColors = {
-  explore: "bg-blue-brand",
-  tools: "bg-coral",
-  learning: "bg-green-brand",
-  interactive: "bg-yellow-brand",
-  upgrade: "bg-yellow-brand",
-  account: "bg-pink-brand",
+  explore: "bg-accent",
+  tools: "bg-foreground",
+  learning: "bg-foreground",
+  interactive: "bg-accent",
+  upgrade: "bg-accent",
+  account: "bg-accent",
 };
 
 export function AppSidebar() {
