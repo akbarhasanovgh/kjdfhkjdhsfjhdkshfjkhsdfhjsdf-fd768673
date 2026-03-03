@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import edupathLogo from "@/assets/edupath-logo.png";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { usePT } from "@/hooks/usePlatformTexts";
@@ -23,8 +24,8 @@ export function Footer() {
             {/* Left - Brand */}
             <div>
               <Link to="/" className="inline-flex items-center gap-3 group mb-6">
-                <div className="w-12 h-12 bg-foreground flex items-center justify-center transition-transform duration-200 group-hover:rotate-[-5deg]">
-                  <GraduationCap className="w-7 h-7 text-background" />
+                <div className="w-12 h-12 flex items-center justify-center transition-transform duration-200 group-hover:rotate-[-5deg]">
+                  <img src={edupathLogo} alt="EduPath" className="w-12 h-12 object-contain dark:invert" />
                 </div>
                 <span className="font-black text-2xl tracking-tight uppercase">EduPath</span>
               </Link>

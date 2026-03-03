@@ -4,8 +4,9 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { GraduationCap, LogOut, User, Compass } from "lucide-react";
+import { LogOut, User, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
+import edupathLogo from "@/assets/edupath-logo.png";
 import { useState } from "react";
 
 export function Header() {
@@ -33,12 +34,11 @@ export function Header() {
             whileTap={{ scale: 0.95 }}
             className={cn(
               "w-10 h-10",
-              "bg-foreground",
               "flex items-center justify-center",
               "transition-all duration-200"
             )}
           >
-            <GraduationCap className="w-6 h-6 text-background" />
+            <img src={edupathLogo} alt="EduPath" className="w-10 h-10 object-contain dark:invert" />
           </motion.div>
           <span className="font-black text-xl tracking-tight uppercase hidden sm:inline">
             EduPath
