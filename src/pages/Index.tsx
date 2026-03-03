@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import mascotBars from "@/assets/mascot-bars.png";
+import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
+import { ProductDemo } from "@/components/landing/ProductDemo";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import { 
@@ -204,6 +205,9 @@ export default function Index() {
         </div>
       </section>
 
+      {/* Product Demo - Apple-style animated showcase */}
+      <ProductDemo />
+
       {/* Benefits Section */}
       <section className="section-padding border-t-2 border-foreground relative overflow-hidden">
         {/* Geometric accent */}
@@ -283,8 +287,8 @@ export default function Index() {
             transition={{ duration: 0.7 }}
             className="max-w-4xl mx-auto text-center"
           >
-            <div className="w-20 h-20 bg-coral flex items-center justify-center mx-auto mb-10">
-              <GraduationCap className="w-10 h-10 text-white" />
+            <div className="w-20 h-20 flex items-center justify-center mx-auto mb-10">
+              <img src={edupathLogo} alt="EduPath" className="w-16 h-16 object-contain invert" />
             </div>
             <h2 className="text-headline mb-8 text-background">
               {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
