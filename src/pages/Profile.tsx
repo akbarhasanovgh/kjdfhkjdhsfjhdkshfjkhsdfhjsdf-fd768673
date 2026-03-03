@@ -172,312 +172,367 @@ export default function Profile() {
   const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Free";
   const circumference = 2 * Math.PI * 44;
 
+  const days = ["Du", "Se", "Cho", "Pa", "Ju", "Sh", "Ya"];
+  const today = new Date().getDay();
+  // Convert Sunday=0 to Monday=0 format
+  const todayIdx = today === 0 ? 6 : today - 1;
+
   return (
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-64px)] bg-background">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-6 pb-24 sm:pt-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pt-10">
 
-          {/* ═══ Profile Header ═══ */}
-          <motion.div {...fadeIn} transition={{ duration: 0.4 }} className="mb-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-full bg-[hsl(var(--success))] flex items-center justify-center text-[hsl(var(--success-foreground))] font-bold text-lg">
-                  {(profile?.full_name?.[0] || user?.email?.[0] || "U").toUpperCase()}
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold text-foreground leading-tight">
-                    {profile?.full_name || "Profil"}
-                  </h1>
-                  <p className="text-[13px] text-muted-foreground">
-                    {[profile?.grade, profile?.field_of_study].filter(Boolean).join(" · ") || profile?.email || user?.email}
-                  </p>
-                </div>
-              </div>
-
-              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                <SheetTrigger asChild>
-                  <Button size="sm" variant="outline" className="rounded-full h-9 px-4 text-[13px] font-medium border-border">
-                    <Pencil className="h-3.5 w-3.5 mr-1.5" />
-                    Tahrirlash
-                  </Button>
-                </SheetTrigger>
-                <SheetContent className="w-full sm:max-w-md border-l border-border p-0 overflow-hidden">
-                  <SheetHeader className="px-6 py-5 border-b border-border">
-                    <SheetTitle className="text-lg font-bold">Profilni tahrirlash</SheetTitle>
-                  </SheetHeader>
-                  <ScrollArea className="h-[calc(100vh-80px)]">
-                    <div className="px-6 py-6 space-y-6">
-                      <div>
-                        <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Joylashuv va sinf</h3>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <Label className="text-[13px] font-medium">Mamlakat</Label>
-                            <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
-                              <SelectTrigger className="h-10 rounded-full"><SelectValue placeholder="Tanlang" /></SelectTrigger>
-                              <SelectContent><ScrollArea className="h-[250px]">{ALL_COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</ScrollArea></SelectContent>
-                            </Select>
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[13px] font-medium">Sinf</Label>
-                            <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
-                              <SelectTrigger className="h-10 rounded-full"><SelectValue placeholder="Tanlang" /></SelectTrigger>
-                              <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Qiziqish sohasi</h3>
-                        <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
-                          <SelectTrigger className="h-10 rounded-full"><SelectValue placeholder="Tanlang" /></SelectTrigger>
-                          <SelectContent><ScrollArea className="h-[250px]">{ALL_MAJORS.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}</ScrollArea></SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Maqsadli mamlakatlar <span className="text-muted-foreground/60">({formData.target_countries.length})</span></h3>
-                        <div className="flex flex-wrap gap-1.5">
-                          {TARGET_COUNTRIES.map(c => (
-                            <Button key={c} size="sm" variant="outline" onClick={() => toggleTargetCountry(c)}
-                              className={cn("h-7 text-xs px-2.5 rounded-full transition-all",
-                                formData.target_countries.includes(c) ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] border-[hsl(var(--success))]" : "hover:bg-muted"
-                              )}>
-                              {formData.target_countries.includes(c) && <Check className="h-2.5 w-2.5 mr-1" />}{c}
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Test natijalari</h3>
-                        <div className="grid grid-cols-3 gap-3">
-                          <div className="space-y-1.5">
-                            <Label className="text-[13px] font-medium">SAT</Label>
-                            <Input type="number" placeholder="1600" value={formData.sat_score} onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} className="h-10 rounded-full" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[13px] font-medium">IELTS</Label>
-                            <Input type="number" step="0.5" placeholder="7.0" value={formData.ielts_score} onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} className="h-10 rounded-full" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[13px] font-medium">TOEFL</Label>
-                            <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} className="h-10 rounded-full" />
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Qo'shimcha faoliyat</h3>
-                        <Textarea placeholder="Har bir faoliyatni yangi qatorda yozing" value={formData.extracurriculars} onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))} className="min-h-[100px] resize-none rounded-2xl" />
-                      </div>
-                      <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-11 rounded-full font-semibold bg-[hsl(var(--success))] hover:bg-[hsl(var(--success))]/90 text-[hsl(var(--success-foreground))]">
-                        {updateProfile.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                        Saqlash
-                      </Button>
-                    </div>
-                  </ScrollArea>
-                </SheetContent>
-              </Sheet>
+          {/* ═══ Page Header — Brilliant style ═══ */}
+          <motion.div {...fadeIn} transition={{ duration: 0.4 }} className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                Salom, {profile?.full_name?.split(" ")[0] || "Foydalanuvchi"} 👋
+              </h1>
+              <p className="text-sm sm:text-base text-muted-foreground mt-1">
+                {[profile?.grade, profile?.field_of_study].filter(Boolean).join(" · ") || "Profilingizni to'ldiring"}
+              </p>
             </div>
+
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+                <Button size="lg" variant="outline" className="rounded-full h-11 px-6 text-sm font-semibold border-border">
+                  <Pencil className="h-4 w-4 mr-2" />
+                  Tahrirlash
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="w-full sm:max-w-md border-l border-border p-0 overflow-hidden">
+                <SheetHeader className="px-6 py-5 border-b border-border">
+                  <SheetTitle className="text-lg font-bold">Profilni tahrirlash</SheetTitle>
+                </SheetHeader>
+                <ScrollArea className="h-[calc(100vh-80px)]">
+                  <div className="px-6 py-6 space-y-6">
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Joylashuv va sinf</h3>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label className="text-[13px] font-medium">Mamlakat</Label>
+                          <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
+                            <SelectTrigger className="h-11 rounded-full"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                            <SelectContent><ScrollArea className="h-[250px]">{ALL_COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</ScrollArea></SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-[13px] font-medium">Sinf</Label>
+                          <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
+                            <SelectTrigger className="h-11 rounded-full"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                            <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Qiziqish sohasi</h3>
+                      <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
+                        <SelectTrigger className="h-11 rounded-full"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                        <SelectContent><ScrollArea className="h-[250px]">{ALL_MAJORS.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}</ScrollArea></SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Maqsadli mamlakatlar <span className="text-muted-foreground/60">({formData.target_countries.length})</span></h3>
+                      <div className="flex flex-wrap gap-1.5">
+                        {TARGET_COUNTRIES.map(c => (
+                          <Button key={c} size="sm" variant="outline" onClick={() => toggleTargetCountry(c)}
+                            className={cn("h-8 text-xs px-3 rounded-full transition-all",
+                              formData.target_countries.includes(c) ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] border-[hsl(var(--success))]" : "hover:bg-muted"
+                            )}>
+                            {formData.target_countries.includes(c) && <Check className="h-3 w-3 mr-1" />}{c}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Test natijalari</h3>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="space-y-1.5">
+                          <Label className="text-[13px] font-medium">SAT</Label>
+                          <Input type="number" placeholder="1600" value={formData.sat_score} onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} className="h-11 rounded-full" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-[13px] font-medium">IELTS</Label>
+                          <Input type="number" step="0.5" placeholder="7.0" value={formData.ielts_score} onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} className="h-11 rounded-full" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-[13px] font-medium">TOEFL</Label>
+                          <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} className="h-11 rounded-full" />
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-muted-foreground mb-3">Qo'shimcha faoliyat</h3>
+                      <Textarea placeholder="Har bir faoliyatni yangi qatorda yozing" value={formData.extracurriculars} onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))} className="min-h-[100px] resize-none rounded-2xl" />
+                    </div>
+                    <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-12 rounded-full font-semibold text-base bg-[hsl(var(--success))] hover:bg-[hsl(var(--success))]/90 text-[hsl(var(--success-foreground))]">
+                      {updateProfile.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                      Saqlash
+                    </Button>
+                  </div>
+                </ScrollArea>
+              </SheetContent>
+            </Sheet>
           </motion.div>
 
-          {/* ═══ Readiness Score — Brilliant-style card ═══ */}
-          <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.05 }} className="mb-4">
-            <div className="rounded-2xl bg-card p-5 sm:p-6 shadow-sm border border-border/40">
-              <div className="flex items-center gap-5 sm:gap-6">
-                {/* Circular score */}
-                <div className="relative shrink-0">
-                  <svg className="w-[88px] h-[88px] sm:w-24 sm:h-24 -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="44" strokeWidth="7" fill="none" className="stroke-muted/20" />
-                    <motion.circle
-                      cx="50" cy="50" r="44" strokeWidth="7" fill="none"
-                      stroke="hsl(var(--success))"
-                      strokeLinecap="round"
-                      initial={{ strokeDashoffset: circumference }}
-                      animate={{ strokeDashoffset: readiness > 0 ? circumference - (readiness / 10) * circumference : circumference }}
-                      transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
-                      style={{ strokeDasharray: circumference }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <motion.span
-                      className="text-2xl sm:text-3xl font-bold text-foreground"
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: 0.5, duration: 0.3 }}
-                    >
-                      {readiness > 0 ? readiness : "—"}
-                    </motion.span>
-                    <span className="text-[10px] text-muted-foreground font-semibold">/10</span>
+          {/* ═══ Two-Column Brilliant Layout ═══ */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            {/* ═══ LEFT COLUMN ═══ */}
+            <div className="space-y-5">
+
+              {/* Streak / Activity Card */}
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.05 }}>
+                <div className="rounded-2xl border border-border/50 bg-card p-6">
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="flex items-center gap-3">
+                      <span className="text-4xl font-black text-foreground">{readiness > 0 ? readiness : "—"}</span>
+                      <Zap className="h-6 w-6 text-[hsl(45,100%,55%)] fill-[hsl(45,100%,55%)]" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Trophy className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-xs font-semibold text-muted-foreground">/10 ball</span>
+                    </div>
+                  </div>
+
+                  {/* Weekly streak dots */}
+                  <div className="flex items-center justify-between">
+                    {days.map((day, i) => (
+                      <div key={day} className="flex flex-col items-center gap-2">
+                        <div className={cn(
+                          "w-11 h-11 rounded-full flex items-center justify-center transition-all",
+                          i === todayIdx
+                            ? "bg-[hsl(var(--success))] text-[hsl(var(--success-foreground))] shadow-md"
+                            : i < todayIdx
+                              ? "bg-muted text-muted-foreground"
+                              : "bg-muted/40 text-muted-foreground/40"
+                        )}>
+                          <Zap className="h-4 w-4" />
+                        </div>
+                        <span className={cn(
+                          "text-xs font-semibold",
+                          i === todayIdx ? "text-foreground" : "text-muted-foreground"
+                        )}>{day}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
+              </motion.div>
 
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold text-muted-foreground mb-0.5">Tayyorlik darajasi</p>
-                  <h2 className="text-base sm:text-lg font-bold text-foreground mb-1.5">
-                    {readiness >= 7 ? "Ajoyib natija! 🎉" : readiness >= 4 ? "Yaxshi yo'ldasiz 💪" : "Sayohatingizni boshlang 🚀"}
-                  </h2>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed">
-                    {readiness >= 7
-                      ? "Universitetga topshirish uchun yaxshi tayyorsiz."
-                      : "Test natijalari va profilni to'ldiring."
-                    }
-                  </p>
+              {/* Score Cards */}
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.1 }}>
+                <div className="rounded-2xl border border-border/50 bg-card p-6">
+                  <h3 className="text-base font-bold text-foreground mb-4">Test natijalari</h3>
+                  <div className="space-y-4">
+                    {[
+                      { label: "SAT", value: profile?.sat_score, max: 1600, color: "hsl(var(--success))" },
+                      { label: "IELTS", value: profile?.ielts_score, max: 9, color: "hsl(215, 100%, 50%)" },
+                      { label: "TOEFL", value: profile?.toefl_score, max: 120, color: "hsl(var(--accent))" },
+                    ].map(item => (
+                      <div key={item.label} className="flex items-center gap-4">
+                        <span className="text-sm font-bold text-muted-foreground w-14">{item.label}</span>
+                        <div className="flex-1">
+                          <div className="h-3 rounded-full bg-muted/40 overflow-hidden">
+                            <motion.div
+                              className="h-full rounded-full"
+                              style={{ backgroundColor: item.color }}
+                              initial={{ width: 0 }}
+                              animate={{ width: item.value ? `${(Number(item.value) / item.max) * 100}%` : "0%" }}
+                              transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
+                            />
+                          </div>
+                        </div>
+                        <span className="text-lg font-bold text-foreground w-16 text-right">
+                          {item.value || "—"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Completion bar */}
-              <div className="mt-5 pt-4 border-t border-border/40">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-muted-foreground">Profil to'liqligi</span>
-                  <span className="text-xs font-bold text-foreground">{Math.round(completion)}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-muted/50 overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-[hsl(var(--success))]"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${completion}%` }}
-                    transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-                  />
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ═══ Score Cards — Brilliant pill style ═══ */}
-          <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.1 }} className="mb-4">
-            <div className="grid grid-cols-3 gap-2.5">
-              {[
-                { label: "SAT", value: profile?.sat_score, max: 1600, emoji: "📝" },
-                { label: "IELTS", value: profile?.ielts_score, max: 9, emoji: "🌍" },
-                { label: "TOEFL", value: profile?.toefl_score, max: 120, emoji: "📚" },
-              ].map(item => (
-                <div key={item.label} className="rounded-2xl bg-card border border-border/40 p-4 text-center shadow-sm">
-                  <span className="text-lg mb-1 block">{item.emoji}</span>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground mb-0.5">
-                    {item.value || "—"}
-                  </p>
-                  <p className="text-[11px] font-semibold text-muted-foreground">{item.label}</p>
-                  {item.value && (
-                    <div className="mt-2.5 h-1.5 rounded-full bg-muted/40 overflow-hidden">
-                      <motion.div
-                        className="h-full rounded-full bg-[hsl(var(--success))]"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${(Number(item.value) / item.max) * 100}%` }}
-                        transition={{ duration: 0.8, ease: "easeOut", delay: 0.4 }}
-                      />
+              {/* Target Countries */}
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.15 }}>
+                <div className="rounded-2xl border border-border/50 bg-card p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Globe className="w-5 h-5 text-muted-foreground" />
+                    <h3 className="text-base font-bold text-foreground">Maqsadli mamlakatlar</h3>
+                  </div>
+                  {(profile?.target_countries?.length || 0) > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {profile?.target_countries?.map(c => (
+                        <span key={c} className="px-3 py-1.5 text-sm font-semibold rounded-full bg-muted text-foreground">
+                          {c}
+                        </span>
+                      ))}
                     </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Hali tanlanmagan — profilni tahrirlang</p>
                   )}
                 </div>
-              ))}
-            </div>
-          </motion.div>
+              </motion.div>
 
-          {/* ═══ Quick Actions — Brilliant course-card style ═══ */}
-          <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.15 }} className="mb-4">
-            <div className="grid grid-cols-2 gap-2.5">
-              <Link to="/learning/mock-tests" className="group">
-                <div className="rounded-2xl bg-card border border-border/40 p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="w-9 h-9 rounded-xl bg-[hsl(var(--success))]/10 flex items-center justify-center mb-3">
-                    <PlayCircle className="h-4.5 w-4.5 text-[hsl(var(--success))]" />
-                  </div>
-                  <p className="text-[13px] font-bold text-foreground">Test topshirish</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">SAT, IELTS mock testlar</p>
-                </div>
-              </Link>
-              <Link to="/learning" className="group">
-                <div className="rounded-2xl bg-card border border-border/40 p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="w-9 h-9 rounded-xl bg-[hsl(215,100%,50%)]/10 flex items-center justify-center mb-3">
-                    <BookOpen className="h-4.5 w-4.5 text-[hsl(215,100%,50%)]" />
-                  </div>
-                  <p className="text-[13px] font-bold text-foreground">O'rganish</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Darsliklar va kurslar</p>
-                </div>
-              </Link>
-              <Link to="/explore" className="group">
-                <div className="rounded-2xl bg-card border border-border/40 p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="w-9 h-9 rounded-xl bg-[hsl(var(--accent))]/10 flex items-center justify-center mb-3">
-                    <Globe className="h-4.5 w-4.5 text-accent" />
-                  </div>
-                  <p className="text-[13px] font-bold text-foreground">Kashf qilish</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Universitetlar va grantlar</p>
-                </div>
-              </Link>
-              <Link to="/advisor" className="group">
-                <div className="rounded-2xl bg-card border border-border/40 p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="w-9 h-9 rounded-xl bg-[hsl(340,80%,75%)]/10 flex items-center justify-center mb-3">
-                    <Sparkles className="h-4.5 w-4.5 text-[hsl(340,80%,75%)]" />
-                  </div>
-                  <p className="text-[13px] font-bold text-foreground">AI Maslahat</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Shaxsiy yo'l xaritasi</p>
-                </div>
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* ═══ Info Row: Countries + Subscription ═══ */}
-          <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.2 }} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
-            {/* Target Countries */}
-            <div className="rounded-2xl bg-card border border-border/40 p-4 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <Globe className="w-4 h-4 text-muted-foreground" />
-                <p className="text-[13px] font-semibold text-muted-foreground">Maqsadli mamlakatlar</p>
-              </div>
-              {(profile?.target_countries?.length || 0) > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {profile?.target_countries?.map(c => (
-                    <span key={c} className="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-muted text-foreground">
-                      {c}
+              {/* Subscription */}
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.2 }}>
+                <div className="rounded-2xl border border-border/50 bg-card p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <Crown className="w-5 h-5 text-muted-foreground" />
+                      <h3 className="text-base font-bold text-foreground">Obuna</h3>
+                    </div>
+                    <span className={cn(
+                      "px-3 py-1 text-xs font-bold rounded-full",
+                      tier === "elite" ? "bg-[hsl(var(--accent))]/10 text-accent" :
+                      tier === "premium" ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]" :
+                      "bg-muted text-muted-foreground"
+                    )}>
+                      {tierLabel}
                     </span>
+                  </div>
+                  <div className="space-y-3">
+                    {[
+                      { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max },
+                      { label: "Qaydlar", used: limits.notes_created.used, max: limits.notes_created.max },
+                    ].map(item => (
+                      <div key={item.label}>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-sm text-muted-foreground font-medium">{item.label}</span>
+                          <span className="text-sm font-bold text-foreground">{item.used}/{item.max}</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
+                          <div className="h-full rounded-full bg-[hsl(var(--success))] transition-all" style={{ width: `${Math.min((item.used / item.max) * 100, 100)}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {tier === "free" && (
+                    <Link to="/pricing" className="block mt-4">
+                      <Button className="w-full h-12 rounded-full font-semibold text-sm bg-[hsl(var(--success))] hover:bg-[hsl(var(--success))]/90 text-[hsl(var(--success-foreground))]">
+                        Obunani yangilash
+                        <ChevronRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              </motion.div>
+            </div>
+
+            {/* ═══ RIGHT COLUMN ═══ */}
+            <div className="space-y-5">
+
+              {/* Readiness / Main CTA Card */}
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.08 }}>
+                <div className="rounded-2xl border border-border/50 bg-card p-6">
+                  <h3 className="text-xl font-bold text-foreground text-center mb-1">Tayyorlik darajasi</h3>
+                  <p className="text-sm font-semibold text-[hsl(var(--success))] text-center mb-6 uppercase tracking-wider">
+                    {readiness >= 7 ? "YUQORI DARAJA" : readiness >= 4 ? "O'RTA DARAJA" : "BOSHLANG'ICH"}
+                  </p>
+
+                  {/* Big circle */}
+                  <div className="flex justify-center mb-6">
+                    <div className="relative">
+                      <svg className="w-36 h-36 -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="44" strokeWidth="6" fill="none" className="stroke-muted/20" />
+                        <motion.circle
+                          cx="50" cy="50" r="44" strokeWidth="6" fill="none"
+                          stroke="hsl(var(--success))"
+                          strokeLinecap="round"
+                          initial={{ strokeDashoffset: circumference }}
+                          animate={{ strokeDashoffset: readiness > 0 ? circumference - (readiness / 10) * circumference : circumference }}
+                          transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
+                          style={{ strokeDasharray: circumference }}
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <motion.span
+                          className="text-4xl font-black text-foreground"
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ delay: 0.5, duration: 0.3 }}
+                        >
+                          {readiness > 0 ? readiness : "—"}
+                        </motion.span>
+                        <span className="text-xs text-muted-foreground font-bold">/10</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-center text-sm text-muted-foreground mb-6">
+                    {readiness >= 7
+                      ? "Siz universitetga topshirish uchun yaxshi tayyorsiz!"
+                      : "Test natijalari va profilni to'ldiring — har bir qadam sizni maqsadga yaqinlashtiradi."
+                    }
+                  </p>
+
+                  {/* Completion steps */}
+                  <div className="space-y-2.5 mb-6">
+                    {[
+                      { label: "Mamlakat tanlash", done: !!profile?.country, icon: MapPin },
+                      { label: "Qiziqish sohasi", done: !!profile?.field_of_study, icon: GraduationCap },
+                      { label: "Maqsadli mamlakatlar", done: (profile?.target_countries?.length || 0) > 0, icon: Globe },
+                      { label: "Test natijalari", done: !!profile?.sat_score || !!profile?.ielts_score, icon: FileText },
+                    ].map(item => (
+                      <div key={item.label} className="flex items-center gap-3 py-2">
+                        <div className={cn(
+                          "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                          item.done ? "bg-[hsl(var(--success))]/15" : "bg-muted/60"
+                        )}>
+                          {item.done
+                            ? <Check className="h-4 w-4 text-[hsl(var(--success))]" />
+                            : <item.icon className="h-4 w-4 text-muted-foreground" />
+                          }
+                        </div>
+                        <span className={cn(
+                          "text-sm font-medium",
+                          item.done ? "text-foreground" : "text-muted-foreground"
+                        )}>{item.label}</span>
+                        {item.done && (
+                          <Check className="h-4 w-4 text-[hsl(var(--success))] ml-auto" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <Link to="/learning/mock-tests">
+                    <Button className="w-full h-14 rounded-full font-bold text-base bg-[hsl(var(--success))] hover:bg-[hsl(var(--success))]/90 text-[hsl(var(--success-foreground))]">
+                      Test topshirish
+                      <ArrowRight className="h-5 w-5 ml-2" />
+                    </Button>
+                  </Link>
+                </div>
+              </motion.div>
+
+              {/* Quick Actions — Big buttons */}
+              <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.15 }}>
+                <h3 className="text-base font-bold text-foreground mb-3">Davom eting</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { to: "/learning", icon: BookOpen, label: "O'rganish", desc: "Darsliklar va kurslar", color: "hsl(215, 100%, 50%)" },
+                    { to: "/explore", icon: Globe, label: "Kashf qilish", desc: "Universitetlar va grantlar", color: "hsl(var(--accent))" },
+                    { to: "/advisor", icon: Sparkles, label: "AI Maslahat", desc: "Shaxsiy yo'l xaritasi", color: "hsl(340, 80%, 75%)" },
+                    { to: "/interactive", icon: Zap, label: "Battle", desc: "Bilimlar bellashuvi", color: "hsl(45, 100%, 55%)" },
+                  ].map(item => (
+                    <Link key={item.to} to={item.to}>
+                      <div className="rounded-2xl border border-border/50 bg-card p-5 hover:shadow-md transition-shadow cursor-pointer h-full">
+                        <div
+                          className="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
+                          style={{ backgroundColor: `${item.color}15` }}
+                        >
+                          <item.icon className="h-5 w-5" style={{ color: item.color }} />
+                        </div>
+                        <p className="text-sm font-bold text-foreground">{item.label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+                      </div>
+                    </Link>
                   ))}
                 </div>
-              ) : (
-                <p className="text-[13px] text-muted-foreground">Hali tanlanmagan</p>
-              )}
+              </motion.div>
             </div>
+          </div>
 
-            {/* Subscription */}
-            <div className="rounded-2xl bg-card border border-border/40 p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Crown className="w-4 h-4 text-muted-foreground" />
-                  <p className="text-[13px] font-semibold text-muted-foreground">Obuna</p>
-                </div>
-                <span className={cn(
-                  "px-2.5 py-0.5 text-[11px] font-bold rounded-full",
-                  tier === "elite" ? "bg-[hsl(var(--accent))]/10 text-accent" :
-                  tier === "premium" ? "bg-[hsl(var(--success))]/10 text-[hsl(var(--success))]" :
-                  "bg-muted text-muted-foreground"
-                )}>
-                  {tierLabel}
-                </span>
-              </div>
-              <div className="space-y-2.5">
-                {[
-                  { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max },
-                  { label: "Qaydlar", used: limits.notes_created.used, max: limits.notes_created.max },
-                ].map(item => (
-                  <div key={item.label}>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] text-muted-foreground font-medium">{item.label}</span>
-                      <span className="text-[11px] font-bold text-foreground">{item.used}/{item.max}</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted/40 overflow-hidden">
-                      <div className="h-full rounded-full bg-[hsl(var(--success))] transition-all" style={{ width: `${Math.min((item.used / item.max) * 100, 100)}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {tier === "free" && (
-                <Link to="/pricing" className="block mt-3">
-                  <Button variant="ghost" size="sm" className="w-full h-8 text-[11px] rounded-full text-muted-foreground hover:text-foreground font-semibold group">
-                    Obunani yangilash
-                    <ChevronRight className="h-3 w-3 ml-auto group-hover:translate-x-0.5 transition-transform" />
-                  </Button>
-                </Link>
-              )}
-            </div>
-          </motion.div>
-
-          {/* ═══ Achievements ═══ */}
-          <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.25 }}>
+          {/* ═══ Achievements — Full Width ═══ */}
+          <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.25 }} className="mt-5">
             <AchievementsBoard />
           </motion.div>
         </div>
