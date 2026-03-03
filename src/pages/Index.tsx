@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
 import { ProductDemo } from "@/components/landing/ProductDemo";
+import { InteractiveHeroBackground } from "@/components/landing/InteractiveHeroBackground";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import { 
@@ -22,6 +23,7 @@ import {
   ArrowUpRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRef, useState } from "react";
 
 // Geometric decoration components
 const CircleShape = ({ className, color = "bg-coral" }: { className?: string; color?: string }) => (
@@ -51,6 +53,36 @@ export default function Index() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
+
+  // 3D tilt for hero content
+  const heroRef = useRef<HTMLDivElement>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-300, 300], [3, -3]), { stiffness: 150, damping: 20 });
+  const rotateY = useSpring(useTransform(mouseX, [-300, 300], [-3, 3]), { stiffness: 150, damping: 20 });
+
+  const handleHeroMouse = (e: React.MouseEvent) => {
+    const rect = heroRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set(e.clientX - rect.left - rect.width / 2);
+    mouseY.set(e.clientY - rect.top - rect.height / 2);
+  };
+
+  const handleHeroLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  // Magnetic button
+  const [btnOffset, setBtnOffset] = useState({ x: 0, y: 0 });
+  const btnRef = useRef<HTMLDivElement>(null);
+  const handleBtnMouse = (e: React.MouseEvent) => {
+    const rect = btnRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.3;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.3;
+    setBtnOffset({ x, y });
+  };
 
   const features = [
     { 
@@ -83,53 +115,128 @@ export default function Index() {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-background">
+      <section 
+        className="relative min-h-[100vh] flex items-center overflow-hidden bg-background"
+        onMouseMove={handleHeroMouse}
+        onMouseLeave={handleHeroLeave}
+      >
+        {/* Interactive particle background */}
+        <InteractiveHeroBackground />
 
-        {/* ═══ Foreground content ═══ */}
+        {/* ═══ Foreground content with 3D tilt ═══ */}
         <div className="container relative z-10 px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
           <motion.div
+            ref={heroRef}
             initial="initial"
             animate="animate"
             variants={staggerContainer}
+            style={{ rotateX, rotateY, perspective: 800 }}
             className="max-w-4xl text-center flex flex-col items-center"
           >
             {/* Badge */}
             <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
-              <div className={cn(
-                "inline-flex items-center gap-2 px-4 py-2",
-                "border-2 border-foreground bg-background",
-                "text-sm font-bold uppercase tracking-wide"
-              )}>
-                <Sparkles className="w-4 h-4" />
+              <motion.div 
+                className={cn(
+                  "inline-flex items-center gap-2 px-4 py-2",
+                  "border-2 border-foreground bg-background",
+                  "text-sm font-bold uppercase tracking-wide cursor-default"
+                )}
+                whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px hsl(var(--foreground))" }}
+                transition={{ type: "spring", stiffness: 400, damping: 15 }}
+              >
+                <motion.div
+                  animate={{ rotate: [0, 15, -15, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                >
+                  <Sparkles className="w-4 h-4" />
+                </motion.div>
                 <span>{tx.hero_badge || "AI bilan ishlaydigan platforma"}</span>
-              </div>
+              </motion.div>
             </motion.div>
 
-            {/* Heading */}
+            {/* Heading with character stagger */}
             <motion.h1 
               variants={fadeInUp}
               className="text-display mb-8 sm:mb-10"
             >
-              {tx.hero_line1 || "ORZUINGIZDAGI"}
+              {(tx.hero_line1 || "ORZUINGIZDAGI").split("").map((char, i) => (
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 + i * 0.03, duration: 0.4 }}
+                  className="inline-block"
+                  style={{ display: char === " " ? "inline" : "inline-block" }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </motion.span>
+              ))}
               <br />
-              <span>{tx.hero_line2 || "UNIVERSITETGA"}</span>
+              <span>
+                {(tx.hero_line2 || "UNIVERSITETGA").split("").map((char, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.8 + i * 0.03, duration: 0.4 }}
+                    className="inline-block"
+                    style={{ display: char === " " ? "inline" : "inline-block" }}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </motion.span>
+                ))}
+              </span>
               <br />
-              {tx.hero_line3 || "YO'L OCHING"}
+              {(tx.hero_line3 || "YO'L OCHING").split("").map((char, i) => (
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.2 + i * 0.03, duration: 0.4 }}
+                  className="inline-block"
+                  style={{ display: char === " " ? "inline" : "inline-block" }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </motion.span>
+              ))}
             </motion.h1>
 
-            {/* CTA */}
+            {/* Magnetic CTA */}
             <motion.div 
               variants={fadeInUp}
               className="w-full max-w-md"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <motion.div whileTap={{ scale: 0.98 }}>
+                <motion.div 
+                  ref={btnRef}
+                  onMouseMove={handleBtnMouse}
+                  onMouseLeave={() => setBtnOffset({ x: 0, y: 0 })}
+                  animate={{ x: btnOffset.x, y: btnOffset.y }}
+                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                  whileTap={{ scale: 0.96 }}
+                >
                   <Button size="xl" className="w-full group">
                     {tx.hero_cta_primary || "Boshlash"}
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </motion.div>
               </Link>
+            </motion.div>
+
+            {/* Scroll indicator */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 2 }}
+              className="mt-16"
+            >
+              <motion.div
+                animate={{ y: [0, 8, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                className="w-6 h-10 border-2 border-foreground/30 rounded-full flex items-start justify-center p-1.5"
+              >
+                <motion.div className="w-1.5 h-1.5 bg-foreground/50 rounded-full" />
+              </motion.div>
             </motion.div>
           </motion.div>
         </div>
