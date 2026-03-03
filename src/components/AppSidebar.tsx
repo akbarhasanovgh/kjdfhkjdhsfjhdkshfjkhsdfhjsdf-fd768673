@@ -39,8 +39,8 @@ import { motion } from "framer-motion";
 // Color accent for each section - Bauhaus palette
 const sectionColors = {
   explore: "bg-accent",
-  tools: "bg-foreground",
-  learning: "bg-foreground",
+  tools: "bg-accent",
+  learning: "bg-accent",
   interactive: "bg-accent",
   upgrade: "bg-accent",
   account: "bg-accent",
