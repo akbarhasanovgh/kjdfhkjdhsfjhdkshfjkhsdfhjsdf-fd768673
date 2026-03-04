@@ -1,50 +1,53 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
-  LayoutDashboard, 
   Building2, 
   Bot, 
   BookOpen, 
-  User 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
+import { useProfile } from "@/hooks/useProfile";
 import { usePT } from "@/hooks/usePlatformTexts";
+import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
 interface NavItem {
-  icon: React.ElementType;
+  icon?: React.ElementType;
   labelKey: string;
   defaultLabel: string;
   path: string;
   color: string;
+  isProfile?: boolean;
 }
 
 const navItemsConfig: NavItem[] = [
   { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", color: "bg-coral" },
   { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
   { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-green-brand" },
-  { icon: User, labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand" },
+  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand", isProfile: true },
 ];
 
 function MobileBottomNavComponent() {
   const location = useLocation();
   const { user } = useAuth();
+  const { profile } = useProfile();
   const pt = usePT("nav");
 
-  // Don't show if not logged in
   if (!user) return null;
 
-  // Check if current path matches
   const isActive = (path: string) => {
     return location.pathname === path || location.pathname.startsWith(path + "/");
   };
+
+  const profileName = profile?.full_name || user?.email?.split("@")[0] || "U";
+  const profileInitial = profileName.charAt(0).toUpperCase();
 
   return (
     <nav 
       className={cn(
         "fixed bottom-0 left-0 right-0 z-50",
-        "md:hidden", // Only show on mobile
+        "md:hidden",
         "bg-background/95 backdrop-blur-xl",
         "border-t-2 border-foreground",
         "safe-area-bottom"
@@ -66,7 +69,6 @@ function MobileBottomNavComponent() {
                 active ? "text-foreground" : "text-muted-foreground"
               )}
             >
-              {/* Active indicator - geometric block */}
               {active && (
                 <motion.div
                   layoutId="bottomNavIndicator"
@@ -79,19 +81,30 @@ function MobileBottomNavComponent() {
                 />
               )}
               
-              {/* Icon container */}
-              <div className={cn(
-                "w-10 h-10 flex items-center justify-center",
-                "transition-all duration-200",
-                active && cn("border-2 border-foreground", item.color)
-              )}>
-                <item.icon className={cn(
-                  "w-5 h-5",
-                  active && "text-white"
-                )} />
-              </div>
+              {item.isProfile ? (
+                <Avatar className={cn(
+                  "h-10 w-10 transition-all duration-200",
+                  active 
+                    ? "border-2 border-foreground ring-2 ring-coral/40" 
+                    : "border border-foreground/20"
+                )}>
+                  {profile?.avatar_url ? (
+                    <AvatarImage src={profile.avatar_url} alt={profileName} />
+                  ) : null}
+                  <AvatarFallback className="bg-coral text-background font-black text-xs">
+                    {profileInitial}
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <div className={cn(
+                  "w-10 h-10 flex items-center justify-center",
+                  "transition-all duration-200",
+                  active && cn("border-2 border-foreground", item.color)
+                )}>
+                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-white")} />}
+                </div>
+              )}
               
-              {/* Label */}
               <span className={cn(
                 "text-[10px] font-bold uppercase tracking-wide",
                 "transition-all duration-200",
