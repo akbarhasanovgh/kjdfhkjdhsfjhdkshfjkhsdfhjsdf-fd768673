@@ -6,13 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Trash2, Upload, Eye, EyeOff } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Loader2, Plus, Trash2, Upload, Eye, EyeOff, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const TIER_OPTIONS = [
+  { value: "free", label: "Bepul", color: "bg-green-brand" },
+  { value: "premium", label: "Premium", color: "bg-coral" },
+  { value: "elite", label: "Elite", color: "bg-yellow-brand" },
+];
 
 export default function AdminAvatarsPage() {
   const { avatars, uploadAvatar, addAvatar, deleteAvatar, toggleAvatar } = useAdminAvatarOptions();
   const [name, setName] = useState("");
   const [category, setCategory] = useState("default");
+  const [requiredTier, setRequiredTier] = useState("free");
   const [previewUrl, setPreviewUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -32,16 +46,26 @@ export default function AdminAvatarsPage() {
   const handleAdd = () => {
     if (!name || !previewUrl) return;
     addAvatar.mutate(
-      { name, image_url: previewUrl, category },
+      { name, image_url: previewUrl, category, required_tier: requiredTier },
       {
         onSuccess: () => {
           setName("");
           setPreviewUrl("");
           setCategory("default");
+          setRequiredTier("free");
         },
       }
     );
   };
+
+  const getTierConfig = (tier: string) =>
+    TIER_OPTIONS.find((t) => t.value === tier) || TIER_OPTIONS[0];
+
+  // Group avatars by tier for display
+  const groupedAvatars = TIER_OPTIONS.map((tier) => ({
+    ...tier,
+    items: avatars.data?.filter((a) => a.required_tier === tier.value) || [],
+  })).filter((g) => g.items.length > 0);
 
   return (
     <AdminLayout title="Profile Avatars">
@@ -52,7 +76,7 @@ export default function AdminAvatarsPage() {
             <CardTitle className="text-lg font-black uppercase">Yangi avatar qo'shish</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase">Nomi</Label>
                 <Input
@@ -72,11 +96,29 @@ export default function AdminAvatarsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase">Rasm</Label>
+                <Label className="text-xs font-bold uppercase">Obuna turi</Label>
+                <Select value={requiredTier} onValueChange={setRequiredTier}>
+                  <SelectTrigger className="border-2 border-foreground font-bold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIER_OPTIONS.map((tier) => (
+                      <SelectItem key={tier.value} value={tier.value}>
+                        <div className="flex items-center gap-2">
+                          <div className={cn("w-2.5 h-2.5 rounded-full", tier.color)} />
+                          {tier.label}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase">Rasm / GIF</Label>
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/*,.gif"
                   onChange={handleFileSelect}
                   className="hidden"
                 />
@@ -97,12 +139,17 @@ export default function AdminAvatarsPage() {
             </div>
 
             {previewUrl && (
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 pt-2">
                 <img
                   src={previewUrl}
                   alt="Preview"
                   className="w-16 h-16 rounded-full object-cover border-2 border-foreground"
                 />
+                <div className="flex items-center gap-2">
+                  <Badge className={cn("font-bold text-white border-0", getTierConfig(requiredTier).color)}>
+                    {getTierConfig(requiredTier).label}
+                  </Badge>
+                </div>
                 <Button
                   onClick={handleAdd}
                   disabled={!name || addAvatar.isPending}
@@ -116,77 +163,106 @@ export default function AdminAvatarsPage() {
           </CardContent>
         </Card>
 
-        {/* Existing avatars grid */}
-        <Card className="border-2 border-foreground">
-          <CardHeader>
-            <CardTitle className="text-lg font-black uppercase flex items-center gap-2">
-              Mavjud avatarlar
-              <Badge variant="outline" className="font-bold">
-                {avatars.data?.length || 0}
-              </Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {avatars.isLoading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin" />
-              </div>
-            ) : !avatars.data?.length ? (
-              <p className="text-center text-muted-foreground py-8">
-                Hali avatar qo'shilmagan
-              </p>
-            ) : (
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
-                {avatars.data.map((avatar) => (
-                  <div
-                    key={avatar.id}
-                    className={cn(
-                      "relative group text-center",
-                      !avatar.is_active && "opacity-50"
-                    )}
-                  >
-                    <img
-                      src={avatar.image_url}
-                      alt={avatar.name}
-                      className="w-full aspect-square rounded-full object-cover border-2 border-foreground"
-                    />
-                    <p className="text-xs font-bold mt-1.5 truncate">{avatar.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{avatar.category}</p>
-
-                    {/* Actions overlay */}
-                    <div className="absolute top-0 right-0 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="h-6 w-6 bg-background"
-                        onClick={() =>
-                          toggleAvatar.mutate({
-                            id: avatar.id,
-                            is_active: !avatar.is_active,
-                          })
-                        }
-                      >
-                        {avatar.is_active ? (
-                          <EyeOff className="h-3 w-3" />
-                        ) : (
-                          <Eye className="h-3 w-3" />
+        {/* Existing avatars grouped by tier */}
+        {avatars.isLoading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="h-6 w-6 animate-spin" />
+          </div>
+        ) : !avatars.data?.length ? (
+          <Card className="border-2 border-foreground">
+            <CardContent className="py-8">
+              <p className="text-center text-muted-foreground">Hali avatar qo'shilmagan</p>
+            </CardContent>
+          </Card>
+        ) : (
+          groupedAvatars.map((group) => (
+            <Card key={group.value} className="border-2 border-foreground">
+              <CardHeader>
+                <CardTitle className="text-lg font-black uppercase flex items-center gap-2">
+                  <div className={cn("w-3 h-3 rounded-full", group.color)} />
+                  {group.label} avatarlar
+                  <Badge variant="outline" className="font-bold">
+                    {group.items.length}
+                  </Badge>
+                  {group.value !== "free" && (
+                    <Crown className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                  {group.items.map((avatar) => (
+                    <div
+                      key={avatar.id}
+                      className={cn(
+                        "relative group text-center",
+                        !avatar.is_active && "opacity-50"
+                      )}
+                    >
+                      <div className="relative">
+                        <img
+                          src={avatar.image_url}
+                          alt={avatar.name}
+                          className={cn(
+                            "w-full aspect-square rounded-full object-cover border-2",
+                            avatar.required_tier === "elite"
+                              ? "border-yellow-brand"
+                              : avatar.required_tier === "premium"
+                              ? "border-coral"
+                              : "border-foreground"
+                          )}
+                        />
+                        {/* Tier badge */}
+                        {avatar.required_tier !== "free" && (
+                          <div
+                            className={cn(
+                              "absolute -bottom-1 left-1/2 -translate-x-1/2",
+                              "px-1.5 py-0.5 rounded-full text-[8px] font-black text-white uppercase",
+                              getTierConfig(avatar.required_tier).color
+                            )}
+                          >
+                            {avatar.required_tier === "premium" ? "PRO" : "VIP"}
+                          </div>
                         )}
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="destructive"
-                        className="h-6 w-6"
-                        onClick={() => deleteAvatar.mutate(avatar.id)}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                      </div>
+                      <p className="text-xs font-bold mt-2 truncate">{avatar.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{avatar.category}</p>
+
+                      {/* Actions overlay */}
+                      <div className="absolute top-0 right-0 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="h-6 w-6 bg-background"
+                          onClick={() =>
+                            toggleAvatar.mutate({
+                              id: avatar.id,
+                              is_active: !avatar.is_active,
+                            })
+                          }
+                        >
+                          {avatar.is_active ? (
+                            <EyeOff className="h-3 w-3" />
+                          ) : (
+                            <Eye className="h-3 w-3" />
+                          )}
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="destructive"
+                          className="h-6 w-6"
+                          onClick={() => deleteAvatar.mutate(avatar.id)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
     </AdminLayout>
   );

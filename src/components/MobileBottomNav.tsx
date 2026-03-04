@@ -82,19 +82,24 @@ function MobileBottomNavComponent() {
               )}
               
               {item.isProfile ? (
-                <Avatar className={cn(
-                  "h-10 w-10 transition-all duration-200",
-                  active 
-                    ? "border-2 border-foreground ring-2 ring-coral/40" 
-                    : "border border-foreground/20"
-                )}>
-                  {profile?.avatar_url ? (
-                    <AvatarImage src={profile.avatar_url} alt={profileName} />
-                  ) : null}
-                  <AvatarFallback className="bg-coral text-background font-black text-xs">
-                    {profileInitial}
-                  </AvatarFallback>
-                </Avatar>
+                <motion.div
+                  whileTap={{ scale: 0.85, rotate: -8 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 15 }}
+                >
+                  <Avatar className={cn(
+                    "h-10 w-10 transition-all duration-200",
+                    active 
+                      ? "border-2 border-foreground ring-2 ring-coral/40" 
+                      : "border border-foreground/20"
+                  )}>
+                    {profile?.avatar_url ? (
+                      <AvatarImage src={profile.avatar_url} alt={profileName} />
+                    ) : null}
+                    <AvatarFallback className="bg-coral text-background font-black text-xs">
+                      {profileInitial}
+                    </AvatarFallback>
+                  </Avatar>
+                </motion.div>
               ) : (
                 <div className={cn(
                   "w-10 h-10 flex items-center justify-center",
