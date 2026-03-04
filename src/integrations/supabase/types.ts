@@ -23,6 +23,7 @@ export type Database = {
           is_active: boolean
           name: string
           order_index: number
+          required_tier: string
         }
         Insert: {
           category?: string
@@ -32,6 +33,7 @@ export type Database = {
           is_active?: boolean
           name: string
           order_index?: number
+          required_tier?: string
         }
         Update: {
           category?: string
@@ -41,6 +43,7 @@ export type Database = {
           is_active?: boolean
           name?: string
           order_index?: number
+          required_tier?: string
         }
         Relationships: []
       }

@@ -9,6 +9,7 @@ export interface AvatarOption {
   category: string;
   is_active: boolean;
   order_index: number;
+  required_tier: string;
   created_at: string;
 }
 
@@ -62,10 +63,20 @@ export function useAdminAvatarOptions() {
   });
 
   const addAvatar = useMutation({
-    mutationFn: async ({ name, image_url, category }: { name: string; image_url: string; category: string }) => {
+    mutationFn: async ({
+      name,
+      image_url,
+      category,
+      required_tier = "free",
+    }: {
+      name: string;
+      image_url: string;
+      category: string;
+      required_tier?: string;
+    }) => {
       const { error } = await (supabase as any)
         .from("avatar_options")
-        .insert({ name, image_url, category });
+        .insert({ name, image_url, category, required_tier });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -73,7 +84,7 @@ export function useAdminAvatarOptions() {
       queryClient.invalidateQueries({ queryKey: ["avatar-options"] });
       toast.success("Avatar qo'shildi");
     },
-    onError: (e) => toast.error("Xatolik: " + e.message),
+    onError: (e: any) => toast.error("Xatolik: " + e.message),
   });
 
   const deleteAvatar = useMutation({
@@ -89,7 +100,7 @@ export function useAdminAvatarOptions() {
       queryClient.invalidateQueries({ queryKey: ["avatar-options"] });
       toast.success("Avatar o'chirildi");
     },
-    onError: (e) => toast.error("Xatolik: " + e.message),
+    onError: (e: any) => toast.error("Xatolik: " + e.message),
   });
 
   const toggleAvatar = useMutation({
