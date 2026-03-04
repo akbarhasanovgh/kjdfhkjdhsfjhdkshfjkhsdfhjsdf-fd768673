@@ -89,25 +89,25 @@ export default function Index() {
       icon: Target, 
       title: tx.feature1_title || "Universitetni topish", 
       description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi",
-      color: "bg-foreground"
+      color: "bg-accent"
     },
     { 
       icon: GraduationCap, 
       title: tx.feature2_title || "Testga tayyorgarlik", 
       description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar",
-      color: "bg-foreground"
+      color: "bg-[hsl(210,85%,55%)]"
     },
     { 
       icon: Users, 
       title: tx.feature3_title || "Faoliyat", 
       description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
-      color: "bg-foreground"
+      color: "bg-[hsl(160,70%,45%)]"
     },
     { 
       icon: Brain, 
       title: tx.feature4_title || "AI Ustoz", 
       description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
-      color: "bg-foreground"
+      color: "bg-[hsl(350,80%,60%)]"
     },
   ];
 
@@ -303,8 +303,8 @@ export default function Index() {
               <motion.div 
                 className={cn(
                   "inline-flex items-center gap-2 px-4 py-2",
-                  "border-2 border-foreground bg-background",
-                  "text-sm font-bold uppercase tracking-wide cursor-default"
+                  "border-2 border-accent bg-accent/10",
+                  "text-sm font-bold uppercase tracking-wide cursor-default text-accent"
                 )}
                 whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px hsl(var(--foreground))" }}
                 transition={{ type: "spring", stiffness: 400, damping: 15 }}
@@ -527,9 +527,9 @@ export default function Index() {
               {/* Right - Benefit Cards */}
               <div className="space-y-4">
                 {[
-                  { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-foreground" },
-                  { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-foreground" },
-                  { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-foreground" },
+                  { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-accent" },
+                  { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-[hsl(210,85%,55%)]" },
+                  { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-[hsl(160,70%,45%)]" },
                 ].map((benefit, i) => (
                   <motion.div
                     key={benefit.title}
@@ -560,7 +560,10 @@ export default function Index() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding border-t-2 border-foreground bg-foreground text-background">
+      <section className="section-padding border-t-2 border-foreground bg-foreground text-background relative overflow-hidden">
+        {/* Subtle color accents in CTA */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-[hsl(210,85%,55%)]/15 blur-[100px] pointer-events-none" />
         <div className="container px-4 sm:px-6">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
