@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Swords, Gamepad2, ArrowLeft } from "lucide-react";
+import { Swords, Gamepad2, ArrowLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SidebarLayout } from "@/components/SidebarLayout";
 
 const activities = [
   {
@@ -11,7 +12,8 @@ const activities = [
     description: "1v1 yoki yakka mashq — SAT bilimingizni sinab ko'ring",
     icon: Swords,
     to: "/interactive/battle",
-    color: "bg-coral/10 text-coral",
+    color: "bg-coral",
+    borderColor: "border-coral",
   },
 ];
 
@@ -19,57 +21,75 @@ const InteractivePage = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-[80vh] pb-8">
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(-1)}
-          className="mb-4"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1" />
-          Orqaga
-        </Button>
-
-        <div className="text-center space-y-3 mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-yellow-brand/10">
-            <Gamepad2 className="w-8 h-8 text-yellow-brand" />
+    <SidebarLayout>
+      <div className="min-h-screen">
+        {/* Colored Header */}
+        <div className="bg-yellow-brand border-b-2 border-foreground">
+          <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-foreground flex items-center justify-center shrink-0">
+                  <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-yellow-brand" />
+                </div>
+              </div>
+              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3 text-foreground">
+                Interaktiv
+              </h1>
+              <p className="text-foreground/70 max-w-xl text-sm sm:text-base lg:text-lg">
+                O'yin va bellashuv orqali o'rganing
+              </p>
+            </motion.div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">Interaktiv</h1>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-md mx-auto">
-            O'yin va bellashuv orqali o'rganing
-          </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4">
-          {activities.map((item, i) => (
-            <motion.div
-              key={item.to}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-            >
-              <Card
-                className="cursor-pointer border-2 border-foreground/10 hover:border-foreground/30 transition-colors"
-                onClick={() => navigate(item.to)}
+        {/* Content */}
+        <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
+            {activities.map((item, i) => (
+              <motion.div
+                key={item.to}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.1 }}
+                whileHover={{ y: -6 }}
               >
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4">
-                    <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center shrink-0", item.color)}>
-                      <item.icon className="w-6 h-6" />
+                <Card
+                  className={cn(
+                    "cursor-pointer overflow-hidden group hover:shadow-brutal transition-all duration-300",
+                    "border-2 border-foreground"
+                  )}
+                  onClick={() => navigate(item.to)}
+                >
+                  <div className={cn("h-2", item.color)} />
+                  <CardContent className="p-6 sm:p-8">
+                    <div className={cn(
+                      "w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-4 sm:mb-6",
+                      item.color
+                    )}>
+                      <item.icon className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-lg">{item.title}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
+                    <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-coral transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {item.description}
+                    </p>
+                    <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
+                      Boshlash
+                      <ChevronRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" />
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </SidebarLayout>
   );
 };
 

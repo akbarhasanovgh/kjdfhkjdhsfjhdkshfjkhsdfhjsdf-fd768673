@@ -142,12 +142,12 @@ export default function MockTestsPage() {
 
   // CB Loading with progress
   if (cbTest && cbIsLoading) {
-    const accentColor = cbTest === "math" ? "bg-orange-500" : "bg-green-brand";
+    const accentColor = cbTest === "math" ? "bg-coral" : "bg-green-brand";
     return (
       <SidebarLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center w-full max-w-sm px-6">
-            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-orange-500" : "text-green-brand")} />
+            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-coral" : "text-green-brand")} />
             <p className="font-black uppercase tracking-tight text-lg mb-1">
               {cbProgress.phase === "listing" ? "Savollar ro'yxati yuklanmoqda..." : "Savollar yuklanmoqda..."}
             </p>
@@ -282,7 +282,7 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="min-h-screen">
-          <div className="bg-orange-500 border-b-4 border-foreground">
+          <div className="bg-coral border-b-4 border-foreground">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
               <div className="flex items-center gap-4">
                 <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
@@ -323,8 +323,8 @@ export default function MockTestsPage() {
                       onClick={() => startCBDomain("math", domain.primaryClassCd, domain.text)}
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
-                      <span className="font-bold text-sm text-orange-500">Hammasi</span>
-                      <ChevronRight className="h-4 w-4 text-orange-500 shrink-0" />
+                      <span className="font-bold text-sm text-coral">Hammasi</span>
+                      <ChevronRight className="h-4 w-4 text-coral shrink-0" />
                     </button>
                   </CardContent>
                 </Card>
@@ -422,11 +422,11 @@ export default function MockTestsPage() {
                 className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
                 onClick={() => setView("cb-math")}
               >
-                <div className="h-3 bg-orange-500" />
+                <div className="h-3 bg-coral" />
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
-                    <Badge className="bg-orange-500/20 text-orange-500 font-black text-xs border-0 px-2 py-0.5">
+                    <Badge className="bg-coral/20 text-coral font-black text-xs border-0 px-2 py-0.5">
                       <GraduationCap className="h-3 w-3 mr-1" /> College Board
                     </Badge>
                   </div>
@@ -441,7 +441,7 @@ export default function MockTestsPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-end text-sm font-bold text-orange-500 group-hover:translate-x-1 transition-transform">
+                  <div className="flex items-center justify-end text-sm font-bold text-coral group-hover:translate-x-1 transition-transform">
                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
