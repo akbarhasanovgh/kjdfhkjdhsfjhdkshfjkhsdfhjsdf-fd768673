@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
 import { ProductDemo } from "@/components/landing/ProductDemo";
-import { NebulaBackground } from "@/components/landing/NebulaBackground";
 
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
@@ -117,11 +116,10 @@ export default function Index() {
     <Layout>
       {/* Hero Section */}
       <section 
-        className="relative min-h-[90vh] sm:min-h-[100vh] flex items-center overflow-hidden"
+        className="relative min-h-[90vh] sm:min-h-[100vh] flex items-center overflow-hidden bg-background"
         onMouseMove={handleHeroMouse}
         onMouseLeave={handleHeroLeave}
       >
-        <NebulaBackground />
 
         {/* ═══ Foreground content with 3D tilt ═══ */}
         <div className="container relative z-10 px-4 sm:px-6 py-16 sm:py-24 md:py-32 lg:py-40 flex items-center justify-center">
@@ -131,17 +129,17 @@ export default function Index() {
             animate="animate"
             variants={staggerContainer}
             style={{ rotateX, rotateY, perspective: 800 }}
-            className="max-w-4xl text-center flex flex-col items-center text-white"
+            className="max-w-4xl text-center flex flex-col items-center"
           >
             {/* Badge */}
             <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
               <motion.div 
                 className={cn(
                   "inline-flex items-center gap-2 px-4 py-2",
-                  "border-2 border-purple-400/60 bg-purple-500/20",
-                  "text-sm font-bold uppercase tracking-wide cursor-default text-purple-200"
+                  "border-2 border-accent bg-accent/10",
+                  "text-sm font-bold uppercase tracking-wide cursor-default text-accent"
                 )}
-                whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px rgba(180,120,255,0.4)" }}
+                whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px hsl(var(--foreground))" }}
                 transition={{ type: "spring", stiffness: 400, damping: 15 }}
               >
                 <motion.div
@@ -221,7 +219,7 @@ export default function Index() {
                 >
                   {/* Pulsing glow behind button */}
                   <motion.div
-                    className="absolute inset-0 bg-purple-500/20 blur-2xl rounded-full"
+                    className="absolute inset-0 bg-foreground/10 blur-2xl rounded-full"
                     animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
                     transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
                   />
