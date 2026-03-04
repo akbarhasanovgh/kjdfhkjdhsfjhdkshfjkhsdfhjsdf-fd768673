@@ -9,8 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "sonner";
-import { GraduationCap, Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck, Sparkles, BookOpen, Target } from "lucide-react";
+import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
+import edupathLogo from "@/assets/edupath-logo.png";
 
 export default function AuthPage() {
   const { t } = useTranslation();
@@ -153,84 +154,66 @@ export default function AuthPage() {
     }
   };
 
-  const features = [
-    { icon: Sparkles, label: "AI-powered learning" },
-    { icon: BookOpen, label: "SAT & IELTS prep" },
-    { icon: Target, label: "University matching" },
-  ];
-
   return (
     <div className="min-h-screen flex bg-background">
-      {/* Left Panel - Bold Black & Orange */}
+      {/* Left Panel - Colorful Abstract Illustration */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-foreground overflow-hidden">
-        {/* Geometric accent blocks */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-accent" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent opacity-80" />
-        
-        {/* Grid pattern overlay */}
-        <div className="absolute inset-0 opacity-[0.06]" style={{
-          backgroundImage: 'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
-          backgroundSize: '60px 60px'
-        }} />
+        {/* Colorful geometric blocks */}
+        <div className="absolute top-0 left-0 w-full h-1/3 bg-[hsl(25,95%,53%)]" />
+        <div className="absolute top-[33%] left-0 w-1/2 h-1/3 bg-[hsl(350,80%,60%)]" />
+        <div className="absolute top-[33%] right-0 w-1/2 h-1/3 bg-[hsl(210,85%,55%)]" />
+        <div className="absolute bottom-0 left-0 w-2/3 h-1/3 bg-[hsl(45,95%,60%)]" />
+        <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-[hsl(160,70%,45%)]" />
 
-        {/* Decorative circle */}
+        {/* Floating shapes */}
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute top-1/3 right-16 w-32 h-32 rounded-full border-4 border-accent"
+          animate={{ scale: 1, opacity: 0.9 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute top-[15%] right-[15%] w-40 h-40 rounded-full bg-[hsl(280,70%,60%)] mix-blend-multiply"
         />
-        
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.6 }}
-          className="absolute top-20 left-20 w-6 h-6 rounded-full bg-accent"
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="absolute bottom-[20%] left-[10%] w-28 h-28 rounded-full border-[6px] border-white/40"
+        />
+        <motion.div
+          initial={{ scale: 0, rotate: -45 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ duration: 0.7, delay: 0.5 }}
+          className="absolute top-[55%] right-[25%] w-20 h-20 bg-white/20"
+        />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.15 }}
+          transition={{ duration: 1, delay: 0.3 }}
+          className="absolute top-[40%] left-[30%] w-16 h-16 rounded-full bg-white"
         />
 
-        {/* Content */}
-        <div className="relative z-10 flex flex-col justify-between p-16 h-full">
-          {/* Logo */}
-          <div>
-            <div className="w-14 h-14 bg-accent flex items-center justify-center">
-              <GraduationCap className="w-7 h-7 text-accent-foreground" />
-            </div>
-          </div>
+        {/* Grid overlay */}
+        <div className="absolute inset-0 opacity-[0.05]" style={{
+          backgroundImage: 'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
+          backgroundSize: '50px 50px'
+        }} />
 
-          {/* Main text */}
-          <div className="max-w-md">
-            <h1 className="text-5xl font-black tracking-tight mb-6 uppercase text-background leading-[1.05]">
-              {t("auth.journeyStarts")}
-            </h1>
-            <p className="text-background/60 text-lg leading-relaxed mb-10">
-              {t("auth.joinStudents")}
-            </p>
+        {/* Center: Logo */}
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center">
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white p-6 shadow-2xl"
+          >
+            <img src={edupathLogo} alt="EduPath" className="w-24 h-24 object-contain" />
+          </motion.div>
+        </div>
 
-            {/* Feature pills */}
-            <div className="flex flex-col gap-3">
-              {features.map((f, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.4 + i * 0.15 }}
-                  className="flex items-center gap-3"
-                >
-                  <div className="w-10 h-10 bg-accent flex items-center justify-center flex-shrink-0">
-                    <f.icon className="w-5 h-5 text-accent-foreground" />
-                  </div>
-                  <span className="text-background/80 text-sm font-bold uppercase tracking-wide">
-                    {f.label}
-                  </span>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom text */}
-          <p className="text-background/30 text-xs uppercase tracking-widest">
-            EduPath © 2024
-          </p>
+        {/* Bottom: EduPath 2026 */}
+        <div className="absolute bottom-8 left-0 right-0 z-10 flex justify-center">
+          <span className="text-white/50 text-xs uppercase tracking-[0.3em] font-bold">
+            EduPath © 2026
+          </span>
         </div>
       </div>
 
@@ -320,7 +303,7 @@ export default function AuthPage() {
               <div className="mb-10">
                 {/* Mobile logo */}
                 <div className="lg:hidden w-14 h-14 bg-accent flex items-center justify-center mb-6">
-                  <GraduationCap className="w-7 h-7 text-accent-foreground" />
+                  <img src={edupathLogo} alt="EduPath" className="w-8 h-8 object-contain invert" />
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-3 uppercase">
                   {isSignUp ? t("auth.createAccount") : t("auth.welcomeBack")}
