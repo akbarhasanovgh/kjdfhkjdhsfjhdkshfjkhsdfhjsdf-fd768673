@@ -231,21 +231,6 @@ export default function Index() {
               </Link>
             </motion.div>
 
-            {/* Scroll indicator - hidden on small mobile */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 2 }}
-              className="mt-8 sm:mt-16 hidden sm:block"
-            >
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                className="w-6 h-10 border-2 border-foreground/30 rounded-full flex items-start justify-center p-1.5"
-              >
-                <motion.div className="w-1.5 h-1.5 bg-foreground/50 rounded-full" />
-              </motion.div>
-            </motion.div>
           </motion.div>
         </div>
       </section>
