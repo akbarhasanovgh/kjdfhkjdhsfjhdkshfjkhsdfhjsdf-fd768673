@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
@@ -31,10 +31,12 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
+import { useProfile } from "@/hooks/useProfile";
 import { Button } from "./ui/button";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
 // Color accent for each section - Bauhaus palette
 const sectionColors = {
@@ -51,7 +53,9 @@ export function AppSidebar() {
   const pt = usePT("nav");
   const { state } = useSidebar();
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
+  const { profile } = useProfile();
   const collapsed = state === "collapsed";
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
@@ -73,9 +77,8 @@ export function AppSidebar() {
     { title: "Interaktiv", url: "/interactive", icon: Gamepad2 },
   ];
 
-  const accountItems = [
-    { title: "Profil", url: "/profile", icon: User },
-  ];
+  const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
+  const profileInitial = profileName.charAt(0).toUpperCase();
 
   const renderMenuItems = (items: typeof exploreItems, accentColor: string) =>
     items.map((item, index) => {
@@ -225,40 +228,66 @@ export function AppSidebar() {
         {renderSection(t("nav.learning"), learningItems, "learning")}
         {renderSection("INTERAKTIV", interactiveItems, "interactive")}
         
-        {user && renderSection(t("nav.account"), accountItems, "account")}
       </SidebarContent>
 
       {/* Bauhaus Footer */}
-      <SidebarFooter className="p-4 border-t-2 border-foreground mt-auto">
-        {!user && !collapsed && (
-          <Link to="/auth" className="w-full">
-            <Button className={cn(
-              "w-full font-black uppercase tracking-wide",
-              "bg-foreground text-background",
-              "border-2 border-foreground",
-              "hover:bg-coral hover:border-coral",
-              "transition-all duration-200",
-              "group relative overflow-hidden"
-            )}>
-              {/* Geometric hover effect */}
-              <div className="absolute inset-0 bg-coral translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
-              <span className="relative z-10 flex items-center">
-                {t("nav.login")}
-                <ArrowUpRight className="w-4 h-4 ml-2" />
-              </span>
-            </Button>
-          </Link>
-        )}
-        
-        {/* Decorative Bauhaus composition */}
-        {collapsed && (
-          <div className="flex justify-center">
-            <div className="grid grid-cols-2 gap-0.5 w-6 h-6">
-              <div className="bg-coral" />
-              <div className="bg-blue-brand" />
-              <div className="bg-yellow-brand" />
-              <div className="bg-foreground" />
-            </div>
+      <SidebarFooter className="p-0 border-t-2 border-foreground mt-auto">
+        {user ? (
+          <button
+            onClick={() => navigate("/profile")}
+            className={cn(
+              "w-full flex items-center gap-3 p-3 text-left",
+              "hover:bg-secondary transition-colors duration-200",
+              "group cursor-pointer",
+              collapsed && "justify-center"
+            )}
+          >
+            <Avatar className="h-9 w-9 border-2 border-foreground shrink-0">
+              {profile?.avatar_url ? (
+                <AvatarImage src={profile.avatar_url} alt={profileName} />
+              ) : null}
+              <AvatarFallback className="bg-coral text-background font-black text-sm">
+                {profileInitial}
+              </AvatarFallback>
+            </Avatar>
+            {!collapsed && (
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-black truncate">{profileName}</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wider truncate">
+                  Profil
+                </span>
+              </div>
+            )}
+          </button>
+        ) : (
+          <div className="p-4">
+            {!collapsed ? (
+              <Link to="/auth" className="w-full">
+                <Button className={cn(
+                  "w-full font-black uppercase tracking-wide",
+                  "bg-foreground text-background",
+                  "border-2 border-foreground",
+                  "hover:bg-coral hover:border-coral",
+                  "transition-all duration-200",
+                  "group relative overflow-hidden"
+                )}>
+                  <div className="absolute inset-0 bg-coral translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
+                  <span className="relative z-10 flex items-center">
+                    {t("nav.login")}
+                    <ArrowUpRight className="w-4 h-4 ml-2" />
+                  </span>
+                </Button>
+              </Link>
+            ) : (
+              <div className="flex justify-center">
+                <div className="grid grid-cols-2 gap-0.5 w-6 h-6">
+                  <div className="bg-coral" />
+                  <div className="bg-blue-brand" />
+                  <div className="bg-yellow-brand" />
+                  <div className="bg-foreground" />
+                </div>
+              </div>
+            )}
           </div>
         )}
       </SidebarFooter>
