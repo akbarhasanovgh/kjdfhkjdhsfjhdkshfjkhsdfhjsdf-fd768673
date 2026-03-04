@@ -27,6 +27,7 @@ import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link } from "react-router-dom";
+import { AvatarPicker } from "@/components/profile/AvatarPicker";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -106,6 +107,7 @@ export default function Profile() {
   const [formData, setFormData] = useState({
     country: "", grade: "", field_of_study: "", target_countries: [] as string[],
     sat_score: "", ielts_score: "", toefl_score: "", extracurriculars: "",
+    avatar_url: "",
   });
 
   const getIcon = (iconName: string): LucideIcon => {
@@ -124,6 +126,7 @@ export default function Profile() {
         ielts_score: profile.ielts_score?.toString() || "",
         toefl_score: profile.toefl_score?.toString() || "",
         extracurriculars: profile.extracurriculars?.join("\n") || "",
+        avatar_url: profile.avatar_url || "",
       });
     }
   }, [profile]);
@@ -139,6 +142,7 @@ export default function Profile() {
       ielts_score: formData.ielts_score ? parseFloat(formData.ielts_score) : null,
       toefl_score: formData.toefl_score ? parseInt(formData.toefl_score) : null,
       extracurriculars: extracurricularsArray.length > 0 ? extracurricularsArray : null,
+      avatar_url: formData.avatar_url || null,
       onboarding_completed: true,
     }, { onSuccess: () => setSheetOpen(false) });
   };
@@ -220,9 +224,13 @@ export default function Profile() {
                 {/* Avatar */}
                 <motion.div 
                   {...fadeIn} 
-                  className="w-16 h-16 sm:w-20 sm:h-20 bg-background border-4 border-background flex items-center justify-center shrink-0"
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-background border-4 border-background overflow-hidden flex items-center justify-center shrink-0"
                 >
-                  <User className="h-8 w-8 sm:h-10 sm:w-10 text-foreground" />
+                  {profile?.avatar_url ? (
+                    <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <User className="h-8 w-8 sm:h-10 sm:w-10 text-foreground" />
+                  )}
                 </motion.div>
                 
                 <motion.div {...fadeIn} transition={{ delay: 0.05 }} className="min-w-0">
@@ -284,6 +292,17 @@ export default function Profile() {
                   </SheetHeader>
                   <ScrollArea className="h-[calc(100vh-80px)]">
                     <div className="px-5 py-5 space-y-6">
+                      {/* Avatar Picker */}
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-6 h-6 bg-blue-brand border border-foreground flex items-center justify-center rounded-full"><User className="h-3 w-3 text-white" /></div>
+                          <h3 className="font-black uppercase text-sm tracking-tight">Profil rasmi</h3>
+                        </div>
+                        <AvatarPicker
+                          value={formData.avatar_url}
+                          onChange={(url) => setFormData(p => ({ ...p, avatar_url: url }))}
+                        />
+                      </div>
                       {/* Location */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
