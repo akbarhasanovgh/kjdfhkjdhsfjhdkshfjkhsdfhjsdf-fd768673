@@ -116,7 +116,7 @@ export default function Index() {
     <Layout>
       {/* Hero Section */}
       <section 
-        className="relative min-h-[100vh] flex items-center overflow-hidden bg-background"
+        className="relative min-h-[90vh] sm:min-h-[100vh] flex items-center overflow-hidden bg-background"
         onMouseMove={handleHeroMouse}
         onMouseLeave={handleHeroLeave}
       >
@@ -124,7 +124,7 @@ export default function Index() {
         <InteractiveHeroBackground />
 
         {/* Minimalist hand-drawn scribbles */}
-        <div className="absolute inset-0 pointer-events-none z-[2] overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none z-[2] overflow-hidden hidden sm:block">
           {/* Top-right swoosh */}
           <motion.svg className="absolute top-[8%] right-[6%] w-32 h-24" viewBox="0 0 120 80" fill="none">
             <motion.path
@@ -289,7 +289,7 @@ export default function Index() {
         </div>
 
         {/* ═══ Foreground content with 3D tilt ═══ */}
-        <div className="container relative z-10 px-4 sm:px-6 py-24 sm:py-32 md:py-40 flex items-center justify-center">
+        <div className="container relative z-10 px-4 sm:px-6 py-16 sm:py-24 md:py-32 lg:py-40 flex items-center justify-center">
           <motion.div
             ref={heroRef}
             initial="initial"
@@ -322,7 +322,7 @@ export default function Index() {
             {/* Heading with character stagger + hover glow */}
             <motion.h1 
               variants={fadeInUp}
-              className="text-display mb-8 sm:mb-10 relative"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tighter leading-[0.9] mb-6 sm:mb-8 md:mb-10 relative"
             >
               {(tx.hero_line1 || "ORZUINGIZDAGI").split("").map((char, i) => (
                 <motion.span
@@ -372,7 +372,7 @@ export default function Index() {
             {/* Magnetic CTA with glow */}
             <motion.div 
               variants={fadeInUp}
-              className="w-full max-w-md relative"
+              className="w-full max-w-xs sm:max-w-md relative"
             >
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <motion.div 
@@ -398,12 +398,12 @@ export default function Index() {
               </Link>
             </motion.div>
 
-            {/* Scroll indicator */}
+            {/* Scroll indicator - hidden on small mobile */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2 }}
-              className="mt-16"
+              className="mt-8 sm:mt-16 hidden sm:block"
             >
               <motion.div
                 animate={{ y: [0, 8, 0] }}
@@ -421,7 +421,7 @@ export default function Index() {
       <ProductDemo />
 
       {/* Features Section */}
-      <section className="section-padding border-t-2 border-foreground bg-secondary">
+      <section className="section-padding-sm sm:section-padding border-t-2 border-foreground bg-secondary">
         <div className="container px-4 sm:px-6">
           <motion.div
             initial="initial"
@@ -430,7 +430,7 @@ export default function Index() {
             variants={staggerContainer}
           >
             {/* Section Header */}
-            <motion.div variants={fadeInUp} className="mb-12 sm:mb-20">
+            <motion.div variants={fadeInUp} className="mb-8 sm:mb-12 md:mb-20">
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                 <div>
                   <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
@@ -449,7 +449,7 @@ export default function Index() {
             </motion.div>
 
             {/* Feature Grid */}
-            <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
               {features.map((feature, i) => (
                 <motion.div
                   key={feature.title}
@@ -459,23 +459,23 @@ export default function Index() {
                   className="group"
                 >
                   <div className={cn(
-                    "p-6 sm:p-8 md:p-10 h-full",
+                    "p-5 sm:p-6 md:p-8 lg:p-10 h-full",
                     "bg-card border-2 border-foreground",
                     "hover:shadow-brutal transition-all duration-300"
                   )}>
                     {/* Icon */}
                     <div className={cn(
-                      "w-14 h-14 sm:w-16 sm:h-16 mb-6",
+                      "w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-4 sm:mb-6",
                       "flex items-center justify-center",
                       feature.color,
                       "transition-transform duration-300 group-hover:scale-110"
                     )}>
-                      <feature.icon className="w-7 h-7 sm:w-8 sm:h-8 text-background" />
+                      <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 text-background" />
                     </div>
 
                     {/* Content */}
-                    <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-tight mb-3">{feature.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed mb-6">{feature.description}</p>
+                    <h3 className="text-base sm:text-xl md:text-2xl font-bold uppercase tracking-tight mb-2 sm:mb-3">{feature.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">{feature.description}</p>
 
                     {/* Arrow */}
                     <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
@@ -491,7 +491,7 @@ export default function Index() {
       </section>
 
       {/* Benefits Section */}
-      <section className="section-padding border-t-2 border-foreground relative overflow-hidden">
+      <section className="section-padding-sm sm:section-padding border-t-2 border-foreground relative overflow-hidden">
         {/* Geometric accent */}
         <div className="absolute top-0 right-0 w-1/3 h-full bg-foreground/5 hidden lg:block" />
         
@@ -502,7 +502,7 @@ export default function Index() {
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
+            <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20">
               {/* Left Content */}
               <motion.div variants={fadeInUp}>
                 <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
@@ -513,7 +513,7 @@ export default function Index() {
                   <br />
                   {tx.benefits_heading_line3 || "O'QUVCHILAR UCHUN"}
                 </h2>
-                <p className="text-lg text-muted-foreground mb-10 leading-relaxed max-w-md">
+                <p className="text-base sm:text-lg text-muted-foreground mb-8 sm:mb-10 leading-relaxed max-w-md">
                   {tx.benefits_description || "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
                 </p>
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
@@ -525,7 +525,7 @@ export default function Index() {
               </motion.div>
 
               {/* Right - Benefit Cards */}
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {[
                   { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-accent" },
                   { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-[hsl(210,85%,55%)]" },
@@ -536,16 +536,16 @@ export default function Index() {
                     variants={fadeInUp}
                     whileHover={{ x: 8 }}
                     className={cn(
-                      "flex items-start gap-5 p-6",
+                      "flex items-start gap-3 sm:gap-5 p-4 sm:p-6",
                       "bg-card border-2 border-foreground",
                       "hover:shadow-brutal-sm transition-all duration-300"
                     )}
                   >
                     <div className={cn(
-                      "w-12 h-12 flex items-center justify-center shrink-0",
+                      "w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0",
                       benefit.color
                     )}>
-                      <benefit.icon className="w-6 h-6 text-background" />
+                      <benefit.icon className="w-5 h-5 sm:w-6 sm:h-6 text-background" />
                     </div>
                     <div>
                       <h3 className="font-bold uppercase tracking-tight mb-1">{benefit.title}</h3>
@@ -560,7 +560,7 @@ export default function Index() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding border-t-2 border-foreground bg-foreground text-background relative overflow-hidden">
+      <section className="section-padding-sm sm:section-padding border-t-2 border-foreground bg-foreground text-background relative overflow-hidden">
         {/* Subtle color accents in CTA */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 blur-[120px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-[hsl(210,85%,55%)]/15 blur-[100px] pointer-events-none" />
@@ -572,15 +572,15 @@ export default function Index() {
             transition={{ duration: 0.7 }}
             className="max-w-4xl mx-auto text-center"
           >
-            <div className="w-20 h-20 flex items-center justify-center mx-auto mb-10">
-              <img src={edupathLogo} alt="EduPath" className="w-16 h-16 object-contain invert" />
+            <div className="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-6 sm:mb-10">
+              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain invert" />
             </div>
-            <h2 className="text-headline mb-8 text-background">
+            <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-background">
               {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
               <br />
               <span>{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
             </h2>
-            <p className="text-lg text-background/70 mb-12 max-w-xl mx-auto">
+            <p className="text-sm sm:text-lg text-background/70 mb-8 sm:mb-12 max-w-xl mx-auto">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
