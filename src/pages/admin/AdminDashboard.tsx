@@ -1,8 +1,9 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAllUsers, useUpdateUserRole, useDeleteUser } from "@/hooks/useAdmin";
 import { useAdminCrud } from "@/hooks/useAdminCrud";
+import { useAdminAvatarOptions } from "@/hooks/useAvatarOptions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Building2, BookOpen, FileText, Award, Video, PlayCircle, ClipboardList } from "lucide-react";
+import { Users, Building2, BookOpen, FileText, Award, Video, PlayCircle, ClipboardList, UserCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const stats = [
@@ -12,9 +13,9 @@ const stats = [
   { title: "Study Hub", icon: PlayCircle, url: "/admin/study-hub", key: "learning_courses" },
   { title: "Mock Tests", icon: ClipboardList, url: "/admin/mock-tests", key: "mock_test_results" },
   { title: "Blog Posts", icon: FileText, url: "/admin/blog", key: "blog_posts" },
-  
   { title: "Videos", icon: Video, url: "/admin/videos", key: "videos" },
   { title: "Badges", icon: Award, url: "/admin/badges", key: "badges" },
+  { title: "Avatars", icon: UserCircle, url: "/admin/avatars", key: "avatar_options" },
 ];
 
 export default function AdminDashboard() {
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
   
   const { items: videos } = useAdminCrud<any>("videos");
   const { items: badges } = useAdminCrud<any>("badges");
+  const { avatars: avatarOptions } = useAdminAvatarOptions();
 
   const counts: Record<string, number> = {
     profiles: users?.length || 0,
@@ -40,6 +42,7 @@ export default function AdminDashboard() {
     
     videos: videos.data?.length || 0,
     badges: badges.data?.length || 0,
+    avatar_options: avatarOptions.data?.length || 0,
   };
 
   return (
