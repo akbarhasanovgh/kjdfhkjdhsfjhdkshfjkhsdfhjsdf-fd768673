@@ -13,10 +13,7 @@ import {
   GraduationCap, 
   Target, 
   Users, 
-  Sparkles,
   Brain,
-  BookOpen,
-  Globe,
   Zap,
   Shield,
   TrendingUp,
@@ -154,213 +151,61 @@ export default function Index() {
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")` }} />
 
         {/* ═══ Foreground content ═══ */}
-        <div className="container relative z-10 px-4 sm:px-6 py-16 sm:py-20 md:py-24 lg:py-32">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            
-            {/* Left: Text content */}
-            <motion.div
-              ref={heroRef}
-              initial="initial"
-              animate="animate"
-              variants={staggerContainer}
-              style={{ rotateX, rotateY, perspective: 800 }}
-              className="flex flex-col items-center lg:items-start text-center lg:text-left"
+        <div className="container relative z-10 px-4 sm:px-6 py-16 sm:py-20 md:py-24 lg:py-28">
+          <motion.div
+            ref={heroRef}
+            initial="initial"
+            animate="animate"
+            variants={staggerContainer}
+            style={{ rotateX, rotateY, perspective: 800 }}
+            className="flex flex-col items-center text-center"
+          >
+            {/* Product Demo as main hero element */}
+            <motion.div 
+              variants={fadeInUp}
+              className="w-full max-w-5xl mb-8 sm:mb-10"
             >
-
-              {/* Heading */}
-              <motion.h1 
-                variants={fadeInUp}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl font-black tracking-tighter leading-[0.9] mb-6 sm:mb-8 relative"
-              >
-                {(tx.hero_line1 || "ORZUINGIZDAGI").split("").map((char, i) => (
-                  <motion.span
-                    key={`l1-${i}`}
-                    initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.4 + i * 0.04, duration: 0.5 }}
-                    whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                    className="inline-block cursor-default"
-                    style={{ display: char === " " ? "inline" : "inline-block" }}
-                  >
-                    {char === " " ? "\u00A0" : char}
-                  </motion.span>
-                ))}
-                <br />
-                <span>
-                  {(tx.hero_line2 || "UNIVERSITETGA").split("").map((char, i) => (
-                    <motion.span
-                      key={`l2-${i}`}
-                      initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      transition={{ delay: 0.8 + i * 0.04, duration: 0.5 }}
-                      whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                      className="inline-block cursor-default"
-                      style={{ display: char === " " ? "inline" : "inline-block" }}
-                    >
-                      {char === " " ? "\u00A0" : char}
-                    </motion.span>
-                  ))}
-                </span>
-                <br />
-                {(tx.hero_line3 || "YO'L OCHING").split("").map((char, i) => (
-                  <motion.span
-                    key={`l3-${i}`}
-                    initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 1.2 + i * 0.04, duration: 0.5 }}
-                    whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                    className="inline-block cursor-default"
-                    style={{ display: char === " " ? "inline" : "inline-block" }}
-                  >
-                    {char === " " ? "\u00A0" : char}
-                  </motion.span>
-                ))}
-              </motion.h1>
-
-              {/* Subtitle */}
-              <motion.p 
-                variants={fadeInUp}
-                className="text-muted-foreground text-base sm:text-lg max-w-md mb-8 leading-relaxed"
-              >
-                {tx.hero_subtitle || "SAT, IELTS tayyorgarlik, universitetlar, grantlar — barchasi bitta platformada."}
-              </motion.p>
-
-              {/* CTA */}
-              <motion.div 
-                variants={fadeInUp}
-                className="w-full max-w-xs sm:max-w-sm relative"
-              >
-                <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                  <motion.div 
-                    ref={btnRef}
-                    onMouseMove={handleBtnMouse}
-                    onMouseLeave={() => setBtnOffset({ x: 0, y: 0 })}
-                    animate={{ x: btnOffset.x, y: btnOffset.y }}
-                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    whileTap={{ scale: 0.96 }}
-                    className="relative"
-                  >
-                    <motion.div
-                      className="absolute inset-0 bg-foreground/10 blur-2xl rounded-full"
-                      animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
-                      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                    />
-                    <Button size="xl" className="w-full group relative">
-                      {tx.hero_cta_primary || "Boshlash"}
-                      <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </motion.div>
-                </Link>
-              </motion.div>
+              <ProductDemo />
             </motion.div>
 
-            {/* Right: Floating product preview mockup */}
-            <motion.div
-              initial={{ opacity: 0, y: 60, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 1.0, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-              className="relative hidden lg:block"
+            {/* Subtitle */}
+            <motion.p 
+              variants={fadeInUp}
+              className="text-muted-foreground text-base sm:text-lg max-w-lg mb-8 leading-relaxed"
             >
-              <motion.div
-                animate={{ y: [-8, 8, -8] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="relative"
-              >
-                {/* Glow behind card */}
-                <div className="absolute -inset-4 bg-accent/[0.06] blur-3xl rounded-3xl" />
-                
-                {/* Main dashboard mockup */}
-                <div className="relative bg-card/80 backdrop-blur-xl border-2 border-foreground/10 rounded-2xl p-6 shadow-2xl">
-                  {/* Window controls */}
-                  <div className="flex items-center gap-2 mb-5">
-                    <div className="w-3 h-3 rounded-full bg-[hsl(0,70%,60%)]" />
-                    <div className="w-3 h-3 rounded-full bg-[hsl(45,90%,55%)]" />
-                    <div className="w-3 h-3 rounded-full bg-[hsl(140,60%,50%)]" />
-                    <div className="ml-3 h-5 w-40 bg-muted rounded-md" />
-                  </div>
+              {tx.hero_subtitle || "SAT, IELTS tayyorgarlik, universitetlar, grantlar — barchasi bitta platformada."}
+            </motion.p>
 
-                  {/* Readiness score */}
-                  <div className="flex items-center gap-4 mb-5">
-                    <div className="relative w-16 h-16 shrink-0">
-                      <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-                        <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="2.5" />
-                        <motion.circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--accent))" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="94.25" initial={{ strokeDashoffset: 94.25 }} animate={{ strokeDashoffset: 94.25 * 0.18 }} transition={{ duration: 2, delay: 1.5, ease: [0.22, 1, 0.36, 1] }} />
-                      </svg>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <motion.span className="text-sm font-black" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}>82%</motion.span>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wide">Readiness Score</p>
-                      <p className="text-[10px] text-muted-foreground">Tayyorlik darajangiz</p>
-                    </div>
-                  </div>
-
-                  {/* Stats row */}
-                  <div className="grid grid-cols-3 gap-3 mb-5">
-                    {[
-                      { label: "SAT", value: "1420", color: "text-accent" },
-                      { label: "IELTS", value: "7.5", color: "text-[hsl(210,85%,55%)]" },
-                      { label: "Testlar", value: "24", color: "text-[hsl(160,70%,45%)]" },
-                    ].map((stat, i) => (
-                      <motion.div
-                        key={stat.label}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 1.8 + i * 0.15 }}
-                        className="bg-muted/50 rounded-lg p-3 text-center"
-                      >
-                        <span className={cn("text-lg font-black block", stat.color)}>{stat.value}</span>
-                        <span className="text-[9px] text-muted-foreground font-bold uppercase">{stat.label}</span>
-                      </motion.div>
-                    ))}
-                  </div>
-
-                  {/* Mini chart bars */}
-                  <div className="flex items-end gap-1.5 h-12">
-                    {[40, 65, 45, 80, 55, 90, 70, 85, 60, 95].map((h, i) => (
-                      <motion.div
-                        key={i}
-                        className="flex-1 rounded-t bg-accent/20"
-                        initial={{ height: 0 }}
-                        animate={{ height: `${h}%` }}
-                        transition={{ delay: 2.2 + i * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <div className="w-full h-full rounded-t bg-accent/40" />
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Floating feature pills */}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 2.5, duration: 0.6 }}
-                  className="absolute -left-6 top-1/4 bg-card border border-foreground/10 rounded-xl px-4 py-2.5 shadow-lg flex items-center gap-2"
+            {/* CTA */}
+            <motion.div 
+              variants={fadeInUp}
+              className="w-full max-w-xs sm:max-w-sm relative"
+            >
+              <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
+                <motion.div 
+                  ref={btnRef}
+                  onMouseMove={handleBtnMouse}
+                  onMouseLeave={() => setBtnOffset({ x: 0, y: 0 })}
+                  animate={{ x: btnOffset.x, y: btnOffset.y }}
+                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="relative"
                 >
-                  <Brain className="w-4 h-4 text-[hsl(350,80%,60%)]" />
-                  <span className="text-xs font-bold">AI Ustoz</span>
-                  <span className="w-2 h-2 rounded-full bg-[hsl(140,60%,50%)] animate-pulse" />
+                  <motion.div
+                    className="absolute inset-0 bg-foreground/10 blur-2xl rounded-full"
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <Button size="xl" className="w-full group relative">
+                    {tx.hero_cta_primary || "Boshlash"}
+                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                  </Button>
                 </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 2.8, duration: 0.6 }}
-                  className="absolute -right-4 bottom-1/4 bg-card border border-foreground/10 rounded-xl px-4 py-2.5 shadow-lg flex items-center gap-2"
-                >
-                  <Globe className="w-4 h-4 text-[hsl(210,85%,55%)]" />
-                  <span className="text-xs font-bold">500+ Universitetlar</span>
-                </motion.div>
-              </motion.div>
+              </Link>
             </motion.div>
-          </div>
+          </motion.div>
         </div>
       </section>
-
-      {/* Product Demo - Apple-style animated showcase */}
-      <ProductDemo />
 
       {/* Features Section */}
       <section className="section-padding-sm sm:section-padding border-t-2 border-foreground bg-secondary">
