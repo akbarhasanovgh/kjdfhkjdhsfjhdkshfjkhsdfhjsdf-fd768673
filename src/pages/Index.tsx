@@ -101,7 +101,7 @@ export default function Index() {
               variants={fadeInUp}
               className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-8 sm:mb-10">
               
-              {tx.hero_line1 || "Hammasi"} <span className="text-primary">EDUPATH</span> da!
+              O'ZBEKISTONNING YETAKCHI <span className="text-primary">TA'LIM PLATFORMASI</span>
             </motion.h1>
 
             {/* Product Demo */}
