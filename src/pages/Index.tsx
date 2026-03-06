@@ -86,32 +86,6 @@ export default function Index() {
           HERO — Bauhaus geometric, bold
          ═══════════════════════════════════════ */}
       <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-background border-b-2 border-foreground">
-        {/* Geometric decorations */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {/* Large accent circle */}
-          <motion.div 
-            className="absolute -top-[15%] -right-[10%] w-[50vw] h-[50vw] rounded-full border-[3px] border-accent/20"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          />
-          {/* Small blue square */}
-          <motion.div 
-            className="absolute top-[20%] left-[5%] w-12 h-12 sm:w-16 sm:h-16 bg-blue-brand/10 border-2 border-blue-brand/20"
-            animate={{ rotate: [0, 90, 90, 0], scale: [1, 1.1, 1.1, 1] }}
-            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          />
-          {/* Pink circle */}
-          <motion.div 
-            className="absolute bottom-[15%] right-[8%] w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-pink-brand/8 border-2 border-pink-brand/15"
-            animate={{ y: [-10, 10, -10] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          />
-          {/* Accent bar */}
-          <div className="absolute bottom-0 left-0 w-1/3 h-2 bg-accent" />
-          <div className="absolute bottom-0 left-1/3 w-1/3 h-2 bg-blue-brand" />
-          <div className="absolute bottom-0 right-0 w-1/3 h-2 bg-green-brand" />
-        </div>
-
         {/* Content */}
         <div className="container relative z-10 px-4 sm:px-6 py-20 sm:py-24 md:py-28">
           <motion.div
@@ -120,105 +94,38 @@ export default function Index() {
             variants={staggerContainer}
             className="flex flex-col items-center text-center"
           >
-            {/* Badge */}
-            <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-foreground font-bold text-xs uppercase tracking-widest">
-                <div className="w-2 h-2 bg-accent-foreground animate-pulse" />
-                {tx.hero_badge || "Platforma"}
-              </div>
-            </motion.div>
-
-            {/* Heading — big, black, uppercase */}
+            {/* Heading above demo */}
             <motion.h1 
               variants={fadeInUp}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black uppercase tracking-tighter leading-[0.9] mb-6 sm:mb-8"
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-8 sm:mb-10"
             >
-              {(tx.hero_line1 || "ORZUINGIZDAGI").split("").map((char, i) => (
-                <motion.span
-                  key={`l1-${i}`}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.4 + i * 0.03, duration: 0.5 }}
-                  whileHover={{ scale: 1.15, color: "hsl(var(--accent))", transition: { duration: 0.15 } }}
-                  className="inline-block cursor-default"
-                  style={{ display: char === " " ? "inline" : "inline-block" }}
-                >
-                  {char === " " ? "\u00A0" : char}
-                </motion.span>
-              ))}
-              <br />
-              <span className="text-accent">
-                {(tx.hero_line2 || "UNIVERSITETGA").split("").map((char, i) => (
-                  <motion.span
-                    key={`l2-${i}`}
-                    initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.7 + i * 0.03, duration: 0.5 }}
-                    whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                    className="inline-block cursor-default"
-                    style={{ display: char === " " ? "inline" : "inline-block" }}
-                  >
-                    {char === " " ? "\u00A0" : char}
-                  </motion.span>
-                ))}
-              </span>
-              <br />
-              {(tx.hero_line3 || "YO'L OCHING").split("").map((char, i) => (
-                <motion.span
-                  key={`l3-${i}`}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 1.0 + i * 0.03, duration: 0.5 }}
-                  whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                  className="inline-block cursor-default"
-                  style={{ display: char === " " ? "inline" : "inline-block" }}
-                >
-                  {char === " " ? "\u00A0" : char}
-                </motion.span>
-              ))}
+              {tx.hero_line1 || "HAMMASI BIR PLATFORMADA"}
             </motion.h1>
 
-            {/* Subtitle */}
+            {/* Product Demo — first and prominent */}
+            <motion.div 
+              variants={fadeInUp}
+              className="w-full max-w-3xl mb-8 sm:mb-10"
+            >
+              <ProductDemo />
+            </motion.div>
+
+            {/* Description text */}
             <motion.p 
               variants={fadeInUp}
-              className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-lg mb-8 sm:mb-10 leading-relaxed"
+              className="text-muted-foreground text-sm sm:text-base max-w-md mb-6 sm:mb-8 leading-relaxed"
             >
               {tx.hero_subtitle || "Testlar, AI maslahatchi, grantlar — barchasi bitta platformada."}
             </motion.p>
 
-            {/* CTA */}
-            <motion.div 
-              variants={fadeInUp}
-              className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-12 sm:mb-16"
-            >
+            {/* CTA — only Boshlash, no shadow */}
+            <motion.div variants={fadeInUp}>
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <motion.div 
-                  ref={btnRef}
-                  onMouseMove={handleBtnMouse}
-                  onMouseLeave={() => setBtnOffset({ x: 0, y: 0 })}
-                  animate={{ x: btnOffset.x, y: btnOffset.y }}
-                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                  whileTap={{ scale: 0.96 }}
-                >
-                  <Button size="xl" className="group shadow-brutal">
-                    {tx.hero_cta_primary || "Boshlash"}
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </motion.div>
-              </Link>
-              <Link to="/explore">
-                <Button size="lg" variant="outline" className="border-2 border-foreground font-bold uppercase tracking-wide">
-                  {tx.hero_cta_secondary || "Ko'proq bilish"}
+                <Button size="lg" className="group">
+                  {tx.hero_cta_primary || "Boshlash"}
+                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
-            </motion.div>
-
-            {/* Product Demo */}
-            <motion.div 
-              variants={fadeInUp}
-              className="w-full max-w-3xl"
-            >
-              <ProductDemo />
             </motion.div>
           </motion.div>
         </div>
