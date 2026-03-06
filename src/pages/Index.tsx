@@ -14,6 +14,9 @@ import {
   Target, 
   Users, 
   Brain,
+  Zap,
+  Shield,
+  TrendingUp,
   ArrowUpRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
