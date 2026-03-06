@@ -363,41 +363,6 @@ export function ProductDemo() {
         </div>
       </motion.div>
 
-      {/* Scene selector */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ delay: 0.3, duration: 0.5 }}
-        className="mt-4 sm:mt-6"
-      >
-        {/* Mobile dots */}
-        <div className="flex sm:hidden justify-center gap-1.5">
-          {scenes.map((_, i) => (
-            <button key={i} onClick={() => goTo(i)} className={cn("w-2 h-2 transition-all duration-300", i === activeIndex ? "bg-foreground w-6" : "bg-foreground/20")} />
-          ))}
-        </div>
-
-        {/* Desktop pills */}
-        <div className="hidden sm:flex flex-wrap justify-center gap-2 sm:gap-3">
-          {scenes.map((scene, i) => (
-            <motion.button
-              key={scene.id}
-              onClick={() => goTo(i)}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.95 }}
-              className={cn(
-                "flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wide transition-all duration-300 border-2",
-                i === activeIndex
-                  ? "border-foreground bg-foreground text-background shadow-brutal-sm"
-                  : "border-foreground/10 text-muted-foreground hover:border-foreground/30"
-              )}
-            >
-              <scene.icon className="w-3.5 h-3.5" />
-              <span>{scene.label}</span>
-            </motion.button>
-          ))}
-        </div>
-      </motion.div>
     </div>
   );
 }
