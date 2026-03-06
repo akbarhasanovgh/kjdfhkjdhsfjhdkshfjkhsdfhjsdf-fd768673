@@ -75,7 +75,7 @@ export default function Index() {
       {/* ═══════════════════════════════════════
                                 HERO — Bauhaus geometric, bold
                                ═══════════════════════════════════════ */}
-      <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-background border-b-2 border-foreground">
+      <section className="relative min-h-[100svh] flex items-start overflow-hidden bg-background border-b-2 border-foreground">
         {/* Dotted grid background with lines */}
         <div
           className="absolute inset-0 z-0"
