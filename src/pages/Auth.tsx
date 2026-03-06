@@ -157,7 +157,7 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen flex bg-background">
       {/* Left Panel - Colorful Abstract Illustration */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-foreground overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-[hsl(25,95%,53%)] overflow-hidden">
         {/* Colorful geometric blocks */}
         <div className="absolute top-0 left-0 w-full h-1/3 bg-[hsl(25,95%,53%)]" />
         <div className="absolute top-[33%] left-0 w-1/2 h-1/3 bg-[hsl(350,80%,60%)]" />
