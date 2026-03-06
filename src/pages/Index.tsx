@@ -92,28 +92,20 @@ export default function Index() {
               {tx.hero_line1 || "HAMMASI BIR PLATFORMADA"}
             </motion.h1>
 
-            {/* Product Demo — first and prominent */}
+            {/* Product Demo */}
             <motion.div 
               variants={fadeInUp}
-              className="w-full max-w-3xl mb-8 sm:mb-10"
+              className="w-full max-w-3xl mb-6 sm:mb-8"
             >
               <ProductDemo />
             </motion.div>
 
-            {/* Description text */}
-            <motion.p 
-              variants={fadeInUp}
-              className="text-muted-foreground text-sm sm:text-base max-w-md mb-6 sm:mb-8 leading-relaxed"
-            >
-              {tx.hero_subtitle || "Testlar, AI maslahatchi, grantlar — barchasi bitta platformada."}
-            </motion.p>
-
-            {/* CTA — only Boshlash, no shadow */}
+            {/* CTA — tight, no shadow */}
             <motion.div variants={fadeInUp}>
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <Button size="lg" className="group">
+                <Button size="sm" className="group px-6">
                   {tx.hero_cta_primary || "Boshlash"}
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
             </motion.div>
