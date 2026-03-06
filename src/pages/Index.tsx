@@ -101,17 +101,162 @@ export default function Index() {
             {/* Heading above demo */}
             <motion.h1
               variants={fadeInUp}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight mb-8 sm:mb-10 text-center">
-              <span className="block">O'ZBEKISTONNING YETAKCHI</span>
-              <span className="block text-primary">TA'LIM PLATFORMASI</span>
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight mb-8 sm:mb-10 text-center relative">
+              <span className="block relative inline-block">
+                O'ZBEKISTONNING{" "}
+                <span className="relative inline-block">
+                  YETAKCHI
+                  {/* Crown scribble above YETAKCHI */}
+                  <motion.svg
+                    initial={{ opacity: 0 }}
+                    animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="absolute left-1/2 -translate-x-1/2 -top-6 sm:-top-8 md:-top-10 w-12 sm:w-16 md:w-20 h-8 sm:h-10 md:h-12 pointer-events-none"
+                    viewBox="0 0 80 48"
+                    fill="none"
+                  >
+                    <motion.path
+                      d="M8 38L20 12L32 28L44 8L56 28L68 12L76 38"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0 }}
+                      animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                      transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
+                    />
+                    <motion.path
+                      d="M4 40H76"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                      transition={{ duration: 0.3, delay: 0.6, ease: "easeOut" }}
+                    />
+                    {/* Crown jewels */}
+                    <motion.circle
+                      cx="20" cy="10" r="2"
+                      fill="hsl(var(--primary))"
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={ctaHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+                      transition={{ duration: 0.2, delay: 0.7 }}
+                    />
+                    <motion.circle
+                      cx="44" cy="6" r="2.5"
+                      fill="hsl(var(--primary))"
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={ctaHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+                      transition={{ duration: 0.2, delay: 0.75 }}
+                    />
+                    <motion.circle
+                      cx="68" cy="10" r="2"
+                      fill="hsl(var(--primary))"
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={ctaHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+                      transition={{ duration: 0.2, delay: 0.8 }}
+                    />
+                  </motion.svg>
+                </span>
+              </span>
+              <span className="block text-primary relative">
+                TA'LIM PLATFORMASI
+                {/* Underline scribble under TA'LIM PLATFORMASI */}
+                <motion.svg
+                  initial={{ opacity: 0 }}
+                  animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="absolute left-0 -bottom-2 sm:-bottom-3 w-full h-4 sm:h-5 pointer-events-none"
+                  viewBox="0 0 300 20"
+                  fill="none"
+                  preserveAspectRatio="none"
+                >
+                  <motion.path
+                    d="M2 12C40 6 80 14 120 10C160 6 200 14 240 8C260 6 280 10 298 12"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                    transition={{ duration: 0.5, ease: "easeOut", delay: 0.2 }}
+                  />
+                  <motion.path
+                    d="M10 16C50 10 90 18 130 14C170 10 210 16 250 12C270 10 290 14 298 16"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                    transition={{ duration: 0.5, ease: "easeOut", delay: 0.4 }}
+                  />
+                </motion.svg>
+              </span>
             </motion.h1>
 
-            {/* Product Demo */}
+            {/* Product Demo with side scribbles */}
             <motion.div
               variants={fadeInUp}
-              className="w-full max-w-3xl mb-4 sm:mb-6">
+              className="w-full max-w-3xl mb-4 sm:mb-6 relative">
               
               <ProductDemo />
+
+              {/* Left side scribble bracket pointing to demo */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.3 }}
+                className="absolute -left-8 sm:-left-12 md:-left-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none"
+                viewBox="0 0 50 120"
+                fill="none"
+              >
+                <motion.path
+                  d="M40 8C20 8 10 20 10 40C10 50 12 55 14 60C12 65 10 70 10 80C10 100 20 112 40 112"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.7, ease: "easeOut", delay: 0.3 }}
+                />
+                <motion.path
+                  d="M14 60L4 56M14 60L4 64"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 0.9, ease: "easeOut" }}
+                />
+              </motion.svg>
+
+              {/* Right side scribble bracket pointing to demo */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.3 }}
+                className="absolute -right-8 sm:-right-12 md:-right-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none"
+                viewBox="0 0 50 120"
+                fill="none"
+              >
+                <motion.path
+                  d="M10 8C30 8 40 20 40 40C40 50 38 55 36 60C38 65 40 70 40 80C40 100 30 112 10 112"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.7, ease: "easeOut", delay: 0.4 }}
+                />
+                <motion.path
+                  d="M36 60L46 56M36 60L46 64"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 1.0, ease: "easeOut" }}
+                />
+              </motion.svg>
             </motion.div>
 
             {/* Description */}
