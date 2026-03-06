@@ -99,9 +99,9 @@ export default function Index() {
             {/* Heading above demo */}
             <motion.h1
               variants={fadeInUp}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-8 sm:mb-10">
-              
-              O'ZBEKISTONNING YETAKCHI <span className="text-primary">TA'LIM PLATFORMASI</span>
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-8 sm:mb-10 max-w-3xl">
+              <span className="block">O'ZBEKISTONNING YETAKCHI</span>
+              <span className="block text-primary">TA'LIM PLATFORMASI</span>
             </motion.h1>
 
             {/* Product Demo */}
