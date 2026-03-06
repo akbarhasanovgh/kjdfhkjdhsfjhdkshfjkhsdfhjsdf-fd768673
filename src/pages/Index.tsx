@@ -101,7 +101,7 @@ export default function Index() {
             {/* Heading above demo */}
             <motion.h1
               variants={fadeInUp}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight mb-8 sm:mb-10 text-center relative">
+              className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight mb-6 sm:mb-10 text-center relative">
               <span className="block relative inline-block">
                 O'ZBEKISTONNING{" "}
                 <span className="relative inline-block">
@@ -111,7 +111,7 @@ export default function Index() {
                     initial={{ opacity: 0 }}
                     animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="absolute left-1/2 -translate-x-1/2 -top-6 sm:-top-8 md:-top-10 w-12 sm:w-16 md:w-20 h-8 sm:h-10 md:h-12 pointer-events-none"
+                    className="absolute left-1/2 -translate-x-1/2 -top-5 sm:-top-8 md:-top-10 w-10 sm:w-16 md:w-20 h-6 sm:h-10 md:h-12 pointer-events-none hidden sm:block"
                     viewBox="0 0 80 48"
                     fill="none"
                   >
@@ -205,7 +205,7 @@ export default function Index() {
                 initial={{ opacity: 0 }}
                 animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
                 transition={{ duration: 0.3, delay: 0.3 }}
-                className="absolute -left-8 sm:-left-12 md:-left-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none"
+                className="absolute -left-8 sm:-left-12 md:-left-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none hidden sm:block"
                 viewBox="0 0 50 120"
                 fill="none"
               >
@@ -234,7 +234,7 @@ export default function Index() {
                 initial={{ opacity: 0 }}
                 animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
                 transition={{ duration: 0.3, delay: 0.3 }}
-                className="absolute -right-8 sm:-right-12 md:-right-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none"
+                className="absolute -right-8 sm:-right-12 md:-right-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none hidden sm:block"
                 viewBox="0 0 50 120"
                 fill="none"
               >
