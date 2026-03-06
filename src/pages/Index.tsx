@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
@@ -23,28 +23,18 @@ import {
   ArrowUpRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useRef, useState } from "react";
-
-// Geometric decoration components
-const CircleShape = ({ className, color = "bg-coral" }: { className?: string; color?: string }) => (
-  <div className={cn("rounded-full", color, className)} />
-);
-
-const RectShape = ({ className, color = "bg-blue-brand" }: { className?: string; color?: string }) => (
-  <div className={cn(color, className)} />
-);
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 50 },
+  initial: { opacity: 0, y: 30 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
+  transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
 };
 
 const staggerContainer = {
   animate: {
     transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1
+      staggerChildren: 0.15,
+      delayChildren: 0.2
     }
   }
 };
@@ -53,36 +43,6 @@ export default function Index() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
-
-  // 3D tilt for hero content
-  const heroRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(mouseY, [-300, 300], [3, -3]), { stiffness: 150, damping: 20 });
-  const rotateY = useSpring(useTransform(mouseX, [-300, 300], [-3, 3]), { stiffness: 150, damping: 20 });
-
-  const handleHeroMouse = (e: React.MouseEvent) => {
-    const rect = heroRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    mouseX.set(e.clientX - rect.left - rect.width / 2);
-    mouseY.set(e.clientY - rect.top - rect.height / 2);
-  };
-
-  const handleHeroLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  // Magnetic button
-  const [btnOffset, setBtnOffset] = useState({ x: 0, y: 0 });
-  const btnRef = useRef<HTMLDivElement>(null);
-  const handleBtnMouse = (e: React.MouseEvent) => {
-    const rect = btnRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = (e.clientX - rect.left - rect.width / 2) * 0.3;
-    const y = (e.clientY - rect.top - rect.height / 2) * 0.3;
-    setBtnOffset({ x, y });
-  };
 
   const features = [
     { 
@@ -111,130 +71,107 @@ export default function Index() {
     },
   ];
 
-
   return (
     <Layout>
-      {/* Hero Section */}
-      <section 
-        className="relative min-h-[90vh] sm:min-h-[100vh] flex items-center overflow-hidden bg-background"
-        onMouseMove={handleHeroMouse}
-        onMouseLeave={handleHeroLeave}
-      >
+      {/* Hero Section — Warm Futurism */}
+      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden">
+        {/* Atmospheric gradient background */}
+        <div className="absolute inset-0 hero-warm-gradient" />
+        
+        {/* Soft floating orbs */}
+        <motion.div
+          className="absolute top-[15%] left-[10%] w-[400px] h-[400px] rounded-full bg-[hsl(25,90%,80%)] opacity-30 blur-[120px]"
+          animate={{ 
+            x: [0, 30, -20, 0], 
+            y: [0, -20, 15, 0],
+            scale: [1, 1.1, 0.95, 1]
+          }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute bottom-[10%] right-[5%] w-[350px] h-[350px] rounded-full bg-[hsl(280,60%,80%)] opacity-25 blur-[100px]"
+          animate={{ 
+            x: [0, -25, 15, 0], 
+            y: [0, 20, -10, 0],
+            scale: [1, 0.9, 1.05, 1]
+          }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute top-[40%] right-[20%] w-[250px] h-[250px] rounded-full bg-[hsl(200,70%,85%)] opacity-30 blur-[80px]"
+          animate={{ 
+            x: [0, 15, -10, 0], 
+            y: [0, -15, 20, 0]
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        
+        {/* Subtle grain texture overlay */}
+        <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJhIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc1IiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2EpIi8+PC9zdmc+')]" />
 
-        {/* ═══ Foreground content with 3D tilt ═══ */}
-        <div className="container relative z-10 px-4 sm:px-6 py-16 sm:py-24 md:py-32 lg:py-40 flex items-center justify-center">
+        {/* Content */}
+        <div className="container relative z-10 px-4 sm:px-6 py-20 sm:py-32 md:py-40 lg:py-48">
           <motion.div
-            ref={heroRef}
             initial="initial"
             animate="animate"
             variants={staggerContainer}
-            style={{ rotateX, rotateY, perspective: 800 }}
-            className="max-w-4xl text-center flex flex-col items-center"
+            className="max-w-3xl mx-auto text-center flex flex-col items-center"
           >
-            {/* Badge */}
-            <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
-              <motion.div 
-                className={cn(
-                  "inline-flex items-center gap-2 px-4 py-2",
-                  "border-2 border-accent bg-accent/10",
-                  "text-sm font-bold uppercase tracking-wide cursor-default text-accent"
-                )}
-                whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px hsl(var(--foreground))" }}
-                transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              >
-                <motion.div
-                  animate={{ rotate: [0, 15, -15, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                >
-                  <Sparkles className="w-4 h-4" />
-                </motion.div>
+            {/* Subtle pill badge */}
+            <motion.div variants={fadeInUp} className="mb-8 sm:mb-10">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground/5 backdrop-blur-sm border border-foreground/10 text-sm text-foreground/60 tracking-wide">
+                <Sparkles className="w-3.5 h-3.5 text-accent" />
                 <span>{tx.hero_badge || "AI bilan ishlaydigan platforma"}</span>
-              </motion.div>
+              </div>
             </motion.div>
 
-            {/* Heading with character stagger + hover glow */}
+            {/* Heading — large, airy, modern */}
             <motion.h1 
               variants={fadeInUp}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tighter leading-[0.9] mb-6 sm:mb-8 md:mb-10 relative"
+              className="text-[clamp(2.5rem,6vw,5.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] mb-6 sm:mb-8 text-foreground/90"
             >
-              {(tx.hero_line1 || "ORZUINGIZDAGI").split("").map((char, i) => (
-                <motion.span
-                  key={`l1-${i}`}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.4 + i * 0.04, duration: 0.5 }}
-                  whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                  className="inline-block cursor-default"
-                  style={{ display: char === " " ? "inline" : "inline-block" }}
-                >
-                  {char === " " ? "\u00A0" : char}
-                </motion.span>
-              ))}
+              {tx.hero_line1 || "Orzuingizdagi"}
               <br />
-              <span>
-                {(tx.hero_line2 || "UNIVERSITETGA").split("").map((char, i) => (
-                  <motion.span
-                    key={`l2-${i}`}
-                    initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.8 + i * 0.04, duration: 0.5 }}
-                    whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                    className="inline-block cursor-default"
-                    style={{ display: char === " " ? "inline" : "inline-block" }}
-                  >
-                    {char === " " ? "\u00A0" : char}
-                  </motion.span>
-                ))}
-              </span>
+              <span className="text-foreground/50">{tx.hero_line2 || "universitetga"}</span>
               <br />
-              {(tx.hero_line3 || "YO'L OCHING").split("").map((char, i) => (
-                <motion.span
-                  key={`l3-${i}`}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 1.2 + i * 0.04, duration: 0.5 }}
-                  whileHover={{ scale: 1.15, transition: { duration: 0.15 } }}
-                  className="inline-block cursor-default"
-                  style={{ display: char === " " ? "inline" : "inline-block" }}
-                >
-                  {char === " " ? "\u00A0" : char}
-                </motion.span>
-              ))}
+              {tx.hero_line3 || "yo'l oching"}
             </motion.h1>
 
-            {/* Magnetic CTA with glow */}
-            <motion.div 
+            {/* Subtitle */}
+            <motion.p 
               variants={fadeInUp}
-              className="w-full max-w-xs sm:max-w-md relative"
+              className="text-base sm:text-lg text-foreground/45 max-w-lg mx-auto mb-10 sm:mb-14 leading-relaxed tracking-wide font-light"
             >
+              {tx.hero_subtitle || "Sun'iy intellekt yordamida universitetga qabul jarayonini osonlashtiring"}
+            </motion.p>
+
+            {/* CTA — clean, minimal */}
+            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full max-w-sm sm:max-w-none sm:w-auto">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <motion.div 
-                  ref={btnRef}
-                  onMouseMove={handleBtnMouse}
-                  onMouseLeave={() => setBtnOffset({ x: 0, y: 0 })}
-                  animate={{ x: btnOffset.x, y: btnOffset.y }}
-                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="relative"
+                <Button 
+                  size="lg" 
+                  className="w-full sm:w-auto rounded-full px-8 bg-foreground text-background hover:bg-foreground/90 shadow-lg shadow-foreground/10 transition-all duration-300 hover:shadow-xl hover:shadow-foreground/15"
                 >
-                  {/* Pulsing glow behind button */}
-                  <motion.div
-                    className="absolute inset-0 bg-foreground/10 blur-2xl rounded-full"
-                    animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
-                    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                  <Button size="xl" className="w-full group relative">
-                    {tx.hero_cta_primary || "Boshlash"}
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </motion.div>
+                  {tx.hero_cta_primary || "Boshlash"}
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+              <Link to="/pricing">
+                <Button 
+                  size="lg" 
+                  variant="ghost"
+                  className="w-full sm:w-auto rounded-full px-8 text-foreground/60 hover:text-foreground hover:bg-foreground/5 transition-all duration-300"
+                >
+                  {tx.cta_secondary || "Batafsil"}
+                </Button>
               </Link>
             </motion.div>
-
           </motion.div>
         </div>
-      </section>
 
+        {/* Bottom fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
+      </section>
       {/* Product Demo - Apple-style animated showcase */}
       <ProductDemo />
 
