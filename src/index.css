@@ -337,6 +337,32 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
+
+  /* Warm futurism hero gradient */
+  .hero-warm-gradient {
+    background: 
+      linear-gradient(
+        180deg,
+        hsl(30, 60%, 97%) 0%,
+        hsl(25, 50%, 95%) 20%,
+        hsl(280, 30%, 95%) 50%,
+        hsl(200, 40%, 96%) 75%,
+        hsl(var(--background)) 100%
+      );
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .dark .hero-warm-gradient {
+      background: 
+        linear-gradient(
+          180deg,
+          hsl(25, 30%, 8%) 0%,
+          hsl(280, 20%, 10%) 40%,
+          hsl(200, 20%, 8%) 70%,
+          hsl(var(--background)) 100%
+        );
+    }
+  }
 }
 
 /* Mobile-specific rules */
