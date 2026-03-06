@@ -73,8 +73,8 @@ export default function Index() {
   return (
     <Layout>
       {/* ═══════════════════════════════════════
-              HERO — Bauhaus geometric, bold
-             ═══════════════════════════════════════ */}
+                                HERO — Bauhaus geometric, bold
+                               ═══════════════════════════════════════ */}
       <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-background border-b-2 border-foreground">
         {/* Content */}
         <div className="container relative z-10 px-4 sm:px-6 py-20 sm:py-24 md:py-28">
