@@ -40,9 +40,6 @@ export function Header() {
           >
             <img src={edupathLogo} alt="EduPath" className="w-10 h-10 object-contain dark:invert" />
           </motion.div>
-          <span className="font-black text-xl tracking-tight uppercase hidden sm:inline">
-            EduPath
-          </span>
         </Link>
 
         {/* Desktop Navigation */}
