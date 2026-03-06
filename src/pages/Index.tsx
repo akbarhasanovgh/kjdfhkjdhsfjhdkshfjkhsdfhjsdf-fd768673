@@ -75,7 +75,7 @@ export default function Index() {
       {/* ═══════════════════════════════════════
                                 HERO — Bauhaus geometric, bold
                                ═══════════════════════════════════════ */}
-      <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-background border-b-2 border-foreground">
+      <section className="relative min-h-[100svh] flex items-start overflow-hidden bg-background border-b-2 border-foreground">
         {/* Dotted grid background with lines */}
         <div
           className="absolute inset-0 z-0"
@@ -89,7 +89,7 @@ export default function Index() {
           }}
         />
         {/* Content */}
-        <div className="container relative z-10 px-4 sm:px-6 py-20 sm:py-24 md:py-28">
+        <div className="container relative z-10 px-4 sm:px-6 pt-6 sm:pt-8 md:pt-10 pb-20">
           <motion.div
             initial="initial"
             animate="animate"
