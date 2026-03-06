@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -117,14 +118,101 @@ export default function Index() {
               Orzuingizdagi universitetingizga kirishda va umuman sifatli ta'lim olishda yordam beruvchi platforma!
             </motion.p>
 
-            {/* CTA */}
-            <motion.div variants={fadeInUp}>
-              <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <Button size="lg" className="group px-10 text-base">
-                  {tx.hero_cta_primary || "Boshlash"}
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
+            {/* CTA with scribble annotations */}
+            <motion.div variants={fadeInUp} className="relative">
+              <div
+                onMouseEnter={() => setCtaHovered(true)}
+                onMouseLeave={() => setCtaHovered(false)}
+              >
+                <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
+                  <Button size="lg" className="group px-10 text-base relative z-10">
+                    {tx.hero_cta_primary || "Boshlash"}
+                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Scribble arrows pointing to button */}
+              {/* Left scribble arrow */}
+              <motion.svg
+                initial={{ opacity: 0, pathLength: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="absolute -left-16 sm:-left-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none"
+                viewBox="0 0 56 40"
+                fill="none"
+              >
+                <motion.path
+                  d="M2 30C10 28 20 20 30 18C35 17 42 16 48 14L42 8"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+                <motion.path
+                  d="M48 14L44 22"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 0.4, ease: "easeOut" }}
+                />
+              </motion.svg>
+
+              {/* Right scribble arrow */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="absolute -right-16 sm:-right-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none"
+                viewBox="0 0 56 40"
+                fill="none"
+              >
+                <motion.path
+                  d="M54 30C46 28 36 20 26 18C21 17 14 16 8 14L14 8"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+                />
+                <motion.path
+                  d="M8 14L12 22"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 0.5, ease: "easeOut" }}
+                />
+              </motion.svg>
+
+              {/* Top scribble circle */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.2 }}
+                className="absolute left-1/2 -translate-x-1/2 -top-10 w-32 h-8 pointer-events-none"
+                viewBox="0 0 128 32"
+                fill="none"
+              >
+                <motion.path
+                  d="M10 20C20 8 40 4 64 4C88 4 108 8 118 20"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeDasharray="4 4"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+                />
+              </motion.svg>
             </motion.div>
           </motion.div>
         </div>
