@@ -284,7 +284,7 @@ export default function Index() {
                 initial={{ opacity: 0, pathLength: 0 }}
                 animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="absolute -left-16 sm:-left-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none"
+                className="absolute -left-16 sm:-left-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none hidden sm:block"
                 viewBox="0 0 56 40"
                 fill="none"
               >
@@ -314,7 +314,7 @@ export default function Index() {
                 initial={{ opacity: 0 }}
                 animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="absolute -right-16 sm:-right-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none"
+                className="absolute -right-16 sm:-right-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none hidden sm:block"
                 viewBox="0 0 56 40"
                 fill="none"
               >
