@@ -89,23 +89,28 @@ export default function Index() {
               variants={fadeInUp}
               className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-8 sm:mb-10"
             >
-              {tx.hero_line1 || "HAMMASI BIR PLATFORMADA"}
+              {tx.hero_line1 || "Hammasi"} <span className="text-primary">EDUPATH</span> da!
             </motion.h1>
 
             {/* Product Demo */}
             <motion.div 
               variants={fadeInUp}
-              className="w-full max-w-3xl mb-6 sm:mb-8"
+              className="w-full max-w-3xl mb-4 sm:mb-6"
             >
               <ProductDemo />
             </motion.div>
 
-            {/* CTA — tight, no shadow */}
+            {/* Description */}
+            <motion.p variants={fadeInUp} className="text-muted-foreground text-sm sm:text-base max-w-lg mb-6">
+              Orzuingizdagi universitetingizga kirishda va umuman sifatli ta'lim olishda yordam beruvchi platforma!
+            </motion.p>
+
+            {/* CTA */}
             <motion.div variants={fadeInUp}>
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <Button size="sm" className="group px-6">
+                <Button size="lg" className="group px-10 text-base">
                   {tx.hero_cta_primary || "Boshlash"}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
             </motion.div>
