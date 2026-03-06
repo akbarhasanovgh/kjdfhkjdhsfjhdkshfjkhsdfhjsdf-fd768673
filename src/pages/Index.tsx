@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
@@ -20,7 +20,6 @@ import {
   ArrowUpRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useRef, useState } from "react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 50 },
