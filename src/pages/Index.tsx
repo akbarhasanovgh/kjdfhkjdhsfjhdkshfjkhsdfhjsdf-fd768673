@@ -166,26 +166,6 @@ export default function Index() {
               style={{ rotateX, rotateY, perspective: 800 }}
               className="flex flex-col items-center lg:items-start text-center lg:text-left"
             >
-              {/* Badge */}
-              <motion.div variants={fadeInUp} className="mb-6 sm:mb-8">
-                <motion.div 
-                  className={cn(
-                    "inline-flex items-center gap-2 px-4 py-2",
-                    "border-2 border-accent bg-accent/10",
-                    "text-sm font-bold uppercase tracking-wide cursor-default text-accent"
-                  )}
-                  whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px hsl(var(--foreground))" }}
-                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                >
-                  <motion.div
-                    animate={{ rotate: [0, 15, -15, 0] }}
-                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                  </motion.div>
-                  <span>{tx.hero_badge || "AI bilan ishlaydigan platforma"}</span>
-                </motion.div>
-              </motion.div>
 
               {/* Heading */}
               <motion.h1 
