@@ -13,13 +13,7 @@ import {
   GraduationCap, 
   Target, 
   Users, 
-  Sparkles,
   Brain,
-  BookOpen,
-  Globe,
-  Zap,
-  Shield,
-  TrendingUp,
   ArrowUpRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
