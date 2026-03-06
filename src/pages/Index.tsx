@@ -151,7 +151,7 @@ export default function Index() {
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")` }} />
 
         {/* ═══ Foreground content ═══ */}
-        <div className="container relative z-10 px-4 sm:px-6 py-16 sm:py-20 md:py-24 lg:py-28">
+        <div className="container relative z-10 px-4 sm:px-6 py-8 sm:py-12 md:py-16 lg:py-20">
           <motion.div
             ref={heroRef}
             initial="initial"
@@ -163,18 +163,10 @@ export default function Index() {
             {/* Product Demo as main hero element */}
             <motion.div 
               variants={fadeInUp}
-              className="w-full max-w-5xl mb-8 sm:mb-10"
+              className="w-full max-w-6xl mb-8 sm:mb-10"
             >
               <ProductDemo />
             </motion.div>
-
-            {/* Subtitle */}
-            <motion.p 
-              variants={fadeInUp}
-              className="text-muted-foreground text-base sm:text-lg max-w-lg mb-8 leading-relaxed"
-            >
-              {tx.hero_subtitle || "SAT, IELTS tayyorgarlik, universitetlar, grantlar — barchasi bitta platformada."}
-            </motion.p>
 
             {/* CTA */}
             <motion.div 
