@@ -76,12 +76,16 @@ export default function Index() {
                                 HERO — Bauhaus geometric, bold
                                ═══════════════════════════════════════ */}
       <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-background border-b-2 border-foreground">
-        {/* Dotted background */}
+        {/* Dotted grid background with lines */}
         <div
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: 'radial-gradient(circle, hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
+            backgroundImage: `
+              radial-gradient(circle, hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px),
+              linear-gradient(hsl(var(--muted-foreground) / 0.07) 1px, transparent 1px),
+              linear-gradient(90deg, hsl(var(--muted-foreground) / 0.07) 1px, transparent 1px)
+            `,
+            backgroundSize: '24px 24px, 24px 24px, 24px 24px',
           }}
         />
         {/* Content */}
