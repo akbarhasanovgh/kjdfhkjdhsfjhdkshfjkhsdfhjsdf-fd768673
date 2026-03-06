@@ -176,7 +176,7 @@ export default function Index() {
       <ProductDemo />
 
       {/* Features Section */}
-      <section className="section-padding-sm sm:section-padding border-t-2 border-foreground bg-secondary">
+      <section className="section-padding-sm sm:section-padding">
         <div className="container px-4 sm:px-6">
           <motion.div
             initial="initial"
@@ -185,58 +185,35 @@ export default function Index() {
             variants={staggerContainer}
           >
             {/* Section Header */}
-            <motion.div variants={fadeInUp} className="mb-8 sm:mb-12 md:mb-20">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
-                  <h2 className="text-headline">
-                    {tx.features_heading_line1 || "MUVAFFAQIYAT"}
-                    <br />
-                    {tx.features_heading_line2 || "UCHUN KERAK"}
-                    <br />
-                    <span>{tx.features_heading_line3 || "BO'LGAN HAMMA NARSA"}</span>
-                  </h2>
-                </div>
-                <p className="text-muted-foreground max-w-md leading-relaxed md:text-right">
-                  {tx.features_description || "Universitetga qabul jarayonining har bir bosqichida sizga yo'ldosh bo'ladigan vositalar."}
-                </p>
-              </div>
+            <motion.div variants={fadeInUp} className="mb-8 sm:mb-12 md:mb-20 text-center max-w-2xl mx-auto">
+              <p className="text-sm font-medium uppercase tracking-[0.15em] text-foreground/40 mb-4">{tx.features_label || "Imkoniyatlar"}</p>
+              <h2 className="text-[clamp(1.75rem,4vw,3.5rem)] font-semibold tracking-[-0.02em] leading-[1.1] text-foreground/85">
+                {tx.features_heading_line1 || "Muvaffaqiyat uchun"}
+                <br />
+                <span className="text-foreground/45">{tx.features_heading_line3 || "kerak bo'lgan hamma narsa"}</span>
+              </h2>
             </motion.div>
 
             {/* Feature Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
               {features.map((feature, i) => (
                 <motion.div
                   key={feature.title}
                   variants={fadeInUp}
-                  whileHover={{ y: -8 }}
-                  transition={{ type: "spring", stiffness: 400 }}
+                  whileHover={{ y: -4, transition: { duration: 0.3 } }}
                   className="group"
                 >
-                  <div className={cn(
-                    "p-5 sm:p-6 md:p-8 lg:p-10 h-full",
-                    "bg-card border-2 border-foreground",
-                    "hover:shadow-brutal transition-all duration-300"
-                  )}>
+                  <div className="p-6 sm:p-8 h-full rounded-2xl bg-foreground/[0.02] border border-foreground/[0.06] hover:bg-foreground/[0.04] hover:border-foreground/[0.1] transition-all duration-500">
                     {/* Icon */}
                     <div className={cn(
-                      "w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-4 sm:mb-6",
-                      "flex items-center justify-center",
-                      feature.color,
-                      "transition-transform duration-300 group-hover:scale-110"
+                      "w-10 h-10 sm:w-12 sm:h-12 mb-5 rounded-xl flex items-center justify-center",
+                      feature.color, "opacity-80"
                     )}>
-                      <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 text-background" />
+                      <feature.icon className="w-5 h-5 sm:w-6 sm:h-6 text-background" />
                     </div>
 
-                    {/* Content */}
-                    <h3 className="text-base sm:text-xl md:text-2xl font-bold uppercase tracking-tight mb-2 sm:mb-3">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">{feature.description}</p>
-
-                    {/* Arrow */}
-                    <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
-                      <span>{tx.feature_learn_more || "Batafsil"}</span>
-                      <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                    </div>
+                    <h3 className="text-base sm:text-lg font-medium tracking-tight mb-2 text-foreground/80">{feature.title}</h3>
+                    <p className="text-sm text-foreground/40 leading-relaxed">{feature.description}</p>
                   </div>
                 </motion.div>
               ))}
@@ -246,9 +223,9 @@ export default function Index() {
       </section>
 
       {/* Benefits Section */}
-      <section className="section-padding-sm sm:section-padding border-t-2 border-foreground relative overflow-hidden">
-        {/* Geometric accent */}
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-foreground/5 hidden lg:block" />
+      <section className="section-padding-sm sm:section-padding relative overflow-hidden">
+        {/* Soft atmospheric glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[hsl(25,80%,90%)] opacity-20 blur-[150px] pointer-events-none" />
         
         <div className="container px-4 sm:px-6 relative">
           <motion.div
@@ -257,54 +234,47 @@ export default function Index() {
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20">
+            <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20 items-center">
               {/* Left Content */}
               <motion.div variants={fadeInUp}>
-                <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
-                <h2 className="text-headline mb-6">
-                  {tx.benefits_heading_line1 || "MAQSADGA"}
+                <p className="text-sm font-medium uppercase tracking-[0.15em] text-foreground/40 mb-4">{tx.benefits_label || "Nega EduPath"}</p>
+                <h2 className="text-[clamp(1.75rem,4vw,3.5rem)] font-semibold tracking-[-0.02em] leading-[1.1] mb-6 text-foreground/85">
+                  {tx.benefits_heading_line1 || "Maqsadga"}
                   <br />
-                  <span>{tx.benefits_heading_line2 || "INTILUVCHI"}</span>
+                  <span className="text-foreground/45">{tx.benefits_heading_line2 || "intiluvchi"}</span>
                   <br />
-                  {tx.benefits_heading_line3 || "O'QUVCHILAR UCHUN"}
+                  {tx.benefits_heading_line3 || "o'quvchilar uchun"}
                 </h2>
-                <p className="text-base sm:text-lg text-muted-foreground mb-8 sm:mb-10 leading-relaxed max-w-md">
+                <p className="text-base text-foreground/40 mb-8 leading-relaxed max-w-md">
                   {tx.benefits_description || "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
                 </p>
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                  <Button size="lg">
+                  <Button size="lg" className="rounded-full px-8">
                     {tx.benefits_cta || "Boshlash"}
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight className="w-4 h-4 ml-1" />
                   </Button>
                 </Link>
               </motion.div>
 
               {/* Right - Benefit Cards */}
-              <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-3">
                 {[
-                  { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-accent" },
-                  { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-[hsl(210,85%,55%)]" },
-                  { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-[hsl(160,70%,45%)]" },
-                ].map((benefit, i) => (
+                  { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling" },
+                  { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan" },
+                  { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating" },
+                ].map((benefit) => (
                   <motion.div
                     key={benefit.title}
                     variants={fadeInUp}
-                    whileHover={{ x: 8 }}
-                    className={cn(
-                      "flex items-start gap-3 sm:gap-5 p-4 sm:p-6",
-                      "bg-card border-2 border-foreground",
-                      "hover:shadow-brutal-sm transition-all duration-300"
-                    )}
+                    whileHover={{ x: 4, transition: { duration: 0.3 } }}
+                    className="flex items-start gap-4 p-5 rounded-xl bg-foreground/[0.02] border border-foreground/[0.06] hover:bg-foreground/[0.04] transition-all duration-500"
                   >
-                    <div className={cn(
-                      "w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0",
-                      benefit.color
-                    )}>
-                      <benefit.icon className="w-5 h-5 sm:w-6 sm:h-6 text-background" />
+                    <div className="w-10 h-10 rounded-lg bg-foreground/[0.06] flex items-center justify-center shrink-0">
+                      <benefit.icon className="w-5 h-5 text-foreground/50" />
                     </div>
                     <div>
-                      <h3 className="font-bold uppercase tracking-tight mb-1">{benefit.title}</h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">{benefit.description}</p>
+                      <h3 className="font-medium tracking-tight mb-1 text-foreground/80">{benefit.title}</h3>
+                      <p className="text-foreground/40 text-sm leading-relaxed">{benefit.description}</p>
                     </div>
                   </motion.div>
                 ))}
@@ -315,44 +285,46 @@ export default function Index() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding-sm sm:section-padding border-t-2 border-foreground bg-foreground text-background relative overflow-hidden">
-        {/* Subtle color accents in CTA */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-[hsl(210,85%,55%)]/15 blur-[100px] pointer-events-none" />
-        <div className="container px-4 sm:px-6">
+      <section className="section-padding-sm sm:section-padding relative overflow-hidden">
+        {/* Warm gradient background for CTA */}
+        <div className="absolute inset-0 hero-warm-gradient opacity-60" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[hsl(280,60%,85%)] opacity-20 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-[hsl(25,80%,85%)] opacity-20 blur-[100px] pointer-events-none" />
+        
+        <div className="container px-4 sm:px-6 relative">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="max-w-4xl mx-auto text-center"
+            transition={{ duration: 0.8 }}
+            className="max-w-2xl mx-auto text-center"
           >
-            <div className="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-6 sm:mb-10">
-              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain invert" />
+            <div className="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-8">
+              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-12 sm:h-12 object-contain" />
             </div>
-            <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-background">
-              {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
+            <h2 className="text-[clamp(1.75rem,4vw,3.5rem)] font-semibold tracking-[-0.02em] leading-[1.1] mb-5 text-foreground/85">
+              {tx.cta_heading_line1 || "Universitetingizni"}
               <br />
-              <span>{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
+              <span className="text-foreground/45">{tx.cta_heading_line2 || "topishga tayyormisiz?"}</span>
             </h2>
-            <p className="text-sm sm:text-lg text-background/70 mb-8 sm:mb-12 max-w-xl mx-auto">
+            <p className="text-base text-foreground/40 mb-10 max-w-lg mx-auto leading-relaxed">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <Button 
                   size="lg" 
-                  className="bg-background text-foreground border-background hover:bg-transparent hover:text-background w-full sm:w-auto"
+                  className="rounded-full px-8 bg-foreground text-background hover:bg-foreground/90 w-full sm:w-auto"
                 >
                   {tx.cta_primary || "Boshlash"}
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
               </Link>
               <Link to="/pricing">
                 <Button 
                   size="lg" 
-                  variant="outline"
-                  className="border-background text-background hover:bg-background hover:text-foreground w-full sm:w-auto"
+                  variant="ghost"
+                  className="rounded-full px-8 text-foreground/60 hover:text-foreground w-full sm:w-auto"
                 >
                   {tx.cta_secondary || "Obuna rejalarini ko'rish"}
                 </Button>
