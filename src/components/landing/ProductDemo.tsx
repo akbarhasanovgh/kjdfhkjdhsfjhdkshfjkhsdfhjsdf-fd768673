@@ -16,7 +16,6 @@ const scenes = [
   { id: "battle", icon: Swords, label: "Battle", color: "bg-[hsl(280,70%,60%)]", description: "Real-time bilim bellashuvi" },
   { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
   { id: "notebook", icon: Notebook, label: "Daftar", color: "bg-accent", description: "Qaydlar va vazifalar" },
-  { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-blue-brand", description: "Video darslar" },
 ];
 
 const SCENE_DURATION = 4000;
@@ -248,7 +247,7 @@ function CoursesScene() {
 const sceneComponents: Record<string, () => JSX.Element> = {
   "dashboard": DashboardScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
   "universities": UniversitiesScene, "battle": BattleScene, "scholarships": ScholarshipsScene,
-  "notebook": NotebookScene, "courses": CoursesScene,
+  "notebook": NotebookScene,
 };
 
 /* ══════════════════════════════════════════════
