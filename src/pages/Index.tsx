@@ -41,16 +41,7 @@ export default function Index() {
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
 
-  // Magnetic button
-  const [btnOffset, setBtnOffset] = useState({ x: 0, y: 0 });
-  const btnRef = useRef<HTMLDivElement>(null);
-  const handleBtnMouse = (e: React.MouseEvent) => {
-    const rect = btnRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = (e.clientX - rect.left - rect.width / 2) * 0.3;
-    const y = (e.clientY - rect.top - rect.height / 2) * 0.3;
-    setBtnOffset({ x, y });
-  };
+
 
   const features = [
     { 
