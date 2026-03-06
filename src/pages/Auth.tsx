@@ -158,12 +158,12 @@ export default function AuthPage() {
     <div className="min-h-screen flex bg-background">
       {/* Left Panel - Colorful Abstract Illustration */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-[hsl(25,95%,53%)] overflow-hidden">
-        {/* Colorful geometric blocks */}
-        <div className="absolute top-0 left-0 w-full h-1/3 bg-[hsl(25,95%,53%)]" />
-        <div className="absolute top-[33%] left-0 w-1/2 h-1/3 bg-[hsl(350,80%,60%)]" />
-        <div className="absolute top-[33%] right-0 w-1/2 h-1/3 bg-[hsl(210,85%,55%)]" />
-        <div className="absolute bottom-0 left-0 w-2/3 h-1/3 bg-[hsl(45,95%,60%)]" />
-        <div className="absolute bottom-0 right-0 w-1/3 h-1/3 bg-[hsl(160,70%,45%)]" />
+        {/* Colorful geometric blocks - overlapping to avoid gaps */}
+        <div className="absolute top-0 left-0 w-full h-[34%] bg-[hsl(25,95%,53%)]" />
+        <div className="absolute top-[33%] left-0 w-[51%] h-[34%] bg-[hsl(350,80%,60%)]" />
+        <div className="absolute top-[33%] right-0 w-[51%] h-[34%] bg-[hsl(210,85%,55%)]" />
+        <div className="absolute bottom-0 left-0 w-[67%] h-[34%] bg-[hsl(45,95%,60%)]" />
+        <div className="absolute bottom-0 right-0 w-[34%] h-[34%] bg-[hsl(160,70%,45%)]" />
 
         {/* Floating shapes */}
         <motion.div
