@@ -390,7 +390,7 @@ export default function MockTestsPage() {
                 className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
                 onClick={() => setView("cb-english")}
               >
-                <div className="h-3 bg-green-brand" />
+                <div className="h-3 bg-coral" />
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT English</CardTitle>
@@ -409,7 +409,7 @@ export default function MockTestsPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-end text-sm font-bold text-green-brand group-hover:translate-x-1 transition-transform">
+                  <div className="flex items-center justify-end text-sm font-bold text-coral group-hover:translate-x-1 transition-transform">
                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
