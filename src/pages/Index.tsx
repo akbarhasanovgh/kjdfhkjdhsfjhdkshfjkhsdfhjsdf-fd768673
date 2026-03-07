@@ -101,7 +101,7 @@ export default function Index() {
             {/* Heading above demo */}
             <motion.h1
               variants={fadeInUp}
-              className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tight mb-6 sm:mb-10 text-center relative">
+              className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-6 sm:mb-10 text-center relative">
               <span className="block relative inline-block">
                 O'ZBEKISTONNING{" "}
                 <span className="relative inline-block">
@@ -377,7 +377,7 @@ export default function Index() {
             <motion.div variants={fadeInUp} className="mb-8 sm:mb-12 md:mb-20">
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
+                  <p className="text-base sm:text-lg font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
                   <h2 className="text-headline">
                     {tx.features_heading_line1 || "MUVAFFAQIYAT"}
                     <br />
@@ -444,7 +444,7 @@ export default function Index() {
             
             <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20">
               <motion.div variants={fadeInUp}>
-                <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
+                <p className="text-base sm:text-lg font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
                 <h2 className="text-headline mb-6">
                   {tx.benefits_heading_line1 || "MAQSADGA"}
                   <br />
