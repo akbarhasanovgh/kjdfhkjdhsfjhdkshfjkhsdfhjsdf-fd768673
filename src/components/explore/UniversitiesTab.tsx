@@ -85,7 +85,7 @@ const UniversityCard = memo(function UniversityCard({
                 <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </Button>
             ) : (
-              <Button variant="outline" size="sm" className="w-full border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground" asChild>
+              <Button size="sm" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" asChild>
                 <Link to="/pricing">
                   <Crown className="h-4 w-4 mr-2" />
                   ROADMAP OLISH
@@ -191,7 +191,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col gap-3">
             <div className="relative">
               <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
-              <Input placeholder={t("universities.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base" />
+              <Input placeholder={t("universities.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base border-foreground/20 focus:border-foreground focus:shadow-sm transition-all" />
             </div>
             <div className="flex gap-2 sm:gap-3">
               <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>

@@ -221,7 +221,7 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="min-h-screen">
-          <div className="bg-green-brand border-b-4 border-foreground">
+          <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
               <div className="flex items-center gap-4">
                 <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
@@ -282,7 +282,7 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="min-h-screen">
-          <div className="bg-coral border-b-4 border-foreground">
+          <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
               <div className="flex items-center gap-4">
                 <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
@@ -352,7 +352,7 @@ export default function MockTestsPage() {
       {premiumDialog}
       <div className="min-h-screen">
         {/* Header */}
-        <div className="bg-coral border-b-4 border-foreground">
+        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
           <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -361,12 +361,12 @@ export default function MockTestsPage() {
               className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
             >
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <FileText className="h-8 w-8 text-white" />
+                 <div className="w-16 h-16 bg-white border-2 border-foreground flex items-center justify-center shrink-0">
+                   <FileText className="h-8 w-8 text-accent" />
                 </div>
                 <div>
-                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground uppercase tracking-tight">{pt("title", "Testlar")}</h1>
-                   <p className="text-foreground/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
+                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight">{pt("title", "Testlar")}</h1>
+                   <p className="text-white/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
                 </div>
               </div>
               <Button
@@ -394,7 +394,7 @@ export default function MockTestsPage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT English</CardTitle>
-                    <Badge className="bg-green-brand/20 text-green-brand font-black text-xs border-0 px-2 py-0.5">
+                    <Badge className="bg-accent/15 text-accent font-black text-xs border-0 px-2 py-0.5">
                       <GraduationCap className="h-3 w-3 mr-1" /> College Board
                     </Badge>
                   </div>
@@ -426,7 +426,7 @@ export default function MockTestsPage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
-                    <Badge className="bg-coral/20 text-coral font-black text-xs border-0 px-2 py-0.5">
+                    <Badge className="bg-accent/15 text-accent font-black text-xs border-0 px-2 py-0.5">
                       <GraduationCap className="h-3 w-3 mr-1" /> College Board
                     </Badge>
                   </div>

@@ -38,16 +38,6 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
-// Color accent for each section - Bauhaus palette
-const sectionColors = {
-  explore: "bg-blue-brand",
-  tools: "bg-pink-brand",
-  learning: "bg-green-brand",
-  interactive: "bg-coral",
-  upgrade: "bg-yellow-brand",
-  account: "bg-accent",
-};
-
 export function AppSidebar() {
   const { t } = useTranslation();
   const pt = usePT("nav");
@@ -80,8 +70,8 @@ export function AppSidebar() {
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
-  const renderMenuItems = (items: typeof exploreItems, accentColor: string) =>
-    items.map((item, index) => {
+  const renderMenuItems = (items: typeof exploreItems) =>
+    items.map((item) => {
       const active = isActive(item.url);
       return (
         <SidebarMenuItem key={item.url}>
@@ -100,11 +90,11 @@ export function AppSidebar() {
                   : "text-foreground/70 hover:text-foreground hover:bg-secondary"
               )}
             >
-              {/* Geometric accent indicator */}
+              {/* Accent indicator */}
               {active && (
                 <motion.div 
                   layoutId="activeIndicator"
-                  className={cn("absolute left-0 top-0 bottom-0 w-1", accentColor)}
+                  className="absolute left-0 top-0 bottom-0 w-1 bg-accent"
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
@@ -122,12 +112,12 @@ export function AppSidebar() {
                 <span className="text-sm uppercase tracking-wide font-bold">{item.title}</span>
               )}
               
-              {/* Hover geometric accent */}
+              {/* Hover accent */}
               {!active && (
                 <div className={cn(
                   "absolute right-0 top-0 w-0 h-full transition-all duration-200",
                   "group-hover/item:w-1",
-                  accentColor
+                  "bg-accent"
                 )} />
               )}
             </NavLink>
@@ -136,23 +126,17 @@ export function AppSidebar() {
       );
     });
 
-  const renderSection = (
-    label: string, 
-    items: typeof exploreItems, 
-    colorKey: keyof typeof sectionColors
-  ) => (
+  const renderSection = (label: string, items: typeof exploreItems) => (
     <SidebarGroup className="mb-1">
       <SidebarGroupLabel className={cn(
         "flex items-center gap-2 px-3 mb-2",
         "text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground"
       )}>
-        {/* Geometric label accent */}
-        <div className={cn("w-2 h-2", sectionColors[colorKey])} />
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu className="space-y-0.5">
-          {renderMenuItems(items, sectionColors[colorKey])}
+          {renderMenuItems(items)}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
@@ -206,7 +190,7 @@ export function AppSidebar() {
                   "group"
                 )}
               >
-                <div className="w-6 h-6 bg-yellow-brand/20 flex items-center justify-center group-hover:bg-yellow-brand transition-colors">
+                <div className="w-6 h-6 bg-accent/20 flex items-center justify-center group-hover:bg-accent transition-colors">
                   <Search className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-sm font-bold">{t("common.search")}...</span>
@@ -222,31 +206,31 @@ export function AppSidebar() {
           </div>
         )}
 
-        {/* Navigation Sections */}
-        {renderSection(t("nav.explore"), exploreItems, "explore")}
-        {renderSection(t("nav.tools"), toolsItems, "tools")}
-        {renderSection(t("nav.learning"), learningItems, "learning")}
-        {renderSection("INTERAKTIV", interactiveItems, "interactive")}
+        {/* Navigation Sections — no colored dots */}
+        {renderSection(t("nav.explore"), exploreItems)}
+        {renderSection(t("nav.tools"), toolsItems)}
+        {renderSection(t("nav.learning"), learningItems)}
+        {renderSection("INTERAKTIV", interactiveItems)}
         
       </SidebarContent>
 
-      {/* Bauhaus Footer */}
+      {/* Footer with better avatar spacing */}
       <SidebarFooter className="p-0 border-t-2 border-foreground mt-auto">
         {user ? (
           <button
             onClick={() => navigate("/profile")}
             className={cn(
-              "w-full flex items-center gap-3 p-3 text-left",
+              "w-full flex items-center gap-3 p-4 text-left",
               "hover:bg-secondary transition-colors duration-200",
               "group cursor-pointer",
-              collapsed && "justify-center"
+              collapsed && "justify-center p-3"
             )}
           >
-            <Avatar className="h-9 w-9 border-2 border-foreground shrink-0">
+            <Avatar className="h-10 w-10 border-2 border-foreground shrink-0">
               {profile?.avatar_url ? (
                 <AvatarImage src={profile.avatar_url} alt={profileName} />
               ) : null}
-              <AvatarFallback className="bg-coral text-background font-black text-sm">
+              <AvatarFallback className="bg-accent text-accent-foreground font-black text-sm">
                 {profileInitial}
               </AvatarFallback>
             </Avatar>
@@ -267,11 +251,11 @@ export function AppSidebar() {
                   "w-full font-black uppercase tracking-wide",
                   "bg-foreground text-background",
                   "border-2 border-foreground",
-                  "hover:bg-coral hover:border-coral",
+                  "hover:bg-accent hover:border-accent",
                   "transition-all duration-200",
                   "group relative overflow-hidden"
                 )}>
-                  <div className="absolute inset-0 bg-coral translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
+                  <div className="absolute inset-0 bg-accent translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
                   <span className="relative z-10 flex items-center">
                     {t("nav.login")}
                     <ArrowUpRight className="w-4 h-4 ml-2" />
@@ -280,12 +264,7 @@ export function AppSidebar() {
               </Link>
             ) : (
               <div className="flex justify-center">
-                <div className="grid grid-cols-2 gap-0.5 w-6 h-6">
-                  <div className="bg-coral" />
-                  <div className="bg-blue-brand" />
-                  <div className="bg-yellow-brand" />
-                  <div className="bg-foreground" />
-                </div>
+                <div className="w-8 h-8 bg-accent rounded-sm" />
               </div>
             )}
           </div>

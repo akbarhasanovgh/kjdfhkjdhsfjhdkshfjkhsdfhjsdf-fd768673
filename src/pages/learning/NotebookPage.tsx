@@ -411,7 +411,7 @@ ${plainTextEssay}
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-secondary/50">
       {/* Header */}
-      <div className="p-4 border-b-2 border-foreground bg-accent">
+      <div className="p-4 border-b-2 border-foreground bg-secondary">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-foreground flex items-center justify-center">
@@ -753,8 +753,8 @@ ${plainTextEssay}
                     Qaydlarni ochish
                   </Button>
                 )}
-                <div className="w-24 h-24 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-                  <FileText className="h-12 w-12 text-foreground" />
+                <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
+                  <FileText className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <p className="text-lg font-black uppercase tracking-tight mb-2 text-foreground">
                   Qayd tanlang yoki yangi yarating
