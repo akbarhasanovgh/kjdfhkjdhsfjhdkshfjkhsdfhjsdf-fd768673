@@ -4,105 +4,150 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { useNavigate, Link } from "react-router-dom";
 import { useUniversities, University } from "@/hooks/useUniversities";
 import { useSubscription } from "@/hooks/useSubscription";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight, Play } from "lucide-react";
+import { Search, ExternalLink, MapPin, Building2, Crown, Sparkles, ArrowUpRight } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 
+// Bauhaus color palette for cards — rotating geometric accents
+const CARD_ACCENTS = [
+  { color: "bg-coral", shape: "rounded-full" },
+  { color: "bg-blue-brand", shape: "" },
+  { color: "bg-yellow-brand", shape: "rounded-full" },
+  { color: "bg-green-brand", shape: "" },
+  { color: "bg-pink-brand", shape: "rounded-full" },
+];
+
 const UniversityCard = memo(function UniversityCard({
   uni, index, isPremium, onGetRoadmap, t
 }: { uni: University; index: number; isPremium: boolean; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
+  const accent = CARD_ACCENTS[index % CARD_ACCENTS.length];
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.02, 0.2), duration: 0.3 }}
-      whileHover={{ y: -6 }}
+      transition={{
+        delay: Math.min(index * 0.03, 0.3),
+        duration: 0.5,
+        ease: [0.25, 0.46, 0.45, 0.94]
+      }}
     >
-      <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-        <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <CardTitle className="text-base font-bold uppercase tracking-tight leading-snug line-clamp-2">
-                {uni.name}
-              </CardTitle>
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{uni.city}, {uni.country}</span>
+      <motion.div
+        whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+        className="group"
+      >
+        <div className="bg-card border border-border h-full relative overflow-hidden transition-shadow duration-300 hover:shadow-lg">
+          {/* Bauhaus geometric accent — small shape in corner */}
+          <motion.div
+            className={cn("absolute top-0 right-0 w-8 h-8 opacity-20 group-hover:opacity-40 transition-opacity duration-500", accent.color, accent.shape)}
+            whileHover={{ scale: 1.5 }}
+          />
+
+          {/* Header */}
+          <div className="p-5 pb-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[15px] font-bold tracking-tight leading-snug line-clamp-2">
+                  {uni.name}
+                </h3>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1.5">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{uni.city}, {uni.country}</span>
+                </div>
               </div>
+              {uni.ranking && (
+                <div className="flex items-center gap-1 shrink-0">
+                  <span className="text-xs text-muted-foreground font-medium">#</span>
+                  <span className="text-lg font-black tracking-tighter">{uni.ranking}</span>
+                </div>
+              )}
             </div>
-            {uni.ranking && (
-              <Badge className="shrink-0 bg-foreground text-background font-black">
-                #{uni.ranking}
-              </Badge>
-            )}
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4 p-5">
-          <div className="flex flex-wrap gap-1.5">
-            {uni.popular_fields?.slice(0, 3).map((f) => (
-              <Badge key={f} variant="secondary" className="text-xs">{f}</Badge>
-            ))}
+
+          {/* Thin separator with accent */}
+          <div className="mx-5 flex items-center gap-2">
+            <div className={cn("w-3 h-[2px]", accent.color)} />
+            <div className="flex-1 h-px bg-border" />
           </div>
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            {uni.sat_min && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">SAT Min</p>
-                <p className="font-black text-lg">{uni.sat_min}+</p>
+
+          {/* Stats */}
+          <div className="p-5 pt-3 space-y-3">
+            {uni.popular_fields && uni.popular_fields.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {uni.popular_fields.slice(0, 3).map((f) => (
+                  <span key={f} className="text-[11px] text-muted-foreground bg-secondary px-2 py-0.5 font-medium">
+                    {f}
+                  </span>
+                ))}
               </div>
             )}
-            {uni.ielts_min && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">IELTS</p>
-                <p className="font-black text-lg">{uni.ielts_min}+</p>
-              </div>
-            )}
-            {uni.acceptance_rate && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">QABUL</p>
-                <p className="font-black text-lg">{uni.acceptance_rate}%</p>
-              </div>
-            )}
-            {uni.tuition_usd && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">TO'LOV</p>
-                <p className="font-black text-lg">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
-              </div>
-            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              {uni.sat_min && (
+                <div className="text-center py-2 bg-secondary/60">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">SAT</p>
+                  <p className="text-sm font-black">{uni.sat_min}+</p>
+                </div>
+              )}
+              {uni.ielts_min && (
+                <div className="text-center py-2 bg-secondary/60">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">IELTS</p>
+                  <p className="text-sm font-black">{uni.ielts_min}+</p>
+                </div>
+              )}
+              {uni.acceptance_rate && (
+                <div className="text-center py-2 bg-secondary/60">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Qabul</p>
+                  <p className="text-sm font-black">{uni.acceptance_rate}%</p>
+                </div>
+              )}
+              {uni.tuition_usd && (
+                <div className="text-center py-2 bg-secondary/60">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">To'lov</p>
+                  <p className="text-sm font-black">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
+                </div>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-col gap-1.5 pt-1">
+              {isPremium ? (
+                <Button
+                  size="sm"
+                  className="w-full gap-2 bg-foreground text-background hover:bg-foreground/90 group/btn h-9"
+                  onClick={() => onGetRoadmap(uni.name)}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span className="text-xs font-bold">Roadmap olish</span>
+                  <ArrowUpRight className="h-3 w-3 ml-auto opacity-0 group-hover/btn:opacity-100 transition-opacity" />
+                </Button>
+              ) : (
+                <Button size="sm" className="w-full bg-accent text-accent-foreground hover:bg-accent/90 h-9" asChild>
+                  <Link to="/pricing">
+                    <Crown className="h-3.5 w-3.5 mr-1.5" />
+                    <span className="text-xs font-bold">ROADMAP OLISH</span>
+                  </Link>
+                </Button>
+              )}
+              {uni.website && (
+                <Button variant="ghost" size="sm" className="w-full text-xs text-muted-foreground hover:text-foreground h-8" asChild>
+                  <a href={uni.website} target="_blank" rel="noopener noreferrer">
+                    {t("universities.visitWebsite")}
+                    <ExternalLink className="h-3 w-3 ml-1" />
+                  </a>
+                </Button>
+              )}
+            </div>
           </div>
-          <div className="flex flex-col gap-2 pt-2">
-            {isPremium ? (
-              <Button size="sm" className="w-full group/btn" onClick={() => onGetRoadmap(uni.name)}>
-                <Sparkles className="h-4 w-4 mr-2" />
-                Roadmap olish
-                <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-              </Button>
-            ) : (
-              <Button size="sm" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" asChild>
-                <Link to="/pricing">
-                  <Crown className="h-4 w-4 mr-2" />
-                  ROADMAP OLISH
-                </Link>
-              </Button>
-            )}
-            {uni.website && (
-              <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground" asChild>
-                <a href={uni.website} target="_blank" rel="noopener noreferrer">
-                  {t("universities.visitWebsite")}
-                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
-                </a>
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </motion.div>
     </motion.div>
   );
 });
@@ -185,17 +230,27 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
 
   return (
     <div>
-      {/* Filters */}
-      <div className="border-b-2 border-foreground bg-secondary">
-        <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
-              <Input placeholder={t("universities.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base border-foreground/20 focus:border-foreground focus:shadow-sm transition-all" />
+      {/* Clean filter bar */}
+      <div className="border-b border-border bg-secondary/30">
+        <div className="p-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex flex-col sm:flex-row gap-3"
+          >
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={t("universities.searchPlaceholder")}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 h-10 text-sm border-border bg-background focus:ring-1 focus:ring-foreground/20"
+              />
             </div>
-            <div className="flex gap-2 sm:gap-3">
+            <div className="flex gap-2">
               <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-                <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
+                <SelectTrigger className="w-full sm:w-[160px] h-10 text-sm bg-background">
                   <SelectValue placeholder={t("universities.allCountries")} />
                 </SelectTrigger>
                 <SelectContent className="z-50 bg-popover max-h-[50vh]">
@@ -204,7 +259,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                 </SelectContent>
               </Select>
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
+                <SelectTrigger className="w-full sm:w-[140px] h-10 text-sm bg-background">
                   <SelectValue placeholder={t("universities.ranking")} />
                 </SelectTrigger>
                 <SelectContent className="z-50 bg-popover">
@@ -219,34 +274,45 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
       </div>
 
       {/* Content */}
-      <div className="p-3 sm:p-4 lg:p-6 xl:p-10 max-w-7xl mx-auto">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="flex items-center justify-between mb-4 sm:mb-6">
-          <p className="text-xs sm:text-sm text-muted-foreground font-bold uppercase tracking-wide">
-            {filteredUniversities?.length || 0} Universitetlar
-          </p>
-        </motion.div>
+      <div className="p-4 sm:px-6 lg:px-10 max-w-7xl mx-auto py-6">
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="text-xs text-muted-foreground font-medium mb-5"
+        >
+          {filteredUniversities?.length || 0} universitetlar topildi
+        </motion.p>
 
         {isLoading ? (
           <LogoLoader />
         ) : visibleUniversities.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-4">
               {visibleUniversities.map((uni, i) => (
                 <UniversityCard key={uni.id} uni={uni} index={i} isPremium={isPremium} onGetRoadmap={handleGetRoadmap} t={t} />
               ))}
             </div>
             {hasMore && (
-              <div ref={loadMoreRef} className="flex items-center justify-center py-6 sm:py-8">
-                <div className="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+              <div ref={loadMoreRef} className="flex items-center justify-center py-8">
+                <motion.div
+                  className="flex gap-2"
+                  animate={{ opacity: [0.4, 1, 0.4] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  <div className="w-2 h-2 rounded-full bg-coral" />
+                  <div className="w-2 h-2 bg-blue-brand" />
+                  <div className="w-2 h-2 rounded-full bg-yellow-brand" />
+                </motion.div>
               </div>
             )}
           </>
         ) : (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12 sm:py-20">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Building2 className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-20">
+            <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
+              <Building2 className="h-8 w-8 text-muted-foreground/40" />
             </div>
-            <p className="font-bold uppercase tracking-tight text-base sm:text-lg mb-2">Universitetlar topilmadi</p>
+            <p className="font-bold tracking-tight mb-1">Universitetlar topilmadi</p>
             <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>
           </motion.div>
         )}
