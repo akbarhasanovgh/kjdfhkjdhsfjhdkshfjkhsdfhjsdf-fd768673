@@ -98,16 +98,16 @@ ENGAGEMENT RULES:
 
   return (
     <div>
-      {/* Clean filter bar */}
-      <div className="border-b border-border bg-secondary/30">
-        <div className="p-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col sm:flex-row gap-3">
+      {/* Filters */}
+      <div className="border-b-2 border-foreground bg-secondary">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder={t("scholarships.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 h-10 text-sm border-border bg-background focus:ring-1 focus:ring-foreground/20" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input placeholder={t("scholarships.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-12 h-12 text-base" />
             </div>
             <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-              <SelectTrigger className="w-full sm:w-[180px] h-10 text-sm bg-background">
+              <SelectTrigger className="w-full sm:w-[200px] h-12">
                 <SelectValue placeholder={t("universities.allCountries")} />
               </SelectTrigger>
               <SelectContent>
@@ -120,10 +120,12 @@ ENGAGEMENT RULES:
       </div>
 
       {/* Content */}
-      <div className="p-4 sm:px-6 lg:px-10 max-w-7xl mx-auto py-6">
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-xs text-muted-foreground font-medium mb-5">
-          {scholarships?.length || 0} grant topildi
-        </motion.p>
+      <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mb-6">
+          <p className="text-sm text-muted-foreground font-bold uppercase tracking-wide">
+            {scholarships?.length || 0} grant topildi
+          </p>
+        </motion.div>
 
         {isLoading ? (
           <div className="text-center py-20">
@@ -137,10 +139,9 @@ ENGAGEMENT RULES:
             {scholarships.map((scholarship, i) => {
               const isSaved = savedIds?.includes(scholarship.id);
               return (
-                <motion.div key={scholarship.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}>
-                  <motion.div whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}>
-                  <Card className="h-full border border-border hover:shadow-lg transition-shadow duration-300">
-                    <CardHeader className="pb-3 p-5 border-b border-border">
+                <motion.div key={scholarship.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.4 }} whileHover={{ y: -6 }}>
+                  <Card className="h-full group hover:shadow-brutal transition-all duration-300">
+                    <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <CardTitle className="text-base font-bold uppercase tracking-tight leading-snug line-clamp-2">{scholarship.name}</CardTitle>
@@ -163,8 +164,8 @@ ENGAGEMENT RULES:
                         {scholarship.countries && scholarship.countries.length > 3 && <Badge variant="secondary" className="text-xs">+{scholarship.countries.length - 3}</Badge>}
                       </div>
                       {scholarship.eligibility && scholarship.eligibility.length > 0 && (
-                        <div className="text-xs text-muted-foreground bg-secondary/60 p-3">
-                          <span className="font-bold uppercase tracking-wide text-[10px]">{t("scholarships.eligibility")}: </span>
+                        <div className="text-xs text-muted-foreground bg-secondary p-3 border-2 border-foreground/10">
+                          <span className="font-bold uppercase tracking-wide">{t("scholarships.eligibility")}: </span>
                           {scholarship.eligibility.slice(0, 2).join(", ")}
                         </div>
                       )}
@@ -189,7 +190,6 @@ ENGAGEMENT RULES:
                       </div>
                     </CardContent>
                   </Card>
-                  </motion.div>
                 </motion.div>
               );
             })}
