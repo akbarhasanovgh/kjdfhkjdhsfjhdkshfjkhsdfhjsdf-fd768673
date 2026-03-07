@@ -16,9 +16,9 @@ const ExtracurricularsTab = lazy(() => import("@/components/explore/Extracurricu
 type ExploreTab = "universities" | "scholarships" | "extracurriculars";
 
 const tabConfig = [
-  { id: "universities" as const, label: "Universitetlar", icon: Building2, bg: "bg-blue-brand", text: "text-blue-brand", hsl: "hsl(210, 85%, 55%)" },
-  { id: "scholarships" as const, label: "Grantlar", icon: Award, bg: "bg-coral", text: "text-coral", hsl: "hsl(25, 95%, 53%)" },
-  { id: "extracurriculars" as const, label: "Faoliyatlar", icon: Lightbulb, bg: "bg-green-brand", text: "text-green-brand", hsl: "hsl(160, 70%, 42%)" },
+  { id: "universities" as const, label: "Universitetlar", icon: Building2 },
+  { id: "scholarships" as const, label: "Grantlar", icon: Award },
+  { id: "extracurriculars" as const, label: "Faoliyatlar", icon: Lightbulb },
 ];
 
 export default function ExplorePage() {
@@ -26,17 +26,11 @@ export default function ExplorePage() {
   const pt = usePT("explore");
   const [activeTab, setActiveTab] = useState<ExploreTab>("universities");
 
-  const activeConfig = tabConfig.find(t => t.id === activeTab)!;
-
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Header with smooth color transition */}
-        <motion.div
-          className="border-b-2 border-foreground text-white"
-          animate={{ backgroundColor: activeConfig.hsl }}
-          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-        >
+        {/* Consistent orange header — same as all other pages */}
+        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -45,17 +39,7 @@ export default function ExplorePage() {
             >
               <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                 <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeTab}
-                      initial={{ scale: 0.5, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.5, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Compass className={cn("w-5 h-5 sm:w-7 sm:h-7", activeConfig.text)} />
-                    </motion.div>
-                  </AnimatePresence>
+                  <Compass className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
@@ -66,9 +50,9 @@ export default function ExplorePage() {
               </p>
             </motion.div>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Tab Navigation */}
+        {/* Unified tab navigation — consistent style for all tabs */}
         <div className="border-b-2 border-foreground bg-secondary">
           <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
             <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
@@ -84,21 +68,13 @@ export default function ExplorePage() {
                       isActive && "shadow-brutal-sm"
                     )}
                   >
-                    <div className={cn(
-                      "w-5 h-5 flex items-center justify-center shrink-0 transition-colors duration-300",
-                      !isActive && tab.bg
-                    )}>
-                      <tab.icon className={cn(
-                        "h-3.5 w-3.5 sm:h-4 sm:w-4",
-                        !isActive ? "text-white" : ""
-                      )} />
-                    </div>
+                    <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span className="text-xs sm:text-sm">{tab.label}</span>
                     {/* Active underline indicator */}
                     {isActive && (
                       <motion.div
                         layoutId="exploreTabIndicator"
-                        className={cn("absolute -bottom-[3px] left-0 right-0 h-[3px]", tab.bg)}
+                        className="absolute -bottom-[3px] left-0 right-0 h-[3px] bg-accent"
                         transition={{ type: "spring", stiffness: 500, damping: 35 }}
                       />
                     )}
@@ -120,9 +96,7 @@ export default function ExplorePage() {
           >
             <Suspense fallback={
               <div className="flex items-center justify-center py-20">
-                <div className="w-16 h-16 bg-secondary flex items-center justify-center animate-pulse">
-                  <Compass className="h-8 w-8 opacity-50" />
-                </div>
+                <div className="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
               </div>
             }>
               {activeTab === "universities" && <UniversitiesTab />}

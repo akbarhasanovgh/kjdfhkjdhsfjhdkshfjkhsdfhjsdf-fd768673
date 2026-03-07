@@ -211,8 +211,8 @@ export default function Advisor() {
   return (
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-4rem)] flex flex-col">
-        {/* Header */}
-        <div className="border-b-2 border-foreground bg-foreground text-background">
+        {/* Header — consistent accent color instead of jarring black */}
+        <div className="border-b-2 border-foreground bg-accent text-accent-foreground">
           <div className="container max-w-4xl py-6 sm:py-8 px-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -220,14 +220,14 @@ export default function Advisor() {
               className="flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-coral flex items-center justify-center">
-                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center">
+                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-accent" />
                 </div>
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-sm text-background/70">{t("advisor.subtitle")}</p>
+                  <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
                 </div>
               </div>
               {user && <UsageBadge usageType="ai_requests" />}
@@ -310,7 +310,7 @@ export default function Advisor() {
                       className="absolute -bottom-3 right-4"
                     >
                       {savedMessages.has(i) ? (
-                        <div className="flex items-center gap-1 text-xs bg-green-brand text-white px-3 py-1.5 font-bold uppercase tracking-wide">
+                        <div className="flex items-center gap-1 text-xs bg-accent text-accent-foreground px-3 py-1.5 font-bold uppercase tracking-wide">
                           <Bookmark className="h-3 w-3 fill-current" />
                           Saved
                         </div>
@@ -344,10 +344,10 @@ export default function Advisor() {
 
           {/* Input Area */}
           {user && !canPerformAction("ai_requests") ? (
-            <Card className="border-2 border-yellow-brand bg-yellow-brand/10">
+            <Card className="border-2 border-accent bg-accent/10">
               <CardContent className="py-6 text-center">
-                <div className="w-12 h-12 bg-yellow-brand flex items-center justify-center mx-auto mb-3">
-                  <Lock className="h-6 w-6 text-foreground" />
+                <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto mb-3">
+                  <Lock className="h-6 w-6 text-accent-foreground" />
                 </div>
                 <p className="font-bold uppercase tracking-tight mb-1">{t("advisor.monthlyLimitReached")}</p>
                 <p className="text-sm text-muted-foreground mb-4">
