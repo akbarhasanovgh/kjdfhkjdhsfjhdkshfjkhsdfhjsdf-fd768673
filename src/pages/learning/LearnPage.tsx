@@ -3,7 +3,7 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles } from "lucide-react";
+import { ClipboardCheck, Notebook, ChevronRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -33,26 +33,15 @@ export default function LearnPage() {
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Header */}
-        <div className="border-b-2 border-foreground bg-green-brand text-white">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-green-brand" />
-                </div>
-              </div>
-              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
-                {pt("title", t("nav.learning"))}
-              </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz")}
-              </p>
-            </motion.div>
+        {/* Minimal header */}
+        <div className="border-b border-border bg-background">
+          <div className="p-4 sm:px-6 lg:px-10 max-w-7xl mx-auto py-5 sm:py-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+              {pt("title", t("nav.learning"))}
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz")}
+            </p>
           </div>
         </div>
 
