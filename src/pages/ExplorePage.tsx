@@ -29,56 +29,38 @@ export default function ExplorePage() {
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Consistent orange header — same as all other pages */}
-        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <Compass className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
-                </div>
-              </div>
-              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
-                {pt("title", "Tadqiqot")}
-              </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                {pt("subtitle", "Universitetlar, grantlar va faoliyatlarni kashf eting")}
-              </p>
-            </motion.div>
+        {/* Minimal page header */}
+        <div className="border-b border-border bg-background">
+          <div className="p-4 sm:px-6 lg:px-10 max-w-7xl mx-auto py-5 sm:py-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+              {pt("title", "Tadqiqot")}
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              {pt("subtitle", "Universitetlar, grantlar va faoliyatlarni kashf eting")}
+            </p>
           </div>
         </div>
 
         {/* Unified tab navigation — consistent style for all tabs */}
-        <div className="border-b-2 border-foreground bg-secondary">
-          <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
+        <div className="border-b border-border bg-background">
+          <div className="px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
+            <div className="flex gap-1 overflow-x-auto scrollbar-hide -mb-px">
               {tabConfig.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
-                  <Button
+                  <button
                     key={tab.id}
-                    variant={isActive ? "default" : "outline"}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "gap-1.5 sm:gap-2 font-bold uppercase tracking-tight shrink-0 h-10 sm:h-11 relative",
-                      isActive && "shadow-brutal-sm"
+                      "flex items-center gap-1.5 px-4 py-3 text-sm font-medium border-b-2 transition-colors shrink-0",
+                      isActive
+                        ? "border-foreground text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
                     )}
                   >
-                    <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-xs sm:text-sm">{tab.label}</span>
-                    {/* Active underline indicator */}
-                    {isActive && (
-                      <motion.div
-                        layoutId="exploreTabIndicator"
-                        className="absolute -bottom-[3px] left-0 right-0 h-[3px] bg-accent"
-                        transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                      />
-                    )}
-                  </Button>
+                    <tab.icon className="h-4 w-4" />
+                    {tab.label}
+                  </button>
                 );
               })}
             </div>

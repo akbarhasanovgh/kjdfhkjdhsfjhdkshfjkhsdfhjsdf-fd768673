@@ -21,26 +21,11 @@ const InteractivePage = () => {
   return (
     <SidebarLayout>
       <div className="min-h-screen">
-        {/* Consistent accent header */}
-        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
-                </div>
-              </div>
-              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
-                Interaktiv
-              </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                O'yin va bellashuv orqali o'rganing
-              </p>
-            </motion.div>
+        {/* Minimal header */}
+        <div className="border-b border-border bg-background">
+          <div className="p-4 sm:px-6 lg:px-10 max-w-5xl mx-auto py-5 sm:py-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Interaktiv</h1>
+            <p className="text-muted-foreground text-sm mt-1">O'yin va bellashuv orqali o'rganing</p>
           </div>
         </div>
 
