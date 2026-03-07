@@ -3,7 +3,7 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles } from "lucide-react";
+import { ClipboardCheck, Notebook, ChevronRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 

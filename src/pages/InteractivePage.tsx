@@ -1,8 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Swords, Gamepad2, ChevronRight, Users, Zap, Trophy } from "lucide-react";
+import { Swords, ChevronRight, Users, Zap, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
 
