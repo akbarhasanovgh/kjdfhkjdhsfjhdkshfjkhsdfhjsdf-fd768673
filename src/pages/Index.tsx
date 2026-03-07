@@ -101,11 +101,11 @@ export default function Index() {
             {/* Heading above demo */}
             <motion.h1
               variants={fadeInUp}
-              className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-6 sm:mb-10 text-center relative">
+              className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-6 sm:mb-10 text-center relative">
               <span className="block relative inline-block">
-                O'zbekistonning{" "}
+                O'ZBEKISTONNING{" "}
                 <span className="relative inline-block">
-                  yetakchi
+                  YETAKCHI
                   {/* Crown scribble above YETAKCHI */}
                   <motion.svg
                     initial={{ opacity: 0 }}
@@ -160,8 +160,8 @@ export default function Index() {
                 </span>
               </span>
               <span className="block text-primary relative">
-                ta'lim platformasi
-                {/* Underline scribble */}
+                TA'LIM PLATFORMASI
+                {/* Underline scribble under TA'LIM PLATFORMASI */}
                 <motion.svg
                   initial={{ opacity: 0 }}
                   animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
@@ -377,13 +377,13 @@ export default function Index() {
             <motion.div variants={fadeInUp} className="mb-8 sm:mb-12 md:mb-20">
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                 <div>
-                  <p className="text-sm sm:text-base font-semibold tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
+                  <p className="text-base sm:text-lg font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
                   <h2 className="text-headline">
-                    {tx.features_heading_line1 || "Muvaffaqiyat"}
+                    {tx.features_heading_line1 || "MUVAFFAQIYAT"}
                     <br />
-                    {tx.features_heading_line2 || "uchun kerak"}
+                    {tx.features_heading_line2 || "UCHUN KERAK"}
                     <br />
-                    <span className="text-primary">{tx.features_heading_line3 || "bo'lgan hamma narsa"}</span>
+                    <span className="text-primary">{tx.features_heading_line3 || "BO'LGAN HAMMA NARSA"}</span>
                   </h2>
                 </div>
                 <p className="text-muted-foreground max-w-md leading-relaxed md:text-right">
@@ -416,10 +416,10 @@ export default function Index() {
                       <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 text-background" />
                     </div>
 
-                    <h3 className="text-base sm:text-xl md:text-2xl font-semibold tracking-tight mb-2 sm:mb-3">{feature.title}</h3>
+                    <h3 className="text-base sm:text-xl md:text-2xl font-bold uppercase tracking-tight mb-2 sm:mb-3">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">{feature.description}</p>
 
-                    <div className="flex items-center text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                    <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
                       <span>{tx.feature_learn_more || "Batafsil"}</span>
                       <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                     </div>
@@ -444,13 +444,13 @@ export default function Index() {
             
             <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20">
               <motion.div variants={fadeInUp}>
-                <p className="text-sm sm:text-base font-semibold tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
+                <p className="text-base sm:text-lg font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
                 <h2 className="text-headline mb-6">
-                  {tx.benefits_heading_line1 || "Maqsadga"}
+                  {tx.benefits_heading_line1 || "MAQSADGA"}
                   <br />
-                  <span className="text-primary">{tx.benefits_heading_line2 || "intiluvchi"}</span>
+                  <span className="text-primary">{tx.benefits_heading_line2 || "INTILUVCHI"}</span>
                   <br />
-                  {tx.benefits_heading_line3 || "o'quvchilar uchun"}
+                  {tx.benefits_heading_line3 || "O'QUVCHILAR UCHUN"}
                 </h2>
                 <p className="text-base sm:text-lg text-muted-foreground mb-8 sm:mb-10 leading-relaxed max-w-md">
                   {tx.benefits_description || "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
@@ -486,7 +486,7 @@ export default function Index() {
                       <benefit.icon className="w-5 h-5 sm:w-6 sm:h-6 text-background" />
                     </div>
                     <div>
-                      <h3 className="font-semibold tracking-tight mb-1">{benefit.title}</h3>
+                      <h3 className="font-bold uppercase tracking-tight mb-1">{benefit.title}</h3>
                       <p className="text-muted-foreground text-sm leading-relaxed">{benefit.description}</p>
                     </div>
                   </motion.div>
@@ -512,9 +512,9 @@ export default function Index() {
               <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain invert" />
             </div>
             <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-background">
-              {tx.cta_heading_line1 || "O'z universitetingizni"}
+              {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
               <br />
-              <span className="text-primary-foreground">{tx.cta_heading_line2 || "topishga tayyormisiz?"}</span>
+              <span className="text-primary-foreground">{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
             </h2>
             <p className="text-sm sm:text-lg text-background/70 mb-8 sm:mb-12 max-w-xl mx-auto">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}

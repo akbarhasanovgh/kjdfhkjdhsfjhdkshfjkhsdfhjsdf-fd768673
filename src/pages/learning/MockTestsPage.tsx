@@ -221,15 +221,15 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="min-h-screen">
-          <div className="border-b border-border bg-background">
-            <div className="max-w-4xl mx-auto px-4 py-4 sm:py-5">
-              <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={() => setView("home")} className="h-8 w-8">
+          <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
+            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">SAT English</h1>
-                  <p className="text-muted-foreground text-sm">College Board — Reading & Writing</p>
+                <div className="flex-1">
+                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT English</h1>
+                  <p className="text-white/80 text-sm font-medium mt-1">College Board — Reading & Writing</p>
                 </div>
               </div>
             </div>
@@ -282,15 +282,15 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="min-h-screen">
-          <div className="border-b border-border bg-background">
-            <div className="max-w-4xl mx-auto px-4 py-4 sm:py-5">
-              <div className="flex items-center gap-3">
-                <Button variant="ghost" size="icon" onClick={() => setView("home")} className="h-8 w-8">
+          <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
+            <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">SAT Math</h1>
-                  <p className="text-muted-foreground text-sm">College Board — Mathematics</p>
+                <div className="flex-1">
+                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math</h1>
+                  <p className="text-white/80 text-sm font-medium mt-1">College Board — Mathematics</p>
                 </div>
               </div>
             </div>
@@ -351,21 +351,33 @@ export default function MockTestsPage() {
     <SidebarLayout>
       {premiumDialog}
       <div className="min-h-screen">
-        {/* Minimal header */}
-        <div className="border-b border-border bg-background">
-          <div className="max-w-5xl mx-auto px-4 py-5 sm:py-6 flex items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{pt("title", "Testlar")}</h1>
-              <p className="text-muted-foreground text-sm mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
-            </div>
-            <Button
-              variant="outline"
-              onClick={() => setView("results")}
-              className="shrink-0"
+        {/* Header */}
+        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
+          <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
             >
-              <Trophy className="h-4 w-4 mr-2" />
-              Natijalar
-            </Button>
+              <div className="flex items-start gap-4">
+                 <div className="w-16 h-16 bg-white border-2 border-foreground flex items-center justify-center shrink-0">
+                   <FileText className="h-8 w-8 text-accent" />
+                </div>
+                <div>
+                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight">{pt("title", "Testlar")}</h1>
+                   <p className="text-white/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => setView("results")}
+                className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
+              >
+                <Trophy className="h-4 w-4 mr-2" />
+                Natijalar
+              </Button>
+            </motion.div>
           </div>
         </div>
 

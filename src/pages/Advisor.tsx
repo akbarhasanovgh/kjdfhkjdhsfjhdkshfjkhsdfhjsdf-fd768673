@@ -211,21 +211,27 @@ export default function Advisor() {
   return (
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-4rem)] flex flex-col">
-        {/* Minimal header */}
-        <div className="border-b border-border bg-background">
-          <div className="container max-w-4xl py-4 sm:py-5 px-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Brain className="w-5 h-5 text-muted-foreground" />
+        {/* Header — consistent accent color instead of jarring black */}
+        <div className="border-b-2 border-foreground bg-accent text-accent-foreground">
+          <div className="container max-w-4xl py-6 sm:py-8 px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center">
+                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-accent" />
+                </div>
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
+                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-sm text-muted-foreground">{t("advisor.subtitle")}</p>
+                  <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
                 </div>
               </div>
               {user && <UsageBadge usageType="ai_requests" />}
-            </div>
+            </motion.div>
           </div>
         </div>
 

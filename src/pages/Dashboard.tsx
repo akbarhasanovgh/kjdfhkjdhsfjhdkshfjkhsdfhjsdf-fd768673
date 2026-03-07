@@ -61,7 +61,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-10 h-10 animate-spin" />
-            <span className="text-muted-foreground text-sm font-medium">Loading...</span>
+            <span className="text-muted-foreground text-sm uppercase tracking-wide font-bold">Loading...</span>
           </div>
         </div>
       </Layout>
@@ -85,12 +85,12 @@ export default function Dashboard() {
 
   const getTierBadge = () => {
     if (tier === "elite") return (
-      <Badge className="bg-coral text-white font-semibold border-2 border-foreground">
+      <Badge className="bg-coral text-white font-bold uppercase border-2 border-foreground">
         <Sparkles className="w-3 h-3 mr-1" /> Elite
       </Badge>
     );
     if (tier === "premium") return (
-      <Badge className="bg-blue-brand text-white font-semibold border-2 border-foreground">
+      <Badge className="bg-blue-brand text-white font-bold uppercase border-2 border-foreground">
         <Crown className="w-3 h-3 mr-1" /> Premium
       </Badge>
     );

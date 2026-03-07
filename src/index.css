@@ -51,7 +51,7 @@
 
     --radius: 0.5rem;
 
-    --font-display: 'Plus Jakarta Sans', sans-serif;
+    --font-display: 'Inter', sans-serif;
 
     --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.04);
     --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.06);
@@ -236,30 +236,21 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Responsive typography — 4-level hierarchy */
-  /* L1: Page titles — large, medium weight */
+  /* Responsive typography */
   .text-display {
-    @apply text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05];
+    @apply text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[0.9];
   }
 
-  /* L1: Section headlines */
   .text-headline {
-    @apply text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1];
+    @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1];
   }
 
-  /* L2: Section headings */
   .text-title {
-    @apply text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight;
+    @apply text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight;
   }
 
-  /* L3: Card titles */
   .text-subtitle {
-    @apply text-lg sm:text-xl font-semibold;
-  }
-
-  /* L4: Labels and metadata */
-  .text-label {
-    @apply text-xs font-medium text-muted-foreground tracking-wide;
+    @apply text-lg sm:text-xl font-medium;
   }
 
   /* Animation utilities */
