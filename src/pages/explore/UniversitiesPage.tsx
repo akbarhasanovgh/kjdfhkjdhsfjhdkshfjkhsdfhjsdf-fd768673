@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight, Target } from "lucide-react";
+import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -263,16 +263,9 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
                 {pt("title", t("universities.title"))}
               </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg mb-4">
+              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
                 {pt("subtitle", t("universities.subtitle"))}
               </p>
-              <Button
-                onClick={() => navigate("/smart-match")}
-                className="bg-white text-blue-brand font-black uppercase tracking-tight border-2 border-white shadow-brutal-sm hover:shadow-brutal gap-2"
-              >
-                <Target className="h-4 w-4" />
-                SMART MATCH
-              </Button>
             </motion.div>
           </div>
         </div>
