@@ -27,6 +27,7 @@ const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
 const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
 const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
+const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -120,6 +121,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/courses" element={<SuspenseWrapper><CoursesPage /></SuspenseWrapper>} />
       
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
