@@ -302,7 +302,7 @@ Please provide:
             {/* Ideas Grid */}
             <div className="lg:col-span-3">
               {selectedCategory ? (
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {ideas?.map((idea, i) => (
                     <motion.div key={idea.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.3) }} whileHover={{ y: -4 }}>
                       <Card className="h-full hover:shadow-brutal transition-all duration-300">
