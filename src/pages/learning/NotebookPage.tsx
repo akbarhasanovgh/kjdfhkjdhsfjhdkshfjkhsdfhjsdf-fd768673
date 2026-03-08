@@ -104,13 +104,21 @@ export default function NotebookPage() {
     setShowAnalysis(true);
 
     try {
+      const { data: { session } } = await (await import("@/integrations/supabase/client")).supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error("Tizimga kiring");
+        setIsAnalyzing(false);
+        setShowAnalysis(false);
+        return;
+      }
+
       const resp = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/essay-analyze`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            Authorization: `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({ essayText: plainText, essayTitle: title }),
         }
