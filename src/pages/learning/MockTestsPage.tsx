@@ -58,6 +58,12 @@ type ExamView = "home" | "cb-english" | "cb-math" | "results";
 export default function MockTestsPage() {
   const pt = usePT("tests");
   const { user } = useAuth();
+
+  useSEO({
+    title: "Mock Testlar – SAT va IELTS mashq testlari",
+    description: "SAT Reading, Writing, Math va IELTS bo'yicha bepul mock testlar. Natijalaringizni kuzating va takomillashtiring.",
+    keywords: "SAT mock test, IELTS practice test, SAT reading, SAT math, test practice, mashq test",
+  });
   const { canAccessMockTests } = useSubscription();
   const navigate = useNavigate();
   const [view, setView] = useState<ExamView>("home");
