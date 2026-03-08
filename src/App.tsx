@@ -27,6 +27,7 @@ const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
 const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
 const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
+const SmartMatchPage = lazy(() => import("./pages/SmartMatchPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -107,6 +108,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/explore/scholarships" element={<Navigate to="/explore" replace />} />
       <Route path="/universities" element={<Navigate to="/explore" replace />} />
       <Route path="/extracurriculars" element={<Navigate to="/explore" replace />} />
+      <Route path="/smart-match" element={<ProtectedRoute><SuspenseWrapper><SmartMatchPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Search */}
       <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
