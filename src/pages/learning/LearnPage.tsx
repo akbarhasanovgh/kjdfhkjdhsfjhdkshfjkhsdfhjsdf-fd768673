@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
+import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
@@ -10,6 +11,12 @@ import { cn } from "@/lib/utils";
 export default function LearnPage() {
   const { t } = useTranslation();
   const pt = usePT("learn");
+
+  useSEO({
+    title: "O'rganish – SAT, IELTS tayyorgarlik va kurslar",
+    description: "EduPath orqali SAT, IELTS, TOEFL testlariga tayyorlaning. Mock testlar, video kurslar va insho tahlili.",
+    keywords: "SAT tayyorgarlik, IELTS tayyorgarlik, mock test, online kurslar, test prep, insho yozish",
+  });
 
   const sections = [
     {
