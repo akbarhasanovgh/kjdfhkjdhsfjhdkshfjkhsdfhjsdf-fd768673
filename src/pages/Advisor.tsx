@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Layout } from "@/components/Layout";
+import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
