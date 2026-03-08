@@ -51,7 +51,7 @@ export default function LearnPage() {
             >
               <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                 <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-green-brand" />
+                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">

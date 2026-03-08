@@ -367,7 +367,7 @@ export default function NotebookPage() {
             <Button
               onClick={handleSave}
               disabled={!hasChanges || updating}
-              className="gap-2 h-10 sm:h-9 px-3 sm:px-4 bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+              className="gap-2 h-10 sm:h-9 px-3 sm:px-4 bg-accent text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
             >
               {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               <span className="hidden sm:inline">Saqlash</span>
