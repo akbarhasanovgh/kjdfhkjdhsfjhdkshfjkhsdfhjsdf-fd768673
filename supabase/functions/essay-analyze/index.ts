@@ -26,19 +26,26 @@ serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } }
     );
 
-    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
-    if (authError || !user) {
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
       return new Response(
         JSON.stringify({ error: "Invalid authentication" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Check subscription tier
-    const { data: sub } = await supabaseClient
+    const userId = claimsData.claims.sub as string;
+
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    const { data: sub } = await serviceClient
       .from("user_subscriptions")
       .select("tier, expires_at")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .single();
 
     const tier = sub?.tier || "free";
@@ -65,10 +72,10 @@ serve(async (req) => {
     }
 
     // Get student profile for context
-    const { data: profile } = await supabaseClient
+    const { data: profile } = await serviceClient
       .from("profiles")
       .select("full_name, country, grade, field_of_study, ielts_score, toefl_score, sat_score, target_countries")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .single();
 
     let profileContext = "";
