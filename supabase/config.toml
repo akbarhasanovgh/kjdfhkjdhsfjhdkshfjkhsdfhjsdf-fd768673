@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.collegeboard-proxy]
 verify_jwt = false
+
+[functions.essay-analyze]
+verify_jwt = false
