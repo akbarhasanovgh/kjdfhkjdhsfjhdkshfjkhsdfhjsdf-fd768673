@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook } from "@/hooks/useNotebooks";
@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { 
-  Plus, Trash2, Save, Loader2, Sparkles, Crown, PenTool, ArrowLeft
+  Plus, Trash2, Save, Loader2, Sparkles, Crown, PenTool, ArrowLeft, X
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +31,12 @@ export default function NotebookPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [hasChanges, setHasChanges] = useState(false);
+
+  // AI Analysis state
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisText, setAnalysisText] = useState("");
+  const [showAnalysis, setShowAnalysis] = useState(false);
+  const analysisRef = useRef<HTMLDivElement>(null);
 
   const isPremium = tier === "premium" || tier === "elite";
 
@@ -77,7 +83,7 @@ export default function NotebookPage() {
     });
   };
 
-  const handleAnalyseEssay = useCallback(() => {
+  const handleAnalyseEssay = useCallback(async () => {
     if (!isPremium) {
       toast.error("Insho tahlili Premium funksiya. Tahlil uchun obuna oling!");
       return;
@@ -93,31 +99,107 @@ export default function NotebookPage() {
       return;
     }
 
-    const hiddenPrompt = `You are an expert IELTS/TOEFL essay examiner and writing coach. Analyse the following essay comprehensively but in an encouraging, constructive manner.
+    setIsAnalyzing(true);
+    setAnalysisText("");
+    setShowAnalysis(true);
 
-ANALYSIS STRUCTURE:
-1. **BAND DESCRIPTORS ANALYSIS** - Task Achievement/Response, estimated band score (1-9)
-2. **COHERENCE & COHESION** - Paragraph structure, linking words, flow
-3. **LEXICAL RESOURCE** - Vocabulary range, accuracy, collocations
-4. **GRAMMATICAL RANGE & ACCURACY** - Sentence variety, grammar, punctuation
-5. **STRUCTURE & PHRASING ANALYSIS** - Intro, body, conclusion effectiveness
-6. **REFLECTION & ARGUMENT QUALITY** - Depth, insights, examples
-7. **SPECIFIC IMPROVEMENT SUGGESTIONS** - Exact quotes, improvements, rewritten examples
-8. **PRACTICE EXERCISES** - 2-3 targeted exercises
-9. **NEW VOCABULARY DICTIONARY** - 5-7 advanced words with definitions
-10. **NEW ESSAY THEME SUGGESTION** - Related topic for practice
+    try {
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/essay-analyze`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ essayText: plainText, essayTitle: title }),
+        }
+      );
 
-Be supportive and constructive. Celebrate strengths before addressing improvements.
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ error: "Unknown error" }));
+        toast.error(err.error || "Tahlil xatolik yuz berdi");
+        setIsAnalyzing(false);
+        setShowAnalysis(false);
+        return;
+      }
 
-THE ESSAY TO ANALYSE:
----
-${plainText}
----`;
+      if (!resp.body) {
+        toast.error("Streaming not supported");
+        setIsAnalyzing(false);
+        return;
+      }
 
-    navigate("/advisor", {
-      state: { initialMessage: "Please analyse my essay", hiddenContext: hiddenPrompt },
-    });
-  }, [content, isPremium, navigate]);
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex: number;
+        while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, newlineIndex);
+          buffer = buffer.slice(newlineIndex + 1);
+
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (line.startsWith(":") || line.trim() === "") continue;
+          if (!line.startsWith("data: ")) continue;
+
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              fullText += delta;
+              setAnalysisText(fullText);
+            }
+          } catch {
+            buffer = line + "\n" + buffer;
+            break;
+          }
+        }
+      }
+
+      // Flush remaining
+      if (buffer.trim()) {
+        for (let raw of buffer.split("\n")) {
+          if (!raw) continue;
+          if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+          if (raw.startsWith(":") || raw.trim() === "") continue;
+          if (!raw.startsWith("data: ")) continue;
+          const jsonStr = raw.slice(6).trim();
+          if (jsonStr === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              fullText += delta;
+              setAnalysisText(fullText);
+            }
+          } catch { /* ignore */ }
+        }
+      }
+    } catch (e) {
+      console.error("Essay analysis error:", e);
+      toast.error("Tahlil xatolik yuz berdi. Qayta urinib ko'ring.");
+      setShowAnalysis(false);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }, [content, title, isPremium]);
+
+  // Auto-scroll analysis panel
+  useEffect(() => {
+    if (analysisRef.current && isAnalyzing) {
+      analysisRef.current.scrollTop = analysisRef.current.scrollHeight;
+    }
+  }, [analysisText, isAnalyzing]);
 
   if (!user) {
     return (
@@ -243,10 +325,15 @@ ${plainText}
                 size="sm"
                 className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
                 onClick={handleAnalyseEssay}
+                disabled={isAnalyzing}
               >
-                <Sparkles className="h-4 w-4" />
-                <span className="hidden sm:inline">AI Tahlil</span>
-                <span className="sm:hidden">Tahlil</span>
+                {isAnalyzing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">{isAnalyzing ? "Tahlil qilmoqda..." : "AI Tahlil"}</span>
+                <span className="sm:hidden">{isAnalyzing ? "..." : "Tahlil"}</span>
               </Button>
             ) : (
               <Button
@@ -280,14 +367,87 @@ ${plainText}
           </div>
         </div>
 
-        {/* Writing area */}
-        <div className="flex-1 overflow-auto p-4 sm:p-6">
-          <Textarea
-            value={content}
-            onChange={(e) => { setContent(e.target.value); setHasChanges(true); }}
-            placeholder="Inshongizni shu yerga yozing..."
-            className="w-full h-full min-h-[60vh] resize-none border-2 border-foreground/10 focus:border-foreground text-base leading-relaxed font-medium p-4 sm:p-6"
-          />
+        {/* Main content area */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* Writing area */}
+          <div className={cn(
+            "flex-1 overflow-auto p-4 sm:p-6 transition-all duration-300",
+            showAnalysis ? "lg:w-1/2" : "w-full"
+          )}>
+            <Textarea
+              value={content}
+              onChange={(e) => { setContent(e.target.value); setHasChanges(true); }}
+              placeholder="Inshongizni shu yerga yozing..."
+              className="w-full h-full min-h-[60vh] resize-none border-2 border-foreground/10 focus:border-foreground text-base leading-relaxed font-medium p-4 sm:p-6"
+            />
+          </div>
+
+          {/* AI Analysis Panel */}
+          <AnimatePresence>
+            {showAnalysis && (
+              <motion.div
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: "100%", opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+                className="border-l-2 border-foreground flex flex-col overflow-hidden lg:max-w-[50%] absolute inset-0 lg:relative bg-background z-20"
+              >
+                {/* Analysis header */}
+                <div className="border-b-2 border-foreground p-3 sm:p-4 flex items-center justify-between bg-pink-brand/5 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-pink-brand/20 border-2 border-pink-brand flex items-center justify-center">
+                      <Sparkles className="h-4 w-4 text-pink-brand" />
+                    </div>
+                    <div>
+                      <h3 className="font-black text-sm uppercase tracking-tight">AI Tahlil</h3>
+                      <p className="text-[10px] text-muted-foreground font-medium">
+                        {isAnalyzing ? "Tahlil qilmoqda..." : "Paragraf bo'yicha tahlil"}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 border border-foreground/20"
+                    onClick={() => setShowAnalysis(false)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                {/* Analysis content */}
+                <div
+                  ref={analysisRef}
+                  className="flex-1 overflow-auto p-4 sm:p-6"
+                >
+                  {isAnalyzing && !analysisText && (
+                    <div className="flex flex-col items-center justify-center py-12 gap-3">
+                      <div className="w-12 h-12 border-2 border-pink-brand bg-pink-brand/10 flex items-center justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-pink-brand" />
+                      </div>
+                      <p className="text-sm font-bold text-muted-foreground uppercase tracking-tight">
+                        Inshongiz tahlil qilinmoqda...
+                      </p>
+                      <p className="text-xs text-muted-foreground font-medium">
+                        Paragraf bo'yicha batafsil tahlil tayyorlanmoqda
+                      </p>
+                    </div>
+                  )}
+
+                  {analysisText && (
+                    <div className="prose prose-sm max-w-none">
+                      <div className="text-sm leading-relaxed font-medium whitespace-pre-wrap text-foreground">
+                        {analysisText}
+                      </div>
+                      {isAnalyzing && (
+                        <span className="inline-block w-2 h-4 bg-pink-brand animate-pulse ml-0.5" />
+                      )}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </SidebarLayout>
