@@ -127,7 +127,7 @@ export function AppSidebar() {
       );
     });
 
-  const renderSection = (label: string, items: Array<{ title: string; url: string; icon: typeof Building2; accent?: boolean }>) => (
+  const renderSection = (label: string, items: typeof exploreItems) => (
     <SidebarGroup className="mb-1">
       <SidebarGroupLabel className={cn(
         "flex items-center gap-2 px-3 mb-2",
