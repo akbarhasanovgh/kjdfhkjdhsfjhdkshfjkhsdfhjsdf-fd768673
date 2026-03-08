@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight } from "lucide-react";
+import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight, Target } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
