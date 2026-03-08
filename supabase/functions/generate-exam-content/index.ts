@@ -273,7 +273,7 @@ serve(async (req) => {
       }
 
       const aiData = await aiResponse.json();
-      const content = aiData.content?.[0]?.text;
+      const content = aiData.choices?.[0]?.message?.content;
       if (!content) throw new Error("No AI response");
 
       let parsed;
