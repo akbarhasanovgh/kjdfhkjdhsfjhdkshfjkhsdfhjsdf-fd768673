@@ -60,6 +60,10 @@
     --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.16);
     --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.24);
 
+    /* Landing page beige theme */
+    --landing-bg: 40 30% 92%;
+    --landing-fg: 0 0% 8%;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 0%;
     --sidebar-primary: 25 95% 53%;
