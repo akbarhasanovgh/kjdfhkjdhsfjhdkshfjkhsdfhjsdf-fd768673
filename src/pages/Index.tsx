@@ -1,16 +1,16 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
 import { ProductDemo } from "@/components/landing/ProductDemo";
+
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import {
   ArrowRight,
-  ArrowDownRight,
   GraduationCap,
   Target,
   Users,
@@ -18,441 +18,523 @@ import {
   Zap,
   Shield,
   TrendingUp,
-} from "lucide-react";
+  ArrowUpRight } from
+"lucide-react";
 import { cn } from "@/lib/utils";
 
-const fadeUp = {
-  initial: { opacity: 0, y: 60 },
+const fadeInUp = {
+  initial: { opacity: 0, y: 50 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
 };
 
-const stagger = {
-  animate: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } },
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.1
+    }
+  }
 };
 
 export default function Index() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
-  const featuresRef = useRef(null);
-  const featuresInView = useInView(featuresRef, { once: true, margin: "-80px" });
-  const benefitsRef = useRef(null);
-  const benefitsInView = useInView(benefitsRef, { once: true, margin: "-80px" });
+  const [ctaHovered, setCtaHovered] = useState(false);
+
+
 
   const features = [
-    {
-      icon: Target,
-      num: "01",
-      title: tx.feature1_title || "Universitetni topish",
-      description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi",
-    },
-    {
-      icon: GraduationCap,
-      num: "02",
-      title: tx.feature2_title || "Testga tayyorgarlik",
-      description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar",
-    },
-    {
-      icon: Users,
-      num: "03",
-      title: tx.feature3_title || "Faoliyat",
-      description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
-    },
-    {
-      icon: Brain,
-      num: "04",
-      title: tx.feature4_title || "AI Ustoz",
-      description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
-    },
-  ];
+  {
+    icon: Target,
+    title: tx.feature1_title || "Universitetni topish",
+    description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi",
+    color: "bg-accent"
+  },
+  {
+    icon: GraduationCap,
+    title: tx.feature2_title || "Testga tayyorgarlik",
+    description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar",
+    color: "bg-blue-brand"
+  },
+  {
+    icon: Users,
+    title: tx.feature3_title || "Faoliyat",
+    description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
+    color: "bg-green-brand"
+  },
+  {
+    icon: Brain,
+    title: tx.feature4_title || "AI Ustoz",
+    description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
+    color: "bg-pink-brand"
+  }];
 
-  const benefits = [
-    { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling" },
-    { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan" },
-    { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating" },
-  ];
 
   return (
     <Layout>
       {/* ═══════════════════════════════════════
-          HERO — Editorial / Brutalist
-         ═══════════════════════════════════════ */}
-      <section
-        className="relative min-h-[100svh] flex flex-col overflow-hidden border-b-2 border-foreground"
-        style={{ backgroundColor: "hsl(var(--landing-bg))" }}
-      >
-        {/* Thin horizontal lines */}
-        <div className="absolute inset-0 pointer-events-none" style={{
-          backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 79px, hsl(var(--landing-fg) / 0.06) 79px, hsl(var(--landing-fg) / 0.06) 80px)`,
-        }} />
+                                HERO — Bauhaus geometric, bold
+                               ═══════════════════════════════════════ */}
+      <section className="relative min-h-[100svh] flex items-start overflow-hidden bg-background border-b-2 border-foreground">
+        {/* Dotted grid background with lines */}
+        <div
+          className="absolute inset-0 z-0"
+          style={{
+            backgroundImage: `
+              radial-gradient(circle, hsl(var(--muted-foreground) / 0.15) 1px, transparent 1px),
+              linear-gradient(hsl(var(--muted-foreground) / 0.07) 1px, transparent 1px),
+              linear-gradient(90deg, hsl(var(--muted-foreground) / 0.07) 1px, transparent 1px)
+            `,
+            backgroundSize: '24px 24px, 24px 24px, 24px 24px',
+          }}
+        />
+        {/* Content */}
+        <div className="container relative z-10 px-4 sm:px-6 pt-6 sm:pt-8 md:pt-10 pb-20">
+          <motion.div
+            initial="initial"
+            animate="animate"
+            variants={staggerContainer}
+            className="flex flex-col items-center text-center">
+            
+            {/* Heading above demo */}
+            <motion.h1
+              variants={fadeInUp}
+              className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-6 sm:mb-10 text-center relative">
+              <span className="block relative inline-block">
+                O'ZBEKISTONNING{" "}
+                <span className="relative inline-block">
+                  YETAKCHI
+                  {/* Crown scribble above YETAKCHI */}
+                  <motion.svg
+                    initial={{ opacity: 0 }}
+                    animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="absolute left-1/2 -translate-x-1/2 -top-5 sm:-top-8 md:-top-10 w-10 sm:w-16 md:w-20 h-6 sm:h-10 md:h-12 pointer-events-none hidden sm:block"
+                    viewBox="0 0 80 48"
+                    fill="none"
+                  >
+                    <motion.path
+                      d="M8 38L20 12L32 28L44 8L56 28L68 12L76 38"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0 }}
+                      animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                      transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
+                    />
+                    <motion.path
+                      d="M4 40H76"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                      transition={{ duration: 0.3, delay: 0.6, ease: "easeOut" }}
+                    />
+                    {/* Crown jewels */}
+                    <motion.circle
+                      cx="20" cy="10" r="2"
+                      fill="hsl(var(--primary))"
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={ctaHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+                      transition={{ duration: 0.2, delay: 0.7 }}
+                    />
+                    <motion.circle
+                      cx="44" cy="6" r="2.5"
+                      fill="hsl(var(--primary))"
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={ctaHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+                      transition={{ duration: 0.2, delay: 0.75 }}
+                    />
+                    <motion.circle
+                      cx="68" cy="10" r="2"
+                      fill="hsl(var(--primary))"
+                      initial={{ opacity: 0, scale: 0 }}
+                      animate={ctaHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
+                      transition={{ duration: 0.2, delay: 0.8 }}
+                    />
+                  </motion.svg>
+                </span>
+              </span>
+              <span className="block text-primary relative">
+                TA'LIM PLATFORMASI
+                {/* Underline scribble under TA'LIM PLATFORMASI */}
+                <motion.svg
+                  initial={{ opacity: 0 }}
+                  animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="absolute left-0 -bottom-2 sm:-bottom-3 w-full h-4 sm:h-5 pointer-events-none"
+                  viewBox="0 0 300 20"
+                  fill="none"
+                  preserveAspectRatio="none"
+                >
+                  <motion.path
+                    d="M2 12C40 6 80 14 120 10C160 6 200 14 240 8C260 6 280 10 298 12"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                    transition={{ duration: 0.5, ease: "easeOut", delay: 0.2 }}
+                  />
+                  <motion.path
+                    d="M10 16C50 10 90 18 130 14C170 10 210 16 250 12C270 10 290 14 298 16"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                    transition={{ duration: 0.5, ease: "easeOut", delay: 0.4 }}
+                  />
+                </motion.svg>
+              </span>
+            </motion.h1>
 
-        {/* Top info bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="relative z-10 border-b border-foreground/10 px-4 sm:px-8 py-3 flex items-center justify-between text-[10px] sm:text-xs font-bold uppercase tracking-[0.12em] text-foreground/50"
-        >
-          <span>EduPath [Uzbekistan]</span>
-          <span className="hidden sm:block">Ta'lim / Universitetlar / AI</span>
-          <span>© {new Date().getFullYear()}</span>
-        </motion.div>
+            {/* Product Demo with side scribbles */}
+            <motion.div
+              variants={fadeInUp}
+              className="w-full max-w-3xl mb-4 sm:mb-6 relative">
+              
+              <ProductDemo />
 
-        {/* Main hero content */}
-        <div className="relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-8 lg:px-16 py-8 sm:py-12">
-          <motion.div initial="initial" animate="animate" variants={stagger}>
-            {/* Giant headline */}
-            <motion.div variants={fadeUp} className="mb-6 sm:mb-10">
-              <h1
-                className="font-black uppercase leading-[0.85] tracking-[-0.04em]"
-                style={{ fontSize: "clamp(2.8rem, 10vw, 10rem)" }}
+              {/* Left side scribble bracket pointing to demo */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.3 }}
+                className="absolute -left-8 sm:-left-12 md:-left-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none hidden sm:block"
+                viewBox="0 0 50 120"
+                fill="none"
               >
-                <span className="block">EDU</span>
-                <span className="block">PATH—</span>
-              </h1>
+                <motion.path
+                  d="M40 8C20 8 10 20 10 40C10 50 12 55 14 60C12 65 10 70 10 80C10 100 20 112 40 112"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.7, ease: "easeOut", delay: 0.3 }}
+                />
+                <motion.path
+                  d="M14 60L4 56M14 60L4 64"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 0.9, ease: "easeOut" }}
+                />
+              </motion.svg>
+
+              {/* Right side scribble bracket pointing to demo */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.3 }}
+                className="absolute -right-8 sm:-right-12 md:-right-16 top-1/2 -translate-y-1/2 w-8 sm:w-10 md:w-14 h-24 sm:h-32 pointer-events-none hidden sm:block"
+                viewBox="0 0 50 120"
+                fill="none"
+              >
+                <motion.path
+                  d="M10 8C30 8 40 20 40 40C40 50 38 55 36 60C38 65 40 70 40 80C40 100 30 112 10 112"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.7, ease: "easeOut", delay: 0.4 }}
+                />
+                <motion.path
+                  d="M36 60L46 56M36 60L46 64"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 1.0, ease: "easeOut" }}
+                />
+              </motion.svg>
             </motion.div>
 
-            {/* Subtext row */}
-            <motion.div
-              variants={fadeUp}
-              className="flex flex-col md:flex-row md:items-end gap-6 md:gap-12 mb-10 sm:mb-16"
-            >
-              <div className="max-w-md">
-                <p className="text-sm sm:text-base leading-relaxed text-foreground/70">
-                  {tx.hero_subtitle || "O'zbekistonning yetakchi ta'lim platformasi. Orzuingizdagi universitetingizga kirishda va umuman sifatli ta'lim olishda yordam beruvchi platforma."}
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
+            {/* Description */}
+            <motion.p variants={fadeInUp} className="text-muted-foreground text-sm sm:text-base max-w-lg mb-6">
+              Orzuingizdagi universitetingizga kirishda va umuman sifatli ta'lim olishda yordam beruvchi platforma!
+            </motion.p>
+
+            {/* CTA with scribble annotations */}
+            <motion.div variants={fadeInUp} className="relative">
+              <div
+                onMouseEnter={() => setCtaHovered(true)}
+                onMouseLeave={() => setCtaHovered(false)}
+              >
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                  <Button
-                    size="lg"
-                    className={cn(
-                      "h-14 px-8 rounded-none",
-                      "bg-foreground text-background",
-                      "font-black uppercase tracking-wide text-sm",
-                      "border-2 border-foreground",
-                      "hover:bg-accent hover:border-accent hover:text-white",
-                      "transition-all duration-300"
-                    )}
-                  >
+                  <Button size="lg" className="group px-10 text-base relative z-10">
                     {tx.hero_cta_primary || "Boshlash"}
-                    <ArrowRight className="w-5 h-5 ml-2" />
+                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </Link>
-                <motion.div
-                  animate={{ y: [0, 6, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <ArrowDownRight className="w-6 h-6 text-foreground/30" />
-                </motion.div>
+              </div>
+
+              {/* Scribble arrows pointing to button */}
+              {/* Left scribble arrow */}
+              <motion.svg
+                initial={{ opacity: 0, pathLength: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="absolute -left-16 sm:-left-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none hidden sm:block"
+                viewBox="0 0 56 40"
+                fill="none"
+              >
+                <motion.path
+                  d="M2 30C10 28 20 20 30 18C35 17 42 16 48 14L42 8"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+                <motion.path
+                  d="M48 14L44 22"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 0.4, ease: "easeOut" }}
+                />
+              </motion.svg>
+
+              {/* Right scribble arrow */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="absolute -right-16 sm:-right-20 top-1/2 -translate-y-1/2 w-14 h-10 pointer-events-none hidden sm:block"
+                viewBox="0 0 56 40"
+                fill="none"
+              >
+                <motion.path
+                  d="M54 30C46 28 36 20 26 18C21 17 14 16 8 14L14 8"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
+                />
+                <motion.path
+                  d="M8 14L12 22"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.3, delay: 0.5, ease: "easeOut" }}
+                />
+              </motion.svg>
+
+              {/* Top scribble circle */}
+              <motion.svg
+                initial={{ opacity: 0 }}
+                animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.2 }}
+                className="absolute left-1/2 -translate-x-1/2 -top-10 w-32 h-8 pointer-events-none"
+                viewBox="0 0 128 32"
+                fill="none"
+              >
+                <motion.path
+                  d="M10 20C20 8 40 4 64 4C88 4 108 8 118 20"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeDasharray="4 4"
+                  initial={{ pathLength: 0 }}
+                  animate={ctaHovered ? { pathLength: 1 } : { pathLength: 0 }}
+                  transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+                />
+              </motion.svg>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="section-padding-sm sm:section-padding border-b-2 border-foreground bg-secondary">
+        <div className="container px-4 sm:px-6">
+          <motion.div
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}>
+            
+            {/* Section Header */}
+            <motion.div variants={fadeInUp} className="mb-8 sm:mb-12 md:mb-20">
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <div>
+                  <p className="text-base sm:text-lg font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.features_label || "Bizning imkoniyatlar"}</p>
+                  <h2 className="text-headline">
+                    {tx.features_heading_line1 || "MUVAFFAQIYAT"}
+                    <br />
+                    {tx.features_heading_line2 || "UCHUN KERAK"}
+                    <br />
+                    <span className="text-primary">{tx.features_heading_line3 || "BO'LGAN HAMMA NARSA"}</span>
+                  </h2>
+                </div>
+                <p className="text-muted-foreground max-w-md leading-relaxed md:text-right">
+                  {tx.features_description || "Universitetga qabul jarayonining har bir bosqichida sizga yo'ldosh bo'ladigan vositalar."}
+                </p>
               </div>
             </motion.div>
 
-            {/* Scroll to Explore text */}
-            <motion.div
-              variants={fadeUp}
-              className="flex items-center gap-3 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-foreground/40"
-            >
-              <div className="w-8 h-px bg-foreground/30" />
-              <span>Scroll to Explore ↓</span>
-            </motion.div>
-          </motion.div>
-        </div>
-
-        {/* Bottom black strip like reference */}
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ delay: 0.6, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 h-12 sm:h-16 bg-foreground origin-left"
-        />
-      </section>
-
-      {/* ═══════════════════════════════════════
-          PRODUCT DEMO SECTION — Editorial
-         ═══════════════════════════════════════ */}
-      <section
-        className="border-b-2 border-foreground"
-        style={{ backgroundColor: "hsl(var(--landing-bg))" }}
-      >
-        {/* Split layout: left text, right demo */}
-        <div className="grid lg:grid-cols-[1fr_1.2fr] min-h-[60vh]">
-          {/* Left column */}
-          <div className="flex flex-col justify-center px-4 sm:px-8 lg:px-16 py-12 sm:py-16 lg:border-r-2 border-foreground">
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-foreground/40 mb-4">
-                [Live Demo]
-              </p>
-              <h2
-                className="font-black uppercase leading-[0.9] tracking-[-0.03em] mb-6"
-                style={{ fontSize: "clamp(2rem, 5vw, 4.5rem)" }}
-              >
-                PLATFORMANI
-                <br />
-                <span className="text-accent">KO'RING</span>
-              </h2>
-              <p className="text-sm sm:text-base text-foreground/60 leading-relaxed max-w-sm">
-                {tx.demo_description || "Dashboard, kurslar, AI ustoz, testlar va boshqa imkoniyatlarni ko'rib chiqing."}
-              </p>
-            </motion.div>
-          </div>
-
-          {/* Right column — demo */}
-          <div className="flex items-center justify-center px-4 sm:px-8 py-8 sm:py-12">
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="w-full max-w-2xl"
-            >
-              <ProductDemo />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════
-          FEATURES — Editorial numbered grid
-         ═══════════════════════════════════════ */}
-      <section
-        ref={featuresRef}
-        className="border-b-2 border-foreground py-16 sm:py-24 lg:py-32"
-        style={{ backgroundColor: "hsl(var(--landing-bg))" }}
-      >
-        <div className="px-4 sm:px-8 lg:px-16">
-          {/* Section header */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={featuresInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7 }}
-            className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12 sm:mb-20"
-          >
-            <div>
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-foreground/40 mb-4">
-                {tx.features_label || "Imkoniyatlar"}
-              </p>
-              <h2
-                className="font-black uppercase leading-[0.9] tracking-[-0.03em]"
-                style={{ fontSize: "clamp(2.2rem, 6vw, 6rem)" }}
-              >
-                {tx.features_heading_line1 || "MUVAFFAQIYAT"}
-                <br />
-                {tx.features_heading_line2 || "UCHUN KERAK"}
-                <br />
-                <span className="text-accent">{tx.features_heading_line3 || "BO'LGAN HAMMA NARSA"}</span>
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-foreground/50 max-w-sm leading-relaxed md:text-right">
-              {tx.features_description || "Universitetga qabul jarayonining har bir bosqichida sizga yo'ldosh bo'ladigan vositalar."}
-            </p>
-          </motion.div>
-
-          {/* Feature items — editorial list */}
-          <div className="space-y-0">
-            {features.map((feature, i) => (
+            {/* Feature Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
+              {features.map((feature, i) =>
               <motion.div
-                key={feature.num}
-                initial={{ opacity: 0, y: 30 }}
-                animate={featuresInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-              >
-                <Link
-                  to={user ? "/dashboard" : "/auth?mode=signup"}
-                  className="group block border-t-2 border-foreground/15 py-6 sm:py-8 lg:py-10 hover:bg-foreground/[0.03] transition-colors duration-300"
-                >
-                  <div className="flex items-start gap-4 sm:gap-8 lg:gap-12">
-                    {/* Number */}
-                    <span className="text-xs sm:text-sm font-bold text-foreground/25 tracking-[0.1em] pt-1 shrink-0">
-                      {feature.num}
-                    </span>
+                key={feature.title}
+                variants={fadeInUp}
+                whileHover={{ y: -8 }}
+                transition={{ type: "spring", stiffness: 400 }}
+                className="group">
+                
+                  <div className={cn(
+                  "p-5 sm:p-6 md:p-8 lg:p-10 h-full",
+                  "bg-card border-2 border-foreground",
+                  "hover:shadow-brutal transition-all duration-300"
+                )}>
+                    <div className={cn(
+                    "w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-4 sm:mb-6",
+                    "flex items-center justify-center",
+                    feature.color,
+                    "transition-transform duration-300 group-hover:scale-110"
+                  )}>
+                      <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 text-background" />
+                    </div>
 
-                    {/* Title */}
-                    <h3
-                      className="font-black uppercase tracking-[-0.02em] leading-[1] flex-1 group-hover:text-accent transition-colors duration-300"
-                      style={{ fontSize: "clamp(1.5rem, 3.5vw, 3.5rem)" }}
-                    >
-                      {feature.title}
-                    </h3>
+                    <h3 className="text-base sm:text-xl md:text-2xl font-bold uppercase tracking-tight mb-2 sm:mb-3">{feature.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">{feature.description}</p>
 
-                    {/* Description — hidden on mobile, shown on lg */}
-                    <p className="hidden lg:block text-sm text-foreground/50 max-w-xs leading-relaxed pt-2 shrink-0">
-                      {feature.description}
-                    </p>
-
-                    {/* Arrow */}
-                    <motion.div
-                      className="pt-2 shrink-0 text-foreground/20 group-hover:text-accent transition-all duration-300"
-                      whileHover={{ x: 4, y: -4 }}
-                    >
-                      <ArrowDownRight className="w-5 h-5 sm:w-6 sm:h-6 rotate-0 group-hover:-rotate-45 transition-transform duration-300" />
-                    </motion.div>
+                    <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
+                      <span>{tx.feature_learn_more || "Batafsil"}</span>
+                      <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </div>
                   </div>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
-                  {/* Mobile description */}
-                  <p className="lg:hidden text-xs sm:text-sm text-foreground/50 mt-2 ml-8 sm:ml-12 leading-relaxed max-w-md">
-                    {feature.description}
-                  </p>
+      {/* Benefits Section */}
+      <section className="section-padding-sm sm:section-padding border-b-2 border-foreground relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-foreground/5 hidden lg:block" />
+        
+        <div className="container px-4 sm:px-6 relative">
+          <motion.div
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}>
+            
+            <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-20">
+              <motion.div variants={fadeInUp}>
+                <p className="text-base sm:text-lg font-bold uppercase tracking-wide text-muted-foreground mb-4">{tx.benefits_label || "Nega EduPath"}</p>
+                <h2 className="text-headline mb-6">
+                  {tx.benefits_heading_line1 || "MAQSADGA"}
+                  <br />
+                  <span className="text-primary">{tx.benefits_heading_line2 || "INTILUVCHI"}</span>
+                  <br />
+                  {tx.benefits_heading_line3 || "O'QUVCHILAR UCHUN"}
+                </h2>
+                <p className="text-base sm:text-lg text-muted-foreground mb-8 sm:mb-10 leading-relaxed max-w-md">
+                  {tx.benefits_description || "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
+                </p>
+                <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
+                  <Button size="lg" className="shadow-brutal">
+                    {tx.benefits_cta || "Boshlash"}
+                    <ArrowRight className="w-5 h-5" />
+                  </Button>
                 </Link>
               </motion.div>
-            ))}
-            {/* Bottom border */}
-            <div className="border-t-2 border-foreground/15" />
-          </div>
-        </div>
-      </section>
 
-      {/* ═══════════════════════════════════════
-          BENEFITS — Split editorial
-         ═══════════════════════════════════════ */}
-      <section
-        ref={benefitsRef}
-        className="border-b-2 border-foreground"
-        style={{ backgroundColor: "hsl(var(--landing-bg))" }}
-      >
-        <div className="grid lg:grid-cols-2">
-          {/* Left — big text */}
-          <div className="px-4 sm:px-8 lg:px-16 py-16 sm:py-24 lg:py-32 lg:border-r-2 border-foreground">
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={benefitsInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7 }}
-            >
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-foreground/40 mb-4">
-                {tx.benefits_label || "Nega EduPath"}
-              </p>
-              <h2
-                className="font-black uppercase leading-[0.9] tracking-[-0.03em] mb-8"
-                style={{ fontSize: "clamp(2.2rem, 5vw, 5rem)" }}
-              >
-                {tx.benefits_heading_line1 || "MAQSADGA"}
-                <br />
-                <span className="text-accent">{tx.benefits_heading_line2 || "INTILUVCHI"}</span>
-                <br />
-                {tx.benefits_heading_line3 || "O'QUVCHILAR UCHUN"}
-              </h2>
-              <p className="text-sm sm:text-base text-foreground/50 mb-10 leading-relaxed max-w-sm">
-                {tx.benefits_description || "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
-              </p>
-              <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <Button
-                  size="lg"
+              <div className="space-y-3 sm:space-y-4">
+                {[
+                { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-accent" },
+                { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-blue-brand" },
+                { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-green-brand" }].
+                map((benefit, i) =>
+                <motion.div
+                  key={benefit.title}
+                  variants={fadeInUp}
+                  whileHover={{ x: 8 }}
                   className={cn(
-                    "h-14 px-8 rounded-none",
-                    "bg-foreground text-background",
-                    "font-black uppercase tracking-wide text-sm",
-                    "border-2 border-foreground",
-                    "hover:bg-accent hover:border-accent hover:text-white",
-                    "transition-all duration-300"
-                  )}
-                >
-                  {tx.benefits_cta || "Boshlash"}
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-              </Link>
-            </motion.div>
-          </div>
-
-          {/* Right — benefit items */}
-          <div className="flex flex-col">
-            {benefits.map((benefit, i) => (
-              <motion.div
-                key={benefit.title}
-                initial={{ opacity: 0, x: 30 }}
-                animate={benefitsInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.2 + i * 0.12 }}
-                className={cn(
-                  "px-4 sm:px-8 lg:px-12 py-8 sm:py-10 flex-1 flex items-start gap-5",
-                  i < benefits.length - 1 && "border-b-2 border-foreground/10"
+                    "flex items-start gap-3 sm:gap-5 p-4 sm:p-6",
+                    "bg-card border-2 border-foreground",
+                    "hover:shadow-brutal-sm transition-all duration-300"
+                  )}>
+                  
+                    <div className={cn(
+                    "w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center shrink-0",
+                    benefit.color
+                  )}>
+                      <benefit.icon className="w-5 h-5 sm:w-6 sm:h-6 text-background" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold uppercase tracking-tight mb-1">{benefit.title}</h3>
+                      <p className="text-muted-foreground text-sm leading-relaxed">{benefit.description}</p>
+                    </div>
+                  </motion.div>
                 )}
-              >
-                <div className="w-12 h-12 bg-foreground flex items-center justify-center shrink-0">
-                  <benefit.icon className="w-6 h-6 text-background" />
-                </div>
-                <div>
-                  <h3 className="font-black uppercase tracking-tight text-lg sm:text-xl mb-2">
-                    {benefit.title}
-                  </h3>
-                  <p className="text-sm text-foreground/50 leading-relaxed">
-                    {benefit.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════
-          CTA — Full black with massive type
-         ═══════════════════════════════════════ */}
-      <section className="bg-foreground text-background py-20 sm:py-28 lg:py-36 relative overflow-hidden">
-        {/* Subtle accent glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 blur-[150px] pointer-events-none" />
-
-        <div className="px-4 sm:px-8 lg:px-16 relative">
+      {/* CTA Section */}
+      <section className="section-padding-sm sm:section-padding bg-foreground text-background relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 blur-[120px] pointer-events-none" />
+        <div className="container px-4 sm:px-6">
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
+            initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="max-w-5xl"
-          >
-            <div className="flex items-center gap-4 mb-8">
-              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-14 sm:h-14 object-contain invert" />
-              <div className="w-12 h-px bg-background/20" />
+            transition={{ duration: 0.7 }}
+            className="max-w-4xl mx-auto text-center">
+            
+            <div className="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-6 sm:mb-10">
+              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain invert" />
             </div>
-
-            <h2
-              className="font-black uppercase leading-[0.9] tracking-[-0.03em] mb-8"
-              style={{ fontSize: "clamp(2.5rem, 6vw, 7rem)" }}
-            >
+            <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-background">
               {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
               <br />
-              <span className="text-accent">{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
+              <span className="text-primary-foreground">{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
             </h2>
-
-            <p className="text-sm sm:text-lg text-background/50 mb-10 sm:mb-14 max-w-xl leading-relaxed">
+            <p className="text-sm sm:text-lg text-background/70 mb-8 sm:mb-12 max-w-xl mx-auto">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
             </p>
-
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <Button
                   size="lg"
-                  className={cn(
-                    "h-14 px-10 rounded-none",
-                    "bg-background text-foreground",
-                    "font-black uppercase tracking-wide text-sm",
-                    "border-2 border-background",
-                    "hover:bg-accent hover:border-accent hover:text-white",
-                    "transition-all duration-300",
-                    "w-full sm:w-auto"
-                  )}
-                >
+                  className="bg-background text-foreground border-2 border-background hover:bg-transparent hover:text-background w-full sm:w-auto shadow-brutal">
+                  
                   {tx.cta_primary || "Boshlash"}
-                  <ArrowRight className="w-5 h-5 ml-2" />
+                  <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
               <Link to="/pricing">
                 <Button
                   size="lg"
                   variant="outline"
-                  className={cn(
-                    "h-14 px-10 rounded-none",
-                    "border-2 border-background/30 text-background/80",
-                    "font-bold uppercase tracking-wide text-sm",
-                    "hover:bg-background hover:text-foreground",
-                    "transition-all duration-300",
-                    "w-full sm:w-auto"
-                  )}
-                >
+                  className="border-2 border-background text-background hover:bg-background hover:text-foreground w-full sm:w-auto">
+                  
                   {tx.cta_secondary || "Obuna rejalarini ko'rish"}
                 </Button>
               </Link>
@@ -460,6 +542,6 @@ export default function Index() {
           </motion.div>
         </div>
       </section>
-    </Layout>
-  );
+    </Layout>);
+
 }
