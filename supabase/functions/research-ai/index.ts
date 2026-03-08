@@ -186,21 +186,19 @@ ${articlesText}
 
 Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
 
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
+  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: {
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
+      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      system: systemPrompt,
+      model: "google/gemini-2.5-flash",
       messages: [
+        { role: "system", content: systemPrompt },
         { role: "user", content: `Compare these ${articles.length} articles.` },
       ],
       stream: true,
-      max_tokens: 600,
     }),
   });
 

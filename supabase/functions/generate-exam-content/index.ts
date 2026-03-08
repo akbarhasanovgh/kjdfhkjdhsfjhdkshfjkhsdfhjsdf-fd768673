@@ -409,7 +409,7 @@ serve(async (req) => {
         }
 
         const aiData = await aiResponse.json();
-        const content = aiData.content?.[0]?.text;
+        const content = aiData.choices?.[0]?.message?.content;
         if (!content) continue;
 
         let parsed;
