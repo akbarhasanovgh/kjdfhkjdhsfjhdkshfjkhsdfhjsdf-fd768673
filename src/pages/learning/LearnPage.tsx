@@ -25,8 +25,8 @@ export default function LearnPage() {
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
-      color: "bg-blue-brand",
-      accent: "border-blue-brand",
+      color: "bg-accent",
+      accent: "border-accent",
     },
     {
       title: pt("courses", "Kurslar"),
