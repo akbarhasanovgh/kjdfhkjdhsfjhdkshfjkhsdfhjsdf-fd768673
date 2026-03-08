@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
+import { useSEO } from "@/hooks/useSEO";
 import { useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useBlogPosts } from "@/hooks/useBlogPosts";
@@ -18,6 +19,12 @@ export default function BlogPage() {
   const navigate = useNavigate();
   const [category, setCategory] = useState<string | undefined>();
   const { data: posts, isLoading } = useBlogPosts(category);
+
+  useSEO({
+    title: "Blog – ta'lim yangiliklari va maslahatlar",
+    description: "Universitetga topshirish, stipendiyalar, SAT/IELTS tayyorgarlik bo'yicha eng so'nggi maqolalar va maslahatlar.",
+    keywords: "ta'lim blog, universitetga topshirish maslahat, SAT tips, IELTS tips, scholarship guide",
+  });
 
   return (
     <SidebarLayout>

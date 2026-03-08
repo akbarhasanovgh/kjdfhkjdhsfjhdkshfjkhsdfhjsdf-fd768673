@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
+import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,6 +26,12 @@ export default function ExplorePage() {
   const { t } = useTranslation();
   const pt = usePT("explore");
   const [activeTab, setActiveTab] = useState<ExploreTab>("universities");
+
+  useSEO({
+    title: "Universitetlar, grantlar va faoliyatlar",
+    description: "Xorijiy universitetlar, stipendiyalar va darsdan tashqari faoliyatlarni kashf eting. O'zingizga mos universitetni toping.",
+    keywords: "universitetlar, stipendiya, grant, scholarship, xorijda o'qish, extracurricular, faoliyat",
+  });
 
   return (
     <SidebarLayout>

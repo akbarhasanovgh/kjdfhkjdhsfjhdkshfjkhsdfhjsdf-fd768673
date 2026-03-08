@@ -1,4 +1,5 @@
 import { Layout } from "@/components/Layout";
+import { useSEO } from "@/hooks/useSEO";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -100,6 +101,12 @@ const fadeInUp = {
 
 export default function PricingPage() {
   const { tier } = useSubscription();
+
+  useSEO({
+    title: "Narxlar – bepul va premium rejalar",
+    description: "EduPath bepul va premium rejalarini solishtiring. SAT, IELTS tayyorgarlik, AI maslahatchi va boshqa imkoniyatlar.",
+    keywords: "EduPath narxlar, premium reja, bepul ta'lim, subscription, obuna",
+  });
 
   return (
     <Layout>

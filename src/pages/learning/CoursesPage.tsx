@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +37,12 @@ export default function CoursesPage() {
   const [selectedCourse, setSelectedCourse] = useState<LearningCourse | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useSEO({
+    title: "Video kurslar – bepul online ta'lim",
+    description: "Bepul video kurslar orqali o'rganing. Dasturlash, matematika, ingliz tili va boshqa fanlar bo'yicha kurslar.",
+    keywords: "bepul kurslar, online ta'lim, video darslar, dasturlash kursi, ingliz tili kursi",
+  });
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["learning_courses"],
