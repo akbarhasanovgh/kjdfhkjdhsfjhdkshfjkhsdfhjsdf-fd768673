@@ -59,7 +59,7 @@ export function AppSidebar() {
   ];
 
   const learningItems = [
-    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: BookOpen },
+    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: BookOpen, accent: true },
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: Notebook },
   ];
