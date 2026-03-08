@@ -295,7 +295,7 @@ ENGAGEMENT RULES:
                               onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
                             >
                               <Bot className="h-4 w-4 mr-2" />
-                              Get AI Advice
+                              AI MASLAHAT OLISH
                               <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                             </Button>
                           ) : (
