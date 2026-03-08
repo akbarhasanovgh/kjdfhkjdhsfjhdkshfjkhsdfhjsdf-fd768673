@@ -169,7 +169,7 @@ export default function TermsOfServicePage() {
               
               <h3 className="text-lg font-medium">6.1 Sizning kontentingiz</h3>
               <p>
-                Siz yaratgan kontent — daftar eslatmalari, AI suhbatlari, saqlangan tadqiqotlar — sizga tegishli bo'lib qoladi. 
+                Siz yaratgan kontent — insholar, AI suhbatlari, saqlangan tadqiqotlar — sizga tegishli bo'lib qoladi. 
                 Platformadan foydalanish orqali siz EduPath ga ushbu kontentni xizmatni ta'minlash maqsadida saqlash va 
                 qayta ishlash uchun cheklangan litsenziya berasiz.
               </p>
