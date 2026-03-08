@@ -10,6 +10,7 @@ import {
 
 const scenes = [
   { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
+  { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-accent", description: "YouTube playlistlardan bepul video darslar" },
   { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
   { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
@@ -221,23 +222,30 @@ function NotebookScene() {
 }
 
 function CoursesScene() {
-  const courses = [{ title: "SAT Math — Algebra", progress: 100 }, { title: "SAT Reading — Evidence", progress: 60 }, { title: "IELTS Writing — Task 2", progress: 25 }];
+  const courses = [
+    { title: "SAT Math — Algebra", progress: 100, lessons: 12 },
+    { title: "SAT Reading — Evidence", progress: 60, lessons: 8 },
+    { title: "IELTS Writing — Task 2", progress: 25, lessons: 10 },
+  ];
   return (
     <div className="space-y-3">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative bg-foreground aspect-video flex items-center justify-center">
-        <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ delay: 0.4, duration: 0.4 }} className="w-10 h-10 sm:w-12 sm:h-12 bg-background/20 backdrop-blur-sm flex items-center justify-center">
-          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-background border-b-[6px] border-b-transparent ml-0.5" />
+        <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ delay: 0.4, duration: 0.4 }} className="w-10 h-10 sm:w-12 sm:h-12 bg-accent/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-white border-b-[6px] border-b-transparent ml-0.5" />
         </motion.div>
         <div className="absolute bottom-1.5 left-2 right-2">
-          <div className="h-1 bg-background/20"><motion.div className="h-full bg-background" initial={{ width: 0 }} animate={{ width: "45%" }} transition={{ delay: 0.6, duration: 1 }} /></div>
+          <div className="h-1 bg-background/20"><motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: "45%" }} transition={{ delay: 0.6, duration: 1 }} /></div>
         </div>
       </motion.div>
       {courses.map((c, i) => (
         <motion.div key={c.title} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.12 }} className="flex items-center gap-2.5">
-          <div className={cn("w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center shrink-0 text-[10px] font-black", c.progress === 100 ? "bg-blue-brand text-white" : "bg-secondary")}>{c.progress === 100 ? "✓" : i + 1}</div>
+          <div className={cn("w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center shrink-0 text-[10px] font-black", c.progress === 100 ? "bg-accent text-white" : "bg-secondary")}>{c.progress === 100 ? "✓" : i + 1}</div>
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] sm:text-sm font-bold truncate">{c.title}</p>
-            <div className="h-1 sm:h-1.5 bg-secondary mt-1"><motion.div className="h-full bg-foreground" initial={{ width: 0 }} animate={{ width: `${c.progress}%` }} transition={{ delay: 0.7 + i * 0.12, duration: 0.6 }} /></div>
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] sm:text-sm font-bold truncate">{c.title}</p>
+              <span className="text-[9px] text-muted-foreground shrink-0 ml-1">{c.lessons} dars</span>
+            </div>
+            <div className="h-1 sm:h-1.5 bg-secondary mt-1"><motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${c.progress}%` }} transition={{ delay: 0.7 + i * 0.12, duration: 0.6 }} /></div>
           </div>
           <span className="text-[10px] text-muted-foreground font-bold shrink-0">{c.progress}%</span>
         </motion.div>
@@ -247,7 +255,7 @@ function CoursesScene() {
 }
 
 const sceneComponents: Record<string, () => JSX.Element> = {
-  "dashboard": DashboardScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
+  "dashboard": DashboardScene, "courses": CoursesScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
   "universities": UniversitiesScene, "battle": BattleScene, "scholarships": ScholarshipsScene,
   "notebook": NotebookScene,
 };
