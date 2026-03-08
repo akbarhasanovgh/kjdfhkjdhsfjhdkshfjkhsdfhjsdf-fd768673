@@ -48,12 +48,16 @@ serve(async (req) => {
       .eq("user_id", userId)
       .single();
 
-    const tier = sub?.tier || "free";
-    const isExpired = sub?.expires_at && new Date(sub.expires_at) < new Date();
-    if (tier === "free" || isExpired) {
+    // Check essay_analysis usage limit (free=1, premium=5, elite=10 per month)
+    const { data: canUse } = await serviceClient.rpc("check_usage_limit", {
+      target_user_id: userId,
+      limit_type: "essay_analysis",
+    });
+
+    if (canUse === false) {
       return new Response(
-        JSON.stringify({ error: "Premium subscription required for essay analysis" }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Insho tahlili limiti tugadi. Obunangizni yangilang yoki keyingi oyda qayta urinib ko'ring!" }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
