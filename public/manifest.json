@@ -1,11 +1,11 @@
 {
-  "name": "EduPath",
+  "name": "EduPath – Universitetga topshirish platformasi",
   "short_name": "EduPath",
-  "description": "Your AI-powered guide to university admissions",
+  "description": "AI-powered platform for university admissions: SAT, IELTS prep, scholarships, and university guidance",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
+  "theme_color": "#f97316",
   "icons": [
     {
       "src": "/favicon.png",
