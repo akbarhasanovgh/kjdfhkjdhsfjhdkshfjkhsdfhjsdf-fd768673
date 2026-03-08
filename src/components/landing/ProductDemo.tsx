@@ -15,7 +15,7 @@ const scenes = [
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
   { id: "battle", icon: Swords, label: "Battle", color: "bg-[hsl(280,70%,60%)]", description: "Real-time bilim bellashuvi" },
   { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
-  { id: "notebook", icon: Notebook, label: "Daftar", color: "bg-accent", description: "Qaydlar va vazifalar" },
+  { id: "notebook", icon: Notebook, label: "Insho", color: "bg-accent", description: "Insho yozish va AI tahlil" },
 ];
 
 const SCENE_DURATION = 4000;
