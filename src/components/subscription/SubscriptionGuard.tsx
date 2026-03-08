@@ -109,7 +109,7 @@ export function SubscriptionGuard({
 export function UsageBadge({ 
   usageType 
 }: { 
-  usageType: "ai_requests" | "dictionary_lookups" | "notes_created" | "extracurricular_analysis" 
+  usageType: "ai_requests" | "notes_created" | "extracurricular_analysis" 
 }) {
   const { getLimits, tier } = useSubscription();
   const limits = getLimits();
