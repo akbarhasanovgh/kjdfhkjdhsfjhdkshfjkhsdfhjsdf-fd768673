@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
                 <li>Kurslarni ko'rish va tugatish jarayoni</li>
                 <li>Sinov test natijalari va samaradorlik ko'rsatkichlari</li>
                 <li>AI Ustoz bilan suhbat tarixi</li>
-                <li>Daftar eslatmalari va saqlangan kontentlar</li>
+                <li>Insholar va saqlangan kontentlar</li>
                 <li>Bellashuv (battle) natijalari va statistikasi</li>
                 <li>Lug'at qidiruv tarixi</li>
               </ul>

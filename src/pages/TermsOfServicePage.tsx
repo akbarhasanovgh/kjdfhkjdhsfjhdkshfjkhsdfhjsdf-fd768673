@@ -51,7 +51,7 @@ export default function TermsOfServicePage() {
                 <li>Qo'shimcha faoliyat g'oyalari va AI tahlili</li>
                 <li>Inglizcha lug'at (tashqi API orqali)</li>
                 <li>Tadqiqot vositasi (Wikipedia API orqali)</li>
-                <li>Daftar, vazifalar ro'yxati va odat kuzatuvchisi</li>
+                <li>Insho yozish va AI tahlil</li>
                 <li>SAT bellashuv tizimi (raqobatli viktorinalar)</li>
               </ul>
 
@@ -169,7 +169,7 @@ export default function TermsOfServicePage() {
               
               <h3 className="text-lg font-medium">6.1 Sizning kontentingiz</h3>
               <p>
-                Siz yaratgan kontent — daftar eslatmalari, AI suhbatlari, saqlangan tadqiqotlar — sizga tegishli bo'lib qoladi. 
+                Siz yaratgan kontent — insholar, AI suhbatlari, saqlangan tadqiqotlar — sizga tegishli bo'lib qoladi. 
                 Platformadan foydalanish orqali siz EduPath ga ushbu kontentni xizmatni ta'minlash maqsadida saqlash va 
                 qayta ishlash uchun cheklangan litsenziya berasiz.
               </p>

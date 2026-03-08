@@ -191,12 +191,12 @@ export default function Advisor() {
           setSavedMessages(prev => new Set(prev).add(messageIndex));
           toast.success(
             <div className="flex flex-col gap-1">
-              <span>Roadmap saved to Notebook!</span>
+              <span>Roadmap saqlandi!</span>
               <button 
                 onClick={() => navigate('/learning/notebook')}
                 className="text-xs underline text-left"
               >
-                View in Notebook →
+                Inshoda ko'rish →
               </button>
             </div>
           );

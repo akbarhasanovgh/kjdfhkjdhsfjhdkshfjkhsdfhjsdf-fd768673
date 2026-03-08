@@ -15,7 +15,7 @@ const scenes = [
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
   { id: "battle", icon: Swords, label: "Battle", color: "bg-[hsl(280,70%,60%)]", description: "Real-time bilim bellashuvi" },
   { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
-  { id: "notebook", icon: Notebook, label: "Daftar", color: "bg-accent", description: "Qaydlar va vazifalar" },
+  { id: "notebook", icon: Notebook, label: "Insho", color: "bg-accent", description: "Insho yozish va AI tahlil" },
 ];
 
 const SCENE_DURATION = 4000;
@@ -196,24 +196,26 @@ function ScholarshipsScene() {
 }
 
 function NotebookScene() {
-  const notes = [{ title: "SAT Strategiya", preview: "Reading section uchun eng samarali usullar...", pinned: true }, { title: "Essay Qoralama", preview: "Why I want to study CS at MIT...", pinned: false }];
-  const todos = [{ text: "SAT mashq testi #5", done: true }, { text: "Tavsiya xati so'rash", done: false }, { text: "Essay 2-qoralama", done: false }];
+  const essays = [
+    { title: "Why I want to study CS at MIT", preview: "Technology has always been my passion...", date: "Mar 5" },
+    { title: "Leadership experience essay", preview: "As the president of our debate club...", date: "Mar 2" },
+  ];
   return (
     <div className="space-y-3">
-      {notes.map((n, i) => (
-        <motion.div key={n.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.12 }} className="p-2.5 border-2 border-foreground/10">
-          <div className="flex items-center gap-1.5">{n.pinned && <span className="text-[10px]">📌</span>}<span className="text-xs sm:text-sm font-bold">{n.title}</span></div>
-          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 truncate">{n.preview}</p>
+      {essays.map((e, i) => (
+        <motion.div key={e.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.12 }} className="p-2.5 border-2 border-foreground/10">
+          <div className="flex items-center justify-between">
+            <span className="text-xs sm:text-sm font-bold truncate">{e.title}</span>
+            <span className="text-[10px] text-muted-foreground shrink-0">{e.date}</span>
+          </div>
+          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 truncate">{e.preview}</p>
         </motion.div>
       ))}
-      <div className="border-t-2 border-foreground/10 pt-2.5 space-y-1.5">
-        {todos.map((t, i) => (
-          <motion.div key={t.text} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.08 }} className="flex items-center gap-2 text-xs sm:text-sm">
-            <div className={cn("w-4 h-4 sm:w-5 sm:h-5 border-2 flex items-center justify-center shrink-0", t.done ? "bg-accent border-accent" : "border-foreground/30")}>{t.done && <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-accent-foreground" />}</div>
-            <span className={cn(t.done && "line-through text-muted-foreground")}>{t.text}</span>
-          </motion.div>
-        ))}
-      </div>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="flex justify-center">
+        <div className="px-3 py-1.5 bg-pink-brand/10 border-2 border-pink-brand text-pink-brand text-xs font-bold uppercase flex items-center gap-1.5">
+          ✨ AI Tahlil
+        </div>
+      </motion.div>
     </div>
   );
 }
