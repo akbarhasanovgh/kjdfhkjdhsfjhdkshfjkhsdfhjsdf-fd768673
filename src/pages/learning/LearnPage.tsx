@@ -33,8 +33,8 @@ export default function LearnPage() {
       description: "YouTube playlistlardan tuzilgan video darslar",
       icon: BookOpen,
       to: "/learning/courses",
-      color: "bg-green-brand",
-      accent: "border-green-brand",
+      color: "bg-accent",
+      accent: "border-accent",
     },
   ];
 
