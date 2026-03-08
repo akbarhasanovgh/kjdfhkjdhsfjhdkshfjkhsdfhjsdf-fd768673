@@ -263,9 +263,16 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
                 {pt("title", t("universities.title"))}
               </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
+              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg mb-4">
                 {pt("subtitle", t("universities.subtitle"))}
               </p>
+              <Button
+                onClick={() => navigate("/smart-match")}
+                className="bg-white text-blue-brand font-black uppercase tracking-tight border-2 border-white shadow-brutal-sm hover:shadow-brutal gap-2"
+              >
+                <Target className="h-4 w-4" />
+                SMART MATCH
+              </Button>
             </motion.div>
           </div>
         </div>
