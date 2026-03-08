@@ -59,7 +59,7 @@ export function AppSidebar() {
   ];
 
   const learningItems = [
-    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: BookOpen },
+    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: BookOpen, accent: true },
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: Notebook },
   ];
@@ -71,7 +71,7 @@ export function AppSidebar() {
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
-  const renderMenuItems = (items: typeof exploreItems) =>
+  const renderMenuItems = (items: Array<{ title: string; url: string; icon: typeof Building2; accent?: boolean }>) =>
     items.map((item) => {
       const active = isActive(item.url);
       return (
@@ -87,8 +87,12 @@ export function AppSidebar() {
                 "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
                 "transition-all duration-200 ease-out",
                 active 
-                  ? "bg-foreground text-background font-black" 
-                  : "text-foreground/70 hover:text-foreground hover:bg-secondary"
+                  ? item.accent 
+                    ? "bg-accent text-accent-foreground font-black"
+                    : "bg-foreground text-background font-black" 
+                  : item.accent
+                    ? "text-accent hover:text-accent hover:bg-accent/10"
+                    : "text-foreground/70 hover:text-foreground hover:bg-secondary"
               )}
             >
               {/* Accent indicator */}
@@ -103,7 +107,9 @@ export function AppSidebar() {
               {/* Icon container */}
               <div className={cn(
                 "w-8 h-8 flex items-center justify-center shrink-0 transition-all duration-200",
-                active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
+                active 
+                  ? item.accent ? "bg-accent-foreground/20" : "bg-background/20" 
+                  : item.accent ? "bg-accent/10 group-hover/item:bg-accent/20" : "bg-secondary group-hover/item:bg-foreground/5",
                 "border border-foreground/10"
               )}>
                 <item.icon className="h-4 w-4 shrink-0" />
@@ -127,7 +133,7 @@ export function AppSidebar() {
       );
     });
 
-  const renderSection = (label: string, items: typeof exploreItems) => (
+  const renderSection = (label: string, items: Array<{ title: string; url: string; icon: typeof Building2; accent?: boolean }>) => (
     <SidebarGroup className="mb-1">
       <SidebarGroupLabel className={cn(
         "flex items-center gap-2 px-3 mb-2",
