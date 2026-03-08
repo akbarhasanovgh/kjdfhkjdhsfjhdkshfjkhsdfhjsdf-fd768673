@@ -37,11 +37,15 @@ serve(async (req) => {
 
     const userId = claimsData.claims.sub as string;
 
-    // Check subscription tier
-    const { data: sub } = await supabaseClient
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    const { data: sub } = await serviceClient
       .from("user_subscriptions")
       .select("tier, expires_at")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .single();
 
     const tier = sub?.tier || "free";
