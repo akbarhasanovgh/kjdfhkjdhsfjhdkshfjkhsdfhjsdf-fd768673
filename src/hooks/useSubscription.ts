@@ -27,6 +27,7 @@ export interface SubscriptionLimits {
   ai_requests: { used: number; max: number };
   notes_created: { used: number; max: number };
   extracurricular_analysis: { used: number; max: number };
+  essay_analysis: { used: number; max: number };
 }
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
