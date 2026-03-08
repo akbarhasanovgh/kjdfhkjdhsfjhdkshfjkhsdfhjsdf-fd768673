@@ -282,16 +282,16 @@ Please provide:
         </TabsContent>
 
         <TabsContent value="ideas">
-          <div className="grid lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
             {/* Categories */}
             <motion.div className="space-y-2" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-              <h3 className="font-bold uppercase tracking-tight text-sm mb-4">{t("extracurriculars.categories")}</h3>
-              <div className="flex flex-wrap lg:flex-col gap-2">
+              <h3 className="font-bold uppercase tracking-tight text-sm mb-3 sm:mb-4">{t("extracurriculars.categories")}</h3>
+              <div className="flex flex-nowrap overflow-x-auto scrollbar-hide gap-2 pb-2 -mx-1 px-1 lg:flex-col lg:flex-wrap lg:overflow-visible lg:pb-0 lg:mx-0 lg:px-0">
                 {categories?.map((cat) => {
                   const Icon = getIcon(cat.icon);
                   const isSelected = selectedCategory === cat.id;
                   return (
-                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm", isSelected && "shadow-brutal-sm")} onClick={() => setSelectedCategory(cat.id)}>
+                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm shrink-0", isSelected && "shadow-brutal-sm")} onClick={() => setSelectedCategory(cat.id)}>
                       <Icon className="h-4 w-4" /><span className="truncate">{cat.name}</span>
                     </Button>
                   );
@@ -302,7 +302,7 @@ Please provide:
             {/* Ideas Grid */}
             <div className="lg:col-span-3">
               {selectedCategory ? (
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {ideas?.map((idea, i) => (
                     <motion.div key={idea.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.3) }} whileHover={{ y: -4 }}>
                       <Card className="h-full hover:shadow-brutal transition-all duration-300">
