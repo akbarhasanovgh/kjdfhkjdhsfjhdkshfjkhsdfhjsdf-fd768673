@@ -27,6 +27,7 @@ export interface SubscriptionLimits {
   ai_requests: { used: number; max: number };
   notes_created: { used: number; max: number };
   extracurricular_analysis: { used: number; max: number };
+  essay_analysis: { used: number; max: number };
 }
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
@@ -34,16 +35,19 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     ai_requests: 3,
     notes_created: 5,
     extracurricular_analysis: 1,
+    essay_analysis: 1,
   },
   premium: {
     ai_requests: 50,
     notes_created: 30,
     extracurricular_analysis: 3,
+    essay_analysis: 5,
   },
   elite: {
     ai_requests: 100,
     notes_created: 100,
     extracurricular_analysis: 10,
+    essay_analysis: 10,
   },
 };
 
@@ -140,6 +144,7 @@ export function useSubscription() {
       ai_requests: { used: getUsageForType("ai_requests"), max: tierLimits.ai_requests },
       notes_created: { used: getUsageForType("notes_created"), max: tierLimits.notes_created },
       extracurricular_analysis: { used: getUsageForType("extracurricular_analysis"), max: tierLimits.extracurricular_analysis },
+      essay_analysis: { used: getUsageForType("essay_analysis"), max: tierLimits.essay_analysis },
     };
   };
 
