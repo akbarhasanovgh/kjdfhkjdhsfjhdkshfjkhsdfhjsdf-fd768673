@@ -519,7 +519,6 @@ export default function Profile() {
                   <div className="space-y-3">
                     {[
                       { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
-                      { label: "Qaydlar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
                       { label: "Tahlil", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-yellow-brand", icon: Target },
                     ].map(item => (
                       <div key={item.label}>
