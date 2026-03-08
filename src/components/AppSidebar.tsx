@@ -87,8 +87,12 @@ export function AppSidebar() {
                 "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
                 "transition-all duration-200 ease-out",
                 active 
-                  ? "bg-foreground text-background font-black" 
-                  : "text-foreground/70 hover:text-foreground hover:bg-secondary"
+                  ? item.accent 
+                    ? "bg-accent text-accent-foreground font-black"
+                    : "bg-foreground text-background font-black" 
+                  : item.accent
+                    ? "text-accent hover:text-accent hover:bg-accent/10"
+                    : "text-foreground/70 hover:text-foreground hover:bg-secondary"
               )}
             >
               {/* Accent indicator */}
@@ -103,7 +107,9 @@ export function AppSidebar() {
               {/* Icon container */}
               <div className={cn(
                 "w-8 h-8 flex items-center justify-center shrink-0 transition-all duration-200",
-                active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
+                active 
+                  ? item.accent ? "bg-accent-foreground/20" : "bg-background/20" 
+                  : item.accent ? "bg-accent/10 group-hover/item:bg-accent/20" : "bg-secondary group-hover/item:bg-foreground/5",
                 "border border-foreground/10"
               )}>
                 <item.icon className="h-4 w-4 shrink-0" />
