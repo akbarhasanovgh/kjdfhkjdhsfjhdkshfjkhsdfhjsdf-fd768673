@@ -26,6 +26,7 @@ const plans = [
     "3 ta AI so'rov/oy (AI Maslahatchi)",
     "1 ta qo'shimcha faoliyat tahlili/oy",
     "5 ta insho/oy",
+    "1 ta insho tahlili/oy",
     "Universitetlar va grantlarni ko'rish",
     "Cheksiz kurs ko'rish (Study Hub)",
   ],
