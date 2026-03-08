@@ -195,7 +195,7 @@ export default function CoursesPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-blue-brand text-white">
+        <div className="border-b-2 border-foreground bg-accent text-white">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
