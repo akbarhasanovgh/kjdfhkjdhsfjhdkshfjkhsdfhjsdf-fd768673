@@ -39,6 +39,7 @@ serve(async (req) => {
       );
     }
 
+    // User client for auth
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? "",
@@ -53,7 +54,38 @@ serve(async (req) => {
       );
     }
 
-    // No usage limit checks - AI Tutor is unlimited
+    // Service client for usage checks (bypasses RLS)
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    // Check AI request usage limit
+    const { data: canUse, error: limitError } = await serviceClient.rpc("check_usage_limit", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
+
+    if (limitError) {
+      console.error("Usage limit check error:", limitError);
+    }
+
+    if (canUse === false) {
+      return new Response(
+        JSON.stringify({ error: "AI so'rovlar limiti tugadi. Obunangizni yangilang!" }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Increment usage BEFORE making the AI call
+    const { error: incrementError } = await serviceClient.rpc("increment_usage", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
+
+    if (incrementError) {
+      console.error("Usage increment error:", incrementError);
+    }
 
     const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
     
@@ -125,7 +157,7 @@ CORE RULES:
         });
       }
       const errorText = await response.text();
-      console.error("Anthropic API error:", response.status, errorText);
+      console.error("AI API error:", response.status, errorText);
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
