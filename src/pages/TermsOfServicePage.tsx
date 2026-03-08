@@ -51,7 +51,7 @@ export default function TermsOfServicePage() {
                 <li>Qo'shimcha faoliyat g'oyalari va AI tahlili</li>
                 <li>Inglizcha lug'at (tashqi API orqali)</li>
                 <li>Tadqiqot vositasi (Wikipedia API orqali)</li>
-                <li>Daftar, vazifalar ro'yxati va odat kuzatuvchisi</li>
+                <li>Insho yozish va AI tahlil</li>
                 <li>SAT bellashuv tizimi (raqobatli viktorinalar)</li>
               </ul>
 
