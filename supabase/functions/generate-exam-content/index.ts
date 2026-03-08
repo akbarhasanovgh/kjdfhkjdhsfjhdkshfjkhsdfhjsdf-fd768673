@@ -378,18 +378,20 @@ serve(async (req) => {
         attempts++;
         console.log(`Generating ${body.exam_type} passage ${i + 1}, attempt ${attempts}...`);
 
-        const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        const aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${lovableApiKey}`,
+            "x-api-key": anthropicApiKey,
+            "anthropic-version": "2023-06-01",
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: "google/gemini-2.5-flash", // Use standard flash for exam quality (not lite)
+            model: "claude-sonnet-4-20250514",
+            system: systemPrompt,
             messages: [
-              { role: "system", content: systemPrompt },
               { role: "user", content: buildIeltsPrompt(body.exam_type, body.difficulty, body.topic) },
             ],
+            max_tokens: 4096,
             temperature: 0.8,
           }),
         });
