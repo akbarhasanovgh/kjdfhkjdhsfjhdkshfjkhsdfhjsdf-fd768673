@@ -108,6 +108,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/explore/scholarships" element={<Navigate to="/explore" replace />} />
       <Route path="/universities" element={<Navigate to="/explore" replace />} />
       <Route path="/extracurriculars" element={<Navigate to="/explore" replace />} />
+      <Route path="/smart-match" element={<ProtectedRoute><SuspenseWrapper><SmartMatchPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Search */}
       <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
