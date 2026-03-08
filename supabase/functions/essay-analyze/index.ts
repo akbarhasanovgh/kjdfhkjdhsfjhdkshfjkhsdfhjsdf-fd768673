@@ -72,10 +72,10 @@ serve(async (req) => {
     }
 
     // Get student profile for context
-    const { data: profile } = await supabaseClient
+    const { data: profile } = await serviceClient
       .from("profiles")
       .select("full_name, country, grade, field_of_study, ielts_score, toefl_score, sat_score, target_countries")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .single();
 
     let profileContext = "";
