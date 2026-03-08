@@ -10,7 +10,7 @@ interface SubscriptionGuardProps {
   children: ReactNode;
   requiredTier?: SubscriptionTier;
   featureName?: string;
-  usageType?: "ai_requests" | "dictionary_lookups" | "notes_created" | "extracurricular_analysis";
+  usageType?: "ai_requests" | "notes_created" | "extracurricular_analysis";
   showUpgradePrompt?: boolean;
 }
 
