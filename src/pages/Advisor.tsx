@@ -155,16 +155,17 @@ export default function Advisor() {
     
     if (user && !canPerformAction("ai_requests")) {
       const limits = getLimits();
-      toast.error(`You've used all ${limits.ai_requests.max} AI requests this month. Upgrade to get more!`);
+      toast.error(`Siz bu oy ${limits.ai_requests.max} ta AI so'rovdan foydalandingiz. Ko'proq olish uchun obunani yangilang!`);
       return;
     }
     
     sendMessage(input);
     setInput("");
     
+    // Refresh usage data after the AI call
     setTimeout(() => {
       queryClient.invalidateQueries({ queryKey: ["usage", user?.id] });
-    }, 1000);
+    }, 2000);
   };
 
   const handleSaveRoadmap = (content: string, messageIndex: number) => {
