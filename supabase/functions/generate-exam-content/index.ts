@@ -239,20 +239,18 @@ serve(async (req) => {
 
       const prompt = buildSatRwPrompt(domain, skill, difficulty, count);
 
-      const aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
+      const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: {
-          "x-api-key": anthropicApiKey,
-          "anthropic-version": "2023-06-01",
+          Authorization: `Bearer ${lovableApiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          system: SAT_RW_SYSTEM,
+          model: "google/gemini-2.5-flash",
           messages: [
+            { role: "system", content: SAT_RW_SYSTEM },
             { role: "user", content: prompt },
           ],
-          max_tokens: 4096,
           temperature: 0.85,
         }),
       });
