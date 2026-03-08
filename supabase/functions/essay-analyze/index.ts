@@ -166,6 +166,12 @@ Give 2 concrete exercises to improve writing skills.`;
       );
     }
 
+    // Increment usage after successful response
+    await serviceClient.rpc("increment_usage", {
+      target_user_id: userId,
+      limit_type: "essay_analysis",
+    });
+
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
