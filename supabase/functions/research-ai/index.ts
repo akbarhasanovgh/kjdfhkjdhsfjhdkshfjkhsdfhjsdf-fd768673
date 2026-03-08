@@ -82,11 +82,11 @@ serve(async (req) => {
     });
 
     if (action === "deep-dive") {
-      return await handleDeepDive(ANTHROPIC_API_KEY, articleTitle, articleExtract, question, corsHeaders);
+      return await handleDeepDive(LOVABLE_API_KEY, articleTitle, articleExtract, question, corsHeaders);
     }
 
     if (action === "compare") {
-      return await handleCompare(ANTHROPIC_API_KEY, articles, corsHeaders);
+      return await handleCompare(LOVABLE_API_KEY, articles, corsHeaders);
     }
 
     return new Response(
