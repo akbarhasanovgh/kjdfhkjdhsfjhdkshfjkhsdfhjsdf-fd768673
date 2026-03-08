@@ -210,7 +210,7 @@ export function AppSidebar() {
         {renderSection(t("nav.explore"), exploreItems)}
         {renderSection(t("nav.tools"), toolsItems)}
         {renderSection(t("nav.learning"), learningItems)}
-        {renderSection("INTERAKTIV", interactiveItems)}
+        {/* {renderSection("INTERAKTIV", interactiveItems)} */}
         
       </SidebarContent>
 
