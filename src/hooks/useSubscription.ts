@@ -25,7 +25,6 @@ export interface UserUsage {
 
 export interface SubscriptionLimits {
   ai_requests: { used: number; max: number };
-  dictionary_lookups: { used: number; max: number };
   notes_created: { used: number; max: number };
   extracurricular_analysis: { used: number; max: number };
 }
@@ -33,19 +32,16 @@ export interface SubscriptionLimits {
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
     ai_requests: 3,
-    dictionary_lookups: 10,
     notes_created: 5,
     extracurricular_analysis: 1,
   },
   premium: {
     ai_requests: 50,
-    dictionary_lookups: 999999,
     notes_created: 30,
     extracurricular_analysis: 3,
   },
   elite: {
     ai_requests: 100,
-    dictionary_lookups: 999999,
     notes_created: 100,
     extracurricular_analysis: 10,
   },
