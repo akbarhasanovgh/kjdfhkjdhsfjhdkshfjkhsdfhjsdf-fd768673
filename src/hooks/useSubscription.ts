@@ -71,6 +71,8 @@ export function useSubscription() {
       return data as UserSubscription | null;
     },
     enabled: !!user,
+    staleTime: 3 * 24 * 60 * 60 * 1000, // 3 days
+    gcTime: 7 * 24 * 60 * 60 * 1000, // 7 days
   });
 
   const subscription = subscriptionQuery.data;
