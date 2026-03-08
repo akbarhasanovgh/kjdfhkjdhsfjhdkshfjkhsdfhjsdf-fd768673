@@ -159,7 +159,7 @@ Please provide:
             if (line.startsWith("data: ") && line !== "data: [DONE]") {
               try {
                 const data = JSON.parse(line.slice(6));
-                const content = data.type === "content_block_delta" ? data.delta?.text : data.choices?.[0]?.delta?.content;
+                const content = data.choices?.[0]?.delta?.content;
                 if (content) { fullResponse += content; setAiAnalysis({ analysis: formatAIResponse(fullResponse) }); }
               } catch {}
             }

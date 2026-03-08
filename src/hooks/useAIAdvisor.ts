@@ -106,14 +106,8 @@ export function useAIAdvisor(profile: Profile | null) {
 
           try {
             const parsed = JSON.parse(jsonStr);
-            // Anthropic format
-            if (parsed.type === "content_block_delta" && parsed.delta?.text) {
-              upsertAssistant(parsed.delta.text);
-            }
-            // OpenAI format fallback
-            else if (parsed.choices?.[0]?.delta?.content) {
-              upsertAssistant(parsed.choices[0].delta.content);
-            }
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) upsertAssistant(content);
           } catch {
             textBuffer = line + "\n" + textBuffer;
             break;
