@@ -27,6 +27,12 @@ export default function ExplorePage() {
   const pt = usePT("explore");
   const [activeTab, setActiveTab] = useState<ExploreTab>("universities");
 
+  useSEO({
+    title: "Universitetlar, grantlar va faoliyatlar",
+    description: "Xorijiy universitetlar, stipendiyalar va darsdan tashqari faoliyatlarni kashf eting. O'zingizga mos universitetni toping.",
+    keywords: "universitetlar, stipendiya, grant, scholarship, xorijda o'qish, extracurricular, faoliyat",
+  });
+
   return (
     <SidebarLayout>
       <div className="min-h-screen">

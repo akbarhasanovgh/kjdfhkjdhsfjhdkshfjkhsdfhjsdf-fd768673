@@ -111,6 +111,12 @@ export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
   const { messages, isLoading, sendMessage } = useAIAdvisor(profile);
+
+  useSEO({
+    title: "AI Ustoz – shaxsiy maslahatchi",
+    description: "AI yordamida universitetga topshirish, test tayyorgarlik va karyera bo'yicha shaxsiy maslahat oling.",
+    keywords: "AI maslahatchi, universitetga topshirish maslahat, college counselor, AI advisor",
+  });
   const [input, setInput] = useState("");
   const { user } = useAuth();
   const { canPerformAction, getLimits, isPremium } = useSubscription();
