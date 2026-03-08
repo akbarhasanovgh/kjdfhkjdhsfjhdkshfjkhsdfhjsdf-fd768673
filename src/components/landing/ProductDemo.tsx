@@ -14,7 +14,6 @@ const scenes = [
   { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
   { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
-  { id: "battle", icon: Swords, label: "Battle", color: "bg-[hsl(280,70%,60%)]", description: "Real-time bilim bellashuvi" },
   { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
   { id: "notebook", icon: Notebook, label: "Insho", color: "bg-accent", description: "Insho yozish va AI tahlil" },
 ];
@@ -256,7 +255,7 @@ function CoursesScene() {
 
 const sceneComponents: Record<string, () => JSX.Element> = {
   "dashboard": DashboardScene, "courses": CoursesScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
-  "universities": UniversitiesScene, "battle": BattleScene, "scholarships": ScholarshipsScene,
+  "universities": UniversitiesScene, "scholarships": ScholarshipsScene,
   "notebook": NotebookScene,
 };
 
