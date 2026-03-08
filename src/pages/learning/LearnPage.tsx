@@ -21,12 +21,20 @@ export default function LearnPage() {
       accent: "border-coral",
     },
     {
-      title: pt("notebook", "Notebook"),
+      title: pt("notebook", "Insho"),
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
       color: "bg-blue-brand",
       accent: "border-blue-brand",
+    },
+    {
+      title: pt("courses", "Kurslar"),
+      description: "YouTube playlistlardan tuzilgan video darslar",
+      icon: BookOpen,
+      to: "/learning/courses",
+      color: "bg-green-brand",
+      accent: "border-green-brand",
     },
   ];
 
