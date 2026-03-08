@@ -255,7 +255,7 @@ function CoursesScene() {
 
 const sceneComponents: Record<string, () => JSX.Element> = {
   "dashboard": DashboardScene, "courses": CoursesScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
-  "universities": UniversitiesScene, "battle": BattleScene, "scholarships": ScholarshipsScene,
+  "universities": UniversitiesScene, "scholarships": ScholarshipsScene,
   "notebook": NotebookScene,
 };
 
