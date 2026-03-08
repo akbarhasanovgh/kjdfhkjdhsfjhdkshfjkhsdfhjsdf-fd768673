@@ -69,10 +69,10 @@ serve(async (req) => {
       );
     }
 
-    // AI actions require LOVABLE_API_KEY
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+    // AI actions require ANTHROPIC_API_KEY
+    const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!ANTHROPIC_API_KEY) {
+      throw new Error("ANTHROPIC_API_KEY is not configured");
     }
 
     // Increment only research_ai (removed double ai_requests increment)
@@ -82,11 +82,11 @@ serve(async (req) => {
     });
 
     if (action === "deep-dive") {
-      return await handleDeepDive(LOVABLE_API_KEY, articleTitle, articleExtract, question, corsHeaders);
+      return await handleDeepDive(ANTHROPIC_API_KEY, articleTitle, articleExtract, question, corsHeaders);
     }
 
     if (action === "compare") {
-      return await handleCompare(LOVABLE_API_KEY, articles, corsHeaders);
+      return await handleCompare(ANTHROPIC_API_KEY, articles, corsHeaders);
     }
 
     return new Response(
@@ -123,20 +123,21 @@ ${truncatedExtract}
 
 Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`;
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-2.5-flash-lite",
+      model: "claude-sonnet-4-20250514",
+      system: systemPrompt,
       messages: [
-        { role: "system", content: systemPrompt },
         { role: "user", content: question },
       ],
       stream: true,
-      max_tokens: 600, // Cap response length
+      max_tokens: 600,
     }),
   });
 
@@ -187,16 +188,17 @@ ${articlesText}
 
 Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-2.5-flash-lite",
+      model: "claude-sonnet-4-20250514",
+      system: systemPrompt,
       messages: [
-        { role: "system", content: systemPrompt },
         { role: "user", content: `Compare these ${articles.length} articles.` },
       ],
       stream: true,
