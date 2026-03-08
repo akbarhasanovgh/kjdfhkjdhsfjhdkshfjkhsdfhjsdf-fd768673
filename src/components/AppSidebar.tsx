@@ -71,7 +71,7 @@ export function AppSidebar() {
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
-  const renderMenuItems = (items: typeof exploreItems) =>
+  const renderMenuItems = (items: Array<{ title: string; url: string; icon: typeof Building2; accent?: boolean }>) =>
     items.map((item) => {
       const active = isActive(item.url);
       return (
