@@ -1,159 +1,38 @@
-import { useState, useEffect, useMemo, memo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook, Notebook } from "@/hooks/useNotebooks";
-import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
+import { useNotebooks, useNotebook, useCreateNotebook, useUpdateNotebook, useDeleteNotebook } from "@/hooks/useNotebooks";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { 
-  Plus, FileText, Pin, Trash2, Save, ArrowLeft, Loader2, 
-  Search, FolderOpen, ChevronRight, ChevronDown, FolderPlus,
-  MoreHorizontal, Menu, Lock, Sparkles, Crown, BookOpen, PenTool
+  Plus, Trash2, Save, Loader2, Sparkles, Crown, PenTool, ArrowLeft
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
-import { format } from "date-fns";
-import { RichTextEditor } from "@/components/learning/RichTextEditor";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-} from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-
-// Memoized note item to prevent unnecessary re-renders
-interface NoteItemProps {
-  note: Notebook;
-  isActive: boolean;
-  onNavigate: (id: string) => void;
-  onPin: (id: string, isPinned: boolean) => void;
-  onDelete: (id: string) => void;
-  onMove: (id: string) => void;
-}
-
-const NoteItem = memo(function NoteItem({ 
-  note, 
-  isActive, 
-  onNavigate, 
-  onPin, 
-  onDelete, 
-  onMove 
-}: NoteItemProps) {
-  return (
-    <div
-      className={cn(
-        "group flex items-start gap-2 p-3 cursor-pointer border-2 transition-all",
-        isActive 
-          ? "bg-yellow-brand/20 border-yellow-brand" 
-          : "border-transparent hover:border-foreground hover:bg-secondary"
-      )}
-      onClick={() => onNavigate(note.id)}
-    >
-      {note.is_pinned && (
-        <Pin className="h-3 w-3 text-yellow-brand shrink-0 mt-1" />
-      )}
-      <div className="flex-1 min-w-0">
-        <p className="font-bold text-sm truncate">{note.title}</p>
-        <p className="text-xs text-muted-foreground font-medium">
-          {format(new Date(note.updated_at), "MMM d, yyyy")}
-        </p>
-      </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 sm:h-6 sm:w-6 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="border-2 border-foreground">
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              onPin(note.id, note.is_pinned || false);
-            }}
-            className="font-medium"
-          >
-            <Pin className="h-4 w-4 mr-2" />
-            {note.is_pinned ? "Olib tashlash" : "Qadash"}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              onMove(note.id);
-            }}
-            className="font-medium"
-          >
-            <FolderOpen className="h-4 w-4 mr-2" />
-            Papkaga ko'chirish
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-coral-brand font-medium"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(note.id);
-            }}
-          >
-            <Trash2 className="h-4 w-4 mr-2" />
-            O'chirish
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-});
-
-const DEFAULT_FOLDERS = ["Qaydlarim", "Kurs qaydlari", "Insholar", "Tadqiqot", "Shaxsiy"];
 
 export default function NotebookPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const isMobile = useIsMobile();
 
   const { data: notebooks, isLoading: loadingList } = useNotebooks();
-  const { data: currentNotebook, isLoading: loadingNote } = useNotebook(id || "");
+  const { data: currentNotebook } = useNotebook(id || "");
   const { mutate: createNotebook, isPending: creating } = useCreateNotebook();
   const { mutate: updateNotebook, isPending: updating } = useUpdateNotebook();
   const { mutate: deleteNotebook } = useDeleteNotebook();
-  const { getLimits, canPerformAction, tier } = useSubscription();
-  const { mutate: incrementUsage } = useIncrementUsage();
+  const { tier } = useSubscription();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [hasChanges, setHasChanges] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["Qaydlarim"]));
-  const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
-  const [newFolderName, setNewFolderName] = useState("");
-  const [showMoveDialog, setShowMoveDialog] = useState(false);
-  const [noteToMove, setNoteToMove] = useState<string | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const limits = getLimits();
-  const canCreateNote = canPerformAction("notes_created");
+  const isPremium = tier === "premium" || tier === "elite";
 
   useEffect(() => {
     if (currentNotebook) {
@@ -163,111 +42,16 @@ export default function NotebookPage() {
     }
   }, [currentNotebook]);
 
-  // Close mobile menu when note is selected
-  useEffect(() => {
-    if (id && isMobile) {
-      setMobileMenuOpen(false);
-    }
-  }, [id, isMobile]);
-
-  // Get unique folders from notebooks
-  const folders = useMemo(() => {
-    const folderSet = new Set(DEFAULT_FOLDERS);
-    notebooks?.forEach(note => {
-      if (note.folder) folderSet.add(note.folder);
-    });
-    return Array.from(folderSet).sort();
-  }, [notebooks]);
-
-  // Group and filter notebooks
-  const groupedNotebooks = useMemo(() => {
-    const filtered = notebooks?.filter(note => {
-      if (!searchQuery) return true;
-      const query = searchQuery.toLowerCase();
-      return (
-        note.title.toLowerCase().includes(query) ||
-        note.content?.toLowerCase().includes(query) ||
-        note.folder?.toLowerCase().includes(query)
-      );
-    }) || [];
-
-    const grouped: Record<string, typeof filtered> = {};
-    folders.forEach(folder => {
-      grouped[folder] = [];
-    });
-
-    filtered.forEach(note => {
-      const folder = note.folder || "Qaydlarim";
-      if (!grouped[folder]) grouped[folder] = [];
-      grouped[folder].push(note);
-    });
-
-    // Sort notes within each folder: pinned first, then by updated_at
-    Object.keys(grouped).forEach(folder => {
-      grouped[folder].sort((a, b) => {
-        if (a.is_pinned && !b.is_pinned) return -1;
-        if (!a.is_pinned && b.is_pinned) return 1;
-        return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
-      });
-    });
-
-    return grouped;
-  }, [notebooks, searchQuery, folders]);
-
-  const toggleFolder = (folder: string) => {
-    setExpandedFolders(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(folder)) {
-        newSet.delete(folder);
-      } else {
-        newSet.add(folder);
-      }
-      return newSet;
-    });
-  };
-
-  const handleCreate = (folder?: string) => {
-    if (!canCreateNote) {
-      toast.error(`Oylik qayd chekloviga yetdingiz (${limits.notes_created.max}). Ko'proq qayd yaratish uchun yangilang!`);
-      return;
-    }
-
+  const handleCreate = () => {
     createNotebook(
-      { title: "Yangi qayd", folder: folder || "Qaydlarim" },
+      { title: "Yangi insho", folder: "Insholar" },
       {
         onSuccess: (notebook) => {
-          incrementUsage("notes_created");
           navigate(`/learning/notebook/${notebook.id}`);
-          toast.success("Qayd yaratildi");
-          if (folder) {
-            setExpandedFolders(prev => new Set([...prev, folder]));
-          }
-          setMobileMenuOpen(false);
+          toast.success("Insho yaratildi");
         },
       }
     );
-  };
-
-  const handleCreateFolder = () => {
-    if (!newFolderName.trim()) return;
-    setExpandedFolders(prev => new Set([...prev, newFolderName.trim()]));
-    handleCreate(newFolderName.trim());
-    setNewFolderName("");
-    setShowNewFolderDialog(false);
-  };
-
-  const handleMoveNote = (noteId: string, newFolder: string) => {
-    updateNotebook(
-      { id: noteId, folder: newFolder },
-      {
-        onSuccess: () => {
-          toast.success(`${newFolder} papkasiga ko'chirildi`);
-          setExpandedFolders(prev => new Set([...prev, newFolder]));
-        },
-      }
-    );
-    setShowMoveDialog(false);
-    setNoteToMove(null);
   };
 
   const handleSave = () => {
@@ -284,302 +68,56 @@ export default function NotebookPage() {
   };
 
   const handleDelete = (noteId: string) => {
-    if (!confirm("Bu qaydni o'chirasizmi?")) return;
+    if (!confirm("Bu inshoni o'chirasizmi?")) return;
     deleteNotebook(noteId, {
       onSuccess: () => {
-        if (noteId === id) {
-          navigate("/learning/notebook");
-        }
-        toast.success("Qayd o'chirildi");
+        if (noteId === id) navigate("/learning/notebook");
+        toast.success("Insho o'chirildi");
       },
     });
   };
 
-  const handlePin = useCallback((noteId: string, isPinned: boolean) => {
-    updateNotebook({ id: noteId, is_pinned: !isPinned });
-  }, [updateNotebook]);
-
-  const handleNavigate = useCallback((noteId: string) => {
-    navigate(`/learning/notebook/${noteId}`);
-  }, [navigate]);
-
-  const handleMoveClick = useCallback((noteId: string) => {
-    setNoteToMove(noteId);
-    setShowMoveDialog(true);
-  }, []);
-
-  // Check if user is premium/elite for essay analysis
-  const isPremium = tier === "premium" || tier === "elite";
-
-  // Handle essay analysis - navigate to AI Advisor with hidden expert prompt
   const handleAnalyseEssay = useCallback(() => {
     if (!isPremium) {
-      toast.error("Insho tahlili Premium funksiya. Insholaringizni tahlil qilish uchun yangilang!");
+      toast.error("Insho tahlili Premium funksiya. Tahlil uchun obuna oling!");
       return;
     }
-
     if (!content || content.trim().length < 100) {
       toast.error("Avval inshongizni yozing (kamida 100 belgi)");
       return;
     }
 
-    // Strip HTML tags for plain text essay
-    const plainTextEssay = content
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/&nbsp;/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (plainTextEssay.length < 100) {
+    const plainText = content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+    if (plainText.length < 100) {
       toast.error("Tahlildan oldin inshoga ko'proq matn yozing");
       return;
     }
 
-    // Hidden expert prompt for comprehensive essay analysis
-    const hiddenPrompt = `You are an expert IELTS/TOEFL essay examiner and writing coach. Analyse the following essay comprehensively but in an encouraging, constructive manner. Do NOT be restrictive or limit creativity - instead, nurture the writer's unique voice while helping them improve.
+    const hiddenPrompt = `You are an expert IELTS/TOEFL essay examiner and writing coach. Analyse the following essay comprehensively but in an encouraging, constructive manner.
 
 ANALYSIS STRUCTURE:
+1. **BAND DESCRIPTORS ANALYSIS** - Task Achievement/Response, estimated band score (1-9)
+2. **COHERENCE & COHESION** - Paragraph structure, linking words, flow
+3. **LEXICAL RESOURCE** - Vocabulary range, accuracy, collocations
+4. **GRAMMATICAL RANGE & ACCURACY** - Sentence variety, grammar, punctuation
+5. **STRUCTURE & PHRASING ANALYSIS** - Intro, body, conclusion effectiveness
+6. **REFLECTION & ARGUMENT QUALITY** - Depth, insights, examples
+7. **SPECIFIC IMPROVEMENT SUGGESTIONS** - Exact quotes, improvements, rewritten examples
+8. **PRACTICE EXERCISES** - 2-3 targeted exercises
+9. **NEW VOCABULARY DICTIONARY** - 5-7 advanced words with definitions
+10. **NEW ESSAY THEME SUGGESTION** - Related topic for practice
 
-1. **BAND DESCRIPTORS ANALYSIS**
-   - Task Achievement/Response (How well does the essay address the topic?)
-   - Provide estimated band score (1-9) with specific justification
-
-2. **COHERENCE & COHESION**
-   - Paragraph structure and logical flow
-   - Use of linking words and transitions
-   - Ideas progression and clarity
-
-3. **LEXICAL RESOURCE**
-   - Vocabulary range and accuracy
-   - Word choice appropriateness
-   - Collocations and idiomatic expressions
-
-4. **GRAMMATICAL RANGE & ACCURACY**
-   - Sentence structure variety
-   - Grammar accuracy
-   - Punctuation usage
-
-5. **STRUCTURE & PHRASING ANALYSIS**
-   - Introduction effectiveness
-   - Body paragraph development
-   - Conclusion strength
-   - Overall phrasing and style
-
-6. **REFLECTION & ARGUMENT QUALITY**
-   - Depth of analysis
-   - Personal insights
-   - Supporting examples
-
-7. **SPECIFIC IMPROVEMENT SUGGESTIONS**
-   For each issue found, provide:
-   - The exact quote from the essay
-   - What could be improved
-   - A rewritten example
-   (Be encouraging, not critical)
-
-8. **PRACTICE EXERCISES**
-   - 2-3 targeted exercises to improve weak areas
-   - Focus on the most impactful improvements
-
-9. **NEW VOCABULARY DICTIONARY**
-   - 5-7 advanced words relevant to the essay topic
-   - Include definition, example sentence, and usage tips
-
-10. **NEW ESSAY THEME SUGGESTION**
-    - Suggest a related topic for practice
-    - Include brief guidance on approach
-
-Remember: Be supportive and constructive. Celebrate strengths before addressing areas for improvement. The goal is to help the writer grow while maintaining their authentic voice.
+Be supportive and constructive. Celebrate strengths before addressing improvements.
 
 THE ESSAY TO ANALYSE:
 ---
-${plainTextEssay}
+${plainText}
 ---`;
 
     navigate("/advisor", {
-      state: {
-        initialMessage: "Please analyse my essay",
-        hiddenContext: hiddenPrompt,
-      },
+      state: { initialMessage: "Please analyse my essay", hiddenContext: hiddenPrompt },
     });
   }, [content, isPremium, navigate]);
-
-  const totalNotes = notebooks?.length || 0;
-  const matchingNotes = Object.values(groupedNotebooks).flat().length;
-
-  // Sidebar content - shared between desktop and mobile
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-secondary/50">
-      {/* Header */}
-      <div className="p-4 border-b-2 border-foreground bg-secondary">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-foreground flex items-center justify-center">
-              <BookOpen className="h-4 w-4 text-yellow-brand" />
-            </div>
-            <h2 className="font-black text-lg uppercase tracking-tight text-foreground">Qaydlar</h2>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button 
-              size="icon" 
-              variant="ghost" 
-              className="h-9 w-9 border-2 border-foreground bg-white hover:bg-secondary"
-              onClick={() => setShowNewFolderDialog(true)}
-              title="Yangi papka"
-            >
-              <FolderPlus className="h-4 w-4" />
-            </Button>
-            <Button 
-              size="icon" 
-              variant={canCreateNote ? "ghost" : "outline"}
-              className={cn(
-                "h-9 w-9 border-2 border-foreground bg-white hover:bg-secondary",
-                !canCreateNote && "opacity-50"
-              )}
-              onClick={() => handleCreate()} 
-              disabled={creating || !canCreateNote}
-              title={canCreateNote ? "Yangi qayd" : "Cheklovga yetildi"}
-            >
-              {creating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : !canCreateNote ? (
-                <Lock className="h-4 w-4" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-        </div>
-
-        {/* Usage indicator */}
-        <div className="p-3 bg-white border-2 border-foreground">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-muted-foreground font-bold uppercase">Oylik qaydlar</span>
-            <span className="font-black">
-              {limits.notes_created.used}/{limits.notes_created.max}
-            </span>
-          </div>
-          <Progress 
-            value={(limits.notes_created.used / limits.notes_created.max) * 100} 
-            className="h-2" 
-          />
-          {!canCreateNote && (
-            <Link to="/pricing" className="block mt-3">
-              <Button size="sm" className="w-full text-xs h-8 bg-foreground text-background font-bold uppercase">
-                OBUNA BO'LISH
-              </Button>
-            </Link>
-          )}
-        </div>
-      </div>
-      
-      {/* Search */}
-      <div className="p-4 border-b-2 border-foreground">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Qaydlarni qidirish..."
-            className="pl-9 h-11 text-base border-2 border-foreground font-medium"
-          />
-        </div>
-        {searchQuery && (
-          <p className="text-xs text-muted-foreground mt-2 font-medium">
-            Found {matchingNotes} of {totalNotes} qayd
-          </p>
-        )}
-      </div>
-
-      {/* Folder List */}
-      <div className="flex-1 overflow-y-auto p-3 scrollbar-thin">
-        {loadingList ? (
-          <div className="text-center py-4 text-muted-foreground font-medium">Yuklanmoqda...</div>
-        ) : (
-          <div className="space-y-1">
-            {folders.map((folder) => {
-              const notes = groupedNotebooks[folder] || [];
-              const isExpanded = expandedFolders.has(folder);
-              const hasNotes = notes.length > 0;
-
-              return (
-                <div key={folder}>
-                  {/* Folder Header */}
-                  <button
-                    onClick={() => toggleFolder(folder)}
-                    className="w-full flex items-center gap-2 px-3 py-3 border-2 border-transparent hover:border-foreground hover:bg-white text-sm font-bold uppercase tracking-tight transition-all"
-                  >
-                    {isExpanded ? (
-                      <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                    )}
-                    <FolderOpen className="h-4 w-4 text-yellow-brand shrink-0" />
-                    <span className="flex-1 text-left truncate">{folder}</span>
-                    {hasNotes && (
-                      <Badge className="h-5 px-2 text-xs font-black bg-foreground text-background shrink-0">
-                        {notes.length}
-                      </Badge>
-                    )}
-                  </button>
-
-                  {/* Notes in Folder - CSS transition instead of framer-motion */}
-                  <div 
-                    className={cn(
-                      "overflow-hidden transition-all duration-200 ease-out",
-                      isExpanded ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0"
-                    )}
-                  >
-                    <div className="ml-4 pl-3 border-l-2 border-foreground space-y-1 py-1">
-                      {notes.length === 0 ? (
-                        <p className="text-xs text-muted-foreground py-3 px-2 font-medium">
-                          Bu papkada qaydlar yo'q
-                        </p>
-                      ) : (
-                        notes.map((note) => (
-                          <NoteItem
-                            key={note.id}
-                            note={note}
-                            isActive={note.id === id}
-                            onNavigate={handleNavigate}
-                            onPin={handlePin}
-                            onDelete={handleDelete}
-                            onMove={handleMoveClick}
-                          />
-                        ))
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={cn(
-                          "w-full justify-start text-xs text-muted-foreground h-9 font-bold uppercase",
-                          !canCreateNote && "opacity-50"
-                        )}
-                        onClick={() => handleCreate(folder)}
-                        disabled={!canCreateNote}
-                      >
-                        {canCreateNote ? (
-                          <>
-                            <Plus className="h-3 w-3 mr-1" />
-                            Qayd qo'shish
-                          </>
-                        ) : (
-                          <>
-                            <Lock className="h-3 w-3 mr-1" />
-                            Cheklovga yetildi
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
 
   if (!user) {
     return (
@@ -588,8 +126,8 @@ ${plainTextEssay}
           <div className="w-20 h-20 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
             <PenTool className="h-10 w-10 text-foreground" />
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Daftardan foydalanish uchun tizimga kiring</h2>
-          <p className="text-muted-foreground font-medium">Qaydlar va o'quv materiallarini saqlang</p>
+          <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Insho yozish uchun tizimga kiring</h2>
+          <p className="text-muted-foreground font-medium">Insholaringizni yozing va AI bilan tahlil qiling</p>
           <Link to="/auth">
             <Button className="mt-6 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
               Kirish
@@ -600,244 +138,158 @@ ${plainTextEssay}
     );
   }
 
-  return (
-    <SidebarLayout>
-      <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden">
-        {/* Desktop Sidebar */}
-        {!isMobile && (
-          <div className="w-72 lg:w-80 border-r-2 border-foreground flex flex-col shrink-0">
-            <SidebarContent />
+  // Essay list view (no id selected)
+  if (!id) {
+    return (
+      <SidebarLayout>
+        <div className="max-w-3xl mx-auto p-4 sm:p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">Insho</h1>
+              <p className="text-muted-foreground font-medium text-sm mt-1">Insholaringizni yozing va AI bilan tahlil qiling</p>
+            </div>
+            <Button
+              onClick={handleCreate}
+              disabled={creating}
+              className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+            >
+              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              Yangi insho
+            </Button>
           </div>
-        )}
 
-        {/* Mobile Menu Button + Sheet */}
-        {isMobile && (
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetContent side="left" className="w-[85vw] max-w-[320px] p-0 border-r-2 border-foreground">
-              <SidebarContent />
-            </SheetContent>
-          </Sheet>
-        )}
-
-        {/* Editor */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {id && currentNotebook ? (
-            <>
-              {/* Editor Header */}
-              <div className="border-b-2 border-foreground p-3 sm:p-4 flex items-center gap-2 sm:gap-3 bg-secondary/50">
-                {isMobile && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10 shrink-0 border-2 border-foreground"
-                    onClick={() => setMobileMenuOpen(true)}
-                  >
-                    <Menu className="h-5 w-5" />
-                  </Button>
-                )}
-                
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-10 w-10 sm:h-9 sm:w-9 shrink-0 border-2 border-foreground"
-                  onClick={() => navigate("/learning/notebook")}
-                >
-                  <ArrowLeft className="h-5 w-5 sm:h-4 sm:w-4" />
-                </Button>
-                
-                <Input
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    setHasChanges(true);
-                  }}
-                  className="text-base sm:text-lg font-black border-none shadow-none focus-visible:ring-0 px-0 flex-1 min-w-0 h-10 uppercase tracking-tight"
-                  placeholder="Qayd nomi..."
-                />
-
-                <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-                  {!isMobile && (
-                    <Badge className="gap-1 hidden sm:flex bg-yellow-brand text-foreground font-bold border-2 border-foreground">
-                      <FolderOpen className="h-3 w-3" />
-                      {currentNotebook.folder || "Qaydlarim"}
-                    </Badge>
-                  )}
-                  
-                  {/* Analyse My Essay button - only for Essays folder */}
-                  {currentNotebook.folder === "Insholar" && (
-                    isPremium ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
-                        onClick={handleAnalyseEssay}
-                      >
-                        <Sparkles className="h-4 w-4" />
-                         <span className="hidden sm:inline">Insho tahlili</span>
-                         <span className="sm:hidden">Tahlil</span>
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand/10 font-bold uppercase"
-                        onClick={() => navigate("/pricing")}
-                      >
-                        <Crown className="h-4 w-4" />
-                        <span className="hidden sm:inline">OBUNA OLISH</span>
-                      </Button>
-                    )
-                  )}
-                  
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10 sm:h-9 sm:w-9 border-2 border-foreground"
-                    onClick={() => handlePin(currentNotebook.id, currentNotebook.is_pinned || false)}
-                  >
-                    <Pin className={cn(
-                      "h-5 w-5 sm:h-4 sm:w-4",
-                      currentNotebook.is_pinned && "text-yellow-brand fill-current"
-                    )} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10 sm:h-9 sm:w-9 border-2 border-coral-brand"
-                    onClick={() => handleDelete(currentNotebook.id)}
-                  >
-                    <Trash2 className="h-5 w-5 sm:h-4 sm:w-4 text-coral-brand" />
-                  </Button>
-                  <Button 
-                    onClick={handleSave} 
-                    disabled={!hasChanges || updating} 
-                    className="gap-2 h-10 sm:h-9 px-3 sm:px-4 bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
-                  >
-                    {updating ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Save className="h-4 w-4" />
-                    )}
-                    <span className="hidden sm:inline">Saqlash</span>
-                  </Button>
-                </div>
+          {loadingList ? (
+            <div className="text-center py-12 text-muted-foreground font-medium">Yuklanmoqda...</div>
+          ) : !notebooks?.length ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center py-16"
+            >
+              <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
+                <PenTool className="h-8 w-8 text-muted-foreground" />
               </div>
-
-              {/* Editor Content */}
-              <RichTextEditor
-                value={content}
-                onChange={(val) => {
-                  setContent(val);
-                  setHasChanges(true);
-                }}
-                placeholder="Yozishni boshlang..."
-                className="flex-1 border-none"
-              />
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground p-6 bg-secondary/30">
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="text-center max-w-sm"
+              <p className="text-lg font-black uppercase tracking-tight mb-2">Hali insho yo'q</p>
+              <p className="text-sm text-muted-foreground mb-6 font-medium">Birinchi inshongizni yozing!</p>
+              <Button
+                onClick={handleCreate}
+                disabled={creating}
+                className="gap-2 bg-foreground text-background font-bold uppercase"
               >
-                {isMobile && (
+                <Plus className="h-4 w-4" />
+                Insho yaratish
+              </Button>
+            </motion.div>
+          ) : (
+            <div className="space-y-2">
+              {notebooks.map((note) => (
+                <div
+                  key={note.id}
+                  onClick={() => navigate(`/learning/notebook/${note.id}`)}
+                  className="p-4 border-2 border-foreground/10 hover:border-foreground cursor-pointer transition-all bg-background hover:bg-secondary/50 flex items-center justify-between gap-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-sm truncate">{note.title}</p>
+                    <p className="text-xs text-muted-foreground font-medium mt-1">
+                      {format(new Date(note.updated_at), "MMM d, yyyy")}
+                    </p>
+                  </div>
                   <Button
-                    variant="outline"
-                    size="lg"
-                    className="mb-6 gap-2 border-2 border-foreground font-bold uppercase"
-                    onClick={() => setMobileMenuOpen(true)}
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0 text-coral-brand hover:text-coral-brand"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(note.id);
+                    }}
                   >
-                    <Menu className="h-5 w-5" />
-                    Qaydlarni ochish
+                    <Trash2 className="h-4 w-4" />
                   </Button>
-                )}
-                <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
-                  <FileText className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <p className="text-lg font-black uppercase tracking-tight mb-2 text-foreground">
-                  Qayd tanlang yoki yangi yarating
-                </p>
-                <p className="text-sm text-muted-foreground mb-6 font-medium">
-                  {limits.notes_created.used}/{limits.notes_created.max} qayd ishlatilgan
-                </p>
-                {canCreateNote ? (
-                  <Button 
-                    onClick={() => handleCreate()} 
-                    disabled={creating} 
-                    className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
-                  >
-                    {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                    Qayd yaratish
-                  </Button>
-                ) : (
-                  <Link to="/pricing">
-                    <Button className="gap-2 bg-yellow-brand text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-                      <Lock className="h-4 w-4" />
-                      KO'PROQ YARATISH UCHUN OBUNA OLING!
-                    </Button>
-                  </Link>
-                )}
-              </motion.div>
+              ))}
             </div>
           )}
         </div>
-      </div>
+      </SidebarLayout>
+    );
+  }
 
-      {/* New Folder Dialog */}
-      <Dialog open={showNewFolderDialog} onOpenChange={setShowNewFolderDialog}>
-        <DialogContent className="sm:max-w-md border-2 border-foreground">
-          <DialogHeader>
-            <DialogTitle className="font-black uppercase tracking-tight">Yangi papka yaratish</DialogTitle>
-          </DialogHeader>
+  // Essay editor view
+  return (
+    <SidebarLayout>
+      <div className="flex flex-col h-[calc(100vh-3.5rem)]">
+        {/* Header */}
+        <div className="border-b-2 border-foreground p-3 sm:p-4 flex items-center gap-2 sm:gap-3 bg-secondary/50">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-10 w-10 sm:h-9 sm:w-9 shrink-0 border-2 border-foreground"
+            onClick={() => navigate("/learning/notebook")}
+          >
+            <ArrowLeft className="h-5 w-5 sm:h-4 sm:w-4" />
+          </Button>
+
           <Input
-            value={newFolderName}
-            onChange={(e) => setNewFolderName(e.target.value)}
-            placeholder="Papka nomi..."
-            className="h-11 sm:h-10 border-2 border-foreground font-medium"
-            onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
+            value={title}
+            onChange={(e) => { setTitle(e.target.value); setHasChanges(true); }}
+            className="text-base sm:text-lg font-black border-none shadow-none focus-visible:ring-0 px-0 flex-1 min-w-0 h-10 uppercase tracking-tight"
+            placeholder="Insho nomi..."
           />
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button 
-              variant="outline" 
-              onClick={() => setShowNewFolderDialog(false)} 
-              className="h-11 sm:h-10 border-2 border-foreground font-bold uppercase"
-            >
-              Bekor qilish
-            </Button>
-            <Button 
-              onClick={handleCreateFolder} 
-              disabled={!newFolderName.trim()} 
-              className="h-11 sm:h-10 bg-foreground text-background font-bold uppercase border-2 border-foreground"
-            >
-              Yaratish
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      {/* Move to Folder Dialog */}
-      <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
-        <DialogContent className="sm:max-w-md border-2 border-foreground">
-          <DialogHeader>
-            <DialogTitle className="font-black uppercase tracking-tight">Papkaga ko'chirish</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {folders.map((folder) => (
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {isPremium ? (
               <Button
-                key={folder}
                 variant="outline"
-                className="w-full justify-start gap-2 h-11 sm:h-10 border-2 border-foreground font-bold hover:bg-yellow-brand/20"
-                onClick={() => noteToMove && handleMoveNote(noteToMove, folder)}
+                size="sm"
+                className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
+                onClick={handleAnalyseEssay}
               >
-                <FolderOpen className="h-4 w-4 text-yellow-brand" />
-                {folder}
+                <Sparkles className="h-4 w-4" />
+                <span className="hidden sm:inline">AI Tahlil</span>
+                <span className="sm:hidden">Tahlil</span>
               </Button>
-            ))}
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand/10 font-bold uppercase"
+                onClick={() => navigate("/pricing")}
+              >
+                <Crown className="h-4 w-4" />
+                <span className="hidden sm:inline">OBUNA BO'LISH</span>
+              </Button>
+            )}
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 sm:h-9 sm:w-9 border-2 border-coral-brand"
+              onClick={() => handleDelete(id)}
+            >
+              <Trash2 className="h-5 w-5 sm:h-4 sm:w-4 text-coral-brand" />
+            </Button>
+
+            <Button
+              onClick={handleSave}
+              disabled={!hasChanges || updating}
+              className="gap-2 h-10 sm:h-9 px-3 sm:px-4 bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+            >
+              {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              <span className="hidden sm:inline">Saqlash</span>
+            </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+
+        {/* Writing area */}
+        <div className="flex-1 overflow-auto p-4 sm:p-6">
+          <Textarea
+            value={content}
+            onChange={(e) => { setContent(e.target.value); setHasChanges(true); }}
+            placeholder="Inshongizni shu yerga yozing..."
+            className="w-full h-full min-h-[60vh] resize-none border-2 border-foreground/10 focus:border-foreground text-base leading-relaxed font-medium p-4 sm:p-6"
+          />
+        </div>
+      </div>
     </SidebarLayout>
   );
 }

@@ -60,7 +60,7 @@ export function AppSidebar() {
 
   const learningItems = [
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
-    { title: pt("notebook", t("nav.notebook")), url: "/learning/notebook", icon: Notebook },
+    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: Notebook },
   ];
 
   const interactiveItems = [
