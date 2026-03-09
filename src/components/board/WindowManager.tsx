@@ -218,6 +218,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     };
   }, [activeBoardId, addCanvasShape, addDrawingStroke]);
 
+  // Delete all selected items
+  const deleteSelected = useCallback(() => {
+    selectedShapeIds.forEach(id => removeCanvasShape(id));
+    selectedStrokeIds.forEach(id => removeDrawingStroke(id));
+    clearSelection();
+  }, [selectedShapeIds, selectedStrokeIds, removeCanvasShape, removeDrawingStroke, clearSelection]);
+
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
   useEffect(() => {
@@ -234,6 +241,34 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         e.preventDefault();
         redo();
         return;
+      }
+
+      // Copy (Ctrl+C)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C') && !e.shiftKey) {
+        if (selectedShapeIds.size > 0 || selectedStrokeIds.size > 0) {
+          e.preventDefault();
+          copySelected();
+          return;
+        }
+      }
+
+      // Paste (Ctrl+V)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V') && !e.shiftKey) {
+        if (clipboardRef.current) {
+          e.preventDefault();
+          pasteClipboard();
+          return;
+        }
+      }
+
+      // Duplicate (Ctrl+D)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
+        if (selectedShapeIds.size > 0 || selectedStrokeIds.size > 0) {
+          e.preventDefault();
+          copySelected();
+          pasteClipboard();
+          return;
+        }
       }
 
       if (isInput) return;
@@ -271,7 +306,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); };
-  }, [undo, redo, spaceHeld, activeTool, selectedShapeIds, selectedStrokeIds, deleteSelected, clearSelection]);
+  }, [undo, redo, spaceHeld, activeTool, selectedShapeIds, selectedStrokeIds, deleteSelected, clearSelection, copySelected, pasteClipboard]);
 
   const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), []);
 
