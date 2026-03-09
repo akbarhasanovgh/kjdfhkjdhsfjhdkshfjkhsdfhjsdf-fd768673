@@ -1652,6 +1652,33 @@ export type Database = {
         }
         Relationships: []
       }
+      sat_vocabulary: {
+        Row: {
+          created_at: string
+          definition: string
+          id: string
+          part_of_speech: string
+          word: string
+          word_number: number
+        }
+        Insert: {
+          created_at?: string
+          definition: string
+          id?: string
+          part_of_speech?: string
+          word: string
+          word_number: number
+        }
+        Update: {
+          created_at?: string
+          definition?: string
+          id?: string
+          part_of_speech?: string
+          word?: string
+          word_number?: number
+        }
+        Relationships: []
+      }
       saved_internships: {
         Row: {
           created_at: string
