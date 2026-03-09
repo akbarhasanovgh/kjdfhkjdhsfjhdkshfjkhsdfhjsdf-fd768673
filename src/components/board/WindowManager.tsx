@@ -464,7 +464,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, boardShapes]);
+  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, boardStrokes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
     // Shape dragging
