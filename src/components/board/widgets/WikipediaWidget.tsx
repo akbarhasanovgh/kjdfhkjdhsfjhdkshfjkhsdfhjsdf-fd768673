@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Loader2, ExternalLink, ImageIcon, ChevronDown, ChevronUp, Globe2 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type WikiPage = {
   title: string;
