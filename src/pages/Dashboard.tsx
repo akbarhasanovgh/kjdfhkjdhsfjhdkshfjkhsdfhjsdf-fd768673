@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { Layout } from "@/components/Layout";
@@ -10,14 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { ReadinessScore } from "@/components/dashboard/ReadinessScore";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { useAutoAwardBadges } from "@/hooks/useAutoAwardBadges";
 import { 
   GraduationCap, 
   Target, 
   PlayCircle, 
-  Clock, 
   BookOpen, 
   Crown, 
   Sparkles, 
@@ -55,6 +54,15 @@ export default function Dashboard() {
 
   // Auto-award badges based on user activity
   useAutoAwardBadges();
+
+  const completionItems = useMemo(() => [
+    { label: t("profile.country"), done: !!profile?.country },
+    { label: t("profile.fieldOfStudy"), done: !!profile?.field_of_study },
+    { label: t("profile.targetCountries"), done: (profile?.target_countries?.length || 0) > 0 },
+    { label: t("profile.testScores"), done: !!profile?.sat_score || !!profile?.ielts_score },
+  ], [t, profile?.country, profile?.field_of_study, profile?.target_countries, profile?.sat_score, profile?.ielts_score]);
+  const completion = useMemo(() => completionItems.filter(i => i.done).length / completionItems.length * 100, [completionItems]);
+
   if (isLoading) {
     return (
       <Layout>
@@ -68,13 +76,6 @@ export default function Dashboard() {
     );
   }
 
-  const completionItems = [
-    { label: t("profile.country"), done: !!profile?.country },
-    { label: t("profile.fieldOfStudy"), done: !!profile?.field_of_study },
-    { label: t("profile.targetCountries"), done: (profile?.target_countries?.length || 0) > 0 },
-    { label: t("profile.testScores"), done: !!profile?.sat_score || !!profile?.ielts_score },
-  ];
-  const completion = completionItems.filter(i => i.done).length / completionItems.length * 100;
 
   const formatHours = (minutes: number) => {
     if (minutes < 60) return `${minutes}m`;
@@ -175,21 +176,6 @@ export default function Dashboard() {
         </div>
 
         <div className="container py-4 sm:py-6 lg:py-8 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
-          {/* Readiness Score */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.3 }}
-          >
-            <ReadinessScore
-              satScore={profile?.sat_score}
-              ieltsScore={profile?.ielts_score}
-              toeflScore={profile?.toefl_score}
-              hasExtracurriculars={(profile?.extracurriculars?.length || 0) > 0}
-              profileCompletion={completion}
-            />
-          </motion.div>
-
           {/* Two Column Layout - Stack on mobile */}
           <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Subscription Status */}
