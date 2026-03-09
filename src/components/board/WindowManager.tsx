@@ -59,6 +59,8 @@ const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.1;
 const ZOOM_SCROLL_FACTOR = 0.001;
 
+const EMPTY_SET = new Set<string>();
+
 export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
   const widgets = useBoardStore(s => s.widgets);
@@ -96,24 +98,35 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isErasing = useRef(false);
   const isRotating = useRef(false);
   const isResizing = useRef(false);
-  const isDraggingShape = useRef(false);
-  const dragShapeStart = useRef<{ x: number; y: number; x1: number; y1: number; x2: number; y2: number } | null>(null);
-  const isDraggingStroke = useRef(false);
-  const dragStrokeStart = useRef<{ x: number; y: number; origPoints: [number, number][] } | null>(null);
-  const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
-  const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
-  const [selectedStrokeId, setSelectedStrokeId] = useState<string | null>(null);
+
+  // Multi-selection state
+  const [selectedShapeIds, setSelectedShapeIds] = useState<Set<string>>(EMPTY_SET);
+  const [selectedStrokeIds, setSelectedStrokeIds] = useState<Set<string>>(EMPTY_SET);
+
+  // Marquee state
+  const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const isMarqueeSelecting = useRef(false);
+
+  // Multi-drag state
+  const isDragging = useRef(false);
+  const dragStart = useRef<{
+    x: number; y: number;
+    origShapes: Map<string, { x1: number; y1: number; x2: number; y2: number }>;
+    origStrokes: Map<string, [number, number][]>;
+  } | null>(null);
+
+  // Single-shape rotation/resize
   const rotationStart = useRef({ angle: 0, shapeRotation: 0 });
   const rotationShapeRef = useRef<{ cx: number; cy: number } | null>(null);
-  // Resize state: which corner (0=TL,1=TR,2=BR,3=BL), original shape, and anchor point
   const resizeCorner = useRef<number>(-1);
   const resizeOrigShape = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
 
-  // Spacebar temporary hand tool (like tldraw)
+  // Spacebar temporary hand tool
   const [spaceHeld, setSpaceHeld] = useState(false);
   const prevToolRef = useRef<CanvasTool>('select');
 
-  // Pen/Stylus mode (like tldraw's "Режим пера")
+  // Pen/Stylus mode
   const [penMode, setPenMode] = useState(false);
   const penModeToolRef = useRef<CanvasTool>('select');
 
@@ -122,6 +135,22 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const laserActive = useRef(false);
   const laserAnimFrame = useRef<number>(0);
 
+  // Helper: get single selected shape id (for rotation/resize handles)
+  const singleSelectedShapeId = selectedShapeIds.size === 1 && selectedStrokeIds.size === 0 ? [...selectedShapeIds][0] : null;
+
+  // Clear selection helper
+  const clearSelection = useCallback(() => {
+    setSelectedShapeIds(EMPTY_SET);
+    setSelectedStrokeIds(EMPTY_SET);
+  }, []);
+
+  // Delete all selected items
+  const deleteSelected = useCallback(() => {
+    selectedShapeIds.forEach(id => removeCanvasShape(id));
+    selectedStrokeIds.forEach(id => removeDrawingStroke(id));
+    clearSelection();
+  }, [selectedShapeIds, selectedStrokeIds, removeCanvasShape, removeDrawingStroke, clearSelection]);
+
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
   useEffect(() => {
@@ -129,7 +158,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       const tag = (e.target as HTMLElement).tagName;
       const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable;
 
-      // Undo/Redo always works
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === 'z') {
         e.preventDefault();
         undo();
@@ -143,7 +171,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
       if (isInput) return;
 
-      // Spacebar = temporary hand tool
       if (e.key === ' ' && !e.repeat && !spaceHeld) {
         e.preventDefault();
         setSpaceHeld(true);
@@ -152,7 +179,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         return;
       }
 
-      // Tool shortcuts
       if (e.key === 'v' || e.key === 'V') setActiveTool('select');
       if (e.key === 'h' || e.key === 'H') setActiveTool('hand');
       if (e.key === 's' || e.key === 'S') setActiveTool('sticky-note');
@@ -161,10 +187,10 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       if (e.key === 'r' || e.key === 'R') setActiveTool('shape');
       if (e.key === 'e' || e.key === 'E') setActiveTool('eraser');
       if (e.key === 'l' || e.key === 'L') setActiveTool('laser');
-      if (e.key === 'Escape') { setActiveTool('select'); setSelectedShapeId(null); }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedShapeId) {
-        removeCanvasShape(selectedShapeId);
-        setSelectedShapeId(null);
+      if (e.key === 'Escape') { setActiveTool('select'); clearSelection(); }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && (selectedShapeIds.size > 0 || selectedStrokeIds.size > 0)) {
+        e.preventDefault();
+        deleteSelected();
       }
     };
 
@@ -177,31 +203,29 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-    };
-  }, [undo, redo, spaceHeld, activeTool, selectedShapeId, removeCanvasShape]);
+    return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); };
+  }, [undo, redo, spaceHeld, activeTool, selectedShapeIds, selectedStrokeIds, deleteSelected, clearSelection]);
 
-  const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+  const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), []);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
+      const delta = -e.deltaY * ZOOM_SCROLL_FACTOR;
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect) return;
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
-      setZoom(prevZoom => {
-        const newZoom = clampZoom(prevZoom - e.deltaY * ZOOM_SCROLL_FACTOR * prevZoom);
-        const scale = newZoom / prevZoom;
-        setPan(prevPan => ({ x: mouseX - scale * (mouseX - prevPan.x), y: mouseY - scale * (mouseY - prevPan.y) }));
-        return newZoom;
+      setZoom(prev => {
+        const next = clampZoom(prev + delta * prev);
+        const scale = next / prev;
+        setPan(p => ({ x: mouseX - (mouseX - p.x) * scale, y: mouseY - (mouseY - p.y) * scale }));
+        return next;
       });
     } else {
       setPan(p => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }));
     }
-  }, []);
+  }, [clampZoom]);
 
   const screenToCanvas = useCallback((clientX: number, clientY: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -212,35 +236,26 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    // Don't filter pressure on pointerdown — many graphic pads report pressure=0 initially
+    const pos = screenToCanvas(e.clientX, e.clientY);
+    const pressure = e.pressure || 0.5;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    e.preventDefault();
 
     if (activeTool === 'pen') {
-      const pos = screenToCanvas(e.clientX, e.clientY);
-      // Use pressure if available, fallback to 0.5; some pads start at 0 then report real pressure on move
-      const pressure = e.pointerType === 'pen' ? Math.max(e.pressure, 0.1) : 0.5;
       isDrawing.current = true;
-      setCurrentStroke([[pos.x, pos.y]]);
+      setCurrentStroke([[ pos.x, pos.y ]]);
       setCurrentPressures([pressure]);
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      e.preventDefault(); e.stopPropagation();
     } else if (activeTool === 'shape') {
-      const pos = screenToCanvas(e.clientX, e.clientY);
       isShaping.current = true;
       setCurrentShape({ type: shapeSettings.shapeType, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y, color: shapeSettings.color, strokeWidth: shapeSettings.strokeWidth, fill: shapeSettings.fill });
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      e.preventDefault(); e.stopPropagation();
     }
   }, [activeTool, screenToCanvas, shapeSettings]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
-    // Skip pen hover events (no contact) only when NOT actively drawing
-    if (e.pointerType === 'pen' && e.pressure === 0 && !isDrawing.current && !isShaping.current) return;
-
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      // Clamp pressure to minimum so strokes don't disappear mid-draw
-      const pressure = e.pointerType === 'pen' ? Math.max(e.pressure, 0.05) : 0.5;
-      setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : [[pos.x, pos.y]]);
+      const pressure = e.pressure || 0.5;
+      setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : null);
       setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
@@ -269,16 +284,14 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
   }, [currentStroke, currentPressures, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
 
-  // --- Shape hit test ---
+  // --- Hit tests ---
   const hitTestShape = useCallback((canvasX: number, canvasY: number) => {
-    // Check shapes in reverse order (top shapes first)
     for (let i = boardShapes.length - 1; i >= 0; i--) {
       const shape = boardShapes[i];
       const sx = Math.min(shape.x1, shape.x2);
       const sy = Math.min(shape.y1, shape.y2);
       const sw = Math.abs(shape.x2 - shape.x1);
       const sh = Math.abs(shape.y2 - shape.y1);
-      // For rotated shapes, transform click point into shape's local space
       const cx = sx + sw / 2;
       const cy = sy + sh / 2;
       const rot = -(shape.rotation || 0);
@@ -296,7 +309,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return null;
   }, [boardShapes]);
 
-  // --- Stroke hit test (proximity to any segment) ---
   const hitTestStroke = useCallback((canvasX: number, canvasY: number) => {
     const hitR = 12;
     for (let i = boardStrokes.length - 1; i >= 0; i--) {
@@ -320,7 +332,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return null;
   }, [boardStrokes]);
 
-  // --- Rotation handle hit test ---
   const hitTestRotationHandle = useCallback((canvasX: number, canvasY: number, shapeId: string) => {
     const shape = boardShapes.find(s => s.id === shapeId);
     if (!shape) return false;
@@ -333,23 +344,17 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     const rot = shape.rotation || 0;
     const pad = 6;
     const rotHandleOffset = 28;
-    // Rotation handle position in shape's local space
     const handleLocalX = cx;
     const handleLocalY = sy - pad - rotHandleOffset;
-    // Transform to world space
-    const cos = Math.cos(rot);
-    const sin = Math.sin(rot);
-    const dx = handleLocalX - cx;
-    const dy = handleLocalY - cy;
-    const worldX = cx + dx * cos - dy * sin;
-    const worldY = cy + dx * sin + dy * cos;
+    const cosR = Math.cos(rot);
+    const sinR = Math.sin(rot);
+    const handleWorldX = cx + (handleLocalX - cx) * cosR - (handleLocalY - cy) * sinR;
+    const handleWorldY = cy + (handleLocalX - cx) * sinR + (handleLocalY - cy) * cosR;
     const hitR = 12 / zoom;
-    return Math.hypot(canvasX - worldX, canvasY - worldY) < hitR;
+    return Math.hypot(canvasX - handleWorldX, canvasY - handleWorldY) < hitR;
   }, [boardShapes, zoom]);
 
-  // --- Resize handle hit test ---
-  // corners: 0=TL, 1=TR, 2=BR, 3=BL
-  const hitTestResizeHandle = useCallback((canvasX: number, canvasY: number, shapeId: string): number => {
+  const hitTestResizeHandle = useCallback((canvasX: number, canvasY: number, shapeId: string) => {
     const shape = boardShapes.find(s => s.id === shapeId);
     if (!shape) return -1;
     const sx = Math.min(shape.x1, shape.x2);
@@ -359,12 +364,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     const cx = sx + sw / 2;
     const cy = sy + sh / 2;
     const rot = -(shape.rotation || 0);
-    const cos = Math.cos(rot);
-    const sin = Math.sin(rot);
+    const cosR = Math.cos(rot);
+    const sinR = Math.sin(rot);
     const dx = canvasX - cx;
     const dy = canvasY - cy;
-    const localX = cx + dx * cos - dy * sin;
-    const localY = cy + dx * sin + dy * cos;
+    const localX = cx + dx * cosR - dy * sinR;
+    const localY = cy + dx * sinR + dy * cosR;
     const pad = 6;
     const hitR = 10 / zoom;
     const corners = [
@@ -381,19 +386,69 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return -1;
   }, [boardShapes, zoom]);
 
-  // --- Canvas panning (select tool or hand tool) ---
+  // --- Marquee selection logic ---
+  const getItemsInMarquee = useCallback((m: { x1: number; y1: number; x2: number; y2: number }) => {
+    const mx1 = Math.min(m.x1, m.x2);
+    const my1 = Math.min(m.y1, m.y2);
+    const mx2 = Math.max(m.x1, m.x2);
+    const my2 = Math.max(m.y1, m.y2);
+
+    const shapeIds = new Set<string>();
+    for (const shape of boardShapes) {
+      const sx = Math.min(shape.x1, shape.x2);
+      const sy = Math.min(shape.y1, shape.y2);
+      const sw = Math.abs(shape.x2 - shape.x1);
+      const sh = Math.abs(shape.y2 - shape.y1);
+      // Check if shape bbox intersects marquee
+      if (sx + sw >= mx1 && sx <= mx2 && sy + sh >= my1 && sy <= my2) {
+        shapeIds.add(shape.id);
+      }
+    }
+
+    const strokeIds = new Set<string>();
+    for (const stroke of boardStrokes) {
+      let intersects = false;
+      for (const [px, py] of stroke.points) {
+        if (px >= mx1 && px <= mx2 && py >= my1 && py <= my2) {
+          intersects = true;
+          break;
+        }
+      }
+      if (intersects) strokeIds.add(stroke.id);
+    }
+
+    return { shapeIds, strokeIds };
+  }, [boardShapes, boardStrokes]);
+
+  // --- Start multi-drag for selected items ---
+  const startMultiDrag = useCallback((pos: { x: number; y: number }, element: HTMLElement, pointerId: number) => {
+    isDragging.current = true;
+    const origShapes = new Map<string, { x1: number; y1: number; x2: number; y2: number }>();
+    selectedShapeIds.forEach(id => {
+      const shape = boardShapes.find(s => s.id === id);
+      if (shape) origShapes.set(id, { x1: shape.x1, y1: shape.y1, x2: shape.x2, y2: shape.y2 });
+    });
+    const origStrokes = new Map<string, [number, number][]>();
+    selectedStrokeIds.forEach(id => {
+      const stroke = boardStrokes.find(s => s.id === id);
+      if (stroke) origStrokes.set(id, stroke.points.map(p => [...p] as [number, number]));
+    });
+    dragStart.current = { x: pos.x, y: pos.y, origShapes, origStrokes };
+    element.setPointerCapture(pointerId);
+  }, [selectedShapeIds, selectedStrokeIds, boardShapes, boardStrokes]);
+
+  // --- Canvas pointer handlers ---
   const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
     if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
 
-    // Select mode: check rotation handle first, then shape selection
     if (activeTool === 'select' && e.button === 0 && e.currentTarget === e.target) {
       const pos = screenToCanvas(e.clientX, e.clientY);
 
-      // Check resize handles first
-      if (selectedShapeId) {
-        const corner = hitTestResizeHandle(pos.x, pos.y, selectedShapeId);
+      // Check resize handles (single shape only)
+      if (singleSelectedShapeId) {
+        const corner = hitTestResizeHandle(pos.x, pos.y, singleSelectedShapeId);
         if (corner >= 0) {
-          const shape = boardShapes.find(s => s.id === selectedShapeId);
+          const shape = boardShapes.find(s => s.id === singleSelectedShapeId);
           if (shape) {
             isResizing.current = true;
             resizeCorner.current = corner;
@@ -405,9 +460,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         }
       }
       
-      // Check rotation handle on selected shape
-      if (selectedShapeId && hitTestRotationHandle(pos.x, pos.y, selectedShapeId)) {
-        const shape = boardShapes.find(s => s.id === selectedShapeId);
+      // Check rotation handle (single shape only)
+      if (singleSelectedShapeId && hitTestRotationHandle(pos.x, pos.y, singleSelectedShapeId)) {
+        const shape = boardShapes.find(s => s.id === singleSelectedShapeId);
         if (shape) {
           isRotating.current = true;
           const sx = Math.min(shape.x1, shape.x2);
@@ -427,41 +482,57 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         }
       }
 
-      // Check shape click → start drag
-      const hitId = hitTestShape(pos.x, pos.y);
-      if (hitId) {
-        setSelectedShapeId(hitId);
-        const shape = boardShapes.find(s => s.id === hitId);
-        if (shape) {
-          isDraggingShape.current = true;
-          dragShapeStart.current = { x: pos.x, y: pos.y, x1: shape.x1, y1: shape.y1, x2: shape.x2, y2: shape.y2 };
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        }
-        e.preventDefault();
-        return;
-      }
-      
-      // Check stroke click → start drag
-      const hitStrokeId = hitTestStroke(pos.x, pos.y);
-      if (hitStrokeId) {
-        setSelectedStrokeId(hitStrokeId);
-        setSelectedShapeId(null);
-        const stroke = boardStrokes.find(s => s.id === hitStrokeId);
-        if (stroke) {
-          isDraggingStroke.current = true;
-          dragStrokeStart.current = { x: pos.x, y: pos.y, origPoints: stroke.points.map(p => [...p] as [number, number]) };
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        }
+      // Check if clicking on an already-selected item → start multi-drag
+      const hitShapeId = hitTestShape(pos.x, pos.y);
+      if (hitShapeId && selectedShapeIds.has(hitShapeId)) {
+        startMultiDrag(pos, e.currentTarget as HTMLElement, e.pointerId);
         e.preventDefault();
         return;
       }
 
-      // Clicked empty space - deselect
-      setSelectedShapeId(null);
-      setSelectedStrokeId(null);
+      const hitStrokeId = hitTestStroke(pos.x, pos.y);
+      if (hitStrokeId && selectedStrokeIds.has(hitStrokeId)) {
+        startMultiDrag(pos, e.currentTarget as HTMLElement, e.pointerId);
+        e.preventDefault();
+        return;
+      }
+
+      // Click on unselected shape → select it (Shift to add)
+      if (hitShapeId) {
+        if (e.shiftKey) {
+          setSelectedShapeIds(prev => { const next = new Set(prev); next.add(hitShapeId); return next; });
+        } else {
+          setSelectedShapeIds(new Set([hitShapeId]));
+          setSelectedStrokeIds(EMPTY_SET);
+        }
+        startMultiDrag(pos, e.currentTarget as HTMLElement, e.pointerId);
+        e.preventDefault();
+        return;
+      }
+
+      // Click on unselected stroke → select it (Shift to add)
+      if (hitStrokeId) {
+        if (e.shiftKey) {
+          setSelectedStrokeIds(prev => { const next = new Set(prev); next.add(hitStrokeId); return next; });
+        } else {
+          setSelectedStrokeIds(new Set([hitStrokeId]));
+          setSelectedShapeIds(EMPTY_SET);
+        }
+        startMultiDrag(pos, e.currentTarget as HTMLElement, e.pointerId);
+        e.preventDefault();
+        return;
+      }
+
+      // Clicked empty space → start marquee
+      if (!e.shiftKey) clearSelection();
+      isMarqueeSelecting.current = true;
+      setMarquee({ x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y });
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
     }
 
-    // Placement tools (sticky-note, text)
+    // Placement tools
     if (PLACEMENT_TOOLS.has(activeTool) && e.button === 0 && e.currentTarget === e.target) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       const type: WidgetType = activeTool as WidgetType;
@@ -480,7 +551,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       return;
     }
 
-    // Hand tool pans on left-click, middle-click always pans (only on canvas itself)
+    // Hand tool
     if ((activeTool === 'hand' && e.button === 0 && e.currentTarget === e.target) || e.button === 1) {
       if (isRotating.current || isResizing.current) return;
       isPanning.current = true;
@@ -488,34 +559,42 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, boardStrokes]);
+  }, [pan, activeTool, screenToCanvas, textSettings, singleSelectedShapeId, selectedShapeIds, selectedStrokeIds, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, startMultiDrag, clearSelection]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
-    // Stroke dragging
-    if (isDraggingStroke.current && selectedStrokeId && dragStrokeStart.current) {
+    // Marquee
+    if (isMarqueeSelecting.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const ds = dragStrokeStart.current;
-      const dx = pos.x - ds.x;
-      const dy = pos.y - ds.y;
-      const newPoints: [number, number][] = ds.origPoints.map(([px, py]) => [px + dx, py + dy]);
-      updateDrawingStroke(selectedStrokeId, { points: newPoints });
+      setMarquee(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
+      // Live update selection during marquee
+      if (marquee) {
+        const m = { x1: marquee.x1, y1: marquee.y1, x2: pos.x, y2: pos.y };
+        const { shapeIds, strokeIds } = getItemsInMarquee(m);
+        setSelectedShapeIds(shapeIds);
+        setSelectedStrokeIds(strokeIds);
+      }
       return;
     }
 
-    // Shape dragging
-    if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
+    // Multi-drag
+    if (isDragging.current && dragStart.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const ds = dragShapeStart.current;
-      const dx = pos.x - ds.x;
-      const dy = pos.y - ds.y;
-      updateCanvasShape(selectedShapeId, { x1: ds.x1 + dx, y1: ds.y1 + dy, x2: ds.x2 + dx, y2: ds.y2 + dy });
+      const dx = pos.x - dragStart.current.x;
+      const dy = pos.y - dragStart.current.y;
+      dragStart.current.origShapes.forEach((orig, id) => {
+        updateCanvasShape(id, { x1: orig.x1 + dx, y1: orig.y1 + dy, x2: orig.x2 + dx, y2: orig.y2 + dy });
+      });
+      dragStart.current.origStrokes.forEach((origPts, id) => {
+        const newPoints: [number, number][] = origPts.map(([px, py]) => [px + dx, py + dy]);
+        updateDrawingStroke(id, { points: newPoints });
+      });
       return;
     }
 
     // Resize
-    if (isResizing.current && selectedShapeId && resizeOrigShape.current !== null) {
+    if (isResizing.current && singleSelectedShapeId && resizeOrigShape.current !== null) {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const shape = boardShapes.find(s => s.id === selectedShapeId);
+      const shape = boardShapes.find(s => s.id === singleSelectedShapeId);
       if (!shape) return;
       const rot = shape.rotation || 0;
       const orig = resizeOrigShape.current;
@@ -525,29 +604,21 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       const osh = Math.abs(orig.y2 - orig.y1);
       const ocx = osx + osw / 2;
       const ocy = osy + osh / 2;
-
-      // Transform mouse into shape's local space
       const cos = Math.cos(-rot);
       const sin = Math.sin(-rot);
-      const dx = pos.x - ocx;
-      const dy = pos.y - ocy;
-      const localX = ocx + dx * cos - dy * sin;
-      const localY = ocy + dx * sin + dy * cos;
-
+      const ddx = pos.x - ocx;
+      const ddy = pos.y - ocy;
+      const localX = ocx + ddx * cos - ddy * sin;
+      const localY = ocy + ddx * sin + ddy * cos;
       const pad = 6;
       let newX1 = osx, newY1 = osy, newX2 = osx + osw, newY2 = osy + osh;
       const corner = resizeCorner.current;
-      // 0=TL, 1=TR, 2=BR, 3=BL
       if (corner === 0) { newX1 = localX + pad; newY1 = localY + pad; }
       else if (corner === 1) { newX2 = localX - pad; newY1 = localY + pad; }
       else if (corner === 2) { newX2 = localX - pad; newY2 = localY - pad; }
       else if (corner === 3) { newX1 = localX + pad; newY2 = localY - pad; }
-
-      // Enforce minimum size
       if (Math.abs(newX2 - newX1) < 10) return;
       if (Math.abs(newY2 - newY1) < 10) return;
-
-      // If shift held, constrain to square
       if (e.shiftKey) {
         const size = Math.max(Math.abs(newX2 - newX1), Math.abs(newY2 - newY1));
         if (corner === 0) { newX1 = newX2 - size; newY1 = newY2 - size; }
@@ -555,13 +626,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         else if (corner === 2) { newX2 = newX1 + size; newY2 = newY1 + size; }
         else if (corner === 3) { newX1 = newX2 - size; newY2 = newY1 + size; }
       }
-
-      updateCanvasShape(selectedShapeId, { x1: newX1, y1: newY1, x2: newX2, y2: newY2 });
+      updateCanvasShape(singleSelectedShapeId, { x1: newX1, y1: newY1, x2: newX2, y2: newY2 });
       return;
     }
 
     // Rotation
-    if (isRotating.current && rotationShapeRef.current && selectedShapeId) {
+    if (isRotating.current && rotationShapeRef.current && singleSelectedShapeId) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       const { cx, cy } = rotationShapeRef.current;
       const currentAngle = Math.atan2(pos.y - cy, pos.x - cx);
@@ -571,38 +641,51 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         const snap = Math.PI / 12;
         newRotation = Math.round(newRotation / snap) * snap;
       }
-      updateCanvasShape(selectedShapeId, { rotation: newRotation });
+      updateCanvasShape(singleSelectedShapeId, { rotation: newRotation });
       return;
     }
     if (!isPanning.current) return;
     setPan({ x: panStart.current.panX + (e.clientX - panStart.current.x), y: panStart.current.panY + (e.clientY - panStart.current.y) });
-  }, [screenToCanvas, selectedShapeId, selectedStrokeId, updateCanvasShape, updateDrawingStroke, boardShapes]);
+  }, [screenToCanvas, singleSelectedShapeId, updateCanvasShape, updateDrawingStroke, boardShapes, marquee, getItemsInMarquee]);
 
-  const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
-    // Stroke drag end
-    if (isDraggingStroke.current && selectedStrokeId && dragStrokeStart.current) {
-      const stroke = boardStrokes.find(s => s.id === selectedStrokeId);
-      if (stroke) {
-        const oldStroke = { ...stroke, points: dragStrokeStart.current.origPoints };
-        useBoardStore.getState().pushUndo({ type: 'updateStroke', from: oldStroke, to: stroke });
-      }
-      isDraggingStroke.current = false;
-      dragStrokeStart.current = null;
+  const handleCanvasPointerUp = useCallback((_e: React.PointerEvent) => {
+    // Marquee end
+    if (isMarqueeSelecting.current && marquee) {
+      const { shapeIds, strokeIds } = getItemsInMarquee(marquee);
+      setSelectedShapeIds(shapeIds);
+      setSelectedStrokeIds(strokeIds);
+      isMarqueeSelecting.current = false;
+      setMarquee(null);
       return;
     }
-    if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
-      const shape = boardShapes.find(s => s.id === selectedShapeId);
-      if (shape) {
-        const ds = dragShapeStart.current;
-        const oldShape = { ...shape, x1: ds.x1, y1: ds.y1, x2: ds.x2, y2: ds.y2 };
-        useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
-      }
-      isDraggingShape.current = false;
-      dragShapeStart.current = null;
+
+    // Multi-drag end
+    if (isDragging.current && dragStart.current) {
+      const store = useBoardStore.getState();
+      // Push undo for each moved shape
+      dragStart.current.origShapes.forEach((orig, id) => {
+        const shape = boardShapes.find(s => s.id === id);
+        if (shape) {
+          const oldShape = { ...shape, ...orig };
+          store.pushUndo({ type: 'updateShape', from: oldShape, to: shape });
+        }
+      });
+      // Push undo for each moved stroke
+      dragStart.current.origStrokes.forEach((origPts, id) => {
+        const stroke = boardStrokes.find(s => s.id === id);
+        if (stroke) {
+          const oldStroke = { ...stroke, points: origPts };
+          store.pushUndo({ type: 'updateStroke', from: oldStroke, to: stroke });
+        }
+      });
+      isDragging.current = false;
+      dragStart.current = null;
       return;
     }
-    if (isResizing.current && selectedShapeId) {
-      const shape = boardShapes.find(s => s.id === selectedShapeId);
+
+    // Resize end
+    if (isResizing.current && singleSelectedShapeId) {
+      const shape = boardShapes.find(s => s.id === singleSelectedShapeId);
       if (shape && resizeOrigShape.current) {
         const oldShape = { ...shape, ...resizeOrigShape.current };
         useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
@@ -612,8 +695,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       resizeOrigShape.current = null;
       return;
     }
-    if (isRotating.current && selectedShapeId) {
-      const shape = boardShapes.find(s => s.id === selectedShapeId);
+    // Rotation end
+    if (isRotating.current && singleSelectedShapeId) {
+      const shape = boardShapes.find(s => s.id === singleSelectedShapeId);
       if (shape) {
         const oldShape = { ...shape, rotation: rotationStart.current.shapeRotation };
         useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
@@ -623,10 +707,10 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       return;
     }
     isPanning.current = false;
-  }, [selectedShapeId, selectedStrokeId, boardShapes, boardStrokes]);
+  }, [singleSelectedShapeId, boardShapes, boardStrokes, marquee, getItemsInMarquee]);
 
-  const handleZoomIn = useCallback(() => setZoom(z => clampZoom(z + ZOOM_STEP)), []);
-  const handleZoomOut = useCallback(() => setZoom(z => clampZoom(z - ZOOM_STEP)), []);
+  const handleZoomIn = useCallback(() => setZoom(z => clampZoom(z + ZOOM_STEP)), [clampZoom]);
+  const handleZoomOut = useCallback(() => setZoom(z => clampZoom(z - ZOOM_STEP)), [clampZoom]);
 
   const handleFitToCenter = useCallback(() => {
     if (boardWidgets.length === 0) { setPan({ x: 0, y: 0 }); setZoom(1); return; }
@@ -637,7 +721,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     const newZoom = clampZoom(Math.min((rect.width - 160) / (maxX - minX), (rect.height - 160) / (maxY - minY), 1.5));
     setPan({ x: rect.width / 2 - ((minX + maxX) / 2) * newZoom, y: rect.height / 2 - ((minY + maxY) / 2) * newZoom });
     setZoom(newZoom);
-  }, [boardWidgets]);
+  }, [boardWidgets, clampZoom]);
 
   const handleClearDrawings = useCallback(() => { if (activeBoardId) clearBoardDrawings(activeBoardId); }, [activeBoardId, clearBoardDrawings]);
 
@@ -691,7 +775,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleEraserPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    // Don't filter pressure=0 on pointerdown for graphic pads
     isErasing.current = true;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const pos = screenToCanvas(e.clientX, e.clientY);
@@ -714,7 +797,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     isErasing.current = false;
   }, []);
 
-  // Laser fade animation loop (must be before early return)
+  // Laser fade animation loop
   useEffect(() => {
     if (activeTool !== 'laser') {
       setLaserTrail([]);
@@ -746,7 +829,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
     : 'default';
 
-
   return (
     <div
       ref={containerRef}
@@ -754,13 +836,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
       onPointerDown={(e) => {
-        // Auto-detect pen/stylus input and enter pen mode
         if (e.pointerType === 'pen' && !penMode) {
           setPenMode(true);
           penModeToolRef.current = activeTool;
           setActiveTool('pen');
         }
-        // In pen mode, block non-pen touch input (palm rejection)
         if (penMode && e.pointerType === 'touch') {
           e.preventDefault();
           return;
@@ -835,8 +915,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         currentColor={penSettings.color} currentSize={penSettings.size}
         currentShape={currentShape}
         pan={pan} zoom={zoom}
-        selectedShapeId={activeTool === 'select' ? selectedShapeId : null}
-        selectedStrokeId={activeTool === 'select' ? selectedStrokeId : null}
+        selectedShapeIds={activeTool === 'select' ? selectedShapeIds : EMPTY_SET}
+        selectedStrokeIds={activeTool === 'select' ? selectedStrokeIds : EMPTY_SET}
+        marquee={activeTool === 'select' ? marquee : null}
       />
 
       {/* Drawing/shape overlay */}
@@ -892,7 +973,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
             e.preventDefault();
           }}
           onPointerMove={(e) => {
-            // Update laser cursor dot
             const dot = document.getElementById('laser-cursor');
             if (dot) { dot.style.left = `${e.clientX}px`; dot.style.top = `${e.clientY}px`; }
             if (!laserActive.current) return;
@@ -949,7 +1029,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       {!hiddenUI && (
         <CanvasToolbar
           activeTool={activeTool}
-          onToolChange={(tool) => { setActiveTool(tool); if (tool !== 'select') setSelectedShapeId(null); }}
+          onToolChange={(tool) => { setActiveTool(tool); if (tool !== 'select') clearSelection(); }}
           penSettings={penSettings}
           onPenSettingsChange={setPenSettings}
           shapeSettings={shapeSettings}

@@ -167,6 +167,29 @@ function renderShape(
   return wrapRotation(shapeEl);
 }
 
+/** Compute bounding box for a stroke */
+function getStrokeBounds(stroke: DrawingStroke) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [px, py] of stroke.points) {
+    if (px < minX) minX = px;
+    if (py < minY) minY = py;
+    if (px > maxX) maxX = px;
+    if (py > maxY) maxY = py;
+  }
+  const pad = stroke.size + 8;
+  return { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad * 2 };
+}
+
+/** Compute bounding box for a shape */
+function getShapeBounds(shape: CanvasShape) {
+  const sx = Math.min(shape.x1, shape.x2);
+  const sy = Math.min(shape.y1, shape.y2);
+  const sw = Math.abs(shape.x2 - shape.x1);
+  const sh = Math.abs(shape.y2 - shape.y1);
+  const pad = 6;
+  return { x: sx - pad, y: sy - pad, w: sw + pad * 2, h: sh + pad * 2 };
+}
+
 interface DrawingLayerProps {
   strokes: DrawingStroke[];
   shapes: CanvasShape[];
@@ -177,13 +200,14 @@ interface DrawingLayerProps {
   currentShape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null;
   pan: { x: number; y: number };
   zoom: number;
-  selectedShapeId?: string | null;
-  selectedStrokeId?: string | null;
+  selectedShapeIds: Set<string>;
+  selectedStrokeIds: Set<string>;
+  marquee?: { x1: number; y1: number; x2: number; y2: number } | null;
 }
 
 export function DrawingLayer({
   strokes, shapes, currentStroke, currentPressures, currentColor, currentSize,
-  currentShape, pan, zoom, selectedShapeId, selectedStrokeId,
+  currentShape, pan, zoom, selectedShapeIds, selectedStrokeIds, marquee,
 }: DrawingLayerProps) {
   const renderedStrokes = useMemo(() =>
     strokes.map(s => ({
@@ -203,7 +227,9 @@ export function DrawingLayer({
     );
   }, [currentStroke, currentPressures, currentSize]);
 
-  const selectedShape = selectedShapeId ? shapes.find(s => s.id === selectedShapeId) : null;
+  // Single-shape selection handles (only when exactly 1 shape selected, no strokes)
+  const singleSelectedShape = selectedShapeIds.size === 1 && selectedStrokeIds.size === 0
+    ? shapes.find(s => s.id === [...selectedShapeIds][0]) : null;
 
   return (
     <svg
@@ -213,7 +239,7 @@ export function DrawingLayer({
       <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
         {shapes.map(sh => renderShape(sh, sh.id))}
 
-        {/* Committed strokes */}
+        {/* Committed strokes */ }
         {renderedStrokes.map(p => (
           <path
             key={p.id}
@@ -223,32 +249,35 @@ export function DrawingLayer({
           />
         ))}
 
-        {/* Selected stroke highlight */}
-        {selectedStrokeId && (() => {
-          const stroke = strokes.find(s => s.id === selectedStrokeId);
-          if (!stroke) return null;
-          const pts = stroke.points;
-          if (pts.length < 2) return null;
-          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-          for (const [px, py] of pts) {
-            if (px < minX) minX = px;
-            if (py < minY) minY = py;
-            if (px > maxX) maxX = px;
-            if (py > maxY) maxY = py;
-          }
-          const pad = stroke.size + 8;
+        {/* Selected stroke highlights */ }
+        {strokes.filter(s => selectedStrokeIds.has(s.id)).map(stroke => {
+          const b = getStrokeBounds(stroke);
           return (
             <rect
-              x={minX - pad} y={minY - pad}
-              width={maxX - minX + pad * 2} height={maxY - minY + pad * 2}
+              key={`sel-stroke-${stroke.id}`}
+              x={b.x} y={b.y} width={b.w} height={b.h}
               fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
               strokeDasharray={`${4 / zoom}`}
               rx={4 / zoom}
             />
           );
-        })()}
+        })}
 
-        {/* Current stroke being drawn */}
+        {/* Selected shape highlights (non-single) */ }
+        {shapes.filter(s => selectedShapeIds.has(s.id) && !singleSelectedShape).map(shape => {
+          const b = getShapeBounds(shape);
+          return (
+            <rect
+              key={`sel-shape-${shape.id}`}
+              x={b.x} y={b.y} width={b.w} height={b.h}
+              fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+              strokeDasharray={`${4 / zoom}`}
+              rx={4 / zoom}
+            />
+          );
+        })}
+
+        {/* Current stroke being drawn */ }
         {currentStrokePath && (
           <path
             d={currentStrokePath}
@@ -260,22 +289,39 @@ export function DrawingLayer({
 
         {currentShape && renderShape(currentShape, 'current-shape', 0.7)}
 
-        {/* Selection handles for selected shape */}
-        {selectedShape && (() => {
-          const sx = Math.min(selectedShape.x1, selectedShape.x2);
-          const sy = Math.min(selectedShape.y1, selectedShape.y2);
-          const sw = Math.abs(selectedShape.x2 - selectedShape.x1);
-          const sh = Math.abs(selectedShape.y2 - selectedShape.y1);
+        {/* Marquee selection rectangle */ }
+        {marquee && (() => {
+          const mx = Math.min(marquee.x1, marquee.x2);
+          const my = Math.min(marquee.y1, marquee.y2);
+          const mw = Math.abs(marquee.x2 - marquee.x1);
+          const mh = Math.abs(marquee.y2 - marquee.y1);
+          return (
+            <rect
+              x={mx} y={my} width={mw} height={mh}
+              fill="hsl(217, 91%, 60%, 0.08)"
+              stroke="hsl(217, 91%, 60%)"
+              strokeWidth={1 / zoom}
+              rx={2 / zoom}
+            />
+          );
+        })()}
+
+        {/* Selection handles for single selected shape */ }
+        {singleSelectedShape && (() => {
+          const sx = Math.min(singleSelectedShape.x1, singleSelectedShape.x2);
+          const sy = Math.min(singleSelectedShape.y1, singleSelectedShape.y2);
+          const sw = Math.abs(singleSelectedShape.x2 - singleSelectedShape.x1);
+          const sh = Math.abs(singleSelectedShape.y2 - singleSelectedShape.y1);
           const scx = sx + sw / 2;
           const scy = sy + sh / 2;
-          const rot = selectedShape.rotation || 0;
+          const rot = singleSelectedShape.rotation || 0;
           const pad = 6;
           const handleR = 4;
           const rotHandleOffset = 28;
 
           return (
             <g transform={`rotate(${rot * 180 / Math.PI} ${scx} ${scy})`}>
-              {/* Bounding box */}
+              {/* Bounding box */ }
               <rect
                 x={sx - pad} y={sy - pad}
                 width={sw + pad * 2} height={sh + pad * 2}
@@ -283,7 +329,7 @@ export function DrawingLayer({
                 strokeDasharray={`${4 / zoom}`}
                 rx={2 / zoom}
               />
-              {/* Corner handles */}
+              {/* Corner handles */ }
               {[
                 [sx - pad, sy - pad],
                 [sx + sw + pad, sy - pad],
@@ -298,20 +344,20 @@ export function DrawingLayer({
                   rx={1 / zoom}
                 />
               ))}
-              {/* Rotation handle line */}
+              {/* Rotation handle line */ }
               <line
                 x1={scx} y1={sy - pad}
                 x2={scx} y2={sy - pad - rotHandleOffset}
                 stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
               />
-              {/* Rotation handle circle */}
+              {/* Rotation handle circle */ }
               <circle
                 cx={scx} cy={sy - pad - rotHandleOffset}
                 r={6 / zoom}
                 fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
                 data-rotation-handle="true"
               />
-              {/* Rotation icon inside handle */}
+              {/* Rotation icon inside handle */ }
               <path
                 d={(() => {
                   const hcx = scx;
