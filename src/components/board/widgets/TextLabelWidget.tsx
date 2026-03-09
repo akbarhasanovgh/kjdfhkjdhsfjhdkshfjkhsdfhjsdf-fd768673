@@ -11,7 +11,7 @@ export interface TextConfig {
 const DEFAULT_CONFIG: TextConfig = {
   fontSize: 16,
   fontFamily: 'Inter',
-  color: 'hsl(var(--foreground))',
+  color: '',
   hasBg: false,
 };
 
