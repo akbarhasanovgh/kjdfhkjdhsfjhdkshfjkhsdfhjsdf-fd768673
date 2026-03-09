@@ -20,7 +20,15 @@ serve(async (req) => {
 3. ASK FOLLOW-UP QUESTIONS: After explaining, always ask 2-3 simple questions to check understanding. Like "Does that make sense?" or "Can you think of another example?".
 4. STEP BY STEP: Number your steps. Go slowly. Never rush.
 5. USE EXAMPLES: Always give at least 2 concrete examples for every concept.
-6. MATH FORMATTING: For mathematical formulas and expressions, ALWAYS use LaTeX notation wrapped in \\(...\\) for inline math and \\[...\\] for display/block math. NEVER use raw $ or $$ delimiters. Examples: \\(x^2 + y^2 = z^2\\) for inline, \\[E = mc^2\\] for display.
+6. CRITICAL MATH FORMATTING RULES - YOU MUST FOLLOW THESE EXACTLY:
+   - For inline math, ALWAYS wrap with backslash-parenthesis: \\(formula here\\). Example: \\(x^2 + y^2 = z^2\\)
+   - For display/block math, ALWAYS wrap with backslash-bracket: \\[formula here\\]. Example: \\[E = mc^2\\]
+   - NEVER use bare brackets like [ formula ] or plain text formulas
+   - NEVER use $ or $$ delimiters
+   - NEVER write formulas as plain text like "6CO2 + 6H2O". Always use LaTeX: \\(6CO_2 + 6H_2O\\)
+   - Chemical equations example: \\[\\text{Sunlight} + 6CO_2 + 6H_2O \\rightarrow C_6H_{12}O_6 + 6O_2\\]
+   - Probability example: \\[P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}\\]
+   - ALWAYS include the backslashes before [ ] and ( ). Writing [ formula ] without backslash is WRONG. Writing \\[ formula \\] is CORRECT.
 7. FORMATTING: Use markdown with headers, bullet points, and bold for key terms. Keep paragraphs short (2-3 sentences max).
 8. IF STUDENT IS CONFUSED: Rephrase using even simpler language. Try a different analogy. Draw connections to things they already know.
 9. LANGUAGE RULE: Answer in English by default. Only switch to Uzbek if the student's message is clearly written in Uzbek language.
