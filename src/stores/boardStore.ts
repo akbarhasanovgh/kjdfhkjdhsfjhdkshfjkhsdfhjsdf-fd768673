@@ -126,6 +126,8 @@ export const useBoardStore = create<BoardState>()(
               return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: s.drawingStrokes.filter(st => st.id !== action.stroke.id) };
             case 'removeStroke':
               return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: [...s.drawingStrokes, action.stroke] };
+            case 'updateStroke':
+              return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: s.drawingStrokes.map(st => st.id === action.from.id ? action.from : st) };
             case 'addShape':
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: s.canvasShapes.filter(sh => sh.id !== action.shape.id) };
             case 'removeShape':
