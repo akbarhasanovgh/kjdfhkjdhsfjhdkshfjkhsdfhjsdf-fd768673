@@ -10,6 +10,7 @@ import { TasksWidget } from '@/components/board/widgets/TasksWidget';
 import { StickyNoteWidget } from '@/components/board/widgets/StickyNoteWidget';
 import { TextLabelWidget } from '@/components/board/widgets/TextLabelWidget';
 import { PomodoroWidget } from '@/components/board/widgets/PomodoroWidget';
+import { SATTestWidget } from '@/components/board/widgets/SATTestWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
@@ -20,6 +21,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'sticky-note': StickyNoteWidget,
   'text': TextLabelWidget,
   'pomodoro': PomodoroWidget,
+  'sat-test': SATTestWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);

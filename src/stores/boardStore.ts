@@ -11,6 +11,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'sticky-note': { w: 200, h: 200 },
   'text': { w: 240, h: 48 },
   'pomodoro': { w: 280, h: 400 },
+  'sat-test': { w: 480, h: 550 },
 };
 
 interface BoardState {
