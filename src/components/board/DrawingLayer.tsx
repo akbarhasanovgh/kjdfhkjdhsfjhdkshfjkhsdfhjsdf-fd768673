@@ -74,7 +74,7 @@ function renderShape(
   key: string,
   opacity?: number,
 ) {
-  const { type, x1, y1, x2, y2, color, strokeWidth, fill } = shape;
+  const { type, x1, y1, x2, y2, color, strokeWidth, fill, rotation } = shape;
   const commonProps = {
     stroke: color,
     strokeWidth,
@@ -87,6 +87,13 @@ function renderShape(
   const minY = Math.min(y1, y2);
   const w = Math.abs(x2 - x1);
   const h = Math.abs(y2 - y1);
+  const cx = minX + w / 2;
+  const cy = minY + h / 2;
+  const rot = rotation || 0;
+  const wrapRotation = (el: JSX.Element | null) => {
+    if (!el || rot === 0) return el;
+    return <g key={key} transform={`rotate(${rot * 180 / Math.PI} ${cx} ${cy})`}>{el}</g>;
+  };
 
   switch (type) {
     case 'rectangle':
