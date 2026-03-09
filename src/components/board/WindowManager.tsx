@@ -623,7 +623,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       return;
     }
     isPanning.current = false;
-  }, [selectedShapeId, boardShapes]);
+  }, [selectedShapeId, selectedStrokeId, boardShapes, boardStrokes]);
 
   const handleZoomIn = useCallback(() => setZoom(z => clampZoom(z + ZOOM_STEP)), []);
   const handleZoomOut = useCallback(() => setZoom(z => clampZoom(z - ZOOM_STEP)), []);
