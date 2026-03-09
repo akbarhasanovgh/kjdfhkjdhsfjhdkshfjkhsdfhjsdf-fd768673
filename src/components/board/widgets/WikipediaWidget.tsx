@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { Search, Loader2, ImageIcon, ChevronDown, ChevronUp, Globe2, X, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Search, Loader2, ImageIcon, ChevronDown, ChevronUp, Globe2, X, ChevronLeft, ChevronRight, BookOpen, List } from 'lucide-react';
 import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type WikiPage = {
@@ -37,7 +37,21 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [allSectionsLoaded, setAllSectionsLoaded] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [allSectionsMeta, setAllSectionsMeta] = useState<any[]>([]);
+  const [showToc, setShowToc] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
+  const scrollToSection = useCallback((idx: number) => {
+    // Expand the section
+    setExpandedSections(prev => new Set([...prev, idx]));
+    // Scroll to it after a tick
+    setTimeout(() => {
+      const el = sectionRefs.current.get(idx);
+      if (el && scrollRef.current) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+  }, []);
 
   const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
 
@@ -322,6 +336,40 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
               <MathRenderer text={page.extract} />
             </div>
 
+            {/* Table of Contents */}
+            {sections.length > 1 && (
+              <div className="border border-border/50 rounded-lg overflow-hidden">
+                <button
+                  onClick={() => setShowToc(p => !p)}
+                  className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted/30 transition-colors"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <List className="h-3.5 w-3.5 text-primary" />
+                    <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Contents</span>
+                    <span className="text-[9px] text-muted-foreground">({sections.length})</span>
+                  </div>
+                  {showToc ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
+                </button>
+                {showToc && (
+                  <div className="px-2 pb-2 max-h-[200px] overflow-auto">
+                    <nav className="space-y-0.5">
+                      {sections.map((sec, i) => (
+                        <button
+                          key={i}
+                          onClick={() => { scrollToSection(i); setShowToc(false); }}
+                          className={`w-full text-left px-2 py-1.5 rounded text-[11px] hover:bg-primary/10 hover:text-foreground transition-colors ${
+                            sec.level > 2 ? 'pl-5 text-muted-foreground/70' : 'text-muted-foreground font-medium'
+                          }`}
+                        >
+                          {sec.title}
+                        </button>
+                      ))}
+                    </nav>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Image gallery */}
             {(images.length > 0 || imagesLoading) && (
               <div>
@@ -348,7 +396,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
             {sections.length > 0 && (
               <div className="space-y-1">
                 {sections.map((sec, i) => (
-                  <div key={i} className="border border-border/50 rounded-lg overflow-hidden">
+                  <div key={i} ref={el => { if (el) sectionRefs.current.set(i, el); }} className="border border-border/50 rounded-lg overflow-hidden">
                     <button
                       onClick={() => toggleSection(i)}
                       className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
