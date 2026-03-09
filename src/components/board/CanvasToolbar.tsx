@@ -57,7 +57,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               <PopoverTrigger asChild>
                 <Button variant={activeTool === 'text' ? 'secondary' : 'ghost'} size="icon" className={`h-8 w-8 relative ${activeTool === 'text' ? 'bg-accent text-accent-foreground' : ''}`} onClick={() => onToolChange('text')}>
                   <Type className="h-4 w-4" />
-                  <span className="absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-card" style={{ background: textSettings.color }} />
+                  {textSettings.color && <span className="absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-card" style={{ background: textSettings.color }} />}
                 </Button>
               </PopoverTrigger>
             </TooltipTrigger>
