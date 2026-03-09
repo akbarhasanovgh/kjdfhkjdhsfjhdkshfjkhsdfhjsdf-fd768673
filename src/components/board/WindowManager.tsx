@@ -324,7 +324,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     <div
       ref={containerRef}
       className="flex-1 relative overflow-hidden bg-secondary/30"
-      style={{ cursor: cursorStyle }}
+      style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handleCanvasPointerMove}
