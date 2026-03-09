@@ -8,16 +8,16 @@ type SearchMode = 'search' | 'deep' | 'quick';
 type Message = { role: 'user' | 'assistant'; content: string };
 
 const MODES: { id: SearchMode; label: string; icon: typeof Search; desc: string }[] = [
-  { id: 'quick', label: 'Tez', icon: Zap, desc: 'Qisqa javob' },
-  { id: 'search', label: 'Tadqiqot', icon: Search, desc: 'Batafsil manbalar bilan' },
-  { id: 'deep', label: 'Chuqur', icon: BookOpen, desc: 'Akademik darajada' },
+  { id: 'quick', label: 'Quick', icon: Zap, desc: 'Short answer' },
+  { id: 'search', label: 'Research', icon: Search, desc: 'Detailed with sources' },
+  { id: 'deep', label: 'Deep', icon: BookOpen, desc: 'Academic level' },
 ];
 
 const SUGGESTED = [
-  "Pifagor teoremasi nima?",
-  "Fotosintez qanday ishlaydi?",
-  "SAT test uchun maslahatlar",
-  "Kvant mexanikasi asoslari",
+  "What is Pythagorean theorem?",
+  "How does photosynthesis work?",
+  "SAT test tips and strategies",
+  "Basics of quantum mechanics",
 ];
 
 export function AISearchWidget({ widgetId }: { widgetId: string }) {
