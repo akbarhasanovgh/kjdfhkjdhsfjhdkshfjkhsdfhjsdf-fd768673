@@ -1,0 +1,247 @@
+import { useBoardStore } from '@/stores/boardStore';
+import { AppWindow } from './AppWindow';
+import { EmptyBoard } from './EmptyBoard';
+import { CanvasControls } from './CanvasControls';
+import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings } from './CanvasToolbar';
+import { DrawingLayer } from './DrawingLayer';
+import { YouTubeWidget } from '@/components/board/widgets/YouTubeWidget';
+import { NotesWidget } from '@/components/board/widgets/NotesWidget';
+import { TasksWidget } from '@/components/board/widgets/TasksWidget';
+import { StickyNoteWidget } from '@/components/board/widgets/StickyNoteWidget';
+import { TextLabelWidget } from '@/components/board/widgets/TextLabelWidget';
+import { PomodoroWidget } from '@/components/board/widgets/PomodoroWidget';
+import { WidgetType, ShapeType } from '@/types/board';
+import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
+
+const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
+  'youtube': YouTubeWidget,
+  'notes': NotesWidget,
+  'tasks': TasksWidget,
+  'sticky-note': StickyNoteWidget,
+  'text': TextLabelWidget,
+  'pomodoro': PomodoroWidget,
+};
+
+const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
+const PLACEMENT_TOOLS: Set<CanvasTool> = new Set(['sticky-note', 'text']);
+
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2;
+const ZOOM_STEP = 0.1;
+const ZOOM_SCROLL_FACTOR = 0.001;
+
+export function WindowManager() {
+  const activeBoardId = useBoardStore(s => s.activeBoardId);
+  const widgets = useBoardStore(s => s.widgets);
+  const drawingStrokes = useBoardStore(s => s.drawingStrokes);
+  const canvasShapes = useBoardStore(s => s.canvasShapes);
+  const addDrawingStroke = useBoardStore(s => s.addDrawingStroke);
+  const removeDrawingStroke = useBoardStore(s => s.removeDrawingStroke);
+  const clearBoardDrawings = useBoardStore(s => s.clearBoardDrawings);
+  const addCanvasShape = useBoardStore(s => s.addCanvasShape);
+  const removeCanvasShape = useBoardStore(s => s.removeCanvasShape);
+
+  const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId), [widgets, activeBoardId]);
+  const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId), [drawingStrokes, activeBoardId]);
+  const boardShapes = useMemo(() => canvasShapes.filter(s => s.boardId === activeBoardId), [canvasShapes, activeBoardId]);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [activeTool, setActiveTool] = useState<CanvasTool>('select');
+  const [penSettings, setPenSettings] = useState<PenSettings>({ color: '#262626', size: 3 });
+  const [shapeSettings, setShapeSettings] = useState<ShapeSettings>({ shapeType: 'rectangle', color: '#262626', strokeWidth: 2, fill: 'none' });
+  const [currentStroke, setCurrentStroke] = useState<[number, number][] | null>(null);
+  const [currentShape, setCurrentShape] = useState<{ type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null>(null);
+  const isPanning = useRef(false);
+  const isDrawing = useRef(false);
+  const isShaping = useRef(false);
+  const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+
+  useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable) return;
+      if (e.key === 'v' || e.key === 'V') setActiveTool('select');
+      if (e.key === 's' || e.key === 'S') setActiveTool('sticky-note');
+      if (e.key === 't' || e.key === 'T') setActiveTool('text');
+      if (e.key === 'p' || e.key === 'P') setActiveTool('pen');
+      if (e.key === 'r' || e.key === 'R') setActiveTool('shape');
+      if (e.key === 'e' || e.key === 'E') setActiveTool('eraser');
+      if (e.key === 'Escape') setActiveTool('select');
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
+  const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      setZoom(prevZoom => {
+        const newZoom = clampZoom(prevZoom - e.deltaY * ZOOM_SCROLL_FACTOR * prevZoom);
+        const scale = newZoom / prevZoom;
+        setPan(prevPan => ({ x: mouseX - scale * (mouseX - prevPan.x), y: mouseY - scale * (mouseY - prevPan.y) }));
+        return newZoom;
+      });
+    } else {
+      setPan(p => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }));
+    }
+  }, []);
+
+  const screenToCanvas = useCallback((clientX: number, clientY: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom };
+  }, [pan, zoom]);
+
+  const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    if (activeTool === 'pen') {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      isDrawing.current = true;
+      setCurrentStroke([[pos.x, pos.y]]);
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      e.preventDefault(); e.stopPropagation();
+    } else if (activeTool === 'shape') {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      isShaping.current = true;
+      setCurrentShape({ type: shapeSettings.shapeType, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y, color: shapeSettings.color, strokeWidth: shapeSettings.strokeWidth, fill: shapeSettings.fill });
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, [activeTool, screenToCanvas, shapeSettings]);
+
+  const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
+    if (isDrawing.current) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : [[pos.x, pos.y]]);
+    } else if (isShaping.current) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
+    }
+  }, [screenToCanvas]);
+
+  const handleDrawingPointerUp = useCallback(() => {
+    if (isDrawing.current && currentStroke && currentStroke.length > 1 && activeBoardId) {
+      addDrawingStroke({ boardId: activeBoardId, points: currentStroke, color: penSettings.color, size: penSettings.size });
+    }
+    if (isShaping.current && currentShape && activeBoardId) {
+      const dx = Math.abs(currentShape.x2 - currentShape.x1);
+      const dy = Math.abs(currentShape.y2 - currentShape.y1);
+      if (dx > 5 || dy > 5) {
+        addCanvasShape({ boardId: activeBoardId, type: currentShape.type, x1: currentShape.x1, y1: currentShape.y1, x2: currentShape.x2, y2: currentShape.y2, color: currentShape.color, strokeWidth: currentShape.strokeWidth, fill: currentShape.fill });
+      }
+    }
+    isDrawing.current = false; isShaping.current = false;
+    setCurrentStroke(null); setCurrentShape(null);
+  }, [currentStroke, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
+
+  const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
+    if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
+    if (PLACEMENT_TOOLS.has(activeTool) && e.button === 0 && e.currentTarget === e.target) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const type: WidgetType = activeTool as WidgetType;
+      const store = useBoardStore.getState();
+      const uid = Math.random().toString(36).slice(2, 10);
+      const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: 240, h: 48 };
+      useBoardStore.setState(s => ({
+        widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config: {} }],
+        maxZIndex: s.maxZIndex + 1,
+      }));
+      return;
+    }
+    if (e.button === 1 || (e.button === 0 && e.currentTarget === e.target && activeTool === 'select')) {
+      isPanning.current = true;
+      panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+  }, [pan, activeTool, screenToCanvas]);
+
+  const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isPanning.current) return;
+    setPan({ x: panStart.current.panX + (e.clientX - panStart.current.x), y: panStart.current.panY + (e.clientY - panStart.current.y) });
+  }, []);
+
+  const handleCanvasPointerUp = useCallback(() => { isPanning.current = false; }, []);
+
+  const handleZoomIn = useCallback(() => setZoom(z => clampZoom(z + ZOOM_STEP)), []);
+  const handleZoomOut = useCallback(() => setZoom(z => clampZoom(z - ZOOM_STEP)), []);
+
+  const handleFitToCenter = useCallback(() => {
+    if (boardWidgets.length === 0) { setPan({ x: 0, y: 0 }); setZoom(1); return; }
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    boardWidgets.forEach(w => { minX = Math.min(minX, w.x); minY = Math.min(minY, w.y); maxX = Math.max(maxX, w.x + w.w); maxY = Math.max(maxY, w.y + w.h); });
+    const newZoom = clampZoom(Math.min((rect.width - 160) / (maxX - minX), (rect.height - 160) / (maxY - minY), 1.5));
+    setPan({ x: rect.width / 2 - ((minX + maxX) / 2) * newZoom, y: rect.height / 2 - ((minY + maxY) / 2) * newZoom });
+    setZoom(newZoom);
+  }, [boardWidgets]);
+
+  const handleClearDrawings = useCallback(() => { if (activeBoardId) clearBoardDrawings(activeBoardId); }, [activeBoardId, clearBoardDrawings]);
+
+  if (!activeBoardId) return <div className="flex-1 bg-background" />;
+
+  const isEmpty = boardWidgets.length === 0 && boardStrokes.length === 0 && boardShapes.length === 0;
+  const isOverlayTool = activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape';
+
+  const cursorStyle = activeTool === 'pen' ? 'crosshair' : activeTool === 'eraser' ? 'pointer' : activeTool === 'shape' ? 'crosshair' : activeTool === 'sticky-note' ? 'crosshair' : activeTool === 'text' ? 'text' : 'default';
+
+  return (
+    <div
+      ref={containerRef}
+      className="flex-1 relative overflow-hidden bg-secondary/30"
+      style={{ cursor: cursorStyle }}
+      onWheel={handleWheel}
+      onPointerDown={handleCanvasPointerDown}
+      onPointerMove={handleCanvasPointerMove}
+      onPointerUp={handleCanvasPointerUp}
+    >
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(circle, hsl(var(--muted-foreground) / 0.08) 1px, transparent 1px)`,
+          backgroundSize: `${24 * zoom}px ${24 * zoom}px`,
+          backgroundPosition: `${pan.x % (24 * zoom)}px ${pan.y % (24 * zoom)}px`,
+        }}
+      />
+
+      <div className="absolute origin-top-left" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, width: 0, height: 0 }}>
+        {boardWidgets.map(widget => {
+          const Component = WIDGET_COMPONENTS[widget.type];
+          const frameless = FRAMELESS_TYPES.has(widget.type);
+          return (
+            <AppWindow key={widget.id} widget={widget} zoom={zoom} frameless={frameless}>
+              <Component widgetId={widget.id} />
+            </AppWindow>
+          );
+        })}
+      </div>
+
+      <DrawingLayer
+        strokes={boardStrokes} shapes={boardShapes}
+        currentStroke={currentStroke} currentColor={penSettings.color} currentSize={penSettings.size}
+        currentShape={currentShape} eraserMode={activeTool === 'eraser'}
+        onEraseStroke={removeDrawingStroke} onEraseShape={removeCanvasShape}
+        pan={pan} zoom={zoom}
+      />
+
+      {isOverlayTool && (
+        <div className="absolute inset-0 z-30" style={{ cursor: activeTool === 'eraser' ? 'pointer' : 'crosshair' }}
+          onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
+      )}
+
+      <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} onClearDrawings={handleClearDrawings} />
+      <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />
+      {isEmpty && <EmptyBoard />}
+    </div>
+  );
+}

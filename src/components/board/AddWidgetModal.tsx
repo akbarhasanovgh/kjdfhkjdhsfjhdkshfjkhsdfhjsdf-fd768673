@@ -1,0 +1,52 @@
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useBoardStore } from '@/stores/boardStore';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type } from 'lucide-react';
+import { WidgetType } from '@/types/board';
+
+const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: string }[] = [
+  { type: 'youtube', icon: Youtube, title: 'YouTube', desc: 'Videolarni tomosha qiling' },
+  { type: 'notes', icon: FileText, title: 'Eslatma', desc: 'Yozib boring' },
+  { type: 'tasks', icon: CheckSquare, title: 'Vazifalar', desc: 'To-do ro\'yxat' },
+  { type: 'pomodoro', icon: Timer, title: 'Pomodoro', desc: 'Fokus taymer' },
+  { type: 'sticky-note', icon: StickyNote, title: 'Stiker', desc: 'Rangli yozuvlar' },
+  { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i' },
+];
+
+interface AddWidgetModalProps {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}
+
+export function AddWidgetModal({ open, onOpenChange }: AddWidgetModalProps) {
+  const addWidget = useBoardStore(s => s.addWidget);
+
+  const handleAdd = (type: WidgetType) => {
+    addWidget(type);
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-base font-black uppercase">Widget qo'shish</DialogTitle>
+        </DialogHeader>
+        <div className="grid grid-cols-2 gap-2 pt-2">
+          {WIDGETS.map(w => (
+            <button
+              key={w.type}
+              onClick={() => handleAdd(w.type)}
+              className="flex items-start gap-3 p-3 border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all text-left"
+            >
+              <w.icon className="h-5 w-5 text-foreground mt-0.5 shrink-0" />
+              <div>
+                <div className="text-sm font-bold text-foreground">{w.title}</div>
+                <div className="text-[11px] text-muted-foreground leading-snug">{w.desc}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

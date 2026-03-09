@@ -1,0 +1,117 @@
+import { Rnd } from 'react-rnd';
+import { useBoardStore } from '@/stores/boardStore';
+import { WidgetInstance } from '@/types/board';
+import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer } from 'lucide-react';
+import { ReactNode, useState } from 'react';
+import { motion } from 'framer-motion';
+
+const ICONS: Record<string, typeof Youtube> = {
+  'youtube': Youtube,
+  'notes': FileText,
+  'tasks': CheckSquare,
+  'sticky-note': StickyNote,
+  'text': Type,
+  'pomodoro': Timer,
+};
+
+const TITLES: Record<string, string> = {
+  'youtube': 'YouTube',
+  'notes': 'Eslatma',
+  'tasks': 'Vazifalar',
+  'sticky-note': 'Stiker',
+  'text': 'Matn',
+  'pomodoro': 'Pomodoro',
+};
+
+interface AppWindowProps {
+  widget: WidgetInstance;
+  children: ReactNode;
+  zoom?: number;
+  frameless?: boolean;
+}
+
+const windowAnimation = {
+  initial: { scale: 0.92, opacity: 0 },
+  visible: { scale: 1, opacity: 1, transition: { type: 'spring' as const, stiffness: 400, damping: 28 } },
+  exit: { scale: 0.6, opacity: 0, transition: { duration: 0.18 } },
+};
+
+export function AppWindow({ widget, children, zoom = 1, frameless = false }: AppWindowProps) {
+  const updateWidget = useBoardStore(s => s.updateWidget);
+  const removeWidget = useBoardStore(s => s.removeWidget);
+  const bringToFront = useBoardStore(s => s.bringToFront);
+  const Icon = ICONS[widget.type];
+  const [closing, setClosing] = useState(false);
+
+  const handleClose = () => {
+    setClosing(true);
+    setTimeout(() => removeWidget(widget.id), 220);
+  };
+
+  const handleFocus = () => bringToFront(widget.id);
+
+  if (frameless) {
+    return (
+      <Rnd
+        position={{ x: widget.x, y: widget.y }}
+        size={{ width: widget.w, height: widget.h }}
+        scale={zoom}
+        onDragStart={handleFocus}
+        onDragStop={(_, d) => updateWidget(widget.id, { x: d.x, y: d.y })}
+        onResizeStop={(_, __, ref, ___, pos) => updateWidget(widget.id, { w: ref.offsetWidth, h: ref.offsetHeight, x: pos.x, y: pos.y })}
+        minWidth={100}
+        minHeight={40}
+        style={{ zIndex: widget.zIndex }}
+        className="absolute group"
+      >
+        <motion.div
+          variants={windowAnimation}
+          initial="initial"
+          animate={closing ? 'exit' : 'visible'}
+          className="h-full relative overflow-hidden shadow-sm border border-transparent hover:border-foreground/20 transition-all"
+          onMouseDown={handleFocus}
+        >
+          <button onClick={handleClose} className="absolute -top-1 -right-1 z-10 h-5 w-5 flex items-center justify-center bg-background border-2 border-foreground text-muted-foreground hover:text-destructive transition-all opacity-0 group-hover:opacity-100">
+            <X className="h-3 w-3" />
+          </button>
+          <div className="h-full overflow-hidden p-3">{children}</div>
+        </motion.div>
+      </Rnd>
+    );
+  }
+
+  return (
+    <Rnd
+      position={{ x: widget.x, y: widget.y }}
+      size={{ width: widget.w, height: widget.h }}
+      scale={zoom}
+      onDragStart={handleFocus}
+      onDragStop={(_, d) => updateWidget(widget.id, { x: d.x, y: d.y })}
+      onResizeStop={(_, __, ref, ___, pos) => updateWidget(widget.id, { w: ref.offsetWidth, h: ref.offsetHeight, x: pos.x, y: pos.y })}
+      dragHandleClassName="window-drag-handle"
+      minWidth={260}
+      minHeight={180}
+      style={{ zIndex: widget.zIndex }}
+      className="absolute"
+    >
+      <motion.div
+        variants={windowAnimation}
+        initial="initial"
+        animate={closing ? 'exit' : 'visible'}
+        className="flex flex-col h-full bg-background/90 backdrop-blur-sm border-2 border-foreground shadow-lg overflow-hidden transition-all hover:shadow-xl"
+        onMouseDown={handleFocus}
+      >
+        <div className="window-drag-handle flex items-center justify-between px-3 h-10 border-b-2 border-foreground select-none shrink-0 cursor-grab active:cursor-grabbing">
+          <div className="flex items-center gap-2 text-xs font-black text-foreground uppercase">
+            {Icon && <Icon className="h-3.5 w-3.5" />}
+            <span>{TITLES[widget.type] ?? widget.type}</span>
+          </div>
+          <button onClick={handleClose} className="h-5 w-5 flex items-center justify-center hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-auto p-3 min-h-0">{children}</div>
+      </motion.div>
+    </Rnd>
+  );
+}
