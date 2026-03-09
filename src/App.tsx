@@ -28,6 +28,8 @@ const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
 const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
+const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
+const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
