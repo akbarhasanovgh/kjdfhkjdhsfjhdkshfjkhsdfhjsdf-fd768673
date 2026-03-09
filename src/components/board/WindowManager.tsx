@@ -399,10 +399,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         }
       }
 
-      // Check shape click
+      // Check shape click → start drag
       const hitId = hitTestShape(pos.x, pos.y);
       if (hitId) {
         setSelectedShapeId(hitId);
+        const shape = boardShapes.find(s => s.id === hitId);
+        if (shape) {
+          isDraggingShape.current = true;
+          dragShapeStart.current = { x: pos.x, y: pos.y, x1: shape.x1, y1: shape.y1, x2: shape.x2, y2: shape.y2 };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }
         e.preventDefault();
         return;
       }
