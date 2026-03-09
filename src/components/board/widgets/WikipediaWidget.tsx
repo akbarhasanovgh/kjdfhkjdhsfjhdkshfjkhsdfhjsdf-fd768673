@@ -343,45 +343,57 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
               </div>
             )}
 
-            {/* Sections */}
-            {sections.length > 0 && (
-              <div className="space-y-1">
-                {sections.map((sec, i) => (
-                  <div key={i} className="border border-border/50 rounded-lg overflow-hidden">
-                    <button
-                      onClick={() => toggleSection(i)}
-                      className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
-                    >
-                      <span className="text-xs font-bold text-foreground">{sec.title}</span>
-                      {expandedSections.has(i) ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
-                    </button>
-                    {expandedSections.has(i) && (
-                      <div className="px-3 pb-2 text-[11px] text-muted-foreground leading-relaxed">
-                        <MathRenderer text={sec.content} />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Open in Wikipedia */}
-            {page.contentUrls && (
-              <a
-                href={page.contentUrls.desktop}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all text-xs text-foreground"
+            {/* Load full article button */}
+            {!allSectionsLoaded && allSectionsMeta.length > 8 && (
+              <button
+                onClick={loadAllSections}
+                disabled={loadingMore}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs font-bold text-foreground"
               >
-                <ExternalLink className="h-3.5 w-3.5 text-primary" />
-                <span>Open full article on Wikipedia</span>
-              </a>
+                {loadingMore ? (
+                  <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading full article...</>
+                ) : (
+                  <><BookOpen className="h-3.5 w-3.5 text-primary" /> Read full article ({allSectionsMeta.length - 8} more sections)</>
+                )}
+              </button>
             )}
 
             {/* Related searches */}
             <div className="pt-2 border-t border-border/30">
               <span className="text-[9px] text-muted-foreground/70 font-medium uppercase tracking-wider mb-1.5 block">Related topics</span>
               <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} />
+            </div>
+          </div>
+        )}
+
+        {/* Image Lightbox */}
+        {lightboxImg && (
+          <div className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center"
+            onClick={() => setLightboxImg(null)}>
+            <div className="relative max-w-[90vw] max-h-[90vh] flex flex-col items-center" onClick={e => e.stopPropagation()}>
+              <button onClick={() => setLightboxImg(null)}
+                className="absolute -top-3 -right-3 z-10 h-7 w-7 rounded-full bg-background/90 border border-border flex items-center justify-center hover:bg-background transition-colors">
+                <X className="h-4 w-4 text-foreground" />
+              </button>
+              {images.length > 1 && (
+                <>
+                  <button onClick={() => { const prev = (lightboxIdx - 1 + images.length) % images.length; setLightboxIdx(prev); setLightboxImg(images[prev]); }}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 border border-border flex items-center justify-center hover:bg-background">
+                    <ChevronLeft className="h-4 w-4 text-foreground" />
+                  </button>
+                  <button onClick={() => { const next = (lightboxIdx + 1) % images.length; setLightboxIdx(next); setLightboxImg(images[next]); }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 border border-border flex items-center justify-center hover:bg-background">
+                    <ChevronRight className="h-4 w-4 text-foreground" />
+                  </button>
+                </>
+              )}
+              <img src={lightboxImg.url.replace(/\/\d+px-/, '/1200px-')} alt={lightboxImg.title}
+                className="max-w-full max-h-[80vh] rounded-lg object-contain" />
+              <div className="mt-2 text-center">
+                <p className="text-sm font-medium text-white">{lightboxImg.title}</p>
+                {lightboxImg.description && <p className="text-xs text-white/60 mt-0.5">{lightboxImg.description}</p>}
+                <p className="text-[10px] text-white/40 mt-1">{lightboxIdx + 1} / {images.length}</p>
+              </div>
             </div>
           </div>
         )}
