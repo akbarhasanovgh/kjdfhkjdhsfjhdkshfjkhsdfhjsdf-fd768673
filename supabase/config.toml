@@ -23,6 +23,3 @@ verify_jwt = false
 
 [functions.ai-tutor]
 verify_jwt = false
-
-[functions.import-vocabulary]
-verify_jwt = false
