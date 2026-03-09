@@ -336,6 +336,40 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
               <MathRenderer text={page.extract} />
             </div>
 
+            {/* Table of Contents */}
+            {sections.length > 1 && (
+              <div className="border border-border/50 rounded-lg overflow-hidden">
+                <button
+                  onClick={() => setShowToc(p => !p)}
+                  className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted/30 transition-colors"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <List className="h-3.5 w-3.5 text-primary" />
+                    <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Contents</span>
+                    <span className="text-[9px] text-muted-foreground">({sections.length})</span>
+                  </div>
+                  {showToc ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
+                </button>
+                {showToc && (
+                  <div className="px-2 pb-2 max-h-[200px] overflow-auto">
+                    <nav className="space-y-0.5">
+                      {sections.map((sec, i) => (
+                        <button
+                          key={i}
+                          onClick={() => { scrollToSection(i); setShowToc(false); }}
+                          className={`w-full text-left px-2 py-1.5 rounded text-[11px] hover:bg-primary/10 hover:text-foreground transition-colors ${
+                            sec.level > 2 ? 'pl-5 text-muted-foreground/70' : 'text-muted-foreground font-medium'
+                          }`}
+                        >
+                          {sec.title}
+                        </button>
+                      ))}
+                    </nav>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Image gallery */}
             {(images.length > 0 || imagesLoading) && (
               <div>
