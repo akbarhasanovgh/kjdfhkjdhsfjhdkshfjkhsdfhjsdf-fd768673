@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Loader2, ExternalLink, ImageIcon, ChevronDown, ChevronUp, Globe2 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type WikiPage = {
   title: string;
@@ -291,7 +291,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
 
             {/* Summary */}
             <div className="text-xs text-muted-foreground leading-relaxed">
-              {page.extract}
+              <MathRenderer text={page.extract} />
             </div>
 
             {/* Image gallery */}
@@ -329,7 +329,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                     </button>
                     {expandedSections.has(i) && (
                       <div className="px-3 pb-2 text-[11px] text-muted-foreground leading-relaxed">
-                        {sec.content}
+                        <MathRenderer text={sec.content} />
                       </div>
                     )}
                   </div>
