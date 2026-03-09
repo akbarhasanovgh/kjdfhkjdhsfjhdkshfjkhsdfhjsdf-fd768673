@@ -93,7 +93,7 @@ export default function BoardViewPage() {
       {focusMode && (
         <button
           onClick={() => setFocusMode(false)}
-          className="fixed top-3 right-3 z-[100] h-8 w-8 flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all opacity-0 hover:opacity-100 focus:opacity-100 rounded-sm"
+          className="fixed top-3 right-3 z-[100] h-8 w-8 flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm"
           title="Fokus rejimdan chiqish (Esc)"
         >
           <Minimize className="h-3.5 w-3.5 text-foreground" />
