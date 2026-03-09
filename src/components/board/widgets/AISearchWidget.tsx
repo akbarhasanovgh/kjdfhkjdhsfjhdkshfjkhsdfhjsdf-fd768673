@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
-import { Search, Globe, BookOpen, Zap, Send, Loader2, Sparkles } from 'lucide-react';
+import { Search, Globe, BookOpen, Zap, Send, Loader2, Sparkles, Lock } from 'lucide-react';
 import { EnhancedMessageContent } from '@/components/board/widgets/shared/EnhancedContent';
+import { useSubscription, useIncrementUsage } from '@/hooks/useSubscription';
+import { Link } from 'react-router-dom';
 
 type SearchMode = 'search' | 'deep' | 'quick';
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -25,17 +27,35 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
   const [mode, setMode] = useState<SearchMode>('search');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { canPerformAction, getLimits } = useSubscription();
+  const incrementUsage = useIncrementUsage();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
+  const limits = getLimits();
+  const hasQuota = canPerformAction('ai_requests');
+
   const handleSearch = useCallback(async (query: string) => {
     if (!query.trim() || isLoading) return;
+
+    if (!hasQuota) {
+      setMessages(prev => [...prev,
+        { role: 'user', content: query },
+        { role: 'assistant', content: `⚠️ AI so'rovlar limiti tugadi (${limits.ai_requests.used}/${limits.ai_requests.max}). Obunangizni yangilang: [/pricing](/pricing)` }
+      ]);
+      setInput('');
+      return;
+    }
+
     setInput('');
     const userMsg: Message = { role: 'user', content: query };
     setMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
+
+    // Increment usage client-side (server also enforces)
+    incrementUsage.mutate('ai_requests');
 
     let assistantContent = '';
     const upsert = (chunk: string) => {
@@ -64,12 +84,12 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
       upsert('\n\n⚠️ Connection failed.');
       setIsLoading(false);
     }
-  }, [mode, isLoading]);
+  }, [mode, isLoading, hasQuota, limits, incrementUsage]);
 
   return (
     <div className="flex flex-col h-full">
       {/* Mode selector */}
-      <div className="flex gap-1 p-1 rounded-lg bg-muted/40 mb-2 shrink-0">
+      <div className="flex gap-1 p-1 rounded-lg bg-muted/40 mb-1 shrink-0">
         {MODES.map(m => (
           <button
             key={m.id}
@@ -84,6 +104,18 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
             {m.label}
           </button>
         ))}
+      </div>
+
+      {/* Usage indicator */}
+      <div className="flex items-center justify-between px-1 pb-1.5 shrink-0">
+        <span className="text-[10px] text-muted-foreground font-medium">
+          {limits.ai_requests.used}/{limits.ai_requests.max} so'rovlar
+        </span>
+        {!hasQuota && (
+          <Link to="/pricing" className="text-[10px] text-primary font-bold hover:underline flex items-center gap-0.5">
+            <Lock className="h-2.5 w-2.5" /> Upgrade
+          </Link>
+        )}
       </div>
 
       {/* Messages */}
@@ -101,7 +133,8 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
                 <button
                   key={s}
                   onClick={() => handleSearch(s)}
-                  className="px-2.5 py-1 text-[10px] rounded-full border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all"
+                  disabled={!hasQuota}
+                  className="px-2.5 py-1 text-[10px] rounded-full border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {s}
                 </button>
@@ -149,12 +182,13 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSearch(input)}
-          placeholder="Search a topic..."
-          className="flex-1 h-8 px-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
+          placeholder={hasQuota ? "Search a topic..." : "Limit tugadi..."}
+          disabled={!hasQuota}
+          className="flex-1 h-8 px-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50 disabled:opacity-50"
         />
         <button
           onClick={() => handleSearch(input)}
-          disabled={isLoading}
+          disabled={isLoading || !hasQuota}
           className="h-8 w-8 flex items-center justify-center rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shrink-0 disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />

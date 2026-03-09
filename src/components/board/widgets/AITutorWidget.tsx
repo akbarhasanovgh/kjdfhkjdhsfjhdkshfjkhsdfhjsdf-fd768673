@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
-import { Send, Loader2, Sparkles, GraduationCap, User } from 'lucide-react';
+import { Send, Loader2, Sparkles, GraduationCap, User, Lock } from 'lucide-react';
 import { EnhancedMessageContent } from '@/components/board/widgets/shared/EnhancedContent';
+import { useSubscription, useIncrementUsage } from '@/hooks/useSubscription';
+import { Link } from 'react-router-dom';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 
@@ -17,18 +19,36 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { canPerformAction, getLimits, tier } = useSubscription();
+  const incrementUsage = useIncrementUsage();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
+  const limits = getLimits();
+  const hasQuota = canPerformAction('ai_requests');
+
   const handleSend = useCallback(async (text: string) => {
     if (!text.trim() || isLoading) return;
+
+    if (!hasQuota) {
+      setMessages(prev => [...prev, 
+        { role: 'user', content: text },
+        { role: 'assistant', content: `⚠️ AI so'rovlar limiti tugadi (${limits.ai_requests.used}/${limits.ai_requests.max}). Obunangizni yangilang: [/pricing](/pricing)` }
+      ]);
+      setInput('');
+      return;
+    }
+
     setInput('');
     const userMsg: Message = { role: 'user', content: text };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
     setIsLoading(true);
+
+    // Increment usage client-side (server also enforces)
+    incrementUsage.mutate('ai_requests');
 
     let assistantContent = '';
     const upsert = (chunk: string) => {
@@ -54,10 +74,22 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
       upsert('\n\n⚠️ Connection failed.');
       setIsLoading(false);
     }
-  }, [messages, isLoading]);
+  }, [messages, isLoading, hasQuota, limits, incrementUsage]);
 
   return (
     <div className="flex flex-col h-full">
+      {/* Usage indicator */}
+      <div className="flex items-center justify-between px-1 pb-1.5 shrink-0">
+        <span className="text-[10px] text-muted-foreground font-medium">
+          {limits.ai_requests.used}/{limits.ai_requests.max} so'rovlar
+        </span>
+        {!hasQuota && (
+          <Link to="/pricing" className="text-[10px] text-primary font-bold hover:underline flex items-center gap-0.5">
+            <Lock className="h-2.5 w-2.5" /> Upgrade
+          </Link>
+        )}
+      </div>
+
       <div ref={scrollRef} className="flex-1 overflow-auto space-y-3 min-h-0 mb-2">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-4 py-6">
@@ -72,7 +104,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
             </div>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-[300px]">
               {STARTERS.map(s => (
-                <button key={s} onClick={() => handleSend(s)} className="px-2.5 py-1.5 text-[10px] rounded-full border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all">
+                <button key={s} onClick={() => handleSend(s)} disabled={!hasQuota} className="px-2.5 py-1.5 text-[10px] rounded-full border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                   {s}
                 </button>
               ))}
@@ -119,12 +151,13 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSend(input)}
-          placeholder="Ask your tutor anything..."
-          className="flex-1 h-8 px-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
+          placeholder={hasQuota ? "Ask your tutor anything..." : "Limit tugadi..."}
+          disabled={!hasQuota}
+          className="flex-1 h-8 px-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50 disabled:opacity-50"
         />
         <button
           onClick={() => handleSend(input)}
-          disabled={isLoading}
+          disabled={isLoading || !hasQuota}
           className="h-8 w-8 flex items-center justify-center rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shrink-0 disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
