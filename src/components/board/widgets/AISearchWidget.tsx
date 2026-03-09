@@ -150,7 +150,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSearch(input)}
-          placeholder="Mavzuni qidiring..."
+          placeholder="Search a topic..."
           className="flex-1 h-8 px-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
         />
         <button
