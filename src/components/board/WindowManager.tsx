@@ -187,11 +187,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    if (e.pointerType === 'pen' && e.pressure === 0) return;
+    // Don't filter pressure on pointerdown — many graphic pads report pressure=0 initially
 
     if (activeTool === 'pen') {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
+      // Use pressure if available, fallback to 0.5; some pads start at 0 then report real pressure on move
+      const pressure = e.pointerType === 'pen' ? Math.max(e.pressure, 0.1) : 0.5;
       isDrawing.current = true;
       setCurrentStroke([[pos.x, pos.y]]);
       setCurrentPressures([pressure]);
@@ -207,11 +208,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [activeTool, screenToCanvas, shapeSettings]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
+    // Skip pen hover events (no contact) only when NOT actively drawing
     if (e.pointerType === 'pen' && e.pressure === 0 && !isDrawing.current && !isShaping.current) return;
 
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
+      // Clamp pressure to minimum so strokes don't disappear mid-draw
+      const pressure = e.pointerType === 'pen' ? Math.max(e.pressure, 0.05) : 0.5;
       setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : [[pos.x, pos.y]]);
       setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
     } else if (isShaping.current) {
@@ -346,7 +349,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleEraserPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    if (e.pointerType === 'pen' && e.pressure === 0) return;
+    // Don't filter pressure=0 on pointerdown for graphic pads
     isErasing.current = true;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const pos = screenToCanvas(e.clientX, e.clientY);
@@ -389,7 +392,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       onWheel={handleWheel}
       onPointerDown={(e) => {
         // Auto-detect pen/stylus input and enter pen mode
-        if (e.pointerType === 'pen' && !penMode && e.pressure > 0) {
+        if (e.pointerType === 'pen' && !penMode) {
           setPenMode(true);
           penModeToolRef.current = activeTool;
           setActiveTool('pen');
