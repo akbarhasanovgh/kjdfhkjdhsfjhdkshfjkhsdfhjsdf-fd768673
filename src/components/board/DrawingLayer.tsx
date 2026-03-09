@@ -1,5 +1,5 @@
 import { DrawingStroke, CanvasShape, ShapeType } from '@/types/board';
-import { useMemo } from 'react';
+import { useMemo, memo, useCallback } from 'react';
 import getStroke from 'perfect-freehand';
 
 /**
@@ -205,18 +205,18 @@ interface DrawingLayerProps {
   marquee?: { x1: number; y1: number; x2: number; y2: number } | null;
 }
 
-export function DrawingLayer({
+/** Memoized individual stroke path */
+const StrokePath = memo(function StrokePath({ id, color, points, pressures, size }: {
+  id: string; color: string; points: [number, number][]; pressures?: number[]; size: number;
+}) {
+  const d = useMemo(() => getStrokePath(points, pressures, size), [points, pressures, size]);
+  return <path d={d} fill={color} stroke="none" />;
+});
+
+export const DrawingLayer = memo(function DrawingLayer({
   strokes, shapes, currentStroke, currentPressures, currentColor, currentSize,
   currentShape, pan, zoom, selectedShapeIds, selectedStrokeIds, marquee,
 }: DrawingLayerProps) {
-  const renderedStrokes = useMemo(() =>
-    strokes.map(s => ({
-      id: s.id,
-      color: s.color,
-      d: getStrokePath(s.points, s.pressures, s.size),
-    })),
-    [strokes]
-  );
 
   const currentStrokePath = useMemo(() => {
     if (!currentStroke || currentStroke.length === 0) return null;
@@ -231,53 +231,57 @@ export function DrawingLayer({
   const singleSelectedShape = selectedShapeIds.size === 1 && selectedStrokeIds.size === 0
     ? shapes.find(s => s.id === [...selectedShapeIds][0]) : null;
 
+  const invZoom = 1 / zoom;
+
   return (
     <svg
       className="absolute inset-0 pointer-events-none"
-      style={{ width: '100%', height: '100%' }}
+      style={{ width: '100%', height: '100%', willChange: 'transform' }}
     >
       <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
         {shapes.map(sh => renderShape(sh, sh.id))}
 
-        {/* Committed strokes */ }
-        {renderedStrokes.map(p => (
-          <path
-            key={p.id}
-            d={p.d}
-            fill={p.color}
-            stroke="none"
+        {/* Committed strokes - each individually memoized */}
+        {strokes.map(s => (
+          <StrokePath
+            key={s.id}
+            id={s.id}
+            color={s.color}
+            points={s.points}
+            pressures={s.pressures}
+            size={s.size}
           />
         ))}
 
-        {/* Selected stroke highlights */ }
+        {/* Selected stroke highlights */}
         {strokes.filter(s => selectedStrokeIds.has(s.id)).map(stroke => {
           const b = getStrokeBounds(stroke);
           return (
             <rect
               key={`sel-stroke-${stroke.id}`}
               x={b.x} y={b.y} width={b.w} height={b.h}
-              fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
-              strokeDasharray={`${4 / zoom}`}
-              rx={4 / zoom}
+              fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 * invZoom}
+              strokeDasharray={`${4 * invZoom}`}
+              rx={4 * invZoom}
             />
           );
         })}
 
-        {/* Selected shape highlights (non-single) */ }
+        {/* Selected shape highlights (non-single) */}
         {shapes.filter(s => selectedShapeIds.has(s.id) && !singleSelectedShape).map(shape => {
           const b = getShapeBounds(shape);
           return (
             <rect
               key={`sel-shape-${shape.id}`}
               x={b.x} y={b.y} width={b.w} height={b.h}
-              fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
-              strokeDasharray={`${4 / zoom}`}
-              rx={4 / zoom}
+              fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 * invZoom}
+              strokeDasharray={`${4 * invZoom}`}
+              rx={4 * invZoom}
             />
           );
         })}
 
-        {/* Current stroke being drawn */ }
+        {/* Current stroke being drawn */}
         {currentStrokePath && (
           <path
             d={currentStrokePath}
@@ -289,7 +293,7 @@ export function DrawingLayer({
 
         {currentShape && renderShape(currentShape, 'current-shape', 0.7)}
 
-        {/* Marquee selection rectangle */ }
+        {/* Marquee selection rectangle */}
         {marquee && (() => {
           const mx = Math.min(marquee.x1, marquee.x2);
           const my = Math.min(marquee.y1, marquee.y2);
@@ -300,13 +304,13 @@ export function DrawingLayer({
               x={mx} y={my} width={mw} height={mh}
               fill="hsl(217, 91%, 60%, 0.08)"
               stroke="hsl(217, 91%, 60%)"
-              strokeWidth={1 / zoom}
-              rx={2 / zoom}
+              strokeWidth={invZoom}
+              rx={2 * invZoom}
             />
           );
         })()}
 
-        {/* Selection handles for single selected shape */ }
+        {/* Selection handles for single selected shape */}
         {singleSelectedShape && (() => {
           const sx = Math.min(singleSelectedShape.x1, singleSelectedShape.x2);
           const sy = Math.min(singleSelectedShape.y1, singleSelectedShape.y2);
@@ -321,15 +325,15 @@ export function DrawingLayer({
 
           return (
             <g transform={`rotate(${rot * 180 / Math.PI} ${scx} ${scy})`}>
-              {/* Bounding box */ }
+              {/* Bounding box */}
               <rect
                 x={sx - pad} y={sy - pad}
                 width={sw + pad * 2} height={sh + pad * 2}
-                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
-                strokeDasharray={`${4 / zoom}`}
-                rx={2 / zoom}
+                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 * invZoom}
+                strokeDasharray={`${4 * invZoom}`}
+                rx={2 * invZoom}
               />
-              {/* Corner handles */ }
+              {/* Corner handles */}
               {[
                 [sx - pad, sy - pad],
                 [sx + sw + pad, sy - pad],
@@ -338,34 +342,34 @@ export function DrawingLayer({
               ].map(([hx, hy], i) => (
                 <rect
                   key={`handle-${i}`}
-                  x={hx - handleR / zoom} y={hy - handleR / zoom}
-                  width={handleR * 2 / zoom} height={handleR * 2 / zoom}
-                  fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
-                  rx={1 / zoom}
+                  x={hx - handleR * invZoom} y={hy - handleR * invZoom}
+                  width={handleR * 2 * invZoom} height={handleR * 2 * invZoom}
+                  fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 * invZoom}
+                  rx={invZoom}
                 />
               ))}
-              {/* Rotation handle line */ }
+              {/* Rotation handle line */}
               <line
                 x1={scx} y1={sy - pad}
                 x2={scx} y2={sy - pad - rotHandleOffset}
-                stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 * invZoom}
               />
-              {/* Rotation handle circle */ }
+              {/* Rotation handle circle */}
               <circle
                 cx={scx} cy={sy - pad - rotHandleOffset}
-                r={6 / zoom}
-                fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                r={6 * invZoom}
+                fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 * invZoom}
                 data-rotation-handle="true"
               />
-              {/* Rotation icon inside handle */ }
+              {/* Rotation icon inside handle */}
               <path
                 d={(() => {
                   const hcx = scx;
                   const hcy = sy - pad - rotHandleOffset;
-                  const r = 3.5 / zoom;
+                  const r = 3.5 * invZoom;
                   return `M ${hcx - r} ${hcy} A ${r} ${r} 0 1 1 ${hcx + r * 0.7} ${hcy - r * 0.7}`;
                 })()}
-                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1 / zoom}
+                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={invZoom}
                 strokeLinecap="round"
                 markerEnd="none"
               />
@@ -375,4 +379,4 @@ export function DrawingLayer({
       </g>
     </svg>
   );
-}
+});
