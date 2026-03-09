@@ -651,24 +651,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
     : 'default';
 
-  // Laser fade animation loop
-  useEffect(() => {
-    if (activeTool !== 'laser') {
-      setLaserTrail([]);
-      return;
-    }
-    const FADE_MS = 1200;
-    const tick = () => {
-      const now = Date.now();
-      setLaserTrail(prev => {
-        const filtered = prev.filter(p => now - p.t < FADE_MS);
-        return filtered.length !== prev.length ? filtered : prev;
-      });
-      laserAnimFrame.current = requestAnimationFrame(tick);
-    };
-    laserAnimFrame.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(laserAnimFrame.current);
-  }, [activeTool]);
+
 
   return (
     <div
