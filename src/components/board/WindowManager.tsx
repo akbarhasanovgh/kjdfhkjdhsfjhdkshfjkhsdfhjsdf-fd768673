@@ -433,15 +433,63 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, boardShapes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    // Resize
+    if (isResizing.current && selectedShapeId && resizeOrigShape.current !== null) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const shape = boardShapes.find(s => s.id === selectedShapeId);
+      if (!shape) return;
+      const rot = shape.rotation || 0;
+      const orig = resizeOrigShape.current;
+      const osx = Math.min(orig.x1, orig.x2);
+      const osy = Math.min(orig.y1, orig.y2);
+      const osw = Math.abs(orig.x2 - orig.x1);
+      const osh = Math.abs(orig.y2 - orig.y1);
+      const ocx = osx + osw / 2;
+      const ocy = osy + osh / 2;
+
+      // Transform mouse into shape's local space
+      const cos = Math.cos(-rot);
+      const sin = Math.sin(-rot);
+      const dx = pos.x - ocx;
+      const dy = pos.y - ocy;
+      const localX = ocx + dx * cos - dy * sin;
+      const localY = ocy + dx * sin + dy * cos;
+
+      const pad = 6;
+      let newX1 = osx, newY1 = osy, newX2 = osx + osw, newY2 = osy + osh;
+      const corner = resizeCorner.current;
+      // 0=TL, 1=TR, 2=BR, 3=BL
+      if (corner === 0) { newX1 = localX + pad; newY1 = localY + pad; }
+      else if (corner === 1) { newX2 = localX - pad; newY1 = localY + pad; }
+      else if (corner === 2) { newX2 = localX - pad; newY2 = localY - pad; }
+      else if (corner === 3) { newX1 = localX + pad; newY2 = localY - pad; }
+
+      // Enforce minimum size
+      if (Math.abs(newX2 - newX1) < 10) return;
+      if (Math.abs(newY2 - newY1) < 10) return;
+
+      // If shift held, constrain to square
+      if (e.shiftKey) {
+        const size = Math.max(Math.abs(newX2 - newX1), Math.abs(newY2 - newY1));
+        if (corner === 0) { newX1 = newX2 - size; newY1 = newY2 - size; }
+        else if (corner === 1) { newX2 = newX1 + size; newY1 = newY2 - size; }
+        else if (corner === 2) { newX2 = newX1 + size; newY2 = newY1 + size; }
+        else if (corner === 3) { newX1 = newX2 - size; newY2 = newY1 + size; }
+      }
+
+      updateCanvasShape(selectedShapeId, { x1: newX1, y1: newY1, x2: newX2, y2: newY2 });
+      return;
+    }
+
+    // Rotation
     if (isRotating.current && rotationShapeRef.current && selectedShapeId) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       const { cx, cy } = rotationShapeRef.current;
       const currentAngle = Math.atan2(pos.y - cy, pos.x - cx);
       const deltaAngle = currentAngle - rotationStart.current.angle;
       let newRotation = rotationStart.current.shapeRotation + deltaAngle;
-      // Snap to 15° increments when holding shift
       if (e.shiftKey) {
-        const snap = Math.PI / 12; // 15 degrees
+        const snap = Math.PI / 12;
         newRotation = Math.round(newRotation / snap) * snap;
       }
       updateCanvasShape(selectedShapeId, { rotation: newRotation });
@@ -449,11 +497,21 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     }
     if (!isPanning.current) return;
     setPan({ x: panStart.current.panX + (e.clientX - panStart.current.x), y: panStart.current.panY + (e.clientY - panStart.current.y) });
-  }, [screenToCanvas, selectedShapeId, updateCanvasShape]);
+  }, [screenToCanvas, selectedShapeId, updateCanvasShape, boardShapes]);
 
   const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
+    if (isResizing.current && selectedShapeId) {
+      const shape = boardShapes.find(s => s.id === selectedShapeId);
+      if (shape && resizeOrigShape.current) {
+        const oldShape = { ...shape, ...resizeOrigShape.current };
+        useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
+      }
+      isResizing.current = false;
+      resizeCorner.current = -1;
+      resizeOrigShape.current = null;
+      return;
+    }
     if (isRotating.current && selectedShapeId) {
-      // Push undo for rotation
       const shape = boardShapes.find(s => s.id === selectedShapeId);
       if (shape) {
         const oldShape = { ...shape, rotation: rotationStart.current.shapeRotation };
