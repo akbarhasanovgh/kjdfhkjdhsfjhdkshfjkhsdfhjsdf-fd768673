@@ -390,7 +390,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       onWheel={handleWheel}
       onPointerDown={(e) => {
         // Auto-detect pen/stylus input and enter pen mode
-        if (e.pointerType === 'pen' && !penMode && e.pressure > 0) {
+        if (e.pointerType === 'pen' && !penMode) {
           setPenMode(true);
           penModeToolRef.current = activeTool;
           setActiveTool('pen');
