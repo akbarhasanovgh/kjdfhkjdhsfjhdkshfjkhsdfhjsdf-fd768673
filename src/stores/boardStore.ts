@@ -19,7 +19,6 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'phet': { w: 560, h: 500 },
   'periodic-table': { w: 680, h: 480 },
   'dictionary': { w: 380, h: 480 },
-  'wolfram': { w: 380, h: 420 },
 };
 
 export type BoardTheme = 'light' | 'dark';
