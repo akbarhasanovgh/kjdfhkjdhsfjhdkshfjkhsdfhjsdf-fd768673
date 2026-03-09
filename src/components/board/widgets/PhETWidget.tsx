@@ -6,70 +6,151 @@ interface PhETSim {
   name: string;
   id: string;
   category: string;
-  description: string;
 }
 
 const PHET_SIMS: PhETSim[] = [
-  // Physics
-  { name: 'Forces and Motion: Basics', id: 'forces-and-motion-basics', category: 'Fizika', description: 'Kuchlar va harakat asoslari' },
-  { name: 'Energy Skate Park', id: 'energy-skate-park-basics', category: 'Fizika', description: 'Energiya saqlanish qonuni' },
-  { name: 'Gravity and Orbits', id: 'gravity-and-orbits', category: 'Fizika', description: 'Gravitatsiya va orbitalar' },
-  { name: 'Projectile Motion', id: 'projectile-motion', category: 'Fizika', description: 'Otilgan jism harakati' },
-  { name: 'Wave on a String', id: 'wave-on-a-string', category: 'Fizika', description: "To'lqin simulyatsiyasi" },
-  { name: 'Pendulum Lab', id: 'pendulum-lab', category: 'Fizika', description: "Mayatnik laboratoriyasi" },
-  { name: 'Friction', id: 'friction', category: 'Fizika', description: 'Ishqalanish kuchi' },
-  { name: "Hooke's Law", id: 'hookes-law', category: 'Fizika', description: "Guk qonuni — prujina" },
-  { name: 'Masses and Springs', id: 'masses-and-springs', category: 'Fizika', description: "Og'irlik va prujinalar" },
-  { name: 'Gravity Force Lab', id: 'gravity-force-lab', category: 'Fizika', description: "Gravitatsiya kuchi laboratoriyasi" },
-  { name: 'Balancing Act', id: 'balancing-act', category: 'Fizika', description: "Muvozanat — richaglar" },
-  { name: 'Collision Lab', id: 'collision-lab', category: 'Fizika', description: "To'qnashuv laboratoriyasi" },
-  { name: 'Fluid Pressure and Flow', id: 'fluid-pressure-and-flow', category: 'Fizika', description: "Suyuqlik bosimi va oqimi" },
-  { name: 'Wave Interference', id: 'wave-interference', category: 'Fizika', description: "To'lqin interferensiyasi" },
-  // Electricity
-  { name: 'Circuit Construction Kit: DC', id: 'circuit-construction-kit-dc', category: 'Elektr', description: "O'zgarmas tok zanjirlari" },
-  { name: 'Circuit Construction Kit: AC', id: 'circuit-construction-kit-ac', category: 'Elektr', description: "O'zgaruvchan tok zanjirlari" },
-  { name: "Ohm's Law", id: 'ohms-law', category: 'Elektr', description: "Om qonuni" },
-  { name: "Coulomb's Law", id: 'coulombs-law', category: 'Elektr', description: "Kulon qonuni" },
-  { name: "Faraday's Law", id: 'faradays-law', category: 'Elektr', description: "Faradey qonuni" },
-  { name: 'Charges and Fields', id: 'charges-and-fields', category: 'Elektr', description: "Zaryadlar va maydonlar" },
-  { name: 'Capacitor Lab', id: 'capacitor-lab-basics', category: 'Elektr', description: "Kondensator laboratoriyasi" },
-  { name: 'Resistance in a Wire', id: 'resistance-in-a-wire', category: 'Elektr', description: "Simda qarshilik" },
-  // Chemistry
-  { name: 'Build an Atom', id: 'build-an-atom', category: 'Kimyo', description: "Atom tuzing" },
-  { name: 'Balancing Chemical Equations', id: 'balancing-chemical-equations', category: 'Kimyo', description: "Kimyoviy tenglamalar" },
-  { name: 'Molecule Shapes', id: 'molecule-shapes', category: 'Kimyo', description: "Molekula shakllari" },
-  { name: 'Reactants Products and Leftovers', id: 'reactants-products-and-leftovers', category: 'Kimyo', description: "Reaktivlar va mahsulotlar" },
-  { name: 'States of Matter', id: 'states-of-matter', category: 'Kimyo', description: "Moddaning holatlari" },
-  { name: 'pH Scale', id: 'ph-scale', category: 'Kimyo', description: "pH shkala — kislota va asos" },
-  { name: 'Concentration', id: 'concentration', category: 'Kimyo', description: "Eritma konsentratsiyasi" },
-  { name: 'Isotopes and Atomic Mass', id: 'isotopes-and-atomic-mass', category: 'Kimyo', description: "Izotoplar va atom massasi" },
-  { name: 'Gas Properties', id: 'gas-properties', category: 'Kimyo', description: "Gaz xossalari" },
-  // Math
-  { name: 'Graphing Lines', id: 'graphing-lines', category: 'Matematika', description: "Chiziqli funksiyalar grafigi" },
-  { name: 'Graphing Quadratics', id: 'graphing-quadratics', category: 'Matematika', description: "Kvadrat funksiya grafigi" },
-  { name: 'Graphing Slope-Intercept', id: 'graphing-slope-intercept', category: 'Matematika', description: "Og'ish va kesishish" },
-  { name: 'Area Builder', id: 'area-builder', category: 'Matematika', description: "Yuza hisoblash" },
-  { name: 'Fraction Matcher', id: 'fraction-matcher', category: 'Matematika', description: "Kasrlar moslashtirish" },
-  { name: 'Equality Explorer', id: 'equality-explorer', category: 'Matematika', description: "Tenglamalar tadqiqoti" },
-  { name: 'Function Builder', id: 'function-builder', category: 'Matematika', description: "Funksiya yaratish" },
-  { name: 'Number Line', id: 'number-line-integers', category: 'Matematika', description: "Sonlar chizig'i" },
-  { name: 'Vector Addition', id: 'vector-addition', category: 'Matematika', description: "Vektorlar qo'shish" },
-  { name: 'Curve Fitting', id: 'curve-fitting', category: 'Matematika', description: "Egri chiziq moslash" },
-  // Biology / Earth Science
-  { name: 'Natural Selection', id: 'natural-selection', category: 'Biologiya', description: "Tabiiy tanlanish" },
-  { name: 'Gene Expression Essentials', id: 'gene-expression-essentials', category: 'Biologiya', description: "Gen ifodasi" },
-  { name: 'Greenhouse Effect', id: 'greenhouse-effect', category: 'Biologiya', description: "Issiqxona effekti" },
-  { name: 'Color Vision', id: 'color-vision', category: 'Biologiya', description: "Rang ko'rish" },
-  // Light & Waves
-  { name: 'Bending Light', id: 'bending-light', category: 'Optika', description: "Yorug'lik sinishi" },
-  { name: 'Geometric Optics', id: 'geometric-optics', category: 'Optika', description: "Geometrik optika" },
-  { name: 'Blackbody Spectrum', id: 'blackbody-spectrum', category: 'Optika', description: "Qora jism nurlanishi" },
-  // Nuclear
-  { name: 'Alpha Decay', id: 'alpha-decay', category: 'Yadro', description: "Alfa parchalanish" },
-  { name: 'Beta Decay', id: 'beta-decay', category: 'Yadro', description: "Beta parchalanish" },
+  // === KIMYO (Chemistry) ===
+  { name: 'Acid-Base Solutions', id: 'acid-base-solutions', category: 'Kimyo' },
+  { name: 'Balancing Chemical Equations', id: 'balancing-chemical-equations', category: 'Kimyo' },
+  { name: "Beer's Law Lab", id: 'beers-law-lab', category: 'Kimyo' },
+  { name: 'Build a Molecule', id: 'build-a-molecule', category: 'Kimyo' },
+  { name: 'Build a Nucleus', id: 'build-a-nucleus', category: 'Kimyo' },
+  { name: 'Build an Atom', id: 'build-an-atom', category: 'Kimyo' },
+  { name: 'Concentration', id: 'concentration', category: 'Kimyo' },
+  { name: 'Density', id: 'density', category: 'Kimyo' },
+  { name: 'Diffusion', id: 'diffusion', category: 'Kimyo' },
+  { name: 'Gas Properties', id: 'gas-properties', category: 'Kimyo' },
+  { name: 'Gases Intro', id: 'gases-intro', category: 'Kimyo' },
+  { name: 'Isotopes and Atomic Mass', id: 'isotopes-and-atomic-mass', category: 'Kimyo' },
+  { name: 'Molarity', id: 'molarity', category: 'Kimyo' },
+  { name: 'Molecule Polarity', id: 'molecule-polarity', category: 'Kimyo' },
+  { name: 'Molecule Shapes', id: 'molecule-shapes', category: 'Kimyo' },
+  { name: 'Molecule Shapes: Basics', id: 'molecule-shapes-basics', category: 'Kimyo' },
+  { name: 'Molecules and Light', id: 'molecules-and-light', category: 'Kimyo' },
+  { name: 'pH Scale', id: 'ph-scale', category: 'Kimyo' },
+  { name: 'pH Scale: Basics', id: 'ph-scale-basics', category: 'Kimyo' },
+  { name: 'Reactants, Products and Leftovers', id: 'reactants-products-and-leftovers', category: 'Kimyo' },
+  { name: 'States of Matter', id: 'states-of-matter', category: 'Kimyo' },
+  { name: 'States of Matter: Basics', id: 'states-of-matter-basics', category: 'Kimyo' },
+
+  // === FIZIKA: Mexanika (Mechanics) ===
+  { name: 'Balancing Act', id: 'balancing-act', category: 'Mexanika' },
+  { name: 'Buoyancy', id: 'buoyancy', category: 'Mexanika' },
+  { name: 'Buoyancy: Basics', id: 'buoyancy-basics', category: 'Mexanika' },
+  { name: 'Bumper', id: 'bumper', category: 'Mexanika' },
+  { name: 'Collision Lab', id: 'collision-lab', category: 'Mexanika' },
+  { name: 'Energy Forms and Changes', id: 'energy-forms-and-changes', category: 'Mexanika' },
+  { name: 'Energy Skate Park', id: 'energy-skate-park', category: 'Mexanika' },
+  { name: 'Energy Skate Park: Basics', id: 'energy-skate-park-basics', category: 'Mexanika' },
+  { name: 'Forces and Motion: Basics', id: 'forces-and-motion-basics', category: 'Mexanika' },
+  { name: 'Friction', id: 'friction', category: 'Mexanika' },
+  { name: 'Gravity and Orbits', id: 'gravity-and-orbits', category: 'Mexanika' },
+  { name: 'Gravity Force Lab', id: 'gravity-force-lab', category: 'Mexanika' },
+  { name: 'Gravity Force Lab: Basics', id: 'gravity-force-lab-basics', category: 'Mexanika' },
+  { name: "Hooke's Law", id: 'hookes-law', category: 'Mexanika' },
+  { name: "Kepler's Laws", id: 'keplers-laws', category: 'Mexanika' },
+  { name: 'Masses and Springs', id: 'masses-and-springs', category: 'Mexanika' },
+  { name: 'Masses and Springs: Basics', id: 'masses-and-springs-basics', category: 'Mexanika' },
+  { name: 'My Solar System', id: 'my-solar-system', category: 'Mexanika' },
+  { name: 'Normal Modes', id: 'normal-modes', category: 'Mexanika' },
+  { name: 'Pendulum Lab', id: 'pendulum-lab', category: 'Mexanika' },
+  { name: 'Projectile Motion', id: 'projectile-motion', category: 'Mexanika' },
+  { name: 'Projectile Data Lab', id: 'projectile-data-lab', category: 'Mexanika' },
+  { name: 'Projectile Sampling Distributions', id: 'projectile-sampling-distributions', category: 'Mexanika' },
+  { name: 'Under Pressure', id: 'under-pressure', category: 'Mexanika' },
+
+  // === FIZIKA: Elektr va Magnetizm ===
+  { name: 'Balloons and Static Electricity', id: 'balloons-and-static-electricity', category: 'Elektr' },
+  { name: 'Capacitor Lab: Basics', id: 'capacitor-lab-basics', category: 'Elektr' },
+  { name: 'Charges and Fields', id: 'charges-and-fields', category: 'Elektr' },
+  { name: 'Circuit Construction Kit: AC', id: 'circuit-construction-kit-ac', category: 'Elektr' },
+  { name: 'Circuit Construction Kit: AC (Virtual Lab)', id: 'circuit-construction-kit-ac-virtual-lab', category: 'Elektr' },
+  { name: 'Circuit Construction Kit: DC', id: 'circuit-construction-kit-dc', category: 'Elektr' },
+  { name: 'Circuit Construction Kit: DC (Virtual Lab)', id: 'circuit-construction-kit-dc-virtual-lab', category: 'Elektr' },
+  { name: "Coulomb's Law", id: 'coulombs-law', category: 'Elektr' },
+  { name: "Faraday's Electromagnetic Lab", id: 'faradays-electromagnetic-lab', category: 'Elektr' },
+  { name: "Faraday's Law", id: 'faradays-law', category: 'Elektr' },
+  { name: 'Generator', id: 'generator', category: 'Elektr' },
+  { name: 'John Travoltage', id: 'john-travoltage', category: 'Elektr' },
+  { name: 'Magnet and Compass', id: 'magnet-and-compass', category: 'Elektr' },
+  { name: 'Magnets and Electromagnets', id: 'magnets-and-electromagnets', category: 'Elektr' },
+  { name: "Ohm's Law", id: 'ohms-law', category: 'Elektr' },
+  { name: 'Resistance in a Wire', id: 'resistance-in-a-wire', category: 'Elektr' },
+
+  // === FIZIKA: To'lqinlar va Optika ===
+  { name: 'Bending Light', id: 'bending-light', category: 'Optika' },
+  { name: 'Blackbody Spectrum', id: 'blackbody-spectrum', category: 'Optika' },
+  { name: 'Color Vision', id: 'color-vision', category: 'Optika' },
+  { name: 'Fourier: Making Waves', id: 'fourier-making-waves', category: 'Optika' },
+  { name: 'Geometric Optics', id: 'geometric-optics', category: 'Optika' },
+  { name: 'Geometric Optics: Basics', id: 'geometric-optics-basics', category: 'Optika' },
+  { name: 'Sound Waves', id: 'sound-waves', category: 'Optika' },
+  { name: 'Wave Interference', id: 'wave-interference', category: 'Optika' },
+  { name: 'Wave on a String', id: 'wave-on-a-string', category: 'Optika' },
+  { name: 'Waves Intro', id: 'waves-intro', category: 'Optika' },
+
+  // === Yadro fizikasi ===
+  { name: 'Atomic Interactions', id: 'atomic-interactions', category: 'Yadro' },
+  { name: 'Models of the Hydrogen Atom', id: 'models-of-the-hydrogen-atom', category: 'Yadro' },
+  { name: 'Quantum Coin Toss', id: 'quantum-coin-toss', category: 'Yadro' },
+  { name: 'Quantum Measurement', id: 'quantum-measurement', category: 'Yadro' },
+  { name: 'Rutherford Scattering', id: 'rutherford-scattering', category: 'Yadro' },
+
+  // === Biologiya ===
+  { name: 'Gene Expression Essentials', id: 'gene-expression-essentials', category: 'Biologiya' },
+  { name: 'Greenhouse Effect', id: 'greenhouse-effect', category: 'Biologiya' },
+  { name: 'Membrane Transport', id: 'membrane-transport', category: 'Biologiya' },
+  { name: 'Natural Selection', id: 'natural-selection', category: 'Biologiya' },
+  { name: 'Neuron', id: 'neuron', category: 'Biologiya' },
+
+  // === Matematika ===
+  { name: 'Area Builder', id: 'area-builder', category: 'Matematika' },
+  { name: 'Area Model Algebra', id: 'area-model-algebra', category: 'Matematika' },
+  { name: 'Area Model Decimals', id: 'area-model-decimals', category: 'Matematika' },
+  { name: 'Area Model Introduction', id: 'area-model-introduction', category: 'Matematika' },
+  { name: 'Area Model Multiplication', id: 'area-model-multiplication', category: 'Matematika' },
+  { name: 'Arithmetic', id: 'arithmetic', category: 'Matematika' },
+  { name: 'Build a Fraction', id: 'build-a-fraction', category: 'Matematika' },
+  { name: 'Calculus Grapher', id: 'calculus-grapher', category: 'Matematika' },
+  { name: 'Center and Variability', id: 'center-and-variability', category: 'Matematika' },
+  { name: 'Curve Fitting', id: 'curve-fitting', category: 'Matematika' },
+  { name: 'Equality Explorer', id: 'equality-explorer', category: 'Matematika' },
+  { name: 'Equality Explorer: Basics', id: 'equality-explorer-basics', category: 'Matematika' },
+  { name: 'Equality Explorer: Two Variables', id: 'equality-explorer-two-variables', category: 'Matematika' },
+  { name: 'Expression Exchange', id: 'expression-exchange', category: 'Matematika' },
+  { name: 'Fraction Matcher', id: 'fraction-matcher', category: 'Matematika' },
+  { name: 'Fractions: Equality', id: 'fractions-equality', category: 'Matematika' },
+  { name: 'Fractions: Intro', id: 'fractions-intro', category: 'Matematika' },
+  { name: 'Fractions: Mixed Numbers', id: 'fractions-mixed-numbers', category: 'Matematika' },
+  { name: 'Function Builder', id: 'function-builder', category: 'Matematika' },
+  { name: 'Function Builder: Basics', id: 'function-builder-basics', category: 'Matematika' },
+  { name: 'Graphing Lines', id: 'graphing-lines', category: 'Matematika' },
+  { name: 'Graphing Quadratics', id: 'graphing-quadratics', category: 'Matematika' },
+  { name: 'Graphing Slope-Intercept', id: 'graphing-slope-intercept', category: 'Matematika' },
+  { name: 'Least-Squares Regression', id: 'least-squares-regression', category: 'Matematika' },
+  { name: 'Make a Ten', id: 'make-a-ten', category: 'Matematika' },
+  { name: 'Mean: Share and Balance', id: 'mean-share-and-balance', category: 'Matematika' },
+  { name: 'Number Compare', id: 'number-compare', category: 'Matematika' },
+  { name: 'Number Line: Distance', id: 'number-line-distance', category: 'Matematika' },
+  { name: 'Number Line: Integers', id: 'number-line-integers', category: 'Matematika' },
+  { name: 'Number Line: Operations', id: 'number-line-operations', category: 'Matematika' },
+  { name: 'Number Pairs', id: 'number-pairs', category: 'Matematika' },
+  { name: 'Number Play', id: 'number-play', category: 'Matematika' },
+  { name: 'Plinko Probability', id: 'plinko-probability', category: 'Matematika' },
+  { name: 'Proportion Playground', id: 'proportion-playground', category: 'Matematika' },
+  { name: 'Quadrilateral', id: 'quadrilateral', category: 'Matematika' },
+  { name: 'Ratio and Proportion', id: 'ratio-and-proportion', category: 'Matematika' },
+  { name: 'Trig Tour', id: 'trig-tour', category: 'Matematika' },
+  { name: 'Unit Rates', id: 'unit-rates', category: 'Matematika' },
+  { name: 'Vector Addition', id: 'vector-addition', category: 'Matematika' },
+  { name: 'Vector Addition: Equations', id: 'vector-addition-equations', category: 'Matematika' },
 ];
 
 const CATEGORIES = ['Hammasi', ...Array.from(new Set(PHET_SIMS.map(s => s.category)))];
+
+function formatName(id: string): string {
+  return id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
 
 export function PhETWidget({ widgetId }: { widgetId: string }) {
   const widget = useBoardStore(s => s.widgets.find(w => w.id === widgetId));
@@ -82,7 +163,7 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
   const filtered = useMemo(() => {
     return PHET_SIMS.filter(s => {
       const matchesCategory = activeCategory === 'Hammasi' || s.category === activeCategory;
-      const matchesSearch = !search || s.name.toLowerCase().includes(search.toLowerCase()) || s.description.toLowerCase().includes(search.toLowerCase());
+      const matchesSearch = !search || s.name.toLowerCase().includes(search.toLowerCase());
       return matchesCategory && matchesSearch;
     });
   }, [search, activeCategory]);
@@ -103,7 +184,7 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
           <button onClick={goBack} className="p-1 hover:bg-secondary rounded transition-colors">
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <span className="text-xs font-bold truncate flex-1">{sim?.name || activeSim}</span>
+          <span className="text-xs font-bold truncate flex-1">{sim?.name || formatName(activeSim)}</span>
           <a
             href={`https://phet.colorado.edu/sims/html/${activeSim}/latest/${activeSim}_en.html`}
             target="_blank"
@@ -127,7 +208,6 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Search */}
       <div className="p-2 border-b border-border shrink-0">
         <div className="relative">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -140,7 +220,6 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
         </div>
       </div>
 
-      {/* Categories */}
       <div className="flex gap-1 p-2 overflow-x-auto border-b border-border shrink-0">
         {CATEGORIES.map(cat => (
           <button
@@ -152,26 +231,24 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
                 : 'bg-transparent text-foreground border-foreground/20 hover:border-foreground'
             }`}
           >
-            {cat}
+            {cat} {cat !== 'Hammasi' ? `(${PHET_SIMS.filter(s => s.category === cat).length})` : `(${PHET_SIMS.length})`}
           </button>
         ))}
       </div>
 
-      {/* Simulation List */}
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="grid grid-cols-1 gap-1 p-2">
           {filtered.map(sim => (
             <button
               key={sim.id}
               onClick={() => openSim(sim.id)}
-              className="flex items-center gap-2.5 p-2.5 text-left border border-foreground/10 hover:border-foreground hover:bg-secondary/50 transition-all group"
+              className="flex items-center gap-2.5 p-2 text-left border border-foreground/10 hover:border-foreground hover:bg-secondary/50 transition-all group"
             >
-              <div className="shrink-0 w-8 h-8 flex items-center justify-center bg-primary/10 border border-primary/20">
-                <Atom className="h-4 w-4 text-primary" />
+              <div className="shrink-0 w-7 h-7 flex items-center justify-center bg-primary/10 border border-primary/20">
+                <Atom className="h-3.5 w-3.5 text-primary" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold truncate group-hover:text-primary transition-colors">{sim.name}</div>
-                <div className="text-[10px] text-muted-foreground truncate">{sim.description}</div>
               </div>
               <span className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 shrink-0">{sim.category}</span>
             </button>
