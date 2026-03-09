@@ -241,11 +241,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     }
   }, [clampZoom]);
 
+  // Use refs for stable screenToCanvas (avoids recreating all callbacks on pan/zoom change)
   const screenToCanvas = useCallback((clientX: number, clientY: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
-    return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom };
-  }, [pan, zoom]);
+    return { x: (clientX - rect.left - panRef.current.x) / zoomRef.current, y: (clientY - rect.top - panRef.current.y) / zoomRef.current };
+  }, []);
 
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
@@ -257,6 +258,8 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
     if (activeTool === 'pen') {
       isDrawing.current = true;
+      strokeRef.current = [[ pos.x, pos.y ]];
+      pressureRef.current = [pressure];
       setCurrentStroke([[ pos.x, pos.y ]]);
       setCurrentPressures([pressure]);
     } else if (activeTool === 'shape') {
@@ -269,8 +272,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       const pressure = e.pressure || 0.5;
-      setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : null);
-      setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
+      // Accumulate in refs, flush to state via rAF for batching
+      strokeRef.current.push([pos.x, pos.y]);
+      pressureRef.current.push(pressure);
+      if (!strokeFlushTimer.current) {
+        strokeFlushTimer.current = requestAnimationFrame(() => {
+          strokeFlushTimer.current = 0;
+          setCurrentStroke([...strokeRef.current]);
+          setCurrentPressures([...pressureRef.current]);
+        });
+      }
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
@@ -278,11 +289,18 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [screenToCanvas]);
 
   const handleDrawingPointerUp = useCallback(() => {
-    if (isDrawing.current && currentStroke && currentStroke.length > 1 && activeBoardId) {
+    // Cancel any pending flush
+    if (strokeFlushTimer.current) {
+      cancelAnimationFrame(strokeFlushTimer.current);
+      strokeFlushTimer.current = 0;
+    }
+    const finalStroke = strokeRef.current;
+    const finalPressures = pressureRef.current;
+    if (isDrawing.current && finalStroke.length > 1 && activeBoardId) {
       addDrawingStroke({
         boardId: activeBoardId,
-        points: currentStroke,
-        pressures: currentPressures || undefined,
+        points: finalStroke,
+        pressures: finalPressures.length > 0 ? finalPressures : undefined,
         color: penSettings.color,
         size: penSettings.size,
       });
