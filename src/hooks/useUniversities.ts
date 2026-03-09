@@ -25,8 +25,8 @@ export function useUniversities(filters?: {
 }) {
   return useQuery({
     queryKey: ["universities", filters],
-    staleTime: 30 * 60 * 1000, // Universities rarely change - 30 min
-    gcTime: 2 * 60 * 60 * 1000, // Keep in cache 2 hours
+    staleTime: 24 * 60 * 60 * 1000, // Universities almost never change - 24h
+    gcTime: 48 * 60 * 60 * 1000, // Keep in cache 48 hours
     queryFn: async () => {
       let query = supabase
         .from("universities")

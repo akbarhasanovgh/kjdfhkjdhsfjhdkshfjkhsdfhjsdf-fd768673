@@ -19,7 +19,7 @@ interface SidebarLayoutProps {
 function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayoutProps) {
   const { user, signOut } = useAuth();
   
-  useTrackPageView();
+  
 
   const handleSignOut = useCallback(() => {
     signOut();

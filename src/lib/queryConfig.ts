@@ -116,7 +116,7 @@ export const prefetchQueries = {
   scholarships: () => {
     queryClient.prefetchQuery({
       queryKey: queryKeys.scholarships(),
-      staleTime: 5 * 60 * 1000,
+      staleTime: 24 * 60 * 60 * 1000,
     });
   },
   
