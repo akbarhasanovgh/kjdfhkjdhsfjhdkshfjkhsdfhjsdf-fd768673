@@ -35,6 +35,7 @@ type UndoAction =
   | { type: 'removeStroke'; stroke: DrawingStroke }
   | { type: 'addShape'; shape: CanvasShape }
   | { type: 'removeShape'; shape: CanvasShape }
+  | { type: 'updateShape'; from: CanvasShape; to: CanvasShape }
   | { type: 'addWidget'; widget: WidgetInstance }
   | { type: 'removeWidget'; widget: WidgetInstance }
   | { type: 'moveWidget'; id: string; from: { x: number; y: number }; to: { x: number; y: number } };
@@ -78,6 +79,7 @@ interface BoardState {
 
   addCanvasShape: (shape: Omit<CanvasShape, 'id'>) => void;
   removeCanvasShape: (id: string) => void;
+  updateCanvasShape: (id: string, updates: Partial<CanvasShape>) => void;
 
   setBoardTheme: (theme: BoardTheme) => void;
   toggleBoardTheme: () => void;
@@ -125,6 +127,8 @@ export const useBoardStore = create<BoardState>()(
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: s.canvasShapes.filter(sh => sh.id !== action.shape.id) };
             case 'removeShape':
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: [...s.canvasShapes, action.shape] };
+            case 'updateShape':
+              return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: s.canvasShapes.map(sh => sh.id === action.from.id ? action.from : sh) };
             case 'addWidget':
               return { _undoStack: newUndo, _redoStack: newRedo, widgets: s.widgets.filter(w => w.id !== action.widget.id) };
             case 'removeWidget':
@@ -153,6 +157,8 @@ export const useBoardStore = create<BoardState>()(
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: [...s.canvasShapes, action.shape] };
             case 'removeShape':
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: s.canvasShapes.filter(sh => sh.id !== action.shape.id) };
+            case 'updateShape':
+              return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: s.canvasShapes.map(sh => sh.id === action.to.id ? action.to : sh) };
             case 'addWidget':
               return { _undoStack: newUndo, _redoStack: newRedo, widgets: [...s.widgets, action.widget] };
             case 'removeWidget':
@@ -263,6 +269,12 @@ export const useBoardStore = create<BoardState>()(
         const shape = get().canvasShapes.find(s => s.id === id);
         if (shape) get().pushUndo({ type: 'removeShape', shape });
         set(s => ({ canvasShapes: s.canvasShapes.filter(sh => sh.id !== id) }));
+      },
+      updateCanvasShape: (id, updates) => {
+        const shape = get().canvasShapes.find(s => s.id === id);
+        if (!shape) return;
+        const updated = { ...shape, ...updates };
+        set(s => ({ canvasShapes: s.canvasShapes.map(sh => sh.id === id ? updated : sh) }));
       },
 
       setBoardTheme: (theme) => set({ boardTheme: theme }),

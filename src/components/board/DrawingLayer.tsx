@@ -70,11 +70,11 @@ function getStrokePath(
 }
 
 function renderShape(
-  shape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string },
+  shape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string; rotation?: number },
   key: string,
   opacity?: number,
 ) {
-  const { type, x1, y1, x2, y2, color, strokeWidth, fill } = shape;
+  const { type, x1, y1, x2, y2, color, strokeWidth, fill, rotation } = shape;
   const commonProps = {
     stroke: color,
     strokeWidth,
@@ -87,24 +87,34 @@ function renderShape(
   const minY = Math.min(y1, y2);
   const w = Math.abs(x2 - x1);
   const h = Math.abs(y2 - y1);
+  const cx = minX + w / 2;
+  const cy = minY + h / 2;
+  const rot = rotation || 0;
+  const wrapRotation = (el: JSX.Element | null) => {
+    if (!el || rot === 0) return el;
+    return <g key={key} transform={`rotate(${rot * 180 / Math.PI} ${cx} ${cy})`}>{el}</g>;
+  };
+
+  let shapeEl: JSX.Element | null = null;
 
   switch (type) {
     case 'rectangle':
-      return <rect key={key} x={minX} y={minY} width={w} height={h} {...commonProps} />;
+      shapeEl = <rect x={minX} y={minY} width={w} height={h} {...commonProps} />;
+      break;
     case 'circle':
-      return <ellipse key={key} cx={minX + w / 2} cy={minY + h / 2} rx={w / 2} ry={h / 2} {...commonProps} />;
+      shapeEl = <ellipse cx={cx} cy={cy} rx={w / 2} ry={h / 2} {...commonProps} />;
+      break;
     case 'diamond': {
-      const cx = minX + w / 2, cy = minY + h / 2;
       const d = `M ${cx} ${minY} L ${minX + w} ${cy} L ${cx} ${minY + h} L ${minX} ${cy} Z`;
-      return <path key={key} d={d} {...commonProps} />;
+      shapeEl = <path d={d} {...commonProps} />;
+      break;
     }
     case 'triangle': {
-      const cx = minX + w / 2;
       const d = `M ${cx} ${minY} L ${minX + w} ${minY + h} L ${minX} ${minY + h} Z`;
-      return <path key={key} d={d} {...commonProps} />;
+      shapeEl = <path d={d} {...commonProps} />;
+      break;
     }
     case 'star': {
-      const cx = minX + w / 2, cy = minY + h / 2;
       const outerR = Math.min(w, h) / 2, innerR = outerR * 0.4;
       const pts: string[] = [];
       for (let i = 0; i < 10; i++) {
@@ -112,22 +122,22 @@ function renderShape(
         const angle = (Math.PI / 2) * -1 + (Math.PI / 5) * i;
         pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
       }
-      return <polygon key={key} points={pts.join(' ')} {...commonProps} />;
+      shapeEl = <polygon points={pts.join(' ')} {...commonProps} />;
+      break;
     }
     case 'hexagon': {
-      const cx = minX + w / 2, cy = minY + h / 2;
       const r = Math.min(w, h) / 2;
       const pts: string[] = [];
       for (let i = 0; i < 6; i++) {
         const angle = (Math.PI / 3) * i - Math.PI / 6;
         pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
       }
-      return <polygon key={key} points={pts.join(' ')} {...commonProps} />;
+      shapeEl = <polygon points={pts.join(' ')} {...commonProps} />;
+      break;
     }
-    case 'circle':
-      return <ellipse key={key} cx={minX + w / 2} cy={minY + h / 2} rx={w / 2} ry={h / 2} {...commonProps} />;
     case 'line':
-      return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} {...commonProps} fill="none" />;
+      shapeEl = <line x1={x1} y1={y1} x2={x2} y2={y2} {...commonProps} fill="none" />;
+      break;
     case 'arrow': {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -138,8 +148,8 @@ function renderShape(
       const uy = dy / len;
       const px = -uy;
       const py = ux;
-      return (
-        <g key={key} {...commonProps}>
+      shapeEl = (
+        <g {...commonProps}>
           <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={strokeWidth} fill="none" strokeLinecap="round" />
           <polygon
             points={`${x2},${y2} ${x2 - ux * headLen + px * headLen * 0.4},${y2 - uy * headLen + py * headLen * 0.4} ${x2 - ux * headLen - px * headLen * 0.4},${y2 - uy * headLen - py * headLen * 0.4}`}
@@ -148,10 +158,13 @@ function renderShape(
           />
         </g>
       );
+      break;
     }
     default:
       return null;
   }
+
+  return wrapRotation(shapeEl);
 }
 
 interface DrawingLayerProps {
@@ -164,11 +177,12 @@ interface DrawingLayerProps {
   currentShape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null;
   pan: { x: number; y: number };
   zoom: number;
+  selectedShapeId?: string | null;
 }
 
 export function DrawingLayer({
   strokes, shapes, currentStroke, currentPressures, currentColor, currentSize,
-  currentShape, pan, zoom,
+  currentShape, pan, zoom, selectedShapeId,
 }: DrawingLayerProps) {
   const renderedStrokes = useMemo(() =>
     strokes.map(s => ({
@@ -187,6 +201,8 @@ export function DrawingLayer({
       currentSize,
     );
   }, [currentStroke, currentPressures, currentSize]);
+
+  const selectedShape = selectedShapeId ? shapes.find(s => s.id === selectedShapeId) : null;
 
   return (
     <svg
@@ -217,6 +233,73 @@ export function DrawingLayer({
         )}
 
         {currentShape && renderShape(currentShape, 'current-shape', 0.7)}
+
+        {/* Selection handles for selected shape */}
+        {selectedShape && (() => {
+          const sx = Math.min(selectedShape.x1, selectedShape.x2);
+          const sy = Math.min(selectedShape.y1, selectedShape.y2);
+          const sw = Math.abs(selectedShape.x2 - selectedShape.x1);
+          const sh = Math.abs(selectedShape.y2 - selectedShape.y1);
+          const scx = sx + sw / 2;
+          const scy = sy + sh / 2;
+          const rot = selectedShape.rotation || 0;
+          const pad = 6;
+          const handleR = 4;
+          const rotHandleOffset = 28;
+
+          return (
+            <g transform={`rotate(${rot * 180 / Math.PI} ${scx} ${scy})`}>
+              {/* Bounding box */}
+              <rect
+                x={sx - pad} y={sy - pad}
+                width={sw + pad * 2} height={sh + pad * 2}
+                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                strokeDasharray={`${4 / zoom}`}
+                rx={2 / zoom}
+              />
+              {/* Corner handles */}
+              {[
+                [sx - pad, sy - pad],
+                [sx + sw + pad, sy - pad],
+                [sx + sw + pad, sy + sh + pad],
+                [sx - pad, sy + sh + pad],
+              ].map(([hx, hy], i) => (
+                <rect
+                  key={`handle-${i}`}
+                  x={hx - handleR / zoom} y={hy - handleR / zoom}
+                  width={handleR * 2 / zoom} height={handleR * 2 / zoom}
+                  fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                  rx={1 / zoom}
+                />
+              ))}
+              {/* Rotation handle line */}
+              <line
+                x1={scx} y1={sy - pad}
+                x2={scx} y2={sy - pad - rotHandleOffset}
+                stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+              />
+              {/* Rotation handle circle */}
+              <circle
+                cx={scx} cy={sy - pad - rotHandleOffset}
+                r={6 / zoom}
+                fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                data-rotation-handle="true"
+              />
+              {/* Rotation icon inside handle */}
+              <path
+                d={(() => {
+                  const hcx = scx;
+                  const hcy = sy - pad - rotHandleOffset;
+                  const r = 3.5 / zoom;
+                  return `M ${hcx - r} ${hcy} A ${r} ${r} 0 1 1 ${hcx + r * 0.7} ${hcy - r * 0.7}`;
+                })()}
+                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1 / zoom}
+                strokeLinecap="round"
+                markerEnd="none"
+              />
+            </g>
+          );
+        })()}
       </g>
     </svg>
   );
