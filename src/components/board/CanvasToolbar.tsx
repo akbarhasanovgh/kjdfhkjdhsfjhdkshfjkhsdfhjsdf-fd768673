@@ -25,6 +25,10 @@ const TEXT_SIZES = [12, 14, 16, 20, 24, 32, 40, 56, 72];
 const SHAPE_TYPES: { id: ShapeType; icon: typeof Square; label: string }[] = [
   { id: 'rectangle', icon: Square, label: 'To\'rtburchak' },
   { id: 'circle', icon: Circle, label: 'Doira' },
+  { id: 'diamond', icon: Diamond, label: 'Romb' },
+  { id: 'triangle', icon: Triangle, label: 'Uchburchak' },
+  { id: 'star', icon: Star, label: 'Yulduz' },
+  { id: 'hexagon', icon: Hexagon, label: 'Oltiburchak' },
   { id: 'arrow', icon: MoveRight, label: 'Strelka' },
   { id: 'line', icon: Minus, label: 'Chiziq' },
 ];
