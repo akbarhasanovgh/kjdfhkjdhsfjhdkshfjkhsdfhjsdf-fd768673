@@ -37,7 +37,21 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [allSectionsLoaded, setAllSectionsLoaded] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [allSectionsMeta, setAllSectionsMeta] = useState<any[]>([]);
+  const [showToc, setShowToc] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
+  const scrollToSection = useCallback((idx: number) => {
+    // Expand the section
+    setExpandedSections(prev => new Set([...prev, idx]));
+    // Scroll to it after a tick
+    setTimeout(() => {
+      const el = sectionRefs.current.get(idx);
+      if (el && scrollRef.current) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+  }, []);
 
   const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
 
