@@ -130,6 +130,7 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
   };
 
 
+  const navigate = (dir: 1 | -1) => {
     const pool = mode === 'daily' ? dailyWords : flashcardPool;
     setCurrentIndex(prev => (prev + dir + pool.length) % pool.length);
     setFlipped(false);
