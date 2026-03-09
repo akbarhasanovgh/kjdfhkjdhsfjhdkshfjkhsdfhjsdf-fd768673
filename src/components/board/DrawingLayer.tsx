@@ -1,76 +1,72 @@
 import { DrawingStroke, CanvasShape, ShapeType } from '@/types/board';
 import { useMemo } from 'react';
-
-/** Build a simple SVG path (no pressure) */
-function pointsToSvgPath(points: [number, number][]): string {
-  if (points.length === 0) return '';
-  if (points.length === 1) {
-    const [x, y] = points[0];
-    return `M ${x} ${y} L ${x + 0.1} ${y + 0.1}`;
-  }
-  let path = `M ${points[0][0]} ${points[0][1]}`;
-  if (points.length === 2) {
-    path += ` L ${points[1][0]} ${points[1][1]}`;
-    return path;
-  }
-  for (let i = 1; i < points.length - 1; i++) {
-    const midX = (points[i][0] + points[i + 1][0]) / 2;
-    const midY = (points[i][1] + points[i + 1][1]) / 2;
-    path += ` Q ${points[i][0]} ${points[i][1]} ${midX} ${midY}`;
-  }
-  const last = points[points.length - 1];
-  path += ` L ${last[0]} ${last[1]}`;
-  return path;
-}
+import getStroke from 'perfect-freehand';
 
 /**
- * Build a variable-width outline from points + pressures.
- * Returns a closed SVG path that traces the stroke with varying width.
+ * Convert perfect-freehand outline points to an SVG path.
+ * Uses quadratic curves for ultra-smooth rendering.
  */
-function pressureStrokePath(
+function getSvgPathFromStroke(stroke: number[][]): string {
+  if (!stroke.length) return '';
+
+  const d: string[] = [];
+  const [first, ...rest] = stroke;
+
+  d.push(`M ${first[0].toFixed(2)} ${first[1].toFixed(2)}`);
+
+  for (let i = 0; i < rest.length; i++) {
+    const [x0, y0] = stroke[i];
+    const [x1, y1] = rest[i];
+    d.push(`Q ${x0.toFixed(2)} ${y0.toFixed(2)} ${((x0 + x1) / 2).toFixed(2)} ${((y0 + y1) / 2).toFixed(2)}`);
+  }
+
+  d.push('Z');
+  return d.join(' ');
+}
+
+/** Options for mouse/touch (simulate pressure) */
+const MOUSE_STROKE_OPTIONS = {
+  size: 8,
+  thinning: 0.5,
+  smoothing: 0.5,
+  streamline: 0.5,
+  simulatePressure: true,
+  easing: (t: number) => t,
+  start: { cap: true, taper: 0 },
+  end: { cap: true, taper: 0 },
+};
+
+/** Options for stylus/pen (real pressure) */
+const PEN_STROKE_OPTIONS = {
+  size: 8,
+  thinning: 0.6,
+  smoothing: 0.4,
+  streamline: 0.4,
+  simulatePressure: false,
+  easing: (t: number) => t,
+  start: { cap: true, taper: 0 },
+  end: { cap: true, taper: 0 },
+};
+
+function getStrokePath(
   points: [number, number][],
-  pressures: number[],
+  pressures: number[] | undefined,
   baseSize: number,
 ): string {
-  if (points.length < 2) return pointsToSvgPath(points);
+  const hasPressure = pressures && pressures.length === points.length && pressures.some(p => p !== 0.5);
 
-  const leftSide: [number, number][] = [];
-  const rightSide: [number, number][] = [];
+  const inputPoints = points.map((pt, i) => [
+    pt[0],
+    pt[1],
+    hasPressure ? (pressures![i] ?? 0.5) : 0.5,
+  ]);
 
-  for (let i = 0; i < points.length; i++) {
-    const p = pressures[i] ?? 0.5;
-    const halfW = (baseSize * (0.3 + p * 0.7)) / 2;
+  const options = hasPressure
+    ? { ...PEN_STROKE_OPTIONS, size: baseSize * 2 }
+    : { ...MOUSE_STROKE_OPTIONS, size: baseSize * 2 };
 
-    let nx: number, ny: number;
-    if (i === 0) {
-      nx = points[1][0] - points[0][0];
-      ny = points[1][1] - points[0][1];
-    } else if (i === points.length - 1) {
-      nx = points[i][0] - points[i - 1][0];
-      ny = points[i][1] - points[i - 1][1];
-    } else {
-      nx = points[i + 1][0] - points[i - 1][0];
-      ny = points[i + 1][1] - points[i - 1][1];
-    }
-    const len = Math.sqrt(nx * nx + ny * ny) || 1;
-    const perpX = -ny / len;
-    const perpY = nx / len;
-
-    leftSide.push([points[i][0] + perpX * halfW, points[i][1] + perpY * halfW]);
-    rightSide.push([points[i][0] - perpX * halfW, points[i][1] - perpY * halfW]);
-  }
-
-  rightSide.reverse();
-
-  let d = `M ${leftSide[0][0]} ${leftSide[0][1]}`;
-  for (let i = 1; i < leftSide.length; i++) {
-    d += ` L ${leftSide[i][0]} ${leftSide[i][1]}`;
-  }
-  for (let i = 0; i < rightSide.length; i++) {
-    d += ` L ${rightSide[i][0]} ${rightSide[i][1]}`;
-  }
-  d += ' Z';
-  return d;
+  const outlinePoints = getStroke(inputPoints, options);
+  return getSvgPathFromStroke(outlinePoints);
 }
 
 function renderShape(
@@ -142,22 +138,22 @@ export function DrawingLayer({
   currentShape, pan, zoom,
 }: DrawingLayerProps) {
   const renderedStrokes = useMemo(() =>
-    strokes.map(s => {
-      const hasPressure = s.pressures && s.pressures.length === s.points.length && s.pressures.some(p => p !== 0.5);
-      return {
-        id: s.id,
-        color: s.color,
-        size: s.size,
-        hasPressure,
-        d: hasPressure
-          ? pressureStrokePath(s.points, s.pressures!, s.size)
-          : pointsToSvgPath(s.points),
-      };
-    }),
+    strokes.map(s => ({
+      id: s.id,
+      color: s.color,
+      d: getStrokePath(s.points, s.pressures, s.size),
+    })),
     [strokes]
   );
 
-  const currentHasPressure = currentPressures && currentStroke && currentPressures.length === currentStroke.length && currentPressures.some(p => p !== 0.5);
+  const currentStrokePath = useMemo(() => {
+    if (!currentStroke || currentStroke.length === 0) return null;
+    return getStrokePath(
+      currentStroke,
+      currentPressures || undefined,
+      currentSize,
+    );
+  }, [currentStroke, currentPressures, currentSize]);
 
   return (
     <svg
@@ -166,46 +162,27 @@ export function DrawingLayer({
     >
       <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
         {shapes.map(sh => renderShape(sh, sh.id))}
+
+        {/* Committed strokes */}
         {renderedStrokes.map(p => (
-          p.hasPressure ? (
-            <path
-              key={p.id}
-              d={p.d}
-              fill={p.color}
-              stroke="none"
-            />
-          ) : (
-            <path
-              key={p.id}
-              d={p.d}
-              stroke={p.color}
-              strokeWidth={p.size}
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )
+          <path
+            key={p.id}
+            d={p.d}
+            fill={p.color}
+            stroke="none"
+          />
         ))}
-        {currentStroke && currentStroke.length > 0 && (
-          currentHasPressure ? (
-            <path
-              d={pressureStrokePath(currentStroke, currentPressures!, currentSize)}
-              fill={currentColor}
-              stroke="none"
-              opacity={0.7}
-            />
-          ) : (
-            <path
-              d={pointsToSvgPath(currentStroke)}
-              stroke={currentColor}
-              strokeWidth={currentSize}
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity={0.7}
-            />
-          )
+
+        {/* Current stroke being drawn */}
+        {currentStrokePath && (
+          <path
+            d={currentStrokePath}
+            fill={currentColor}
+            stroke="none"
+            opacity={0.85}
+          />
         )}
+
         {currentShape && renderShape(currentShape, 'current-shape', 0.7)}
       </g>
     </svg>
