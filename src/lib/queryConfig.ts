@@ -108,8 +108,7 @@ export const prefetchQueries = {
   // Prefetch universities when hovering explore link
   universities: () => {
     queryClient.prefetchQuery({
-      queryKey: queryKeys.universities(),
-      staleTime: 5 * 60 * 1000,
+      staleTime: 24 * 60 * 60 * 1000, // 24h for static data
     });
   },
   
