@@ -168,7 +168,7 @@ export function WindowManager() {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas]);
+  }, [pan, activeTool, screenToCanvas, textSettings]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
     if (!isPanning.current) return;
