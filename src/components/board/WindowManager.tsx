@@ -32,7 +32,7 @@ const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.1;
 const ZOOM_SCROLL_FACTOR = 0.001;
 
-export function WindowManager() {
+export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
   const widgets = useBoardStore(s => s.widgets);
   const drawingStrokes = useBoardStore(s => s.drawingStrokes);
@@ -338,9 +338,9 @@ export function WindowManager() {
         </div>
       )}
 
-      <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} textSettings={textSettings} onTextSettingsChange={setTextSettings} onClearDrawings={handleClearDrawings} />
-      <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />
-      {isEmpty && <EmptyBoard />}
+      {!hiddenUI && <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} textSettings={textSettings} onTextSettingsChange={setTextSettings} onClearDrawings={handleClearDrawings} />}
+      {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />}
+      {isEmpty && !hiddenUI && <EmptyBoard />}
     </div>
   );
 }
