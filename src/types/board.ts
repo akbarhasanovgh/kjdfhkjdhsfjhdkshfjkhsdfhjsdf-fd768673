@@ -1,0 +1,49 @@
+export type WidgetType = 'youtube' | 'notes' | 'tasks' | 'sticky-note' | 'text' | 'pomodoro';
+export type ShapeType = 'rectangle' | 'circle' | 'arrow' | 'line';
+
+export interface DrawingStroke {
+  id: string;
+  boardId: string;
+  points: [number, number][];
+  color: string;
+  size: number;
+}
+
+export interface CanvasShape {
+  id: string;
+  boardId: string;
+  type: ShapeType;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  color: string;
+  strokeWidth: number;
+  fill: string;
+}
+
+export interface Board {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WidgetInstance {
+  id: string;
+  boardId: string;
+  type: WidgetType;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  zIndex: number;
+  config: Record<string, any>;
+}
+
+export interface TaskItem {
+  id: string;
+  boardId: string;
+  text: string;
+  done: boolean;
+}
