@@ -98,6 +98,10 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const prevToolRef = useRef<CanvasTool>('select');
 
+  // Pen/Stylus mode (like tldraw's "Режим пера")
+  const [penMode, setPenMode] = useState(false);
+  const penModeToolRef = useRef<CanvasTool>('select'); // tool before pen mode
+
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
   useEffect(() => {
