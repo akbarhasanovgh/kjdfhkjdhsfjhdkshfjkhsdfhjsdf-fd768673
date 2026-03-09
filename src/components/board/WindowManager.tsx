@@ -23,6 +23,7 @@ import { GeoGebraWidget } from '@/components/board/widgets/GeoGebraWidget';
 import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
 import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
 import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
+import { EssayWidget } from '@/components/board/widgets/EssayWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
