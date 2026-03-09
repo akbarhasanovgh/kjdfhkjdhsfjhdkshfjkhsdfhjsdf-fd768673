@@ -312,7 +312,7 @@ export function SATTestWidget({ widgetId }: { widgetId: string }) {
             (testSection === "rw" ? rwDomains : mathDomains).map((domain) => (
               <button
                 key={domain.id}
-                onClick={() => startDomain(testSection, domain.id, domain.text)}
+                onClick={() => startDomain(testSection, domain.primaryClassCd, domain.text)}
                 className="w-full text-left p-2.5 border-2 border-foreground/10 hover:border-foreground hover:bg-secondary/50 transition-all flex items-center justify-between group"
               >
                 <div className="min-w-0">
