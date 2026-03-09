@@ -17,6 +17,7 @@ import { AITutorWidget } from '@/components/board/widgets/AITutorWidget';
 import { WikipediaWidget } from '@/components/board/widgets/WikipediaWidget';
 import { PhETWidget } from '@/components/board/widgets/PhETWidget';
 import { PeriodicTableWidget } from '@/components/board/widgets/PeriodicTableWidget';
+import { NewtonWidget } from '@/components/board/widgets/NewtonWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
