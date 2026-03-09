@@ -240,6 +240,11 @@ export function WindowManager() {
   }, [screenToCanvas, eraseAtPoint]);
 
   const handleEraserPointerMove = useCallback((e: React.PointerEvent) => {
+    const cursor = document.getElementById('eraser-cursor');
+    if (cursor) {
+      cursor.style.left = `${e.clientX}px`;
+      cursor.style.top = `${e.clientY}px`;
+    }
     if (!isErasing.current) return;
     const pos = screenToCanvas(e.clientX, e.clientY);
     eraseAtPoint(pos.x, pos.y);
