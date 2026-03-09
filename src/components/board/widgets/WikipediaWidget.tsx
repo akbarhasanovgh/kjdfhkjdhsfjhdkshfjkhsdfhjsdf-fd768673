@@ -343,6 +343,28 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
               </div>
             )}
 
+            {/* Sections */}
+            {sections.length > 0 && (
+              <div className="space-y-1">
+                {sections.map((sec, i) => (
+                  <div key={i} className="border border-border/50 rounded-lg overflow-hidden">
+                    <button
+                      onClick={() => toggleSection(i)}
+                      className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
+                    >
+                      <span className={`text-xs font-bold text-foreground ${sec.level > 2 ? 'pl-3' : ''}`}>{sec.title}</span>
+                      {expandedSections.has(i) ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
+                    </button>
+                    {expandedSections.has(i) && (
+                      <div className="px-3 pb-2 text-[11px] text-muted-foreground leading-relaxed">
+                        <MathRenderer text={sec.content} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Load full article button */}
             {!allSectionsLoaded && allSectionsMeta.length > 8 && (
               <button
