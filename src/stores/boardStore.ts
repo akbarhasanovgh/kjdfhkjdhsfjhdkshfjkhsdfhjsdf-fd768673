@@ -14,6 +14,8 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'sat-test': { w: 480, h: 550 },
 };
 
+export type BoardTheme = 'light' | 'dark';
+
 interface BoardState {
   boards: Board[];
   activeBoardId: string | null;
@@ -23,6 +25,7 @@ interface BoardState {
   drawingStrokes: DrawingStroke[];
   canvasShapes: CanvasShape[];
   maxZIndex: number;
+  boardTheme: BoardTheme;
 
   createBoard: (title: string) => string;
   deleteBoard: (id: string) => void;
@@ -46,6 +49,9 @@ interface BoardState {
 
   addCanvasShape: (shape: Omit<CanvasShape, 'id'>) => void;
   removeCanvasShape: (id: string) => void;
+
+  setBoardTheme: (theme: BoardTheme) => void;
+  toggleBoardTheme: () => void;
 }
 
 export const useBoardStore = create<BoardState>()(
