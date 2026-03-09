@@ -1,48 +1,86 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useRef, useCallback } from "react";
 
-// Track page view
-export function useTrackPageView() {
-  const location = useLocation();
+// ============================================
+// BATCHED ACTIVITY TRACKING
+// Collects events client-side, flushes every 30s
+// ============================================
 
-  useEffect(() => {
-    const trackView = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      await supabase.from("page_views").insert({
-        user_id: user.id,
-        page_path: location.pathname,
-        referrer: document.referrer || null,
-        user_agent: navigator.userAgent,
-      });
-    };
-
-    trackView();
-  }, [location.pathname]);
+interface ActivityEvent {
+  activity_type: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  metadata: Record<string, any>;
 }
 
-// Track user activity
+// Global event buffer
+let eventBuffer: ActivityEvent[] = [];
+let flushTimer: ReturnType<typeof setInterval> | null = null;
+let currentUserId: string | null = null;
+
+async function flushEvents() {
+  if (eventBuffer.length === 0 || !currentUserId) return;
+
+  const eventsToSend = eventBuffer.map(e => ({
+    ...e,
+    user_id: currentUserId!,
+  }));
+  eventBuffer = [];
+
+  try {
+    await supabase.from("user_activity").insert(eventsToSend);
+  } catch (err) {
+    console.error("[Analytics] Failed to flush events:", err);
+    // Re-add failed events (up to 100 to prevent memory leaks)
+    eventBuffer = [...eventsToSend.map(({ user_id, ...rest }) => rest), ...eventBuffer].slice(0, 100);
+  }
+}
+
+function startFlushTimer() {
+  if (flushTimer) return;
+  flushTimer = setInterval(flushEvents, 30_000);
+  // Also flush on page unload
+  if (typeof window !== "undefined") {
+    window.addEventListener("beforeunload", flushEvents);
+    window.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushEvents();
+    });
+  }
+}
+
+// Track user activity (batched)
 export function useTrackActivity() {
-  const trackActivity = async (
+  const trackActivity = useCallback((
     activityType: string,
     entityType?: string,
     entityId?: string,
     metadata?: Record<string, any>
   ) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    await supabase.from("user_activity").insert({
-      user_id: user.id,
+    eventBuffer.push({
       activity_type: activityType,
       entity_type: entityType || null,
       entity_id: entityId || null,
       metadata: metadata || {},
     });
-  };
+  }, []);
+
+  // Set user ID and start flush timer
+  useEffect(() => {
+    const setupUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        currentUserId = user.id;
+        startFlushTimer();
+      }
+    };
+    setupUser();
+
+    return () => {
+      // Flush remaining events on unmount
+      flushEvents();
+    };
+  }, []);
 
   return { trackActivity };
 }
@@ -97,14 +135,12 @@ export function useUserGrowthStats() {
 
       if (error) throw error;
 
-      // Group by date
       const growthByDate: Record<string, number> = {};
       data?.forEach((profile) => {
         const date = new Date(profile.created_at).toISOString().split("T")[0];
         growthByDate[date] = (growthByDate[date] || 0) + 1;
       });
 
-      // Calculate cumulative growth
       let cumulative = 0;
       const chartData = Object.entries(growthByDate)
         .sort(([a], [b]) => a.localeCompare(b))
@@ -169,7 +205,6 @@ export function usePopularPages(days: number = 7) {
 
       if (error) throw error;
 
-      // Count page views
       const pageCounts: Record<string, number> = {};
       data?.forEach((view) => {
         pageCounts[view.page_path] = (pageCounts[view.page_path] || 0) + 1;
@@ -198,7 +233,6 @@ export function useActiveUsers(days: number = 7) {
 
       if (error) throw error;
 
-      // Get unique users per day
       const dailyUsers: Record<string, Set<string>> = {};
       data?.forEach((view) => {
         if (view.user_id) {

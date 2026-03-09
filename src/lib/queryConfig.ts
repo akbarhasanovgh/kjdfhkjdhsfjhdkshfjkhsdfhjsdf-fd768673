@@ -109,7 +109,7 @@ export const prefetchQueries = {
   universities: () => {
     queryClient.prefetchQuery({
       queryKey: queryKeys.universities(),
-      staleTime: 5 * 60 * 1000,
+      staleTime: 24 * 60 * 60 * 1000,
     });
   },
   
@@ -117,7 +117,7 @@ export const prefetchQueries = {
   scholarships: () => {
     queryClient.prefetchQuery({
       queryKey: queryKeys.scholarships(),
-      staleTime: 5 * 60 * 1000,
+      staleTime: 24 * 60 * 60 * 1000,
     });
   },
   
