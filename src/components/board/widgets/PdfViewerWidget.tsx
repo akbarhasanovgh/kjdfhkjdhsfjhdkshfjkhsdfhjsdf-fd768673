@@ -187,7 +187,8 @@ function PdfRenderer({ pdfData }: { pdfData: string }) {
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
           src = bytes;
         }
-        const doc = await pdfjsLib.getDocument(src).promise;
+        const pdfjs = await getPdfjs();
+        const doc = await pdfjs.getDocument(src).promise;
         if (cancelled) return;
         pdfDocRef.current = doc;
         setTotalPages(doc.numPages);
