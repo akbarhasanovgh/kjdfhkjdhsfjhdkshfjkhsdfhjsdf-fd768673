@@ -21,6 +21,7 @@ export interface CanvasShape {
   color: string;
   strokeWidth: number;
   fill: string;
+  rotation?: number;
 }
 
 export interface Board {

@@ -35,6 +35,7 @@ type UndoAction =
   | { type: 'removeStroke'; stroke: DrawingStroke }
   | { type: 'addShape'; shape: CanvasShape }
   | { type: 'removeShape'; shape: CanvasShape }
+  | { type: 'updateShape'; from: CanvasShape; to: CanvasShape }
   | { type: 'addWidget'; widget: WidgetInstance }
   | { type: 'removeWidget'; widget: WidgetInstance }
   | { type: 'moveWidget'; id: string; from: { x: number; y: number }; to: { x: number; y: number } };
