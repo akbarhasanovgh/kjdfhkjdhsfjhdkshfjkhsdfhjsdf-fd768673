@@ -289,14 +289,25 @@ export function WindowManager() {
       <DrawingLayer
         strokes={boardStrokes} shapes={boardShapes}
         currentStroke={currentStroke} currentColor={penSettings.color} currentSize={penSettings.size}
-        currentShape={currentShape} eraserMode={activeTool === 'eraser'}
-        onEraseStroke={removeDrawingStroke} onEraseShape={removeCanvasShape}
+        currentShape={currentShape}
         pan={pan} zoom={zoom}
       />
 
       {(activeTool === 'pen' || activeTool === 'shape') && (
         <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair' }}
           onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
+      )}
+
+      {activeTool === 'eraser' && (
+        <div className="absolute inset-0 z-30"
+          style={{ cursor: 'none' }}
+          onPointerDown={handleEraserPointerDown}
+          onPointerMove={handleEraserPointerMove}
+          onPointerUp={handleEraserPointerUp}
+        >
+          <div className="pointer-events-none fixed w-6 h-6 rounded-full border-2 border-destructive bg-destructive/20 -translate-x-1/2 -translate-y-1/2"
+            style={{ left: 'var(--eraser-x, -100px)', top: 'var(--eraser-y, -100px)' }} id="eraser-cursor" />
+        </div>
       )}
 
       <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} onClearDrawings={handleClearDrawings} />
