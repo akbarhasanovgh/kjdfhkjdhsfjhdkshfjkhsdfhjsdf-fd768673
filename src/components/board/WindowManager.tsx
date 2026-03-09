@@ -173,7 +173,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleDrawingPointerUp = useCallback(() => {
     if (isDrawing.current && currentStroke && currentStroke.length > 1 && activeBoardId) {
-      addDrawingStroke({ boardId: activeBoardId, points: currentStroke, color: penSettings.color, size: penSettings.size });
+      addDrawingStroke({
+        boardId: activeBoardId,
+        points: currentStroke,
+        pressures: currentPressures || undefined,
+        color: penSettings.color,
+        size: penSettings.size,
+      });
     }
     if (isShaping.current && currentShape && activeBoardId) {
       const dx = Math.abs(currentShape.x2 - currentShape.x1);
@@ -183,8 +189,8 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       }
     }
     isDrawing.current = false; isShaping.current = false;
-    setCurrentStroke(null); setCurrentShape(null);
-  }, [currentStroke, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
+    setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
+  }, [currentStroke, currentPressures, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
 
   const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
     if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
