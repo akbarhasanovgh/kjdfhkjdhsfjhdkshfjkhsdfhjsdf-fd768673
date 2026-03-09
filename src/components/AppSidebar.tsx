@@ -16,6 +16,7 @@ import {
   Gamepad2,
   ArrowUpRight,
   BookOpen,
+  PenTool,
 } from "lucide-react";
 import {
   Sidebar,
