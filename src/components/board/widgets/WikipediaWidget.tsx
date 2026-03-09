@@ -104,45 +104,65 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
       );
       if (!res.ok) return;
       const data = await res.json();
-      const sectionList = data.parse?.sections || [];
+      const sectionList = (data.parse?.sections || []).filter(
+        (s: any) => !['See also', 'References', 'External links', 'Notes', 'Further reading', 'Bibliography', 'Sources'].includes(s.line)
+      );
 
-      // Fetch first few section contents
-      const sectionsToFetch = sectionList.slice(0, 8);
-      const sectionContents: WikiSection[] = [];
+      // Store all section meta for later "load more"
+      setAllSectionsMeta(sectionList);
 
-      for (const sec of sectionsToFetch) {
-        if (['See also', 'References', 'External links', 'Notes', 'Further reading', 'Bibliography'].includes(sec.line)) continue;
-        try {
-          const contentRes = await fetch(
-            `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
-          );
-          if (contentRes.ok) {
-            const contentData = await contentRes.json();
-            const html = contentData.parse?.text?.['*'] || '';
-            // Strip HTML tags for clean text display
-            const text = html
-              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-              .replace(/<table[^>]*>[\s\S]*?<\/table>/gi, '')
-              .replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, '')
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\[edit\]/g, '')
-              .replace(/\[\d+\]/g, '')
-              .replace(/&nbsp;/g, ' ')
-              .replace(/&amp;/g, '&')
-              .replace(/&lt;/g, '<')
-              .replace(/&gt;/g, '>')
-              .replace(/\s+/g, ' ')
-              .trim();
-            if (text.length > 20) {
-              sectionContents.push({ title: sec.line, content: text.slice(0, 1500), level: parseInt(sec.level) || 2 });
-            }
-          }
-        } catch { /* skip */ }
-      }
-
+      // Fetch first 8 sections initially
+      const initial = sectionList.slice(0, 8);
+      const sectionContents = await fetchSectionContents(title, initial);
       setSections(sectionContents);
+
+      if (sectionList.length <= 8) setAllSectionsLoaded(true);
     } catch { /* skip */ }
+  };
+
+  const fetchSectionContents = async (title: string, secs: any[]): Promise<WikiSection[]> => {
+    const results: WikiSection[] = [];
+    for (const sec of secs) {
+      try {
+        const contentRes = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
+        );
+        if (contentRes.ok) {
+          const contentData = await contentRes.json();
+          const html = contentData.parse?.text?.['*'] || '';
+          const text = html
+            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+            .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+            .replace(/<table[^>]*>[\s\S]*?<\/table>/gi, '')
+            .replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\[edit\]/g, '')
+            .replace(/\[\d+\]/g, '')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (text.length > 20) {
+            results.push({ title: sec.line, content: text, level: parseInt(sec.level) || 2 });
+          }
+        }
+      } catch { /* skip */ }
+    }
+    return results;
+  };
+
+  const loadAllSections = async () => {
+    if (!page || allSectionsLoaded) return;
+    setLoadingMore(true);
+    try {
+      const remaining = allSectionsMeta.slice(8);
+      const moreSections = await fetchSectionContents(page.title, remaining);
+      setSections(prev => [...prev, ...moreSections]);
+      setAllSectionsLoaded(true);
+    } catch { /* skip */ }
+    setLoadingMore(false);
   };
 
   const fetchImages = async (title: string) => {
