@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
-import { BookA, RotateCcw, ChevronLeft, ChevronRight, Shuffle, Star, Volume2, Calendar, Layers } from 'lucide-react';
+import { BookA, RotateCcw, ChevronLeft, ChevronRight, Shuffle, Star, Volume2, Calendar, Layers, Upload, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface VocabWord {
   id: string;
@@ -25,7 +26,7 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
   const [knownWords, setKnownWords] = useState<Set<string>>(
     new Set(widget?.config?.knownWords || [])
   );
-
+  const [importing, setImporting] = useState(false);
   // Fetch words
   useEffect(() => {
     const fetchWords = async () => {
@@ -88,6 +89,47 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
     setFlipped(false);
   };
 
+  const handleImportCSV = async () => {
+    setImporting(true);
+    try {
+      const resp = await fetch('/vocabs.csv');
+      const csvText = await resp.text();
+      
+      const { data: { session } } = await supabase.auth.getSession();
+      const importResp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/import-vocabulary`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          },
+          body: JSON.stringify({ csvText }),
+        }
+      );
+      
+      const result = await importResp.json();
+      if (result.success) {
+        toast.success(`${result.inserted} ta so'z yuklandi!`);
+        // Refresh words
+        const { data } = await supabase
+          .from('sat_vocabulary')
+          .select('*')
+          .order('word_number', { ascending: true })
+          .limit(6000);
+        if (data) setWords(data as VocabWord[]);
+      } else {
+        toast.error(result.error || 'Import xatosi');
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error('Import qilishda xatolik');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+
   const navigate = (dir: 1 | -1) => {
     const pool = mode === 'daily' ? dailyWords : flashcardPool;
     setCurrentIndex(prev => (prev + dir + pool.length) % pool.length);
@@ -148,6 +190,17 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
             </div>
           </button>
         </div>
+
+        {words.length < 100 && (
+          <button
+            onClick={handleImportCSV}
+            disabled={importing}
+            className="flex items-center gap-2 px-3 py-2 mt-2 text-[11px] text-primary border border-primary/30 rounded-lg hover:bg-primary/5 transition-all disabled:opacity-50"
+          >
+            {importing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
+            {importing ? 'Yuklanmoqda...' : '6000 ta so\'zni yuklash'}
+          </button>
+        )}
       </div>
     );
   }
