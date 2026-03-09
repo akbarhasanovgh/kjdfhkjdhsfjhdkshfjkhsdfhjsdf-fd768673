@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { Search, Loader2, ImageIcon, ChevronDown, ChevronUp, Globe2, X, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { Search, Loader2, ImageIcon, ChevronDown, ChevronUp, Globe2, X, ChevronLeft, ChevronRight, BookOpen, List } from 'lucide-react';
 import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type WikiPage = {
