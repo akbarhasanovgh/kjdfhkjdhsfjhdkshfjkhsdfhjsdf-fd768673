@@ -321,6 +321,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       >
         {boardWidgets.map(widget => {
           const Component = WIDGET_COMPONENTS[widget.type];
+          if (!Component) return null;
           const frameless = FRAMELESS_TYPES.has(widget.type);
           return (
             <AppWindow key={widget.id} widget={widget} zoom={zoom} frameless={frameless}>
