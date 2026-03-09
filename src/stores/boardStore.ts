@@ -79,6 +79,7 @@ interface BoardState {
 
   addCanvasShape: (shape: Omit<CanvasShape, 'id'>) => void;
   removeCanvasShape: (id: string) => void;
+  updateCanvasShape: (id: string, updates: Partial<CanvasShape>) => void;
 
   setBoardTheme: (theme: BoardTheme) => void;
   toggleBoardTheme: () => void;
