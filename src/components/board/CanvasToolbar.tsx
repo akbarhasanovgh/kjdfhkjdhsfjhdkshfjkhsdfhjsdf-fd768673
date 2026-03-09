@@ -163,6 +163,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
         </Tooltip>
 
         <ToolButton active={activeTool === 'eraser'} label="O'chirg'ich (E)" icon={Eraser} onClick={() => onToolChange('eraser')} />
+        <ToolButton active={activeTool === 'laser'} label="Lazer (L)" icon={Pointer} onClick={() => onToolChange('laser')} />
 
         <Divider />
 
