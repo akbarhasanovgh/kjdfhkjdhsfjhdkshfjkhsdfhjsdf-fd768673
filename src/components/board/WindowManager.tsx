@@ -15,6 +15,7 @@ import { PdfViewerWidget } from '@/components/board/widgets/PdfViewerWidget';
 import { AISearchWidget } from '@/components/board/widgets/AISearchWidget';
 import { AITutorWidget } from '@/components/board/widgets/AITutorWidget';
 import { WikipediaWidget } from '@/components/board/widgets/WikipediaWidget';
+import { PhETWidget } from '@/components/board/widgets/PhETWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
