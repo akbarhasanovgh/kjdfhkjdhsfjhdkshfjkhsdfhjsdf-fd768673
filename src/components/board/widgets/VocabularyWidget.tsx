@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
-import { BookA, RotateCcw, ChevronLeft, ChevronRight, Shuffle, Star, Volume2, Calendar, Layers } from 'lucide-react';
+import { BookA, RotateCcw, ChevronLeft, ChevronRight, Shuffle, Star, Volume2, Calendar, Layers, Upload, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface VocabWord {
   id: string;
