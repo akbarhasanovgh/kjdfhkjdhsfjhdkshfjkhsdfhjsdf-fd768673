@@ -16,6 +16,7 @@ import { AISearchWidget } from '@/components/board/widgets/AISearchWidget';
 import { AITutorWidget } from '@/components/board/widgets/AITutorWidget';
 import { WikipediaWidget } from '@/components/board/widgets/WikipediaWidget';
 import { PhETWidget } from '@/components/board/widgets/PhETWidget';
+import { PeriodicTableWidget } from '@/components/board/widgets/PeriodicTableWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
@@ -32,6 +33,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'ai-tutor': AITutorWidget,
   'wikipedia': WikipediaWidget,
   'phet': PhETWidget,
+  'periodic-table': PeriodicTableWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
