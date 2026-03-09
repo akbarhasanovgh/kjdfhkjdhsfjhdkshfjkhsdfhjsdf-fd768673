@@ -1,23 +1,65 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
 import { Search, Globe, BookOpen, Zap, Send, Loader2, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type SearchMode = 'search' | 'deep' | 'quick';
 type Message = { role: 'user' | 'assistant'; content: string };
 
 const MODES: { id: SearchMode; label: string; icon: typeof Search; desc: string }[] = [
-  { id: 'quick', label: 'Tez', icon: Zap, desc: 'Qisqa javob' },
-  { id: 'search', label: 'Tadqiqot', icon: Search, desc: 'Batafsil manbalar bilan' },
-  { id: 'deep', label: 'Chuqur', icon: BookOpen, desc: 'Akademik darajada' },
+  { id: 'quick', label: 'Quick', icon: Zap, desc: 'Short answer' },
+  { id: 'search', label: 'Research', icon: Search, desc: 'Detailed with sources' },
+  { id: 'deep', label: 'Deep', icon: BookOpen, desc: 'Academic level' },
 ];
 
 const SUGGESTED = [
-  "Pifagor teoremasi nima?",
-  "Fotosintez qanday ishlaydi?",
-  "SAT test uchun maslahatlar",
-  "Kvant mexanikasi asoslari",
+  "What is Pythagorean theorem?",
+  "How does photosynthesis work?",
+  "SAT test tips and strategies",
+  "Basics of quantum mechanics",
 ];
+
+/** Renders markdown but processes text nodes through MathRenderer for LaTeX support */
+function MathAwareMarkdown({ content }: { content: string }) {
+  return (
+    <ReactMarkdown
+      components={{
+        p: ({ children }) => <p>{renderChildrenWithMath(children)}</p>,
+        li: ({ children }) => <li>{renderChildrenWithMath(children)}</li>,
+        strong: ({ children }) => <strong>{renderChildrenWithMath(children)}</strong>,
+        em: ({ children }) => <em>{renderChildrenWithMath(children)}</em>,
+        td: ({ children }) => <td>{renderChildrenWithMath(children)}</td>,
+        th: ({ children }) => <th>{renderChildrenWithMath(children)}</th>,
+      }}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+}
+
+function renderChildrenWithMath(children: React.ReactNode): React.ReactNode {
+  if (!children) return children;
+  if (typeof children === 'string') {
+    // Check if string contains any LaTeX-like patterns
+    if (/\\[(\[]|\\[)\]]|\$/.test(children)) {
+      return <MathRenderer text={children} />;
+    }
+    return children;
+  }
+  if (Array.isArray(children)) {
+    return children.map((child, i) => {
+      if (typeof child === 'string') {
+        if (/\\[(\[]|\\[)\]]|\$/.test(child)) {
+          return <MathRenderer key={i} text={child} />;
+        }
+        return child;
+      }
+      return child;
+    });
+  }
+  return children;
+}
 
 export function AISearchWidget({ widgetId }: { widgetId: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -61,7 +103,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
         },
       });
     } catch {
-      upsert('\n\n⚠️ Ulanib bo\'lmadi.');
+      upsert('\n\n⚠️ Connection failed.');
       setIsLoading(false);
     }
   }, [mode, isLoading]);
@@ -94,7 +136,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
               <Globe className="h-5 w-5 text-primary" />
             </div>
             <p className="text-xs text-muted-foreground text-center max-w-[200px]">
-              AI yordamida istalgan mavzuni tadqiq qiling
+              Research any topic with AI assistance
             </p>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-[280px]">
               {SUGGESTED.map(s => (
@@ -124,11 +166,11 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Sparkles className="h-3 w-3 text-primary" />
                   <span className="text-[10px] uppercase tracking-wider font-medium text-primary/70">
-                    {MODES.find(m => m.id === mode)?.label || 'Tadqiqot'}
+                    {MODES.find(m => m.id === mode)?.label || 'Research'}
                   </span>
                 </div>
                 <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-sm prose-headings:font-bold prose-p:text-xs prose-li:text-xs prose-p:text-muted-foreground prose-li:text-muted-foreground">
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  <MathAwareMarkdown content={msg.content} />
                 </div>
               </div>
             )}
@@ -138,7 +180,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
         {isLoading && messages[messages.length - 1]?.role === 'user' && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="h-3 w-3 animate-spin text-primary" />
-            <span>Tadqiq qilinmoqda...</span>
+            <span>Researching...</span>
           </div>
         )}
       </div>
@@ -149,7 +191,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSearch(input)}
-          placeholder="Mavzuni qidiring..."
+          placeholder="Search a topic..."
           className="flex-1 h-8 px-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
         />
         <button
