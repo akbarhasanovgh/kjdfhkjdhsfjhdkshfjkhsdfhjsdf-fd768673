@@ -299,8 +299,9 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           <div className="space-y-3">
             {/* Hero image */}
             {page.thumbnail && (
-              <div className="relative rounded-lg overflow-hidden border border-border">
-                <img src={page.thumbnail} alt={page.title} className="w-full max-h-[200px] object-cover" loading="lazy" />
+              <div className="relative rounded-lg overflow-hidden border border-border cursor-pointer"
+                onClick={() => setLightboxImg({ url: page.originalimage || page.thumbnail!, title: page.title })}>
+                <img src={page.thumbnail} alt={page.title} className="w-full max-h-[200px] object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-3 py-2">
                   <h2 className="text-sm font-bold text-white">{page.title}</h2>
                   {page.description && <p className="text-[10px] text-white/70">{page.description}</p>}
