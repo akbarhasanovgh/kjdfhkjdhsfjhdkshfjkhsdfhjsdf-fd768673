@@ -61,13 +61,13 @@ async function fetchWikiImage(searchTerm: string): Promise<WikiImage | null> {
 
 /** Preprocess AI output to fix common LaTeX delimiter issues */
 function fixLatexDelimiters(text: string): string {
-  // Fix bare [ math ] blocks (no backslash) - but NOT [VISUAL:...] markers
-  // Match [ ... ] on its own line containing LaTeX commands
+  // Fix bare [ math ] blocks anywhere (not just on own line) - skip [VISUAL:...]
+  // Match [...] containing LaTeX commands like \frac, \text, ^, _, etc.
   let fixed = text.replace(
-    /(?:^|\n)\s*\[\s*((?:[^[\]]*(?:\\[a-zA-Z]+|[_^{}]|\\frac|\\text|\\rightarrow|\\cdot|\\left|\\right))[^\]]*)\s*\]\s*(?:\n|$)/gm,
+    /(?<!\\)\[\s*((?:[^\[\]]*(?:\\[a-zA-Z]+|[_^{}]|\\frac|\\text|\\rightarrow|\\cdot|\\left|\\right))[^\[\]]*)\s*\]/g,
     (match, math) => {
       if (match.includes('VISUAL:')) return match;
-      return `\n\\[${math.trim()}\\]\n`;
+      return `\\[${math.trim()}\\]`;
     }
   );
   // Also fix inline ( math ) that should be \( math \) - containing LaTeX commands
