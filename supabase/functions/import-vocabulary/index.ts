@@ -10,8 +10,17 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { csvText } = await req.json();
-    if (!csvText) {
+    const { csvUrl, csvText } = await req.json();
+    
+    let rawCsv = csvText || "";
+    
+    if (csvUrl && !rawCsv) {
+      const resp = await fetch(csvUrl);
+      if (!resp.ok) throw new Error("Failed to fetch CSV from URL");
+      rawCsv = await resp.text();
+    }
+    
+    if (!rawCsv) {
       return new Response(JSON.stringify({ error: "No CSV data" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -24,14 +33,14 @@ serve(async (req) => {
     );
 
     // Parse CSV: format is Index|Word|Definition|Grouping
-    const lines = csvText.split("\n").filter((l: string) => l.trim() !== "");
+    const lines = rawCsv.split("\n").filter((l: string) => l.trim() !== "");
     const words: { word_number: number; word: string; definition: string; part_of_speech: string }[] = [];
 
     for (const line of lines) {
       const parts = line.split("|");
       if (parts.length < 4) continue;
       const num = parseInt(parts[0].trim(), 10);
-      if (isNaN(num)) continue; // skip header
+      if (isNaN(num)) continue;
       words.push({
         word_number: num,
         word: parts[1].trim(),
