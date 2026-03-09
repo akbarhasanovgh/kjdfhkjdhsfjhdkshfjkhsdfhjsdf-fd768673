@@ -18,7 +18,19 @@ function renderMathInText(input: string): string {
   // Replace *text* with <em>text</em> (markdown italic)
   let text = input.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  // Process display math first: \[...\] and $$...$$
+  // Fix bare [ math ] blocks (no backslash before [) containing LaTeX commands
+  text = text.replace(
+    /(?<!\\)\[([^\[\]]*(?:\\[a-zA-Z]+|[_^{}\\])[^\[\]]*)\]/g,
+    (match, math) => {
+      // Only convert if it looks like math (has LaTeX commands or math symbols)
+      if (/\\[a-zA-Z]|[_^{}]/.test(math)) {
+        return renderKatex(math, true);
+      }
+      return match;
+    }
+  );
+
+  // Process display math: \[...\] and $$...$$
   text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_, math) => renderKatex(math, true));
   text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => renderKatex(math, true));
 
