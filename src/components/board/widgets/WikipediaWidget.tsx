@@ -1,0 +1,404 @@
+import { useState, useRef, useEffect } from 'react';
+import { Search, Loader2, ExternalLink, ImageIcon, ChevronDown, ChevronUp, Globe2 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+
+type WikiPage = {
+  title: string;
+  extract: string;
+  thumbnail?: string;
+  originalimage?: string;
+  description?: string;
+  contentUrls?: { desktop: string };
+};
+
+type WikiImage = {
+  url: string;
+  title: string;
+  description?: string;
+};
+
+type WikiSection = {
+  title: string;
+  content: string;
+  level: number;
+};
+
+export function WikipediaWidget({ widgetId }: { widgetId: string }) {
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState<WikiPage | null>(null);
+  const [sections, setSections] = useState<WikiSection[]>([]);
+  const [images, setImages] = useState<WikiImage[]>([]);
+  const [imagesLoading, setImagesLoading] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set([0]));
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
+
+  const handleSearch = async (term: string) => {
+    if (!term.trim()) return;
+    setLoading(true);
+    setPage(null);
+    setSections([]);
+    setImages([]);
+    setSuggestions([]);
+    setExpandedSections(new Set([0]));
+
+    try {
+      // Fetch page summary
+      const summaryRes = await fetch(
+        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`,
+        { headers: { Accept: 'application/json' } }
+      );
+
+      if (!summaryRes.ok) {
+        // Try search instead
+        const searchRes = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=5&format=json&origin=*`
+        );
+        if (searchRes.ok) {
+          const [, titles] = await searchRes.json();
+          if (titles?.length > 0) {
+            setSuggestions(titles);
+          }
+        }
+        setLoading(false);
+        return;
+      }
+
+      const data = await summaryRes.json();
+      const imgUrl = data.originalimage?.source || data.thumbnail?.source;
+      setPage({
+        title: data.title,
+        extract: data.extract || '',
+        thumbnail: data.thumbnail?.source?.replace(/\/\d+px-/, '/600px-'),
+        originalimage: data.originalimage?.source,
+        description: data.description,
+        contentUrls: { desktop: data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(data.title)}` },
+      });
+
+      // Fetch full article sections
+      fetchSections(data.title);
+      // Fetch images
+      fetchImages(data.title);
+
+    } catch {
+      setPage(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchSections = async (title: string) => {
+    try {
+      const res = await fetch(
+        `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=sections|wikitext&format=json&origin=*`
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      const sectionList = data.parse?.sections || [];
+
+      // Fetch first few section contents
+      const sectionsToFetch = sectionList.slice(0, 8);
+      const sectionContents: WikiSection[] = [];
+
+      for (const sec of sectionsToFetch) {
+        if (['See also', 'References', 'External links', 'Notes', 'Further reading', 'Bibliography'].includes(sec.line)) continue;
+        try {
+          const contentRes = await fetch(
+            `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
+          );
+          if (contentRes.ok) {
+            const contentData = await contentRes.json();
+            const html = contentData.parse?.text?.['*'] || '';
+            // Strip HTML tags for clean text display
+            const text = html
+              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+              .replace(/<table[^>]*>[\s\S]*?<\/table>/gi, '')
+              .replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, '')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\[edit\]/g, '')
+              .replace(/\[\d+\]/g, '')
+              .replace(/&nbsp;/g, ' ')
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (text.length > 20) {
+              sectionContents.push({ title: sec.line, content: text.slice(0, 1500), level: parseInt(sec.level) || 2 });
+            }
+          }
+        } catch { /* skip */ }
+      }
+
+      setSections(sectionContents);
+    } catch { /* skip */ }
+  };
+
+  const fetchImages = async (title: string) => {
+    setImagesLoading(true);
+    const imgs: WikiImage[] = [];
+    try {
+      const res = await fetch(
+        `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=images&imlimit=10&format=json&origin=*`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const pages = data.query?.pages;
+        if (pages) {
+          const pg = Object.values(pages)[0] as any;
+          const imgNames = (pg?.images || [])
+            .map((img: any) => img.title)
+            .filter((t: string) =>
+              /\.(jpg|jpeg|png|svg)$/i.test(t) &&
+              !t.includes('Icon') && !t.includes('Logo') && !t.includes('Flag') &&
+              !t.includes('Commons-logo') && !t.includes('Wiki') && !t.includes('Ambox') &&
+              !t.includes('Edit-clear') && !t.includes('Question_book') && !t.includes('Symbol')
+            )
+            .slice(0, 6);
+
+          for (const imgName of imgNames) {
+            try {
+              const imgRes = await fetch(
+                `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(imgName)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&format=json&origin=*`
+              );
+              if (imgRes.ok) {
+                const imgData = await imgRes.json();
+                const imgPages = imgData.query?.pages;
+                if (imgPages) {
+                  const imgPage = Object.values(imgPages)[0] as any;
+                  const info = imgPage?.imageinfo?.[0];
+                  if (info?.thumburl || info?.url) {
+                    const desc = info.extmetadata?.ImageDescription?.value?.replace(/<[^>]*>/g, '')?.slice(0, 150);
+                    imgs.push({
+                      url: info.thumburl || info.url,
+                      title: imgName.replace('File:', '').replace(/\.[^.]+$/, '').replace(/_/g, ' '),
+                      description: desc,
+                    });
+                  }
+                }
+              }
+            } catch { /* skip */ }
+          }
+        }
+      }
+    } catch { /* skip */ }
+    setImages(imgs);
+    setImagesLoading(false);
+  };
+
+  const toggleSection = (idx: number) => {
+    setExpandedSections(prev => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Search bar */}
+      <div className="flex gap-2 mb-2 shrink-0">
+        <div className="relative flex-1">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleSearch(query)}
+            placeholder="Search Wikipedia..."
+            className="w-full h-8 pl-8 pr-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
+          />
+        </div>
+        <button
+          onClick={() => handleSearch(query)}
+          disabled={loading}
+          className="h-8 px-3 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
+        >
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Search'}
+        </button>
+      </div>
+
+      {/* Content */}
+      <div ref={scrollRef} className="flex-1 overflow-auto min-h-0 space-y-3">
+        {/* Empty state */}
+        {!page && !loading && suggestions.length === 0 && (
+          <div className="flex flex-col items-center justify-center h-full gap-4 py-6">
+            <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Globe2 className="h-6 w-6 text-primary" />
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-bold text-foreground mb-1">Wikipedia</p>
+              <p className="text-xs text-muted-foreground max-w-[220px]">
+                Search any topic to explore with images and full articles 📚🌍
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 justify-center max-w-[300px]">
+              {FEATURED.map(s => (
+                <button key={s} onClick={() => { setQuery(s); handleSearch(s); }}
+                  className="px-2.5 py-1.5 text-[10px] rounded-full border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all">
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Search suggestions */}
+        {suggestions.length > 0 && !page && (
+          <div className="space-y-1">
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Did you mean:</p>
+            {suggestions.map(s => (
+              <button key={s} onClick={() => { setQuery(s); handleSearch(s); }}
+                className="w-full text-left px-3 py-2 text-xs rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 text-foreground transition-all">
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        )}
+
+        {/* Article */}
+        {page && (
+          <div className="space-y-3">
+            {/* Hero image */}
+            {page.thumbnail && (
+              <div className="relative rounded-lg overflow-hidden border border-border">
+                <img src={page.thumbnail} alt={page.title} className="w-full max-h-[200px] object-cover" loading="lazy" />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-3 py-2">
+                  <h2 className="text-sm font-bold text-white">{page.title}</h2>
+                  {page.description && <p className="text-[10px] text-white/70">{page.description}</p>}
+                </div>
+              </div>
+            )}
+
+            {/* Title (if no image) */}
+            {!page.thumbnail && (
+              <div>
+                <h2 className="text-base font-bold text-foreground">{page.title}</h2>
+                {page.description && <p className="text-[10px] text-muted-foreground">{page.description}</p>}
+              </div>
+            )}
+
+            {/* Summary */}
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              {page.extract}
+            </div>
+
+            {/* Image gallery */}
+            {(images.length > 0 || imagesLoading) && (
+              <div>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <ImageIcon className="h-3 w-3 text-primary" />
+                  <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Images</span>
+                  {imagesLoading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {images.map((img, i) => (
+                    <div key={i} className="relative rounded-lg overflow-hidden border border-border/50 group cursor-pointer">
+                      <img src={img.url} alt={img.title} className="w-full h-[80px] object-cover" loading="lazy" />
+                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="text-[8px] text-white/90 line-clamp-1">{img.title}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Sections */}
+            {sections.length > 0 && (
+              <div className="space-y-1">
+                {sections.map((sec, i) => (
+                  <div key={i} className="border border-border/50 rounded-lg overflow-hidden">
+                    <button
+                      onClick={() => toggleSection(i)}
+                      className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
+                    >
+                      <span className="text-xs font-bold text-foreground">{sec.title}</span>
+                      {expandedSections.has(i) ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
+                    </button>
+                    {expandedSections.has(i) && (
+                      <div className="px-3 pb-2 text-[11px] text-muted-foreground leading-relaxed">
+                        {sec.content}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Open in Wikipedia */}
+            {page.contentUrls && (
+              <a
+                href={page.contentUrls.desktop}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all text-xs text-foreground"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-primary" />
+                <span>Open full article on Wikipedia</span>
+              </a>
+            )}
+
+            {/* Related searches */}
+            <div className="pt-2 border-t border-border/30">
+              <span className="text-[9px] text-muted-foreground/70 font-medium uppercase tracking-wider mb-1.5 block">Related topics</span>
+              <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: string) => void }) {
+  const [topics, setTopics] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const pages = data.query?.pages;
+          if (pages) {
+            const pg = Object.values(pages)[0] as any;
+            const links = (pg?.links || [])
+              .map((l: any) => l.title)
+              .filter((t: string) => t.length > 2 && t.length < 40 && !t.includes(':'))
+              .slice(0, 5);
+            if (!cancelled) setTopics(links);
+          }
+        }
+      } catch { /* skip */ }
+    })();
+    return () => { cancelled = true; };
+  }, [title]);
+
+  if (topics.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {topics.map(t => (
+        <button key={t} onClick={() => onSelect(t)}
+          className="px-2.5 py-1.5 text-[10px] rounded-full border border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 text-foreground transition-all">
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 import { Rnd } from 'react-rnd';
 import { useBoardStore } from '@/stores/boardStore';
 import { WidgetInstance } from '@/types/board';
-import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType, Search, BookOpen } from 'lucide-react';
+import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType, Search, BookOpen, Globe2 } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { motion } from 'framer-motion';
 
@@ -15,6 +15,7 @@ const ICONS: Record<string, typeof Youtube> = {
   'pdf': FileType,
   'ai-search': Search,
   'ai-tutor': BookOpen,
+  'wikipedia': Globe2,
 };
 
 const TITLES: Record<string, string> = {
@@ -27,6 +28,7 @@ const TITLES: Record<string, string> = {
   'pdf': 'PDF',
   'ai-search': 'AI Qidiruv',
   'ai-tutor': 'AI Tutor',
+  'wikipedia': 'Wikipedia',
 };
 
 interface AppWindowProps {
