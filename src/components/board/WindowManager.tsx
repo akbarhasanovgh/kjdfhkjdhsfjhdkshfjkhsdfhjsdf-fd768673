@@ -352,6 +352,22 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     // Select mode: check rotation handle first, then shape selection
     if (activeTool === 'select' && e.button === 0 && e.currentTarget === e.target) {
       const pos = screenToCanvas(e.clientX, e.clientY);
+
+      // Check resize handles first
+      if (selectedShapeId) {
+        const corner = hitTestResizeHandle(pos.x, pos.y, selectedShapeId);
+        if (corner >= 0) {
+          const shape = boardShapes.find(s => s.id === selectedShapeId);
+          if (shape) {
+            isResizing.current = true;
+            resizeCorner.current = corner;
+            resizeOrigShape.current = { x1: shape.x1, y1: shape.y1, x2: shape.x2, y2: shape.y2 };
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            e.preventDefault();
+            return;
+          }
+        }
+      }
       
       // Check rotation handle on selected shape
       if (selectedShapeId && hitTestRotationHandle(pos.x, pos.y, selectedShapeId)) {
