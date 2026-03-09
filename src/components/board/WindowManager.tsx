@@ -644,7 +644,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       {!hiddenUI && (
         <CanvasToolbar
           activeTool={activeTool}
-          onToolChange={setActiveTool}
+          onToolChange={(tool) => { setActiveTool(tool); if (tool !== 'select') setSelectedShapeId(null); }}
           penSettings={penSettings}
           onPenSettingsChange={setPenSettings}
           shapeSettings={shapeSettings}
