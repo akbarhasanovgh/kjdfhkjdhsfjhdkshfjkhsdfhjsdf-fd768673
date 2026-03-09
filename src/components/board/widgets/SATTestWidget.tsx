@@ -133,9 +133,9 @@ function MiniQuestionRunner({
 
       {/* Question grid */}
       {showGrid && (
-        <div className="border-b border-foreground/10 bg-secondary/50 p-2 shrink-0">
-          <ScrollArea className="max-h-32">
-            <div className="grid grid-cols-10 gap-1">
+        <div className="border-b border-foreground/10 bg-secondary/50 p-1.5 shrink-0">
+          <ScrollArea className="max-h-48">
+            <div className="flex flex-wrap gap-[3px]">
               {questions.map((q, i) => {
                 const answered = answers[i] !== undefined;
                 const isCorrect = checked.has(i) && answers[i] === q.correct_answer;
@@ -145,12 +145,12 @@ function MiniQuestionRunner({
                     key={i}
                     onClick={() => goTo(i)}
                     className={cn(
-                      "w-full aspect-square text-[9px] font-bold border transition-all",
-                      i === idx && "ring-2 ring-primary",
+                      "w-5 h-5 text-[7px] font-bold border rounded-sm transition-all shrink-0",
+                      i === idx && "ring-1 ring-primary ring-offset-1",
                       isCorrect && "bg-green-brand text-white border-green-brand",
                       isWrong && "bg-destructive text-white border-destructive",
                       !checked.has(i) && answered && "bg-primary text-primary-foreground border-primary",
-                      !answered && !checked.has(i) && "bg-background border-foreground/20 hover:border-foreground/50"
+                      !answered && !checked.has(i) && "bg-background border-foreground/20 hover:border-foreground/50 hover:bg-secondary"
                     )}
                   >
                     {i + 1}
