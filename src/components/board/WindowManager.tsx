@@ -24,9 +24,11 @@ import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
 import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
 import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
 import { EssayWidget } from '@/components/board/widgets/EssayWidget';
-import { WidgetType, ShapeType } from '@/types/board';
+import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
 import { Pen, X } from 'lucide-react';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
+
+const uid = () => Math.random().toString(36).slice(2, 10);
 
 const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
   'youtube': YouTubeWidget,
@@ -158,6 +160,64 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     setSelectedStrokeIds(EMPTY_SET);
   }, []);
 
+  // Clipboard for copy/paste
+  const clipboardRef = useRef<{
+    shapes: CanvasShape[];
+    strokes: DrawingStroke[];
+  } | null>(null);
+
+  // Copy selected items
+  const copySelected = useCallback(() => {
+    if (selectedShapeIds.size === 0 && selectedStrokeIds.size === 0) return;
+    const shapes = boardShapes.filter(s => selectedShapeIds.has(s.id));
+    const strokes = boardStrokes.filter(s => selectedStrokeIds.has(s.id));
+    clipboardRef.current = { shapes, strokes };
+  }, [selectedShapeIds, selectedStrokeIds, boardShapes, boardStrokes]);
+
+  // Paste clipboard items (offset by 20px)
+  const pasteClipboard = useCallback(() => {
+    if (!clipboardRef.current || !activeBoardId) return;
+    const { shapes, strokes } = clipboardRef.current;
+    const OFFSET = 20;
+    const newShapeIds = new Set<string>();
+    const newStrokeIds = new Set<string>();
+
+    shapes.forEach(s => {
+      const newId = uid();
+      newShapeIds.add(newId);
+      addCanvasShape({
+        boardId: activeBoardId,
+        type: s.type,
+        x1: s.x1 + OFFSET,
+        y1: s.y1 + OFFSET,
+        x2: s.x2 + OFFSET,
+        y2: s.y2 + OFFSET,
+        color: s.color,
+        strokeWidth: s.strokeWidth,
+        fill: s.fill,
+        rotation: s.rotation,
+      });
+    });
+
+    strokes.forEach(s => {
+      const newId = uid();
+      newStrokeIds.add(newId);
+      addDrawingStroke({
+        boardId: activeBoardId,
+        points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]),
+        pressures: s.pressures ? [...s.pressures] : undefined,
+        color: s.color,
+        size: s.size,
+      });
+    });
+
+    // Update clipboard offset for cascading pastes
+    clipboardRef.current = {
+      shapes: shapes.map(s => ({ ...s, x1: s.x1 + OFFSET, y1: s.y1 + OFFSET, x2: s.x2 + OFFSET, y2: s.y2 + OFFSET })),
+      strokes: strokes.map(s => ({ ...s, points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]) })),
+    };
+  }, [activeBoardId, addCanvasShape, addDrawingStroke]);
+
   // Delete all selected items
   const deleteSelected = useCallback(() => {
     selectedShapeIds.forEach(id => removeCanvasShape(id));
@@ -181,6 +241,34 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         e.preventDefault();
         redo();
         return;
+      }
+
+      // Copy (Ctrl+C)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C') && !e.shiftKey) {
+        if (selectedShapeIds.size > 0 || selectedStrokeIds.size > 0) {
+          e.preventDefault();
+          copySelected();
+          return;
+        }
+      }
+
+      // Paste (Ctrl+V)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V') && !e.shiftKey) {
+        if (clipboardRef.current) {
+          e.preventDefault();
+          pasteClipboard();
+          return;
+        }
+      }
+
+      // Duplicate (Ctrl+D)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
+        if (selectedShapeIds.size > 0 || selectedStrokeIds.size > 0) {
+          e.preventDefault();
+          copySelected();
+          pasteClipboard();
+          return;
+        }
       }
 
       if (isInput) return;
@@ -218,7 +306,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); };
-  }, [undo, redo, spaceHeld, activeTool, selectedShapeIds, selectedStrokeIds, deleteSelected, clearSelection]);
+  }, [undo, redo, spaceHeld, activeTool, selectedShapeIds, selectedStrokeIds, deleteSelected, clearSelection, copySelected, pasteClipboard]);
 
   const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), []);
 
@@ -859,6 +947,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : activeTool === 'text' ? 'text'
     : activeTool === 'laser' ? 'none'
     : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
+    : activeTool === 'select' && isMarqueeSelecting.current ? 'crosshair'
     : 'default';
 
   return (
