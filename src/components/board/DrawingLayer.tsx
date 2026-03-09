@@ -70,7 +70,7 @@ function getStrokePath(
 }
 
 function renderShape(
-  shape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string },
+  shape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string; rotation?: number },
   key: string,
   opacity?: number,
 ) {
