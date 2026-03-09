@@ -587,11 +587,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     if ((activeTool === 'hand' && e.button === 0 && e.currentTarget === e.target) || e.button === 1) {
       if (isRotating.current || isResizing.current) return;
       isPanning.current = true;
-      panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+      panStart.current = { x: e.clientX, y: e.clientY, panX: panRef.current.x, panY: panRef.current.y };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings, singleSelectedShapeId, selectedShapeIds, selectedStrokeIds, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, startMultiDrag, clearSelection]);
+  }, [activeTool, screenToCanvas, textSettings, singleSelectedShapeId, selectedShapeIds, selectedStrokeIds, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, startMultiDrag, clearSelection]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
     // Marquee
