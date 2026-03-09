@@ -55,6 +55,15 @@ export default function Dashboard() {
 
   // Auto-award badges based on user activity
   useAutoAwardBadges();
+
+  const completionItems = useMemo(() => [
+    { label: t("profile.country"), done: !!profile?.country },
+    { label: t("profile.fieldOfStudy"), done: !!profile?.field_of_study },
+    { label: t("profile.targetCountries"), done: (profile?.target_countries?.length || 0) > 0 },
+    { label: t("profile.testScores"), done: !!profile?.sat_score || !!profile?.ielts_score },
+  ], [t, profile?.country, profile?.field_of_study, profile?.target_countries, profile?.sat_score, profile?.ielts_score]);
+  const completion = useMemo(() => completionItems.filter(i => i.done).length / completionItems.length * 100, [completionItems]);
+
   if (isLoading) {
     return (
       <Layout>
