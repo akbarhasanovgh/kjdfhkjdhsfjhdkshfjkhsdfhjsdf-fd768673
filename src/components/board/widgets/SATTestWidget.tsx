@@ -40,6 +40,7 @@ function MiniQuestionRunner({
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [selected, setSelected] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
 
   const current = questions[idx];
   const total = questions.length;
