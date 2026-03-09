@@ -28,6 +28,8 @@ import { WidgetType, ShapeType } from '@/types/board';
 import { Pen, X } from 'lucide-react';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
+const uid = () => Math.random().toString(36).slice(2, 10);
+
 const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
   'youtube': YouTubeWidget,
   'notes': NotesWidget,
