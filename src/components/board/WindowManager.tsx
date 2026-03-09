@@ -81,6 +81,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const [shapeSettings, setShapeSettings] = useState<ShapeSettings>({ shapeType: 'rectangle', color: '#262626', strokeWidth: 2, fill: 'none' });
   const [textSettings, setTextSettings] = useState<TextSettings>({ fontSize: 16, fontFamily: 'Inter', color: '', hasBg: false });
   const [currentStroke, setCurrentStroke] = useState<[number, number][] | null>(null);
+  const [currentPressures, setCurrentPressures] = useState<number[] | null>(null);
   const [currentShape, setCurrentShape] = useState<{ type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null>(null);
   const isPanning = useRef(false);
   const isDrawing = useRef(false);
@@ -132,11 +133,18 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [pan, zoom]);
 
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
+    // Only respond to primary button (mouse left / pen contact / touch)
     if (e.button !== 0) return;
+    // For pen/stylus: pressure > 0 means contact; for mouse it's always 0.5
+    // Graphic pads send hover events with pressure=0 — ignore those
+    if (e.pointerType === 'pen' && e.pressure === 0) return;
+
     if (activeTool === 'pen') {
       const pos = screenToCanvas(e.clientX, e.clientY);
+      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
       isDrawing.current = true;
       setCurrentStroke([[pos.x, pos.y]]);
+      setCurrentPressures([pressure]);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault(); e.stopPropagation();
     } else if (activeTool === 'shape') {
@@ -149,9 +157,14 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [activeTool, screenToCanvas, shapeSettings]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
+    // For graphic pads: ignore hover moves (pressure === 0) when not drawing
+    if (e.pointerType === 'pen' && e.pressure === 0 && !isDrawing.current && !isShaping.current) return;
+
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
+      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
       setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : [[pos.x, pos.y]]);
+      setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
@@ -160,7 +173,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleDrawingPointerUp = useCallback(() => {
     if (isDrawing.current && currentStroke && currentStroke.length > 1 && activeBoardId) {
-      addDrawingStroke({ boardId: activeBoardId, points: currentStroke, color: penSettings.color, size: penSettings.size });
+      addDrawingStroke({
+        boardId: activeBoardId,
+        points: currentStroke,
+        pressures: currentPressures || undefined,
+        color: penSettings.color,
+        size: penSettings.size,
+      });
     }
     if (isShaping.current && currentShape && activeBoardId) {
       const dx = Math.abs(currentShape.x2 - currentShape.x1);
@@ -170,8 +189,8 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       }
     }
     isDrawing.current = false; isShaping.current = false;
-    setCurrentStroke(null); setCurrentShape(null);
-  }, [currentStroke, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
+    setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
+  }, [currentStroke, currentPressures, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
 
   const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
     if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
@@ -273,6 +292,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleEraserPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
+    if (e.pointerType === 'pen' && e.pressure === 0) return;
     isErasing.current = true;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const pos = screenToCanvas(e.clientX, e.clientY);
@@ -305,7 +325,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     <div
       ref={containerRef}
       className="flex-1 relative overflow-hidden bg-secondary/30"
-      style={{ cursor: cursorStyle }}
+      style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handleCanvasPointerMove}
@@ -343,19 +363,20 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
       <DrawingLayer
         strokes={boardStrokes} shapes={boardShapes}
-        currentStroke={currentStroke} currentColor={penSettings.color} currentSize={penSettings.size}
+        currentStroke={currentStroke} currentPressures={currentPressures}
+        currentColor={penSettings.color} currentSize={penSettings.size}
         currentShape={currentShape}
         pan={pan} zoom={zoom}
       />
 
       {(activeTool === 'pen' || activeTool === 'shape') && (
-        <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair' }}
+        <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair', touchAction: 'none' }}
           onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
       )}
 
       {activeTool === 'eraser' && (
         <div className="absolute inset-0 z-30"
-          style={{ cursor: 'none' }}
+          style={{ cursor: 'none', touchAction: 'none' }}
           onPointerDown={handleEraserPointerDown}
           onPointerMove={handleEraserPointerMove}
           onPointerUp={handleEraserPointerUp}

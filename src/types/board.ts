@@ -5,6 +5,7 @@ export interface DrawingStroke {
   id: string;
   boardId: string;
   points: [number, number][];
+  pressures?: number[];
   color: string;
   size: number;
 }
