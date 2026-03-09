@@ -68,6 +68,10 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const clearBoardDrawings = useBoardStore(s => s.clearBoardDrawings);
   const addCanvasShape = useBoardStore(s => s.addCanvasShape);
   const removeCanvasShape = useBoardStore(s => s.removeCanvasShape);
+  const undo = useBoardStore(s => s.undo);
+  const redo = useBoardStore(s => s.redo);
+  const canUndo = useBoardStore(s => s._undoStack.length > 0);
+  const canRedo = useBoardStore(s => s._redoStack.length > 0);
 
   const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId), [widgets, activeBoardId]);
   const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId), [drawingStrokes, activeBoardId]);
@@ -89,12 +93,43 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isErasing = useRef(false);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
 
+  // Spacebar temporary hand tool (like tldraw)
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const prevToolRef = useRef<CanvasTool>('select');
+
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName;
+      const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable;
+
+      // Undo/Redo always works
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === 'z') {
+        e.preventDefault();
+        undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'z') || (e.shiftKey && e.key === 'Z'))) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      if (isInput) return;
+
+      // Spacebar = temporary hand tool
+      if (e.key === ' ' && !e.repeat && !spaceHeld) {
+        e.preventDefault();
+        setSpaceHeld(true);
+        prevToolRef.current = activeTool;
+        setActiveTool('hand');
+        return;
+      }
+
+      // Tool shortcuts
       if (e.key === 'v' || e.key === 'V') setActiveTool('select');
+      if (e.key === 'h' || e.key === 'H') setActiveTool('hand');
       if (e.key === 's' || e.key === 'S') setActiveTool('sticky-note');
       if (e.key === 't' || e.key === 'T') setActiveTool('text');
       if (e.key === 'p' || e.key === 'P') setActiveTool('pen');
@@ -102,9 +137,21 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       if (e.key === 'e' || e.key === 'E') setActiveTool('eraser');
       if (e.key === 'Escape') setActiveTool('select');
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, []);
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.key === ' ' && spaceHeld) {
+        setSpaceHeld(false);
+        setActiveTool(prevToolRef.current);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, [undo, redo, spaceHeld, activeTool]);
 
   const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
@@ -132,11 +179,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom };
   }, [pan, zoom]);
 
+  // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
-    // Only respond to primary button (mouse left / pen contact / touch)
     if (e.button !== 0) return;
-    // For pen/stylus: pressure > 0 means contact; for mouse it's always 0.5
-    // Graphic pads send hover events with pressure=0 — ignore those
     if (e.pointerType === 'pen' && e.pressure === 0) return;
 
     if (activeTool === 'pen') {
@@ -157,7 +202,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [activeTool, screenToCanvas, shapeSettings]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
-    // For graphic pads: ignore hover moves (pressure === 0) when not drawing
     if (e.pointerType === 'pen' && e.pressure === 0 && !isDrawing.current && !isShaping.current) return;
 
     if (isDrawing.current) {
@@ -192,24 +236,31 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
   }, [currentStroke, currentPressures, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
 
+  // --- Canvas panning (select tool or hand tool) ---
   const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
     if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
+
+    // Placement tools (sticky-note, text)
     if (PLACEMENT_TOOLS.has(activeTool) && e.button === 0 && e.currentTarget === e.target) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       const type: WidgetType = activeTool as WidgetType;
       const store = useBoardStore.getState();
-      const uid = Math.random().toString(36).slice(2, 10);
+      const id = Math.random().toString(36).slice(2, 10);
       const textW = Math.max(240, textSettings.fontSize * 15);
       const textH = Math.max(48, Math.round(textSettings.fontSize * 1.6));
       const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: textW, h: textH };
       const config = type === 'text' ? { textConfig: { fontSize: textSettings.fontSize, fontFamily: textSettings.fontFamily, color: textSettings.color, hasBg: textSettings.hasBg } } : {};
+      const widget = { id, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config };
       useBoardStore.setState(s => ({
-        widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config }],
+        widgets: [...s.widgets, widget],
         maxZIndex: s.maxZIndex + 1,
       }));
+      store.pushUndo({ type: 'addWidget', widget });
       return;
     }
-    if (e.button === 1 || (e.button === 0 && e.currentTarget === e.target && activeTool === 'select')) {
+
+    // Hand tool always pans, select pans on empty canvas, middle-click always pans
+    if (activeTool === 'hand' || e.button === 1 || (e.button === 0 && e.currentTarget === e.target && activeTool === 'select')) {
       isPanning.current = true;
       panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -240,6 +291,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleClearDrawings = useCallback(() => { if (activeBoardId) clearBoardDrawings(activeBoardId); }, [activeBoardId, clearBoardDrawings]);
 
+  // --- Eraser ---
   const ERASER_RADIUS = 12;
 
   const distToSegment = useCallback((px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
@@ -252,7 +304,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const eraseAtPoint = useCallback((canvasX: number, canvasY: number) => {
     const r = ERASER_RADIUS / zoom;
-    // Check strokes
     for (const stroke of boardStrokes) {
       for (let i = 0; i < stroke.points.length - 1; i++) {
         const [x1, y1] = stroke.points[i];
@@ -269,7 +320,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         }
       }
     }
-    // Check shapes
     for (const shape of boardShapes) {
       const cx = (shape.x1 + shape.x2) / 2;
       const cy = (shape.y1 + shape.y2) / 2;
@@ -279,7 +329,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         removeCanvasShape(shape.id);
       }
     }
-    // Check text & sticky-note widgets
     const removeWidget = useBoardStore.getState().removeWidget;
     for (const w of boardWidgets) {
       if (w.type === 'text' || w.type === 'sticky-note') {
@@ -319,7 +368,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const isEmpty = boardWidgets.length === 0 && boardStrokes.length === 0 && boardShapes.length === 0;
 
-  const cursorStyle = activeTool === 'pen' ? 'crosshair' : activeTool === 'eraser' ? 'none' : activeTool === 'shape' ? 'crosshair' : activeTool === 'sticky-note' ? 'crosshair' : activeTool === 'text' ? 'text' : 'default';
+  const cursorStyle = activeTool === 'pen' ? 'crosshair'
+    : activeTool === 'eraser' ? 'none'
+    : activeTool === 'shape' ? 'crosshair'
+    : activeTool === 'sticky-note' ? 'crosshair'
+    : activeTool === 'text' ? 'text'
+    : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
+    : 'default';
 
   return (
     <div
@@ -331,6 +386,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
     >
+      {/* Dot grid */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -340,6 +396,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         }}
       />
 
+      {/* Widget layer */}
       <div
         className="absolute origin-top-left"
         style={{
@@ -361,6 +418,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         })}
       </div>
 
+      {/* Drawing layer */}
       <DrawingLayer
         strokes={boardStrokes} shapes={boardShapes}
         currentStroke={currentStroke} currentPressures={currentPressures}
@@ -369,11 +427,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         pan={pan} zoom={zoom}
       />
 
+      {/* Drawing/shape overlay */}
       {(activeTool === 'pen' || activeTool === 'shape') && (
         <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair', touchAction: 'none' }}
           onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
       )}
 
+      {/* Eraser overlay */}
       {activeTool === 'eraser' && (
         <div className="absolute inset-0 z-30"
           style={{ cursor: 'none', touchAction: 'none' }}
@@ -386,7 +446,24 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         </div>
       )}
 
-      {!hiddenUI && <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} textSettings={textSettings} onTextSettingsChange={setTextSettings} onClearDrawings={handleClearDrawings} />}
+      {/* Toolbar & controls */}
+      {!hiddenUI && (
+        <CanvasToolbar
+          activeTool={activeTool}
+          onToolChange={setActiveTool}
+          penSettings={penSettings}
+          onPenSettingsChange={setPenSettings}
+          shapeSettings={shapeSettings}
+          onShapeSettingsChange={setShapeSettings}
+          textSettings={textSettings}
+          onTextSettingsChange={setTextSettings}
+          onClearDrawings={handleClearDrawings}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={undo}
+          onRedo={redo}
+        />
+      )}
       {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />}
       {isEmpty && !hiddenUI && <EmptyBoard />}
     </div>
