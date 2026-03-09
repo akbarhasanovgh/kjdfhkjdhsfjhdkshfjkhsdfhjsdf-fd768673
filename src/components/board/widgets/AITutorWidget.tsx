@@ -1,33 +1,163 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
-import { Send, Loader2, Sparkles, GraduationCap, User } from 'lucide-react';
+import { Send, Loader2, Sparkles, GraduationCap, User, Image as ImageIcon, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 
+type WikiImage = {
+  term: string;
+  url: string;
+  title: string;
+  description?: string;
+};
+
 const STARTERS = [
   "What is gravity?",
   "How do fractions work?",
-  "Why is the sky blue?",
-  "Explain photosynthesis simply",
+  "Explain mitosis step by step",
+  "What is photosynthesis?",
 ];
 
-/** Renders markdown with KaTeX math support */
-function MathAwareMarkdown({ content }: { content: string }) {
+// Cache to avoid refetching the same Wikipedia images
+const wikiImageCache = new Map<string, WikiImage | null>();
+
+async function fetchWikiImage(searchTerm: string): Promise<WikiImage | null> {
+  const key = searchTerm.toLowerCase().trim();
+  if (wikiImageCache.has(key)) return wikiImageCache.get(key) || null;
+
+  try {
+    // Use Wikipedia API to get page summary with thumbnail
+    const res = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchTerm)}`,
+      { headers: { 'Accept': 'application/json' } }
+    );
+    if (!res.ok) {
+      wikiImageCache.set(key, null);
+      return null;
+    }
+    const data = await res.json();
+    const imgUrl = data.thumbnail?.source || data.originalimage?.source;
+    if (!imgUrl) {
+      wikiImageCache.set(key, null);
+      return null;
+    }
+    // Get higher res version by modifying thumbnail URL
+    const highRes = imgUrl.replace(/\/\d+px-/, '/400px-');
+    const result: WikiImage = {
+      term: searchTerm,
+      url: highRes || imgUrl,
+      title: data.title || searchTerm,
+      description: data.description || data.extract_html?.slice(0, 100),
+    };
+    wikiImageCache.set(key, result);
+    return result;
+  } catch {
+    wikiImageCache.set(key, null);
+    return null;
+  }
+}
+
+/** Extract [VISUAL:term] markers from text */
+function extractVisualMarkers(text: string): string[] {
+  const regex = /\[VISUAL:([^\]]+)\]/g;
+  const terms: string[] = [];
+  let match;
+  while ((match = regex.exec(text)) !== null) {
+    terms.push(match[1].trim());
+  }
+  return terms;
+}
+
+/** Remove [VISUAL:term] markers from text for clean display */
+function removeVisualMarkers(text: string): string {
+  return text.replace(/\[VISUAL:[^\]]+\]\n?/g, '');
+}
+
+/** Inline image component for Wikipedia visuals */
+function WikiVisual({ term }: { term: string }) {
+  const [image, setImage] = useState<WikiImage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchWikiImage(term).then(img => {
+      if (!cancelled) {
+        setImage(img);
+        setLoading(false);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [term]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground py-1">
+        <Loader2 className="h-3 w-3 animate-spin" />
+        <span>Loading visual...</span>
+      </div>
+    );
+  }
+
+  if (!image) return null;
+
   return (
-    <ReactMarkdown
-      components={{
-        p: ({ children }) => <p>{renderChildrenWithMath(children)}</p>,
-        li: ({ children }) => <li>{renderChildrenWithMath(children)}</li>,
-        strong: ({ children }) => <strong>{renderChildrenWithMath(children)}</strong>,
-        em: ({ children }) => <em>{renderChildrenWithMath(children)}</em>,
-        td: ({ children }) => <td>{renderChildrenWithMath(children)}</td>,
-        th: ({ children }) => <th>{renderChildrenWithMath(children)}</th>,
-      }}
-    >
-      {content}
-    </ReactMarkdown>
+    <div className="my-2">
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="group relative rounded-lg overflow-hidden border border-border/50 hover:border-primary/30 transition-all w-full"
+      >
+        <img
+          src={image.url}
+          alt={image.title}
+          className={`w-full object-cover transition-all ${expanded ? 'max-h-[400px]' : 'max-h-[140px]'}`}
+          loading="lazy"
+        />
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-1.5">
+          <div className="flex items-center gap-1">
+            <ImageIcon className="h-2.5 w-2.5 text-white/80" />
+            <span className="text-[9px] text-white/90 font-medium truncate">{image.title}</span>
+          </div>
+          <span className="text-[8px] text-white/60">Wikipedia · tap to {expanded ? 'collapse' : 'expand'}</span>
+        </div>
+      </button>
+    </div>
+  );
+}
+
+/** Renders markdown with KaTeX math support and visual markers */
+function MathAwareMarkdown({ content }: { content: string }) {
+  const visualTerms = extractVisualMarkers(content);
+  const cleanContent = removeVisualMarkers(content);
+
+  // Split content by visual marker positions to interleave images
+  const parts = content.split(/\[VISUAL:[^\]]+\]\n?/);
+  const markers = extractVisualMarkers(content);
+
+  return (
+    <>
+      {parts.map((part, i) => (
+        <div key={i}>
+          {part.trim() && (
+            <ReactMarkdown
+              components={{
+                p: ({ children }) => <p>{renderChildrenWithMath(children)}</p>,
+                li: ({ children }) => <li>{renderChildrenWithMath(children)}</li>,
+                strong: ({ children }) => <strong>{renderChildrenWithMath(children)}</strong>,
+                em: ({ children }) => <em>{renderChildrenWithMath(children)}</em>,
+                td: ({ children }) => <td>{renderChildrenWithMath(children)}</td>,
+                th: ({ children }) => <th>{renderChildrenWithMath(children)}</th>,
+              }}
+            >
+              {part.trim()}
+            </ReactMarkdown>
+          )}
+          {markers[i] && <WikiVisual term={markers[i]} />}
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -114,7 +244,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
             <div className="text-center">
               <p className="text-sm font-bold text-foreground mb-1">AI Tutor</p>
               <p className="text-xs text-muted-foreground max-w-[220px]">
-                Ask me anything! I'll explain it step by step, like your favorite teacher 🎓
+                Ask me anything! I'll explain with step-by-step visuals 🎓📸
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-[300px]">
@@ -148,7 +278,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   <Sparkles className="h-3 w-3 text-primary" />
                 </div>
                 <div className="bg-muted/30 rounded-xl rounded-tl-sm px-3 py-2 max-w-[85%]">
-                  <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-sm prose-headings:font-bold prose-p:text-xs prose-li:text-xs prose-p:text-muted-foreground prose-li:text-muted-foreground">
+                  <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-sm prose-headings:font-bold prose-p:text-xs prose-li:text-xs prose-p:text-muted-foreground prose-li:text-muted-foreground prose-img:rounded-lg">
                     <MathAwareMarkdown content={msg.content} />
                   </div>
                 </div>
