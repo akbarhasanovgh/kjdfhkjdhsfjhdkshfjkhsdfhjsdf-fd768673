@@ -59,6 +59,28 @@ async function fetchWikiImage(searchTerm: string): Promise<WikiImage | null> {
   }
 }
 
+/** Preprocess AI output to fix common LaTeX delimiter issues */
+function fixLatexDelimiters(text: string): string {
+  // Fix bare [ math ] blocks (no backslash) - but NOT [VISUAL:...] markers
+  // Match [ ... ] on its own line containing LaTeX commands
+  let fixed = text.replace(
+    /(?:^|\n)\s*\[\s*((?:[^[\]]*(?:\\[a-zA-Z]+|[_^{}]|\\frac|\\text|\\rightarrow|\\cdot|\\left|\\right))[^\]]*)\s*\]\s*(?:\n|$)/gm,
+    (match, math) => {
+      if (match.includes('VISUAL:')) return match;
+      return `\n\\[${math.trim()}\\]\n`;
+    }
+  );
+  // Also fix inline ( math ) that should be \( math \) - containing LaTeX commands
+  fixed = fixed.replace(
+    /(?<![\\])\(\s*((?:[^()]*(?:\\[a-zA-Z]+|[_^{}]))[^()]*)\s*\)(?![:])/g,
+    (match, math) => {
+      if (/^[^\\]*$/.test(math) && !/[_^{}]/.test(math)) return match;
+      return `\\(${math.trim()}\\)`;
+    }
+  );
+  return fixed;
+}
+
 /** Extract [VISUAL:term] markers from text */
 function extractVisualMarkers(text: string): string[] {
   const regex = /\[VISUAL:([^\]]+)\]/g;
