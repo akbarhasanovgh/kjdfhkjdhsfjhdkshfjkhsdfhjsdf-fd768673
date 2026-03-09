@@ -17,6 +17,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'sat-test', icon: GraduationCap, title: 'SAT Test', desc: 'College Board savollarini yeching' },
   { type: 'phet', icon: Atom, title: 'PhET', desc: 'Interaktiv fan simulyatsiyalari' },
   { type: 'periodic-table', icon: FlaskConical, title: 'Davriy jadval', desc: 'Barcha 118 element' },
+  { type: 'dictionary', icon: BookA, title: 'Lug\'at', desc: 'So\'z tarjimasi, talaffuz, sinonimlar' },
 ];
 
 interface AddWidgetModalProps {
