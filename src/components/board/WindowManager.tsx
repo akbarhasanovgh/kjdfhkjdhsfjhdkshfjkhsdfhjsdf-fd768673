@@ -56,6 +56,7 @@ export function WindowManager() {
   const isPanning = useRef(false);
   const isDrawing = useRef(false);
   const isShaping = useRef(false);
+  const isErasing = useRef(false);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
 
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
