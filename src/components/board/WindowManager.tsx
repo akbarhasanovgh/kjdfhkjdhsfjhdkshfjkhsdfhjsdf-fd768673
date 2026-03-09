@@ -407,7 +407,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       }}
       onPointerUp={(e) => {
         if (penMode && e.pointerType === 'touch') return;
-        handleCanvasPointerUp(e);
+        handleCanvasPointerUp();
       }}
     >
       {/* Pen mode banner */}
