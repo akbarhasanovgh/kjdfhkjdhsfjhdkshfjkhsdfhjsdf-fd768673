@@ -362,13 +362,14 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
       <DrawingLayer
         strokes={boardStrokes} shapes={boardShapes}
-        currentStroke={currentStroke} currentColor={penSettings.color} currentSize={penSettings.size}
+        currentStroke={currentStroke} currentPressures={currentPressures}
+        currentColor={penSettings.color} currentSize={penSettings.size}
         currentShape={currentShape}
         pan={pan} zoom={zoom}
       />
 
       {(activeTool === 'pen' || activeTool === 'shape') && (
-        <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair' }}
+        <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair', touchAction: 'none' }}
           onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
       )}
 
