@@ -20,6 +20,47 @@ const SUGGESTED = [
   "Basics of quantum mechanics",
 ];
 
+/** Renders markdown but processes text nodes through MathRenderer for LaTeX support */
+function MathAwareMarkdown({ content }: { content: string }) {
+  return (
+    <ReactMarkdown
+      components={{
+        p: ({ children }) => <p>{renderChildrenWithMath(children)}</p>,
+        li: ({ children }) => <li>{renderChildrenWithMath(children)}</li>,
+        strong: ({ children }) => <strong>{renderChildrenWithMath(children)}</strong>,
+        em: ({ children }) => <em>{renderChildrenWithMath(children)}</em>,
+        td: ({ children }) => <td>{renderChildrenWithMath(children)}</td>,
+        th: ({ children }) => <th>{renderChildrenWithMath(children)}</th>,
+      }}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+}
+
+function renderChildrenWithMath(children: React.ReactNode): React.ReactNode {
+  if (!children) return children;
+  if (typeof children === 'string') {
+    // Check if string contains any LaTeX-like patterns
+    if (/\\[(\[]|\\[)\]]|\$/.test(children)) {
+      return <MathRenderer text={children} />;
+    }
+    return children;
+  }
+  if (Array.isArray(children)) {
+    return children.map((child, i) => {
+      if (typeof child === 'string') {
+        if (/\\[(\[]|\\[)\]]|\$/.test(child)) {
+          return <MathRenderer key={i} text={child} />;
+        }
+        return child;
+      }
+      return child;
+    });
+  }
+  return children;
+}
+
 export function AISearchWidget({ widgetId }: { widgetId: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
