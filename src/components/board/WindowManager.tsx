@@ -93,7 +93,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isDrawing = useRef(false);
   const isShaping = useRef(false);
   const isErasing = useRef(false);
+  const isRotating = useRef(false);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
+  const rotationStart = useRef({ angle: 0, shapeRotation: 0 });
+  const rotationShapeRef = useRef<{ cx: number; cy: number } | null>(null);
 
   // Spacebar temporary hand tool (like tldraw)
   const [spaceHeld, setSpaceHeld] = useState(false);
