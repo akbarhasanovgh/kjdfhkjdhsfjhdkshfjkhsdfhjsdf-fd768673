@@ -223,6 +223,31 @@ export function DrawingLayer({
           />
         ))}
 
+        {/* Selected stroke highlight */}
+        {selectedStrokeId && (() => {
+          const stroke = strokes.find(s => s.id === selectedStrokeId);
+          if (!stroke) return null;
+          const pts = stroke.points;
+          if (pts.length < 2) return null;
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (const [px, py] of pts) {
+            if (px < minX) minX = px;
+            if (py < minY) minY = py;
+            if (px > maxX) maxX = px;
+            if (py > maxY) maxY = py;
+          }
+          const pad = stroke.size + 8;
+          return (
+            <rect
+              x={minX - pad} y={minY - pad}
+              width={maxX - minX + pad * 2} height={maxY - minY + pad * 2}
+              fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+              strokeDasharray={`${4 / zoom}`}
+              rx={4 / zoom}
+            />
+          );
+        })()}
+
         {/* Current stroke being drawn */}
         {currentStrokePath && (
           <path
