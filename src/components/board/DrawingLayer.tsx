@@ -90,7 +90,40 @@ function renderShape(
 
   switch (type) {
     case 'rectangle':
-      return <rect key={key} x={minX} y={minY} width={w} height={h} rx={2} {...commonProps} />;
+      return <rect key={key} x={minX} y={minY} width={w} height={h} {...commonProps} />;
+    case 'circle':
+      return <ellipse key={key} cx={minX + w / 2} cy={minY + h / 2} rx={w / 2} ry={h / 2} {...commonProps} />;
+    case 'diamond': {
+      const cx = minX + w / 2, cy = minY + h / 2;
+      const d = `M ${cx} ${minY} L ${minX + w} ${cy} L ${cx} ${minY + h} L ${minX} ${cy} Z`;
+      return <path key={key} d={d} {...commonProps} />;
+    }
+    case 'triangle': {
+      const cx = minX + w / 2;
+      const d = `M ${cx} ${minY} L ${minX + w} ${minY + h} L ${minX} ${minY + h} Z`;
+      return <path key={key} d={d} {...commonProps} />;
+    }
+    case 'star': {
+      const cx = minX + w / 2, cy = minY + h / 2;
+      const outerR = Math.min(w, h) / 2, innerR = outerR * 0.4;
+      const pts: string[] = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (Math.PI / 2) * -1 + (Math.PI / 5) * i;
+        pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
+      }
+      return <polygon key={key} points={pts.join(' ')} {...commonProps} />;
+    }
+    case 'hexagon': {
+      const cx = minX + w / 2, cy = minY + h / 2;
+      const r = Math.min(w, h) / 2;
+      const pts: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 6;
+        pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
+      }
+      return <polygon key={key} points={pts.join(' ')} {...commonProps} />;
+    }
     case 'circle':
       return <ellipse key={key} cx={minX + w / 2} cy={minY + h / 2} rx={w / 2} ry={h / 2} {...commonProps} />;
     case 'line':

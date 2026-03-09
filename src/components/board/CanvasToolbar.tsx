@@ -142,7 +142,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                     ))}
                   </div>
                 </div>
-                {(shapeSettings.shapeType === 'rectangle' || shapeSettings.shapeType === 'circle') && (
+                {!['line', 'arrow'].includes(shapeSettings.shapeType) && (
                   <div>
                     <p className="text-[11px] font-semibold text-muted-foreground mb-2">To'ldirish</p>
                     <div className="flex gap-1.5 flex-wrap">
