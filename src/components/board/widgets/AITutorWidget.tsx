@@ -151,12 +151,12 @@ function WikiVisual({ term }: { term: string }) {
 
 /** Renders markdown with KaTeX math support and visual markers */
 function MathAwareMarkdown({ content }: { content: string }) {
-  const visualTerms = extractVisualMarkers(content);
-  const cleanContent = removeVisualMarkers(content);
+  // Fix LaTeX delimiters before processing
+  const fixedContent = fixLatexDelimiters(content);
 
   // Split content by visual marker positions to interleave images
-  const parts = content.split(/\[VISUAL:[^\]]+\]\n?/);
-  const markers = extractVisualMarkers(content);
+  const parts = fixedContent.split(/\[VISUAL:[^\]]+\]\n?/);
+  const markers = extractVisualMarkers(fixedContent);
 
   return (
     <>
