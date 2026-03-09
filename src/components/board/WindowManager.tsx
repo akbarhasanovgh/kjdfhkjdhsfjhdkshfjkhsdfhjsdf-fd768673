@@ -447,6 +447,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, boardShapes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    // Shape dragging
+    if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const ds = dragShapeStart.current;
+      const dx = pos.x - ds.x;
+      const dy = pos.y - ds.y;
+      updateCanvasShape(selectedShapeId, { x1: ds.x1 + dx, y1: ds.y1 + dy, x2: ds.x2 + dx, y2: ds.y2 + dy });
+      return;
+    }
+
     // Resize
     if (isResizing.current && selectedShapeId && resizeOrigShape.current !== null) {
       const pos = screenToCanvas(e.clientX, e.clientY);
