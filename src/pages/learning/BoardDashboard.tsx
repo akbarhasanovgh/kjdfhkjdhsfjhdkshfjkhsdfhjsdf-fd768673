@@ -4,7 +4,7 @@ import { useBoardStore } from '@/stores/boardStore';
 import { Plus, Trash2, Layout as LayoutIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import Layout from '@/components/Layout';
+import { Layout } from '@/components/Layout';
 import { useSEO } from '@/hooks/useSEO';
 
 export default function BoardDashboard() {
