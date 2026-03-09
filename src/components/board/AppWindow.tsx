@@ -1,7 +1,7 @@
 import { Rnd } from 'react-rnd';
 import { useBoardStore } from '@/stores/boardStore';
 import { WidgetInstance } from '@/types/board';
-import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer } from 'lucide-react';
+import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { motion } from 'framer-motion';
 
@@ -12,6 +12,7 @@ const ICONS: Record<string, typeof Youtube> = {
   'sticky-note': StickyNote,
   'text': Type,
   'pomodoro': Timer,
+  'pdf': FileType,
 };
 
 const TITLES: Record<string, string> = {
@@ -21,6 +22,7 @@ const TITLES: Record<string, string> = {
   'sticky-note': 'Stiker',
   'text': 'Matn',
   'pomodoro': 'Pomodoro',
+  'pdf': 'PDF',
 };
 
 interface AppWindowProps {

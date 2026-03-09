@@ -12,6 +12,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'text': { w: 240, h: 48 },
   'pomodoro': { w: 280, h: 400 },
   'sat-test': { w: 480, h: 550 },
+  'pdf': { w: 500, h: 600 },
 };
 
 export type BoardTheme = 'light' | 'dark';
