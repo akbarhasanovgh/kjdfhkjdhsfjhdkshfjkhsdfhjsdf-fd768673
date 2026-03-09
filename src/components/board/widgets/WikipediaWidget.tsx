@@ -49,6 +49,8 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     setImages([]);
     setSuggestions([]);
     setExpandedSections(new Set([0]));
+    setAllSectionsLoaded(false);
+    setAllSectionsMeta([]);
 
     try {
       // Fetch page summary
