@@ -62,7 +62,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
         },
       });
     } catch {
-      upsert('\n\n⚠️ Ulanib bo\'lmadi.');
+      upsert('\n\n⚠️ Connection failed.');
       setIsLoading(false);
     }
   }, [mode, isLoading]);
