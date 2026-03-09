@@ -7,7 +7,7 @@ interface KhanSection {
   id: string;
   label: string;
   url: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string; style?: CSSProperties }>;
   desc: string;
   color: string;
 }
