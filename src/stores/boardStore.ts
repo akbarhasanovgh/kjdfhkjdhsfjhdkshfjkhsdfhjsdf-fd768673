@@ -270,6 +270,12 @@ export const useBoardStore = create<BoardState>()(
         if (shape) get().pushUndo({ type: 'removeShape', shape });
         set(s => ({ canvasShapes: s.canvasShapes.filter(sh => sh.id !== id) }));
       },
+      updateCanvasShape: (id, updates) => {
+        const shape = get().canvasShapes.find(s => s.id === id);
+        if (!shape) return;
+        const updated = { ...shape, ...updates };
+        set(s => ({ canvasShapes: s.canvasShapes.map(sh => sh.id === id ? updated : sh) }));
+      },
 
       setBoardTheme: (theme) => set({ boardTheme: theme }),
       toggleBoardTheme: () => set(s => ({ boardTheme: s.boardTheme === 'light' ? 'dark' : 'light' })),
