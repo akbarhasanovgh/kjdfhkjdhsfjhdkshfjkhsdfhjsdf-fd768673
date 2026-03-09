@@ -264,6 +264,12 @@ export const useBoardStore = create<BoardState>()(
         if (stroke) get().pushUndo({ type: 'removeStroke', stroke });
         set(s => ({ drawingStrokes: s.drawingStrokes.filter(d => d.id !== id) }));
       },
+      updateDrawingStroke: (id, updates) => {
+        const stroke = get().drawingStrokes.find(s => s.id === id);
+        if (!stroke) return;
+        const updated = { ...stroke, ...updates };
+        set(s => ({ drawingStrokes: s.drawingStrokes.map(d => d.id === id ? updated : d) }));
+      },
       clearBoardDrawings: (boardId) => set(s => ({ drawingStrokes: s.drawingStrokes.filter(d => d.boardId !== boardId) })),
 
       addCanvasShape: (shape) => {
