@@ -375,7 +375,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
       {activeTool === 'eraser' && (
         <div className="absolute inset-0 z-30"
-          style={{ cursor: 'none' }}
+          style={{ cursor: 'none', touchAction: 'none' }}
           onPointerDown={handleEraserPointerDown}
           onPointerMove={handleEraserPointerMove}
           onPointerUp={handleEraserPointerUp}
