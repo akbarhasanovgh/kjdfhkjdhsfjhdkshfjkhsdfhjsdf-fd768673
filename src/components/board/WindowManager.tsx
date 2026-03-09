@@ -18,6 +18,7 @@ import { WikipediaWidget } from '@/components/board/widgets/WikipediaWidget';
 import { PhETWidget } from '@/components/board/widgets/PhETWidget';
 import { PeriodicTableWidget } from '@/components/board/widgets/PeriodicTableWidget';
 import { DictionaryWidget } from '@/components/board/widgets/DictionaryWidget';
+import { FlashcardWidget } from '@/components/board/widgets/FlashcardWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
