@@ -99,6 +99,20 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isRotating = useRef(false);
   const isResizing = useRef(false);
 
+  // Stable refs for pan/zoom to avoid callback recreation
+  const panRef = useRef(pan);
+  panRef.current = pan;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+
+  // rAF throttle ref for pointer moves
+  const rafId = useRef<number>(0);
+
+  // Ref-based stroke accumulation during drawing (avoids setState per point)
+  const strokeRef = useRef<[number, number][]>([]);
+  const pressureRef = useRef<number[]>([]);
+  const strokeFlushTimer = useRef<number>(0);
+
   // Multi-selection state
   const [selectedShapeIds, setSelectedShapeIds] = useState<Set<string>>(EMPTY_SET);
   const [selectedStrokeIds, setSelectedStrokeIds] = useState<Set<string>>(EMPTY_SET);
