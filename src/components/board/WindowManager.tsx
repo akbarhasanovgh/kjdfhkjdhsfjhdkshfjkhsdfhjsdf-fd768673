@@ -155,8 +155,9 @@ export function WindowManager() {
       const store = useBoardStore.getState();
       const uid = Math.random().toString(36).slice(2, 10);
       const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: 240, h: 48 };
+      const config = type === 'text' ? { textConfig: { fontSize: textSettings.fontSize, fontFamily: textSettings.fontFamily, color: textSettings.color, hasBg: textSettings.hasBg } } : {};
       useBoardStore.setState(s => ({
-        widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config: {} }],
+        widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config }],
         maxZIndex: s.maxZIndex + 1,
       }));
       return;
