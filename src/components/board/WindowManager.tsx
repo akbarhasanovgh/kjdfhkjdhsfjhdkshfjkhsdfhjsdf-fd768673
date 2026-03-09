@@ -2,7 +2,7 @@ import { useBoardStore } from '@/stores/boardStore';
 import { AppWindow } from './AppWindow';
 import { EmptyBoard } from './EmptyBoard';
 import { CanvasControls } from './CanvasControls';
-import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings } from './CanvasToolbar';
+import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings, TextSettings } from './CanvasToolbar';
 import { DrawingLayer } from './DrawingLayer';
 import { YouTubeWidget } from '@/components/board/widgets/YouTubeWidget';
 import { NotesWidget } from '@/components/board/widgets/NotesWidget';
