@@ -1,7 +1,7 @@
 import { Rnd } from 'react-rnd';
 import { useBoardStore } from '@/stores/boardStore';
 import { WidgetInstance } from '@/types/board';
-import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType, Search, BookOpen } from 'lucide-react';
+import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType, Search, BookOpen, Globe2 } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { motion } from 'framer-motion';
 
