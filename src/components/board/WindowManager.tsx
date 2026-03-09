@@ -95,6 +95,8 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isErasing = useRef(false);
   const isRotating = useRef(false);
   const isResizing = useRef(false);
+  const isDraggingShape = useRef(false);
+  const dragShapeStart = useRef<{ x: number; y: number; x1: number; y1: number; x2: number; y2: number } | null>(null);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
   const rotationStart = useRef({ angle: 0, shapeRotation: 0 });
@@ -397,10 +399,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         }
       }
 
-      // Check shape click
+      // Check shape click → start drag
       const hitId = hitTestShape(pos.x, pos.y);
       if (hitId) {
         setSelectedShapeId(hitId);
+        const shape = boardShapes.find(s => s.id === hitId);
+        if (shape) {
+          isDraggingShape.current = true;
+          dragShapeStart.current = { x: pos.x, y: pos.y, x1: shape.x1, y1: shape.y1, x2: shape.x2, y2: shape.y2 };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }
         e.preventDefault();
         return;
       }
@@ -439,6 +447,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, boardShapes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    // Shape dragging
+    if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const ds = dragShapeStart.current;
+      const dx = pos.x - ds.x;
+      const dy = pos.y - ds.y;
+      updateCanvasShape(selectedShapeId, { x1: ds.x1 + dx, y1: ds.y1 + dy, x2: ds.x2 + dx, y2: ds.y2 + dy });
+      return;
+    }
+
     // Resize
     if (isResizing.current && selectedShapeId && resizeOrigShape.current !== null) {
       const pos = screenToCanvas(e.clientX, e.clientY);
@@ -506,6 +524,17 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [screenToCanvas, selectedShapeId, updateCanvasShape, boardShapes]);
 
   const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
+    if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
+      const shape = boardShapes.find(s => s.id === selectedShapeId);
+      if (shape) {
+        const ds = dragShapeStart.current;
+        const oldShape = { ...shape, x1: ds.x1, y1: ds.y1, x2: ds.x2, y2: ds.y2 };
+        useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
+      }
+      isDraggingShape.current = false;
+      dragShapeStart.current = null;
+      return;
+    }
     if (isResizing.current && selectedShapeId) {
       const shape = boardShapes.find(s => s.id === selectedShapeId);
       if (shape && resizeOrigShape.current) {
