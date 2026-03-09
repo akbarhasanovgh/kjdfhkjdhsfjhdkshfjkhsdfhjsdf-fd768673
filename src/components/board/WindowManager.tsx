@@ -311,6 +311,40 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return Math.hypot(canvasX - worldX, canvasY - worldY) < hitR;
   }, [boardShapes, zoom]);
 
+  // --- Resize handle hit test ---
+  // corners: 0=TL, 1=TR, 2=BR, 3=BL
+  const hitTestResizeHandle = useCallback((canvasX: number, canvasY: number, shapeId: string): number => {
+    const shape = boardShapes.find(s => s.id === shapeId);
+    if (!shape) return -1;
+    const sx = Math.min(shape.x1, shape.x2);
+    const sy = Math.min(shape.y1, shape.y2);
+    const sw = Math.abs(shape.x2 - shape.x1);
+    const sh = Math.abs(shape.y2 - shape.y1);
+    const cx = sx + sw / 2;
+    const cy = sy + sh / 2;
+    const rot = -(shape.rotation || 0);
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const dx = canvasX - cx;
+    const dy = canvasY - cy;
+    const localX = cx + dx * cos - dy * sin;
+    const localY = cy + dx * sin + dy * cos;
+    const pad = 6;
+    const hitR = 10 / zoom;
+    const corners = [
+      [sx - pad, sy - pad],
+      [sx + sw + pad, sy - pad],
+      [sx + sw + pad, sy + sh + pad],
+      [sx - pad, sy + sh + pad],
+    ];
+    for (let i = 0; i < corners.length; i++) {
+      if (Math.abs(localX - corners[i][0]) < hitR && Math.abs(localY - corners[i][1]) < hitR) {
+        return i;
+      }
+    }
+    return -1;
+  }, [boardShapes, zoom]);
+
   // --- Canvas panning (select tool or hand tool) ---
   const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
     if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
