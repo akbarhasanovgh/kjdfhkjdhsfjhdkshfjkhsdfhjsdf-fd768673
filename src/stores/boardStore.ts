@@ -33,6 +33,7 @@ export type BoardTheme = 'light' | 'dark';
 type UndoAction =
   | { type: 'addStroke'; stroke: DrawingStroke }
   | { type: 'removeStroke'; stroke: DrawingStroke }
+  | { type: 'updateStroke'; from: DrawingStroke; to: DrawingStroke }
   | { type: 'addShape'; shape: CanvasShape }
   | { type: 'removeShape'; shape: CanvasShape }
   | { type: 'updateShape'; from: CanvasShape; to: CanvasShape }
