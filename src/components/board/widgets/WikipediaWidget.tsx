@@ -32,6 +32,11 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [imagesLoading, setImagesLoading] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set([0]));
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [lightboxImg, setLightboxImg] = useState<{ url: string; title: string } | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState(0);
+  const [allSectionsLoaded, setAllSectionsLoaded] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [allSectionsMeta, setAllSectionsMeta] = useState<any[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
