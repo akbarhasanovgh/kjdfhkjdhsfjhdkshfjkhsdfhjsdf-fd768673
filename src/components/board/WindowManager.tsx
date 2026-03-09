@@ -189,12 +189,71 @@ export function WindowManager() {
 
   const handleClearDrawings = useCallback(() => { if (activeBoardId) clearBoardDrawings(activeBoardId); }, [activeBoardId, clearBoardDrawings]);
 
+  const ERASER_RADIUS = 12;
+
+  const distToSegment = useCallback((px: number, py: number, ax: number, ay: number, bx: number, by: number) => {
+    const dx = bx - ax, dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - ax, py - ay);
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }, []);
+
+  const eraseAtPoint = useCallback((canvasX: number, canvasY: number) => {
+    const r = ERASER_RADIUS / zoom;
+    // Check strokes
+    for (const stroke of boardStrokes) {
+      for (let i = 0; i < stroke.points.length - 1; i++) {
+        const [x1, y1] = stroke.points[i];
+        const [x2, y2] = stroke.points[i + 1];
+        if (distToSegment(canvasX, canvasY, x1, y1, x2, y2) < r + stroke.size / 2) {
+          removeDrawingStroke(stroke.id);
+          break;
+        }
+      }
+      if (stroke.points.length === 1) {
+        const [x1, y1] = stroke.points[0];
+        if (Math.hypot(canvasX - x1, canvasY - y1) < r) {
+          removeDrawingStroke(stroke.id);
+        }
+      }
+    }
+    // Check shapes
+    for (const shape of boardShapes) {
+      const cx = (shape.x1 + shape.x2) / 2;
+      const cy = (shape.y1 + shape.y2) / 2;
+      const hw = Math.abs(shape.x2 - shape.x1) / 2 + r;
+      const hh = Math.abs(shape.y2 - shape.y1) / 2 + r;
+      if (Math.abs(canvasX - cx) < hw && Math.abs(canvasY - cy) < hh) {
+        removeCanvasShape(shape.id);
+      }
+    }
+  }, [zoom, boardStrokes, boardShapes, removeDrawingStroke, removeCanvasShape, distToSegment]);
+
+  const handleEraserPointerDown = useCallback((e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    isErasing.current = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const pos = screenToCanvas(e.clientX, e.clientY);
+    eraseAtPoint(pos.x, pos.y);
+    e.preventDefault(); e.stopPropagation();
+  }, [screenToCanvas, eraseAtPoint]);
+
+  const handleEraserPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isErasing.current) return;
+    const pos = screenToCanvas(e.clientX, e.clientY);
+    eraseAtPoint(pos.x, pos.y);
+  }, [screenToCanvas, eraseAtPoint]);
+
+  const handleEraserPointerUp = useCallback(() => {
+    isErasing.current = false;
+  }, []);
+
   if (!activeBoardId) return <div className="flex-1 bg-background" />;
 
   const isEmpty = boardWidgets.length === 0 && boardStrokes.length === 0 && boardShapes.length === 0;
-  const isOverlayTool = activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape';
 
-  const cursorStyle = activeTool === 'pen' ? 'crosshair' : activeTool === 'eraser' ? 'pointer' : activeTool === 'shape' ? 'crosshair' : activeTool === 'sticky-note' ? 'crosshair' : activeTool === 'text' ? 'text' : 'default';
+  const cursorStyle = activeTool === 'pen' ? 'crosshair' : activeTool === 'eraser' ? 'none' : activeTool === 'shape' ? 'crosshair' : activeTool === 'sticky-note' ? 'crosshair' : activeTool === 'text' ? 'text' : 'default';
 
   return (
     <div
