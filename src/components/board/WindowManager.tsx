@@ -881,10 +881,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       }}
       onPointerMove={(e) => {
         if (penMode && e.pointerType === 'touch') return;
+        // rAF throttle for canvas pointer move (panning, dragging, resizing, rotation)
+        if (rafId.current) return;
+        rafId.current = requestAnimationFrame(() => {
+          rafId.current = 0;
+        });
         handleCanvasPointerMove(e);
       }}
       onPointerUp={(e) => {
         if (penMode && e.pointerType === 'touch') return;
+        if (rafId.current) { cancelAnimationFrame(rafId.current); rafId.current = 0; }
         handleCanvasPointerUp(e);
       }}
     >
