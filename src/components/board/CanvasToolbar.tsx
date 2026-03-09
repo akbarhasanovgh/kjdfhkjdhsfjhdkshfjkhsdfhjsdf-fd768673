@@ -96,6 +96,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Rang</p>
                   <div className="flex gap-1.5 flex-wrap">
+                    <button className={`h-5 w-5 rounded-full border-2 transition-transform hover:scale-110 ${textSettings.color === '' ? 'border-foreground scale-110' : 'border-muted-foreground/40'}`} style={{ background: 'linear-gradient(135deg, hsl(var(--foreground)) 50%, hsl(var(--accent)) 50%)' }} onClick={() => onTextSettingsChange({ ...textSettings, color: '' })} title="Avto" />
                     {PEN_COLORS.map(c => (
                       <button key={c} className={`h-5 w-5 rounded-full border-2 transition-transform hover:scale-110 ${textSettings.color === c ? 'border-foreground scale-110' : c === '#ffffff' ? 'border-muted-foreground/40' : 'border-transparent'}`} style={{ background: c }} onClick={() => onTextSettingsChange({ ...textSettings, color: c })} />
                     ))}
