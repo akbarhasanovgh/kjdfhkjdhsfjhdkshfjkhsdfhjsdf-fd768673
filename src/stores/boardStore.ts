@@ -18,6 +18,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'wikipedia': { w: 460, h: 550 },
   'phet': { w: 560, h: 500 },
   'periodic-table': { w: 680, h: 480 },
+  'dictionary': { w: 380, h: 480 },
 };
 
 export type BoardTheme = 'light' | 'dark';
