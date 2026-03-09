@@ -597,6 +597,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         currentColor={penSettings.color} currentSize={penSettings.size}
         currentShape={currentShape}
         pan={pan} zoom={zoom}
+        selectedShapeId={activeTool === 'select' ? selectedShapeId : null}
       />
 
       {/* Drawing/shape overlay */}
