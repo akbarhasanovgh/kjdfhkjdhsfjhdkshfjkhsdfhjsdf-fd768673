@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 
-export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape';
+export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape' | 'laser';
 
 export interface PenSettings { color: string; size: number; }
 export interface ShapeSettings { shapeType: ShapeType; color: string; strokeWidth: number; fill: string; }
