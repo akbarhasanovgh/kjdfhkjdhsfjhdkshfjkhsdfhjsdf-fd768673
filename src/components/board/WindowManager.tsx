@@ -387,10 +387,49 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       className="flex-1 relative overflow-hidden bg-secondary/30"
       style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
-      onPointerDown={handleCanvasPointerDown}
-      onPointerMove={handleCanvasPointerMove}
-      onPointerUp={handleCanvasPointerUp}
+      onPointerDown={(e) => {
+        // Auto-detect pen/stylus input and enter pen mode
+        if (e.pointerType === 'pen' && !penMode && e.pressure > 0) {
+          setPenMode(true);
+          penModeToolRef.current = activeTool;
+          setActiveTool('pen');
+        }
+        // In pen mode, block non-pen touch input (palm rejection)
+        if (penMode && e.pointerType === 'touch') {
+          e.preventDefault();
+          return;
+        }
+        handleCanvasPointerDown(e);
+      }}
+      onPointerMove={(e) => {
+        if (penMode && e.pointerType === 'touch') return;
+        handleCanvasPointerMove(e);
+      }}
+      onPointerUp={(e) => {
+        if (penMode && e.pointerType === 'touch') return;
+        handleCanvasPointerUp(e);
+      }}
     >
+      {/* Pen mode banner */}
+      {penMode && !hiddenUI && (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-primary/95 text-primary-foreground px-4 py-2 rounded-xl shadow-2xl backdrop-blur-xl border border-primary-foreground/10"
+          style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.3)' }}>
+          <Pen className="h-4 w-4" />
+          <span className="text-sm font-semibold">Pero rejimi</span>
+          <span className="text-xs opacity-70">Stylus aniqlandi — barmoq bilan surish, pero bilan chizish</span>
+          <button
+            onClick={() => {
+              setPenMode(false);
+              setActiveTool(penModeToolRef.current);
+            }}
+            className="ml-2 flex items-center gap-1.5 px-3 py-1 rounded-lg bg-primary-foreground/15 hover:bg-primary-foreground/25 transition-colors text-xs font-semibold"
+          >
+            <X className="h-3 w-3" />
+            Chiqish
+          </button>
+        </div>
+      )}
+
       {/* Dot grid */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -435,16 +474,37 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       {/* Drawing/shape overlay */}
       {(activeTool === 'pen' || activeTool === 'shape') && (
         <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair', touchAction: 'none' }}
-          onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
+          onPointerDown={(e) => {
+            if (penMode && e.pointerType === 'touch') { e.preventDefault(); return; }
+            handleDrawingPointerDown(e);
+          }}
+          onPointerMove={(e) => {
+            if (penMode && e.pointerType === 'touch') return;
+            handleDrawingPointerMove(e);
+          }}
+          onPointerUp={(e) => {
+            if (penMode && e.pointerType === 'touch') return;
+            handleDrawingPointerUp();
+          }}
+        />
       )}
 
       {/* Eraser overlay */}
       {activeTool === 'eraser' && (
         <div className="absolute inset-0 z-30"
           style={{ cursor: 'none', touchAction: 'none' }}
-          onPointerDown={handleEraserPointerDown}
-          onPointerMove={handleEraserPointerMove}
-          onPointerUp={handleEraserPointerUp}
+          onPointerDown={(e) => {
+            if (penMode && e.pointerType === 'touch') { e.preventDefault(); return; }
+            handleEraserPointerDown(e);
+          }}
+          onPointerMove={(e) => {
+            if (penMode && e.pointerType === 'touch') return;
+            handleEraserPointerMove(e);
+          }}
+          onPointerUp={(e) => {
+            if (penMode && e.pointerType === 'touch') return;
+            handleEraserPointerUp();
+          }}
         >
           <div className="pointer-events-none fixed w-6 h-6 rounded-full border-2 border-destructive bg-destructive/20 -translate-x-1/2 -translate-y-1/2"
             style={{ left: 'var(--eraser-x, -100px)', top: 'var(--eraser-y, -100px)' }} id="eraser-cursor" />
