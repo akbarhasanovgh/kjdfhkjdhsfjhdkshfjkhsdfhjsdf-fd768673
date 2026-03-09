@@ -195,7 +195,6 @@ function MiniQuestionRunner({
 
 export function SATTestWidget({ widgetId }: { widgetId: string }) {
   const config = useBoardStore((s) => s.widgets.find((w) => w.id === widgetId)?.config || {});
-  const updateConfig = useBoardStore((s) => s.updateWidgetConfig);
 
   const [phase, setPhase] = useState<Phase>(config.testSection ? "select" : "select");
   const [testSection, setTestSection] = useState<"rw" | "math">(config.testSection || "rw");
