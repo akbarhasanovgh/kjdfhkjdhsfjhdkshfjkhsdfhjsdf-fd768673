@@ -576,7 +576,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     }
     if (!isPanning.current) return;
     setPan({ x: panStart.current.panX + (e.clientX - panStart.current.x), y: panStart.current.panY + (e.clientY - panStart.current.y) });
-  }, [screenToCanvas, selectedShapeId, updateCanvasShape, boardShapes]);
+  }, [screenToCanvas, selectedShapeId, selectedStrokeId, updateCanvasShape, updateDrawingStroke, boardShapes]);
 
   const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
     if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
