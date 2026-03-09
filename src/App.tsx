@@ -28,6 +28,8 @@ const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
 const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
+const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
+const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -122,6 +124,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/courses" element={<SuspenseWrapper><CoursesPage /></SuspenseWrapper>} />
+      <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />

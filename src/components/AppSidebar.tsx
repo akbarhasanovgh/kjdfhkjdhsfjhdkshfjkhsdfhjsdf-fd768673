@@ -16,6 +16,7 @@ import {
   Gamepad2,
   ArrowUpRight,
   BookOpen,
+  PenTool,
 } from "lucide-react";
 import {
   Sidebar,
@@ -62,6 +63,7 @@ export function AppSidebar() {
     { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: BookOpen },
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
     { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: Notebook },
+    { title: "Doska", url: "/learning/board", icon: PenTool },
   ];
 
   const interactiveItems = [
