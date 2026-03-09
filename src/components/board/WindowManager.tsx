@@ -836,6 +836,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         currentShape={currentShape}
         pan={pan} zoom={zoom}
         selectedShapeId={activeTool === 'select' ? selectedShapeId : null}
+        selectedStrokeId={activeTool === 'select' ? selectedStrokeId : null}
       />
 
       {/* Drawing/shape overlay */}
