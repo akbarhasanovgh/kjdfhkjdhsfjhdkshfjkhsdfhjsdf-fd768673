@@ -16,6 +16,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'ai-search': { w: 420, h: 500 },
   'ai-tutor': { w: 420, h: 520 },
   'wikipedia': { w: 460, h: 550 },
+  'phet': { w: 560, h: 500 },
 };
 
 export type BoardTheme = 'light' | 'dark';
