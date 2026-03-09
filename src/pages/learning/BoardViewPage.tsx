@@ -5,7 +5,6 @@ import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
 import { Plus, ArrowLeft, Sun, Moon } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export default function BoardViewPage() {
   const { boardId } = useParams<{ boardId: string }>();
@@ -16,6 +15,17 @@ export default function BoardViewPage() {
   const boardTheme = useBoardStore(s => s.boardTheme);
   const toggleBoardTheme = useBoardStore(s => s.toggleBoardTheme);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
+
+  // Apply theme class to html element so portaled components (dialogs, popovers) also get themed
+  useEffect(() => {
+    const html = document.documentElement;
+    if (boardTheme === 'dark') {
+      html.classList.add('board-dark');
+    } else {
+      html.classList.remove('board-dark');
+    }
+    return () => { html.classList.remove('board-dark'); };
+  }, [boardTheme]);
 
   useEffect(() => {
     if (boardId) setActiveBoard(boardId);
@@ -32,9 +42,9 @@ export default function BoardViewPage() {
   if (!board) return null;
 
   return (
-    <div className={cn("h-screen flex flex-col overflow-hidden bg-background", boardTheme === 'dark' && 'board-dark')}>
+    <div className="h-screen flex flex-col overflow-hidden bg-background">
       {/* Top bar */}
-      <div className="h-12 border-b-2 border-foreground flex items-center justify-between px-4 shrink-0 bg-background">
+      <div className="h-12 border-b-2 border-foreground/20 flex items-center justify-between px-4 shrink-0 bg-background">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/learning/board')} className="text-muted-foreground hover:text-foreground transition-colors p-1 hover:bg-secondary">
             <ArrowLeft className="h-4 w-4" />

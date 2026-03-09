@@ -534,27 +534,31 @@
   }
 }
 
-/* Board Dark Theme - scoped to .board-dark */
-.board-dark {
-  --background: 0 0% 8%;
-  --foreground: 0 0% 93%;
-  --card: 0 0% 11%;
-  --card-foreground: 0 0% 93%;
-  --popover: 0 0% 11%;
-  --popover-foreground: 0 0% 93%;
-  --primary: 0 0% 93%;
-  --primary-foreground: 0 0% 8%;
-  --secondary: 0 0% 15%;
-  --secondary-foreground: 0 0% 93%;
-  --muted: 0 0% 18%;
-  --muted-foreground: 0 0% 55%;
+/* Board Dark Theme - applied to html element for full coverage including portals */
+html.board-dark,
+html.board-dark body {
+  --background: 220 15% 10%;
+  --foreground: 220 10% 90%;
+  --card: 220 15% 13%;
+  --card-foreground: 220 10% 90%;
+  --popover: 220 15% 14%;
+  --popover-foreground: 220 10% 90%;
+  --primary: 220 10% 88%;
+  --primary-foreground: 220 15% 10%;
+  --secondary: 220 12% 18%;
+  --secondary-foreground: 220 10% 85%;
+  --muted: 220 10% 22%;
+  --muted-foreground: 220 8% 55%;
   --accent: 25 95% 53%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 55%;
   --destructive-foreground: 0 0% 100%;
-  --border: 0 0% 20%;
-  --input: 0 0% 20%;
+  --border: 220 10% 22%;
+  --input: 220 10% 22%;
   --ring: 25 95% 53%;
+  --sidebar-background: 220 15% 10%;
+  --sidebar-foreground: 220 10% 90%;
+  --sidebar-border: 220 10% 22%;
 }
 
 @layer components {
