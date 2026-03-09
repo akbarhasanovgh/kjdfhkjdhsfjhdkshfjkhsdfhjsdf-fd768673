@@ -20,6 +20,9 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'periodic-table': { w: 680, h: 480 },
   'dictionary': { w: 380, h: 480 },
   'flashcards': { w: 380, h: 500 },
+  'geogebra': { w: 600, h: 500 },
+  'desmos': { w: 560, h: 480 },
+  'khan-academy': { w: 600, h: 550 },
 };
 
 export type BoardTheme = 'light' | 'dark';

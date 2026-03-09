@@ -41,6 +41,9 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'periodic-table': PeriodicTableWidget,
   'dictionary': DictionaryWidget,
   'flashcards': FlashcardWidget,
+  'geogebra': GeoGebraWidget,
+  'desmos': DesmosWidget,
+  'khan-academy': KhanAcademyWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
