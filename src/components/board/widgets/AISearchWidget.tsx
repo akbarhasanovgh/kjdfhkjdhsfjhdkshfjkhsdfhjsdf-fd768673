@@ -125,11 +125,11 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Sparkles className="h-3 w-3 text-primary" />
                   <span className="text-[10px] uppercase tracking-wider font-medium text-primary/70">
-                    {MODES.find(m => m.id === mode)?.label || 'Tadqiqot'}
+                    {MODES.find(m => m.id === mode)?.label || 'Research'}
                   </span>
                 </div>
                 <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-sm prose-headings:font-bold prose-p:text-xs prose-li:text-xs prose-p:text-muted-foreground prose-li:text-muted-foreground">
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  <MathAwareMarkdown content={msg.content} />
                 </div>
               </div>
             )}
