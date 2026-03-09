@@ -26,7 +26,7 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
   const [knownWords, setKnownWords] = useState<Set<string>>(
     new Set(widget?.config?.knownWords || [])
   );
-
+  const [importing, setImporting] = useState(false);
   // Fetch words
   useEffect(() => {
     const fetchWords = async () => {
