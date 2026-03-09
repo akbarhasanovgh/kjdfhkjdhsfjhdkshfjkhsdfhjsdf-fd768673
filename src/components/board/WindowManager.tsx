@@ -249,9 +249,101 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
   }, [currentStroke, currentPressures, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
 
+  // --- Shape hit test ---
+  const hitTestShape = useCallback((canvasX: number, canvasY: number) => {
+    // Check shapes in reverse order (top shapes first)
+    for (let i = boardShapes.length - 1; i >= 0; i--) {
+      const shape = boardShapes[i];
+      const sx = Math.min(shape.x1, shape.x2);
+      const sy = Math.min(shape.y1, shape.y2);
+      const sw = Math.abs(shape.x2 - shape.x1);
+      const sh = Math.abs(shape.y2 - shape.y1);
+      // For rotated shapes, transform click point into shape's local space
+      const cx = sx + sw / 2;
+      const cy = sy + sh / 2;
+      const rot = -(shape.rotation || 0);
+      const cos = Math.cos(rot);
+      const sin = Math.sin(rot);
+      const dx = canvasX - cx;
+      const dy = canvasY - cy;
+      const localX = cx + dx * cos - dy * sin;
+      const localY = cy + dx * sin + dy * cos;
+      const pad = 8;
+      if (localX >= sx - pad && localX <= sx + sw + pad && localY >= sy - pad && localY <= sy + sh + pad) {
+        return shape.id;
+      }
+    }
+    return null;
+  }, [boardShapes]);
+
+  // --- Rotation handle hit test ---
+  const hitTestRotationHandle = useCallback((canvasX: number, canvasY: number, shapeId: string) => {
+    const shape = boardShapes.find(s => s.id === shapeId);
+    if (!shape) return false;
+    const sx = Math.min(shape.x1, shape.x2);
+    const sy = Math.min(shape.y1, shape.y2);
+    const sw = Math.abs(shape.x2 - shape.x1);
+    const sh = Math.abs(shape.y2 - shape.y1);
+    const cx = sx + sw / 2;
+    const cy = sy + sh / 2;
+    const rot = shape.rotation || 0;
+    const pad = 6;
+    const rotHandleOffset = 28;
+    // Rotation handle position in shape's local space
+    const handleLocalX = cx;
+    const handleLocalY = sy - pad - rotHandleOffset;
+    // Transform to world space
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const dx = handleLocalX - cx;
+    const dy = handleLocalY - cy;
+    const worldX = cx + dx * cos - dy * sin;
+    const worldY = cy + dx * sin + dy * cos;
+    const hitR = 12 / zoom;
+    return Math.hypot(canvasX - worldX, canvasY - worldY) < hitR;
+  }, [boardShapes, zoom]);
+
   // --- Canvas panning (select tool or hand tool) ---
   const handleCanvasPointerDown = useCallback((e: React.PointerEvent) => {
     if (activeTool === 'pen' || activeTool === 'eraser' || activeTool === 'shape') return;
+
+    // Select mode: check rotation handle first, then shape selection
+    if (activeTool === 'select' && e.button === 0 && e.currentTarget === e.target) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      
+      // Check rotation handle on selected shape
+      if (selectedShapeId && hitTestRotationHandle(pos.x, pos.y, selectedShapeId)) {
+        const shape = boardShapes.find(s => s.id === selectedShapeId);
+        if (shape) {
+          isRotating.current = true;
+          const sx = Math.min(shape.x1, shape.x2);
+          const sy = Math.min(shape.y1, shape.y2);
+          const sw = Math.abs(shape.x2 - shape.x1);
+          const sh = Math.abs(shape.y2 - shape.y1);
+          const cx = sx + sw / 2;
+          const cy = sy + sh / 2;
+          rotationShapeRef.current = { cx, cy };
+          rotationStart.current = {
+            angle: Math.atan2(pos.y - cy, pos.x - cx),
+            shapeRotation: shape.rotation || 0,
+          };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          e.preventDefault();
+          return;
+        }
+      }
+
+      // Check shape click
+      const hitId = hitTestShape(pos.x, pos.y);
+      if (hitId) {
+        setSelectedShapeId(hitId);
+        e.preventDefault();
+        return;
+      }
+      
+      // Clicked empty space - deselect
+      setSelectedShapeId(null);
+    }
 
     // Placement tools (sticky-note, text)
     if (PLACEMENT_TOOLS.has(activeTool) && e.button === 0 && e.currentTarget === e.target) {
@@ -274,19 +366,47 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
     // Hand tool always pans, select pans on empty canvas, middle-click always pans
     if (activeTool === 'hand' || e.button === 1 || (e.button === 0 && e.currentTarget === e.target && activeTool === 'select')) {
+      if (isRotating.current) return;
       isPanning.current = true;
       panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings]);
+  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestShape, boardShapes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    if (isRotating.current && rotationShapeRef.current && selectedShapeId) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const { cx, cy } = rotationShapeRef.current;
+      const currentAngle = Math.atan2(pos.y - cy, pos.x - cx);
+      const deltaAngle = currentAngle - rotationStart.current.angle;
+      let newRotation = rotationStart.current.shapeRotation + deltaAngle;
+      // Snap to 15° increments when holding shift
+      if (e.shiftKey) {
+        const snap = Math.PI / 12; // 15 degrees
+        newRotation = Math.round(newRotation / snap) * snap;
+      }
+      updateCanvasShape(selectedShapeId, { rotation: newRotation });
+      return;
+    }
     if (!isPanning.current) return;
     setPan({ x: panStart.current.panX + (e.clientX - panStart.current.x), y: panStart.current.panY + (e.clientY - panStart.current.y) });
-  }, []);
+  }, [screenToCanvas, selectedShapeId, updateCanvasShape]);
 
-  const handleCanvasPointerUp = useCallback(() => { isPanning.current = false; }, []);
+  const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
+    if (isRotating.current && selectedShapeId) {
+      // Push undo for rotation
+      const shape = boardShapes.find(s => s.id === selectedShapeId);
+      if (shape) {
+        const oldShape = { ...shape, rotation: rotationStart.current.shapeRotation };
+        useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
+      }
+      isRotating.current = false;
+      rotationShapeRef.current = null;
+      return;
+    }
+    isPanning.current = false;
+  }, [selectedShapeId, boardShapes]);
 
   const handleZoomIn = useCallback(() => setZoom(z => clampZoom(z + ZOOM_STEP)), []);
   const handleZoomOut = useCallback(() => setZoom(z => clampZoom(z - ZOOM_STEP)), []);
