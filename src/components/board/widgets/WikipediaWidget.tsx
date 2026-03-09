@@ -32,7 +32,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [imagesLoading, setImagesLoading] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set([0]));
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [lightboxImg, setLightboxImg] = useState<{ url: string; title: string } | null>(null);
+  const [lightboxImg, setLightboxImg] = useState<WikiImage | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState(0);
   const [allSectionsLoaded, setAllSectionsLoaded] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
