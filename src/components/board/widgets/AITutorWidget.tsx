@@ -183,10 +183,20 @@ function MathAwareMarkdown({ content }: { content: string }) {
   );
 }
 
+function hasMathContent(text: string): boolean {
+  // Check for standard delimiters: \( \) \[ \] $ $$
+  if (/\\[(\[]|\\[)\]]|\$/.test(text)) return true;
+  // Check for bare [math] blocks containing LaTeX commands
+  if (/\[[^\[\]]*\\[a-zA-Z]+[^\[\]]*\]/.test(text)) return true;
+  // Check for bare LaTeX commands with ^ or _ (like x^2, a_n)
+  if (/\\[a-zA-Z]+/.test(text)) return true;
+  return false;
+}
+
 function renderChildrenWithMath(children: React.ReactNode): React.ReactNode {
   if (!children) return children;
   if (typeof children === 'string') {
-    if (/\\[(\[]|\\[)\]]|\$/.test(children)) {
+    if (hasMathContent(children)) {
       return <MathRenderer text={children} />;
     }
     return children;
@@ -194,7 +204,7 @@ function renderChildrenWithMath(children: React.ReactNode): React.ReactNode {
   if (Array.isArray(children)) {
     return children.map((child, i) => {
       if (typeof child === 'string') {
-        if (/\\[(\[]|\\[)\]]|\$/.test(child)) {
+        if (hasMathContent(child)) {
           return <MathRenderer key={i} text={child} />;
         }
         return child;
