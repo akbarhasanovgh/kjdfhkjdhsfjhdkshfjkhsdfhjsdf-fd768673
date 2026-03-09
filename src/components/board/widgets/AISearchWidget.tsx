@@ -139,7 +139,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
         {isLoading && messages[messages.length - 1]?.role === 'user' && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="h-3 w-3 animate-spin text-primary" />
-            <span>Tadqiq qilinmoqda...</span>
+            <span>Researching...</span>
           </div>
         )}
       </div>
