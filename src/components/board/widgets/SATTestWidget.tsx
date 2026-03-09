@@ -116,7 +116,12 @@ function MiniQuestionRunner({
           <Button variant="ghost" size="sm" onClick={() => idx > 0 && goTo(idx - 1)} disabled={idx === 0} className="h-6 w-6 p-0">
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
-          <span className="text-xs font-black">{idx + 1}/{total}</span>
+          <button
+            onClick={() => setShowGrid(!showGrid)}
+            className="px-2 py-0.5 bg-foreground text-background text-xs font-black hover:bg-foreground/90 transition-colors"
+          >
+            {idx + 1}<span className="text-background/50">/{total}</span>
+          </button>
           <Button variant="ghost" size="sm" onClick={() => idx < total - 1 && goTo(idx + 1)} disabled={idx === total - 1} className="h-6 w-6 p-0">
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
@@ -125,6 +130,37 @@ function MiniQuestionRunner({
           <Badge variant="outline" className="text-[9px] font-bold uppercase">{current.difficulty}</Badge>
         )}
       </div>
+
+      {/* Question grid */}
+      {showGrid && (
+        <div className="border-b border-foreground/10 bg-secondary/50 p-2 shrink-0">
+          <ScrollArea className="max-h-32">
+            <div className="grid grid-cols-10 gap-1">
+              {questions.map((q, i) => {
+                const answered = answers[i] !== undefined;
+                const isCorrect = checked.has(i) && answers[i] === q.correct_answer;
+                const isWrong = checked.has(i) && answers[i] !== q.correct_answer;
+                return (
+                  <button
+                    key={i}
+                    onClick={() => goTo(i)}
+                    className={cn(
+                      "w-full aspect-square text-[9px] font-bold border transition-all",
+                      i === idx && "ring-2 ring-primary",
+                      isCorrect && "bg-green-brand text-white border-green-brand",
+                      isWrong && "bg-destructive text-white border-destructive",
+                      !checked.has(i) && answered && "bg-primary text-primary-foreground border-primary",
+                      !answered && !checked.has(i) && "bg-background border-foreground/20 hover:border-foreground/50"
+                    )}
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        </div>
+      )}
 
       {/* Content */}
       <ScrollArea className="flex-1 min-h-0">
