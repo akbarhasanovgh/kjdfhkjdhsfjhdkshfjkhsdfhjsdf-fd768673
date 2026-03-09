@@ -145,7 +145,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       if (e.key === 'p' || e.key === 'P') setActiveTool('pen');
       if (e.key === 'r' || e.key === 'R') setActiveTool('shape');
       if (e.key === 'e' || e.key === 'E') setActiveTool('eraser');
-      if (e.key === 'Escape') setActiveTool('select');
+      if (e.key === 'Escape') { setActiveTool('select'); setSelectedShapeId(null); }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedShapeId) {
+        removeCanvasShape(selectedShapeId);
+        setSelectedShapeId(null);
+      }
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
