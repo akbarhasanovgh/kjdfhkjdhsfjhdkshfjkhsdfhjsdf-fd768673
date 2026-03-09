@@ -154,7 +154,9 @@ export function WindowManager() {
       const type: WidgetType = activeTool as WidgetType;
       const store = useBoardStore.getState();
       const uid = Math.random().toString(36).slice(2, 10);
-      const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: 240, h: 48 };
+      const textW = Math.max(240, textSettings.fontSize * 15);
+      const textH = Math.max(48, Math.round(textSettings.fontSize * 1.6));
+      const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: textW, h: textH };
       const config = type === 'text' ? { textConfig: { fontSize: textSettings.fontSize, fontFamily: textSettings.fontFamily, color: textSettings.color, hasBg: textSettings.hasBg } } : {};
       useBoardStore.setState(s => ({
         widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config }],
