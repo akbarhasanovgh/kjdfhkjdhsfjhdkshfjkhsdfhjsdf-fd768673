@@ -165,6 +165,7 @@ function renderShape(
   }
 
   return wrapRotation(shapeEl);
+}
 
 interface DrawingLayerProps {
   strokes: DrawingStroke[];
