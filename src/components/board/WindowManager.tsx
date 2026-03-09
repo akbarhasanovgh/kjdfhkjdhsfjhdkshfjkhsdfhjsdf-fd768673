@@ -165,7 +165,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [undo, redo, spaceHeld, activeTool]);
+  }, [undo, redo, spaceHeld, activeTool, selectedShapeId, removeCanvasShape]);
 
   const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
