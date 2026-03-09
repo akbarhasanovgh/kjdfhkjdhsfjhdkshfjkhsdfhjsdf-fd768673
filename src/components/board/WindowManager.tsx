@@ -66,6 +66,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const canvasShapes = useBoardStore(s => s.canvasShapes);
   const addDrawingStroke = useBoardStore(s => s.addDrawingStroke);
   const removeDrawingStroke = useBoardStore(s => s.removeDrawingStroke);
+  const updateDrawingStroke = useBoardStore(s => s.updateDrawingStroke);
   const clearBoardDrawings = useBoardStore(s => s.clearBoardDrawings);
   const addCanvasShape = useBoardStore(s => s.addCanvasShape);
   const removeCanvasShape = useBoardStore(s => s.removeCanvasShape);
