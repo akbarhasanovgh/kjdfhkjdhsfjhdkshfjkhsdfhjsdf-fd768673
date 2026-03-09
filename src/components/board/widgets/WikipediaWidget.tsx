@@ -291,7 +291,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
 
             {/* Summary */}
             <div className="text-xs text-muted-foreground leading-relaxed">
-              {page.extract}
+              <MathRenderer text={page.extract} />
             </div>
 
             {/* Image gallery */}
