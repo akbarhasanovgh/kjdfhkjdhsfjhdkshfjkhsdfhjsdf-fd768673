@@ -524,6 +524,17 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [screenToCanvas, selectedShapeId, updateCanvasShape, boardShapes]);
 
   const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
+    if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
+      const shape = boardShapes.find(s => s.id === selectedShapeId);
+      if (shape) {
+        const ds = dragShapeStart.current;
+        const oldShape = { ...shape, x1: ds.x1, y1: ds.y1, x2: ds.x2, y2: ds.y2 };
+        useBoardStore.getState().pushUndo({ type: 'updateShape', from: oldShape, to: shape });
+      }
+      isDraggingShape.current = false;
+      dragShapeStart.current = null;
+      return;
+    }
     if (isResizing.current && selectedShapeId) {
       const shape = boardShapes.find(s => s.id === selectedShapeId);
       if (shape && resizeOrigShape.current) {
