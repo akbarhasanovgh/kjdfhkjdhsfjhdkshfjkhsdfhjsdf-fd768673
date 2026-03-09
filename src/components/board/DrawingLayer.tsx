@@ -95,23 +95,26 @@ function renderShape(
     return <g key={key} transform={`rotate(${rot * 180 / Math.PI} ${cx} ${cy})`}>{el}</g>;
   };
 
+  let shapeEl: JSX.Element | null = null;
+
   switch (type) {
     case 'rectangle':
-      return <rect key={key} x={minX} y={minY} width={w} height={h} {...commonProps} />;
+      shapeEl = <rect x={minX} y={minY} width={w} height={h} {...commonProps} />;
+      break;
     case 'circle':
-      return <ellipse key={key} cx={minX + w / 2} cy={minY + h / 2} rx={w / 2} ry={h / 2} {...commonProps} />;
+      shapeEl = <ellipse cx={cx} cy={cy} rx={w / 2} ry={h / 2} {...commonProps} />;
+      break;
     case 'diamond': {
-      const cx = minX + w / 2, cy = minY + h / 2;
       const d = `M ${cx} ${minY} L ${minX + w} ${cy} L ${cx} ${minY + h} L ${minX} ${cy} Z`;
-      return <path key={key} d={d} {...commonProps} />;
+      shapeEl = <path d={d} {...commonProps} />;
+      break;
     }
     case 'triangle': {
-      const cx = minX + w / 2;
       const d = `M ${cx} ${minY} L ${minX + w} ${minY + h} L ${minX} ${minY + h} Z`;
-      return <path key={key} d={d} {...commonProps} />;
+      shapeEl = <path d={d} {...commonProps} />;
+      break;
     }
     case 'star': {
-      const cx = minX + w / 2, cy = minY + h / 2;
       const outerR = Math.min(w, h) / 2, innerR = outerR * 0.4;
       const pts: string[] = [];
       for (let i = 0; i < 10; i++) {
@@ -119,22 +122,22 @@ function renderShape(
         const angle = (Math.PI / 2) * -1 + (Math.PI / 5) * i;
         pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
       }
-      return <polygon key={key} points={pts.join(' ')} {...commonProps} />;
+      shapeEl = <polygon points={pts.join(' ')} {...commonProps} />;
+      break;
     }
     case 'hexagon': {
-      const cx = minX + w / 2, cy = minY + h / 2;
       const r = Math.min(w, h) / 2;
       const pts: string[] = [];
       for (let i = 0; i < 6; i++) {
         const angle = (Math.PI / 3) * i - Math.PI / 6;
         pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
       }
-      return <polygon key={key} points={pts.join(' ')} {...commonProps} />;
+      shapeEl = <polygon points={pts.join(' ')} {...commonProps} />;
+      break;
     }
-    case 'circle':
-      return <ellipse key={key} cx={minX + w / 2} cy={minY + h / 2} rx={w / 2} ry={h / 2} {...commonProps} />;
     case 'line':
-      return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} {...commonProps} fill="none" />;
+      shapeEl = <line x1={x1} y1={y1} x2={x2} y2={y2} {...commonProps} fill="none" />;
+      break;
     case 'arrow': {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -145,8 +148,8 @@ function renderShape(
       const uy = dy / len;
       const px = -uy;
       const py = ux;
-      return (
-        <g key={key} {...commonProps}>
+      shapeEl = (
+        <g {...commonProps}>
           <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={strokeWidth} fill="none" strokeLinecap="round" />
           <polygon
             points={`${x2},${y2} ${x2 - ux * headLen + px * headLen * 0.4},${y2 - uy * headLen + py * headLen * 0.4} ${x2 - ux * headLen - px * headLen * 0.4},${y2 - uy * headLen - py * headLen * 0.4}`}
@@ -155,11 +158,13 @@ function renderShape(
           />
         </g>
       );
+      break;
     }
     default:
       return null;
   }
-}
+
+  return wrapRotation(shapeEl);
 
 interface DrawingLayerProps {
   strokes: DrawingStroke[];
