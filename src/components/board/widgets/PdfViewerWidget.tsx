@@ -2,9 +2,15 @@ import { useBoardStore } from '@/stores/boardStore';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { FileUp, ExternalLink, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, FileText, Presentation, File } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import * as pdfjsLib from 'pdfjs-dist';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+// Dynamic import to avoid bundling 4.4MB pdfjs-dist in main chunk
+let pdfjsLib: typeof import('pdfjs-dist') | null = null;
+const getPdfjs = async () => {
+  if (!pdfjsLib) {
+    pdfjsLib = await import('pdfjs-dist');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+  }
+  return pdfjsLib;
+};
 
 type DocType = 'pdf' | 'pptx' | 'docx' | 'ppt' | 'doc' | 'unknown';
 

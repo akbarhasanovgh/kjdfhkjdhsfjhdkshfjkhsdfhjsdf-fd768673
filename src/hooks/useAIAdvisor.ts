@@ -42,8 +42,8 @@ export function useAIAdvisor(profile: Profile | null) {
         throw new Error("Not authenticated");
       }
 
-      // COST OPTIMIZATION: Only send last 10 messages to reduce token usage
-      const recentMessages = messages.slice(-10);
+      // COST OPTIMIZATION: Only send last 5 messages to reduce token usage
+      const recentMessages = messages.slice(-5);
       
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-advisor`, {
         method: "POST",
