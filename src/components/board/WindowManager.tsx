@@ -160,12 +160,63 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     setSelectedStrokeIds(EMPTY_SET);
   }, []);
 
-  // Delete all selected items
-  const deleteSelected = useCallback(() => {
-    selectedShapeIds.forEach(id => removeCanvasShape(id));
-    selectedStrokeIds.forEach(id => removeDrawingStroke(id));
-    clearSelection();
-  }, [selectedShapeIds, selectedStrokeIds, removeCanvasShape, removeDrawingStroke, clearSelection]);
+  // Clipboard for copy/paste
+  const clipboardRef = useRef<{
+    shapes: CanvasShape[];
+    strokes: DrawingStroke[];
+  } | null>(null);
+
+  // Copy selected items
+  const copySelected = useCallback(() => {
+    if (selectedShapeIds.size === 0 && selectedStrokeIds.size === 0) return;
+    const shapes = boardShapes.filter(s => selectedShapeIds.has(s.id));
+    const strokes = boardStrokes.filter(s => selectedStrokeIds.has(s.id));
+    clipboardRef.current = { shapes, strokes };
+  }, [selectedShapeIds, selectedStrokeIds, boardShapes, boardStrokes]);
+
+  // Paste clipboard items (offset by 20px)
+  const pasteClipboard = useCallback(() => {
+    if (!clipboardRef.current || !activeBoardId) return;
+    const { shapes, strokes } = clipboardRef.current;
+    const OFFSET = 20;
+    const newShapeIds = new Set<string>();
+    const newStrokeIds = new Set<string>();
+
+    shapes.forEach(s => {
+      const newId = uid();
+      newShapeIds.add(newId);
+      addCanvasShape({
+        boardId: activeBoardId,
+        type: s.type,
+        x1: s.x1 + OFFSET,
+        y1: s.y1 + OFFSET,
+        x2: s.x2 + OFFSET,
+        y2: s.y2 + OFFSET,
+        color: s.color,
+        strokeWidth: s.strokeWidth,
+        fill: s.fill,
+        rotation: s.rotation,
+      });
+    });
+
+    strokes.forEach(s => {
+      const newId = uid();
+      newStrokeIds.add(newId);
+      addDrawingStroke({
+        boardId: activeBoardId,
+        points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]),
+        pressures: s.pressures ? [...s.pressures] : undefined,
+        color: s.color,
+        size: s.size,
+      });
+    });
+
+    // Update clipboard offset for cascading pastes
+    clipboardRef.current = {
+      shapes: shapes.map(s => ({ ...s, x1: s.x1 + OFFSET, y1: s.y1 + OFFSET, x2: s.x2 + OFFSET, y2: s.y2 + OFFSET })),
+      strokes: strokes.map(s => ({ ...s, points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]) })),
+    };
+  }, [activeBoardId, addCanvasShape, addDrawingStroke]);
 
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
