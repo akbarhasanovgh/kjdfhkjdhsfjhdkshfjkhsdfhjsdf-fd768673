@@ -331,7 +331,8 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {images.map((img, i) => (
-                    <div key={i} className="relative rounded-lg overflow-hidden border border-border/50 group cursor-pointer">
+                    <div key={i} onClick={() => { setLightboxImg(img); setLightboxIdx(i); }}
+                      className="relative rounded-lg overflow-hidden border border-border/50 group cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all">
                       <img src={img.url} alt={img.title} className="w-full h-[80px] object-cover" loading="lazy" />
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <span className="text-[8px] text-white/90 line-clamp-1">{img.title}</span>
