@@ -95,7 +95,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
               <Globe className="h-5 w-5 text-primary" />
             </div>
             <p className="text-xs text-muted-foreground text-center max-w-[200px]">
-              AI yordamida istalgan mavzuni tadqiq qiling
+              Research any topic with AI assistance
             </p>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-[280px]">
               {SUGGESTED.map(s => (
