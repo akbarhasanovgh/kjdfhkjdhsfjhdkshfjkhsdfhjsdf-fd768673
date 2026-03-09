@@ -15,6 +15,7 @@ const ICONS: Record<string, typeof Youtube> = {
   'pdf': FileType,
   'ai-search': Search,
   'ai-tutor': BookOpen,
+  'wikipedia': Globe2,
 };
 
 const TITLES: Record<string, string> = {
