@@ -41,7 +41,7 @@ export function TextLabelWidget({ widgetId }: { widgetId: string }) {
   const textStyle: React.CSSProperties = {
     fontSize: `${cfg.fontSize}px`,
     fontFamily: cfg.fontFamily,
-    color: cfg.color,
+    color: cfg.color || undefined,
     lineHeight: 1.3,
   };
 
