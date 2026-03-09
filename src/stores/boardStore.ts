@@ -140,6 +140,9 @@ export const useBoardStore = create<BoardState>()(
 
       addCanvasShape: (shape) => set(s => ({ canvasShapes: [...s.canvasShapes, { ...shape, id: uid() }] })),
       removeCanvasShape: (id) => set(s => ({ canvasShapes: s.canvasShapes.filter(sh => sh.id !== id) })),
+
+      setBoardTheme: (theme) => set({ boardTheme: theme }),
+      toggleBoardTheme: () => set(s => ({ boardTheme: s.boardTheme === 'light' ? 'dark' : 'light' })),
     }),
     { name: 'edupath-boards' }
   )
