@@ -417,8 +417,24 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         return;
       }
       
+      // Check stroke click → start drag
+      const hitStrokeId = hitTestStroke(pos.x, pos.y);
+      if (hitStrokeId) {
+        setSelectedStrokeId(hitStrokeId);
+        setSelectedShapeId(null);
+        const stroke = boardStrokes.find(s => s.id === hitStrokeId);
+        if (stroke) {
+          isDraggingStroke.current = true;
+          dragStrokeStart.current = { x: pos.x, y: pos.y, origPoints: stroke.points.map(p => [...p] as [number, number]) };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }
+        e.preventDefault();
+        return;
+      }
+
       // Clicked empty space - deselect
       setSelectedShapeId(null);
+      setSelectedStrokeId(null);
     }
 
     // Placement tools (sticky-note, text)
