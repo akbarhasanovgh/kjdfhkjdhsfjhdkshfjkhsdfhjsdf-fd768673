@@ -50,6 +50,8 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
 
   const handleFocus = () => bringToFront(widget.id);
 
+  const isTransparentText = widget.type === 'text' && !widget.config?.textConfig?.hasBg;
+
   if (frameless) {
     return (
       <Rnd
@@ -68,7 +70,12 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
           variants={windowAnimation}
           initial="initial"
           animate={closing ? 'exit' : 'visible'}
-          className="h-full relative overflow-hidden shadow-sm border border-transparent hover:border-foreground/20 transition-all"
+          className={`h-full relative overflow-hidden transition-all ${
+            isTransparentText 
+              ? 'border border-transparent hover:border-foreground/10' 
+              : 'shadow-sm border border-transparent hover:border-foreground/20'
+          }`}
+          style={isTransparentText ? { background: 'transparent' } : undefined}
           onMouseDown={handleFocus}
         >
           <button onClick={handleClose} className="absolute -top-1 -right-1 z-10 h-5 w-5 flex items-center justify-center bg-background border-2 border-foreground text-muted-foreground hover:text-destructive transition-all opacity-0 group-hover:opacity-100">

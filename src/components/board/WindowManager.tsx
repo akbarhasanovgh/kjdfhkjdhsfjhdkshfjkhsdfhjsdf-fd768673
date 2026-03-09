@@ -2,7 +2,7 @@ import { useBoardStore } from '@/stores/boardStore';
 import { AppWindow } from './AppWindow';
 import { EmptyBoard } from './EmptyBoard';
 import { CanvasControls } from './CanvasControls';
-import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings } from './CanvasToolbar';
+import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings, TextSettings } from './CanvasToolbar';
 import { DrawingLayer } from './DrawingLayer';
 import { YouTubeWidget } from '@/components/board/widgets/YouTubeWidget';
 import { NotesWidget } from '@/components/board/widgets/NotesWidget';
@@ -53,6 +53,7 @@ export function WindowManager() {
   const [activeTool, setActiveTool] = useState<CanvasTool>('select');
   const [penSettings, setPenSettings] = useState<PenSettings>({ color: '#262626', size: 3 });
   const [shapeSettings, setShapeSettings] = useState<ShapeSettings>({ shapeType: 'rectangle', color: '#262626', strokeWidth: 2, fill: 'none' });
+  const [textSettings, setTextSettings] = useState<TextSettings>({ fontSize: 16, fontFamily: 'Inter', color: '#262626', hasBg: false });
   const [currentStroke, setCurrentStroke] = useState<[number, number][] | null>(null);
   const [currentShape, setCurrentShape] = useState<{ type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null>(null);
   const isPanning = useRef(false);
@@ -154,8 +155,9 @@ export function WindowManager() {
       const store = useBoardStore.getState();
       const uid = Math.random().toString(36).slice(2, 10);
       const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: 240, h: 48 };
+      const config = type === 'text' ? { textConfig: { fontSize: textSettings.fontSize, fontFamily: textSettings.fontFamily, color: textSettings.color, hasBg: textSettings.hasBg } } : {};
       useBoardStore.setState(s => ({
-        widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config: {} }],
+        widgets: [...s.widgets, { id: uid, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config }],
         maxZIndex: s.maxZIndex + 1,
       }));
       return;
@@ -325,7 +327,7 @@ export function WindowManager() {
         </div>
       )}
 
-      <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} onClearDrawings={handleClearDrawings} />
+      <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} textSettings={textSettings} onTextSettingsChange={setTextSettings} onClearDrawings={handleClearDrawings} />
       <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />
       {isEmpty && <EmptyBoard />}
     </div>
