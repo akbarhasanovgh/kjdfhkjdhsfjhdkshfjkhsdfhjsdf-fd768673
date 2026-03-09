@@ -178,11 +178,12 @@ interface DrawingLayerProps {
   pan: { x: number; y: number };
   zoom: number;
   selectedShapeId?: string | null;
+  selectedStrokeId?: string | null;
 }
 
 export function DrawingLayer({
   strokes, shapes, currentStroke, currentPressures, currentColor, currentSize,
-  currentShape, pan, zoom, selectedShapeId,
+  currentShape, pan, zoom, selectedShapeId, selectedStrokeId,
 }: DrawingLayerProps) {
   const renderedStrokes = useMemo(() =>
     strokes.map(s => ({
