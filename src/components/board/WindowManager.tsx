@@ -37,6 +37,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'phet': PhETWidget,
   'periodic-table': PeriodicTableWidget,
   'dictionary': DictionaryWidget,
+  'flashcards': FlashcardWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
