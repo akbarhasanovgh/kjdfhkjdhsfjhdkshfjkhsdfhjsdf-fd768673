@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
 import { Search, Globe, BookOpen, Zap, Send, Loader2, Sparkles } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import { MathRenderer } from '@/components/learning/MathRenderer';
+import { EnhancedMessageContent } from '@/components/board/widgets/shared/EnhancedContent';
 
 type SearchMode = 'search' | 'deep' | 'quick';
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -19,47 +18,6 @@ const SUGGESTED = [
   "SAT test tips and strategies",
   "Basics of quantum mechanics",
 ];
-
-/** Renders markdown but processes text nodes through MathRenderer for LaTeX support */
-function MathAwareMarkdown({ content }: { content: string }) {
-  return (
-    <ReactMarkdown
-      components={{
-        p: ({ children }) => <p>{renderChildrenWithMath(children)}</p>,
-        li: ({ children }) => <li>{renderChildrenWithMath(children)}</li>,
-        strong: ({ children }) => <strong>{renderChildrenWithMath(children)}</strong>,
-        em: ({ children }) => <em>{renderChildrenWithMath(children)}</em>,
-        td: ({ children }) => <td>{renderChildrenWithMath(children)}</td>,
-        th: ({ children }) => <th>{renderChildrenWithMath(children)}</th>,
-      }}
-    >
-      {content}
-    </ReactMarkdown>
-  );
-}
-
-function renderChildrenWithMath(children: React.ReactNode): React.ReactNode {
-  if (!children) return children;
-  if (typeof children === 'string') {
-    // Check if string contains any LaTeX-like patterns
-    if (/\\[(\[]|\\[)\]]|\$/.test(children)) {
-      return <MathRenderer text={children} />;
-    }
-    return children;
-  }
-  if (Array.isArray(children)) {
-    return children.map((child, i) => {
-      if (typeof child === 'string') {
-        if (/\\[(\[]|\\[)\]]|\$/.test(child)) {
-          return <MathRenderer key={i} text={child} />;
-        }
-        return child;
-      }
-      return child;
-    });
-  }
-  return children;
-}
 
 export function AISearchWidget({ widgetId }: { widgetId: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -136,7 +94,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
               <Globe className="h-5 w-5 text-primary" />
             </div>
             <p className="text-xs text-muted-foreground text-center max-w-[200px]">
-              Research any topic with AI assistance
+              Research any topic with AI — includes visuals, videos & quizzes
             </p>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-[280px]">
               {SUGGESTED.map(s => (
@@ -170,7 +128,7 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
                   </span>
                 </div>
                 <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-sm prose-headings:font-bold prose-p:text-xs prose-li:text-xs prose-p:text-muted-foreground prose-li:text-muted-foreground">
-                  <MathAwareMarkdown content={msg.content} />
+                  <EnhancedMessageContent content={msg.content} onFollowUp={handleSearch} />
                 </div>
               </div>
             )}
