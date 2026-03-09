@@ -17,7 +17,6 @@ import {
   GraduationCap, 
   Target, 
   PlayCircle, 
-  Clock, 
   BookOpen, 
   Crown, 
   Sparkles, 
