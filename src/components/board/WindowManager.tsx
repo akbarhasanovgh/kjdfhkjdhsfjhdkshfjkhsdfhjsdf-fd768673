@@ -133,11 +133,18 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [pan, zoom]);
 
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
+    // Only respond to primary button (mouse left / pen contact / touch)
     if (e.button !== 0) return;
+    // For pen/stylus: pressure > 0 means contact; for mouse it's always 0.5
+    // Graphic pads send hover events with pressure=0 — ignore those
+    if (e.pointerType === 'pen' && e.pressure === 0) return;
+
     if (activeTool === 'pen') {
       const pos = screenToCanvas(e.clientX, e.clientY);
+      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
       isDrawing.current = true;
       setCurrentStroke([[pos.x, pos.y]]);
+      setCurrentPressures([pressure]);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault(); e.stopPropagation();
     } else if (activeTool === 'shape') {
@@ -150,9 +157,14 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [activeTool, screenToCanvas, shapeSettings]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
+    // For graphic pads: ignore hover moves (pressure === 0) when not drawing
+    if (e.pointerType === 'pen' && e.pressure === 0 && !isDrawing.current && !isShaping.current) return;
+
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
+      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
       setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : [[pos.x, pos.y]]);
+      setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
