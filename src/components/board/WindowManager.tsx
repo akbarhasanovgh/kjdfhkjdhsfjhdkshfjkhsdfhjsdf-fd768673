@@ -347,7 +347,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   const handleEraserPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    if (e.pointerType === 'pen' && e.pressure === 0) return;
+    // Don't filter pressure=0 on pointerdown for graphic pads
     isErasing.current = true;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const pos = screenToCanvas(e.clientX, e.clientY);
