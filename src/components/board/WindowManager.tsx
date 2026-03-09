@@ -81,6 +81,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const [shapeSettings, setShapeSettings] = useState<ShapeSettings>({ shapeType: 'rectangle', color: '#262626', strokeWidth: 2, fill: 'none' });
   const [textSettings, setTextSettings] = useState<TextSettings>({ fontSize: 16, fontFamily: 'Inter', color: '', hasBg: false });
   const [currentStroke, setCurrentStroke] = useState<[number, number][] | null>(null);
+  const [currentPressures, setCurrentPressures] = useState<number[] | null>(null);
   const [currentShape, setCurrentShape] = useState<{ type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null>(null);
   const isPanning = useRef(false);
   const isDrawing = useRef(false);
