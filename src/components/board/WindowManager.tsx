@@ -187,11 +187,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    if (e.pointerType === 'pen' && e.pressure === 0) return;
+    // Don't filter pressure on pointerdown — many graphic pads report pressure=0 initially
 
     if (activeTool === 'pen') {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
+      // Use pressure if available, fallback to 0.5; some pads start at 0 then report real pressure on move
+      const pressure = e.pointerType === 'pen' ? Math.max(e.pressure, 0.1) : 0.5;
       isDrawing.current = true;
       setCurrentStroke([[pos.x, pos.y]]);
       setCurrentPressures([pressure]);
