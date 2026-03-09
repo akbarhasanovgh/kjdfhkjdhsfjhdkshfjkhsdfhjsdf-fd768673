@@ -31,6 +31,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'ai-search': AISearchWidget,
   'ai-tutor': AITutorWidget,
   'wikipedia': WikipediaWidget,
+  'phet': PhETWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
