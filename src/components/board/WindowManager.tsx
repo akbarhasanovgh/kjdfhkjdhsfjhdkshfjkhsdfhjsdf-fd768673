@@ -430,7 +430,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestShape, boardShapes]);
+  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, boardShapes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
     if (isRotating.current && rotationShapeRef.current && selectedShapeId) {
