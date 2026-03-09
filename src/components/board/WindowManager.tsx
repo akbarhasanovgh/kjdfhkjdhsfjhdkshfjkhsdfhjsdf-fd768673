@@ -700,31 +700,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
     : 'default';
 
-  // --- Stroke hit test (proximity to any segment) ---
-  const hitTestStroke = useCallback((canvasX: number, canvasY: number) => {
-    const hitR = 12;
-    for (let i = boardStrokes.length - 1; i >= 0; i--) {
-      const stroke = boardStrokes[i];
-      const pts = stroke.points;
-      for (let j = 1; j < pts.length; j++) {
-        const [ax, ay] = pts[j - 1];
-        const [bx, by] = pts[j];
-        const dx = bx - ax, dy = by - ay;
-        const lenSq = dx * dx + dy * dy;
-        let dist: number;
-        if (lenSq === 0) {
-          dist = Math.hypot(canvasX - ax, canvasY - ay);
-        } else {
-          const t = Math.max(0, Math.min(1, ((canvasX - ax) * dx + (canvasY - ay) * dy) / lenSq));
-          dist = Math.hypot(canvasX - (ax + t * dx), canvasY - (ay + t * dy));
-        }
-        if (dist < hitR + stroke.size) return stroke.id;
-      }
-    }
-    return null;
-  }, [boardStrokes]);
-
-
 
   return (
     <div
