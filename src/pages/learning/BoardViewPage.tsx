@@ -4,7 +4,8 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft } from 'lucide-react';
+import { Plus, ArrowLeft, Sun, Moon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function BoardViewPage() {
   const { boardId } = useParams<{ boardId: string }>();
@@ -12,6 +13,8 @@ export default function BoardViewPage() {
   const setActiveBoard = useBoardStore(s => s.setActiveBoard);
   const boards = useBoardStore(s => s.boards);
   const renameBoard = useBoardStore(s => s.renameBoard);
+  const boardTheme = useBoardStore(s => s.boardTheme);
+  const toggleBoardTheme = useBoardStore(s => s.toggleBoardTheme);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
 
   useEffect(() => {
@@ -29,7 +32,7 @@ export default function BoardViewPage() {
   if (!board) return null;
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background">
+    <div className={cn("h-screen flex flex-col overflow-hidden bg-background", boardTheme === 'dark' && 'board-dark')}>
       {/* Top bar */}
       <div className="h-12 border-b-2 border-foreground flex items-center justify-between px-4 shrink-0 bg-background">
         <div className="flex items-center gap-3">
@@ -42,10 +45,19 @@ export default function BoardViewPage() {
             className="text-sm font-black bg-transparent border-none focus:outline-none text-foreground w-48 truncate uppercase"
           />
         </div>
-        <Button size="sm" onClick={() => setWidgetModalOpen(true)} className="h-8 text-xs px-3 bg-foreground text-background hover:bg-foreground/80 font-bold uppercase">
-          <Plus className="h-3.5 w-3.5 mr-1" />
-          Widget
-        </Button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleBoardTheme}
+            className="h-8 w-8 flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all"
+            title={boardTheme === 'dark' ? 'Yorug\' rejim' : 'Qorong\'i rejim'}
+          >
+            {boardTheme === 'dark' ? <Sun className="h-3.5 w-3.5 text-foreground" /> : <Moon className="h-3.5 w-3.5 text-foreground" />}
+          </button>
+          <Button size="sm" onClick={() => setWidgetModalOpen(true)} className="h-8 text-xs px-3 bg-foreground text-background hover:bg-foreground/80 font-bold uppercase">
+            <Plus className="h-3.5 w-3.5 mr-1" />
+            Widget
+          </Button>
+        </div>
       </div>
 
       {/* Canvas */}

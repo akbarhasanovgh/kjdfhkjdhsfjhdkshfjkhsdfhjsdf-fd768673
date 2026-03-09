@@ -14,6 +14,8 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'sat-test': { w: 480, h: 550 },
 };
 
+export type BoardTheme = 'light' | 'dark';
+
 interface BoardState {
   boards: Board[];
   activeBoardId: string | null;
@@ -23,6 +25,7 @@ interface BoardState {
   drawingStrokes: DrawingStroke[];
   canvasShapes: CanvasShape[];
   maxZIndex: number;
+  boardTheme: BoardTheme;
 
   createBoard: (title: string) => string;
   deleteBoard: (id: string) => void;
@@ -46,6 +49,9 @@ interface BoardState {
 
   addCanvasShape: (shape: Omit<CanvasShape, 'id'>) => void;
   removeCanvasShape: (id: string) => void;
+
+  setBoardTheme: (theme: BoardTheme) => void;
+  toggleBoardTheme: () => void;
 }
 
 export const useBoardStore = create<BoardState>()(
@@ -59,6 +65,7 @@ export const useBoardStore = create<BoardState>()(
       drawingStrokes: [],
       canvasShapes: [],
       maxZIndex: 1,
+      boardTheme: 'light' as BoardTheme,
 
       createBoard: (title) => {
         const id = uid();
@@ -133,6 +140,9 @@ export const useBoardStore = create<BoardState>()(
 
       addCanvasShape: (shape) => set(s => ({ canvasShapes: [...s.canvasShapes, { ...shape, id: uid() }] })),
       removeCanvasShape: (id) => set(s => ({ canvasShapes: s.canvasShapes.filter(sh => sh.id !== id) })),
+
+      setBoardTheme: (theme) => set({ boardTheme: theme }),
+      toggleBoardTheme: () => set(s => ({ boardTheme: s.boardTheme === 'light' ? 'dark' : 'light' })),
     }),
     { name: 'edupath-boards' }
   )
