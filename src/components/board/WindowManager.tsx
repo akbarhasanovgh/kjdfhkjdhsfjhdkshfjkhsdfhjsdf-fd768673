@@ -338,9 +338,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         </div>
       )}
 
-      <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} textSettings={textSettings} onTextSettingsChange={setTextSettings} onClearDrawings={handleClearDrawings} />
-      <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />
-      {isEmpty && <EmptyBoard />}
+      {!hiddenUI && <CanvasToolbar activeTool={activeTool} onToolChange={setActiveTool} penSettings={penSettings} onPenSettingsChange={setPenSettings} shapeSettings={shapeSettings} onShapeSettingsChange={setShapeSettings} textSettings={textSettings} onTextSettingsChange={setTextSettings} onClearDrawings={handleClearDrawings} />}
+      {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />}
+      {isEmpty && !hiddenUI && <EmptyBoard />}
     </div>
   );
 }
