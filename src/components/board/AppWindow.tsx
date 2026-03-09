@@ -13,6 +13,7 @@ const ICONS: Record<string, typeof Youtube> = {
   'text': Type,
   'pomodoro': Timer,
   'pdf': FileType,
+  'ai-search': Search,
 };
 
 const TITLES: Record<string, string> = {
