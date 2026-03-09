@@ -579,6 +579,17 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [screenToCanvas, selectedShapeId, selectedStrokeId, updateCanvasShape, updateDrawingStroke, boardShapes]);
 
   const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
+    // Stroke drag end
+    if (isDraggingStroke.current && selectedStrokeId && dragStrokeStart.current) {
+      const stroke = boardStrokes.find(s => s.id === selectedStrokeId);
+      if (stroke) {
+        const oldStroke = { ...stroke, points: dragStrokeStart.current.origPoints };
+        useBoardStore.getState().pushUndo({ type: 'updateStroke', from: oldStroke, to: stroke });
+      }
+      isDraggingStroke.current = false;
+      dragStrokeStart.current = null;
+      return;
+    }
     if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
       const shape = boardShapes.find(s => s.id === selectedShapeId);
       if (shape) {
