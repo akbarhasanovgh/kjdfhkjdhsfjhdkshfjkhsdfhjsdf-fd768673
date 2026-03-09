@@ -424,7 +424,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
     // Hand tool always pans, select pans on empty canvas, middle-click always pans
     if (activeTool === 'hand' || e.button === 1 || (e.button === 0 && e.currentTarget === e.target && activeTool === 'select')) {
-      if (isRotating.current) return;
+      if (isRotating.current || isResizing.current) return;
       isPanning.current = true;
       panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
