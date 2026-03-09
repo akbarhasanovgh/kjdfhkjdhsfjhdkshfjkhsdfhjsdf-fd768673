@@ -109,7 +109,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   // Pen/Stylus mode (like tldraw's "Режим пера")
   const [penMode, setPenMode] = useState(false);
-  const penModeToolRef = useRef<CanvasTool>('select'); // tool before pen mode
+  const penModeToolRef = useRef<CanvasTool>('select');
+
+  // Laser trail
+  const [laserTrail, setLaserTrail] = useState<{ x: number; y: number; t: number }[]>([]);
+  const laserActive = useRef(false);
+  const laserAnimFrame = useRef<number>(0);
 
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
@@ -149,6 +154,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       if (e.key === 'p' || e.key === 'P') setActiveTool('pen');
       if (e.key === 'r' || e.key === 'R') setActiveTool('shape');
       if (e.key === 'e' || e.key === 'E') setActiveTool('eraser');
+      if (e.key === 'l' || e.key === 'L') setActiveTool('laser');
       if (e.key === 'Escape') { setActiveTool('select'); setSelectedShapeId(null); }
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedShapeId) {
         removeCanvasShape(selectedShapeId);
@@ -613,6 +619,25 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     isErasing.current = false;
   }, []);
 
+  // Laser fade animation loop (must be before early return)
+  useEffect(() => {
+    if (activeTool !== 'laser') {
+      setLaserTrail([]);
+      return;
+    }
+    const FADE_MS = 1200;
+    const tick = () => {
+      const now = Date.now();
+      setLaserTrail(prev => {
+        const filtered = prev.filter(p => now - p.t < FADE_MS);
+        return filtered.length !== prev.length ? filtered : prev;
+      });
+      laserAnimFrame.current = requestAnimationFrame(tick);
+    };
+    laserAnimFrame.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(laserAnimFrame.current);
+  }, [activeTool]);
+
   if (!activeBoardId) return <div className="flex-1 bg-background" />;
 
   const isEmpty = boardWidgets.length === 0 && boardStrokes.length === 0 && boardShapes.length === 0;
@@ -622,8 +647,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : activeTool === 'shape' ? 'crosshair'
     : activeTool === 'sticky-note' ? 'crosshair'
     : activeTool === 'text' ? 'text'
+    : activeTool === 'laser' ? 'none'
     : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
     : 'default';
+
+
 
   return (
     <div
@@ -756,7 +784,73 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         </div>
       )}
 
-      {/* Toolbar & controls */}
+      {/* Laser overlay */}
+      {activeTool === 'laser' && (
+        <div className="absolute inset-0 z-30"
+          style={{ cursor: 'none', touchAction: 'none' }}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            laserActive.current = true;
+            const pos = screenToCanvas(e.clientX, e.clientY);
+            setLaserTrail(prev => [...prev, { x: pos.x, y: pos.y, t: Date.now() }]);
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            e.preventDefault();
+          }}
+          onPointerMove={(e) => {
+            // Update laser cursor dot
+            const dot = document.getElementById('laser-cursor');
+            if (dot) { dot.style.left = `${e.clientX}px`; dot.style.top = `${e.clientY}px`; }
+            if (!laserActive.current) return;
+            const pos = screenToCanvas(e.clientX, e.clientY);
+            setLaserTrail(prev => [...prev, { x: pos.x, y: pos.y, t: Date.now() }]);
+          }}
+          onPointerUp={() => { laserActive.current = false; }}
+        >
+          {/* Laser cursor dot */}
+          <div id="laser-cursor" className="pointer-events-none fixed -translate-x-1/2 -translate-y-1/2"
+            style={{ left: '-100px', top: '-100px' }}>
+            <div className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_8px_2px_rgba(239,68,68,0.6)]" />
+          </div>
+          {/* Laser trail SVG */}
+          <svg className="absolute inset-0 pointer-events-none" style={{ width: '100%', height: '100%' }}>
+            <defs>
+              <filter id="laser-glow">
+                <feGaussianBlur stdDeviation="2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
+              {laserTrail.length > 1 && (() => {
+                const FADE_MS = 1200;
+                const now = Date.now();
+                const segments: JSX.Element[] = [];
+                for (let i = 1; i < laserTrail.length; i++) {
+                  const p0 = laserTrail[i - 1];
+                  const p1 = laserTrail[i];
+                  const age = now - p1.t;
+                  const opacity = Math.max(0, 1 - age / FADE_MS);
+                  if (opacity <= 0) continue;
+                  segments.push(
+                    <line
+                      key={i}
+                      x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y}
+                      stroke={`rgba(239, 68, 68, ${opacity})`}
+                      strokeWidth={3 / zoom}
+                      strokeLinecap="round"
+                      filter="url(#laser-glow)"
+                    />
+                  );
+                }
+                return segments;
+              })()}
+            </g>
+          </svg>
+        </div>
+      )}
+
       {!hiddenUI && (
         <CanvasToolbar
           activeTool={activeTool}

@@ -1,11 +1,11 @@
-import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon } from 'lucide-react';
+import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 
-export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape';
+export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape' | 'laser';
 
 export interface PenSettings { color: string; size: number; }
 export interface ShapeSettings { shapeType: ShapeType; color: string; strokeWidth: number; fill: string; }
@@ -163,6 +163,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
         </Tooltip>
 
         <ToolButton active={activeTool === 'eraser'} label="O'chirg'ich (E)" icon={Eraser} onClick={() => onToolChange('eraser')} />
+        <ToolButton active={activeTool === 'laser'} label="Lazer (L)" icon={Pointer} onClick={() => onToolChange('laser')} />
 
         <Divider />
 
