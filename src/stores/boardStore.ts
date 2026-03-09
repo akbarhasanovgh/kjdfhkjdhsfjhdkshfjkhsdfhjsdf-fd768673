@@ -65,6 +65,7 @@ export const useBoardStore = create<BoardState>()(
       drawingStrokes: [],
       canvasShapes: [],
       maxZIndex: 1,
+      boardTheme: 'light' as BoardTheme,
 
       createBoard: (title) => {
         const id = uid();
