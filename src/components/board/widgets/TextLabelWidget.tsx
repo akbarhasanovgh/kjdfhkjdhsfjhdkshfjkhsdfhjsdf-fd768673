@@ -18,17 +18,17 @@ const DEFAULT_CONFIG: TextConfig = {
 export function TextLabelWidget({ widgetId }: { widgetId: string }) {
   const notes = useBoardStore(s => s.notes);
   const updateNote = useBoardStore(s => s.updateNote);
+  const updateWidget = useBoardStore(s => s.updateWidget);
   const widget = useBoardStore(s => s.widgets.find(w => w.id === widgetId));
   const content = notes[widgetId] ?? '';
   const [editing, setEditing] = useState(!content);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const cfg: TextConfig = { ...DEFAULT_CONFIG, ...widget?.config?.textConfig };
+  const cfg: TextConfig = { ...DEFAULT_CONFIG, ...(widget?.config?.textConfig as TextConfig) };
 
   useEffect(() => {
     if (editing && textareaRef.current) {
       textareaRef.current.focus();
-      // Place cursor at end
       const len = textareaRef.current.value.length;
       textareaRef.current.setSelectionRange(len, len);
     }
@@ -39,12 +39,15 @@ export function TextLabelWidget({ widgetId }: { widgetId: string }) {
     if (val.trim()) setEditing(false);
   }, [widgetId, updateNote]);
 
+  const resolvedColor = cfg.color || 'hsl(var(--foreground))';
+
   const textStyle: React.CSSProperties = {
     fontSize: `${cfg.fontSize}px`,
     fontFamily: cfg.fontFamily,
-    color: cfg.color || undefined,
-    lineHeight: 1.4,
+    color: resolvedColor,
+    lineHeight: 1.3,
     fontWeight: (cfg.fontSize ?? 16) >= 24 ? 700 : 400,
+    letterSpacing: (cfg.fontSize ?? 16) >= 32 ? '-0.02em' : undefined,
   };
 
   if (editing) {
