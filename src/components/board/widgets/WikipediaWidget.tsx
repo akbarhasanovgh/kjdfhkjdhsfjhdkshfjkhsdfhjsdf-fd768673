@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Search, Loader2, ExternalLink, ImageIcon, ChevronDown, ChevronUp, Globe2 } from 'lucide-react';
+import { Search, Loader2, ImageIcon, ChevronDown, ChevronUp, Globe2, X, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type WikiPage = {
@@ -32,6 +32,11 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [imagesLoading, setImagesLoading] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set([0]));
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [lightboxImg, setLightboxImg] = useState<WikiImage | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState(0);
+  const [allSectionsLoaded, setAllSectionsLoaded] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [allSectionsMeta, setAllSectionsMeta] = useState<any[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
@@ -44,6 +49,8 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     setImages([]);
     setSuggestions([]);
     setExpandedSections(new Set([0]));
+    setAllSectionsLoaded(false);
+    setAllSectionsMeta([]);
 
     try {
       // Fetch page summary
@@ -97,45 +104,65 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
       );
       if (!res.ok) return;
       const data = await res.json();
-      const sectionList = data.parse?.sections || [];
+      const sectionList = (data.parse?.sections || []).filter(
+        (s: any) => !['See also', 'References', 'External links', 'Notes', 'Further reading', 'Bibliography', 'Sources'].includes(s.line)
+      );
 
-      // Fetch first few section contents
-      const sectionsToFetch = sectionList.slice(0, 8);
-      const sectionContents: WikiSection[] = [];
+      // Store all section meta for later "load more"
+      setAllSectionsMeta(sectionList);
 
-      for (const sec of sectionsToFetch) {
-        if (['See also', 'References', 'External links', 'Notes', 'Further reading', 'Bibliography'].includes(sec.line)) continue;
-        try {
-          const contentRes = await fetch(
-            `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
-          );
-          if (contentRes.ok) {
-            const contentData = await contentRes.json();
-            const html = contentData.parse?.text?.['*'] || '';
-            // Strip HTML tags for clean text display
-            const text = html
-              .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-              .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-              .replace(/<table[^>]*>[\s\S]*?<\/table>/gi, '')
-              .replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, '')
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\[edit\]/g, '')
-              .replace(/\[\d+\]/g, '')
-              .replace(/&nbsp;/g, ' ')
-              .replace(/&amp;/g, '&')
-              .replace(/&lt;/g, '<')
-              .replace(/&gt;/g, '>')
-              .replace(/\s+/g, ' ')
-              .trim();
-            if (text.length > 20) {
-              sectionContents.push({ title: sec.line, content: text.slice(0, 1500), level: parseInt(sec.level) || 2 });
-            }
-          }
-        } catch { /* skip */ }
-      }
-
+      // Fetch first 8 sections initially
+      const initial = sectionList.slice(0, 8);
+      const sectionContents = await fetchSectionContents(title, initial);
       setSections(sectionContents);
+
+      if (sectionList.length <= 8) setAllSectionsLoaded(true);
     } catch { /* skip */ }
+  };
+
+  const fetchSectionContents = async (title: string, secs: any[]): Promise<WikiSection[]> => {
+    const results: WikiSection[] = [];
+    for (const sec of secs) {
+      try {
+        const contentRes = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
+        );
+        if (contentRes.ok) {
+          const contentData = await contentRes.json();
+          const html = contentData.parse?.text?.['*'] || '';
+          const text = html
+            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+            .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+            .replace(/<table[^>]*>[\s\S]*?<\/table>/gi, '')
+            .replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\[edit\]/g, '')
+            .replace(/\[\d+\]/g, '')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (text.length > 20) {
+            results.push({ title: sec.line, content: text, level: parseInt(sec.level) || 2 });
+          }
+        }
+      } catch { /* skip */ }
+    }
+    return results;
+  };
+
+  const loadAllSections = async () => {
+    if (!page || allSectionsLoaded) return;
+    setLoadingMore(true);
+    try {
+      const remaining = allSectionsMeta.slice(8);
+      const moreSections = await fetchSectionContents(page.title, remaining);
+      setSections(prev => [...prev, ...moreSections]);
+      setAllSectionsLoaded(true);
+    } catch { /* skip */ }
+    setLoadingMore(false);
   };
 
   const fetchImages = async (title: string) => {
@@ -272,8 +299,9 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           <div className="space-y-3">
             {/* Hero image */}
             {page.thumbnail && (
-              <div className="relative rounded-lg overflow-hidden border border-border">
-                <img src={page.thumbnail} alt={page.title} className="w-full max-h-[200px] object-cover" loading="lazy" />
+              <div className="relative rounded-lg overflow-hidden border border-border cursor-pointer"
+                onClick={() => setLightboxImg({ url: page.originalimage || page.thumbnail!, title: page.title })}>
+                <img src={page.thumbnail} alt={page.title} className="w-full max-h-[200px] object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-3 py-2">
                   <h2 className="text-sm font-bold text-white">{page.title}</h2>
                   {page.description && <p className="text-[10px] text-white/70">{page.description}</p>}
@@ -304,7 +332,8 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {images.map((img, i) => (
-                    <div key={i} className="relative rounded-lg overflow-hidden border border-border/50 group cursor-pointer">
+                    <div key={i} onClick={() => { setLightboxImg(img); setLightboxIdx(i); }}
+                      className="relative rounded-lg overflow-hidden border border-border/50 group cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all">
                       <img src={img.url} alt={img.title} className="w-full h-[80px] object-cover" loading="lazy" />
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <span className="text-[8px] text-white/90 line-clamp-1">{img.title}</span>
@@ -324,7 +353,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                       onClick={() => toggleSection(i)}
                       className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
                     >
-                      <span className="text-xs font-bold text-foreground">{sec.title}</span>
+                      <span className={`text-xs font-bold text-foreground ${sec.level > 2 ? 'pl-3' : ''}`}>{sec.title}</span>
                       {expandedSections.has(i) ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
                     </button>
                     {expandedSections.has(i) && (
@@ -337,23 +366,57 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
               </div>
             )}
 
-            {/* Open in Wikipedia */}
-            {page.contentUrls && (
-              <a
-                href={page.contentUrls.desktop}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all text-xs text-foreground"
+            {/* Load full article button */}
+            {!allSectionsLoaded && allSectionsMeta.length > 8 && (
+              <button
+                onClick={loadAllSections}
+                disabled={loadingMore}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs font-bold text-foreground"
               >
-                <ExternalLink className="h-3.5 w-3.5 text-primary" />
-                <span>Open full article on Wikipedia</span>
-              </a>
+                {loadingMore ? (
+                  <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading full article...</>
+                ) : (
+                  <><BookOpen className="h-3.5 w-3.5 text-primary" /> Read full article ({allSectionsMeta.length - 8} more sections)</>
+                )}
+              </button>
             )}
 
             {/* Related searches */}
             <div className="pt-2 border-t border-border/30">
               <span className="text-[9px] text-muted-foreground/70 font-medium uppercase tracking-wider mb-1.5 block">Related topics</span>
               <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} />
+            </div>
+          </div>
+        )}
+
+        {/* Image Lightbox */}
+        {lightboxImg && (
+          <div className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center"
+            onClick={() => setLightboxImg(null)}>
+            <div className="relative max-w-[90vw] max-h-[90vh] flex flex-col items-center" onClick={e => e.stopPropagation()}>
+              <button onClick={() => setLightboxImg(null)}
+                className="absolute -top-3 -right-3 z-10 h-7 w-7 rounded-full bg-background/90 border border-border flex items-center justify-center hover:bg-background transition-colors">
+                <X className="h-4 w-4 text-foreground" />
+              </button>
+              {images.length > 1 && (
+                <>
+                  <button onClick={() => { const prev = (lightboxIdx - 1 + images.length) % images.length; setLightboxIdx(prev); setLightboxImg(images[prev]); }}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 border border-border flex items-center justify-center hover:bg-background">
+                    <ChevronLeft className="h-4 w-4 text-foreground" />
+                  </button>
+                  <button onClick={() => { const next = (lightboxIdx + 1) % images.length; setLightboxIdx(next); setLightboxImg(images[next]); }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 border border-border flex items-center justify-center hover:bg-background">
+                    <ChevronRight className="h-4 w-4 text-foreground" />
+                  </button>
+                </>
+              )}
+              <img src={lightboxImg.url.replace(/\/\d+px-/, '/1200px-')} alt={lightboxImg.title}
+                className="max-w-full max-h-[80vh] rounded-lg object-contain" />
+              <div className="mt-2 text-center">
+                <p className="text-sm font-medium text-white">{lightboxImg.title}</p>
+                {lightboxImg.description && <p className="text-xs text-white/60 mt-0.5">{lightboxImg.description}</p>}
+                <p className="text-[10px] text-white/40 mt-1">{lightboxIdx + 1} / {images.length}</p>
+              </div>
             </div>
           </div>
         )}
