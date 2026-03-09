@@ -396,7 +396,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
             {sections.length > 0 && (
               <div className="space-y-1">
                 {sections.map((sec, i) => (
-                  <div key={i} className="border border-border/50 rounded-lg overflow-hidden">
+                  <div key={i} ref={el => { if (el) sectionRefs.current.set(i, el); }} className="border border-border/50 rounded-lg overflow-hidden">
                     <button
                       onClick={() => toggleSection(i)}
                       className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
