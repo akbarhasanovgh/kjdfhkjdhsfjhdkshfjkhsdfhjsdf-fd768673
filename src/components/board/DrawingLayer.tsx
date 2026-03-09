@@ -103,7 +103,10 @@ export function DrawingLayer({
   );
 
   return (
-    <svg className="absolute inset-0 pointer-events-none" style={{ width: '100%', height: '100%' }}>
+    <svg
+      className={eraserMode ? "absolute inset-0 z-20" : "absolute inset-0 pointer-events-none"}
+      style={{ width: '100%', height: '100%', cursor: eraserMode ? 'pointer' : undefined }}
+    >
       <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
         {shapes.map(sh => renderShape(sh, sh.id, eraserMode, onEraseShape ? () => onEraseShape(sh.id) : undefined))}
         {paths.map(p => (

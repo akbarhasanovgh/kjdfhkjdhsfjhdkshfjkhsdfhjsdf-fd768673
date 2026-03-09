@@ -234,8 +234,8 @@ export function WindowManager() {
         pan={pan} zoom={zoom}
       />
 
-      {isOverlayTool && (
-        <div className="absolute inset-0 z-30" style={{ cursor: activeTool === 'eraser' ? 'pointer' : 'crosshair' }}
+      {(activeTool === 'pen' || activeTool === 'shape') && (
+        <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair' }}
           onPointerDown={handleDrawingPointerDown} onPointerMove={handleDrawingPointerMove} onPointerUp={handleDrawingPointerUp} />
       )}
 
