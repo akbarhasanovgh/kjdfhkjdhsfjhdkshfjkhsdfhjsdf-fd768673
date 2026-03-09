@@ -24,6 +24,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'desmos': { w: 560, h: 480 },
   'khan-academy': { w: 600, h: 550 },
   'web-embed': { w: 560, h: 480 },
+  'essay': { w: 460, h: 550 },
 };
 
 export type BoardTheme = 'light' | 'dark';
