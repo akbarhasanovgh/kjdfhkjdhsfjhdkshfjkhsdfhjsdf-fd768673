@@ -5,7 +5,7 @@ import { MobileBottomNav } from "./MobileBottomNav";
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { LogOut, Menu } from "lucide-react";
-import { useTrackPageView } from "@/hooks/useAnalytics";
+
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
