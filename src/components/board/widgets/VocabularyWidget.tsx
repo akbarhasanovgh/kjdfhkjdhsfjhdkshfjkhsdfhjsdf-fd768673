@@ -190,6 +190,17 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
             </div>
           </button>
         </div>
+
+        {words.length < 100 && (
+          <button
+            onClick={handleImportCSV}
+            disabled={importing}
+            className="flex items-center gap-2 px-3 py-2 mt-2 text-[11px] text-primary border border-primary/30 rounded-lg hover:bg-primary/5 transition-all disabled:opacity-50"
+          >
+            {importing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
+            {importing ? 'Yuklanmoqda...' : '6000 ta so\'zni yuklash'}
+          </button>
+        )}
       </div>
     );
   }
