@@ -13,6 +13,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'pdf', icon: FileType, title: 'PDF', desc: 'PDF fayllarni ko\'ring' },
   { type: 'ai-search', icon: Search, title: 'AI Qidiruv', desc: 'AI bilan tadqiqot' },
   { type: 'ai-tutor', icon: BookOpen, title: 'AI Tutor', desc: 'Shaxsiy o\'qituvchi' },
+  { type: 'wikipedia', icon: Globe2, title: 'Wikipedia', desc: 'Maqolalar, rasmlar va faktlar' },
   { type: 'sat-test', icon: GraduationCap, title: 'SAT Test', desc: 'College Board savollarini yeching' },
 ];
 

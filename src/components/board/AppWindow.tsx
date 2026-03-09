@@ -28,6 +28,7 @@ const TITLES: Record<string, string> = {
   'pdf': 'PDF',
   'ai-search': 'AI Qidiruv',
   'ai-tutor': 'AI Tutor',
+  'wikipedia': 'Wikipedia',
 };
 
 interface AppWindowProps {
