@@ -923,6 +923,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         className="absolute origin-top-left"
         style={{
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          willChange: 'transform',
           width: 0,
           height: 0,
           zIndex: (activeTool === 'pen' || activeTool === 'shape' || activeTool === 'eraser') ? 10 : 40,
