@@ -1,4 +1,4 @@
-import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2 } from 'lucide-react';
+import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -25,6 +25,10 @@ const TEXT_SIZES = [12, 14, 16, 20, 24, 32, 40, 56, 72];
 const SHAPE_TYPES: { id: ShapeType; icon: typeof Square; label: string }[] = [
   { id: 'rectangle', icon: Square, label: 'To\'rtburchak' },
   { id: 'circle', icon: Circle, label: 'Doira' },
+  { id: 'diamond', icon: Diamond, label: 'Romb' },
+  { id: 'triangle', icon: Triangle, label: 'Uchburchak' },
+  { id: 'star', icon: Star, label: 'Yulduz' },
+  { id: 'hexagon', icon: Hexagon, label: 'Oltiburchak' },
   { id: 'arrow', icon: MoveRight, label: 'Strelka' },
   { id: 'line', icon: Minus, label: 'Chiziq' },
 ];
@@ -138,7 +142,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                     ))}
                   </div>
                 </div>
-                {(shapeSettings.shapeType === 'rectangle' || shapeSettings.shapeType === 'circle') && (
+                {!['line', 'arrow'].includes(shapeSettings.shapeType) && (
                   <div>
                     <p className="text-[11px] font-semibold text-muted-foreground mb-2">To'ldirish</p>
                     <div className="flex gap-1.5 flex-wrap">
