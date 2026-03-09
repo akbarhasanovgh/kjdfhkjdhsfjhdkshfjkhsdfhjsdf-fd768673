@@ -33,6 +33,7 @@ export type BoardTheme = 'light' | 'dark';
 type UndoAction =
   | { type: 'addStroke'; stroke: DrawingStroke }
   | { type: 'removeStroke'; stroke: DrawingStroke }
+  | { type: 'updateStroke'; from: DrawingStroke; to: DrawingStroke }
   | { type: 'addShape'; shape: CanvasShape }
   | { type: 'removeShape'; shape: CanvasShape }
   | { type: 'updateShape'; from: CanvasShape; to: CanvasShape }
@@ -75,6 +76,7 @@ interface BoardState {
 
   addDrawingStroke: (stroke: Omit<DrawingStroke, 'id'>) => void;
   removeDrawingStroke: (id: string) => void;
+  updateDrawingStroke: (id: string, updates: Partial<DrawingStroke>) => void;
   clearBoardDrawings: (boardId: string) => void;
 
   addCanvasShape: (shape: Omit<CanvasShape, 'id'>) => void;
@@ -123,6 +125,8 @@ export const useBoardStore = create<BoardState>()(
               return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: s.drawingStrokes.filter(st => st.id !== action.stroke.id) };
             case 'removeStroke':
               return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: [...s.drawingStrokes, action.stroke] };
+            case 'updateStroke':
+              return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: s.drawingStrokes.map(st => st.id === action.from.id ? action.from : st) };
             case 'addShape':
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: s.canvasShapes.filter(sh => sh.id !== action.shape.id) };
             case 'removeShape':
@@ -153,6 +157,8 @@ export const useBoardStore = create<BoardState>()(
               return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: [...s.drawingStrokes, action.stroke] };
             case 'removeStroke':
               return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: s.drawingStrokes.filter(st => st.id !== action.stroke.id) };
+            case 'updateStroke':
+              return { _undoStack: newUndo, _redoStack: newRedo, drawingStrokes: s.drawingStrokes.map(st => st.id === action.to.id ? action.to : st) };
             case 'addShape':
               return { _undoStack: newUndo, _redoStack: newRedo, canvasShapes: [...s.canvasShapes, action.shape] };
             case 'removeShape':
@@ -256,6 +262,12 @@ export const useBoardStore = create<BoardState>()(
         const stroke = get().drawingStrokes.find(s => s.id === id);
         if (stroke) get().pushUndo({ type: 'removeStroke', stroke });
         set(s => ({ drawingStrokes: s.drawingStrokes.filter(d => d.id !== id) }));
+      },
+      updateDrawingStroke: (id, updates) => {
+        const stroke = get().drawingStrokes.find(s => s.id === id);
+        if (!stroke) return;
+        const updated = { ...stroke, ...updates };
+        set(s => ({ drawingStrokes: s.drawingStrokes.map(d => d.id === id ? updated : d) }));
       },
       clearBoardDrawings: (boardId) => set(s => ({ drawingStrokes: s.drawingStrokes.filter(d => d.boardId !== boardId) })),
 

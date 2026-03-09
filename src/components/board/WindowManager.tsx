@@ -66,6 +66,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const canvasShapes = useBoardStore(s => s.canvasShapes);
   const addDrawingStroke = useBoardStore(s => s.addDrawingStroke);
   const removeDrawingStroke = useBoardStore(s => s.removeDrawingStroke);
+  const updateDrawingStroke = useBoardStore(s => s.updateDrawingStroke);
   const clearBoardDrawings = useBoardStore(s => s.clearBoardDrawings);
   const addCanvasShape = useBoardStore(s => s.addCanvasShape);
   const removeCanvasShape = useBoardStore(s => s.removeCanvasShape);
@@ -97,8 +98,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isResizing = useRef(false);
   const isDraggingShape = useRef(false);
   const dragShapeStart = useRef<{ x: number; y: number; x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const isDraggingStroke = useRef(false);
+  const dragStrokeStart = useRef<{ x: number; y: number; origPoints: [number, number][] } | null>(null);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
+  const [selectedStrokeId, setSelectedStrokeId] = useState<string | null>(null);
   const rotationStart = useRef({ angle: 0, shapeRotation: 0 });
   const rotationShapeRef = useRef<{ cx: number; cy: number } | null>(null);
   // Resize state: which corner (0=TL,1=TR,2=BR,3=BL), original shape, and anchor point
@@ -292,6 +296,30 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return null;
   }, [boardShapes]);
 
+  // --- Stroke hit test (proximity to any segment) ---
+  const hitTestStroke = useCallback((canvasX: number, canvasY: number) => {
+    const hitR = 12;
+    for (let i = boardStrokes.length - 1; i >= 0; i--) {
+      const stroke = boardStrokes[i];
+      const pts = stroke.points;
+      for (let j = 1; j < pts.length; j++) {
+        const [ax, ay] = pts[j - 1];
+        const [bx, by] = pts[j];
+        const ddx = bx - ax, ddy = by - ay;
+        const lenSq = ddx * ddx + ddy * ddy;
+        let dist: number;
+        if (lenSq === 0) {
+          dist = Math.hypot(canvasX - ax, canvasY - ay);
+        } else {
+          const t = Math.max(0, Math.min(1, ((canvasX - ax) * ddx + (canvasY - ay) * ddy) / lenSq));
+          dist = Math.hypot(canvasX - (ax + t * ddx), canvasY - (ay + t * ddy));
+        }
+        if (dist < hitR + stroke.size) return stroke.id;
+      }
+    }
+    return null;
+  }, [boardStrokes]);
+
   // --- Rotation handle hit test ---
   const hitTestRotationHandle = useCallback((canvasX: number, canvasY: number, shapeId: string) => {
     const shape = boardShapes.find(s => s.id === shapeId);
@@ -413,8 +441,24 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         return;
       }
       
+      // Check stroke click → start drag
+      const hitStrokeId = hitTestStroke(pos.x, pos.y);
+      if (hitStrokeId) {
+        setSelectedStrokeId(hitStrokeId);
+        setSelectedShapeId(null);
+        const stroke = boardStrokes.find(s => s.id === hitStrokeId);
+        if (stroke) {
+          isDraggingStroke.current = true;
+          dragStrokeStart.current = { x: pos.x, y: pos.y, origPoints: stroke.points.map(p => [...p] as [number, number]) };
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }
+        e.preventDefault();
+        return;
+      }
+
       // Clicked empty space - deselect
       setSelectedShapeId(null);
+      setSelectedStrokeId(null);
     }
 
     // Placement tools (sticky-note, text)
@@ -444,9 +488,20 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, boardShapes]);
+  }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, boardStrokes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    // Stroke dragging
+    if (isDraggingStroke.current && selectedStrokeId && dragStrokeStart.current) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const ds = dragStrokeStart.current;
+      const dx = pos.x - ds.x;
+      const dy = pos.y - ds.y;
+      const newPoints: [number, number][] = ds.origPoints.map(([px, py]) => [px + dx, py + dy]);
+      updateDrawingStroke(selectedStrokeId, { points: newPoints });
+      return;
+    }
+
     // Shape dragging
     if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
@@ -521,9 +576,20 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     }
     if (!isPanning.current) return;
     setPan({ x: panStart.current.panX + (e.clientX - panStart.current.x), y: panStart.current.panY + (e.clientY - panStart.current.y) });
-  }, [screenToCanvas, selectedShapeId, updateCanvasShape, boardShapes]);
+  }, [screenToCanvas, selectedShapeId, selectedStrokeId, updateCanvasShape, updateDrawingStroke, boardShapes]);
 
   const handleCanvasPointerUp = useCallback((e: React.PointerEvent) => {
+    // Stroke drag end
+    if (isDraggingStroke.current && selectedStrokeId && dragStrokeStart.current) {
+      const stroke = boardStrokes.find(s => s.id === selectedStrokeId);
+      if (stroke) {
+        const oldStroke = { ...stroke, points: dragStrokeStart.current.origPoints };
+        useBoardStore.getState().pushUndo({ type: 'updateStroke', from: oldStroke, to: stroke });
+      }
+      isDraggingStroke.current = false;
+      dragStrokeStart.current = null;
+      return;
+    }
     if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
       const shape = boardShapes.find(s => s.id === selectedShapeId);
       if (shape) {
@@ -557,7 +623,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       return;
     }
     isPanning.current = false;
-  }, [selectedShapeId, boardShapes]);
+  }, [selectedShapeId, selectedStrokeId, boardShapes, boardStrokes]);
 
   const handleZoomIn = useCallback(() => setZoom(z => clampZoom(z + ZOOM_STEP)), []);
   const handleZoomOut = useCallback(() => setZoom(z => clampZoom(z - ZOOM_STEP)), []);
@@ -681,7 +747,6 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : 'default';
 
 
-
   return (
     <div
       ref={containerRef}
@@ -771,6 +836,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         currentShape={currentShape}
         pan={pan} zoom={zoom}
         selectedShapeId={activeTool === 'select' ? selectedShapeId : null}
+        selectedStrokeId={activeTool === 'select' ? selectedStrokeId : null}
       />
 
       {/* Drawing/shape overlay */}
