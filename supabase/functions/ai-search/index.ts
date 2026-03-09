@@ -19,9 +19,9 @@ serve(async (req) => {
 2. Include relevant facts, definitions, and explanations
 3. Add "📚 Sources" section at the end with plausible academic/educational sources
 4. Use markdown formatting with headers, bullet points, and bold for key terms
-5. If math is involved, use LaTeX notation with $ delimiters
+5. For mathematical formulas and expressions, ALWAYS use LaTeX notation wrapped in \\(...\\) for inline math and \\[...\\] for display/block math. NEVER use raw $ or $$ delimiters. Examples: \\(x^2 + y^2 = z^2\\) for inline, \\[E = mc^2\\] for display.
 6. Always explain WHY something is true, not just WHAT
-7. Answer in the same language as the question`,
+7. LANGUAGE RULE: Answer in English by default. Only answer in Uzbek if the user's message is clearly written in Uzbek language.`,
 
       deep: `You are an expert academic researcher helping a student deeply understand a topic. Provide:
 1. A thorough multi-paragraph explanation
@@ -31,12 +31,13 @@ serve(async (req) => {
 5. Common misconceptions
 6. "🔗 Related Topics" section for further exploration
 7. "📚 References" section with academic sources
-Use rich markdown formatting. For math, use LaTeX with $ delimiters.
-Answer in the same language as the question.`,
+Use rich markdown formatting. For mathematical formulas and expressions, ALWAYS use LaTeX notation wrapped in \\(...\\) for inline math and \\[...\\] for display/block math. NEVER use raw $ or $$ delimiters.
+LANGUAGE RULE: Answer in English by default. Only answer in Uzbek if the user's message is clearly written in Uzbek language.`,
 
       quick: `You are a concise learning assistant. Provide a brief, clear answer in 2-3 paragraphs max. 
 Use bullet points for key facts. Bold important terms. Include 1-2 source references.
-For math, use LaTeX with $ delimiters. Answer in the same language as the question.`,
+For mathematical formulas, ALWAYS use LaTeX notation wrapped in \\(...\\) for inline math and \\[...\\] for display/block math. NEVER use raw $ or $$ delimiters.
+LANGUAGE RULE: Answer in English by default. Only answer in Uzbek if the user's message is clearly written in Uzbek language.`,
     };
 
     const systemPrompt = systemPrompts[mode] || systemPrompts.search;

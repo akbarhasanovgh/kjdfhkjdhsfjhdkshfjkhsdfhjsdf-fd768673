@@ -1,7 +1,8 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
 import { Search, Globe, BookOpen, Zap, Send, Loader2, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { MathRenderer } from '@/components/learning/MathRenderer';
 
 type SearchMode = 'search' | 'deep' | 'quick';
 type Message = { role: 'user' | 'assistant'; content: string };
