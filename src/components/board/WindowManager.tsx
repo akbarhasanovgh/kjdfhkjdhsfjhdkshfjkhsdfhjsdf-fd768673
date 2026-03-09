@@ -947,6 +947,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     : activeTool === 'text' ? 'text'
     : activeTool === 'laser' ? 'none'
     : activeTool === 'hand' ? (isPanning.current ? 'grabbing' : 'grab')
+    : activeTool === 'select' && isMarqueeSelecting.current ? 'crosshair'
     : 'default';
 
   return (
