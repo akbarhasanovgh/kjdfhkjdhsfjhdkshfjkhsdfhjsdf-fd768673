@@ -22,6 +22,7 @@ import { FlashcardWidget } from '@/components/board/widgets/FlashcardWidget';
 import { GeoGebraWidget } from '@/components/board/widgets/GeoGebraWidget';
 import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
 import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
+import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
@@ -44,6 +45,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'geogebra': GeoGebraWidget,
   'desmos': DesmosWidget,
   'khan-academy': KhanAcademyWidget,
+  'web-embed': WebEmbedWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
