@@ -174,21 +174,6 @@ export default function Dashboard() {
         </div>
 
         <div className="container py-4 sm:py-6 lg:py-8 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
-          {/* Readiness Score */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.3 }}
-          >
-            <ReadinessScore
-              satScore={profile?.sat_score}
-              ieltsScore={profile?.ielts_score}
-              toeflScore={profile?.toefl_score}
-              hasExtracurriculars={(profile?.extracurriculars?.length || 0) > 0}
-              profileCompletion={completion}
-            />
-          </motion.div>
-
           {/* Two Column Layout - Stack on mobile */}
           <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Subscription Status */}
