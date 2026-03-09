@@ -134,12 +134,24 @@ function MiniQuestionRunner({
       {/* Question grid */}
       {showGrid && (
         <div className="border-b border-foreground/10 bg-secondary/50 p-1.5 shrink-0">
+          <div className="flex items-center gap-2 mb-1.5 px-0.5">
+            <span className="flex items-center gap-1 text-[8px] text-muted-foreground"><span className="w-2 h-2 rounded-sm bg-green-brand inline-block" />Easy</span>
+            <span className="flex items-center gap-1 text-[8px] text-muted-foreground"><span className="w-2 h-2 rounded-sm bg-yellow-brand inline-block" />Medium</span>
+            <span className="flex items-center gap-1 text-[8px] text-muted-foreground"><span className="w-2 h-2 rounded-sm bg-destructive inline-block" />Hard</span>
+          </div>
           <ScrollArea className="max-h-48">
             <div className="flex flex-wrap gap-[3px]">
               {questions.map((q, i) => {
                 const answered = answers[i] !== undefined;
                 const isCorrect = checked.has(i) && answers[i] === q.correct_answer;
                 const isWrong = checked.has(i) && answers[i] !== q.correct_answer;
+                const diffColor = !answered && !checked.has(i)
+                  ? q.difficulty === "easy"
+                    ? "bg-green-brand/15 border-green-brand/40 text-green-brand hover:bg-green-brand/25"
+                    : q.difficulty === "hard"
+                    ? "bg-destructive/15 border-destructive/40 text-destructive hover:bg-destructive/25"
+                    : "bg-yellow-brand/15 border-yellow-brand/40 text-foreground hover:bg-yellow-brand/25"
+                  : "";
                 return (
                   <button
                     key={i}
@@ -150,7 +162,7 @@ function MiniQuestionRunner({
                       isCorrect && "bg-green-brand text-white border-green-brand",
                       isWrong && "bg-destructive text-white border-destructive",
                       !checked.has(i) && answered && "bg-primary text-primary-foreground border-primary",
-                      !answered && !checked.has(i) && "bg-background border-foreground/20 hover:border-foreground/50 hover:bg-secondary"
+                      !answered && !checked.has(i) && diffColor
                     )}
                   >
                     {i + 1}
