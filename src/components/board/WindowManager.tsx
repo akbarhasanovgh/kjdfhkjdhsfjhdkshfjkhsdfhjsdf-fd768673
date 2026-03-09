@@ -234,7 +234,16 @@ export function WindowManager() {
         removeCanvasShape(shape.id);
       }
     }
-  }, [zoom, boardStrokes, boardShapes, removeDrawingStroke, removeCanvasShape, distToSegment]);
+    // Check text & sticky-note widgets
+    const removeWidget = useBoardStore.getState().removeWidget;
+    for (const w of boardWidgets) {
+      if (w.type === 'text' || w.type === 'sticky-note') {
+        if (canvasX >= w.x && canvasX <= w.x + w.w && canvasY >= w.y && canvasY <= w.y + w.h) {
+          removeWidget(w.id);
+        }
+      }
+    }
+  }, [zoom, boardStrokes, boardShapes, boardWidgets, removeDrawingStroke, removeCanvasShape, distToSegment]);
 
   const handleEraserPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
