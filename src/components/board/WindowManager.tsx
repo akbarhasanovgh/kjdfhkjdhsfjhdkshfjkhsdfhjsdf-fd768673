@@ -109,7 +109,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
   // Pen/Stylus mode (like tldraw's "Режим пера")
   const [penMode, setPenMode] = useState(false);
-  const penModeToolRef = useRef<CanvasTool>('select'); // tool before pen mode
+  const penModeToolRef = useRef<CanvasTool>('select');
+
+  // Laser trail
+  const [laserTrail, setLaserTrail] = useState<{ x: number; y: number; t: number }[]>([]);
+  const laserActive = useRef(false);
+  const laserAnimFrame = useRef<number>(0);
 
   useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
 
