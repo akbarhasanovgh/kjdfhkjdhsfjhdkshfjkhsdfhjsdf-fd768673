@@ -98,8 +98,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isResizing = useRef(false);
   const isDraggingShape = useRef(false);
   const dragShapeStart = useRef<{ x: number; y: number; x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const isDraggingStroke = useRef(false);
+  const dragStrokeStart = useRef<{ x: number; y: number; origPoints: [number, number][] } | null>(null);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
+  const [selectedStrokeId, setSelectedStrokeId] = useState<string | null>(null);
   const rotationStart = useRef({ angle: 0, shapeRotation: 0 });
   const rotationShapeRef = useRef<{ cx: number; cy: number } | null>(null);
   // Resize state: which corner (0=TL,1=TR,2=BR,3=BL), original shape, and anchor point
