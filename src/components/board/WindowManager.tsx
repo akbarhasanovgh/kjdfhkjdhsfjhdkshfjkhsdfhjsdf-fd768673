@@ -99,6 +99,20 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const isRotating = useRef(false);
   const isResizing = useRef(false);
 
+  // Stable refs for pan/zoom to avoid callback recreation
+  const panRef = useRef(pan);
+  panRef.current = pan;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+
+  // rAF throttle ref for pointer moves
+  const rafId = useRef<number>(0);
+
+  // Ref-based stroke accumulation during drawing (avoids setState per point)
+  const strokeRef = useRef<[number, number][]>([]);
+  const pressureRef = useRef<number[]>([]);
+  const strokeFlushTimer = useRef<number>(0);
+
   // Multi-selection state
   const [selectedShapeIds, setSelectedShapeIds] = useState<Set<string>>(EMPTY_SET);
   const [selectedStrokeIds, setSelectedStrokeIds] = useState<Set<string>>(EMPTY_SET);
@@ -227,11 +241,12 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     }
   }, [clampZoom]);
 
+  // Use refs for stable screenToCanvas (avoids recreating all callbacks on pan/zoom change)
   const screenToCanvas = useCallback((clientX: number, clientY: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return { x: 0, y: 0 };
-    return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom };
-  }, [pan, zoom]);
+    return { x: (clientX - rect.left - panRef.current.x) / zoomRef.current, y: (clientY - rect.top - panRef.current.y) / zoomRef.current };
+  }, []);
 
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
@@ -243,6 +258,8 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
     if (activeTool === 'pen') {
       isDrawing.current = true;
+      strokeRef.current = [[ pos.x, pos.y ]];
+      pressureRef.current = [pressure];
       setCurrentStroke([[ pos.x, pos.y ]]);
       setCurrentPressures([pressure]);
     } else if (activeTool === 'shape') {
@@ -255,8 +272,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       const pressure = e.pressure || 0.5;
-      setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : null);
-      setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
+      // Accumulate in refs, flush to state via rAF for batching
+      strokeRef.current.push([pos.x, pos.y]);
+      pressureRef.current.push(pressure);
+      if (!strokeFlushTimer.current) {
+        strokeFlushTimer.current = requestAnimationFrame(() => {
+          strokeFlushTimer.current = 0;
+          setCurrentStroke([...strokeRef.current]);
+          setCurrentPressures([...pressureRef.current]);
+        });
+      }
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
@@ -264,11 +289,18 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [screenToCanvas]);
 
   const handleDrawingPointerUp = useCallback(() => {
-    if (isDrawing.current && currentStroke && currentStroke.length > 1 && activeBoardId) {
+    // Cancel any pending flush
+    if (strokeFlushTimer.current) {
+      cancelAnimationFrame(strokeFlushTimer.current);
+      strokeFlushTimer.current = 0;
+    }
+    const finalStroke = strokeRef.current;
+    const finalPressures = pressureRef.current;
+    if (isDrawing.current && finalStroke.length > 1 && activeBoardId) {
       addDrawingStroke({
         boardId: activeBoardId,
-        points: currentStroke,
-        pressures: currentPressures || undefined,
+        points: finalStroke,
+        pressures: finalPressures.length > 0 ? finalPressures : undefined,
         color: penSettings.color,
         size: penSettings.size,
       });
@@ -555,11 +587,11 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     if ((activeTool === 'hand' && e.button === 0 && e.currentTarget === e.target) || e.button === 1) {
       if (isRotating.current || isResizing.current) return;
       isPanning.current = true;
-      panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+      panStart.current = { x: e.clientX, y: e.clientY, panX: panRef.current.x, panY: panRef.current.y };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
     }
-  }, [pan, activeTool, screenToCanvas, textSettings, singleSelectedShapeId, selectedShapeIds, selectedStrokeIds, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, startMultiDrag, clearSelection]);
+  }, [activeTool, screenToCanvas, textSettings, singleSelectedShapeId, selectedShapeIds, selectedStrokeIds, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, startMultiDrag, clearSelection]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
     // Marquee
@@ -849,10 +881,16 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       }}
       onPointerMove={(e) => {
         if (penMode && e.pointerType === 'touch') return;
+        // rAF throttle for canvas pointer move (panning, dragging, resizing, rotation)
+        if (rafId.current) return;
+        rafId.current = requestAnimationFrame(() => {
+          rafId.current = 0;
+        });
         handleCanvasPointerMove(e);
       }}
       onPointerUp={(e) => {
         if (penMode && e.pointerType === 'touch') return;
+        if (rafId.current) { cancelAnimationFrame(rafId.current); rafId.current = 0; }
         handleCanvasPointerUp(e);
       }}
     >
@@ -891,6 +929,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         className="absolute origin-top-left"
         style={{
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          willChange: 'transform',
           width: 0,
           height: 0,
           zIndex: (activeTool === 'pen' || activeTool === 'shape' || activeTool === 'eraser') ? 10 : 40,

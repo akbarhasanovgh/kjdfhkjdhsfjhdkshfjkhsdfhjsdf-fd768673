@@ -2,7 +2,7 @@ import { Rnd } from 'react-rnd';
 import { useBoardStore } from '@/stores/boardStore';
 import { WidgetInstance } from '@/types/board';
 import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType, Search, BookOpen, Globe2 } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, memo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 const ICONS: Record<string, typeof Youtube> = {
@@ -44,19 +44,27 @@ const windowAnimation = {
   exit: { scale: 0.6, opacity: 0, transition: { duration: 0.18 } },
 };
 
-export function AppWindow({ widget, children, zoom = 1, frameless = false }: AppWindowProps) {
+export const AppWindow = memo(function AppWindow({ widget, children, zoom = 1, frameless = false }: AppWindowProps) {
   const updateWidget = useBoardStore(s => s.updateWidget);
   const removeWidget = useBoardStore(s => s.removeWidget);
   const bringToFront = useBoardStore(s => s.bringToFront);
   const Icon = ICONS[widget.type];
   const [closing, setClosing] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setClosing(true);
     setTimeout(() => removeWidget(widget.id), 220);
-  };
+  }, [removeWidget, widget.id]);
 
-  const handleFocus = () => bringToFront(widget.id);
+  const handleFocus = useCallback(() => bringToFront(widget.id), [bringToFront, widget.id]);
+
+  const handleDragStop = useCallback((_: any, d: { x: number; y: number }) => {
+    updateWidget(widget.id, { x: d.x, y: d.y });
+  }, [updateWidget, widget.id]);
+
+  const handleResizeStop = useCallback((_: any, __: any, ref: HTMLElement, ___: any, pos: { x: number; y: number }) => {
+    updateWidget(widget.id, { w: ref.offsetWidth, h: ref.offsetHeight, x: pos.x, y: pos.y });
+  }, [updateWidget, widget.id]);
 
   const isText = widget.type === 'text';
 
@@ -67,8 +75,8 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
         size={{ width: widget.w, height: widget.h }}
         scale={zoom}
         onDragStart={handleFocus}
-        onDragStop={(_, d) => updateWidget(widget.id, { x: d.x, y: d.y })}
-        onResizeStop={(_, __, ref, ___, pos) => updateWidget(widget.id, { w: ref.offsetWidth, h: ref.offsetHeight, x: pos.x, y: pos.y })}
+        onDragStop={handleDragStop}
+        onResizeStop={handleResizeStop}
         minWidth={isText ? 20 : 100}
         minHeight={isText ? 20 : 40}
         style={{ zIndex: widget.zIndex }}
@@ -86,7 +94,7 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
           }`}
           onMouseDown={handleFocus}
         >
-          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-5 w-5 flex items-center justify-center bg-background border border-foreground/30 text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-sm ${isText ? '' : ''}`}>
+          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-5 w-5 flex items-center justify-center bg-background border border-foreground/30 text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-sm`}>
             <X className="h-3 w-3" />
           </button>
           {isText ? (
@@ -105,8 +113,8 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
       size={{ width: widget.w, height: widget.h }}
       scale={zoom}
       onDragStart={handleFocus}
-      onDragStop={(_, d) => updateWidget(widget.id, { x: d.x, y: d.y })}
-      onResizeStop={(_, __, ref, ___, pos) => updateWidget(widget.id, { w: ref.offsetWidth, h: ref.offsetHeight, x: pos.x, y: pos.y })}
+      onDragStop={handleDragStop}
+      onResizeStop={handleResizeStop}
       dragHandleClassName="window-drag-handle"
       minWidth={260}
       minHeight={180}
@@ -133,4 +141,4 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
       </motion.div>
     </Rnd>
   );
-}
+});
