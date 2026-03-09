@@ -177,11 +177,12 @@ interface DrawingLayerProps {
   currentShape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null;
   pan: { x: number; y: number };
   zoom: number;
+  selectedShapeId?: string | null;
 }
 
 export function DrawingLayer({
   strokes, shapes, currentStroke, currentPressures, currentColor, currentSize,
-  currentShape, pan, zoom,
+  currentShape, pan, zoom, selectedShapeId,
 }: DrawingLayerProps) {
   const renderedStrokes = useMemo(() =>
     strokes.map(s => ({
@@ -200,6 +201,8 @@ export function DrawingLayer({
       currentSize,
     );
   }, [currentStroke, currentPressures, currentSize]);
+
+  const selectedShape = selectedShapeId ? shapes.find(s => s.id === selectedShapeId) : null;
 
   return (
     <svg
@@ -230,6 +233,73 @@ export function DrawingLayer({
         )}
 
         {currentShape && renderShape(currentShape, 'current-shape', 0.7)}
+
+        {/* Selection handles for selected shape */}
+        {selectedShape && (() => {
+          const sx = Math.min(selectedShape.x1, selectedShape.x2);
+          const sy = Math.min(selectedShape.y1, selectedShape.y2);
+          const sw = Math.abs(selectedShape.x2 - selectedShape.x1);
+          const sh = Math.abs(selectedShape.y2 - selectedShape.y1);
+          const scx = sx + sw / 2;
+          const scy = sy + sh / 2;
+          const rot = selectedShape.rotation || 0;
+          const pad = 6;
+          const handleR = 4;
+          const rotHandleOffset = 28;
+
+          return (
+            <g transform={`rotate(${rot * 180 / Math.PI} ${scx} ${scy})`}>
+              {/* Bounding box */}
+              <rect
+                x={sx - pad} y={sy - pad}
+                width={sw + pad * 2} height={sh + pad * 2}
+                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                strokeDasharray={`${4 / zoom}`}
+                rx={2 / zoom}
+              />
+              {/* Corner handles */}
+              {[
+                [sx - pad, sy - pad],
+                [sx + sw + pad, sy - pad],
+                [sx + sw + pad, sy + sh + pad],
+                [sx - pad, sy + sh + pad],
+              ].map(([hx, hy], i) => (
+                <rect
+                  key={`handle-${i}`}
+                  x={hx - handleR / zoom} y={hy - handleR / zoom}
+                  width={handleR * 2 / zoom} height={handleR * 2 / zoom}
+                  fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                  rx={1 / zoom}
+                />
+              ))}
+              {/* Rotation handle line */}
+              <line
+                x1={scx} y1={sy - pad}
+                x2={scx} y2={sy - pad - rotHandleOffset}
+                stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+              />
+              {/* Rotation handle circle */}
+              <circle
+                cx={scx} cy={sy - pad - rotHandleOffset}
+                r={6 / zoom}
+                fill="white" stroke="hsl(217, 91%, 60%)" strokeWidth={1.5 / zoom}
+                data-rotation-handle="true"
+              />
+              {/* Rotation icon inside handle */}
+              <path
+                d={(() => {
+                  const hcx = scx;
+                  const hcy = sy - pad - rotHandleOffset;
+                  const r = 3.5 / zoom;
+                  return `M ${hcx - r} ${hcy} A ${r} ${r} 0 1 1 ${hcx + r * 0.7} ${hcy - r * 0.7}`;
+                })()}
+                fill="none" stroke="hsl(217, 91%, 60%)" strokeWidth={1 / zoom}
+                strokeLinecap="round"
+                markerEnd="none"
+              />
+            </g>
+          );
+        })()}
       </g>
     </svg>
   );
