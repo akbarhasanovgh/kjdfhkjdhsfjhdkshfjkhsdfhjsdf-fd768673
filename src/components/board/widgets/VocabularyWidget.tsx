@@ -89,7 +89,47 @@ export function VocabularyWidget({ widgetId }: { widgetId: string }) {
     setFlipped(false);
   };
 
-  const navigate = (dir: 1 | -1) => {
+  const handleImportCSV = async () => {
+    setImporting(true);
+    try {
+      const resp = await fetch('/vocabs.csv');
+      const csvText = await resp.text();
+      
+      const { data: { session } } = await supabase.auth.getSession();
+      const importResp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/import-vocabulary`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          },
+          body: JSON.stringify({ csvText }),
+        }
+      );
+      
+      const result = await importResp.json();
+      if (result.success) {
+        toast.success(`${result.inserted} ta so'z yuklandi!`);
+        // Refresh words
+        const { data } = await supabase
+          .from('sat_vocabulary')
+          .select('*')
+          .order('word_number', { ascending: true })
+          .limit(6000);
+        if (data) setWords(data as VocabWord[]);
+      } else {
+        toast.error(result.error || 'Import xatosi');
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error('Import qilishda xatolik');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+
     const pool = mode === 'daily' ? dailyWords : flashcardPool;
     setCurrentIndex(prev => (prev + dir + pool.length) % pool.length);
     setFlipped(false);
