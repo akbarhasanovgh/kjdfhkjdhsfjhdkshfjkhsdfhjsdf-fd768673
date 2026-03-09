@@ -50,7 +50,7 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
 
   const handleFocus = () => bringToFront(widget.id);
 
-  const isTransparentText = widget.type === 'text' && !widget.config?.textConfig?.hasBg;
+  const isText = widget.type === 'text';
 
   if (frameless) {
     return (
@@ -61,27 +61,31 @@ export function AppWindow({ widget, children, zoom = 1, frameless = false }: App
         onDragStart={handleFocus}
         onDragStop={(_, d) => updateWidget(widget.id, { x: d.x, y: d.y })}
         onResizeStop={(_, __, ref, ___, pos) => updateWidget(widget.id, { w: ref.offsetWidth, h: ref.offsetHeight, x: pos.x, y: pos.y })}
-        minWidth={100}
-        minHeight={40}
+        minWidth={isText ? 20 : 100}
+        minHeight={isText ? 20 : 40}
         style={{ zIndex: widget.zIndex }}
         className="absolute group"
+        enableResizing={isText ? { bottomRight: true } : true}
       >
         <motion.div
           variants={windowAnimation}
           initial="initial"
           animate={closing ? 'exit' : 'visible'}
-          className={`h-full relative overflow-hidden transition-all ${
-            isTransparentText 
-              ? 'border border-transparent hover:border-foreground/10' 
-              : 'shadow-sm border border-transparent hover:border-foreground/20'
+          className={`h-full relative transition-all ${
+            isText
+              ? 'overflow-visible'
+              : 'overflow-hidden shadow-sm border border-transparent hover:border-foreground/20'
           }`}
-          style={isTransparentText ? { background: 'transparent' } : undefined}
           onMouseDown={handleFocus}
         >
-          <button onClick={handleClose} className="absolute -top-1 -right-1 z-10 h-5 w-5 flex items-center justify-center bg-background border-2 border-foreground text-muted-foreground hover:text-destructive transition-all opacity-0 group-hover:opacity-100">
+          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-5 w-5 flex items-center justify-center bg-background border border-foreground/30 text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-sm ${isText ? '' : ''}`}>
             <X className="h-3 w-3" />
           </button>
-          <div className="h-full overflow-hidden p-3">{children}</div>
+          {isText ? (
+            <div className="h-full">{children}</div>
+          ) : (
+            <div className="h-full overflow-hidden p-3">{children}</div>
+          )}
         </motion.div>
       </Rnd>
     );

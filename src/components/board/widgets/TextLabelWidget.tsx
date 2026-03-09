@@ -19,21 +19,22 @@ export function TextLabelWidget({ widgetId }: { widgetId: string }) {
   const notes = useBoardStore(s => s.notes);
   const updateNote = useBoardStore(s => s.updateNote);
   const widget = useBoardStore(s => s.widgets.find(w => w.id === widgetId));
-  const updateWidget = useBoardStore(s => s.updateWidget);
   const content = notes[widgetId] ?? '';
   const [editing, setEditing] = useState(!content);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const cfg: TextConfig = { ...DEFAULT_CONFIG, ...widget?.config?.textConfig };
 
   useEffect(() => {
-    if (editing && inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
+    if (editing && textareaRef.current) {
+      textareaRef.current.focus();
+      // Place cursor at end
+      const len = textareaRef.current.value.length;
+      textareaRef.current.setSelectionRange(len, len);
     }
   }, [editing]);
 
-  const handleBlur = useCallback((val: string) => {
+  const handleSave = useCallback((val: string) => {
     updateNote(widgetId, val);
     if (val.trim()) setEditing(false);
   }, [widgetId, updateNote]);
@@ -42,33 +43,35 @@ export function TextLabelWidget({ widgetId }: { widgetId: string }) {
     fontSize: `${cfg.fontSize}px`,
     fontFamily: cfg.fontFamily,
     color: cfg.color || undefined,
-    lineHeight: 1.3,
+    lineHeight: 1.4,
+    fontWeight: (cfg.fontSize ?? 16) >= 24 ? 700 : 400,
   };
 
   if (editing) {
     return (
-      <div className="h-full flex items-start -m-3">
-        <textarea
-          ref={inputRef}
-          defaultValue={content}
-          placeholder="Matn yozing..."
-          onBlur={e => handleBlur(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              handleBlur((e.target as HTMLTextAreaElement).value);
-            }
-          }}
-          style={textStyle}
-          className="w-full h-full px-3 py-2 bg-transparent focus:outline-none placeholder:text-muted-foreground/50 resize-none"
-        />
-      </div>
+      <textarea
+        ref={textareaRef}
+        defaultValue={content}
+        placeholder="Matn yozing..."
+        onBlur={e => handleSave(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Escape') {
+            handleSave((e.target as HTMLTextAreaElement).value);
+          }
+        }}
+        style={textStyle}
+        className="w-full h-full bg-transparent focus:outline-none placeholder:text-muted-foreground/40 resize-none cursor-text"
+      />
     );
   }
 
   return (
-    <div className="h-full flex items-start -m-3 px-3 py-2 cursor-text" onDoubleClick={() => setEditing(true)}>
-      <span style={textStyle} className="whitespace-pre-wrap break-words leading-snug">{content}</span>
+    <div
+      className="w-full h-full cursor-text select-none"
+      onDoubleClick={() => setEditing(true)}
+      style={textStyle}
+    >
+      <span className="whitespace-pre-wrap break-words">{content}</span>
     </div>
   );
 }
