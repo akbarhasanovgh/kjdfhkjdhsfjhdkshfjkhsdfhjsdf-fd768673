@@ -76,6 +76,8 @@ interface BoardState {
 
   addDrawingStroke: (stroke: Omit<DrawingStroke, 'id'>) => void;
   removeDrawingStroke: (id: string) => void;
+  updateDrawingStroke: (id: string, updates: Partial<DrawingStroke>) => void;
+  clearBoardDrawings: (boardId: string) => void;
   clearBoardDrawings: (boardId: string) => void;
 
   addCanvasShape: (shape: Omit<CanvasShape, 'id'>) => void;
