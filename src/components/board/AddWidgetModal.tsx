@@ -10,7 +10,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'pomodoro', icon: Timer, title: 'Pomodoro', desc: 'Fokus taymer' },
   { type: 'sticky-note', icon: StickyNote, title: 'Stiker', desc: 'Rangli yozuvlar' },
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i' },
-  { type: 'pdf', icon: FileType, title: 'PDF', desc: 'PDF fayllarni ko\'ring' },
+  { type: 'pdf', icon: FileType, title: 'Hujjatlar', desc: 'PDF, PowerPoint, Word' },
   { type: 'ai-search', icon: Search, title: 'AI Qidiruv', desc: 'AI bilan tadqiqot' },
   { type: 'ai-tutor', icon: BookOpen, title: 'AI Tutor', desc: 'Shaxsiy o\'qituvchi' },
   { type: 'wikipedia', icon: Globe2, title: 'Wikipedia', desc: 'Maqolalar, rasmlar va faktlar' },
