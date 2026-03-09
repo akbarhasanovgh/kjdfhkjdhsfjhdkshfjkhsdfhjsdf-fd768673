@@ -436,8 +436,8 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       return;
     }
 
-    // Hand tool pans on left-click, middle-click always pans
-    if (activeTool === 'hand' && e.button === 0 || e.button === 1) {
+    // Hand tool pans on left-click, middle-click always pans (only on canvas itself)
+    if ((activeTool === 'hand' && e.button === 0 && e.currentTarget === e.target) || e.button === 1) {
       if (isRotating.current || isResizing.current) return;
       isPanning.current = true;
       panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
