@@ -59,6 +59,7 @@ function MiniQuestionRunner({
   const goTo = (i: number) => {
     setIdx(i);
     setSelected(answers[i] ?? null);
+    setShowGrid(false);
   };
 
   if (done) {
