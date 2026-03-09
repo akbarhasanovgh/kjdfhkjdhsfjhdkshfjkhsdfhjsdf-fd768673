@@ -45,10 +45,10 @@ export function PdfViewerWidget({ widgetId }: { widgetId: string }) {
         </div>
       </div>
       <div className="flex-1 min-h-0">
-        <iframe
-          src={`${pdfUrl}#toolbar=0`}
-          className="w-full h-full border-none"
-          title={pdfName}
+        <embed
+          src={`${pdfUrl}#toolbar=1&navpanes=0`}
+          type="application/pdf"
+          className="w-full h-full"
         />
       </div>
     </div>
