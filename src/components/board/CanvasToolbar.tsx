@@ -57,7 +57,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               <PopoverTrigger asChild>
                 <Button variant={activeTool === 'text' ? 'secondary' : 'ghost'} size="icon" className={`h-8 w-8 relative ${activeTool === 'text' ? 'bg-accent text-accent-foreground' : ''}`} onClick={() => onToolChange('text')}>
                   <Type className="h-4 w-4" />
-                  <span className="absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-card" style={{ background: textSettings.color }} />
+                  {textSettings.color && <span className="absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-card" style={{ background: textSettings.color }} />}
                 </Button>
               </PopoverTrigger>
             </TooltipTrigger>
@@ -96,6 +96,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Rang</p>
                   <div className="flex gap-1.5 flex-wrap">
+                    <button className={`h-5 w-5 rounded-full border-2 transition-transform hover:scale-110 ${textSettings.color === '' ? 'border-foreground scale-110' : 'border-muted-foreground/40'}`} style={{ background: 'linear-gradient(135deg, hsl(var(--foreground)) 50%, hsl(var(--accent)) 50%)' }} onClick={() => onTextSettingsChange({ ...textSettings, color: '' })} title="Avto" />
                     {PEN_COLORS.map(c => (
                       <button key={c} className={`h-5 w-5 rounded-full border-2 transition-transform hover:scale-110 ${textSettings.color === c ? 'border-foreground scale-110' : c === '#ffffff' ? 'border-muted-foreground/40' : 'border-transparent'}`} style={{ background: c }} onClick={() => onTextSettingsChange({ ...textSettings, color: c })} />
                     ))}
