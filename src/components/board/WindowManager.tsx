@@ -491,6 +491,17 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [pan, activeTool, screenToCanvas, textSettings, selectedShapeId, hitTestRotationHandle, hitTestResizeHandle, hitTestShape, hitTestStroke, boardShapes, boardStrokes]);
 
   const handleCanvasPointerMove = useCallback((e: React.PointerEvent) => {
+    // Stroke dragging
+    if (isDraggingStroke.current && selectedStrokeId && dragStrokeStart.current) {
+      const pos = screenToCanvas(e.clientX, e.clientY);
+      const ds = dragStrokeStart.current;
+      const dx = pos.x - ds.x;
+      const dy = pos.y - ds.y;
+      const newPoints: [number, number][] = ds.origPoints.map(([px, py]) => [px + dx, py + dy]);
+      updateDrawingStroke(selectedStrokeId, { points: newPoints });
+      return;
+    }
+
     // Shape dragging
     if (isDraggingShape.current && selectedShapeId && dragShapeStart.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
