@@ -13,6 +13,7 @@ import { PomodoroWidget } from '@/components/board/widgets/PomodoroWidget';
 import { SATTestWidget } from '@/components/board/widgets/SATTestWidget';
 import { PdfViewerWidget } from '@/components/board/widgets/PdfViewerWidget';
 import { AISearchWidget } from '@/components/board/widgets/AISearchWidget';
+import { AITutorWidget } from '@/components/board/widgets/AITutorWidget';
 import { WidgetType, ShapeType } from '@/types/board';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
@@ -26,6 +27,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'sat-test': SATTestWidget,
   'pdf': PdfViewerWidget,
   'ai-search': AISearchWidget,
+  'ai-tutor': AITutorWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);

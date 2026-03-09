@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 
 const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: string }[] = [
@@ -12,6 +12,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i' },
   { type: 'pdf', icon: FileType, title: 'PDF', desc: 'PDF fayllarni ko\'ring' },
   { type: 'ai-search', icon: Search, title: 'AI Qidiruv', desc: 'AI bilan tadqiqot' },
+  { type: 'ai-tutor', icon: BookOpen, title: 'AI Tutor', desc: 'Shaxsiy o\'qituvchi' },
   { type: 'sat-test', icon: GraduationCap, title: 'SAT Test', desc: 'College Board savollarini yeching' },
 ];
 
