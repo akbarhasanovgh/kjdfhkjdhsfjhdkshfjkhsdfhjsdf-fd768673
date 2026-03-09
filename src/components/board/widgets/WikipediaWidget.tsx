@@ -329,7 +329,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                     </button>
                     {expandedSections.has(i) && (
                       <div className="px-3 pb-2 text-[11px] text-muted-foreground leading-relaxed">
-                        {sec.content}
+                        <MathRenderer text={sec.content} />
                       </div>
                     )}
                   </div>
