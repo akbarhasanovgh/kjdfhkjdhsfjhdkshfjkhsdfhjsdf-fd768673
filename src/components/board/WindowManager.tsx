@@ -208,11 +208,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   }, [activeTool, screenToCanvas, shapeSettings]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
+    // Skip pen hover events (no contact) only when NOT actively drawing
     if (e.pointerType === 'pen' && e.pressure === 0 && !isDrawing.current && !isShaping.current) return;
 
     if (isDrawing.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
-      const pressure = e.pointerType === 'pen' ? e.pressure : 0.5;
+      // Clamp pressure to minimum so strokes don't disappear mid-draw
+      const pressure = e.pointerType === 'pen' ? Math.max(e.pressure, 0.05) : 0.5;
       setCurrentStroke(prev => prev ? [...prev, [pos.x, pos.y]] : [[pos.x, pos.y]]);
       setCurrentPressures(prev => prev ? [...prev, pressure] : [pressure]);
     } else if (isShaping.current) {
