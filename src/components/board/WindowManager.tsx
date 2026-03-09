@@ -279,7 +279,15 @@ export function WindowManager() {
         }}
       />
 
-      <div className="absolute origin-top-left" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, width: 0, height: 0 }}>
+      <div
+        className="absolute origin-top-left"
+        style={{
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          width: 0,
+          height: 0,
+          zIndex: (activeTool === 'pen' || activeTool === 'shape' || activeTool === 'eraser') ? 10 : 40,
+        }}
+      >
         {boardWidgets.map(widget => {
           const Component = WIDGET_COMPONENTS[widget.type];
           const frameless = FRAMELESS_TYPES.has(widget.type);
