@@ -619,6 +619,25 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     isErasing.current = false;
   }, []);
 
+  // Laser fade animation loop (must be before early return)
+  useEffect(() => {
+    if (activeTool !== 'laser') {
+      setLaserTrail([]);
+      return;
+    }
+    const FADE_MS = 1200;
+    const tick = () => {
+      const now = Date.now();
+      setLaserTrail(prev => {
+        const filtered = prev.filter(p => now - p.t < FADE_MS);
+        return filtered.length !== prev.length ? filtered : prev;
+      });
+      laserAnimFrame.current = requestAnimationFrame(tick);
+    };
+    laserAnimFrame.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(laserAnimFrame.current);
+  }, [activeTool]);
+
   if (!activeBoardId) return <div className="flex-1 bg-background" />;
 
   const isEmpty = boardWidgets.length === 0 && boardStrokes.length === 0 && boardShapes.length === 0;
