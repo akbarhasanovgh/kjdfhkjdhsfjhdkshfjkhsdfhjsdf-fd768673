@@ -25,8 +25,6 @@ function pointsToSvgPath(points: [number, number][]): string {
 function renderShape(
   shape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string },
   key: string,
-  eraserMode?: boolean,
-  onErase?: () => void,
   opacity?: number,
 ) {
   const { type, x1, y1, x2, y2, color, strokeWidth, fill } = shape;
@@ -37,9 +35,6 @@ function renderShape(
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     opacity: opacity ?? 1,
-    className: eraserMode ? 'cursor-pointer hover:opacity-40' : '',
-    style: eraserMode ? { pointerEvents: 'stroke' as const } : undefined,
-    onClick: eraserMode && onErase ? (e: React.MouseEvent) => { e.stopPropagation(); onErase(); } : undefined,
   };
   const minX = Math.min(x1, x2);
   const minY = Math.min(y1, y2);
@@ -86,16 +81,13 @@ interface DrawingLayerProps {
   currentColor: string;
   currentSize: number;
   currentShape: { type: ShapeType; x1: number; y1: number; x2: number; y2: number; color: string; strokeWidth: number; fill: string } | null;
-  eraserMode?: boolean;
-  onEraseStroke?: (id: string) => void;
-  onEraseShape?: (id: string) => void;
   pan: { x: number; y: number };
   zoom: number;
 }
 
 export function DrawingLayer({
   strokes, shapes, currentStroke, currentColor, currentSize,
-  currentShape, eraserMode, onEraseStroke, onEraseShape, pan, zoom,
+  currentShape, pan, zoom,
 }: DrawingLayerProps) {
   const paths = useMemo(() =>
     strokes.map(s => ({ id: s.id, d: pointsToSvgPath(s.points), color: s.color, size: s.size })),
@@ -104,11 +96,11 @@ export function DrawingLayer({
 
   return (
     <svg
-      className={eraserMode ? "absolute inset-0 z-20" : "absolute inset-0 pointer-events-none"}
-      style={{ width: '100%', height: '100%', cursor: eraserMode ? 'pointer' : undefined }}
+      className="absolute inset-0 pointer-events-none"
+      style={{ width: '100%', height: '100%' }}
     >
       <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
-        {shapes.map(sh => renderShape(sh, sh.id, eraserMode, onEraseShape ? () => onEraseShape(sh.id) : undefined))}
+        {shapes.map(sh => renderShape(sh, sh.id))}
         {paths.map(p => (
           <path
             key={p.id}
@@ -118,15 +110,12 @@ export function DrawingLayer({
             fill="none"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={eraserMode ? 'pointer-events-stroke cursor-pointer hover:opacity-40' : ''}
-            style={eraserMode ? { pointerEvents: 'stroke' } : undefined}
-            onClick={eraserMode && onEraseStroke ? (e) => { e.stopPropagation(); onEraseStroke(p.id); } : undefined}
           />
         ))}
         {currentStroke && currentStroke.length > 0 && (
           <path d={pointsToSvgPath(currentStroke)} stroke={currentColor} strokeWidth={currentSize} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />
         )}
-        {currentShape && renderShape(currentShape, 'current-shape', false, undefined, 0.7)}
+        {currentShape && renderShape(currentShape, 'current-shape', 0.7)}
       </g>
     </svg>
   );
