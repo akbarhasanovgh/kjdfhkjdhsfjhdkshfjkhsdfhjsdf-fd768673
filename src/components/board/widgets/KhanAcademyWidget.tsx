@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { Calculator, FlaskConical, Code2, TrendingUp, GraduationCap, ExternalLink, Link, School } from 'lucide-react';
-import { ComponentType } from 'react';
+import { ComponentType, CSSProperties } from 'react';
 
 interface KhanSection {
   id: string;
