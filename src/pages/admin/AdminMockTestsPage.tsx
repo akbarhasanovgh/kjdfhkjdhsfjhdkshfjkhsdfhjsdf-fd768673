@@ -68,25 +68,6 @@ export default function AdminMockTestsPage() {
     return `${mins}m ${secs}s`;
   };
 
-  const handleGenerate = () => {
-    generate(
-      {
-        exam_type: genType as any,
-        difficulty: genDifficulty,
-        topic: genTopic || undefined,
-        count: genCount,
-      },
-      {
-        onSuccess: (data) => {
-          toast.success(`Generated ${data.generated?.length || 0} passage(s) successfully!`);
-          queryClient.invalidateQueries({ queryKey: ["exam-passages-admin"] });
-        },
-        onError: (err) => {
-          toast.error(err.message || "Generation failed");
-        },
-      }
-    );
-  };
 
   const handleDeletePassage = async (id: string) => {
     const { error } = await supabase.from("exam_passages").delete().eq("id", id);
