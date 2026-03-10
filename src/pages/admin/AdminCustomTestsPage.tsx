@@ -129,8 +129,6 @@ function QuestionForm({
       correct_answer: correctAnswer,
       explanation: explanation || null,
       order_index: question?.order_index ?? orderIndex,
-      use_in_battle: useInBattle,
-      battle_theme_id: useInBattle && battleThemeId ? battleThemeId : null,
     });
   };
 
