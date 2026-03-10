@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Loader2, Trash2 } from "lucide-react";
 import { allTests } from "@/data/mockTestQuestions";
-import { useAllExamPassagesAdmin, useGenerateExamContent } from "@/hooks/useExamPassages";
+import { useAllExamPassagesAdmin } from "@/hooks/useExamPassages";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
