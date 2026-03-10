@@ -45,6 +45,13 @@ export function PdfViewerWidget({ widgetId }: { widgetId: string }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // Enforce 20MB file size limit
+    const MAX_FILE_SIZE = 20 * 1024 * 1024;
+    if (file.size > MAX_FILE_SIZE) {
+      alert('Fayl hajmi 20MB dan oshmasligi kerak');
+      return;
+    }
+
     const type = detectDocType(file.name);
 
     if (type === 'pdf') {
