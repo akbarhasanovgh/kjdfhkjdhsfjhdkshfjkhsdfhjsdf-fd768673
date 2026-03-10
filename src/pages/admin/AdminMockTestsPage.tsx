@@ -88,25 +88,6 @@ export default function AdminMockTestsPage() {
     }
   };
 
-  const getDifficultyOptions = () => {
-    if (genType.startsWith("ielts")) {
-      return [
-        { value: "5.5", label: "Band 5.5" },
-        { value: "6.5", label: "Band 6.5" },
-        { value: "7.5", label: "Band 7.5" },
-        { value: "8.5", label: "Band 8.5" },
-      ];
-    }
-    return [
-      { value: "1", label: "Level 1" },
-      { value: "2", label: "Level 2" },
-      { value: "3", label: "Level 3" },
-      { value: "4", label: "Level 4" },
-      { value: "5", label: "Level 5" },
-    ];
-  };
-
-  // Stats
   const totalAttempts = results?.length || 0;
   const uniqueUsers = new Set(results?.map(r => r.user_id)).size;
   const avgScore = results?.length 
