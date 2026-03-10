@@ -1,19 +1,15 @@
-import { useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Loader2, Trash2 } from "lucide-react";
+import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Trash2 } from "lucide-react";
 import { allTests } from "@/data/mockTestQuestions";
-import { useAllExamPassagesAdmin, useGenerateExamContent } from "@/hooks/useExamPassages";
+import { useAllExamPassagesAdmin } from "@/hooks/useExamPassages";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 
 interface MockTestResult {
   id: string;
@@ -29,13 +25,7 @@ interface MockTestResult {
 }
 
 export default function AdminMockTestsPage() {
-  const [genType, setGenType] = useState<string>("ielts_reading");
-  const [genDifficulty, setGenDifficulty] = useState<string>("6.5");
-  const [genTopic, setGenTopic] = useState("");
-  const [genCount, setGenCount] = useState(1);
-
   const queryClient = useQueryClient();
-  const { mutate: generate, isPending: isGenerating } = useGenerateExamContent();
   const { data: examPassages, isLoading: passagesLoading } = useAllExamPassagesAdmin();
 
   const { data: results, isLoading } = useQuery({
@@ -74,25 +64,6 @@ export default function AdminMockTestsPage() {
     return `${mins}m ${secs}s`;
   };
 
-  const handleGenerate = () => {
-    generate(
-      {
-        exam_type: genType as any,
-        difficulty: genDifficulty,
-        topic: genTopic || undefined,
-        count: genCount,
-      },
-      {
-        onSuccess: (data) => {
-          toast.success(`Generated ${data.generated?.length || 0} passage(s) successfully!`);
-          queryClient.invalidateQueries({ queryKey: ["exam-passages-admin"] });
-        },
-        onError: (err) => {
-          toast.error(err.message || "Generation failed");
-        },
-      }
-    );
-  };
 
   const handleDeletePassage = async (id: string) => {
     const { error } = await supabase.from("exam_passages").delete().eq("id", id);
@@ -113,25 +84,6 @@ export default function AdminMockTestsPage() {
     }
   };
 
-  const getDifficultyOptions = () => {
-    if (genType.startsWith("ielts")) {
-      return [
-        { value: "5.5", label: "Band 5.5" },
-        { value: "6.5", label: "Band 6.5" },
-        { value: "7.5", label: "Band 7.5" },
-        { value: "8.5", label: "Band 8.5" },
-      ];
-    }
-    return [
-      { value: "1", label: "Level 1" },
-      { value: "2", label: "Level 2" },
-      { value: "3", label: "Level 3" },
-      { value: "4", label: "Level 4" },
-      { value: "5", label: "Level 5" },
-    ];
-  };
-
-  // Stats
   const totalAttempts = results?.length || 0;
   const uniqueUsers = new Set(results?.map(r => r.user_id)).size;
   const avgScore = results?.length 
@@ -187,80 +139,6 @@ export default function AdminMockTestsPage() {
             <CardContent><div className="text-2xl font-bold">{examPassageCount}</div></CardContent>
           </Card>
         </div>
-
-        {/* AI Content Generator */}
-        <Card className="border-2 border-primary/30">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              Exam-Grade Content Engine
-            </CardTitle>
-            <CardDescription>
-              Generate AI-powered exam passages with quality validation. Each passage goes through a quality gate.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <div>
-                <label className="text-sm font-medium mb-1 block">Exam Type</label>
-                <Select value={genType} onValueChange={(v) => {
-                  setGenType(v);
-                  setGenDifficulty(v.startsWith("ielts") ? "6.5" : "3");
-                }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ielts_reading">IELTS Reading</SelectItem>
-                    <SelectItem value="ielts_writing">IELTS Writing</SelectItem>
-                    <SelectItem value="sat_reading">SAT Reading</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Difficulty</label>
-                <Select value={genDifficulty} onValueChange={setGenDifficulty}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {getDifficultyOptions().map(o => (
-                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Topic (optional)</label>
-                <Input
-                  placeholder="e.g. Climate change"
-                  value={genTopic}
-                  onChange={e => setGenTopic(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Count</label>
-                <Select value={String(genCount)} onValueChange={v => setGenCount(Number(v))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {[1, 2, 3, 5].map(n => (
-                      <SelectItem key={n} value={String(n)}>{n} passage(s)</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-end">
-                <Button
-                  onClick={handleGenerate}
-                  disabled={isGenerating}
-                  className="w-full"
-                >
-                  {isGenerating ? (
-                    <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Generating...</>
-                  ) : (
-                    <><Sparkles className="h-4 w-4 mr-2" />Generate</>
-                  )}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Generated Passages */}
         <Card>

@@ -127,29 +127,6 @@ export function useExamQuestions(passageId?: string) {
   });
 }
 
-export function useGenerateExamContent() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (params: {
-      exam_type: "ielts_reading" | "ielts_writing" | "sat_reading";
-      difficulty: string;
-      topic?: string;
-      count?: number;
-    }) => {
-      const { data, error } = await supabase.functions.invoke("generate-exam-content", {
-        body: params,
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["exam-passages"] });
-      queryClient.invalidateQueries({ queryKey: ["exam-category-counts"] });
-    },
-  });
-}
 
 export function useAllExamPassagesAdmin() {
   return useQuery({
