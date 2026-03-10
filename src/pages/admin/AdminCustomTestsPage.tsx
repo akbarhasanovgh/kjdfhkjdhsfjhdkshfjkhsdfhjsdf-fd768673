@@ -132,14 +132,6 @@ function QuestionForm({
     });
   };
 
-  // Group themes by category
-  const themesByCategory = themes.data?.reduce((acc, theme) => {
-    if (!acc[theme.category_id]) {
-      acc[theme.category_id] = [];
-    }
-    acc[theme.category_id].push(theme);
-    return acc;
-  }, {} as Record<string, typeof themes.data>) || {};
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
