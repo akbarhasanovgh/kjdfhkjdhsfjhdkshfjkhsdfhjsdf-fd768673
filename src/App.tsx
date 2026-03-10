@@ -58,7 +58,7 @@ const AdminExtracurricularsPage = lazy(() => import("./pages/admin/AdminExtracur
 
 const AdminScholarshipsPage = lazy(() => import("./pages/admin/AdminScholarshipsPage"));
 const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptionsPage"));
-const AdminBattlePage = lazy(() => import("./pages/admin/AdminBattlePage"));
+
 const AdminTextsPage = lazy(() => import("./pages/admin/AdminTextsPage"));
 const AdminPromocodesPage = lazy(() => import("./pages/admin/AdminPromocodesPage"));
 const AdminAvatarsPage = lazy(() => import("./pages/admin/AdminAvatarsPage"));
