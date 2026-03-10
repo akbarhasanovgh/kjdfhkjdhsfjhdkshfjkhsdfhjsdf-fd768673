@@ -6,17 +6,10 @@ import {
   useUserGrowthStats,
   useContentStats,
   useRecentSignups,
-  usePopularPages,
-  useActiveUsers,
-  usePageViewsAnalytics,
 } from "@/hooks/useAnalytics";
 import {
-  LineChart,
-  Line,
   AreaChart,
   Area,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -29,19 +22,14 @@ import {
 import {
   Users,
   TrendingUp,
-  Eye,
   BookOpen,
   Building2,
   FileText,
-  Headphones,
-  Book,
   Award,
-  Activity,
-  Calendar,
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
-import { format, subDays, differenceInDays } from "date-fns";
+import { format, subDays } from "date-fns";
 
 const COLORS = ["hsl(var(--primary))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))", "hsl(var(--muted-foreground))"];
 
@@ -87,9 +75,6 @@ export default function AdminAnalyticsPage() {
   const { data: growthData, isLoading: growthLoading } = useUserGrowthStats();
   const { data: contentStats, isLoading: contentLoading } = useContentStats();
   const { data: recentSignups, isLoading: signupsLoading } = useRecentSignups(5);
-  const { data: popularPages, isLoading: pagesLoading } = usePopularPages(7);
-  const { data: activeUsers, isLoading: activeLoading } = useActiveUsers(14);
-  const { data: pageViews, isLoading: viewsLoading } = usePageViewsAnalytics(7);
 
   const totalUsers = growthData?.[growthData.length - 1]?.totalUsers || 0;
   const lastWeekUsers = growthData?.filter(
@@ -105,13 +90,10 @@ export default function AdminAnalyticsPage() {
       ].filter((d) => d.value > 0)
     : [];
 
-  const totalPageViews = pageViews?.length || 0;
-
   return (
     <AdminLayout title="Analytics Dashboard">
       <div className="space-y-6">
-        {/* Overview Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <StatCard
             title="Total Users"
             value={totalUsers}
@@ -121,34 +103,25 @@ export default function AdminAnalyticsPage() {
             description="this week"
           />
           <StatCard
-            title="Page Views (7d)"
-            value={totalPageViews}
-            icon={Eye}
-            description="last 7 days"
-          />
-          <StatCard
             title="Content Items"
             value={contentStats ? Object.values(contentStats).reduce((a, b) => a + b, 0) : 0}
             icon={BookOpen}
             description="total across all types"
           />
           <StatCard
-            title="Active Days"
-            value={activeUsers?.length || 0}
-            icon={Activity}
-            description="with user activity"
+            title="New This Week"
+            value={lastWeekUsers}
+            icon={TrendingUp}
+            description="new signups"
           />
         </div>
 
         <Tabs defaultValue="growth" className="space-y-4">
           <TabsList>
             <TabsTrigger value="growth">User Growth</TabsTrigger>
-            <TabsTrigger value="activity">Activity</TabsTrigger>
             <TabsTrigger value="content">Content</TabsTrigger>
-            <TabsTrigger value="pages">Popular Pages</TabsTrigger>
           </TabsList>
 
-          {/* User Growth Tab */}
           <TabsContent value="growth" className="space-y-4">
             <div className="grid md:grid-cols-3 gap-4">
               <Card className="md:col-span-2">
@@ -235,56 +208,6 @@ export default function AdminAnalyticsPage() {
             </div>
           </TabsContent>
 
-          {/* Activity Tab */}
-          <TabsContent value="activity" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Activity className="h-5 w-5" />
-                  Daily Active Users
-                </CardTitle>
-                <CardDescription>Unique users per day (last 14 days)</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {activeLoading ? (
-                  <div className="h-[300px] flex items-center justify-center">
-                    <div className="animate-pulse text-muted-foreground">Loading...</div>
-                  </div>
-                ) : activeUsers && activeUsers.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={activeUsers}>
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={(date) => format(new Date(date), "MMM d")}
-                        className="text-xs"
-                      />
-                      <YAxis className="text-xs" />
-                      <Tooltip
-                        labelFormatter={(date) => format(new Date(date as string), "MMM d, yyyy")}
-                        contentStyle={{
-                          backgroundColor: "hsl(var(--background))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: "8px",
-                        }}
-                      />
-                      <Bar dataKey="activeUsers" fill="hsl(var(--primary))" name="Active Users" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-[300px] flex items-center justify-center text-muted-foreground">
-                    <div className="text-center">
-                      <Activity className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                      <p>No activity data yet</p>
-                      <p className="text-sm">Activity tracking starts when users browse pages</p>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Content Tab */}
           <TabsContent value="content" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <Card>
@@ -339,7 +262,7 @@ export default function AdminAnalyticsPage() {
                 <CardContent>
                   {contentLoading ? (
                     <div className="space-y-3">
-                      {[...Array(6)].map((_, i) => (
+                      {[...Array(4)].map((_, i) => (
                         <div key={i} className="h-10 bg-muted animate-pulse rounded" />
                       ))}
                     </div>
@@ -349,7 +272,6 @@ export default function AdminAnalyticsPage() {
                         { label: "Universities", value: contentStats.universities, icon: Building2 },
                         { label: "Courses", value: contentStats.courses, icon: BookOpen },
                         { label: "Blog Posts", value: contentStats.blogs, icon: FileText },
-                        { label: "Badges", value: contentStats.badges, icon: Award },
                         { label: "Badges", value: contentStats.badges, icon: Award },
                       ].map((item) => (
                         <div key={item.label} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
@@ -365,51 +287,6 @@ export default function AdminAnalyticsPage() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-
-          {/* Popular Pages Tab */}
-          <TabsContent value="pages" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Eye className="h-5 w-5" />
-                  Most Visited Pages
-                </CardTitle>
-                <CardDescription>Top 10 pages in the last 7 days</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {pagesLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(5)].map((_, i) => (
-                      <div key={i} className="h-12 bg-muted animate-pulse rounded" />
-                    ))}
-                  </div>
-                ) : popularPages && popularPages.length > 0 ? (
-                  <div className="space-y-2">
-                    {popularPages.map((page, index) => (
-                      <div
-                        key={page.path}
-                        className="flex items-center gap-4 p-3 rounded-lg bg-muted/50"
-                      >
-                        <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
-                          {index + 1}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm truncate">{page.path}</p>
-                        </div>
-                        <Badge>{page.views} views</Badge>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <Eye className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No page views recorded yet</p>
-                    <p className="text-sm">Views will appear as users browse the app</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
           </TabsContent>
         </Tabs>
       </div>

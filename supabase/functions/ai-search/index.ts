@@ -6,6 +6,22 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// In-memory rate limiter: 1 request per 10 seconds per user
+const rateLimitMap = new Map<string, number>();
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const lastRequest = rateLimitMap.get(userId);
+  if (lastRequest && now - lastRequest < 10_000) return false;
+  rateLimitMap.set(userId, now);
+  if (rateLimitMap.size > 1000) {
+    for (const [key, time] of rateLimitMap) {
+      if (now - time > 60_000) rateLimitMap.delete(key);
+    }
+  }
+  return true;
+}
+
 const ENHANCED_INSTRUCTIONS = `
 VISUAL AIDS: When explaining visual/scientific concepts, include image markers: [VISUAL:search_term] on its own line where a diagram would help. Use 1-3 per response for visual topics.
 
@@ -15,7 +31,6 @@ FOLLOW-UP SUGGESTIONS: At the END of every response, ALWAYS include exactly 3 fo
 [FOLLOWUP:suggestion text]
 [FOLLOWUP:another suggestion]
 [FOLLOWUP:third suggestion]
-Make them specific and related to the topic.
 
 QUIZ: After your main explanation and before follow-ups, include ONE quiz:
 [QUIZ]
@@ -32,7 +47,6 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Extract auth token
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Not authenticated" }), {
@@ -40,12 +54,10 @@ serve(async (req) => {
       });
     }
 
-    // Create Supabase client to check limits
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get user from token
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
     if (userError || !user) {
@@ -54,7 +66,13 @@ serve(async (req) => {
       });
     }
 
-    // Check usage limit
+    // Rate limit: 1 request per 10 seconds
+    if (!checkRateLimit(user.id)) {
+      return new Response(JSON.stringify({ error: "Too many requests. Please wait 10 seconds." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { data: canUse } = await supabase.rpc("check_usage_limit", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -66,7 +84,6 @@ serve(async (req) => {
       });
     }
 
-    // Increment usage
     await supabase.rpc("increment_usage", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -117,12 +134,13 @@ ${ENHANCED_INSTRUCTIONS}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: query },
         ],
         stream: true,
+        max_tokens: 500,
       }),
     });
 

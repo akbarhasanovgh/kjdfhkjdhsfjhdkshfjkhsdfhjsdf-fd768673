@@ -22,8 +22,8 @@ export interface ExtracurricularIdea {
 export function useExtracurricularCategories() {
   return useQuery({
     queryKey: ["extracurricular-categories"],
-    staleTime: 60 * 60 * 1000, // Categories rarely change
-    gcTime: 2 * 60 * 60 * 1000,
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours - categories almost never change
+    gcTime: 48 * 60 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("extracurricular_categories")
@@ -39,8 +39,8 @@ export function useExtracurricularCategories() {
 export function useExtracurricularIdeas(categoryId?: string) {
   return useQuery({
     queryKey: ["extracurricular-ideas", categoryId],
-    staleTime: 60 * 60 * 1000, // Ideas rarely change - 1 hour
-    gcTime: 2 * 60 * 60 * 1000,
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    gcTime: 48 * 60 * 60 * 1000,
     queryFn: async () => {
       let query = supabase.from("extracurricular_ideas").select("*").order("name", { ascending: true });
 

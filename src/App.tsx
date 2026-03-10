@@ -58,7 +58,7 @@ const AdminExtracurricularsPage = lazy(() => import("./pages/admin/AdminExtracur
 
 const AdminScholarshipsPage = lazy(() => import("./pages/admin/AdminScholarshipsPage"));
 const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptionsPage"));
-const AdminBattlePage = lazy(() => import("./pages/admin/AdminBattlePage"));
+
 const AdminTextsPage = lazy(() => import("./pages/admin/AdminTextsPage"));
 const AdminPromocodesPage = lazy(() => import("./pages/admin/AdminPromocodesPage"));
 const AdminAvatarsPage = lazy(() => import("./pages/admin/AdminAvatarsPage"));
@@ -71,7 +71,7 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 
 // Interactive pages
 const InteractivePage = lazy(() => import("./pages/InteractivePage"));
-const BattlePage = lazy(() => import("./pages/interactive/BattlePage"));
+
 
 // Memoized protected route to prevent re-renders
 const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -137,7 +137,7 @@ const AppRoutes = memo(function AppRoutes() {
       
       {/* Interactive */}
       <Route path="/interactive" element={<ProtectedRoute><SuspenseWrapper><InteractivePage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/interactive/battle" element={<ProtectedRoute><SuspenseWrapper><BattlePage /></SuspenseWrapper></ProtectedRoute>} />
+      
       
       {/* Legal */}
       <Route path="/privacy-policy" element={<SuspenseWrapper><PrivacyPolicyPage /></SuspenseWrapper>} />

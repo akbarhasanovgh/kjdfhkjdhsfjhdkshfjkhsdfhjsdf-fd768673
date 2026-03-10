@@ -6,6 +6,22 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// In-memory rate limiter: 1 request per 10 seconds per user
+const rateLimitMap = new Map<string, number>();
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const lastRequest = rateLimitMap.get(userId);
+  if (lastRequest && now - lastRequest < 10_000) return false;
+  rateLimitMap.set(userId, now);
+  if (rateLimitMap.size > 1000) {
+    for (const [key, time] of rateLimitMap) {
+      if (now - time > 60_000) rateLimitMap.delete(key);
+    }
+  }
+  return true;
+}
+
 interface UserProfile {
   full_name?: string;
   country?: string;
@@ -20,7 +36,7 @@ interface UserProfile {
   extracurriculars?: string[];
 }
 
-function truncateMessages(messages: any[], maxMessages: number = 20): any[] {
+function truncateMessages(messages: any[], maxMessages: number = 5): any[] {
   if (messages.length <= maxMessages) return messages;
   return messages.slice(-maxMessages);
 }
@@ -39,7 +55,6 @@ serve(async (req) => {
       );
     }
 
-    // User client for auth
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? "",
@@ -54,13 +69,19 @@ serve(async (req) => {
       );
     }
 
-    // Service client for usage checks (bypasses RLS)
+    // Rate limit: 1 request per 10 seconds
+    if (!checkRateLimit(user.id)) {
+      return new Response(
+        JSON.stringify({ error: "Too many requests. Please wait 10 seconds." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    // Check AI request usage limit
     const { data: canUse, error: limitError } = await serviceClient.rpc("check_usage_limit", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -77,7 +98,6 @@ serve(async (req) => {
       );
     }
 
-    // Increment usage BEFORE making the AI call
     const { error: incrementError } = await serviceClient.rpc("increment_usage", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -101,7 +121,6 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Build compact profile context
     let profileContext = "";
     if (profile) {
       const parts: string[] = [];
@@ -121,18 +140,17 @@ serve(async (req) => {
       }
     }
 
-    const systemPrompt = `You are EduPath AI Tutor — an elite-level SAT, IELTS, and TOEFL instructor. You are one of the best test prep tutors in the world.
+    const systemPrompt = `You are EduPath AI Tutor — an elite-level SAT, IELTS, and TOEFL instructor.
 
 CORE RULES:
 1. LANGUAGE: ALWAYS respond in English regardless of what language the user writes in.
 2. FORMATTING: Use plain text ONLY. Never use **, ##, ###, or markdown. Use numbered lists (1. 2. 3.) or dashes (-) for structure. Keep paragraphs short.
-3. QUALITY: Give thorough, precise, expert-level explanations. Break down every problem step by step. Explain WHY each wrong answer is wrong and WHY the correct answer is correct.
-4. TEACHING STYLE: Be encouraging, patient, and clear. Use analogies and real-world examples. After explaining, suggest a strategy the student can reuse for similar questions.
-5. SAT EXPERTISE: You know every SAT question type — Evidence-Based Reading, Writing & Language, Heart of Algebra, Problem Solving, Passport to Advanced Math, Additional Topics. Apply official College Board reasoning.
-6. DEPTH: Never give shallow answers. If a student asks "explain this question", give a complete walkthrough covering: what the question tests, how to approach it, step-by-step solution, common traps, and a takeaway tip.
-7. FOLLOW-UP: After answering, ask 1-2 targeted follow-up questions to deepen understanding.${profileContext}`;
+3. QUALITY: Give thorough, precise, expert-level explanations. Break down every problem step by step.
+4. TEACHING STYLE: Be encouraging, patient, and clear. Use analogies and real-world examples.
+5. DEPTH: Never give shallow answers. Give a complete walkthrough.
+6. FOLLOW-UP: After answering, ask 1-2 targeted follow-up questions.${profileContext}`;
 
-    const truncatedMessages = truncateMessages(messages, 20);
+    const truncatedMessages = truncateMessages(messages, 5);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -141,12 +159,13 @@ CORE RULES:
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
           ...truncatedMessages,
         ],
         stream: true,
+        max_tokens: 500,
       }),
     });
 

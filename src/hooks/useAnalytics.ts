@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 
 // ============================================
 // BATCHED ACTIVITY TRACKING
@@ -32,7 +32,6 @@ async function flushEvents() {
     await supabase.from("user_activity").insert(eventsToSend);
   } catch (err) {
     console.error("[Analytics] Failed to flush events:", err);
-    // Re-add failed events (up to 100 to prevent memory leaks)
     eventBuffer = [...eventsToSend.map(({ user_id, ...rest }) => rest), ...eventBuffer].slice(0, 100);
   }
 }
@@ -40,7 +39,6 @@ async function flushEvents() {
 function startFlushTimer() {
   if (flushTimer) return;
   flushTimer = setInterval(flushEvents, 30_000);
-  // Also flush on page unload
   if (typeof window !== "undefined") {
     window.addEventListener("beforeunload", flushEvents);
     window.addEventListener("visibilitychange", () => {
@@ -65,7 +63,6 @@ export function useTrackActivity() {
     });
   }, []);
 
-  // Set user ID and start flush timer
   useEffect(() => {
     const setupUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -77,7 +74,6 @@ export function useTrackActivity() {
     setupUser();
 
     return () => {
-      // Flush remaining events on unmount
       flushEvents();
     };
   }, []);
@@ -86,25 +82,6 @@ export function useTrackActivity() {
 }
 
 // Admin analytics hooks
-export function usePageViewsAnalytics(days: number = 30) {
-  return useQuery({
-    queryKey: ["analytics", "page-views", days],
-    queryFn: async () => {
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - days);
-
-      const { data, error } = await supabase
-        .from("page_views")
-        .select("*")
-        .gte("created_at", startDate.toISOString())
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data;
-    },
-  });
-}
-
 export function useUserActivityAnalytics(days: number = 30) {
   return useQuery({
     queryKey: ["analytics", "user-activity", days],
@@ -187,64 +164,6 @@ export function useRecentSignups(limit: number = 10) {
 
       if (error) throw error;
       return data;
-    },
-  });
-}
-
-export function usePopularPages(days: number = 7) {
-  return useQuery({
-    queryKey: ["analytics", "popular-pages", days],
-    queryFn: async () => {
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - days);
-
-      const { data, error } = await supabase
-        .from("page_views")
-        .select("page_path")
-        .gte("created_at", startDate.toISOString());
-
-      if (error) throw error;
-
-      const pageCounts: Record<string, number> = {};
-      data?.forEach((view) => {
-        pageCounts[view.page_path] = (pageCounts[view.page_path] || 0) + 1;
-      });
-
-      return Object.entries(pageCounts)
-        .map(([path, views]) => ({ path, views }))
-        .sort((a, b) => b.views - a.views)
-        .slice(0, 10);
-    },
-  });
-}
-
-export function useActiveUsers(days: number = 7) {
-  return useQuery({
-    queryKey: ["analytics", "active-users", days],
-    queryFn: async () => {
-      const startDate = new Date();
-      startDate.setDate(startDate.getDate() - days);
-
-      const { data, error } = await supabase
-        .from("page_views")
-        .select("user_id, created_at")
-        .gte("created_at", startDate.toISOString())
-        .not("user_id", "is", null);
-
-      if (error) throw error;
-
-      const dailyUsers: Record<string, Set<string>> = {};
-      data?.forEach((view) => {
-        if (view.user_id) {
-          const date = new Date(view.created_at).toISOString().split("T")[0];
-          if (!dailyUsers[date]) dailyUsers[date] = new Set();
-          dailyUsers[date].add(view.user_id);
-        }
-      });
-
-      return Object.entries(dailyUsers)
-        .map(([date, users]) => ({ date, activeUsers: users.size }))
-        .sort((a, b) => a.date.localeCompare(b.date));
     },
   });
 }
