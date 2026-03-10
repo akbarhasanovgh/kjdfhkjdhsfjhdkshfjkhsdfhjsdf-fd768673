@@ -45,12 +45,15 @@ export function useAdminAvatarOptions() {
 
   const uploadAvatar = useMutation({
     mutationFn: async (file: File) => {
-      const fileExt = file.name.split(".").pop();
+      // Compress image to max 100KB
+      const compressed = await compressImage(file, 100);
+      
+      const fileExt = file.type === 'image/gif' ? 'gif' : 'webp';
       const fileName = `avatar-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from("avatars")
-        .upload(fileName, file, { cacheControl: "3600", upsert: false });
+        .upload(fileName, compressed, { cacheControl: "3600", upsert: false });
 
       if (uploadError) throw uploadError;
 
