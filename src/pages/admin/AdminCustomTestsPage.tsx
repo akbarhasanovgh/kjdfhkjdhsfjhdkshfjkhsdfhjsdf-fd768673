@@ -10,8 +10,8 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAdminCustomTests, useAdminTestQuestions, useBattleThemesForLinking, CustomTest, CustomTestQuestion } from "@/hooks/useCustomTests";
-import { Plus, Pencil, Trash2, ChevronRight, Image, FileText, ArrowLeft, Swords } from "lucide-react";
+import { useAdminCustomTests, useAdminTestQuestions, CustomTest, CustomTestQuestion } from "@/hooks/useCustomTests";
+import { Plus, Pencil, Trash2, ChevronRight, Image, FileText, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 
