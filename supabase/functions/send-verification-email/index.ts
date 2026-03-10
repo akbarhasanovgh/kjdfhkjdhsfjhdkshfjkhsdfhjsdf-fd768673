@@ -24,9 +24,14 @@ serve(async (req: Request) => {
     const { action, email, code } = await req.json();
 
     if (action === "check-email") {
-      // Check if email is already registered in auth.users
-      const { data: userData, error: userError } = await supabaseAdmin.auth.admin.listUsers();
-      const exists = userData?.users?.some((u: any) => u.email === email) || false;
+      // Efficient O(1) lookup via profiles table instead of expensive listUsers() scan
+      const { data, error } = await supabaseAdmin
+        .from("profiles")
+        .select("id")
+        .eq("email", email)
+        .maybeSingle();
+
+      const exists = !error && !!data;
       return new Response(JSON.stringify({ exists }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
