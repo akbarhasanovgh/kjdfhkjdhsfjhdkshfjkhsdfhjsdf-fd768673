@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -32,7 +31,7 @@ export interface SubscriptionLimits {
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
-    ai_requests: 3,
+    ai_requests: 2,
     notes_created: 5,
     extracurricular_analysis: 1,
     essay_analysis: 1,
@@ -82,32 +81,7 @@ export function useSubscription() {
   const subscription = subscriptionQuery.data;
   const subscriptionLoading = subscriptionQuery.isLoading;
 
-  // Real-time subscription to user_subscriptions changes
-  useEffect(() => {
-    if (!user) return;
-
-    const channel = supabase
-      .channel(`subscription-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_subscriptions',
-          filter: `user_id=eq.${user.id}`,
-        },
-        () => {
-          // Invalidate and refetch subscription when it changes
-          queryClient.invalidateQueries({ queryKey: ["subscription", user.id] });
-          queryClient.invalidateQueries({ queryKey: ["usage", user.id] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id, queryClient]);
+  // No realtime subscription - just refetch on page load via staleTime
 
   const { data: usage, isLoading: usageLoading } = useQuery({
     queryKey: ["usage", user?.id],
@@ -122,8 +96,8 @@ export function useSubscription() {
       return data as UserUsage[];
     },
     enabled: !!user,
-    staleTime: 3 * 24 * 60 * 60 * 1000, // 3 days
-    gcTime: 7 * 24 * 60 * 60 * 1000, // 7 days
+    staleTime: 3 * 24 * 60 * 60 * 1000,
+    gcTime: 7 * 24 * 60 * 60 * 1000,
   });
 
   const tier: SubscriptionTier = subscription?.tier || "free";
@@ -133,7 +107,6 @@ export function useSubscription() {
     
     const getUsageForType = (type: string) => {
       const usageEntry = usage?.find(u => u.usage_type === type);
-      // Check if reset is needed
       if (usageEntry && new Date(usageEntry.reset_at) <= new Date()) {
         return 0;
       }
@@ -153,7 +126,6 @@ export function useSubscription() {
     return limits[actionType].used < limits[actionType].max;
   };
 
-  // Feature access checks
   const canAccessMockTests = tier === "premium" || tier === "elite";
   const canAccessCodeCompiler = tier === "premium" || tier === "elite";
   const canAccessDeepAnalysis = tier === "premium" || tier === "elite";
@@ -224,13 +196,7 @@ export function useAllSubscriptions() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("user_subscriptions")
-        .select(`
-          *,
-          profiles:profiles!user_subscriptions_user_id_fkey (
-            full_name,
-            email
-          )
-        `)
+        .select("*")
         .order("created_at", { ascending: false });
       
       if (error) throw error;
@@ -254,7 +220,6 @@ export function useUpdateSubscription() {
       startedAt?: string;
       expiresAt?: string;
     }) => {
-      // First check if subscription exists
       const { data: existing } = await supabase
         .from("user_subscriptions")
         .select("id")

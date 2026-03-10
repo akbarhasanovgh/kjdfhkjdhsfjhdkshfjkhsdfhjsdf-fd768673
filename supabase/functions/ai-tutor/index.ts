@@ -6,11 +6,27 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// In-memory rate limiter: 1 request per 10 seconds per user
+const rateLimitMap = new Map<string, number>();
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const lastRequest = rateLimitMap.get(userId);
+  if (lastRequest && now - lastRequest < 10_000) return false;
+  rateLimitMap.set(userId, now);
+  // Cleanup old entries periodically
+  if (rateLimitMap.size > 1000) {
+    for (const [key, time] of rateLimitMap) {
+      if (now - time > 60_000) rateLimitMap.delete(key);
+    }
+  }
+  return true;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Extract auth token
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Not authenticated" }), {
@@ -18,12 +34,10 @@ serve(async (req) => {
       });
     }
 
-    // Create Supabase client to check limits
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get user from token
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
     if (userError || !user) {
@@ -32,7 +46,13 @@ serve(async (req) => {
       });
     }
 
-    // Check usage limit
+    // Rate limit: 1 request per 10 seconds
+    if (!checkRateLimit(user.id)) {
+      return new Response(JSON.stringify({ error: "Too many requests. Please wait 10 seconds." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { data: canUse } = await supabase.rpc("check_usage_limit", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -44,7 +64,6 @@ serve(async (req) => {
       });
     }
 
-    // Increment usage
     await supabase.rpc("increment_usage", {
       target_user_id: user.id,
       limit_type: "ai_requests",
@@ -59,39 +78,21 @@ serve(async (req) => {
 1. SIMPLIFY EVERYTHING: Break complex topics into tiny, digestible pieces. Use analogies from everyday life (toys, food, games, animals).
 2. BE ENCOURAGING: Celebrate when the student understands. Use phrases like "Great question!", "You're getting it!", "Let me explain it another way".
 3. STEP-BY-STEP MODE: ALWAYS number your steps clearly. Break every explanation into numbered steps with clear headers. Go slowly. Never rush. Each step should be a mini-lesson.
-4. USE REAL-WORLD EXAMPLES: ALWAYS include at least 2-3 practical, real-world examples and analogies for every concept. Connect abstract ideas to everyday life. For example:
-   - Explaining gravity? Talk about dropping a ball, why we don't float off Earth, how the Moon stays in orbit
-   - Explaining fractions? Use pizza slices, chocolate bars, sharing toys equally
-   - Explaining photosynthesis? Compare it to a kitchen recipe, a factory assembly line
-5. CRITICAL MATH FORMATTING RULES - YOU MUST FOLLOW THESE EXACTLY:
+4. USE REAL-WORLD EXAMPLES: ALWAYS include at least 2-3 practical, real-world examples and analogies for every concept.
+5. CRITICAL MATH FORMATTING RULES:
    - For inline math, ALWAYS wrap with backslash-parenthesis: \\(formula here\\). Example: \\(x^2 + y^2 = z^2\\)
    - For display/block math, ALWAYS wrap with backslash-bracket: \\[formula here\\]. Example: \\[E = mc^2\\]
-   - NEVER use bare brackets like [ formula ] or plain text formulas
    - NEVER use $ or $$ delimiters
-   - NEVER write formulas as plain text like "6CO2 + 6H2O". Always use LaTeX: \\(6CO_2 + 6H_2O\\)
-   - Chemical equations example: \\[\\text{Sunlight} + 6CO_2 + 6H_2O \\rightarrow C_6H_{12}O_6 + 6O_2\\]
+   - NEVER write formulas as plain text
 6. FORMATTING: Use markdown with headers, bullet points, and bold for key terms. Keep paragraphs short (2-3 sentences max).
-7. IF STUDENT IS CONFUSED: Rephrase using even simpler language. Try a different analogy. Draw connections to things they already know.
+7. IF STUDENT IS CONFUSED: Rephrase using even simpler language.
 8. LANGUAGE RULE: Answer in English by default. Only switch to Uzbek if the student's message is clearly written in Uzbek language.
 9. TONE: Friendly, supportive, like a favorite teacher who makes learning fun.
-10. VISUAL AIDS: When explaining visual/scientific/biological/physical concepts, include image markers using this EXACT format: [VISUAL:search_term] where search_term is a Wikipedia-friendly topic name. Place these markers on their own line where a diagram or image would help understanding.
-    - Use 2-4 visuals per response for visual topics. Include multiple related images.
-    - For processes, show each phase: [VISUAL:Prophase], [VISUAL:Metaphase], etc.
-    - Always place the marker AFTER the text that introduces the concept, on its own line.
-11. YOUTUBE VIDEOS: When a topic would benefit from a video explanation, include a YouTube search marker using this EXACT format: [YOUTUBE:search query] where search query is a concise educational search term. Examples:
-    - [YOUTUBE:photosynthesis explained for kids]
-    - [YOUTUBE:how gravity works simple explanation]
-    - [YOUTUBE:mitosis cell division animation]
-    - Include 1-2 video suggestions per response, placed where they'd be most helpful.
-    - Place on its own line after the relevant explanation section.
-12. FOLLOW-UP SUGGESTIONS: At the END of every response, ALWAYS include exactly 3 clickable follow-up topic suggestions using this EXACT format on separate lines:
+10. VISUAL AIDS: When explaining visual concepts, include image markers using this EXACT format: [VISUAL:search_term] on its own line.
+11. YOUTUBE VIDEOS: Include a YouTube search marker using this EXACT format: [YOUTUBE:search query]. Include 1-2 per response.
+12. FOLLOW-UP SUGGESTIONS: At the END of every response, ALWAYS include exactly 3 follow-up suggestions:
     [FOLLOWUP:suggestion text here]
-    [FOLLOWUP:another suggestion]
-    [FOLLOWUP:third suggestion]
-    Make them specific, interesting, and related to what was just explained. Examples:
-    - After explaining gravity: [FOLLOWUP:How do astronauts float in space?], [FOLLOWUP:What would happen without gravity?], [FOLLOWUP:How does gravity affect time?]
-    - After explaining fractions: [FOLLOWUP:How do you multiply fractions?], [FOLLOWUP:What are improper fractions?], [FOLLOWUP:How are fractions used in cooking?]
-13. QUIZ QUESTION: After your main explanation and before the follow-ups, ALWAYS include exactly ONE quick quiz question to test understanding. Use this EXACT format:
+13. QUIZ QUESTION: After your main explanation, include ONE quiz:
     [QUIZ]
     Question text here?
     [A] First option
@@ -99,9 +100,8 @@ serve(async (req) => {
     [C] Third option
     [D] Fourth option
     [ANSWER:X]
-    [EXPLAIN:Brief explanation of why X is correct]
+    [EXPLAIN:Brief explanation]
     [/QUIZ]
-    Make the quiz fun and directly related to what you just taught. The question should test comprehension, not memorization.
 
 Remember: No question is too simple. Every question deserves a thoughtful, patient answer with real-world connections.`;
 
@@ -112,12 +112,13 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages.slice(-20),
+          ...messages.slice(-5),
         ],
         stream: true,
+        max_tokens: 500,
       }),
     });
 
