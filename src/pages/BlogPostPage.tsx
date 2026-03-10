@@ -81,10 +81,8 @@ export default function BlogPostPage() {
   const [copied, setCopied] = useState(false);
 
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  // Use edge function URL for social sharing to get proper OG meta tags
-  const socialShareUrl = id ? `${supabaseUrl}/functions/v1/og-image?id=${id}` : shareUrl;
+  const socialShareUrl = shareUrl;
   const shareTitle = post?.title || "Check out this article";
   const shareDescription = post?.excerpt || post?.content?.substring(0, 160) || "Read this article on EduPath";
   const shareImage = post?.cover_image || `${baseUrl}/favicon.png`;

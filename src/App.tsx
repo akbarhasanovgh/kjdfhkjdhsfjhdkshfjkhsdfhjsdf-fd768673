@@ -167,7 +167,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
       <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
       <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />
-      <Route path="/admin/battle" element={<SuspenseWrapper><AdminBattlePage /></SuspenseWrapper>} />
+      
       <Route path="/admin/texts" element={<SuspenseWrapper><AdminTextsPage /></SuspenseWrapper>} />
       <Route path="/admin/promocodes" element={<SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper>} />
       <Route path="/admin/avatars" element={<SuspenseWrapper><AdminAvatarsPage /></SuspenseWrapper>} />
