@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
-import { Plus, Trash2, Layout as LayoutIcon } from 'lucide-react';
+import { Plus, Trash2, Layout as LayoutIcon, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Layout } from '@/components/Layout';
 import { useSEO } from '@/hooks/useSEO';
+import { useSubscription, useIncrementUsage, useCheckUsageLimit } from '@/hooks/useSubscription';
+import { useAuth } from '@/lib/auth';
+import { toast } from 'sonner';
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
@@ -13,6 +16,10 @@ export default function BoardDashboard() {
   const deleteBoard = useBoardStore(s => s.deleteBoard);
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
+  const { user } = useAuth();
+  const { getLimits, tier } = useSubscription();
+  const incrementUsage = useIncrementUsage();
+  const checkLimit = useCheckUsageLimit();
 
   useSEO({
     title: "Doska - O'quv taxtasi",
@@ -20,11 +27,42 @@ export default function BoardDashboard() {
     keywords: "doska, whiteboard, o'quv taxtasi, ta'lim, edupath",
   });
 
-  const handleCreate = () => {
-    const name = title.trim() || `Doska ${boards.length + 1}`;
-    const id = createBoard(name);
-    setTitle('');
-    navigate(`/learning/board/${id}`);
+  const limits = getLimits();
+  const boardsUsed = limits.boards_created.used;
+  const boardsMax = limits.boards_created.max;
+  const canCreate = boardsUsed < boardsMax;
+
+  const handleCreate = async () => {
+    if (!user) {
+      toast.error("Doska yaratish uchun tizimga kiring");
+      navigate('/auth');
+      return;
+    }
+
+    if (!canCreate) {
+      toast.error(`Oylik limit tugadi (${boardsMax}/${boardsMax}). Obunangizni yangilang.`);
+      return;
+    }
+
+    try {
+      // Check server-side limit
+      const allowed = await checkLimit.mutateAsync('boards_created');
+      if (!allowed) {
+        toast.error(`Oylik limit tugadi. Obunangizni yangilang.`);
+        return;
+      }
+
+      const name = title.trim() || `Doska ${boards.length + 1}`;
+      const id = createBoard(name);
+      setTitle('');
+
+      // Increment usage after successful creation
+      await incrementUsage.mutateAsync('boards_created');
+
+      navigate(`/learning/board/${id}`);
+    } catch {
+      toast.error("Xatolik yuz berdi");
+    }
   };
 
   return (
@@ -34,6 +72,9 @@ export default function BoardDashboard() {
           <div>
             <h1 className="text-2xl font-black uppercase tracking-tight">Doska</h1>
             <p className="text-sm text-muted-foreground mt-1">O'quv taxtangizni yarating va o'rganishni boshlang</p>
+          </div>
+          <div className="text-xs text-muted-foreground border border-border px-3 py-1.5 font-mono">
+            {boardsUsed}/{boardsMax} oylik
           </div>
         </div>
 
@@ -46,11 +87,25 @@ export default function BoardDashboard() {
             placeholder="Yangi doska nomi..."
             className="border-2 border-foreground/20 focus:border-foreground"
           />
-          <Button onClick={handleCreate} className="bg-foreground text-background hover:bg-foreground/80 font-bold uppercase shrink-0">
-            <Plus className="h-4 w-4 mr-2" />
-            Yaratish
+          <Button
+            onClick={handleCreate}
+            disabled={!canCreate || checkLimit.isPending || incrementUsage.isPending}
+            className="bg-foreground text-background hover:bg-foreground/80 font-bold uppercase shrink-0 disabled:opacity-50"
+          >
+            {!canCreate ? <Lock className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+            {!canCreate ? 'Limit' : 'Yaratish'}
           </Button>
         </div>
+
+        {/* Limit warning */}
+        {!canCreate && (
+          <div className="mb-6 p-3 border-2 border-destructive/30 bg-destructive/5 text-sm">
+            <span className="font-bold">Oylik limit tugadi.</span>{' '}
+            {tier === 'free' ? 'Premium obunaga o\'ting (10 ta doska/oy)' :
+             tier === 'premium' ? 'Elite obunaga o\'ting (30 ta doska/oy)' :
+             'Keyingi oy yangilanadi'}
+          </div>
+        )}
 
         {/* Board list */}
         {boards.length === 0 ? (
