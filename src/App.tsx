@@ -71,7 +71,7 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 
 // Interactive pages
 const InteractivePage = lazy(() => import("./pages/InteractivePage"));
-const BattlePage = lazy(() => import("./pages/interactive/BattlePage"));
+
 
 // Memoized protected route to prevent re-renders
 const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: React.ReactNode }) {
