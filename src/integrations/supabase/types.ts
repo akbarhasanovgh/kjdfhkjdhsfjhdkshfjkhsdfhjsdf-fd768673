@@ -77,231 +77,6 @@ export type Database = {
         }
         Relationships: []
       }
-      battle_categories: {
-        Row: {
-          color: string
-          created_at: string
-          description: string | null
-          icon: string
-          id: string
-          name: string
-        }
-        Insert: {
-          color?: string
-          created_at?: string
-          description?: string | null
-          icon?: string
-          id?: string
-          name: string
-        }
-        Update: {
-          color?: string
-          created_at?: string
-          description?: string | null
-          icon?: string
-          id?: string
-          name?: string
-        }
-        Relationships: []
-      }
-      battle_participants: {
-        Row: {
-          answers: Json
-          created_at: string
-          current_question: number
-          id: string
-          is_finished: boolean
-          score: number
-          session_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          answers?: Json
-          created_at?: string
-          current_question?: number
-          id?: string
-          is_finished?: boolean
-          score?: number
-          session_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          answers?: Json
-          created_at?: string
-          current_question?: number
-          id?: string
-          is_finished?: boolean
-          score?: number
-          session_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "battle_participants_session_id_fkey"
-            columns: ["session_id"]
-            isOneToOne: false
-            referencedRelation: "battle_sessions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      battle_questions: {
-        Row: {
-          correct_answer: number
-          created_at: string
-          difficulty: string
-          explanation: string | null
-          id: string
-          options: Json
-          question: string
-          theme_id: string
-        }
-        Insert: {
-          correct_answer?: number
-          created_at?: string
-          difficulty?: string
-          explanation?: string | null
-          id?: string
-          options?: Json
-          question: string
-          theme_id: string
-        }
-        Update: {
-          correct_answer?: number
-          created_at?: string
-          difficulty?: string
-          explanation?: string | null
-          id?: string
-          options?: Json
-          question?: string
-          theme_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "battle_questions_theme_id_fkey"
-            columns: ["theme_id"]
-            isOneToOne: false
-            referencedRelation: "battle_themes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      battle_sessions: {
-        Row: {
-          category_id: string
-          created_at: string
-          current_question_index: number
-          ended_at: string | null
-          grade_level: string
-          guest_id: string | null
-          host_id: string
-          id: string
-          is_solo: boolean
-          question_count: number
-          questions: Json | null
-          room_code: string
-          started_at: string | null
-          status: string
-          theme_id: string
-          time_per_question: number
-          updated_at: string
-        }
-        Insert: {
-          category_id: string
-          created_at?: string
-          current_question_index?: number
-          ended_at?: string | null
-          grade_level?: string
-          guest_id?: string | null
-          host_id: string
-          id?: string
-          is_solo?: boolean
-          question_count?: number
-          questions?: Json | null
-          room_code: string
-          started_at?: string | null
-          status?: string
-          theme_id: string
-          time_per_question?: number
-          updated_at?: string
-        }
-        Update: {
-          category_id?: string
-          created_at?: string
-          current_question_index?: number
-          ended_at?: string | null
-          grade_level?: string
-          guest_id?: string | null
-          host_id?: string
-          id?: string
-          is_solo?: boolean
-          question_count?: number
-          questions?: Json | null
-          room_code?: string
-          started_at?: string | null
-          status?: string
-          theme_id?: string
-          time_per_question?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "battle_sessions_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "battle_categories"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "battle_sessions_theme_id_fkey"
-            columns: ["theme_id"]
-            isOneToOne: false
-            referencedRelation: "battle_themes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      battle_themes: {
-        Row: {
-          category_id: string
-          created_at: string
-          description: string | null
-          difficulty: string
-          grade_level: string
-          id: string
-          name: string
-        }
-        Insert: {
-          category_id: string
-          created_at?: string
-          description?: string | null
-          difficulty?: string
-          grade_level?: string
-          id?: string
-          name: string
-        }
-        Update: {
-          category_id?: string
-          created_at?: string
-          description?: string | null
-          difficulty?: string
-          grade_level?: string
-          id?: string
-          name?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "battle_themes_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "battle_categories"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       blog_posts: {
         Row: {
           author: string
@@ -345,39 +120,6 @@ export type Database = {
           tags?: string[] | null
           title?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      books: {
-        Row: {
-          author: string
-          category: string | null
-          cover_image: string | null
-          created_at: string
-          description: string | null
-          id: string
-          pdf_url: string
-          title: string
-        }
-        Insert: {
-          author: string
-          category?: string | null
-          cover_image?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          pdf_url: string
-          title: string
-        }
-        Update: {
-          author?: string
-          category?: string | null
-          cover_image?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          pdf_url?: string
-          title?: string
         }
         Relationships: []
       }
@@ -425,7 +167,6 @@ export type Database = {
       }
       custom_test_questions: {
         Row: {
-          battle_theme_id: string | null
           correct_answer: number
           created_at: string
           explanation: string | null
@@ -434,12 +175,9 @@ export type Database = {
           order_index: number | null
           question: string
           question_image_url: string | null
-          synced_battle_question_id: string | null
           test_id: string
-          use_in_battle: boolean | null
         }
         Insert: {
-          battle_theme_id?: string | null
           correct_answer?: number
           created_at?: string
           explanation?: string | null
@@ -448,12 +186,9 @@ export type Database = {
           order_index?: number | null
           question: string
           question_image_url?: string | null
-          synced_battle_question_id?: string | null
           test_id: string
-          use_in_battle?: boolean | null
         }
         Update: {
-          battle_theme_id?: string | null
           correct_answer?: number
           created_at?: string
           explanation?: string | null
@@ -462,25 +197,9 @@ export type Database = {
           order_index?: number | null
           question?: string
           question_image_url?: string | null
-          synced_battle_question_id?: string | null
           test_id?: string
-          use_in_battle?: boolean | null
         }
         Relationships: [
-          {
-            foreignKeyName: "custom_test_questions_battle_theme_id_fkey"
-            columns: ["battle_theme_id"]
-            isOneToOne: false
-            referencedRelation: "battle_themes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "custom_test_questions_synced_battle_question_id_fkey"
-            columns: ["synced_battle_question_id"]
-            isOneToOne: false
-            referencedRelation: "battle_questions"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "custom_test_questions_test_id_fkey"
             columns: ["test_id"]
@@ -520,33 +239,6 @@ export type Database = {
           test_type?: string
           title?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      device_fingerprints: {
-        Row: {
-          created_at: string
-          fingerprint_hash: string
-          id: string
-          ip_address: string | null
-          user_agent: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          fingerprint_hash: string
-          id?: string
-          ip_address?: string | null
-          user_agent?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          fingerprint_hash?: string
-          id?: string
-          ip_address?: string | null
-          user_agent?: string | null
-          user_id?: string
         }
         Relationships: []
       }
@@ -1200,33 +892,6 @@ export type Database = {
         }
         Relationships: []
       }
-      page_views: {
-        Row: {
-          created_at: string
-          id: string
-          page_path: string
-          referrer: string | null
-          user_agent: string | null
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          page_path: string
-          referrer?: string | null
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          page_path?: string
-          referrer?: string | null
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       platform_texts: {
         Row: {
           created_at: string
@@ -1257,161 +922,6 @@ export type Database = {
           page?: string
           text_key?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      podcast_episodes: {
-        Row: {
-          created_at: string
-          description: string | null
-          duration: string | null
-          id: string
-          order_index: number
-          series_id: string
-          title: string
-          youtube_video_id: string
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          duration?: string | null
-          id?: string
-          order_index?: number
-          series_id: string
-          title: string
-          youtube_video_id: string
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          duration?: string | null
-          id?: string
-          order_index?: number
-          series_id?: string
-          title?: string
-          youtube_video_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "podcast_episodes_series_id_fkey"
-            columns: ["series_id"]
-            isOneToOne: false
-            referencedRelation: "podcast_series"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      podcast_notes: {
-        Row: {
-          content: string
-          created_at: string
-          episode_id: string | null
-          id: string
-          series_id: string
-          timestamp_seconds: number | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          content?: string
-          created_at?: string
-          episode_id?: string | null
-          id?: string
-          series_id: string
-          timestamp_seconds?: number | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          content?: string
-          created_at?: string
-          episode_id?: string | null
-          id?: string
-          series_id?: string
-          timestamp_seconds?: number | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "podcast_notes_episode_id_fkey"
-            columns: ["episode_id"]
-            isOneToOne: false
-            referencedRelation: "podcast_episodes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "podcast_notes_series_id_fkey"
-            columns: ["series_id"]
-            isOneToOne: false
-            referencedRelation: "podcast_series"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      podcast_series: {
-        Row: {
-          category: string
-          channel_title: string | null
-          created_at: string
-          description: string | null
-          id: string
-          thumbnail_url: string | null
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          category?: string
-          channel_title?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          thumbnail_url?: string | null
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          category?: string
-          channel_title?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          thumbnail_url?: string | null
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      podcasts: {
-        Row: {
-          audio_url: string
-          cover_image: string | null
-          created_at: string
-          description: string | null
-          duration: string | null
-          id: string
-          language: string
-          title: string
-        }
-        Insert: {
-          audio_url: string
-          cover_image?: string | null
-          created_at?: string
-          description?: string | null
-          duration?: string | null
-          id?: string
-          language: string
-          title: string
-        }
-        Update: {
-          audio_url?: string
-          cover_image?: string | null
-          created_at?: string
-          description?: string | null
-          duration?: string | null
-          id?: string
-          language?: string
-          title?: string
         }
         Relationships: []
       }
@@ -1545,41 +1055,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      reading_progress: {
-        Row: {
-          book_id: string
-          current_page: number | null
-          id: string
-          total_pages: number | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          book_id: string
-          current_page?: number | null
-          id?: string
-          total_pages?: number | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          book_id?: string
-          current_page?: number | null
-          id?: string
-          total_pages?: number | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reading_progress_book_id_fkey"
-            columns: ["book_id"]
-            isOneToOne: false
-            referencedRelation: "books"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       research_collection_items: {
         Row: {
@@ -2143,18 +1618,10 @@ export type Database = {
     }
     Functions: {
       activate_promocode: { Args: { promo_code: string }; Returns: Json }
-      check_device_abuse: {
-        Args: { fingerprint: string; ip: string }
-        Returns: {
-          account_count: number
-          is_suspicious: boolean
-        }[]
-      }
       check_usage_limit: {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
       }
-      generate_room_code: { Args: never; Returns: string }
       get_user_tier: {
         Args: { target_user_id: string }
         Returns: Database["public"]["Enums"]["subscription_tier"]
@@ -2184,29 +1651,6 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
-      lookup_battle_session_by_code: {
-        Args: { room_code_input: string }
-        Returns: {
-          category_id: string
-          grade_level: string
-          host_id: string
-          id: string
-          question_count: number
-          room_code: string
-          status: string
-          theme_id: string
-          time_per_question: number
-        }[]
-      }
-      register_device_fingerprint: {
-        Args: {
-          fingerprint: string
-          ip: string
-          target_user_id: string
-          ua: string
-        }
-        Returns: undefined
-      }
     }
     Enums: {
       app_role: "user" | "admin"
