@@ -192,61 +192,9 @@ function QuestionForm({
         />
       </div>
       
-      {/* Battle Integration Section */}
-      <div className="border-t pt-4 mt-4">
-        <div className="flex items-center gap-3 mb-3">
-          <Swords className="h-5 w-5 text-orange-500" />
-          <Label className="text-base font-medium">Battle Integration</Label>
-        </div>
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Switch 
-              id="useInBattle" 
-              checked={useInBattle} 
-              onCheckedChange={setUseInBattle} 
-            />
-            <Label htmlFor="useInBattle" className="cursor-pointer">
-              Also use this question in Battles
-            </Label>
-          </div>
-          
-          {useInBattle && (
-            <div className="pl-6 space-y-2">
-              <Label htmlFor="battleTheme">Select Battle Theme</Label>
-              <Select value={battleThemeId} onValueChange={setBattleThemeId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose a battle theme..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.data?.map((category) => (
-                    <div key={category.id}>
-                      <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground flex items-center gap-2">
-                        <span>{category.icon}</span>
-                        {category.name}
-                      </div>
-                      {themesByCategory[category.id]?.map((theme) => (
-                        <SelectItem key={theme.id} value={theme.id}>
-                          <span className="pl-4">{theme.name}</span>
-                          <Badge variant="outline" className="ml-2 text-xs">
-                            {theme.difficulty}
-                          </Badge>
-                        </SelectItem>
-                      ))}
-                    </div>
-                  ))}
-                </SelectContent>
-              </Select>
-              {useInBattle && !battleThemeId && (
-                <p className="text-xs text-destructive">Please select a battle theme to sync this question</p>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-      
       <div className="flex gap-2 justify-end">
         <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button type="submit" disabled={useInBattle && !battleThemeId}>
+        <Button type="submit">
           {question ? "Update" : "Add"} Question
         </Button>
       </div>
