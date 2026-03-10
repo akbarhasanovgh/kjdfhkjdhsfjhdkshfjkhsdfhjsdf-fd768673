@@ -36,18 +36,21 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     notes_created: 5,
     extracurricular_analysis: 1,
     essay_analysis: 1,
+    boards_created: 3,
   },
   premium: {
     ai_requests: 50,
     notes_created: 30,
     extracurricular_analysis: 3,
     essay_analysis: 5,
+    boards_created: 10,
   },
   elite: {
     ai_requests: 100,
     notes_created: 100,
     extracurricular_analysis: 10,
     essay_analysis: 10,
+    boards_created: 30,
   },
 };
 
