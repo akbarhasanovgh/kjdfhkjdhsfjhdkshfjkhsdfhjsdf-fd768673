@@ -99,10 +99,6 @@ function QuestionForm({
   const [options, setOptions] = useState<string[]>(question?.options || ["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState(question?.correct_answer || 0);
   const [explanation, setExplanation] = useState(question?.explanation || "");
-  const [useInBattle, setUseInBattle] = useState(question?.use_in_battle || false);
-  const [battleThemeId, setBattleThemeId] = useState(question?.battle_theme_id || "");
-
-  const { categories, themes } = useBattleThemesForLinking();
 
   const handleOptionChange = (index: number, value: string) => {
     const newOptions = [...options];
