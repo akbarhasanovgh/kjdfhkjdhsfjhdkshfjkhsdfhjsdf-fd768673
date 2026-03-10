@@ -10,10 +10,6 @@ import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Trash2 } from "lucid
 import { allTests } from "@/data/mockTestQuestions";
 import { useAllExamPassagesAdmin } from "@/hooks/useExamPassages";
 import { toast } from "sonner";
-import { allTests } from "@/data/mockTestQuestions";
-import { useAllExamPassagesAdmin } from "@/hooks/useExamPassages";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 
 interface MockTestResult {
   id: string;
