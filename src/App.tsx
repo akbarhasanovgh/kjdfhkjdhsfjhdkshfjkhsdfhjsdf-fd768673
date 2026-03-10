@@ -137,7 +137,7 @@ const AppRoutes = memo(function AppRoutes() {
       
       {/* Interactive */}
       <Route path="/interactive" element={<ProtectedRoute><SuspenseWrapper><InteractivePage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/interactive/battle" element={<ProtectedRoute><SuspenseWrapper><BattlePage /></SuspenseWrapper></ProtectedRoute>} />
+      
       
       {/* Legal */}
       <Route path="/privacy-policy" element={<SuspenseWrapper><PrivacyPolicyPage /></SuspenseWrapper>} />
