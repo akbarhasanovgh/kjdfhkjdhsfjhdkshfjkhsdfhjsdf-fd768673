@@ -29,13 +29,7 @@ interface MockTestResult {
 }
 
 export default function AdminMockTestsPage() {
-  const [genType, setGenType] = useState<string>("ielts_reading");
-  const [genDifficulty, setGenDifficulty] = useState<string>("6.5");
-  const [genTopic, setGenTopic] = useState("");
-  const [genCount, setGenCount] = useState(1);
-
   const queryClient = useQueryClient();
-  const { mutate: generate, isPending: isGenerating } = useGenerateExamContent();
   const { data: examPassages, isLoading: passagesLoading } = useAllExamPassagesAdmin();
 
   const { data: results, isLoading } = useQuery({
