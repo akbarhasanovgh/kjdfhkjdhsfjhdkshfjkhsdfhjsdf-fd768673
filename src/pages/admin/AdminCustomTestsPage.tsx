@@ -263,12 +263,6 @@ function TestQuestions({ test, onBack }: { test: CustomTest; onBack: () => void 
                     <div className="flex items-center gap-2 mb-2">
                       <Badge variant="outline">Q{index + 1}</Badge>
                       {q.question_image_url && <Image className="h-4 w-4 text-muted-foreground" />}
-                      {q.use_in_battle && (
-                        <Badge className="bg-orange-500/20 text-orange-700 hover:bg-orange-500/30 gap-1">
-                          <Swords className="h-3 w-3" />
-                          Battle
-                        </Badge>
-                      )}
                     </div>
                     <p className="font-medium mb-2">{q.question}</p>
                     {q.question_image_url && (
