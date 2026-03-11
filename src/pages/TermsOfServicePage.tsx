@@ -187,9 +187,79 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 7. TAQIQLANGAN HARAKATLAR ============ */}
+            {/* ============ 7. DOSKA (BOARD) SIYOSATI ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">7. Taqiqlangan harakatlar</h2>
+              <h2 className="text-xl font-semibold">7. Doska (Board) va Web Embed siyosati</h2>
+
+              <h3 className="text-lg font-medium">7.1 Doska funksiyasi</h3>
+              <p>
+                Doska — foydalanuvchilarga o'quv materiallarini tashkil qilish, yozuvlar yozish, widgetlardan foydalanish 
+                va tashqi veb-saytlarni embed qilish imkonini beruvchi interaktiv ish maydoni.
+              </p>
+
+              <h3 className="text-lg font-medium">7.2 Web Embed cheklovlari</h3>
+              <p>
+                Xavfsizlik maqsadida Web Embed widgeti faqat <strong>ruxsat etilgan domenlar ro'yxati</strong>dagi 
+                saytlarni embed qilishga imkon beradi. Ruxsat etilgan saytlar:
+              </p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>Google Docs, Sheets, Slides, Drive</li>
+                <li>Canva, Notion, Figma</li>
+                <li>YouTube, Wikipedia</li>
+                <li>Khan Academy, GeoGebra, Desmos, PhET</li>
+                <li>Quizlet, CodePen, Scratch</li>
+              </ul>
+              <p>
+                Boshqa saytlarni embed qilish <strong>texnik jihatdan bloklangan</strong>. 
+                Ruxsat etilgan saytlar ro'yxati Platforma tomonidan yangilanishi mumkin.
+              </p>
+
+              <h3 className="text-lg font-medium">7.3 Foydalanuvchi javobgarligi</h3>
+              <p>
+                Doska orqali yaratilgan barcha kontent (yozuvlar, sticky note-lar, embed qilingan sahifalar) uchun 
+                <strong> foydalanuvchi to'liq javobgar</strong>. Noqonuniy, haqoratli yoki mualliflik huquqini buzuvchi 
+                kontentni joylashtirish taqiqlanadi.
+              </p>
+            </section>
+
+            {/* ============ 8. DMCA VA MUALLIFLIK HUQUQI ============ */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">8. Mualliflik huquqi va DMCA siyosati</h2>
+
+              <h3 className="text-lg font-medium">8.1 Mualliflik huquqiga hurmat</h3>
+              <p>
+                EduPath mualliflik huquqini hurmat qiladi. Platformada mualliflik huquqi bilan himoyalangan 
+                materiallarni ruxsatsiz joylashtirish, tarqatish yoki ko'paytirish qat'iyan taqiqlanadi.
+              </p>
+
+              <h3 className="text-lg font-medium">8.2 Huquq buzilishi haqida xabar berish</h3>
+              <p>
+                Agar siz mualliflik huquqingiz buzilganini aniqlasangiz, quyidagi ma'lumotlarni bizga yuboring:
+              </p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>Himoyalangan asarning tavsifi va unga egalik huquqingizni tasdiqlovchi dalillar</li>
+                <li>Platformadagi buzuvchi kontentning aniq joylashuvi (URL yoki sahifa nomi)</li>
+                <li>Sizning to'liq ism-sharifingiz va aloqa ma'lumotlaringiz</li>
+                <li>Yozma tasdiqlash: "Ushbu materialdan foydalanish mualliflik huquqi egasi tomonidan ruxsat etilmagan"</li>
+              </ul>
+
+              <h3 className="text-lg font-medium">8.3 Jarayon</h3>
+              <p>
+                To'g'ri tuzilgan shikoyat olingandan so'ng, biz <strong>5 ish kuni ichida</strong> buzuvchi kontentni 
+                ko'rib chiqamiz va zarur hollarda olib tashlaymiz. Takroriy buzilishlar hisobning to'xtatilishiga olib kelishi mumkin.
+              </p>
+
+              <h3 className="text-lg font-medium">8.4 PDF va hujjat yuklash</h3>
+              <p>
+                Foydalanuvchilar Doskaga yuklagan PDF va boshqa hujjatlar uchun to'liq javobgar. 
+                Mualliflik huquqi bilan himoyalangan kitoblar, testlar yoki boshqa materiallarni 
+                ruxsatsiz yuklash <strong>qat'iyan taqiqlanadi</strong> va hisobning o'chirilishiga sabab bo'lishi mumkin.
+              </p>
+            </section>
+
+            {/* ============ 9. TAQIQLANGAN HARAKATLAR ============ */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">9. Taqiqlangan harakatlar</h2>
               <p>Quyidagi harakatlar qat'iyan taqiqlanadi:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>Platformadan noqonuniy maqsadlarda foydalanish</li>
