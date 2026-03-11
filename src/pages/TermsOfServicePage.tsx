@@ -342,7 +342,7 @@ export default function TermsOfServicePage() {
 
             {/* ============ 14. ALOQA ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">12. Aloqa</h2>
+              <h2 className="text-xl font-semibold">14. Aloqa</h2>
               <p>
                 Ushbu Shartlar yoki Platforma bo'yicha savollar va shikoyatlar uchun quyidagi kanal orqali murojaat qiling:
               </p>
