@@ -272,18 +272,18 @@ export default function TermsOfServicePage() {
               </ul>
             </section>
 
-            {/* ============ 8. XIZMAT MAVJUDLIGI ============ */}
+            {/* ============ 10. XIZMAT MAVJUDLIGI ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">8. Xizmat mavjudligi va javobgarlik cheklovi</h2>
+              <h2 className="text-xl font-semibold">10. Xizmat mavjudligi va javobgarlik cheklovi</h2>
               
-              <h3 className="text-lg font-medium">8.1 Xizmat mavjudligi</h3>
+              <h3 className="text-lg font-medium">10.1 Xizmat mavjudligi</h3>
               <p>
                 Platforma "boricha" va "mavjud bo'lgancha" asosida taqdim etiladi. Biz uzluksiz, xatosiz ishlashni 
                 kafolatlamaymiz. Texnik xizmat ko'rsatish, yangilanishlar yoki tashqi omillar sababli vaqtinchalik 
                 uzilishlar bo'lishi mumkin.
               </p>
 
-              <h3 className="text-lg font-medium">8.2 Javobgarlik cheklovi</h3>
+              <h3 className="text-lg font-medium">10.2 Javobgarlik cheklovi</h3>
               <p>Qonun ruxsat bergan eng katta darajada, EduPath quyidagilar uchun javobgar emas:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>AI tavsiyalariga asoslangan qarorlar natijalari</li>
@@ -292,15 +292,17 @@ export default function TermsOfServicePage() {
                 <li>Uchinchi tomon xizmatlarining ishlamay qolishi</li>
                 <li>Foydalanuvchining beparvoligi sababli hisobga ruxsatsiz kirish</li>
                 <li>Test natijalari va akademik ko'rsatkichlar</li>
+                <li>Foydalanuvchi tomonidan Doska orqali joylashtirilgan kontent</li>
+                <li>Embed qilingan tashqi saytlar kontenti</li>
               </ul>
             </section>
 
-            {/* ============ 9. HISOB TO'XTATISH ============ */}
+            {/* ============ 11. HISOB TO'XTATISH ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">9. Hisobni to'xtatish va o'chirish</h2>
+              <h2 className="text-xl font-semibold">11. Hisobni to'xtatish va o'chirish</h2>
               <p>
-                <strong>Platforma tomonidan:</strong> Ushbu Shartlar buzilgan, suiiste'mol qilingan yoki shubhali 
-                faoliyat aniqlangan taqdirda hisobingiz ogohlantirishsiz to'xtatilishi yoki o'chirilishi mumkin.
+                <strong>Platforma tomonidan:</strong> Ushbu Shartlar buzilgan, suiiste'mol qilingan, mualliflik huquqi 
+                buzilgan yoki shubhali faoliyat aniqlangan taqdirda hisobingiz ogohlantirishsiz to'xtatilishi yoki o'chirilishi mumkin.
               </p>
               <p>
                 <strong>Foydalanuvchi tomonidan:</strong> Siz istalgan vaqtda hisobingizni o'chirishni so'rashingiz mumkin. 
@@ -308,9 +310,9 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 10. QONUN ============ */}
+            {/* ============ 12. QONUN ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">10. Qo'llaniladigan qonunchilik</h2>
+              <h2 className="text-xl font-semibold">12. Qo'llaniladigan qonunchilik</h2>
               <p>
                 Ushbu Shartlar O'zbekiston Respublikasining amaldagi qonunchiligiga muvofiq tartibga solinadi va talqin qilinadi, 
                 jumladan:
@@ -319,6 +321,7 @@ export default function TermsOfServicePage() {
                 <li>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuni</li>
                 <li>O'zbekiston Respublikasining Fuqarolik kodeksi</li>
                 <li>O'zbekiston Respublikasining "Axborotlashtirish to'g'risida"gi qonuni</li>
+                <li>O'zbekiston Respublikasining "Mualliflik huquqi va turdosh huquqlar to'g'risida"gi qonuni</li>
               </ul>
               <p>
                 Nizolar avvalo muzokaralar orqali hal qilinadi. Muzokaralar natija bermaganida, 
@@ -326,9 +329,9 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 11. O'ZGARISHLAR ============ */}
+            {/* ============ 13. O'ZGARISHLAR ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">11. Shartlarni o'zgartirish</h2>
+              <h2 className="text-xl font-semibold">13. Shartlarni o'zgartirish</h2>
               <p>
                 Biz ushbu Shartlarni istalgan vaqtda o'zgartirish huquqiga egamiz. Muhim o'zgarishlar haqida 
                 Platformada yoki elektron pochta orqali xabar beriladi. Yangilangan Shartlar e'lon qilingan kundan 
@@ -337,7 +340,7 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 12. ALOQA ============ */}
+            {/* ============ 14. ALOQA ============ */}
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">12. Aloqa</h2>
               <p>
