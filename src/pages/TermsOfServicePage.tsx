@@ -187,9 +187,79 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 7. TAQIQLANGAN HARAKATLAR ============ */}
+            {/* ============ 7. DOSKA (BOARD) SIYOSATI ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">7. Taqiqlangan harakatlar</h2>
+              <h2 className="text-xl font-semibold">7. Doska (Board) va Web Embed siyosati</h2>
+
+              <h3 className="text-lg font-medium">7.1 Doska funksiyasi</h3>
+              <p>
+                Doska — foydalanuvchilarga o'quv materiallarini tashkil qilish, yozuvlar yozish, widgetlardan foydalanish 
+                va tashqi veb-saytlarni embed qilish imkonini beruvchi interaktiv ish maydoni.
+              </p>
+
+              <h3 className="text-lg font-medium">7.2 Web Embed cheklovlari</h3>
+              <p>
+                Xavfsizlik maqsadida Web Embed widgeti faqat <strong>ruxsat etilgan domenlar ro'yxati</strong>dagi 
+                saytlarni embed qilishga imkon beradi. Ruxsat etilgan saytlar:
+              </p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>Google Docs, Sheets, Slides, Drive</li>
+                <li>Canva, Notion, Figma</li>
+                <li>YouTube, Wikipedia</li>
+                <li>Khan Academy, GeoGebra, Desmos, PhET</li>
+                <li>Quizlet, CodePen, Scratch</li>
+              </ul>
+              <p>
+                Boshqa saytlarni embed qilish <strong>texnik jihatdan bloklangan</strong>. 
+                Ruxsat etilgan saytlar ro'yxati Platforma tomonidan yangilanishi mumkin.
+              </p>
+
+              <h3 className="text-lg font-medium">7.3 Foydalanuvchi javobgarligi</h3>
+              <p>
+                Doska orqali yaratilgan barcha kontent (yozuvlar, sticky note-lar, embed qilingan sahifalar) uchun 
+                <strong> foydalanuvchi to'liq javobgar</strong>. Noqonuniy, haqoratli yoki mualliflik huquqini buzuvchi 
+                kontentni joylashtirish taqiqlanadi.
+              </p>
+            </section>
+
+            {/* ============ 8. DMCA VA MUALLIFLIK HUQUQI ============ */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">8. Mualliflik huquqi va DMCA siyosati</h2>
+
+              <h3 className="text-lg font-medium">8.1 Mualliflik huquqiga hurmat</h3>
+              <p>
+                EduPath mualliflik huquqini hurmat qiladi. Platformada mualliflik huquqi bilan himoyalangan 
+                materiallarni ruxsatsiz joylashtirish, tarqatish yoki ko'paytirish qat'iyan taqiqlanadi.
+              </p>
+
+              <h3 className="text-lg font-medium">8.2 Huquq buzilishi haqida xabar berish</h3>
+              <p>
+                Agar siz mualliflik huquqingiz buzilganini aniqlasangiz, quyidagi ma'lumotlarni bizga yuboring:
+              </p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>Himoyalangan asarning tavsifi va unga egalik huquqingizni tasdiqlovchi dalillar</li>
+                <li>Platformadagi buzuvchi kontentning aniq joylashuvi (URL yoki sahifa nomi)</li>
+                <li>Sizning to'liq ism-sharifingiz va aloqa ma'lumotlaringiz</li>
+                <li>Yozma tasdiqlash: "Ushbu materialdan foydalanish mualliflik huquqi egasi tomonidan ruxsat etilmagan"</li>
+              </ul>
+
+              <h3 className="text-lg font-medium">8.3 Jarayon</h3>
+              <p>
+                To'g'ri tuzilgan shikoyat olingandan so'ng, biz <strong>5 ish kuni ichida</strong> buzuvchi kontentni 
+                ko'rib chiqamiz va zarur hollarda olib tashlaymiz. Takroriy buzilishlar hisobning to'xtatilishiga olib kelishi mumkin.
+              </p>
+
+              <h3 className="text-lg font-medium">8.4 PDF va hujjat yuklash</h3>
+              <p>
+                Foydalanuvchilar Doskaga yuklagan PDF va boshqa hujjatlar uchun to'liq javobgar. 
+                Mualliflik huquqi bilan himoyalangan kitoblar, testlar yoki boshqa materiallarni 
+                ruxsatsiz yuklash <strong>qat'iyan taqiqlanadi</strong> va hisobning o'chirilishiga sabab bo'lishi mumkin.
+              </p>
+            </section>
+
+            {/* ============ 9. TAQIQLANGAN HARAKATLAR ============ */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-semibold">9. Taqiqlangan harakatlar</h2>
               <p>Quyidagi harakatlar qat'iyan taqiqlanadi:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>Platformadan noqonuniy maqsadlarda foydalanish</li>
@@ -202,18 +272,18 @@ export default function TermsOfServicePage() {
               </ul>
             </section>
 
-            {/* ============ 8. XIZMAT MAVJUDLIGI ============ */}
+            {/* ============ 10. XIZMAT MAVJUDLIGI ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">8. Xizmat mavjudligi va javobgarlik cheklovi</h2>
+              <h2 className="text-xl font-semibold">10. Xizmat mavjudligi va javobgarlik cheklovi</h2>
               
-              <h3 className="text-lg font-medium">8.1 Xizmat mavjudligi</h3>
+              <h3 className="text-lg font-medium">10.1 Xizmat mavjudligi</h3>
               <p>
                 Platforma "boricha" va "mavjud bo'lgancha" asosida taqdim etiladi. Biz uzluksiz, xatosiz ishlashni 
                 kafolatlamaymiz. Texnik xizmat ko'rsatish, yangilanishlar yoki tashqi omillar sababli vaqtinchalik 
                 uzilishlar bo'lishi mumkin.
               </p>
 
-              <h3 className="text-lg font-medium">8.2 Javobgarlik cheklovi</h3>
+              <h3 className="text-lg font-medium">10.2 Javobgarlik cheklovi</h3>
               <p>Qonun ruxsat bergan eng katta darajada, EduPath quyidagilar uchun javobgar emas:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>AI tavsiyalariga asoslangan qarorlar natijalari</li>
@@ -222,15 +292,17 @@ export default function TermsOfServicePage() {
                 <li>Uchinchi tomon xizmatlarining ishlamay qolishi</li>
                 <li>Foydalanuvchining beparvoligi sababli hisobga ruxsatsiz kirish</li>
                 <li>Test natijalari va akademik ko'rsatkichlar</li>
+                <li>Foydalanuvchi tomonidan Doska orqali joylashtirilgan kontent</li>
+                <li>Embed qilingan tashqi saytlar kontenti</li>
               </ul>
             </section>
 
-            {/* ============ 9. HISOB TO'XTATISH ============ */}
+            {/* ============ 11. HISOB TO'XTATISH ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">9. Hisobni to'xtatish va o'chirish</h2>
+              <h2 className="text-xl font-semibold">11. Hisobni to'xtatish va o'chirish</h2>
               <p>
-                <strong>Platforma tomonidan:</strong> Ushbu Shartlar buzilgan, suiiste'mol qilingan yoki shubhali 
-                faoliyat aniqlangan taqdirda hisobingiz ogohlantirishsiz to'xtatilishi yoki o'chirilishi mumkin.
+                <strong>Platforma tomonidan:</strong> Ushbu Shartlar buzilgan, suiiste'mol qilingan, mualliflik huquqi 
+                buzilgan yoki shubhali faoliyat aniqlangan taqdirda hisobingiz ogohlantirishsiz to'xtatilishi yoki o'chirilishi mumkin.
               </p>
               <p>
                 <strong>Foydalanuvchi tomonidan:</strong> Siz istalgan vaqtda hisobingizni o'chirishni so'rashingiz mumkin. 
@@ -238,9 +310,9 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 10. QONUN ============ */}
+            {/* ============ 12. QONUN ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">10. Qo'llaniladigan qonunchilik</h2>
+              <h2 className="text-xl font-semibold">12. Qo'llaniladigan qonunchilik</h2>
               <p>
                 Ushbu Shartlar O'zbekiston Respublikasining amaldagi qonunchiligiga muvofiq tartibga solinadi va talqin qilinadi, 
                 jumladan:
@@ -249,6 +321,7 @@ export default function TermsOfServicePage() {
                 <li>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuni</li>
                 <li>O'zbekiston Respublikasining Fuqarolik kodeksi</li>
                 <li>O'zbekiston Respublikasining "Axborotlashtirish to'g'risida"gi qonuni</li>
+                <li>O'zbekiston Respublikasining "Mualliflik huquqi va turdosh huquqlar to'g'risida"gi qonuni</li>
               </ul>
               <p>
                 Nizolar avvalo muzokaralar orqali hal qilinadi. Muzokaralar natija bermaganida, 
@@ -256,9 +329,9 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 11. O'ZGARISHLAR ============ */}
+            {/* ============ 13. O'ZGARISHLAR ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">11. Shartlarni o'zgartirish</h2>
+              <h2 className="text-xl font-semibold">13. Shartlarni o'zgartirish</h2>
               <p>
                 Biz ushbu Shartlarni istalgan vaqtda o'zgartirish huquqiga egamiz. Muhim o'zgarishlar haqida 
                 Platformada yoki elektron pochta orqali xabar beriladi. Yangilangan Shartlar e'lon qilingan kundan 
@@ -267,9 +340,9 @@ export default function TermsOfServicePage() {
               </p>
             </section>
 
-            {/* ============ 12. ALOQA ============ */}
+            {/* ============ 14. ALOQA ============ */}
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">12. Aloqa</h2>
+              <h2 className="text-xl font-semibold">14. Aloqa</h2>
               <p>
                 Ushbu Shartlar yoki Platforma bo'yicha savollar va shikoyatlar uchun quyidagi kanal orqali murojaat qiling:
               </p>
