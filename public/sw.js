@@ -9,6 +9,7 @@ const API_CACHE = 'edupath-api-v2';
 const STATIC_ASSETS = [
   '/',
   '/favicon.ico',
+  '/favicon.png',
   '/placeholder.svg',
 ];
 
