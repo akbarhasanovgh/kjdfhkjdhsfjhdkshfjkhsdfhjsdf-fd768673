@@ -25,6 +25,7 @@ import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
+import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer } from "@/components/learning/MathRenderer";
@@ -120,6 +121,8 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const { user } = useAuth();
   const { profile } = useProfile();
   const { messages: aiMessages, isLoading: aiLoading, sendMessage: aiSend, clearMessages: aiClear } = useAIAdvisor(profile || null);
+  const { canPerformAction, getLimits } = useSubscription();
+  const incrementUsage = useIncrementUsage();
 
   const { mutate: saveResult } = useSaveMockTestResult();
 
@@ -215,11 +218,18 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   };
 
-  // AI Tutor: explain current question (no usage limits)
+  // AI Tutor: explain current question (shares ai_requests quota)
   const handleAskAI = async (customPrompt?: string) => {
     if (!current) return;
     if (!user) {
       toast.error("Please log in to use AI Tutor");
+      return;
+    }
+
+    // Check usage limit before sending
+    if (!canPerformAction('ai_requests')) {
+      const limits = getLimits();
+      toast.error(`AI so'rovlar limiti tugadi (${limits.ai_requests.used}/${limits.ai_requests.max}). Obunangizni yangilang.`);
       return;
     }
 
@@ -237,6 +247,10 @@ ${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's ans
 IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
     const prompt = customPrompt || "Explain this question to me step by step";
+    
+    // Increment usage client-side (server also enforces)
+    incrementUsage.mutate("ai_requests");
+    
     aiSend(prompt, prompt, questionContext);
   };
 
@@ -651,7 +665,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   </div>
                   <div>
                     <p className="text-sm font-black uppercase">AI Tutor</p>
-                    <p className="text-[10px] text-muted-foreground">Explains questions step by step</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {(() => { const l = getLimits(); return `${l.ai_requests.max - l.ai_requests.used}/${l.ai_requests.max} so'rov qoldi`; })()}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">

@@ -24,7 +24,7 @@ const plans = [
   iconColor: "text-foreground",
   accentColor: "border-foreground",
   features: [
-    "3 ta AI so'rov/oy (AI Maslahatchi)",
+    "10 ta AI so'rov/oy (AI Maslahatchi + AI Tutor)",
     "1 ta qo'shimcha faoliyat tahlili/oy",
     "5 ta insho/oy",
     "1 ta insho tahlili/oy",
@@ -48,7 +48,7 @@ const plans = [
   iconColor: "text-white",
   accentColor: "border-blue-brand",
   features: [
-    "50 ta AI so'rov/oy (AI Maslahatchi)",
+    "50 ta AI so'rov/oy (AI Maslahatchi + AI Tutor)",
     "3 ta qo'shimcha faoliyat tahlili/oy",
     "30 ta insho/oy",
     "5 ta insho tahlili/oy (IELTS/TOEFL)",
@@ -75,7 +75,7 @@ const plans = [
   iconColor: "text-white",
   accentColor: "border-coral",
   features: [
-    "100 ta AI so'rov/oy (AI Maslahatchi)",
+    "100 ta AI so'rov/oy (AI Maslahatchi + AI Tutor)",
     "10 ta qo'shimcha faoliyat tahlili/oy",
     "100 ta insho/oy",
     "10 ta insho tahlili/oy (IELTS/TOEFL)",
