@@ -75,7 +75,7 @@ const plans = [
   iconColor: "text-white",
   accentColor: "border-coral",
   features: [
-    "100 ta AI so'rov/oy (AI Maslahatchi)",
+    "100 ta AI so'rov/oy (AI Maslahatchi + AI Tutor)",
     "10 ta qo'shimcha faoliyat tahlili/oy",
     "100 ta insho/oy",
     "10 ta insho tahlili/oy (IELTS/TOEFL)",
