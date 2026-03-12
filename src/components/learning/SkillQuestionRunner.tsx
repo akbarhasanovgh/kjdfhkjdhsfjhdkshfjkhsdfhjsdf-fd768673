@@ -665,7 +665,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   </div>
                   <div>
                     <p className="text-sm font-black uppercase">AI Tutor</p>
-                    <p className="text-[10px] text-muted-foreground">Explains questions step by step</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {(() => { const l = getLimits(); return `${l.ai_requests.max - l.ai_requests.used}/${l.ai_requests.max} so'rov qoldi`; })()}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
