@@ -121,6 +121,8 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const { user } = useAuth();
   const { profile } = useProfile();
   const { messages: aiMessages, isLoading: aiLoading, sendMessage: aiSend, clearMessages: aiClear } = useAIAdvisor(profile || null);
+  const { canPerformAction, getLimits } = useSubscription();
+  const incrementUsage = useIncrementUsage();
 
   const { mutate: saveResult } = useSaveMockTestResult();
 
