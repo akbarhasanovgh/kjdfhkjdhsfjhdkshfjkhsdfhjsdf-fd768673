@@ -25,6 +25,7 @@ import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
+import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer } from "@/components/learning/MathRenderer";
