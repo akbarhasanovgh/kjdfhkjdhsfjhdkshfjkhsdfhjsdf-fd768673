@@ -218,11 +218,18 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   };
 
-  // AI Tutor: explain current question (no usage limits)
+  // AI Tutor: explain current question (shares ai_requests quota)
   const handleAskAI = async (customPrompt?: string) => {
     if (!current) return;
     if (!user) {
       toast.error("Please log in to use AI Tutor");
+      return;
+    }
+
+    // Check usage limit before sending
+    if (!canPerformAction('ai_requests')) {
+      const limits = getLimits();
+      toast.error(`AI so'rovlar limiti tugadi (${limits.ai_requests.used}/${limits.ai_requests.max}). Obunangizni yangilang.`);
       return;
     }
 
@@ -240,6 +247,10 @@ ${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's ans
 IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
     const prompt = customPrompt || "Explain this question to me step by step";
+    
+    // Increment usage client-side (server also enforces)
+    incrementUsage.mutate("ai_requests");
+    
     aiSend(prompt, prompt, questionContext);
   };
 
