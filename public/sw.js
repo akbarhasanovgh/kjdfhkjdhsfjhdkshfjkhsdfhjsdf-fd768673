@@ -152,3 +152,38 @@ function isBundleAsset(request) {
   const url = new URL(request.url);
   return url.pathname.match(/\.(js|css)$/) || url.pathname.includes('/assets/');
 }
+
+// Offline fallback page with EduPath branding
+function offlineFallback() {
+  const html = `<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduPath – Offline</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #fafaf8; color: #1a1a1a; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .container { text-align: center; padding: 2rem; max-width: 420px; }
+    .logo { width: 64px; height: 64px; margin: 0 auto 1.5rem; }
+    h1 { font-size: 1.5rem; font-weight: 800; text-transform: uppercase; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+    p { color: #666; font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem; }
+    button { background: #1a1a1a; color: #fafaf8; border: none; padding: 0.75rem 2rem; font-weight: 700; font-size: 0.875rem; text-transform: uppercase; cursor: pointer; letter-spacing: 0.05em; }
+    button:hover { background: #333; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="/favicon.png" alt="EduPath" class="logo">
+    <h1>Internet aloqasi yo'q</h1>
+    <p>Hozirda internetga ulanish imkoni yo'q. Iltimos, ulanishingizni tekshirib, qaytadan urinib ko'ring.</p>
+    <button onclick="location.reload()">Qayta yuklash</button>
+  </div>
+</body>
+</html>`;
+  return new Response(html, {
+    status: 503,
+    headers: { 'Content-Type': 'text/html; charset=utf-8' }
+  });
+}
