@@ -99,7 +99,7 @@ async function cacheFirstWithNetwork(request, cacheName) {
     }
     return response;
   } catch (error) {
-    return new Response('Offline', { status: 503 });
+    return offlineFallback();
   }
 }
 
