@@ -119,7 +119,7 @@ async function networkFirstWithCache(request, cacheName, maxAge = 300000) {
     if (cached) {
       return cached;
     }
-    return new Response('Offline', { status: 503 });
+    return offlineFallback();
   }
 }
 
