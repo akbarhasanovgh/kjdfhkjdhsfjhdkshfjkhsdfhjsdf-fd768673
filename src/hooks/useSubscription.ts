@@ -32,7 +32,7 @@ export interface SubscriptionLimits {
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
-    ai_requests: 10,
+    ai_requests: 5,
     notes_created: 5,
     extracurricular_analysis: 1,
     essay_analysis: 1,

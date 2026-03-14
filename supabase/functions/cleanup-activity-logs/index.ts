@@ -16,22 +16,37 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - 90);
+    // 1. Clean up activity logs older than 90 days
+    const activityCutoff = new Date();
+    activityCutoff.setDate(activityCutoff.getDate() - 90);
 
-    const { data, error } = await supabase
+    const { data: activityData, error: activityError } = await supabase
       .from("user_activity")
       .delete()
-      .lt("created_at", cutoffDate.toISOString())
+      .lt("created_at", activityCutoff.toISOString())
       .select("id");
 
-    if (error) throw error;
+    if (activityError) throw activityError;
 
-    const deletedCount = data?.length || 0;
-    console.log(`[Cleanup] Deleted ${deletedCount} activity logs older than 90 days`);
+    // 2. Clean up email verifications older than 24 hours
+    const emailCutoff = new Date();
+    emailCutoff.setHours(emailCutoff.getHours() - 24);
+
+    const { data: emailData, error: emailError } = await supabase
+      .from("email_verifications")
+      .delete()
+      .lt("created_at", emailCutoff.toISOString())
+      .select("id");
+
+    if (emailError) throw emailError;
+
+    const activityDeleted = activityData?.length || 0;
+    const emailDeleted = emailData?.length || 0;
+
+    console.log(`[Cleanup] Deleted ${activityDeleted} old activity logs, ${emailDeleted} old email verifications`);
 
     return new Response(
-      JSON.stringify({ success: true, deleted: deletedCount }),
+      JSON.stringify({ success: true, activity_deleted: activityDeleted, email_verifications_deleted: emailDeleted }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
