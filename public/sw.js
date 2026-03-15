@@ -1,9 +1,9 @@
 // Service Worker for EduPath - Caching & Offline Support
 // Version 2 - Performance optimized
-const CACHE_NAME = 'edupath-v2';
-const STATIC_CACHE = 'edupath-static-v2';
-const DYNAMIC_CACHE = 'edupath-dynamic-v2';
-const API_CACHE = 'edupath-api-v2';
+const CACHE_NAME = 'edupath-v3';
+const STATIC_CACHE = 'edupath-static-v3';
+const DYNAMIC_CACHE = 'edupath-dynamic-v3';
+const API_CACHE = 'edupath-api-v3';
 
 // Static assets to cache immediately
 const STATIC_ASSETS = [
