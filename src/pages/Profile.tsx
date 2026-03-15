@@ -28,6 +28,7 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
+import { ReferralSection } from "@/components/profile/ReferralSection";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -569,8 +570,13 @@ export default function Profile() {
             </motion.div>
           </div>
 
-          {/* Row 3: Achievements */}
+          {/* Row 3: Referral */}
           <motion.div {...fadeIn} transition={{ delay: 0.3 }}>
+            <ReferralSection />
+          </motion.div>
+
+          {/* Row 4: Achievements */}
+          <motion.div {...fadeIn} transition={{ delay: 0.35 }}>
             <AchievementsBoard />
           </motion.div>
         </div>

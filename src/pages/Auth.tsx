@@ -18,6 +18,7 @@ export default function AuthPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [isSignUp, setIsSignUp] = useState(searchParams.get("mode") === "signup");
+  const referralCode = searchParams.get("ref") || "";
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -114,7 +115,7 @@ export default function AuthPage() {
     try {
       await verifyCode(email, otpCode);
 
-      const { error } = await supabase.auth.signUp({
+      const { error, data: signUpData } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -130,6 +131,18 @@ export default function AuthPage() {
           toast.error(error.message);
         }
         return;
+      }
+
+      // Process referral if code exists
+      if (referralCode && signUpData?.user?.id) {
+        try {
+          await supabase.rpc("process_referral", {
+            referral_code_input: referralCode,
+            new_user_id: signUpData.user.id,
+          });
+        } catch {
+          // Referral processing failure shouldn't block signup
+        }
       }
 
       toast.success(t("auth.accountCreated"));

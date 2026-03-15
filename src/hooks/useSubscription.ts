@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useReferrals } from "@/hooks/useReferrals";
 
 export type SubscriptionTier = "free" | "premium" | "elite";
 
@@ -105,6 +106,7 @@ export function useSubscription() {
   });
 
   const tier: SubscriptionTier = subscription?.tier || "free";
+  const { referralCount } = useReferrals();
   
   const getLimits = (): SubscriptionLimits => {
     const tierLimits = TIER_LIMITS[tier];
@@ -118,11 +120,11 @@ export function useSubscription() {
     };
 
     return {
-      ai_requests: { used: getUsageForType("ai_requests"), max: tierLimits.ai_requests },
+      ai_requests: { used: getUsageForType("ai_requests"), max: tierLimits.ai_requests + (referralCount * 5) },
       notes_created: { used: getUsageForType("notes_created"), max: tierLimits.notes_created },
       extracurricular_analysis: { used: getUsageForType("extracurricular_analysis"), max: tierLimits.extracurricular_analysis },
       essay_analysis: { used: getUsageForType("essay_analysis"), max: tierLimits.essay_analysis },
-      boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created },
+      boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created + (referralCount * 3) },
     };
   };
 
