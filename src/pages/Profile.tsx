@@ -28,6 +28,7 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
+import { ReferralSection } from "@/components/profile/ReferralSection";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
