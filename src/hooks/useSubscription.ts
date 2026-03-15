@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useReferrals } from "@/hooks/useReferrals";
 
 export type SubscriptionTier = "free" | "premium" | "elite";
 
