@@ -892,6 +892,7 @@ export type Database = {
           id: string
           ielts_score: number | null
           onboarding_completed: boolean | null
+          referral_code: string | null
           sat_score: number | null
           target_countries: string[] | null
           toefl_score: number | null
@@ -912,6 +913,7 @@ export type Database = {
           id?: string
           ielts_score?: number | null
           onboarding_completed?: boolean | null
+          referral_code?: string | null
           sat_score?: number | null
           target_countries?: string[] | null
           toefl_score?: number | null
@@ -932,6 +934,7 @@ export type Database = {
           id?: string
           ielts_score?: number | null
           onboarding_completed?: boolean | null
+          referral_code?: string | null
           sat_score?: number | null
           target_countries?: string[] | null
           toefl_score?: number | null
@@ -1005,6 +1008,30 @@ export type Database = {
           max_activations?: number | null
           tier?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          referred_user_id: string
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referred_user_id: string
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referred_user_id?: string
+          referrer_id?: string
+          status?: string
         }
         Relationships: []
       }
@@ -1491,6 +1518,7 @@ export type Database = {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
       }
+      get_referral_count: { Args: { target_user_id: string }; Returns: number }
       get_user_tier: {
         Args: { target_user_id: string }
         Returns: Database["public"]["Enums"]["subscription_tier"]
@@ -1520,6 +1548,10 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      process_referral: {
+        Args: { new_user_id: string; referral_code_input: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "user" | "admin"
