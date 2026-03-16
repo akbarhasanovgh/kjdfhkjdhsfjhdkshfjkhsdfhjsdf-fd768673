@@ -213,8 +213,8 @@ export default function NotebookPage() {
     return (
       <SidebarLayout>
         <div className="p-6 text-center py-20">
-          <div className="w-20 h-20 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-            <PenTool className="h-10 w-10 text-foreground" />
+          <div className="w-20 h-20 bg-foreground border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
+            <PenTool className="h-10 w-10 text-background" />
           </div>
           <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Insho yozish uchun tizimga kiring</h2>
           <p className="text-muted-foreground font-medium">Insholaringizni yozing va AI bilan tahlil qiling</p>
