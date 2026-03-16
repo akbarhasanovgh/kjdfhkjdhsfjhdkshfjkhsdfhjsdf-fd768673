@@ -202,7 +202,7 @@ export default function CoursesPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-accent text-white">
+        <div className="border-b-2 border-foreground bg-yellow-brand text-foreground">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -211,7 +211,7 @@ export default function CoursesPage() {
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
+                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-yellow-brand" />
                 </div>
               </div>
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
