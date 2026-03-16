@@ -191,11 +191,11 @@ export default function Dashboard() {
                   <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
                     <div className={cn(
                       "w-8 h-8 flex items-center justify-center border-2 border-foreground",
-                      tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary"
+                      tier === "elite" ? "bg-foreground" : tier === "premium" ? "bg-foreground" : "bg-secondary"
                     )}>
                       <Crown className={cn(
                         "w-4 h-4",
-                        tier === "elite" || tier === "premium" ? "text-white" : "text-foreground"
+                        tier === "elite" || tier === "premium" ? "text-background" : "text-foreground"
                       )} />
                     </div>
                     Subscription
