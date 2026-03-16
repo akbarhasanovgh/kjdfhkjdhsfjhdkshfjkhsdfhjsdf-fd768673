@@ -84,12 +84,12 @@ export function AchievementsBoard() {
 
   return (
     <Card className="border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-      <div className="h-2 bg-accent" />
+      <div className="h-2 bg-foreground" />
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-            <div className="w-8 h-8 bg-accent border-2 border-foreground flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-foreground" />
+            <div className="w-8 h-8 bg-foreground border-2 border-foreground flex items-center justify-center">
+              <Trophy className="w-4 h-4 text-background" />
             </div>
             {t("achievements.title")}
           </CardTitle>
