@@ -308,12 +308,12 @@ export default function Dashboard() {
               transition={{ delay: 0.4, duration: 0.3 }}
             >
               <Card className="border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-yellow-brand" />
+                <div className="h-2 bg-foreground" />
                 <CardContent className="py-4 sm:py-6 lg:py-8 px-4 sm:px-6">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
                     <div className="flex items-center gap-3 sm:gap-5">
-                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-yellow-brand border-2 border-foreground flex items-center justify-center shrink-0">
-                        <Target className="h-5 w-5 sm:h-7 sm:w-7 text-foreground" />
+                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
+                        <Target className="h-5 w-5 sm:h-7 sm:w-7 text-background" />
                       </div>
                       <div>
                         <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">{pt("complete_profile", "Complete Your Profile")}</h3>
