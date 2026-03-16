@@ -330,7 +330,7 @@ export default function Profile() {
                       {/* Field */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-green-brand border border-foreground flex items-center justify-center"><GraduationCap className="h-3 w-3 text-white" /></div>
+                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><GraduationCap className="h-3 w-3 text-background" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Qiziqish sohasi</h3>
                         </div>
                         <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
