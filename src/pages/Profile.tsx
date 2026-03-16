@@ -208,7 +208,7 @@ export default function Profile() {
       <div className="min-h-[calc(100vh-64px)] bg-background">
         {/* ═══ Hero Banner ═══ */}
         <div className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-foreground" />
+          <div className="absolute inset-0 bg-blue-brand" />
           {/* Decorative geometry */}
           <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.06]">
             <svg viewBox="0 0 200 200" className="w-full h-full">
@@ -446,10 +446,10 @@ export default function Profile() {
             {/* Test Scores + Target Countries */}
             <motion.div {...fadeIn} transition={{ delay: 0.15 }} className="md:col-span-3">
               <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
-                <div className="h-2 bg-accent" />
+                <div className="h-2 bg-coral" />
                 <div className="p-5 sm:p-6">
                   <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
-                    <div className="w-7 h-7 bg-accent border border-foreground flex items-center justify-center">
+                    <div className="w-7 h-7 bg-coral border border-foreground flex items-center justify-center">
                       <FileText className="h-3.5 w-3.5 text-white" />
                     </div>
                     Akademik ma'lumotlar
@@ -550,17 +550,17 @@ export default function Profile() {
             {/* Learning Progress */}
             <motion.div {...fadeIn} transition={{ delay: 0.25 }}>
               <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
-                <div className="h-2 bg-accent" />
+                <div className="h-2 bg-green-brand" />
                 <div className="p-5 sm:p-6">
                   <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
-                    <div className="w-7 h-7 bg-accent border border-foreground flex items-center justify-center">
+                    <div className="w-7 h-7 bg-green-brand border border-foreground flex items-center justify-center">
                       <BookOpen className="h-3.5 w-3.5 text-white" />
                     </div>
                     O'rganish jarayoni
                   </h3>
                   <div className="text-center py-4">
                     <Link to="/learning">
-                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-accent text-white border border-foreground">
+                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-green-brand text-white border border-foreground">
                         <PlayCircle className="h-3 w-3 mr-1.5" /> O'rganishni boshlash
                       </Button>
                     </Link>
