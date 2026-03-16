@@ -231,7 +231,7 @@ export default function Dashboard() {
 
                     <div className="flex items-center justify-between text-sm pt-4 border-t-2 border-foreground">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 flex items-center justify-center bg-pink-brand border border-foreground">
+                        <div className="w-6 h-6 flex items-center justify-center bg-foreground border border-foreground">
                           <Code className="h-3 w-3 text-foreground" />
                         </div>
                         <span className="text-muted-foreground font-bold text-xs uppercase">Code Compiler</span>
