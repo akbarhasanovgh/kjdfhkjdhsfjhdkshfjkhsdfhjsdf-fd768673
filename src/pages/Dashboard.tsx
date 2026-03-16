@@ -214,7 +214,7 @@ export default function Dashboard() {
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center gap-2">
                             <div className={cn("w-6 h-6 flex items-center justify-center border border-foreground", item.color)}>
-                              <item.icon className="h-3 w-3 text-white" />
+                            <item.icon className="h-3 w-3 text-background" />
                             </div>
                             <span className="text-muted-foreground font-bold text-xs uppercase">{item.label}</span>
                           </div>
