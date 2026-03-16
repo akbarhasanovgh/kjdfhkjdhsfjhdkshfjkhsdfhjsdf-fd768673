@@ -74,8 +74,8 @@ export default function LearnPage() {
         {/* Content */}
         <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
           <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-yellow-brand flex items-center justify-center shrink-0">
-              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-foreground flex items-center justify-center shrink-0">
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-background" />
             </div>
             <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">
               O'quv vositalari
