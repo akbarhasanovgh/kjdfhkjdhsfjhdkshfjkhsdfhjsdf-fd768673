@@ -228,7 +228,7 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="min-h-screen">
-          <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
+          <div className="bg-green-brand border-b-2 border-foreground text-white">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
               <div className="flex items-center gap-4">
                 <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
