@@ -114,7 +114,7 @@ export default function MockTestsPage() {
         <div className="flex flex-col gap-3 mt-2">
           <Button
             onClick={() => { setShowPremiumDialog(false); navigate("/pricing"); }}
-            className="bg-coral text-white border-2 border-foreground font-bold uppercase shadow-brutal-sm hover:shadow-brutal"
+            className="bg-foreground text-background border-2 border-foreground font-bold uppercase shadow-brutal-sm hover:shadow-brutal"
           >
             <Sparkles className="h-4 w-4 mr-2" />
             OBUNA BO'LISH
