@@ -296,7 +296,7 @@ export default function Profile() {
                       {/* Avatar Picker */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-blue-brand border border-foreground flex items-center justify-center rounded-full"><User className="h-3 w-3 text-white" /></div>
+                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center rounded-full"><User className="h-3 w-3 text-background" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Profil rasmi</h3>
                         </div>
                         <AvatarPicker
