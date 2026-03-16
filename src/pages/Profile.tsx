@@ -243,9 +243,9 @@ export default function Profile() {
                       "font-black uppercase text-[10px] tracking-wider border-2 shrink-0",
                       tier === "free" 
                         ? "bg-background/20 text-background border-background/30" 
-                        : tier === "premium" 
-                          ? "bg-blue-brand text-white border-blue-brand" 
-                          : "bg-coral text-white border-coral"
+                        : "bg-background text-foreground border-background"
+                    )}>
+                      <TierIcon className="w-3 h-3 mr-0.5" /> {tierLabel}
                     )}>
                       <TierIcon className="w-3 h-3 mr-0.5" /> {tierLabel}
                     </Badge>
