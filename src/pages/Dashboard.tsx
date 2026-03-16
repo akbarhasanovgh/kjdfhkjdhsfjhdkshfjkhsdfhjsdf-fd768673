@@ -132,7 +132,7 @@ export default function Dashboard() {
                     </h1>
                     {getTierBadge()}
                   </div>
-                  <p className="text-white/80 font-medium text-sm sm:text-base">{pt("subtitle", t("dashboard.subtitle"))}</p>
+                  <p className="text-background/70 font-medium text-sm sm:text-base">{pt("subtitle", t("dashboard.subtitle"))}</p>
                 </div>
               </div>
             </motion.div>
