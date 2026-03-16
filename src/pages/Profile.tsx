@@ -307,7 +307,7 @@ export default function Profile() {
                       {/* Location */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-coral border border-foreground flex items-center justify-center"><MapPin className="h-3 w-3 text-white" /></div>
+                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><MapPin className="h-3 w-3 text-background" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Joylashuv va sinf</h3>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
