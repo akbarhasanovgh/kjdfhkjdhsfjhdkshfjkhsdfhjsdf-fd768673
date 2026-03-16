@@ -429,7 +429,7 @@ export default function MockTestsPage() {
                 className={cn("overflow-hidden cursor-pointer group hover:shadow-brutal hover:-translate-y-1 transition-all duration-200 border-2 border-foreground")}
                 onClick={() => setView("cb-math")}
               >
-                <div className="h-3 bg-coral" />
+                <div className="h-3 bg-foreground" />
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
