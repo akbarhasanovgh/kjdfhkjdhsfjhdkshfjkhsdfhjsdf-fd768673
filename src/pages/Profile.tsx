@@ -511,7 +511,7 @@ export default function Profile() {
                     </h3>
                     <Badge className={cn(
                       "font-black uppercase text-[10px] border-2 border-foreground",
-                      tier === "free" ? "bg-secondary" : tier === "premium" ? "bg-blue-brand text-white" : "bg-coral text-white"
+                      tier === "free" ? "bg-secondary" : "bg-foreground text-background"
                     )}>
                       {tierLabel}
                     </Badge>
