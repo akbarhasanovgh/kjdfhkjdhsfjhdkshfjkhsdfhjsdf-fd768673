@@ -132,8 +132,8 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="p-6 text-center py-20">
-          <div className="w-20 h-20 bg-coral border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-            <BookOpen className="h-10 w-10 text-foreground" />
+          <div className="w-20 h-20 bg-foreground border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
+            <BookOpen className="h-10 w-10 text-background" />
           </div>
           <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Testlarni topshirish uchun tizimga kiring</h2>
           <p className="text-muted-foreground mb-6">Natijalaringizni kuzating va saqlang</p>

@@ -502,8 +502,8 @@ export default function Profile() {
                 <div className="p-5 sm:p-6">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-black text-sm uppercase tracking-tight flex items-center gap-2">
-                      <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
-                        <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-white")} />
+                    <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
+                        <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-background")} />
                       </div>
                       Obuna
                     </h3>
