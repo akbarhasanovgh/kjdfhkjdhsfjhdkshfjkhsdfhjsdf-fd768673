@@ -379,7 +379,7 @@ export default function MockTestsPage() {
               <Button
                 variant="outline"
                 onClick={() => setView("results")}
-                className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
+                className="bg-background text-foreground font-bold uppercase tracking-wide border-2 border-background shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
               >
                 <Trophy className="h-4 w-4 mr-2" />
                 Natijalar
