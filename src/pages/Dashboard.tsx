@@ -161,7 +161,7 @@ export default function Dashboard() {
                         "w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 mb-2 sm:mb-3 flex items-center justify-center border-2 border-foreground",
                         action.color
                       )}>
-                        <action.icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
+                        <action.icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-background" />
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs sm:text-sm uppercase tracking-wide truncate">{action.label}</span>
