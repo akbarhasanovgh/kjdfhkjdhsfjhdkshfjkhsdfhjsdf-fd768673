@@ -86,12 +86,12 @@ export default function Dashboard() {
 
   const getTierBadge = () => {
     if (tier === "elite") return (
-      <Badge className="bg-coral text-white font-bold uppercase border-2 border-foreground">
+      <Badge className="bg-foreground text-background font-bold uppercase border-2 border-foreground">
         <Sparkles className="w-3 h-3 mr-1" /> Elite
       </Badge>
     );
     if (tier === "premium") return (
-      <Badge className="bg-blue-brand text-white font-bold uppercase border-2 border-foreground">
+      <Badge className="bg-foreground text-background font-bold uppercase border-2 border-foreground">
         <Crown className="w-3 h-3 mr-1" /> Premium
       </Badge>
     );
