@@ -269,8 +269,8 @@ export default function MockTestsPage() {
                       onClick={() => startCBDomain("rw", domain.primaryClassCd, domain.text)}
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
-                      <span className="font-bold text-sm text-green-brand">Hammasi</span>
-                      <ChevronRight className="h-4 w-4 text-green-brand shrink-0" />
+                      <span className="font-bold text-sm text-foreground">Hammasi</span>
+                      <ChevronRight className="h-4 w-4 text-foreground shrink-0" />
                     </button>
                   </CardContent>
                 </Card>
