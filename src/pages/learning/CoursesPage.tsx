@@ -98,7 +98,7 @@ export default function CoursesPage() {
                 {selectedCourse.title}
               </h1>
               {selectedCourse.instructor && (
-                <p className="text-foreground/70 text-sm mt-1 flex items-center gap-1.5">
+                <p className="text-background/60 text-sm mt-1 flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5" />
                   {selectedCourse.instructor}
                 </p>
