@@ -89,7 +89,7 @@ export default function CoursesPage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
-                className="text-foreground/70 hover:text-foreground hover:bg-foreground/10 mb-3 -ml-2"
+                className="text-background/70 hover:text-background hover:bg-background/10 mb-3 -ml-2"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Barcha kurslar
