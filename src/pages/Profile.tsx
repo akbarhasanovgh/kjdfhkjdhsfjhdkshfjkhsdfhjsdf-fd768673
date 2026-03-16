@@ -348,7 +348,7 @@ export default function Profile() {
                           {TARGET_COUNTRIES.map(c => (
                             <Button key={c} size="sm" variant="outline" onClick={() => toggleTargetCountry(c)}
                               className={cn("gap-1 h-7 text-xs px-2 font-bold border-2 transition-all",
-                                formData.target_countries.includes(c) ? "bg-blue-brand text-white border-blue-brand" : "border-foreground hover:bg-secondary"
+                                formData.target_countries.includes(c) ? "bg-foreground text-background border-foreground" : "border-foreground hover:bg-secondary"
                               )}>
                               {formData.target_countries.includes(c) && <Check className="h-2.5 w-2.5" />}{c}
                             </Button>
