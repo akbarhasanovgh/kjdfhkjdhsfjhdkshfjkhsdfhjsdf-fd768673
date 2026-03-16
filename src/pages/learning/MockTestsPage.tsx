@@ -28,9 +28,9 @@ type DifficultyFilter = "E" | "M" | "H" | null;
 function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onChange: (v: DifficultyFilter) => void }) {
   const options: { label: string; code: DifficultyFilter; color: string }[] = [
     { label: "All", code: null, color: "bg-foreground text-background" },
-    { label: "Easy", code: "E", color: "bg-green-brand text-white" },
-    { label: "Medium", code: "M", color: "bg-yellow-brand text-foreground" },
-    { label: "Hard", code: "H", color: "bg-coral text-white" },
+    { label: "Easy", code: "E", color: "bg-foreground text-background" },
+    { label: "Medium", code: "M", color: "bg-foreground/70 text-background" },
+    { label: "Hard", code: "H", color: "bg-foreground text-background" },
   ];
   return (
     <div className="flex items-center gap-2 mb-4">
