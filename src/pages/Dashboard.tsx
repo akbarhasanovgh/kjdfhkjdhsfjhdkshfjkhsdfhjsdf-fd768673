@@ -86,12 +86,12 @@ export default function Dashboard() {
 
   const getTierBadge = () => {
     if (tier === "elite") return (
-      <Badge className="bg-coral text-white font-bold uppercase border-2 border-foreground">
+      <Badge className="bg-foreground text-background font-bold uppercase border-2 border-foreground">
         <Sparkles className="w-3 h-3 mr-1" /> Elite
       </Badge>
     );
     if (tier === "premium") return (
-      <Badge className="bg-blue-brand text-white font-bold uppercase border-2 border-foreground">
+      <Badge className="bg-foreground text-background font-bold uppercase border-2 border-foreground">
         <Crown className="w-3 h-3 mr-1" /> Premium
       </Badge>
     );
@@ -103,17 +103,17 @@ export default function Dashboard() {
   };
 
   const quickActions = [
-    { to: "/advisor", icon: MessageSquare, label: "AI Coach", color: "bg-coral" },
-    { to: "/explore/universities", icon: GraduationCap, label: "Universities", color: "bg-blue-brand" },
-    { to: "/learning", icon: BookOpen, label: "Courses", color: "bg-green-brand" },
-    { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-yellow-brand" },
+    { to: "/advisor", icon: MessageSquare, label: "AI Coach", color: "bg-foreground" },
+    { to: "/explore/universities", icon: GraduationCap, label: "Universities", color: "bg-foreground" },
+    { to: "/learning", icon: BookOpen, label: "Courses", color: "bg-foreground" },
+    { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-foreground" },
   ];
 
   return (
     <Layout>
       <div className="min-h-screen">
         {/* Bauhaus Header - Responsive */}
-        <div className="bg-blue-brand border-b-4 border-foreground">
+        <div className="bg-foreground border-b-4 border-foreground">
           <div className="container py-6 sm:py-8 md:py-12 lg:py-16 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -122,17 +122,17 @@ export default function Dashboard() {
               className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6"
             >
               <div className="flex items-start gap-3 sm:gap-4 md:gap-6">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
+                <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-background border-2 border-background flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-foreground" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
-                    <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white truncate">
+                    <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-background truncate">
                       {pt("welcome", t("dashboard.welcome"))}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
                     </h1>
                     {getTierBadge()}
                   </div>
-                  <p className="text-white/80 font-medium text-sm sm:text-base">{pt("subtitle", t("dashboard.subtitle"))}</p>
+                  <p className="text-background/70 font-medium text-sm sm:text-base">{pt("subtitle", t("dashboard.subtitle"))}</p>
                 </div>
               </div>
             </motion.div>
@@ -161,7 +161,7 @@ export default function Dashboard() {
                         "w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 mb-2 sm:mb-3 flex items-center justify-center border-2 border-foreground",
                         action.color
                       )}>
-                        <action.icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
+                        <action.icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-background" />
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs sm:text-sm uppercase tracking-wide truncate">{action.label}</span>
@@ -186,16 +186,16 @@ export default function Dashboard() {
               className="lg:col-span-1"
             >
               <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-coral" />
+                <div className="h-2 bg-foreground" />
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
                     <div className={cn(
                       "w-8 h-8 flex items-center justify-center border-2 border-foreground",
-                      tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary"
+                      tier === "elite" ? "bg-foreground" : tier === "premium" ? "bg-foreground" : "bg-secondary"
                     )}>
                       <Crown className={cn(
                         "w-4 h-4",
-                        tier === "elite" || tier === "premium" ? "text-white" : "text-foreground"
+                        tier === "elite" || tier === "premium" ? "text-background" : "text-foreground"
                       )} />
                     </div>
                     Subscription
@@ -206,15 +206,15 @@ export default function Dashboard() {
                   {/* Usage Items */}
                   <div className="space-y-4">
                     {[
-                      { icon: MessageSquare, label: "AI Coach", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
-                      { icon: NotebookPen, label: "Notes", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
-                      { icon: TrendingUp, label: "EC Analysis", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-yellow-brand" },
+                      { icon: MessageSquare, label: "AI Coach", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-foreground" },
+                      { icon: NotebookPen, label: "Notes", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-foreground" },
+                      { icon: TrendingUp, label: "EC Analysis", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-foreground" },
                     ].map((item) => (
                       <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center gap-2">
                             <div className={cn("w-6 h-6 flex items-center justify-center border border-foreground", item.color)}>
-                              <item.icon className="h-3 w-3 text-white" />
+                            <item.icon className="h-3 w-3 text-background" />
                             </div>
                             <span className="text-muted-foreground font-bold text-xs uppercase">{item.label}</span>
                           </div>
@@ -231,13 +231,13 @@ export default function Dashboard() {
 
                     <div className="flex items-center justify-between text-sm pt-4 border-t-2 border-foreground">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 flex items-center justify-center bg-pink-brand border border-foreground">
-                          <Code className="h-3 w-3 text-foreground" />
+                        <div className="w-6 h-6 flex items-center justify-center bg-foreground border border-foreground">
+                          <Code className="h-3 w-3 text-background" />
                         </div>
                         <span className="text-muted-foreground font-bold text-xs uppercase">Code Compiler</span>
                       </div>
                       {tier === "premium" || tier === "elite" ? (
-                        <Badge className="text-xs font-bold bg-green-brand text-white border-0">
+                        <Badge className="text-xs font-bold bg-foreground text-background border-0">
                           Unlocked
                         </Badge>
                       ) : (
@@ -268,11 +268,11 @@ export default function Dashboard() {
               className="lg:col-span-2"
             >
               <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-green-brand" />
+                <div className="h-2 bg-foreground" />
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-                    <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
-                      <BookOpen className="w-4 h-4 text-white" />
+                    <div className="w-8 h-8 bg-foreground border-2 border-foreground flex items-center justify-center">
+                      <BookOpen className="w-4 h-4 text-background" />
                     </div>
                     {pt("learning_progress", "Learning Progress")}
                   </CardTitle>
@@ -280,7 +280,7 @@ export default function Dashboard() {
                 <CardContent>
                   <div className="text-center py-6">
                     <Link to="/learning">
-                      <Button className="font-bold uppercase tracking-wide bg-green-brand text-white border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
+                      <Button className="font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                         <PlayCircle className="h-4 w-4 mr-2" />
                         O'rganishni boshlash
                       </Button>
@@ -308,12 +308,12 @@ export default function Dashboard() {
               transition={{ delay: 0.4, duration: 0.3 }}
             >
               <Card className="border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-yellow-brand" />
+                <div className="h-2 bg-foreground" />
                 <CardContent className="py-4 sm:py-6 lg:py-8 px-4 sm:px-6">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
                     <div className="flex items-center gap-3 sm:gap-5">
-                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-yellow-brand border-2 border-foreground flex items-center justify-center shrink-0">
-                        <Target className="h-5 w-5 sm:h-7 sm:w-7 text-foreground" />
+                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
+                        <Target className="h-5 w-5 sm:h-7 sm:w-7 text-background" />
                       </div>
                       <div>
                         <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">{pt("complete_profile", "Complete Your Profile")}</h3>

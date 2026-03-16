@@ -22,10 +22,10 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", color: "bg-coral" },
-  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-coral" },
-  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-green-brand" },
-  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-blue-brand", isProfile: true },
+  { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", color: "bg-foreground" },
+  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-foreground" },
+  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-foreground" },
+  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-foreground", isProfile: true },
 ];
 
 function MobileBottomNavComponent() {
@@ -89,13 +89,13 @@ function MobileBottomNavComponent() {
                   <Avatar className={cn(
                     "h-10 w-10 transition-all duration-200",
                     active 
-                      ? "border-2 border-foreground ring-2 ring-coral/40" 
+                      ? "border-2 border-foreground ring-2 ring-foreground/20" 
                       : "border border-foreground/20"
                   )}>
                     {profile?.avatar_url ? (
                       <AvatarImage src={profile.avatar_url} alt={profileName} />
                     ) : null}
-                    <AvatarFallback className="bg-coral text-background font-black text-xs">
+                    <AvatarFallback className="bg-foreground text-background font-black text-xs">
                       {profileInitial}
                     </AvatarFallback>
                   </Avatar>
@@ -106,7 +106,7 @@ function MobileBottomNavComponent() {
                   "transition-all duration-200",
                   active && cn("border-2 border-foreground", item.color)
                 )}>
-                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-white")} />}
+                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-background")} />}
                 </div>
               )}
               

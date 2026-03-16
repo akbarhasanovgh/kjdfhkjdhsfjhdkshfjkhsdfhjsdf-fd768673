@@ -83,13 +83,13 @@ export default function CoursesPage() {
       <SidebarLayout>
         <div className="min-h-screen">
           {/* Header */}
-           <div className="border-b-2 border-foreground bg-yellow-brand text-foreground">
+           <div className="border-b-2 border-foreground bg-foreground text-background">
             <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
-                className="text-foreground/70 hover:text-foreground hover:bg-foreground/10 mb-3 -ml-2"
+                className="text-background/70 hover:text-background hover:bg-background/10 mb-3 -ml-2"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Barcha kurslar
@@ -98,7 +98,7 @@ export default function CoursesPage() {
                 {selectedCourse.title}
               </h1>
               {selectedCourse.instructor && (
-                <p className="text-foreground/70 text-sm mt-1 flex items-center gap-1.5">
+                <p className="text-background/60 text-sm mt-1 flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5" />
                   {selectedCourse.instructor}
                 </p>
@@ -202,7 +202,7 @@ export default function CoursesPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-yellow-brand text-foreground">
+        <div className="border-b-2 border-foreground bg-foreground text-background">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -210,14 +210,14 @@ export default function CoursesPage() {
               transition={{ duration: 0.5 }}
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-yellow-brand" />
+                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-background flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-foreground" />
                 </div>
               </div>
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
                 Kurslar
               </h1>
-              <p className="text-foreground/70 max-w-xl text-sm sm:text-base">
+              <p className="text-background/70 max-w-xl text-sm sm:text-base">
                 YouTube playlistlardan tuzilgan bepul video darslar
               </p>
             </motion.div>

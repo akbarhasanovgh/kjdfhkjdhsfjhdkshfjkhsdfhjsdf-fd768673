@@ -24,24 +24,24 @@ export default function LearnPage() {
       description: "SAT, IELTS va boshqa testlarga tayyorlaning",
       icon: ClipboardCheck,
       to: "/learning/mock-tests",
-      color: "bg-blue-brand",
-      accent: "border-blue-brand",
+      color: "bg-foreground",
+      accent: "border-foreground",
     },
     {
       title: pt("notebook", "Insho"),
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
-      color: "bg-coral",
-      accent: "border-coral",
+      color: "bg-foreground",
+      accent: "border-foreground",
     },
     {
       title: pt("courses", "Kurslar"),
       description: "YouTube playlistlardan tuzilgan video darslar",
       icon: BookOpen,
       to: "/learning/courses",
-      color: "bg-yellow-brand",
-      accent: "border-yellow-brand",
+      color: "bg-foreground",
+      accent: "border-foreground",
     },
   ];
 
@@ -49,7 +49,7 @@ export default function LearnPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-green-brand text-white">
+        <div className="border-b-2 border-foreground bg-foreground text-background">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -57,14 +57,14 @@ export default function LearnPage() {
               transition={{ duration: 0.5 }}
             >
               <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-green-brand" />
+                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-background flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-foreground" />
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
                 {pt("title", t("nav.learning"))}
               </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
+              <p className="text-background/70 max-w-xl text-sm sm:text-base lg:text-lg">
                 {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz")}
               </p>
             </motion.div>
@@ -74,8 +74,8 @@ export default function LearnPage() {
         {/* Content */}
         <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
           <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-yellow-brand flex items-center justify-center shrink-0">
-              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-foreground flex items-center justify-center shrink-0">
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-background" />
             </div>
             <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">
               O'quv vositalari
@@ -101,9 +101,9 @@ export default function LearnPage() {
                         "w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-4 sm:mb-6",
                         section.color
                       )}>
-                        <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
+                      <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-background" />
                       </div>
-                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-blue-brand transition-colors">
+                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-muted-foreground transition-colors">
                         {section.title}
                       </h3>
                       <p className="text-sm text-muted-foreground mb-4">
