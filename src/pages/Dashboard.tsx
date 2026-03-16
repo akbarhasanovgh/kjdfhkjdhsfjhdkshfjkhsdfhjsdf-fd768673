@@ -280,7 +280,7 @@ export default function Dashboard() {
                 <CardContent>
                   <div className="text-center py-6">
                     <Link to="/learning">
-                      <Button className="font-bold uppercase tracking-wide bg-green-brand text-white border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
+                      <Button className="font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                         <PlayCircle className="h-4 w-4 mr-2" />
                         O'rganishni boshlash
                       </Button>
