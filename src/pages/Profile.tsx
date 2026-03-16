@@ -379,7 +379,7 @@ export default function Profile() {
                       {/* EC */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-pink-brand border border-foreground flex items-center justify-center"><Award className="h-3 w-3 text-foreground" /></div>
+                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><Award className="h-3 w-3 text-background" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Qo'shimcha faoliyat</h3>
                         </div>
                         <Textarea placeholder="Har bir faoliyatni yangi qatorda yozing" value={formData.extracurriculars} onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))} className="min-h-[100px] resize-none border-2 border-foreground text-sm" />
