@@ -113,7 +113,7 @@ export default function Dashboard() {
     <Layout>
       <div className="min-h-screen">
         {/* Bauhaus Header - Responsive */}
-        <div className="bg-blue-brand border-b-4 border-foreground">
+        <div className="bg-foreground border-b-4 border-foreground">
           <div className="container py-6 sm:py-8 md:py-12 lg:py-16 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -122,8 +122,8 @@ export default function Dashboard() {
               className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6"
             >
               <div className="flex items-start gap-3 sm:gap-4 md:gap-6">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
+                <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-background border-2 border-background flex items-center justify-center shrink-0">
+                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-foreground" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
