@@ -217,7 +217,7 @@ export default function CoursesPage() {
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
                 Kurslar
               </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base">
+              <p className="text-foreground/70 max-w-xl text-sm sm:text-base">
                 YouTube playlistlardan tuzilgan bepul video darslar
               </p>
             </motion.div>
