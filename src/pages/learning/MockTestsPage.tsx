@@ -373,7 +373,7 @@ export default function MockTestsPage() {
                 </div>
                 <div>
                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight">{pt("title", "Testlar")}</h1>
-                   <p className="text-white/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
+                   <p className="text-background/70 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
                 </div>
               </div>
               <Button
