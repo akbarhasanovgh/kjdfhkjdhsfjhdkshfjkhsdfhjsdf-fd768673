@@ -448,7 +448,7 @@ export default function MockTestsPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-end text-sm font-bold text-coral group-hover:translate-x-1 transition-transform">
+                  <div className="flex items-center justify-end text-sm font-bold text-foreground group-hover:translate-x-1 transition-transform">
                     Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
