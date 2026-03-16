@@ -268,11 +268,11 @@ export default function Dashboard() {
               className="lg:col-span-2"
             >
               <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-green-brand" />
+                <div className="h-2 bg-foreground" />
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-                    <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
-                      <BookOpen className="w-4 h-4 text-white" />
+                    <div className="w-8 h-8 bg-foreground border-2 border-foreground flex items-center justify-center">
+                      <BookOpen className="w-4 h-4 text-background" />
                     </div>
                     {pt("learning_progress", "Learning Progress")}
                   </CardTitle>
