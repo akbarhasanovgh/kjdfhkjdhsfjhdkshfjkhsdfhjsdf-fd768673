@@ -103,10 +103,10 @@ export default function Dashboard() {
   };
 
   const quickActions = [
-    { to: "/advisor", icon: MessageSquare, label: "AI Coach", color: "bg-coral" },
-    { to: "/explore/universities", icon: GraduationCap, label: "Universities", color: "bg-blue-brand" },
-    { to: "/learning", icon: BookOpen, label: "Courses", color: "bg-green-brand" },
-    { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-yellow-brand" },
+    { to: "/advisor", icon: MessageSquare, label: "AI Coach", color: "bg-foreground" },
+    { to: "/explore/universities", icon: GraduationCap, label: "Universities", color: "bg-foreground" },
+    { to: "/learning", icon: BookOpen, label: "Courses", color: "bg-foreground" },
+    { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-foreground" },
   ];
 
   return (
