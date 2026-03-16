@@ -296,8 +296,8 @@ export default function MockTestsPage() {
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex-1">
-                  <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">SAT Math</h1>
-                  <p className="text-white/80 text-sm font-medium mt-1">College Board — Mathematics</p>
+                  <h1 className="text-2xl sm:text-3xl font-black text-background uppercase tracking-tight">SAT Math</h1>
+                  <p className="text-background/70 text-sm font-medium mt-1">College Board — Mathematics</p>
                 </div>
               </div>
             </div>
