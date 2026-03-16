@@ -286,7 +286,7 @@ export default function Profile() {
                   </motion.div>
                 </SheetTrigger>
                 <SheetContent className="w-full sm:max-w-lg border-l-4 border-foreground p-0 overflow-hidden">
-                  <SheetHeader className="px-5 py-4 border-b-2 border-foreground bg-blue-brand/5">
+                  <SheetHeader className="px-5 py-4 border-b-2 border-foreground bg-secondary">
                     <SheetTitle className="font-black uppercase tracking-tight flex items-center gap-2">
                       <Pencil className="h-4 w-4" /> Profilni tahrirlash
                     </SheetTitle>
