@@ -246,8 +246,6 @@ export default function Profile() {
                         : "bg-background text-foreground border-background"
                     )}>
                       <TierIcon className="w-3 h-3 mr-0.5" /> {tierLabel}
-                    )}>
-                      <TierIcon className="w-3 h-3 mr-0.5" /> {tierLabel}
                     </Badge>
                   </div>
                   <p className="text-background/60 font-medium text-sm truncate">

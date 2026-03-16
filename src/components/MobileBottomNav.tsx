@@ -22,10 +22,10 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", color: "bg-coral" },
-  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-coral" },
-  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-green-brand" },
-  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-blue-brand", isProfile: true },
+  { icon: Building2, labelKey: "explore", defaultLabel: "Tadqiqot", path: "/explore", color: "bg-foreground" },
+  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-foreground" },
+  { icon: BookOpen, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-foreground" },
+  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-foreground", isProfile: true },
 ];
 
 function MobileBottomNavComponent() {
