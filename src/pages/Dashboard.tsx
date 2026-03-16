@@ -127,7 +127,7 @@ export default function Dashboard() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
-                    <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white truncate">
+                    <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-background truncate">
                       {pt("welcome", t("dashboard.welcome"))}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
                     </h1>
                     {getTierBadge()}
