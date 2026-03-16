@@ -231,7 +231,7 @@ export default function MockTestsPage() {
           <div className="bg-foreground border-b-2 border-foreground text-background">
             <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
               <div className="flex items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-white hover:bg-white/20 border-2 border-white/30">
+                <Button variant="ghost" size="sm" onClick={() => setView("home")} className="text-background hover:bg-background/20 border-2 border-background/30">
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex-1">
