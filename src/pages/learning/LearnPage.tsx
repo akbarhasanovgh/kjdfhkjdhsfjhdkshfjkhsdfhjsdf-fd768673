@@ -101,9 +101,9 @@ export default function LearnPage() {
                         "w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-4 sm:mb-6",
                         section.color
                       )}>
-                        <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
+                      <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-background" />
                       </div>
-                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-blue-brand transition-colors">
+                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-muted-foreground transition-colors">
                         {section.title}
                       </h3>
                       <p className="text-sm text-muted-foreground mb-4">
