@@ -149,12 +149,12 @@ export default function MockTestsPage() {
 
   // CB Loading with progress
   if (cbTest && cbIsLoading) {
-    const accentColor = cbTest === "math" ? "bg-coral" : "bg-green-brand";
+    const accentColor = "bg-foreground";
     return (
       <SidebarLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center w-full max-w-sm px-6">
-            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-coral" : "text-green-brand")} />
+            <Loader2 className="h-12 w-12 animate-spin mx-auto mb-5 text-foreground" />
             <p className="font-black uppercase tracking-tight text-lg mb-1">
               {cbProgress.phase === "listing" ? "Savollar ro'yxati yuklanmoqda..." : "Savollar yuklanmoqda..."}
             </p>
