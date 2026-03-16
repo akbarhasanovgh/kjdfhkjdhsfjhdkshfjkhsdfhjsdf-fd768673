@@ -560,7 +560,7 @@ export default function Profile() {
                   </h3>
                   <div className="text-center py-4">
                     <Link to="/learning">
-                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-accent text-white border border-foreground">
+                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-green-brand text-white border border-foreground">
                         <PlayCircle className="h-3 w-3 mr-1.5" /> O'rganishni boshlash
                       </Button>
                     </Link>
