@@ -197,7 +197,7 @@ export default function Profile() {
     return "bg-pink-brand";
   };
 
-  const tierColor = tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary";
+  const tierColor = tier === "elite" ? "bg-foreground" : tier === "premium" ? "bg-foreground" : "bg-secondary";
   const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Bepul";
   const TierIcon = tier === "elite" ? Sparkles : tier === "premium" ? Crown : Zap;
 
