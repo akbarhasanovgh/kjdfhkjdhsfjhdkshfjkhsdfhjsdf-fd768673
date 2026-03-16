@@ -237,7 +237,7 @@ export default function Dashboard() {
                         <span className="text-muted-foreground font-bold text-xs uppercase">Code Compiler</span>
                       </div>
                       {tier === "premium" || tier === "elite" ? (
-                        <Badge className="text-xs font-bold bg-green-brand text-white border-0">
+                        <Badge className="text-xs font-bold bg-foreground text-background border-0">
                           Unlocked
                         </Badge>
                       ) : (
