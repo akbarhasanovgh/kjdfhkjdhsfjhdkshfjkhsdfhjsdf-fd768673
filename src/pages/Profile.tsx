@@ -208,7 +208,7 @@ export default function Profile() {
       <div className="min-h-[calc(100vh-64px)] bg-background">
         {/* ═══ Hero Banner ═══ */}
         <div className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-foreground" />
+          <div className="absolute inset-0 bg-blue-brand" />
           {/* Decorative geometry */}
           <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.06]">
             <svg viewBox="0 0 200 200" className="w-full h-full">
