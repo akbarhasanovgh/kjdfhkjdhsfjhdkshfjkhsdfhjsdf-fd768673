@@ -106,7 +106,7 @@ function MobileBottomNavComponent() {
                   "transition-all duration-200",
                   active && cn("border-2 border-foreground", item.color)
                 )}>
-                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-white")} />}
+                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-background")} />}
                 </div>
               )}
               

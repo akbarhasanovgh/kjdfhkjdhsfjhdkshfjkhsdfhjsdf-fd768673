@@ -184,17 +184,17 @@ export default function Profile() {
   };
 
   const getScoreColor = () => {
-    if (readiness >= 8) return "text-green-brand";
-    if (readiness >= 6) return "text-yellow-brand";
-    if (readiness >= 4) return "text-coral";
-    return "text-pink-brand";
+    if (readiness >= 8) return "text-foreground";
+    if (readiness >= 6) return "text-foreground/80";
+    if (readiness >= 4) return "text-foreground/60";
+    return "text-muted-foreground";
   };
 
   const getScoreBg = () => {
-    if (readiness >= 8) return "bg-green-brand";
-    if (readiness >= 6) return "bg-yellow-brand";
-    if (readiness >= 4) return "bg-coral";
-    return "bg-pink-brand";
+    if (readiness >= 8) return "bg-foreground";
+    if (readiness >= 6) return "bg-foreground/80";
+    if (readiness >= 4) return "bg-foreground/60";
+    return "bg-muted-foreground";
   };
 
   const tierColor = tier === "elite" ? "bg-foreground" : tier === "premium" ? "bg-foreground" : "bg-secondary";
