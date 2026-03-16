@@ -186,7 +186,7 @@ export default function Dashboard() {
               className="lg:col-span-1"
             >
               <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-                <div className="h-2 bg-coral" />
+                <div className="h-2 bg-foreground" />
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
                     <div className={cn(
