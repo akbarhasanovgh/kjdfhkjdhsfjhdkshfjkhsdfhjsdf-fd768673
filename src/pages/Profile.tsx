@@ -458,9 +458,9 @@ export default function Profile() {
                   {/* Score cards */}
                   <div className="grid grid-cols-3 gap-3 mb-5">
                     {[
-                      { label: "SAT", value: profile?.sat_score, max: 1600, color: "bg-coral" },
-                      { label: "IELTS", value: profile?.ielts_score, max: 9, color: "bg-green-brand" },
-                      { label: "TOEFL", value: profile?.toefl_score, max: 120, color: "bg-blue-brand" },
+                      { label: "SAT", value: profile?.sat_score, max: 1600, color: "bg-foreground" },
+                      { label: "IELTS", value: profile?.ielts_score, max: 9, color: "bg-foreground" },
+                      { label: "TOEFL", value: profile?.toefl_score, max: 120, color: "bg-foreground" },
                     ].map(item => (
                       <div key={item.label} className="border-2 border-foreground p-3 text-center">
                         <span className="text-[10px] font-black uppercase text-muted-foreground tracking-wider">{item.label}</span>
