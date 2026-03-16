@@ -8,21 +8,21 @@ import { cn } from "@/lib/utils";
 import { Trophy, Lock } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
-  profile: "from-blue-brand/20 to-blue-brand/5 border-blue-brand/40",
-  learning: "from-green-brand/20 to-green-brand/5 border-green-brand/40",
-  achievement: "from-coral/20 to-coral/5 border-coral/40",
+  profile: "from-secondary to-secondary/50 border-foreground/30",
+  learning: "from-secondary to-secondary/50 border-foreground/30",
+  achievement: "from-secondary to-secondary/50 border-foreground/30",
 };
 
 const categoryRingColors: Record<string, string> = {
-  profile: "ring-blue-brand/60",
-  learning: "ring-green-brand/60",
-  achievement: "ring-coral/60",
+  profile: "ring-foreground/30",
+  learning: "ring-foreground/30",
+  achievement: "ring-foreground/30",
 };
 
 const earnedGlow: Record<string, string> = {
-  profile: "shadow-[0_0_18px_hsl(var(--blue)/0.35)]",
-  learning: "shadow-[0_0_18px_hsl(var(--green)/0.35)]",
-  achievement: "shadow-[0_0_18px_hsl(var(--coral)/0.35)]",
+  profile: "shadow-[0_0_18px_hsl(var(--foreground)/0.15)]",
+  learning: "shadow-[0_0_18px_hsl(var(--foreground)/0.15)]",
+  achievement: "shadow-[0_0_18px_hsl(var(--foreground)/0.15)]",
 };
 
 // categoryLabels moved into component to use t()
