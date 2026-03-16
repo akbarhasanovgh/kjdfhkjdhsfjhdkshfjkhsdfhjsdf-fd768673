@@ -102,7 +102,7 @@ export default function MockTestsPage() {
       <DialogContent className="border-2 border-foreground shadow-brutal max-w-sm text-center">
         <DialogHeader className="items-center">
           <div className="w-16 h-16 bg-foreground/10 border-2 border-foreground flex items-center justify-center mx-auto mb-2">
-            <Lock className="h-8 w-8 text-coral" />
+            <Lock className="h-8 w-8 text-foreground" />
           </div>
           <DialogTitle className="text-xl font-black uppercase tracking-tight">
             Premium yoki Elite kerak
