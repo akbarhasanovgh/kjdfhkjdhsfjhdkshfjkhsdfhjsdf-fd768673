@@ -433,7 +433,7 @@ export default function MockTestsPage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-2xl font-black uppercase tracking-tight">SAT Math</CardTitle>
-                    <Badge className="bg-accent/15 text-accent font-black text-xs border-0 px-2 py-0.5">
+                    <Badge className="bg-foreground/10 text-foreground font-black text-xs border-0 px-2 py-0.5">
                       <GraduationCap className="h-3 w-3 mr-1" /> College Board
                     </Badge>
                   </div>
