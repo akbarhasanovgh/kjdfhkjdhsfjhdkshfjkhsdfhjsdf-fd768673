@@ -124,7 +124,7 @@ export function useSubscription() {
       notes_created: { used: getUsageForType("notes_created"), max: tierLimits.notes_created },
       extracurricular_analysis: { used: getUsageForType("extracurricular_analysis"), max: tierLimits.extracurricular_analysis },
       essay_analysis: { used: getUsageForType("essay_analysis"), max: tierLimits.essay_analysis },
-      boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created + (referralCount * 3) },
+      boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created + referralCount },
     };
   };
 
