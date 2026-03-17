@@ -65,7 +65,7 @@ export function ReferralSection() {
             <Button size="sm" variant="outline" onClick={copyLink} className="h-8 px-3 border-2 border-foreground font-bold text-xs shrink-0">
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             </Button>
-            <Button size="sm" onClick={shareLink} className="h-8 px-3 bg-green-brand text-white border-2 border-foreground font-bold text-xs shrink-0">
+            <Button size="sm" onClick={shareLink} className="h-8 px-3 bg-coral text-white border-2 border-foreground font-bold text-xs shrink-0">
               <Share2 className="h-3.5 w-3.5" />
             </Button>
           </div>
