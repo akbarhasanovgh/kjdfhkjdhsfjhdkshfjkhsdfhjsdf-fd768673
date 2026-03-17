@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-import { Copy, Check, Users, Gift, Sparkles, Trophy, Crown, AlertTriangle, Share2 } from "lucide-react";
+import { Copy, Check, Users, Gift, Sparkles, Trophy, Crown, AlertTriangle, Share2, Zap, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 
 const MILESTONES = [
+  { count: 5, label: "5 do'st", icon: "🎨", description: "\"Referralist\" maxsus avatar" },
   { count: 10, label: "10 do'st", icon: "🏅", description: "Referral Bronze badge" },
   { count: 50, label: "50 do'st", icon: "🏆", description: "Champion avatar + Gold badge" },
   { count: 100, label: "100 do'st", icon: "👑", description: "1 oylik Premium + Platinum badge" },
@@ -54,6 +54,21 @@ export function ReferralSection() {
           </div>
           Do'stlarni taklif qiling
         </h3>
+
+        {/* Per-referral reward hint */}
+        <div className="flex items-center gap-3 p-3 mb-4 bg-coral/10 border-2 border-coral/30 rounded-none">
+          <Gift className="h-5 w-5 text-coral shrink-0" />
+          <div className="text-xs leading-relaxed">
+            <span className="font-black text-foreground">Har bir taklif uchun:</span>{" "}
+            <span className="inline-flex items-center gap-1 font-bold text-coral">
+              <Zap className="h-3 w-3" /> +5 AI so'rov
+            </span>
+            {" va "}
+            <span className="inline-flex items-center gap-1 font-bold text-blue-brand">
+              <LayoutGrid className="h-3 w-3" /> +1 doska limiti
+            </span>
+          </div>
+        </div>
 
         {/* Referral Link */}
         <div className="border-2 border-foreground bg-secondary/50 p-3 mb-4">
