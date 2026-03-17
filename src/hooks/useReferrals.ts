@@ -36,7 +36,7 @@ export function useReferrals() {
 
   const referralCode = profile?.referral_code || "";
   const referralLink = referralCode
-    ? `${window.location.origin}/auth?mode=signup&ref=${referralCode}`
+    ? `https://edupath.uz/auth?mode=signup&ref=${referralCode}`
     : "";
 
   // Milestone rewards

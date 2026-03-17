@@ -113,7 +113,7 @@ export function ReferralSection() {
                   <span className="text-[10px] text-muted-foreground">{m.description}</span>
                 </div>
                 {achieved && (
-                  <Badge className="bg-green-brand text-white text-[10px] font-bold border-0">
+                  <Badge className="bg-coral text-white text-[10px] font-bold border-0">
                     <Check className="h-2.5 w-2.5 mr-0.5" /> Olingan
                   </Badge>
                 )}
