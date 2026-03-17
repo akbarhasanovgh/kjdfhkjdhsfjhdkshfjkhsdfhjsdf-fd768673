@@ -62,6 +62,7 @@ const AdminSubscriptionsPage = lazy(() => import("./pages/admin/AdminSubscriptio
 const AdminTextsPage = lazy(() => import("./pages/admin/AdminTextsPage"));
 const AdminPromocodesPage = lazy(() => import("./pages/admin/AdminPromocodesPage"));
 const AdminAvatarsPage = lazy(() => import("./pages/admin/AdminAvatarsPage"));
+const AdminReferralsPage = lazy(() => import("./pages/admin/AdminReferralsPage"));
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
