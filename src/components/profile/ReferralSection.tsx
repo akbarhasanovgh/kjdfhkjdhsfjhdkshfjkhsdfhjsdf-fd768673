@@ -46,10 +46,10 @@ export function ReferralSection() {
 
   return (
     <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300">
-      <div className="h-2 bg-green-brand" />
+      <div className="h-2 bg-coral" />
       <div className="p-5 sm:p-6">
         <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
-          <div className="w-7 h-7 bg-green-brand border border-foreground flex items-center justify-center">
+          <div className="w-7 h-7 bg-coral border border-foreground flex items-center justify-center">
             <Users className="h-3.5 w-3.5 text-white" />
           </div>
           Do'stlarni taklif qiling
@@ -65,7 +65,7 @@ export function ReferralSection() {
             <Button size="sm" variant="outline" onClick={copyLink} className="h-8 px-3 border-2 border-foreground font-bold text-xs shrink-0">
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             </Button>
-            <Button size="sm" onClick={shareLink} className="h-8 px-3 bg-green-brand text-white border-2 border-foreground font-bold text-xs shrink-0">
+            <Button size="sm" onClick={shareLink} className="h-8 px-3 bg-coral text-white border-2 border-foreground font-bold text-xs shrink-0">
               <Share2 className="h-3.5 w-3.5" />
             </Button>
           </div>
@@ -105,7 +105,7 @@ export function ReferralSection() {
             return (
               <div key={m.count} className={cn(
                 "flex items-center gap-3 p-2.5 border-2 transition-all",
-                achieved ? "border-green-brand bg-green-brand/5" : "border-border"
+                achieved ? "border-coral bg-coral/5" : "border-border"
               )}>
                 <span className="text-lg">{m.icon}</span>
                 <div className="flex-1 min-w-0">
@@ -113,7 +113,7 @@ export function ReferralSection() {
                   <span className="text-[10px] text-muted-foreground">{m.description}</span>
                 </div>
                 {achieved && (
-                  <Badge className="bg-green-brand text-white text-[10px] font-bold border-0">
+                  <Badge className="bg-coral text-white text-[10px] font-bold border-0">
                     <Check className="h-2.5 w-2.5 mr-0.5" /> Olingan
                   </Badge>
                 )}
