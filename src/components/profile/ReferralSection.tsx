@@ -49,7 +49,7 @@ export function ReferralSection() {
       <div className="h-2 bg-coral" />
       <div className="p-5 sm:p-6">
         <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
-          <div className="w-7 h-7 bg-green-brand border border-foreground flex items-center justify-center">
+          <div className="w-7 h-7 bg-coral border border-foreground flex items-center justify-center">
             <Users className="h-3.5 w-3.5 text-white" />
           </div>
           Do'stlarni taklif qiling
