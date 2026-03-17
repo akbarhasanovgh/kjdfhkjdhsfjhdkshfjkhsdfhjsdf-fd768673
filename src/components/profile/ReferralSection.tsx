@@ -105,7 +105,7 @@ export function ReferralSection() {
             return (
               <div key={m.count} className={cn(
                 "flex items-center gap-3 p-2.5 border-2 transition-all",
-                achieved ? "border-green-brand bg-green-brand/5" : "border-border"
+                achieved ? "border-coral bg-coral/5" : "border-border"
               )}>
                 <span className="text-lg">{m.icon}</span>
                 <div className="flex-1 min-w-0">
