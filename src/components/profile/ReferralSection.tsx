@@ -90,7 +90,7 @@ export function ReferralSection() {
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="border-2 border-foreground p-2.5 text-center">
             <span className="text-2xl font-black">{referralCount}</span>
-            <span className="text-[10px] font-bold uppercase text-muted-foreground block">Do'stlar</span>
+            <span className="text-[10px] font-bold uppercase text-muted-foreground block">Tasdiqlangan</span>
           </div>
           <div className="border-2 border-foreground p-2.5 text-center">
             <span className="text-2xl font-black text-coral">+{rewards.aiBonus}</span>
@@ -101,6 +101,10 @@ export function ReferralSection() {
             <span className="text-[10px] font-bold uppercase text-muted-foreground block">Doska</span>
           </div>
         </div>
+
+        <p className="text-[10px] text-muted-foreground mb-4 italic">
+          * Har bir referral admin tomonidan tekshirilgandan keyin tasdiqlanadi. Faqat tasdiqlangan referrallar mukofot beradi.
+        </p>
 
         {/* Progress to next milestone */}
         <div className="mb-4">
