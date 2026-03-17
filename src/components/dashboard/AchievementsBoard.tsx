@@ -8,21 +8,21 @@ import { cn } from "@/lib/utils";
 import { Trophy, Lock } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
-  profile: "from-secondary to-secondary/50 border-foreground/30",
-  learning: "from-secondary to-secondary/50 border-foreground/30",
-  achievement: "from-secondary to-secondary/50 border-foreground/30",
+  profile: "from-blue-brand/20 to-blue-brand/5 border-blue-brand/40",
+  learning: "from-green-brand/20 to-green-brand/5 border-green-brand/40",
+  achievement: "from-coral/20 to-coral/5 border-coral/40",
 };
 
 const categoryRingColors: Record<string, string> = {
-  profile: "ring-foreground/30",
-  learning: "ring-foreground/30",
-  achievement: "ring-foreground/30",
+  profile: "ring-blue-brand/60",
+  learning: "ring-green-brand/60",
+  achievement: "ring-coral/60",
 };
 
 const earnedGlow: Record<string, string> = {
-  profile: "shadow-[0_0_18px_hsl(var(--foreground)/0.15)]",
-  learning: "shadow-[0_0_18px_hsl(var(--foreground)/0.15)]",
-  achievement: "shadow-[0_0_18px_hsl(var(--foreground)/0.15)]",
+  profile: "shadow-[0_0_18px_hsl(var(--blue)/0.35)]",
+  learning: "shadow-[0_0_18px_hsl(var(--green)/0.35)]",
+  achievement: "shadow-[0_0_18px_hsl(var(--coral)/0.35)]",
 };
 
 // categoryLabels moved into component to use t()
@@ -43,11 +43,11 @@ export function AchievementsBoard() {
   if (isLoading) {
     return (
       <Card className="border-2 border-foreground">
-        <div className="h-2 bg-foreground" />
+        <div className="h-2 bg-accent" />
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-            <div className="w-8 h-8 bg-foreground border-2 border-foreground flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-background" />
+            <div className="w-8 h-8 bg-accent border-2 border-foreground flex items-center justify-center">
+              <Trophy className="w-4 h-4 text-foreground" />
             </div>
             {t("achievements.title")}
           </CardTitle>
@@ -84,12 +84,12 @@ export function AchievementsBoard() {
 
   return (
     <Card className="border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-      <div className="h-2 bg-foreground" />
+      <div className="h-2 bg-accent" />
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-            <div className="w-8 h-8 bg-foreground border-2 border-foreground flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-background" />
+            <div className="w-8 h-8 bg-accent border-2 border-foreground flex items-center justify-center">
+              <Trophy className="w-4 h-4 text-foreground" />
             </div>
             {t("achievements.title")}
           </CardTitle>

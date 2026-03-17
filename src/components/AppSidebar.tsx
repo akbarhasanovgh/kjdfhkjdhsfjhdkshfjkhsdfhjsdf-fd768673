@@ -135,7 +135,6 @@ export function AppSidebar() {
         "flex items-center gap-2 px-3 mb-2",
         "text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground"
       )}>
-        <div className="w-2 h-2 rounded-full shrink-0 bg-foreground" />
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>

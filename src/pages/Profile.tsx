@@ -184,20 +184,20 @@ export default function Profile() {
   };
 
   const getScoreColor = () => {
-    if (readiness >= 8) return "text-foreground";
-    if (readiness >= 6) return "text-foreground/80";
-    if (readiness >= 4) return "text-foreground/60";
-    return "text-muted-foreground";
+    if (readiness >= 8) return "text-green-brand";
+    if (readiness >= 6) return "text-yellow-brand";
+    if (readiness >= 4) return "text-coral";
+    return "text-pink-brand";
   };
 
   const getScoreBg = () => {
-    if (readiness >= 8) return "bg-foreground";
-    if (readiness >= 6) return "bg-foreground/80";
-    if (readiness >= 4) return "bg-foreground/60";
-    return "bg-muted-foreground";
+    if (readiness >= 8) return "bg-green-brand";
+    if (readiness >= 6) return "bg-yellow-brand";
+    if (readiness >= 4) return "bg-coral";
+    return "bg-pink-brand";
   };
 
-  const tierColor = tier === "elite" ? "bg-foreground" : tier === "premium" ? "bg-foreground" : "bg-secondary";
+  const tierColor = tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary";
   const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Bepul";
   const TierIcon = tier === "elite" ? Sparkles : tier === "premium" ? Crown : Zap;
 
@@ -243,7 +243,9 @@ export default function Profile() {
                       "font-black uppercase text-[10px] tracking-wider border-2 shrink-0",
                       tier === "free" 
                         ? "bg-background/20 text-background border-background/30" 
-                        : "bg-background text-foreground border-background"
+                        : tier === "premium" 
+                          ? "bg-blue-brand text-white border-blue-brand" 
+                          : "bg-coral text-white border-coral"
                     )}>
                       <TierIcon className="w-3 h-3 mr-0.5" /> {tierLabel}
                     </Badge>
@@ -284,7 +286,7 @@ export default function Profile() {
                   </motion.div>
                 </SheetTrigger>
                 <SheetContent className="w-full sm:max-w-lg border-l-4 border-foreground p-0 overflow-hidden">
-                  <SheetHeader className="px-5 py-4 border-b-2 border-foreground bg-secondary">
+                  <SheetHeader className="px-5 py-4 border-b-2 border-foreground bg-blue-brand/5">
                     <SheetTitle className="font-black uppercase tracking-tight flex items-center gap-2">
                       <Pencil className="h-4 w-4" /> Profilni tahrirlash
                     </SheetTitle>
@@ -294,7 +296,7 @@ export default function Profile() {
                       {/* Avatar Picker */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center rounded-full"><User className="h-3 w-3 text-background" /></div>
+                          <div className="w-6 h-6 bg-blue-brand border border-foreground flex items-center justify-center rounded-full"><User className="h-3 w-3 text-white" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Profil rasmi</h3>
                         </div>
                         <AvatarPicker
@@ -305,7 +307,7 @@ export default function Profile() {
                       {/* Location */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><MapPin className="h-3 w-3 text-background" /></div>
+                          <div className="w-6 h-6 bg-coral border border-foreground flex items-center justify-center"><MapPin className="h-3 w-3 text-white" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Joylashuv va sinf</h3>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
@@ -328,7 +330,7 @@ export default function Profile() {
                       {/* Field */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><GraduationCap className="h-3 w-3 text-background" /></div>
+                          <div className="w-6 h-6 bg-green-brand border border-foreground flex items-center justify-center"><GraduationCap className="h-3 w-3 text-white" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Qiziqish sohasi</h3>
                         </div>
                         <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
@@ -339,14 +341,14 @@ export default function Profile() {
                       {/* Target Countries */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><Target className="h-3 w-3 text-background" /></div>
+                          <div className="w-6 h-6 bg-blue-brand border border-foreground flex items-center justify-center"><Target className="h-3 w-3 text-white" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Maqsadli mamlakatlar <span className="text-muted-foreground font-medium">({formData.target_countries.length})</span></h3>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {TARGET_COUNTRIES.map(c => (
                             <Button key={c} size="sm" variant="outline" onClick={() => toggleTargetCountry(c)}
                               className={cn("gap-1 h-7 text-xs px-2 font-bold border-2 transition-all",
-                                formData.target_countries.includes(c) ? "bg-foreground text-background border-foreground" : "border-foreground hover:bg-secondary"
+                                formData.target_countries.includes(c) ? "bg-blue-brand text-white border-blue-brand" : "border-foreground hover:bg-secondary"
                               )}>
                               {formData.target_countries.includes(c) && <Check className="h-2.5 w-2.5" />}{c}
                             </Button>
@@ -356,7 +358,7 @@ export default function Profile() {
                       {/* Scores */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><FileText className="h-3 w-3 text-background" /></div>
+                          <div className="w-6 h-6 bg-yellow-brand border border-foreground flex items-center justify-center"><FileText className="h-3 w-3 text-foreground" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Test natijalari</h3>
                         </div>
                         <div className="grid grid-cols-3 gap-3">
@@ -377,7 +379,7 @@ export default function Profile() {
                       {/* EC */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-foreground border border-foreground flex items-center justify-center"><Award className="h-3 w-3 text-background" /></div>
+                          <div className="w-6 h-6 bg-pink-brand border border-foreground flex items-center justify-center"><Award className="h-3 w-3 text-foreground" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Qo'shimcha faoliyat</h3>
                         </div>
                         <Textarea placeholder="Har bir faoliyatni yangi qatorda yozing" value={formData.extracurriculars} onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))} className="min-h-[100px] resize-none border-2 border-foreground text-sm" />
@@ -444,11 +446,11 @@ export default function Profile() {
             {/* Test Scores + Target Countries */}
             <motion.div {...fadeIn} transition={{ delay: 0.15 }} className="md:col-span-3">
               <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
-                <div className="h-2 bg-foreground" />
+                <div className="h-2 bg-accent" />
                 <div className="p-5 sm:p-6">
                   <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
-                    <div className="w-7 h-7 bg-foreground border border-foreground flex items-center justify-center">
-                      <FileText className="h-3.5 w-3.5 text-background" />
+                    <div className="w-7 h-7 bg-accent border border-foreground flex items-center justify-center">
+                      <FileText className="h-3.5 w-3.5 text-white" />
                     </div>
                     Akademik ma'lumotlar
                   </h3>
@@ -456,9 +458,9 @@ export default function Profile() {
                   {/* Score cards */}
                   <div className="grid grid-cols-3 gap-3 mb-5">
                     {[
-                      { label: "SAT", value: profile?.sat_score, max: 1600, color: "bg-foreground" },
-                      { label: "IELTS", value: profile?.ielts_score, max: 9, color: "bg-foreground" },
-                      { label: "TOEFL", value: profile?.toefl_score, max: 120, color: "bg-foreground" },
+                      { label: "SAT", value: profile?.sat_score, max: 1600, color: "bg-coral" },
+                      { label: "IELTS", value: profile?.ielts_score, max: 9, color: "bg-green-brand" },
+                      { label: "TOEFL", value: profile?.toefl_score, max: 120, color: "bg-blue-brand" },
                     ].map(item => (
                       <div key={item.label} className="border-2 border-foreground p-3 text-center">
                         <span className="text-[10px] font-black uppercase text-muted-foreground tracking-wider">{item.label}</span>
@@ -502,14 +504,14 @@ export default function Profile() {
                 <div className="p-5 sm:p-6">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-black text-sm uppercase tracking-tight flex items-center gap-2">
-                    <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
-                        <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-background")} />
+                      <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
+                        <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-white")} />
                       </div>
                       Obuna
                     </h3>
                     <Badge className={cn(
                       "font-black uppercase text-[10px] border-2 border-foreground",
-                      tier === "free" ? "bg-secondary" : "bg-foreground text-background"
+                      tier === "free" ? "bg-secondary" : tier === "premium" ? "bg-blue-brand text-white" : "bg-coral text-white"
                     )}>
                       {tierLabel}
                     </Badge>
@@ -517,9 +519,9 @@ export default function Profile() {
                   
                   <div className="space-y-3">
                     {[
-                      { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-foreground", icon: Sparkles },
-                      { label: "Tahlil", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-foreground", icon: Target },
-                      { label: "Insho tahlili", used: limits.essay_analysis.used, max: limits.essay_analysis.max, color: "bg-foreground", icon: FileText },
+                      { label: "AI Ustoz", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
+                      { label: "Tahlil", used: limits.extracurricular_analysis.used, max: limits.extracurricular_analysis.max, color: "bg-yellow-brand", icon: Target },
+                      { label: "Insho tahlili", used: limits.essay_analysis.used, max: limits.essay_analysis.max, color: "bg-blue-brand", icon: FileText },
                     ].map(item => (
                       <div key={item.label}>
                         <div className="flex items-center justify-between mb-1">
@@ -548,17 +550,17 @@ export default function Profile() {
             {/* Learning Progress */}
             <motion.div {...fadeIn} transition={{ delay: 0.25 }}>
               <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
-                <div className="h-2 bg-foreground" />
+                <div className="h-2 bg-accent" />
                 <div className="p-5 sm:p-6">
                   <h3 className="font-black text-sm uppercase tracking-tight mb-4 flex items-center gap-2">
-                    <div className="w-7 h-7 bg-foreground border border-foreground flex items-center justify-center">
-                      <BookOpen className="h-3.5 w-3.5 text-background" />
+                    <div className="w-7 h-7 bg-accent border border-foreground flex items-center justify-center">
+                      <BookOpen className="h-3.5 w-3.5 text-white" />
                     </div>
                     O'rganish jarayoni
                   </h3>
                   <div className="text-center py-4">
                     <Link to="/learning">
-                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-foreground text-background border border-foreground">
+                      <Button size="sm" className="h-9 text-xs font-bold uppercase bg-accent text-white border border-foreground">
                         <PlayCircle className="h-3 w-3 mr-1.5" /> O'rganishni boshlash
                       </Button>
                     </Link>
