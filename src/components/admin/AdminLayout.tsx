@@ -32,6 +32,7 @@ const adminNavItems = [
   { title: "Blog Posts", url: "/admin/blog", icon: FileText },
   
   
+  { title: "Referrals", url: "/admin/referrals", icon: Users },
   { title: "Badges", url: "/admin/badges", icon: Award },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
 ];

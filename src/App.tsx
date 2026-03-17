@@ -172,6 +172,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/texts" element={<SuspenseWrapper><AdminTextsPage /></SuspenseWrapper>} />
       <Route path="/admin/promocodes" element={<SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper>} />
       <Route path="/admin/avatars" element={<SuspenseWrapper><AdminAvatarsPage /></SuspenseWrapper>} />
+      <Route path="/admin/referrals" element={<SuspenseWrapper><AdminReferralsPage /></SuspenseWrapper>} />
       
       <Route path="*" element={<NotFound />} />
     </Routes>
