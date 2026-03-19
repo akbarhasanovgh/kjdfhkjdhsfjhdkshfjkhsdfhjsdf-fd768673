@@ -235,6 +235,7 @@ export const DrawingLayer = memo(function DrawingLayer({
 
   return (
     <svg
+      data-board-svg
       className="absolute inset-0 pointer-events-none"
       style={{ width: '100%', height: '100%', willChange: 'transform' }}
     >
