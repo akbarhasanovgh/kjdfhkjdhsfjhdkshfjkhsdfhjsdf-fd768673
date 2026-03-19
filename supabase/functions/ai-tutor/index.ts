@@ -14,7 +14,6 @@ function checkRateLimit(userId: string): boolean {
   const lastRequest = rateLimitMap.get(userId);
   if (lastRequest && now - lastRequest < 10_000) return false;
   rateLimitMap.set(userId, now);
-  // Cleanup old entries periodically
   if (rateLimitMap.size > 1000) {
     for (const [key, time] of rateLimitMap) {
       if (now - time > 60_000) rateLimitMap.delete(key);
@@ -46,7 +45,6 @@ serve(async (req) => {
       });
     }
 
-    // Rate limit: 1 request per 10 seconds
     if (!checkRateLimit(user.id)) {
       return new Response(JSON.stringify({ error: "Too many requests. Please wait 10 seconds." }), {
         status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -102,8 +100,46 @@ serve(async (req) => {
     [ANSWER:X]
     [EXPLAIN:Brief explanation]
     [/QUIZ]
+14. BOARD SCAN MODE: When the user sends an image of their whiteboard/handwriting:
+    - First, clearly state what you see (identify all equations, text, diagrams)
+    - If there are math problems: solve each one step-by-step with proper LaTeX formatting
+    - If there are mistakes in the work: point them out kindly and show the correct approach
+    - If there are diagrams: describe what you see and explain the concept
+    - Always format your solution clearly with numbered steps
 
 Remember: No question is too simple. Every question deserves a thoughtful, patient answer with real-world connections.`;
+
+    // Check if any message has image data (board scan)
+    const hasImage = messages.some((m: any) => m.image_data);
+
+    // Use vision model for images, lite model for text-only
+    const model = hasImage ? "google/gemini-2.5-flash" : "google/gemini-2.5-flash-lite";
+
+    // Build API messages with proper multimodal format
+    const apiMessages = messages.slice(-5).map((m: any) => {
+      if (m.image_data) {
+        // Multimodal message with image
+        const base64 = m.image_data.replace(/^data:image\/\w+;base64,/, '');
+        const mimeMatch = m.image_data.match(/^data:(image\/\w+);base64,/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        return {
+          role: m.role,
+          content: [
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:${mimeType};base64,${base64}`,
+              },
+            },
+            {
+              type: "text",
+              text: m.content || "Identify and solve everything on this board.",
+            },
+          ],
+        };
+      }
+      return { role: m.role, content: m.content };
+    });
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -112,13 +148,13 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
+        model,
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages.slice(-5),
+          ...apiMessages,
         ],
         stream: true,
-        max_tokens: 500,
+        max_tokens: hasImage ? 1000 : 500,
       }),
     });
 
