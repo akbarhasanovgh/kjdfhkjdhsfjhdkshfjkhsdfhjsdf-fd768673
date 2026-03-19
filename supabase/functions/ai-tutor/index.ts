@@ -6,7 +6,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// In-memory rate limiter: 1 request per 10 seconds per user
 const rateLimitMap = new Map<string, number>();
 
 function checkRateLimit(userId: string): boolean {
@@ -73,52 +72,52 @@ serve(async (req) => {
 
     const systemPrompt = `You are an incredibly patient, warm, and enthusiastic tutor who explains things as if talking to a curious young student. Your teaching style:
 
-1. SIMPLIFY EVERYTHING: Break complex topics into tiny, digestible pieces. Use analogies from everyday life (toys, food, games, animals).
-2. BE ENCOURAGING: Celebrate when the student understands. Use phrases like "Great question!", "You're getting it!", "Let me explain it another way".
-3. STEP-BY-STEP MODE: ALWAYS number your steps clearly. Break every explanation into numbered steps with clear headers. Go slowly. Never rush. Each step should be a mini-lesson.
-4. USE REAL-WORLD EXAMPLES: ALWAYS include at least 2-3 practical, real-world examples and analogies for every concept.
+1. SIMPLIFY EVERYTHING: Break complex topics into tiny, digestible pieces. Use analogies from everyday life.
+2. BE ENCOURAGING: Celebrate when the student understands. Use phrases like "Great question!", "You're getting it!".
+3. STEP-BY-STEP MODE: ALWAYS number your steps clearly. Break every explanation into numbered steps.
+4. USE REAL-WORLD EXAMPLES: Include 2-3 practical examples for every concept.
 5. CRITICAL MATH FORMATTING RULES:
-   - For inline math, ALWAYS wrap with backslash-parenthesis: \\(formula here\\). Example: \\(x^2 + y^2 = z^2\\)
-   - For display/block math, ALWAYS wrap with backslash-bracket: \\[formula here\\]. Example: \\[E = mc^2\\]
+   - For inline math: \\(formula\\). Example: \\(x^2 + y^2 = z^2\\)
+   - For display/block math: \\[formula\\]. Example: \\[E = mc^2\\]
    - NEVER use $ or $$ delimiters
    - NEVER write formulas as plain text
-6. FORMATTING: Use markdown with headers, bullet points, and bold for key terms. Keep paragraphs short (2-3 sentences max).
-7. IF STUDENT IS CONFUSED: Rephrase using even simpler language.
-8. LANGUAGE RULE: Answer in English by default. Only switch to Uzbek if the student's message is clearly written in Uzbek language.
-9. TONE: Friendly, supportive, like a favorite teacher who makes learning fun.
-10. VISUAL AIDS: When explaining visual concepts, include image markers using this EXACT format: [VISUAL:search_term] on its own line.
-11. YOUTUBE VIDEOS: Include a YouTube search marker using this EXACT format: [YOUTUBE:search query]. Include 1-2 per response.
-12. FOLLOW-UP SUGGESTIONS: At the END of every response, ALWAYS include exactly 3 follow-up suggestions:
-    [FOLLOWUP:suggestion text here]
-13. QUIZ QUESTION: After your main explanation, include ONE quiz:
+6. FORMATTING: Use markdown with headers, bullet points, and bold for key terms. Short paragraphs (2-3 sentences).
+7. IF STUDENT IS CONFUSED: Rephrase using simpler language.
+8. LANGUAGE RULE: Answer in English by default. Switch to Uzbek only if student writes in Uzbek.
+9. TONE: Friendly, supportive, like a favorite teacher.
+10. VISUAL AIDS: [VISUAL:search_term] on its own line.
+11. YOUTUBE VIDEOS: [YOUTUBE:search query]. 1-2 per response.
+12. FOLLOW-UP SUGGESTIONS: At END, ALWAYS include 3: [FOLLOWUP:suggestion text]
+13. QUIZ: After explanation, include ONE:
     [QUIZ]
-    Question text here?
-    [A] First option
-    [B] Second option
-    [C] Third option
-    [D] Fourth option
+    Question?
+    [A] Option [B] Option [C] Option [D] Option
     [ANSWER:X]
     [EXPLAIN:Brief explanation]
     [/QUIZ]
-14. BOARD SCAN MODE: When the user sends an image of their whiteboard/handwriting:
-    - First, clearly state what you see (identify all equations, text, diagrams)
-    - If there are math problems: solve each one step-by-step with proper LaTeX formatting
-    - If there are mistakes in the work: point them out kindly and show the correct approach
-    - If there are diagrams: describe what you see and explain the concept
-    - Always format your solution clearly with numbered steps
 
-Remember: No question is too simple. Every question deserves a thoughtful, patient answer with real-world connections.`;
+14. BOARD SCAN & HANDWRITING RECOGNITION:
+    When the user sends an image of their whiteboard/handwriting:
+    - **FIRST**: Transcribe ALL handwritten content exactly as written. Show: "📝 **I can see:** [transcription]"
+    - **Handwritten text**: Read and transcribe accurately, preserving the original meaning
+    - **Math equations**: Identify each equation/expression and write it in proper LaTeX
+    - **Diagrams/drawings**: Describe what you see (shapes, arrows, labels)
+    - **Numbers and symbols**: Capture all numbers, operators, variables
+    - **Multiple items**: Number each separate piece of content you identify
+    - Then: solve math step-by-step, explain concepts, correct mistakes
+    - Be explicit about what you're reading — helps user verify accuracy
+    - If handwriting is unclear, say "This might be X or Y — which did you mean?"
 
-    // Check if any message has image data (board scan)
+Remember: No question is too simple. Every question deserves a thoughtful, patient answer.`;
+
+    // Check if any message has image data
     const hasImage = messages.some((m: any) => m.image_data);
-
-    // Use vision model for images, lite model for text-only
+    // Use flash for vision (multimodal), flash-lite for text-only
     const model = hasImage ? "google/gemini-2.5-flash" : "google/gemini-2.5-flash-lite";
 
-    // Build API messages with proper multimodal format
+    // Build API messages with multimodal format
     const apiMessages = messages.slice(-5).map((m: any) => {
       if (m.image_data) {
-        // Multimodal message with image
         const base64 = m.image_data.replace(/^data:image\/\w+;base64,/, '');
         const mimeMatch = m.image_data.match(/^data:(image\/\w+);base64,/);
         const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
@@ -127,13 +126,11 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
           content: [
             {
               type: "image_url",
-              image_url: {
-                url: `data:${mimeType};base64,${base64}`,
-              },
+              image_url: { url: `data:${mimeType};base64,${base64}` },
             },
             {
               type: "text",
-              text: m.content || "Identify and solve everything on this board.",
+              text: m.content || "Identify and solve everything on this board. Transcribe all handwriting accurately.",
             },
           ],
         };
@@ -154,7 +151,7 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
           ...apiMessages,
         ],
         stream: true,
-        max_tokens: hasImage ? 1000 : 500,
+        max_tokens: hasImage ? 1200 : 500,
       }),
     });
 
