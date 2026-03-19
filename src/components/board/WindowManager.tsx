@@ -1016,6 +1016,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
       {/* Widget layer */}
       <div
+        data-board-transform
         className="absolute origin-top-left"
         style={{
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
