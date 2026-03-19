@@ -953,6 +953,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   return (
     <div
       ref={containerRef}
+      data-board-canvas
       className="flex-1 relative overflow-hidden bg-secondary/30"
       style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
@@ -1015,6 +1016,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
 
       {/* Widget layer */}
       <div
+        data-board-transform
         className="absolute origin-top-left"
         style={{
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
