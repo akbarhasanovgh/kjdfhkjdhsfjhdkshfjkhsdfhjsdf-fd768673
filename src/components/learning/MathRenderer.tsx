@@ -55,8 +55,8 @@ function renderMathInText(input: string): string {
 
   // Process inline math: \(...\) and $...$
   text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => renderKatex(math, false));
-  // Single $ - be careful not to match currency like "$5"
-  text = text.replace(/(?<![\\$\d])\$(?!\d)((?:[^$\\]|\\.)+?)\$/g, (_, math) => renderKatex(math, false));
+  // Single $ - be careful not to match currency like "$5" or escaped \$
+  text = text.replace(/(?<![\\$\d])\$(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per)\b))((?:[^$\\]|\\.)+?)\$/g, (_, math) => renderKatex(math, false));
 
   return text;
 }
