@@ -4,7 +4,8 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { LogOut, User, Compass } from "lucide-react";
+import { LogOut, User, Compass, Sun, Moon } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { useState } from "react";
@@ -13,6 +14,7 @@ export function Header() {
   const { user, signOut } = useAuth();
   const { prefetchOnHover } = usePrefetch();
   const pt = usePT("nav");
+  const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -68,6 +70,14 @@ export function Header() {
                 </Link>
               ))}
               <div className="w-px h-6 bg-foreground/20 mx-2" />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
+              >
+                {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              </Button>
               <Link to="/profile" {...prefetchOnHover("/profile")}>
                 <Button 
                   variant="ghost" 
@@ -117,7 +127,15 @@ export function Header() {
         </nav>
 
         {/* Mobile Navigation */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
+          >
+            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </Button>
           {user && (
             <div className="flex items-center gap-0.5">
               {[

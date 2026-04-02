@@ -509,7 +509,7 @@ export default function Index() {
             className="max-w-4xl mx-auto text-center">
             
             <div className="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-6 sm:mb-10">
-              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain invert" />
+              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain dark:invert-0 invert" />
             </div>
             <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-background">
               {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}

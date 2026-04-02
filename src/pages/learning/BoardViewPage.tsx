@@ -4,7 +4,7 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Sun, Moon, Maximize, Minimize } from 'lucide-react';
+import { Plus, ArrowLeft, Maximize, Minimize } from 'lucide-react';
 
 export default function BoardViewPage() {
   const { boardId } = useParams<{ boardId: string }>();
@@ -12,20 +12,8 @@ export default function BoardViewPage() {
   const setActiveBoard = useBoardStore(s => s.setActiveBoard);
   const boards = useBoardStore(s => s.boards);
   const renameBoard = useBoardStore(s => s.renameBoard);
-  const boardTheme = useBoardStore(s => s.boardTheme);
-  const toggleBoardTheme = useBoardStore(s => s.toggleBoardTheme);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-
-  useEffect(() => {
-    const html = document.documentElement;
-    if (boardTheme === 'dark') {
-      html.classList.add('board-dark');
-    } else {
-      html.classList.remove('board-dark');
-    }
-    return () => { html.classList.remove('board-dark'); };
-  }, [boardTheme]);
 
   useEffect(() => {
     if (boardId) setActiveBoard(boardId);
@@ -73,13 +61,6 @@ export default function BoardViewPage() {
               title="Fokus rejim (F11)"
             >
               <Maximize className="h-3.5 w-3.5 text-foreground" />
-            </button>
-            <button
-              onClick={toggleBoardTheme}
-              className="h-8 w-8 flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all"
-              title={boardTheme === 'dark' ? 'Yorug\' rejim' : 'Qorong\'i rejim'}
-            >
-              {boardTheme === 'dark' ? <Sun className="h-3.5 w-3.5 text-foreground" /> : <Moon className="h-3.5 w-3.5 text-foreground" />}
             </button>
             <Button size="sm" onClick={() => setWidgetModalOpen(true)} className="h-8 text-xs px-3 bg-foreground text-background hover:bg-foreground/80 font-bold uppercase">
               <Plus className="h-3.5 w-3.5 mr-1" />
