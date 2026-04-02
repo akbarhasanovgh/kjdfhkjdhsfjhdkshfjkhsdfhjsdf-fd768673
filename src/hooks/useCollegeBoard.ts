@@ -66,9 +66,11 @@ function extractSvg(html: string): { svg: string; rest: string } {
 }
 
 /**
- * Convert College Board HTML into readable text with LaTeX math notation.
- * Uses DOMParser for proper text extraction, then adds LaTeX wrapping
- * for math expressions (exponents, fractions, etc.).
+ * Pipeline: CB HTML → extract alttext from <math> → convert CB notation to LaTeX → KaTeX
+ * 
+ * College Board embeds math as MathML with `alttext` attributes containing
+ * structured English descriptions like "StartFraction 12 x Over 4 EndFraction".
+ * We extract these, convert to LaTeX, and wrap in \( \) for KaTeX rendering.
  */
 function convertCBHtml(html: string): string {
   if (!html) return "";
@@ -77,41 +79,35 @@ function convertCBHtml(html: string): string {
     // Remove SVGs (handled separately via extractSvg)
     let h = html.replace(/<svg[\s\S]*?<\/svg>/gi, "");
 
-    // ── 1. Extract LaTeX from MathJax annotations ──
+    // ── 1. Replace <math alttext="...">...</math> with LaTeX from alttext ──
     h = h.replace(
-      /<annotation[^>]*encoding="[^"]*tex[^"]*"[^>]*>([\s\S]*?)<\/annotation>/gi,
-      (_, tex) => ` \\(${tex.trim()}\\) `
+      /<math[^>]*alttext="([^"]*)"[^>]*>[\s\S]*?<\/math>/gi,
+      (_, alttext) => {
+        const latex = cbAlttextToLatex(alttext);
+        // Short single-char alttexts are just inline variables, no delimiters needed
+        if (alttext.trim().length <= 2) return ` ${latex} `;
+        return ` \\(${latex}\\) `;
+      }
     );
 
-    // ── 2. Convert fraction patterns BEFORE removing tags ──
+    // ── 2. Handle <math> without alttext (fallback: extract text content) ──
+    h = h.replace(/<math[^>]*>[\s\S]*?<\/math>/gi, (match) => {
+      const text = stripTags(match).replace(/\s+/g, " ").trim();
+      return ` ${text} `;
+    });
+
+    // ── 3. Convert HTML fraction patterns (sup/sub) ──
     h = h.replace(
       /<sup[^>]*>([\s\S]*?)<\/sup>\s*(?:&frasl;|&#x2044;|\/)\s*<sub[^>]*>([\s\S]*?)<\/sub>/gi,
-      (_, num, den) => {
-        const n = stripTags(num).trim();
-        const d = stripTags(den).trim();
-        return ` \\(\\frac{${n}}{${d}}\\) `;
-      }
+      (_, num, den) => ` \\(\\frac{${stripTags(num).trim()}}{${stripTags(den).trim()}}\\) `
     );
 
-    // <span class="fraction"> pattern
-    h = h.replace(
-      /<span[^>]*class="[^"]*fraction[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
-      (_, inner) => {
-        const parts = stripTags(inner).split(/[\/÷]/);
-        if (parts.length === 2) {
-          return ` \\(\\frac{${parts[0].trim()}}{${parts[1].trim()}}\\) `;
-        }
-        return stripTags(inner);
-      }
-    );
-
-    // ── 3. Convert exponents and subscripts ──
+    // ── 4. Convert remaining exponents and subscripts ──
     h = h.replace(/<sup[^>]*>([\s\S]*?)<\/sup>/gi, (_, exp) => `^{${stripTags(exp).trim()}}`);
     h = h.replace(/<sub[^>]*>([\s\S]*?)<\/sub>/gi, (_, sub) => `_{${stripTags(sub).trim()}}`);
 
-    // ── 4. Convert block elements to newline placeholders ──
-    // Use a unique placeholder so DOMParser doesn't eat our intentional breaks
-    const NL = "\u2029"; // paragraph separator - won't appear in CB content
+    // ── 5. Convert block elements to newline placeholders ──
+    const NL = "\u2029";
     h = h.replace(/<br\s*\/?>/gi, NL);
     h = h.replace(/<\/p>\s*/gi, NL);
     h = h.replace(/<\/div>\s*/gi, NL);
@@ -120,31 +116,19 @@ function convertCBHtml(html: string): string {
     h = h.replace(/<\/li>\s*/gi, NL);
     h = h.replace(/<\/(h[1-6]|blockquote)>\s*/gi, NL);
 
-    // ── 5. Use DOMParser for entity decoding and text extraction ──
+    // ── 6. Use DOMParser for entity decoding ──
     const doc = new DOMParser().parseFromString(h, "text/html");
     let text = doc.body.textContent || "";
 
-    // ── 6. Restore newlines from placeholders, collapse other whitespace ──
-    // First collapse all real newlines/tabs (from MathJax internal structure) to space
+    // ── 7. Clean up whitespace ──
     text = text.replace(/[\n\r\t]+/g, " ");
-    // Then restore our intentional breaks
     text = text.replace(new RegExp(NL, "g"), "\n");
-
     text = text
-      // Collapse spaces between digits that MathJax separated (e.g., "1 3" → "13")
-      .replace(/(\d) +(\d)/g, "$1$2")
-      // Collapse spaces between digit and variable (e.g., "3 x" → "3x")
-      .replace(/(\d) +([a-zA-Z])/g, "$1$2")
-      // Collapse spaces between sign and number (e.g., "- 1 5" → "-15")
-      .replace(/([-+]) +(\d)/g, "$1$2")
       .replace(/_{1,}\s*blank\b/gi, "______")
       .replace(/\bblank\b(?=\s|$)/gi, "______")
       .replace(/ {2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
-
-    // ── 7. Wrap math-looking expressions in LaTeX delimiters ──
-    text = postProcessMathDelimiters(text);
 
     return text;
   } catch {
@@ -152,31 +136,122 @@ function convertCBHtml(html: string): string {
   }
 }
 
+/**
+ * Convert College Board alttext notation to LaTeX.
+ * 
+ * Examples:
+ *  "StartFraction 12 x Over 4 EndFraction"  →  "\\frac{12x}{4}"
+ *  "x Superscript 2 Baseline plus 3"        →  "x^{2} + 3"
+ *  "f left parenthesis x right parenthesis"  →  "f(x)"
+ *  "negative 5"                              →  "-5"
+ *  "StartRoot 2 EndRoot"                     →  "\\sqrt{2}"
+ *  "one fourteenth"                          →  "\\frac{1}{14}"
+ */
+function cbAlttextToLatex(alt: string): string {
+  let t = alt.trim();
+
+  // ── Fractions: StartFraction ... Over ... EndFraction ──
+  t = t.replace(
+    /StartFraction\s+([\s\S]*?)\s+Over\s+([\s\S]*?)\s+EndFraction/gi,
+    (_, num, den) => `\\frac{${cbAlttextToLatex(num)}}{${cbAlttextToLatex(den)}}`
+  );
+
+  // ── Roots: StartRoot ... EndRoot ──
+  t = t.replace(
+    /StartRoot\s+([\s\S]*?)\s+EndRoot/gi,
+    (_, inner) => `\\sqrt{${cbAlttextToLatex(inner)}}`
+  );
+
+  // ── Absolute value: StartAbsoluteValue ... EndAbsoluteValue ──
+  t = t.replace(
+    /StartAbsoluteValue\s+([\s\S]*?)\s+EndAbsoluteValue/gi,
+    (_, inner) => `|${cbAlttextToLatex(inner)}|`
+  );
+
+  // ── Superscript/Baseline: "x Superscript 2 Baseline" → "x^{2}" ──
+  t = t.replace(
+    /(\S+)\s+Superscript\s+(.*?)\s*Baseline/gi,
+    (_, base, exp) => `${base}^{${exp.trim()}}`
+  );
+  // Superscript at end (no Baseline)
+  t = t.replace(
+    /(\S+)\s+Superscript\s+(.+)/gi,
+    (_, base, exp) => `${base}^{${exp.trim()}}`
+  );
+
+  // ── Subscript: "x Subscript 1 Baseline" → "x_{1}" ──
+  t = t.replace(
+    /(\S+)\s+Subscript\s+(.*?)\s*Baseline/gi,
+    (_, base, sub) => `${base}_{${sub.trim()}}`
+  );
+  t = t.replace(
+    /(\S+)\s+Subscript\s+(.+)/gi,
+    (_, base, sub) => `${base}_{${sub.trim()}}`
+  );
+
+  // ── Parentheses ──
+  t = t.replace(/left parenthesis/gi, "(");
+  t = t.replace(/right parenthesis/gi, ")");
+  t = t.replace(/left bracket/gi, "[");
+  t = t.replace(/right bracket/gi, "]");
+
+  // ── Operators and symbols ──
+  t = t.replace(/\bnegative\b/gi, "-");
+  t = t.replace(/\bplus\b/gi, "+");
+  t = t.replace(/\bminus\b/gi, "-");
+  t = t.replace(/\btimes\b/gi, "\\times");
+  t = t.replace(/\bdivided by\b/gi, "\\div");
+  t = t.replace(/\bequals\b/gi, "=");
+  t = t.replace(/\bgreater than or equals\b/gi, "\\geq");
+  t = t.replace(/\bless than or equals\b/gi, "\\leq");
+  t = t.replace(/\bgreater than\b/gi, ">");
+  t = t.replace(/\bless than\b/gi, "<");
+  t = t.replace(/\bnot equals\b/gi, "\\neq");
+  t = t.replace(/\bdegree/gi, "°");
+  t = t.replace(/\bcubed\b/gi, "^{3}");
+  t = t.replace(/\bsquared\b/gi, "^{2}");
+  t = t.replace(/\bpi\b/gi, "\\pi");
+  t = t.replace(/\binfinity\b/gi, "\\infty");
+  t = t.replace(/\bcomma\b/gi, ",");
+  t = t.replace(/\bupper\s+([A-Z])/gi, (_, letter) => letter);
+
+  // ── Word fractions: "one half", "three fourths" etc ──
+  const wordNums: Record<string, string> = {
+    one: "1", two: "2", three: "3", four: "4", five: "5",
+    six: "6", seven: "7", eight: "8", nine: "9", ten: "10",
+    eleven: "11", twelve: "12", thirteen: "13", fourteen: "14",
+    fifteen: "15", sixteen: "16", seventeen: "17", eighteen: "18",
+    nineteen: "19", twenty: "20",
+  };
+  const wordDens: Record<string, string> = {
+    half: "2", halves: "2", third: "3", thirds: "3", fourth: "4", fourths: "4",
+    quarter: "4", quarters: "4", fifth: "5", fifths: "5", sixth: "6", sixths: "6",
+    seventh: "7", sevenths: "7", eighth: "8", eighths: "8", ninth: "9", ninths: "9",
+    tenth: "10", tenths: "10", eleventh: "11", elevenths: "11",
+    twelfth: "12", twelfths: "12", thirteenth: "13", thirteenths: "13",
+    fourteenth: "14", fourteenths: "14", fifteenth: "15", fifteenths: "15",
+    sixteenth: "16", sixteenths: "16", twentieth: "20", twentieths: "20",
+  };
+  const numWords = Object.keys(wordNums).join("|");
+  const denWords = Object.keys(wordDens).join("|");
+  const fracRegex = new RegExp(`\\b(${numWords})\\s+(${denWords})\\b`, "gi");
+  t = t.replace(fracRegex, (_, num, den) => {
+    const n = wordNums[num.toLowerCase()] || num;
+    const d = wordDens[den.toLowerCase()] || den;
+    return `\\frac{${n}}{${d}}`;
+  });
+
+  // Collapse extra spaces
+  t = t.replace(/ {2,}/g, " ").trim();
+
+  return t;
+}
+
 /** Strip HTML tags only */
 function stripTags(s: string): string {
   return s.replace(/<[^>]*>/g, "");
 }
 
-/**
- * Wrap lines containing math markers (^{}, _{}) in \\( \\) delimiters.
- */
-function postProcessMathDelimiters(text: string): string {
-  if (/\\\(|\\\[|\$/.test(text)) return text;
-
-  return text.split("\n").map(line => {
-    const trimmed = line.trim();
-    if (!trimmed) return line;
-
-    const hasMathMarkers = /[\^_]\{|\\frac|\\sqrt/.test(trimmed);
-    if (!hasMathMarkers) return line;
-
-    const wordCount = trimmed.split(/\s+/).length;
-    const hasLongWords = /[a-zA-Z]{5,}/.test(trimmed);
-    if (wordCount > 12 || hasLongWords) return line;
-
-    return `\\(${trimmed}\\)`;
-  }).join("\n");
-}
 
 /** Map CB difficulty codes to readable labels */
 function mapDifficulty(code?: string): string {
