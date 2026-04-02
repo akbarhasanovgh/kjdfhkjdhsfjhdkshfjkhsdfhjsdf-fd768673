@@ -1,56 +1,47 @@
 
 
-# Dark Mode Implementation Plan — Grok-inspired
+# Fix SAT Math Question Formatting
 
-## Overview
-Add a full site-wide dark mode with a Grok AI-inspired aesthetic: deep dark backgrounds, subtle contrast, glowing orange accents, and smooth transitions. Users can toggle between light and dark modes, with preference persisted in localStorage.
+## Problem
+The College Board API returns questions as HTML with math markup (MathJax spans, special HTML entities). The current `stripHtml` function strips ALL HTML indiscriminately, destroying math formatting. This causes:
+- Equations merging into single lines: `8 x + 7 y = 9 24 x + 21 y = 27` instead of two separate equations
+- Fractions becoming unreadable: `r,-8r7+97` instead of `(r, -8r/7 + 97)`
+- Variables and operators losing spacing and structure
+- Answer options becoming garbled
 
-## Design Direction (Grok-inspired)
-- **Background**: Very dark near-black (`#0d0d0d` / `hsl(0 0% 5%)`) — not blue-tinted
-- **Cards/Surfaces**: Slightly lighter dark (`hsl(0 0% 8%)`, `hsl(0 0% 11%)`)
-- **Text**: Off-white (`hsl(0 0% 93%)`) — softer than pure white
-- **Borders**: Subtle dark borders (`hsl(0 0% 16%)`) — minimal, not harsh
-- **Accent**: Keep EduPath orange (`hsl(25 95% 53%)`) as the primary accent — glows in dark mode
-- **Muted text**: Medium gray (`hsl(0 0% 45%)`)
+## Solution
+Replace `stripHtml` with a smarter `convertCBHtml` function that preserves math structure by converting College Board's HTML math markup into LaTeX notation that KaTeX can render.
 
-## Technical Plan
+## Technical Changes
 
-### 1. Add dark mode CSS variables in `src/index.css`
-Add a `.dark` class variant under `:root` with all CSS custom properties remapped to dark values. This replaces the existing `board-dark` theme with a unified dark mode. The board page will use the same global dark mode.
+### 1. Rewrite `stripHtml` in `src/hooks/useCollegeBoard.ts`
 
-### 2. Update `src/hooks/useTheme.tsx`
-- Expand from light-only to `"light" | "dark"` toggle
-- Add `toggleTheme()` function
-- Persist preference in `localStorage`
-- Apply/remove `.dark` class on `document.documentElement`
-- Respect `prefers-color-scheme` as default when no saved preference
+Create a new `convertCBHtml(html)` function that:
+- Detects MathJax/MathML spans (CB uses `<span class="mjx-...">` and `<math>` elements)
+- Converts common HTML math patterns to LaTeX: fractions (`<sup>/<sub>` pairs to `\frac{}{}`), exponents, radicals
+- Preserves line breaks between equations (CB uses `<br>`, `<p>`, `<div>` to separate equations in systems)
+- Converts `<table>` structures (used for systems of equations) into `\begin{cases}...\end{cases}` or separate lines with `\\`
+- Falls back to plain text extraction for non-math content
+- Wraps detected math expressions in `\(` and `\)` delimiters so MathRenderer/KaTeX picks them up
 
-### 3. Add theme toggle button to `src/components/Header.tsx`
-- Sun/Moon icon toggle button in the header nav area
-- Smooth icon transition on toggle
+Key conversions:
+- `<span class="fraction">` or `<sup>num</sup>/<sub>den</sub>` → `\frac{num}{den}`
+- `<sup>exp</sup>` (exponents) → `^{exp}`
+- `<sub>sub</sub>` (subscripts) → `_{sub}`
+- `√` or radical HTML → `\sqrt{}`
+- System-of-equations tables/divs → newline-separated equations
+- Parenthetical coordinates like `(3 comma 2)` → preserved as-is (readable English)
 
-### 4. Update `tailwind.config.ts`
-- `darkMode` is already set to `["class"]` — no change needed
+### 2. Update `normalizeDetail` in `src/hooks/useCollegeBoard.ts`
 
-### 5. Fix hardcoded colors across components
-- Scan for hardcoded `bg-white`, `bg-black`, `text-white`, `text-black` etc. that won't respond to dark mode
-- Replace with semantic tokens (`bg-background`, `bg-card`, `text-foreground`, etc.)
-- Key components to audit: Header, Footer, MobileBottomNav, Landing page, Profile, Dashboard, Admin layout, Board pages
+Replace all `stripHtml(...)` calls with `convertCBHtml(...)` for `stem`, `stimulus`, `options`, and `rationale`.
 
-### 6. Update `board-dark` references
-- The board already has a dark theme via `html.board-dark`. Unify this with the global dark mode so it uses the same `.dark` class instead of a separate mechanism.
+### 3. Minor update to `MathRenderer` in `src/components/learning/MathRenderer.tsx`
 
-### 7. Handle logo inversion
-- The header already has `dark:invert` on the logo — this will work automatically with the `.dark` class
+- Add support for `\n` → `<br/>` conversion so multi-line equations display properly
+- Ensure the component handles the new LaTeX-wrapped output correctly
 
 ## Files to Modify
-- `src/index.css` — Add `.dark` CSS variables block
-- `src/hooks/useTheme.tsx` — Full rewrite for toggle + persistence
-- `src/components/Header.tsx` — Add toggle button
-- `src/components/Footer.tsx` — Audit hardcoded colors
-- `src/components/MobileBottomNav.tsx` — Audit colors
-- `src/components/landing/InteractiveHeroBackground.tsx` — Audit
-- `src/pages/Index.tsx` — Audit landing page colors
-- `src/pages/learning/BoardViewPage.tsx` — Unify with global dark mode
-- Various component files — Replace hardcoded color classes with semantic tokens
+- `src/hooks/useCollegeBoard.ts` — Replace `stripHtml` with math-aware `convertCBHtml`
+- `src/components/learning/MathRenderer.tsx` — Add newline/multi-equation support
 
