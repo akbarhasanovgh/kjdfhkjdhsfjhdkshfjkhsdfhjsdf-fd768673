@@ -213,6 +213,9 @@ function cbAlttextToLatex(alt: string): string {
   t = t.replace(/\bpi\b/gi, "\\pi");
   t = t.replace(/\binfinity\b/gi, "\\infty");
   t = t.replace(/\bcomma\b/gi, ",");
+  t = t.replace(/\bdollar sign\b/gi, "\\$");
+  t = t.replace(/\bdollar\b/gi, "\\$");
+  t = t.replace(/\bpercent\b/gi, "\\%");
   t = t.replace(/\bupper\s+([A-Z])/gi, (_, letter) => letter);
 
   // ── Word fractions: "one half", "three fourths" etc ──
