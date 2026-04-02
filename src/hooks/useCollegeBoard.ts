@@ -252,26 +252,6 @@ function stripTags(s: string): string {
   return s.replace(/<[^>]*>/g, "");
 }
 
-/**
- * Wrap lines containing math markers (^{}, _{}) in \\( \\) delimiters.
- */
-function postProcessMathDelimiters(text: string): string {
-  if (/\\\(|\\\[|\$/.test(text)) return text;
-
-  return text.split("\n").map(line => {
-    const trimmed = line.trim();
-    if (!trimmed) return line;
-
-    const hasMathMarkers = /[\^_]\{|\\frac|\\sqrt/.test(trimmed);
-    if (!hasMathMarkers) return line;
-
-    const wordCount = trimmed.split(/\s+/).length;
-    const hasLongWords = /[a-zA-Z]{5,}/.test(trimmed);
-    if (wordCount > 12 || hasLongWords) return line;
-
-    return `\\(${trimmed}\\)`;
-  }).join("\n");
-}
 
 /** Map CB difficulty codes to readable labels */
 function mapDifficulty(code?: string): string {
