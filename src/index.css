@@ -67,6 +67,61 @@
     --sidebar-accent: 25 95% 95%;
     --sidebar-accent-foreground: 0 0% 0%;
     --sidebar-border: 0 0% 90%;
+  --sidebar-ring: 25 95% 53%;
+  }
+
+  .dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 93%;
+
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 93%;
+
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 93%;
+
+    --primary: 0 0% 93%;
+    --primary-foreground: 0 0% 5%;
+
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 0 0% 85%;
+
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 45%;
+
+    --accent: 25 95% 53%;
+    --accent-foreground: 0 0% 100%;
+
+    --coral: 25 95% 53%;
+    --blue: 210 85% 60%;
+    --yellow: 45 90% 60%;
+    --pink: 350 80% 65%;
+    --green: 160 70% 48%;
+
+    --success: 25 95% 53%;
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 25 95% 53%;
+
+    --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.2);
+    --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.3);
+    --shadow-md: 0 4px 12px -2px hsla(0, 0%, 0%, 0.4);
+    --shadow-lg: 0 12px 24px -4px hsla(0, 0%, 0%, 0.5);
+    --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.6);
+    --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.7);
+
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 93%;
+    --sidebar-primary: 25 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 11%;
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 0 0% 16%;
     --sidebar-ring: 25 95% 53%;
   }
 }
@@ -534,32 +589,7 @@
   }
 }
 
-/* Board Dark Theme - applied to html element for full coverage including portals */
-html.board-dark,
-html.board-dark body {
-  --background: 220 15% 10%;
-  --foreground: 220 10% 90%;
-  --card: 220 15% 13%;
-  --card-foreground: 220 10% 90%;
-  --popover: 220 15% 14%;
-  --popover-foreground: 220 10% 90%;
-  --primary: 220 10% 88%;
-  --primary-foreground: 220 15% 10%;
-  --secondary: 220 12% 18%;
-  --secondary-foreground: 220 10% 85%;
-  --muted: 220 10% 22%;
-  --muted-foreground: 220 8% 55%;
-  --accent: 25 95% 53%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 72% 55%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 220 10% 22%;
-  --input: 220 10% 22%;
-  --ring: 25 95% 53%;
-  --sidebar-background: 220 15% 10%;
-  --sidebar-foreground: 220 10% 90%;
-  --sidebar-border: 220 10% 22%;
-}
+/* Board Dark Theme now uses global .dark class */
 
 @layer components {
   /* Bold button styles */
