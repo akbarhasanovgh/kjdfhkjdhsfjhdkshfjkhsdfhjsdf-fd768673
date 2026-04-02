@@ -130,7 +130,7 @@ Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
+      model: "google/gemini-2.5-flash-lite",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: question },

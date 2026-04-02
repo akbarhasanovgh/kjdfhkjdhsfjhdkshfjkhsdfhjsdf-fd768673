@@ -113,7 +113,7 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
     // Check if any message has image data
     const hasImage = messages.some((m: any) => m.image_data);
     // Use flash for vision (multimodal), flash-lite for text-only
-    const model = hasImage ? "google/gemini-2.5-flash" : "google/gemini-2.5-flash-lite";
+    const model = "openai/gpt-5-mini";
 
     // Build API messages with multimodal format
     const apiMessages = messages.slice(-5).map((m: any) => {
