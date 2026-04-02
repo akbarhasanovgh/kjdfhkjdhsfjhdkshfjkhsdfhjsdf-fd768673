@@ -131,6 +131,12 @@ function convertCBHtml(html: string): string {
     text = text.replace(new RegExp(NL, "g"), "\n");
 
     text = text
+      // Collapse spaces between digits that MathJax separated (e.g., "1 3" → "13")
+      .replace(/(\d) +(\d)/g, "$1$2")
+      // Collapse spaces between digit and variable (e.g., "3 x" → "3x")
+      .replace(/(\d) +([a-zA-Z])/g, "$1$2")
+      // Collapse spaces between sign and number (e.g., "- 1 5" → "-15")
+      .replace(/([-+]) +(\d)/g, "$1$2")
       .replace(/_{1,}\s*blank\b/gi, "______")
       .replace(/\bblank\b(?=\s|$)/gi, "______")
       .replace(/ {2,}/g, " ")
