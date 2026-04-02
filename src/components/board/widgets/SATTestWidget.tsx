@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useCBLookup, useCBQuestionsWithProgress, type CBDomain } from "@/hooks/useCollegeBoard";
 import type { NormalizedQuestion } from "@/hooks/usePineSAT";
-import { MathRenderer } from "@/components/learning/MathRenderer";
+import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { cn } from "@/lib/utils";
 
 type Phase = "select" | "loading" | "test" | "results";

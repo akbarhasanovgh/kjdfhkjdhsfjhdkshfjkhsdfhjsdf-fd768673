@@ -28,7 +28,7 @@ import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { MathRenderer } from "@/components/learning/MathRenderer";
+import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { supabase } from "@/integrations/supabase/client";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
