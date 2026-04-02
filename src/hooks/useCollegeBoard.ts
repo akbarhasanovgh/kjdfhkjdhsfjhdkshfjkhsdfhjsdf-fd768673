@@ -66,17 +66,9 @@ function extractSvg(html: string): { svg: string; rest: string } {
 }
 
 /**
- * Convert College Board HTML (with MathJax/math markup) into a string
- * that mixes plain text with LaTeX delimiters so KaTeX can render it.
- *
- * Key conversions:
- *  - <sup>n</sup>  →  ^{n}   (exponents)
- *  - <sub>n</sub>  →  _{n}   (subscripts)
- *  - fraction patterns  →  \frac{num}{den}
- *  - √  →  \sqrt{}
- *  - <br>, </p>, </div>, </tr>  →  newlines (preserves equation separation)
- *  - MathJax / MathML spans  →  extracted text with LaTeX wrapping
- *  - Everything else  →  decoded plain text
+ * Convert College Board HTML into readable text with LaTeX math notation.
+ * Uses DOMParser for proper text extraction, then adds LaTeX wrapping
+ * for math expressions (exponents, fractions, etc.).
  */
 function convertCBHtml(html: string): string {
   if (!html) return "";
@@ -85,30 +77,29 @@ function convertCBHtml(html: string): string {
     // Remove SVGs (handled separately via extractSvg)
     let h = html.replace(/<svg[\s\S]*?<\/svg>/gi, "");
 
-    // ── 1. Convert MathJax annotation if present (CB sometimes embeds TeX) ──
+    // ── 1. Extract LaTeX from MathJax annotations ──
     h = h.replace(
       /<annotation[^>]*encoding="[^"]*tex[^"]*"[^>]*>([\s\S]*?)<\/annotation>/gi,
-      (_, tex) => `\\(${tex.trim()}\\)`
+      (_, tex) => ` \\(${tex.trim()}\\) `
     );
 
-    // Remove full MathJax/MathML containers after extracting annotation
-    h = h.replace(/<math[\s\S]*?<\/math>/gi, "");
-    h = h.replace(/<span class="mjx-[^"]*"[\s\S]*?<\/span>/gi, "");
-
-    // ── 2. Convert fraction patterns ──
-    // Pattern: <sup>num</sup>&frasl;<sub>den</sub>  or  <sup>num</sup>/<sub>den</sub>
+    // ── 2. Convert fraction patterns BEFORE removing tags ──
     h = h.replace(
-      /<sup[^>]*>([\s\S]*?)<\/sup>\s*(?:&frasl;|\/)\s*<sub[^>]*>([\s\S]*?)<\/sub>/gi,
-      (_, num, den) => `\\(\\frac{${stripTags(num).trim()}}{${stripTags(den).trim()}}\\)`
+      /<sup[^>]*>([\s\S]*?)<\/sup>\s*(?:&frasl;|&#x2044;|\/)\s*<sub[^>]*>([\s\S]*?)<\/sub>/gi,
+      (_, num, den) => {
+        const n = stripTags(num).trim();
+        const d = stripTags(den).trim();
+        return ` \\(\\frac{${n}}{${d}}\\) `;
+      }
     );
 
-    // Pattern: fraction class spans (CB uses <span class="fraction">)
+    // <span class="fraction"> pattern
     h = h.replace(
       /<span[^>]*class="[^"]*fraction[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
       (_, inner) => {
-        const parts = inner.split(/[\/÷]/);
+        const parts = stripTags(inner).split(/[\/÷]/);
         if (parts.length === 2) {
-          return `\\(\\frac{${stripTags(parts[0]).trim()}}{${stripTags(parts[1]).trim()}}\\)`;
+          return ` \\(\\frac{${parts[0].trim()}}{${parts[1].trim()}}\\) `;
         }
         return stripTags(inner);
       }
@@ -118,101 +109,59 @@ function convertCBHtml(html: string): string {
     h = h.replace(/<sup[^>]*>([\s\S]*?)<\/sup>/gi, (_, exp) => `^{${stripTags(exp).trim()}}`);
     h = h.replace(/<sub[^>]*>([\s\S]*?)<\/sub>/gi, (_, sub) => `_{${stripTags(sub).trim()}}`);
 
-    // ── 4. Convert line breaks and block elements to newlines ──
+    // ── 4. Convert block elements to newlines ──
     h = h.replace(/<br\s*\/?>/gi, "\n");
     h = h.replace(/<\/p>\s*/gi, "\n");
-    h = h.replace(/<p[^>]*>/gi, "");
     h = h.replace(/<\/div>\s*/gi, "\n");
-    h = h.replace(/<div[^>]*>/gi, "");
     h = h.replace(/<\/tr>\s*/gi, "\n");
-    h = h.replace(/<tr[^>]*>/gi, "");
     h = h.replace(/<\/(td|th)>\s*/gi, "  ");
-    h = h.replace(/<(td|th)[^>]*>/gi, "");
     h = h.replace(/<\/li>\s*/gi, "\n");
-    h = h.replace(/<li[^>]*>/gi, "• ");
-    h = h.replace(/<\/?(table|thead|tbody|caption|figure|figcaption|blockquote|ul|ol|h[1-6])[^>]*>/gi, "\n");
+    h = h.replace(/<\/(h[1-6]|blockquote)>\s*/gi, "\n");
 
-    // ── 5. Handle special symbols ──
-    h = h.replace(/&nbsp;/gi, " ");
-    h = h.replace(/&amp;/gi, "&");
-    h = h.replace(/&lt;/gi, "<");
-    h = h.replace(/&gt;/gi, ">");
-    h = h.replace(/&ldquo;/gi, "\u201C");
-    h = h.replace(/&rdquo;/gi, "\u201D");
-    h = h.replace(/&lsquo;/gi, "\u2018");
-    h = h.replace(/&rsquo;/gi, "\u2019");
-    h = h.replace(/&mdash;/gi, "\u2014");
-    h = h.replace(/&ndash;/gi, "\u2013");
-    h = h.replace(/&frasl;/gi, "/");
-    h = h.replace(/&times;/gi, "×");
-    h = h.replace(/&minus;/gi, "−");
-    h = h.replace(/&plusmn;/gi, "±");
-    h = h.replace(/&deg;/gi, "°");
-    h = h.replace(/&pi;/gi, "π");
-    h = h.replace(/&le;/gi, "≤");
-    h = h.replace(/&ge;/gi, "≥");
-    h = h.replace(/&ne;/gi, "≠");
-    h = h.replace(/&infin;/gi, "∞");
-    h = h.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
-    h = h.replace(/&[a-zA-Z]+;/g, ""); // strip remaining entities
+    // ── 5. Use DOMParser for entity decoding and text extraction ──
+    const doc = new DOMParser().parseFromString(h, "text/html");
+    let text = doc.body.textContent || "";
 
-    // ── 6. Remove any remaining HTML tags ──
-    h = h.replace(/<[^>]*>/g, "");
-
-    // ── 7. Post-process: wrap math-looking expressions in LaTeX delimiters ──
-    // If there are ^{} or _{} or \frac already, wrap segments in \( \)
-    h = postProcessMathDelimiters(h);
-
-    // Clean up whitespace
-    h = h
+    // ── 6. Clean up ──
+    text = text
       .replace(/_{1,}\s*blank\b/gi, "______")
       .replace(/\bblank\b(?=\s|$)/gi, "______")
       .replace(/ {2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-    return h;
+    // ── 7. Wrap math-looking expressions in LaTeX delimiters ──
+    text = postProcessMathDelimiters(text);
+
+    return text;
   } catch {
-    // Ultimate fallback
-    return html.replace(/<[^>]*>/g, "").trim();
+    return html.replace(/<[^>]*>/g, "").replace(/&[a-zA-Z]+;/g, "").trim();
   }
 }
 
-/** Strip HTML tags only (no entity decoding) */
+/** Strip HTML tags only */
 function stripTags(s: string): string {
   return s.replace(/<[^>]*>/g, "");
 }
 
 /**
- * Post-process text to wrap math expressions in \( \) delimiters.
- * Looks for lines/segments containing ^{}, _{}, \frac, etc. that aren't
- * already wrapped, and wraps them so KaTeX picks them up.
+ * Wrap lines containing math markers (^{}, _{}) in \\( \\) delimiters.
  */
 function postProcessMathDelimiters(text: string): string {
-  // Don't re-wrap if already has \( or \[ delimiters
-  if (/\\\(|\\\[/.test(text)) return text;
+  if (/\\\(|\\\[|\$/.test(text)) return text;
 
-  // Process line by line
   return text.split("\n").map(line => {
     const trimmed = line.trim();
     if (!trimmed) return line;
 
-    // Check if the line looks like a math expression
-    const hasMathMarkers = /[\^_]\{|\\frac|\\sqrt|[=<>≤≥≠±×÷]/.test(trimmed);
-    const isEquation = /^[^a-z]*[a-zA-Z]\s*[\^_\{=<>+\-*/]/.test(trimmed) && hasMathMarkers;
+    const hasMathMarkers = /[\^_]\{|\\frac|\\sqrt/.test(trimmed);
+    if (!hasMathMarkers) return line;
 
-    if (isEquation || hasMathMarkers) {
-      // Check if it's a pure math line (mostly symbols/variables, not prose)
-      const wordCount = trimmed.split(/\s+/).length;
-      const hasLongWords = /[a-zA-Z]{5,}/.test(trimmed);
+    const wordCount = trimmed.split(/\s+/).length;
+    const hasLongWords = /[a-zA-Z]{5,}/.test(trimmed);
+    if (wordCount > 12 || hasLongWords) return line;
 
-      // If it's short or doesn't have long English words, wrap as math
-      if (wordCount <= 12 && !hasLongWords) {
-        return `\\(${trimmed}\\)`;
-      }
-    }
-
-    return line;
+    return `\\(${trimmed}\\)`;
   }).join("\n");
 }
 
