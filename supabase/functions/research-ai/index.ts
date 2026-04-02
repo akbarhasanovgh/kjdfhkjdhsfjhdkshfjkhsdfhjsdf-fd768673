@@ -193,7 +193,7 @@ Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
+      model: "google/gemini-2.5-flash-lite",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: `Compare these ${articles.length} articles.` },
