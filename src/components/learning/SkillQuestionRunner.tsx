@@ -554,7 +554,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                         />
                       )}
                       <p className="text-base font-bold mb-4 leading-relaxed">
-                        <MathRenderer text={current?.question_text || ""} />
+                        <MathBlock text={current?.question_text || ""} />
                       </p>
                       <div className="space-y-2 flex-1">
                         {current?.options.map((option, idx) => {
