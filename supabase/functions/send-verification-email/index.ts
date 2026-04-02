@@ -10,6 +10,10 @@ const corsHeaders = {
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
+// Rate limit: max 3 sends per email per hour, min 60s cooldown between sends
+const MAX_SENDS_PER_HOUR = 3;
+const COOLDOWN_SECONDS = 60;
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -21,10 +25,32 @@ serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { action, email, code } = await req.json();
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { action, email, code } = body as { action?: string; email?: string; code?: string };
+
+    // Validate email format
+    if (email && (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255)) {
+      return new Response(JSON.stringify({ error: "Invalid email" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (action === "check-email") {
-      // Efficient O(1) lookup via profiles table instead of expensive listUsers() scan
+      if (!email) {
+        return new Response(JSON.stringify({ error: "Email required" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const { data, error } = await supabaseAdmin
         .from("profiles")
         .select("id")
@@ -39,6 +65,42 @@ serve(async (req: Request) => {
     }
 
     if (action === "send") {
+      if (!email) {
+        return new Response(JSON.stringify({ error: "Email required" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Rate limit check: cooldown (60s since last send)
+      const { data: recentCodes } = await supabaseAdmin
+        .from("email_verifications")
+        .select("created_at")
+        .eq("email", email)
+        .gte("created_at", new Date(Date.now() - COOLDOWN_SECONDS * 1000).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (recentCodes && recentCodes.length > 0) {
+        return new Response(
+          JSON.stringify({ error: "Please wait before requesting another code", retry_after: COOLDOWN_SECONDS }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // Rate limit check: max sends per hour
+      const { data: hourCodes } = await supabaseAdmin
+        .from("email_verifications")
+        .select("id")
+        .eq("email", email)
+        .gte("created_at", new Date(Date.now() - 3600 * 1000).toISOString());
+
+      if (hourCodes && hourCodes.length >= MAX_SENDS_PER_HOUR) {
+        return new Response(
+          JSON.stringify({ error: "Too many verification attempts. Try again later.", retry_after: 3600 }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       // Generate 6-digit OTP
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -46,7 +108,8 @@ serve(async (req: Request) => {
       await supabaseAdmin
         .from("email_verifications")
         .delete()
-        .eq("email", email);
+        .eq("email", email)
+        .lt("expires_at", new Date().toISOString());
 
       // Store the code
       const { error: insertError } = await supabaseAdmin
@@ -88,7 +151,13 @@ serve(async (req: Request) => {
     }
 
     if (action === "verify") {
-      // Check the code
+      if (!email || !code || typeof code !== "string" || !/^\d{6}$/.test(code)) {
+        return new Response(
+          JSON.stringify({ error: "Valid email and 6-digit code required" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       const { data, error } = await supabaseAdmin
         .from("email_verifications")
         .select("*")
