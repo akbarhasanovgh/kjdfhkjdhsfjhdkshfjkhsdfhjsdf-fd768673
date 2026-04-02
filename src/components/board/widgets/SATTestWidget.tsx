@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useCBLookup, useCBQuestionsWithProgress, type CBDomain } from "@/hooks/useCollegeBoard";
 import type { NormalizedQuestion } from "@/hooks/usePineSAT";
-import { MathRenderer } from "@/components/learning/MathRenderer";
+import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { cn } from "@/lib/utils";
 
 type Phase = "select" | "loading" | "test" | "results";
@@ -179,13 +179,13 @@ function MiniQuestionRunner({
         <div className="p-3 space-y-3">
           {current?.passage_text && (
             <div className="p-2.5 bg-secondary/50 border border-foreground/10 text-xs leading-relaxed max-h-40 overflow-y-auto">
-              <MathRenderer text={current.passage_text} />
+              <MathBlock text={current.passage_text} />
             </div>
           )}
           {current?.svg_content && (
             <div className="flex justify-center p-2 bg-secondary border border-foreground/10" dangerouslySetInnerHTML={{ __html: current.svg_content }} />
           )}
-          <p className="text-sm font-bold"><MathRenderer text={current?.question_text || ""} /></p>
+          <p className="text-sm font-bold"><MathBlock text={current?.question_text || ""} /></p>
           <div className="space-y-1.5">
             {current?.options.map((opt, i) => {
               const isChecked = checked.has(idx);
