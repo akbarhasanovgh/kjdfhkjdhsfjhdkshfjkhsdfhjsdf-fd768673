@@ -109,20 +109,27 @@ function convertCBHtml(html: string): string {
     h = h.replace(/<sup[^>]*>([\s\S]*?)<\/sup>/gi, (_, exp) => `^{${stripTags(exp).trim()}}`);
     h = h.replace(/<sub[^>]*>([\s\S]*?)<\/sub>/gi, (_, sub) => `_{${stripTags(sub).trim()}}`);
 
-    // ── 4. Convert block elements to newlines ──
-    h = h.replace(/<br\s*\/?>/gi, "\n");
-    h = h.replace(/<\/p>\s*/gi, "\n");
-    h = h.replace(/<\/div>\s*/gi, "\n");
-    h = h.replace(/<\/tr>\s*/gi, "\n");
+    // ── 4. Convert block elements to newline placeholders ──
+    // Use a unique placeholder so DOMParser doesn't eat our intentional breaks
+    const NL = "\u2029"; // paragraph separator - won't appear in CB content
+    h = h.replace(/<br\s*\/?>/gi, NL);
+    h = h.replace(/<\/p>\s*/gi, NL);
+    h = h.replace(/<\/div>\s*/gi, NL);
+    h = h.replace(/<\/tr>\s*/gi, NL);
     h = h.replace(/<\/(td|th)>\s*/gi, "  ");
-    h = h.replace(/<\/li>\s*/gi, "\n");
-    h = h.replace(/<\/(h[1-6]|blockquote)>\s*/gi, "\n");
+    h = h.replace(/<\/li>\s*/gi, NL);
+    h = h.replace(/<\/(h[1-6]|blockquote)>\s*/gi, NL);
 
     // ── 5. Use DOMParser for entity decoding and text extraction ──
     const doc = new DOMParser().parseFromString(h, "text/html");
     let text = doc.body.textContent || "";
 
-    // ── 6. Clean up ──
+    // ── 6. Restore newlines from placeholders, collapse other whitespace ──
+    // First collapse all real newlines/tabs (from MathJax internal structure) to space
+    text = text.replace(/[\n\r\t]+/g, " ");
+    // Then restore our intentional breaks
+    text = text.replace(new RegExp(NL, "g"), "\n");
+
     text = text
       .replace(/_{1,}\s*blank\b/gi, "______")
       .replace(/\bblank\b(?=\s|$)/gi, "______")
