@@ -276,11 +276,11 @@ function normalizeDetail(
       domain: listItem.primary_class_cd_desc || "",
       skill: listItem.skill_desc || listItem.primary_class_cd_desc || "",
       difficulty: mapDifficulty(listItem.difficulty),
-      question_text: stripHtml(detail.stem || ""),
-      passage_text: stripHtml(detail.stimulus || ""),
-      options: options.map(stripHtml),
+      question_text: convertCBHtml(detail.stem || ""),
+      passage_text: convertCBHtml(detail.stimulus || ""),
+      options: options.map(convertCBHtml),
       correct_answer: correctIndex >= 0 ? correctIndex : 0,
-      explanation: stripHtml(detail.rationale || ""),
+      explanation: convertCBHtml(detail.rationale || ""),
       svg_content: svgContent,
     };
   } catch {
