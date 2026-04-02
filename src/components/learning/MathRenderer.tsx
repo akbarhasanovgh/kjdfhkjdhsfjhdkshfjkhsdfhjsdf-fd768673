@@ -12,6 +12,25 @@ export function MathRenderer({ text, className }: { text: string; className?: st
   return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+/** Renders multi-line text (e.g. systems of equations) with each line on its own row */
+export function MathBlock({ text, className }: { text: string; className?: string }) {
+  if (!text) return null;
+  const lines = text.split("\n").filter(l => l.trim());
+  if (lines.length <= 1) {
+    return <MathRenderer text={text} className={className} />;
+  }
+  return (
+    <span className={className}>
+      {lines.map((line, i) => (
+        <span key={i}>
+          <MathRenderer text={line} />
+          {i < lines.length - 1 && <br />}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function renderMathInText(input: string): string {
   if (!input) return "";
 
