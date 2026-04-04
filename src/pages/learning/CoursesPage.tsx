@@ -263,6 +263,7 @@ export default function CoursesPage() {
                     className="w-full text-left"
                   >
                     <Card className="overflow-hidden border-2 border-foreground hover:shadow-brutal transition-all duration-300 group cursor-pointer h-full">
+                      <div className="h-1.5 bg-blue-brand" />
                       {/* Thumbnail */}
                       {course.thumbnail_url ? (
                         <div className="aspect-video overflow-hidden border-b-2 border-foreground">
