@@ -6,6 +6,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useQueryClient } from "@tanstack/react-query";
 import { 
   Plus, Trash2, Save, Loader2, Sparkles, Crown, PenTool, ArrowLeft, X
 } from "lucide-react";
@@ -27,6 +28,7 @@ export default function NotebookPage() {
   const { mutate: updateNotebook, isPending: updating } = useUpdateNotebook();
   const { mutate: deleteNotebook } = useDeleteNotebook();
   const { tier } = useSubscription();
+  const queryClient = useQueryClient();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -195,8 +197,9 @@ export default function NotebookPage() {
       setShowAnalysis(false);
     } finally {
       setIsAnalyzing(false);
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
     }
-  }, [content, title]);
+  }, [content, title, queryClient]);
 
   // Auto-scroll analysis panel
   useEffect(() => {

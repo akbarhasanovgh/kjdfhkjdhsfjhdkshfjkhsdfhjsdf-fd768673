@@ -14,7 +14,6 @@ import { Brain, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight } from "lu
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -120,7 +119,6 @@ export default function Advisor() {
   const [input, setInput] = useState("");
   const { user } = useAuth();
   const { canPerformAction, getLimits, isPremium } = useSubscription();
-  const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -168,11 +166,6 @@ export default function Advisor() {
     
     sendMessage(input);
     setInput("");
-    
-    // Refresh usage data after the AI call
-    setTimeout(() => {
-      queryClient.invalidateQueries({ queryKey: ["usage", user?.id] });
-    }, 2000);
   };
 
   const handleSaveRoadmap = (content: string, messageIndex: number) => {

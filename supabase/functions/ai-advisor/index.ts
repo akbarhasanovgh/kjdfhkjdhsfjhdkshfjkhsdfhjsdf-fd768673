@@ -100,15 +100,6 @@ serve(async (req) => {
       );
     }
 
-    const { error: incrementError } = await serviceClient.rpc("increment_usage", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
-
-    if (incrementError) {
-      console.error("Usage increment error:", incrementError);
-    }
-
     const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
     
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
@@ -182,6 +173,15 @@ CORE RULES:
       return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const { error: incrementError } = await serviceClient.rpc("increment_usage", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
+
+    if (incrementError) {
+      console.error("Usage increment error:", incrementError);
     }
 
     return new Response(response.body, {

@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
 import { Search, Globe, BookOpen, Zap, Send, Loader2, Sparkles, Lock } from 'lucide-react';
 import { EnhancedMessageContent } from '@/components/board/widgets/shared/EnhancedContent';
-import { useSubscription, useIncrementUsage } from '@/hooks/useSubscription';
+import { useSubscription } from '@/hooks/useSubscription';
 import { Link } from 'react-router-dom';
 
 type SearchMode = 'search' | 'deep' | 'quick';
@@ -27,8 +28,8 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
   const [mode, setMode] = useState<SearchMode>('search');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
   const { canPerformAction, getLimits } = useSubscription();
-  const incrementUsage = useIncrementUsage();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -54,9 +55,6 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
     setMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
 
-    // Increment usage client-side (server also enforces)
-    incrementUsage.mutate('ai_requests');
-
     let assistantContent = '';
     const upsert = (chunk: string) => {
       assistantContent += chunk;
@@ -74,17 +72,20 @@ export function AISearchWidget({ widgetId }: { widgetId: string }) {
         functionName: 'ai-search',
         body: { query, mode },
         onDelta: upsert,
-        onDone: () => setIsLoading(false),
+        onDone: () => {
+          setIsLoading(false);
+          queryClient.invalidateQueries({ queryKey: ['usage'] });
+        },
         onError: (err) => {
           upsert(`\n\n⚠️ ${err}`);
-          setIsLoading(false);
         },
       });
     } catch {
       upsert('\n\n⚠️ Connection failed.');
       setIsLoading(false);
+      queryClient.invalidateQueries({ queryKey: ['usage'] });
     }
-  }, [mode, isLoading, hasQuota, limits, incrementUsage]);
+  }, [mode, isLoading, hasQuota, limits, queryClient]);
 
   return (
     <div className="flex flex-col h-full">

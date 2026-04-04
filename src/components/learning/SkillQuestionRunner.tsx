@@ -25,7 +25,7 @@ import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
-import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
+import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
@@ -122,7 +122,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const { profile } = useProfile();
   const { messages: aiMessages, isLoading: aiLoading, sendMessage: aiSend, clearMessages: aiClear } = useAIAdvisor(profile || null);
   const { canPerformAction, getLimits } = useSubscription();
-  const incrementUsage = useIncrementUsage();
 
   const { mutate: saveResult } = useSaveMockTestResult();
 
@@ -247,10 +246,7 @@ ${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's ans
 IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
     const prompt = customPrompt || "Explain this question to me step by step";
-    
-    // Increment usage client-side (server also enforces)
-    incrementUsage.mutate("ai_requests");
-    
+
     aiSend(prompt, prompt, questionContext);
   };
 

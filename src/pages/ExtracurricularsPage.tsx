@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useNavigate } from "react-router-dom";
@@ -6,7 +7,7 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { useExtracurricularCategories, useExtracurricularIdeas } from "@/hooks/useExtracurriculars";
 import { useProfile } from "@/hooks/useProfile";
 import { useUniversities } from "@/hooks/useUniversities";
-import { useSubscription, useIncrementUsage } from "@/hooks/useSubscription";
+import { useSubscription } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,13 +56,13 @@ export default function ExtracurricularsPage() {
   const [userActivities, setUserActivities] = useState("");
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: categories } = useExtracurricularCategories();
   const { data: ideas } = useExtracurricularIdeas(selectedCategory || undefined);
   const { profile } = useProfile();
   const { data: universities } = useUniversities();
   const { tier, getLimits, canPerformAction } = useSubscription();
-  const incrementUsage = useIncrementUsage();
 
   const limits = getLimits();
   const canAnalyze = canPerformAction("extracurricular_analysis");
@@ -135,8 +136,6 @@ TONE: Be enthusiastic but practical. Use specific examples. Make them feel capab
 
     setIsAnalyzing(true);
     try {
-      await incrementUsage.mutateAsync("extracurricular_analysis");
-
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) {
         toast.error("AI tahlildan foydalanish uchun tizimga kiring");
@@ -235,6 +234,7 @@ Format the university recommendations clearly with the university name, match re
       console.error(err);
     } finally {
       setIsAnalyzing(false);
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
     }
   };
 

@@ -88,11 +88,6 @@ serve(async (req) => {
       });
     }
 
-    await supabase.rpc("increment_usage", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
-
     const { query, mode } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -166,6 +161,11 @@ ${ENHANCED_INSTRUCTIONS}`,
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    await supabase.rpc("increment_usage", {
+      target_user_id: user.id,
+      limit_type: "ai_requests",
+    });
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },

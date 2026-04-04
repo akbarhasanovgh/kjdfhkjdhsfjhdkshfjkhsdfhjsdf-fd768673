@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
 import { Send, Loader2, Sparkles, GraduationCap, User, Lock, ScanLine, Maximize2, ChevronDown } from 'lucide-react';
 import { EnhancedMessageContent } from '@/components/board/widgets/shared/EnhancedContent';
-import { useSubscription, useIncrementUsage } from '@/hooks/useSubscription';
+import { useSubscription } from '@/hooks/useSubscription';
 import { Link } from 'react-router-dom';
 import { captureBoardAsImage, ScanRegion } from '@/lib/boardCapture';
 import { ScanSelectionOverlay } from '@/components/board/ScanSelectionOverlay';
@@ -28,8 +29,8 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
   const [showRegionSelector, setShowRegionSelector] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scanMenuRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
   const { canPerformAction, getLimits, tier } = useSubscription();
-  const incrementUsage = useIncrementUsage();
   const activeBoardId = useBoardStore(s => s.activeBoardId);
 
   useEffect(() => {
@@ -69,8 +70,6 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
     setMessages(newMessages);
     setIsLoading(true);
 
-    incrementUsage.mutate('ai_requests');
-
     let assistantContent = '';
     const upsert = (chunk: string) => {
       assistantContent += chunk;
@@ -95,14 +94,18 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
         functionName: 'ai-tutor',
         body: { messages: apiMessages },
         onDelta: upsert,
-        onDone: () => setIsLoading(false),
-        onError: (err) => { upsert(`\n\n⚠️ ${err}`); setIsLoading(false); },
+        onDone: () => {
+          setIsLoading(false);
+          queryClient.invalidateQueries({ queryKey: ['usage'] });
+        },
+        onError: (err) => { upsert(`\n\n⚠️ ${err}`); },
       });
     } catch {
       upsert('\n\n⚠️ Connection failed.');
       setIsLoading(false);
+      queryClient.invalidateQueries({ queryKey: ['usage'] });
     }
-  }, [messages, isLoading, hasQuota, limits, incrementUsage]);
+  }, [messages, isLoading, hasQuota, limits, queryClient]);
 
   const doScan = useCallback(async (region?: ScanRegion) => {
     if (!activeBoardId || isLoading) return;
