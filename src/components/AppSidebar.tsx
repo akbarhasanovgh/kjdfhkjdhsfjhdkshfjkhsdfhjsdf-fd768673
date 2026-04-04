@@ -129,11 +129,18 @@ export function AppSidebar() {
       );
     });
 
+  const sectionColors: Record<string, string> = {
+    [t("nav.explore")]: "text-coral",
+    [t("nav.tools")]: "text-pink-brand",
+    [t("nav.learning")]: "text-green-brand",
+  };
+
   const renderSection = (label: string, items: typeof exploreItems) => (
     <SidebarGroup className="mb-1">
       <SidebarGroupLabel className={cn(
         "flex items-center gap-2 px-3 mb-2",
-        "text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground"
+        "text-[10px] uppercase tracking-[0.2em] font-black",
+        sectionColors[label] || "text-muted-foreground"
       )}>
         {label}
       </SidebarGroupLabel>

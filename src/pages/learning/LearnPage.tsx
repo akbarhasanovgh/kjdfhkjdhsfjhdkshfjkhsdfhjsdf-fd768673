@@ -32,16 +32,16 @@ export default function LearnPage() {
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
-      color: "bg-accent",
-      accent: "border-accent",
+      color: "bg-yellow-brand",
+      accent: "border-yellow-brand",
     },
     {
       title: pt("courses", "Kurslar"),
       description: "YouTube playlistlardan tuzilgan video darslar",
       icon: BookOpen,
       to: "/learning/courses",
-      color: "bg-accent",
-      accent: "border-accent",
+      color: "bg-blue-brand",
+      accent: "border-blue-brand",
     },
   ];
 
@@ -49,7 +49,7 @@ export default function LearnPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-accent text-white">
+        <div className="border-b-2 border-foreground bg-green-brand text-white">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -58,7 +58,7 @@ export default function LearnPage() {
             >
               <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                 <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
+                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-green-brand" />
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
@@ -103,7 +103,7 @@ export default function LearnPage() {
                       )}>
                         <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
                       </div>
-                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-blue-brand transition-colors">
+                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-green-brand transition-colors">
                         {section.title}
                       </h3>
                       <p className="text-sm text-muted-foreground mb-4">
