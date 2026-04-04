@@ -286,7 +286,7 @@ Please provide:
                   const Icon = getIcon(cat.icon);
                   const isSelected = selectedCategory === cat.id;
                   return (
-                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm shrink-0", isSelected && "shadow-brutal-sm")} onClick={() => setSelectedCategory(cat.id)}>
+                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm shrink-0", isSelected && "shadow-brutal-sm bg-coral border-coral text-white")} onClick={() => setSelectedCategory(cat.id)}>
                       <Icon className="h-4 w-4" /><span className="truncate">{cat.name}</span>
                     </Button>
                   );
