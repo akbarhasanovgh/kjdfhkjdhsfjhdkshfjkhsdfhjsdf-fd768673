@@ -51,10 +51,10 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    // Check research_ai limit only (removed double-counting ai_requests)
+    // Unified AI usage limit
     const { data: canResearch, error: researchLimitError } = await serviceClient.rpc("check_usage_limit", {
       target_user_id: user.id,
-      limit_type: "research_ai",
+      limit_type: "ai_requests",
     });
 
     if (researchLimitError) {
@@ -77,10 +77,10 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Increment only research_ai (removed double ai_requests increment)
+    // Unified AI usage increment
     await serviceClient.rpc("increment_usage", {
       target_user_id: user.id,
-      limit_type: "research_ai",
+      limit_type: "ai_requests",
     });
 
     if (action === "deep-dive") {
