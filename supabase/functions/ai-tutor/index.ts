@@ -21,6 +21,31 @@ function checkRateLimit(userId: string): boolean {
   return true;
 }
 
+/**
+ * Smart model selection based on query complexity and content type.
+ * - Image/scan requests → gpt-5-mini (best multimodal)
+ * - Complex/multi-step text (>150 chars) → gpt-5-mini
+ * - Medium text (50-150 chars) → gemini-2.5-flash
+ * - Short/simple text (<50 chars) → gemini-2.5-flash-lite
+ */
+function selectModel(hasImage: boolean, lastUserMessage: string): string {
+  if (hasImage) return "openai/gpt-5-mini";
+  
+  const len = lastUserMessage.length;
+  
+  // Complex indicators: multi-step, deep reasoning keywords
+  const complexIndicators = [
+    "step by step", "explain why", "prove", "compare and contrast",
+    "analyze", "evaluate", "what's the difference", "how does",
+    "derive", "integrate", "differentiate", "solve the system",
+  ];
+  const isComplex = complexIndicators.some(ind => lastUserMessage.toLowerCase().includes(ind));
+  
+  if (isComplex || len > 150) return "openai/gpt-5-mini";
+  if (len < 50) return "google/gemini-2.5-flash-lite";
+  return "google/gemini-2.5-flash";
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -112,8 +137,13 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
 
     // Check if any message has image data
     const hasImage = messages.some((m: any) => m.image_data);
-    // Use flash for vision (multimodal), flash-lite for text-only
-    const model = "openai/gpt-5-mini";
+    
+    // Get the last user message text for complexity analysis
+    const lastUserMsg = [...messages].reverse().find((m: any) => m.role === "user");
+    const lastUserText = lastUserMsg?.content || "";
+    
+    // Dynamic model selection
+    const model = selectModel(hasImage, lastUserText);
 
     // Build API messages with multimodal format
     const apiMessages = messages.slice(-5).map((m: any) => {
@@ -138,6 +168,9 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
       return { role: m.role, content: m.content };
     });
 
+    // Adjust max_tokens based on model tier
+    const maxTokens = hasImage ? 1200 : model.includes("flash-lite") ? 300 : 500;
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -151,7 +184,7 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
           ...apiMessages,
         ],
         stream: true,
-        max_tokens: hasImage ? 1200 : 500,
+        max_tokens: maxTokens,
       }),
     });
 
