@@ -135,7 +135,7 @@ export default function UniversitiesPage() {
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
-  const { isPremium } = useSubscription();
+  
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   // Memoized roadmap handler
