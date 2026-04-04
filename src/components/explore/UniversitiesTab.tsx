@@ -27,6 +27,7 @@ const UniversityCard = memo(function UniversityCard({
       whileHover={{ y: -6 }}
     >
       <Card className="h-full group hover:shadow-brutal transition-all duration-300">
+        <div className="h-1.5 bg-coral" />
         <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
