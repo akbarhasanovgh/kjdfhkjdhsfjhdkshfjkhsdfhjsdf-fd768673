@@ -240,7 +240,7 @@ export function AppSidebar() {
               {profile?.avatar_url ? (
                 <AvatarImage src={profile.avatar_url} alt={profileName} />
               ) : null}
-              <AvatarFallback className="bg-accent text-accent-foreground font-black text-sm">
+              <AvatarFallback className="bg-primary text-primary-foreground font-black text-sm">
                 {profileInitial}
               </AvatarFallback>
             </Avatar>
