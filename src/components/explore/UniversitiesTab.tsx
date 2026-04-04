@@ -219,7 +219,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
           <>
             <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {visibleUniversities.map((uni, i) => (
-                <UniversityCard key={uni.id} uni={uni} index={i} isPremium={isPremium} onGetRoadmap={handleGetRoadmap} t={t} />
+                <UniversityCard key={uni.id} uni={uni} index={i} onGetRoadmap={handleGetRoadmap} t={t} />
               ))}
             </div>
             {hasMore && (
