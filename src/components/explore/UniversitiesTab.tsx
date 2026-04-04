@@ -78,20 +78,11 @@ const UniversityCard = memo(function UniversityCard({
             )}
           </div>
           <div className="flex flex-col gap-2 pt-2">
-            {isPremium ? (
               <Button size="sm" className="w-full group/btn" onClick={() => onGetRoadmap(uni.name)}>
                 <Sparkles className="h-4 w-4 mr-2" />
                 Roadmap olish
                 <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </Button>
-            ) : (
-              <Button size="sm" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" asChild>
-                <Link to="/pricing">
-                  <Crown className="h-4 w-4 mr-2" />
-                  ROADMAP OLISH
-                </Link>
-              </Button>
-            )}
             {uni.website && (
               <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground" asChild>
                 <a href={uni.website} target="_blank" rel="noopener noreferrer">
