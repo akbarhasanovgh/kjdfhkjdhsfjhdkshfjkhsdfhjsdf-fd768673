@@ -12,50 +12,50 @@
 @layer base {
   :root {
     /* ═══ Palette ═══
-       Red #DB1A1A · Snow #FFF6F6 · Sage #8CC7C4 · Deep Teal #2C687B
+       Navy #134686 · Red #ED3F27 · Gold #FEB21A · Cream #FDF4E3
     */
-    --background: 0 100% 99%;
-    --foreground: 195 47% 33%;
+    --background: 39 82% 94%;
+    --foreground: 217 75% 30%;
 
-    --card: 0 100% 100%;
-    --card-foreground: 195 47% 33%;
+    --card: 39 82% 96%;
+    --card-foreground: 217 75% 30%;
 
-    --popover: 0 100% 100%;
-    --popover-foreground: 195 47% 33%;
+    --popover: 39 82% 96%;
+    --popover-foreground: 217 75% 30%;
 
-    /* Deep Teal primary */
-    --primary: 195 47% 33%;
-    --primary-foreground: 0 100% 99%;
+    /* Navy primary */
+    --primary: 217 75% 30%;
+    --primary-foreground: 39 82% 94%;
 
-    /* Snow secondary */
-    --secondary: 0 100% 98%;
-    --secondary-foreground: 195 47% 33%;
+    /* Cream secondary */
+    --secondary: 39 70% 92%;
+    --secondary-foreground: 217 75% 30%;
 
-    --muted: 0 30% 96%;
-    --muted-foreground: 195 20% 45%;
+    --muted: 39 50% 90%;
+    --muted-foreground: 217 30% 45%;
 
     /* Red accent */
-    --accent: 0 78% 48%;
+    --accent: 7 84% 54%;
     --accent-foreground: 0 0% 100%;
 
     /* Brand palette */
-    --coral: 0 78% 48%;
-    --blue: 195 47% 33%;
-    --yellow: 0 100% 98%;
-    --pink: 0 78% 48%;
-    --green: 174 26% 66%;
+    --coral: 7 84% 54%;
+    --blue: 217 75% 30%;
+    --yellow: 42 99% 55%;
+    --pink: 7 84% 54%;
+    --green: 217 75% 40%;
 
-    /* Success = sage */
-    --success: 174 26% 56%;
-    --success-foreground: 0 0% 100%;
+    /* Success = gold */
+    --success: 42 99% 50%;
+    --success-foreground: 217 75% 20%;
 
     /* Destructive = red */
-    --destructive: 0 78% 48%;
+    --destructive: 7 84% 54%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 195 15% 85%;
-    --input: 195 15% 85%;
-    --ring: 195 47% 33%;
+    --border: 39 40% 82%;
+    --input: 39 40% 82%;
+    --ring: 217 75% 30%;
 
     --radius: 0.5rem;
 
