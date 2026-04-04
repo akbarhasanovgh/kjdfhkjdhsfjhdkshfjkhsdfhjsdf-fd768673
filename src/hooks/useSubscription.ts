@@ -113,11 +113,14 @@ export function useSubscription() {
       return usageEntry?.usage_count || 0;
     };
 
+    const aiUsed = getUsageForType("ai_requests");
+    const aiMax = tierLimits.ai_requests + (referralCount * 5);
+
     return {
-      ai_requests: { used: getUsageForType("ai_requests"), max: tierLimits.ai_requests + (referralCount * 5) },
+      ai_requests: { used: aiUsed, max: aiMax },
       notes_created: { used: getUsageForType("notes_created"), max: tierLimits.notes_created },
-      extracurricular_analysis: { used: getUsageForType("extracurricular_analysis"), max: tierLimits.extracurricular_analysis },
-      essay_analysis: { used: getUsageForType("essay_analysis"), max: tierLimits.essay_analysis },
+      extracurricular_analysis: { used: aiUsed, max: aiMax },
+      essay_analysis: { used: aiUsed, max: aiMax },
       boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created + referralCount },
     };
   };
