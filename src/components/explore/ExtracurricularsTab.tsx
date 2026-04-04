@@ -322,7 +322,6 @@ Please provide:
                               <Bot className="h-4 w-4" /> AI maslahat olish
                               <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                             </Button>
-                          )}
                         </CardContent>
                       </Card>
                     </motion.div>

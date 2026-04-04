@@ -338,7 +338,6 @@ export default function NotebookPage() {
                 <span className="hidden sm:inline">{isAnalyzing ? "Tahlil qilmoqda..." : "AI Tahlil"}</span>
                 <span className="sm:hidden">{isAnalyzing ? "..." : "Tahlil"}</span>
               </Button>
-            )}
 
             <Button
               variant="ghost"
