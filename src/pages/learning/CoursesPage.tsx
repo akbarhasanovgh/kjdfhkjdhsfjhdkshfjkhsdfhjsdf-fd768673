@@ -174,7 +174,7 @@ export default function CoursesPage() {
                         <div className="min-w-0 flex-1">
                           <p className={cn(
                             "text-sm font-bold truncate",
-                            activeVideo?.id === video.id && "text-accent"
+                            activeVideo?.id === video.id && "text-blue-brand"
                           )}>
                             {video.title}
                           </p>

@@ -228,7 +228,7 @@ export default function Advisor() {
                   <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
+                   <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
                 </div>
               </div>
               {user && <UsageBadge usageType="ai_requests" />}
