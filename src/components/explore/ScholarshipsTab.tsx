@@ -47,7 +47,6 @@ export default function ScholarshipsTab() {
   const { data: savedIds } = useSavedScholarships();
   const { mutate: toggleSave } = useSaveScholarship();
   const { tier } = useSubscription();
-  const isPremium = tier === "premium" || tier === "elite";
 
   const handleSave = (scholarshipId: string) => {
     if (!user) { toast.error(t("auth.signIn")); return; }
@@ -57,7 +56,6 @@ export default function ScholarshipsTab() {
   };
 
   const handleGetAIAdvice = (scholarship: Scholarship) => {
-    if (!isPremium) { toast.error("Upgrade to Premium or Elite to get AI advice on scholarships!"); return; }
     const hiddenContext = `You are a scholarship application expert and counselor. The student is interested in this scholarship and needs your detailed guidance.
 
 SCHOLARSHIP DETAILS:
@@ -177,16 +175,10 @@ ENGAGEMENT RULES:
                             </a>
                           </Button>
                         )}
-                        {isPremium ? (
-                          <Button size="sm" className="w-full group/btn" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
+                        <Button size="sm" className="w-full group/btn" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
                             <Bot className="h-4 w-4 mr-2" />AI MASLAHAT OLISH
                             <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                           </Button>
-                        ) : (
-                          <Button variant="outline" size="sm" className="w-full border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground" asChild>
-                            <Link to="/pricing"><Crown className="h-4 w-4 mr-2" />AI MASLAHAT</Link>
-                          </Button>
-                        )}
                       </div>
                     </CardContent>
                   </Card>

@@ -38,7 +38,7 @@ export default function NotebookPage() {
   const [showAnalysis, setShowAnalysis] = useState(false);
   const analysisRef = useRef<HTMLDivElement>(null);
 
-  const isPremium = tier === "premium" || tier === "elite";
+  
 
   useEffect(() => {
     if (currentNotebook) {
@@ -84,10 +84,6 @@ export default function NotebookPage() {
   };
 
   const handleAnalyseEssay = useCallback(async () => {
-    if (!isPremium) {
-      toast.error("Insho tahlili Premium funksiya. Tahlil uchun obuna oling!");
-      return;
-    }
     if (!content || content.trim().length < 100) {
       toast.error("Avval inshongizni yozing (kamida 100 belgi)");
       return;
@@ -200,7 +196,7 @@ export default function NotebookPage() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [content, title, isPremium]);
+  }, [content, title]);
 
   // Auto-scroll analysis panel
   useEffect(() => {
@@ -327,8 +323,7 @@ export default function NotebookPage() {
           />
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {isPremium ? (
-              <Button
+            <Button
                 variant="outline"
                 size="sm"
                 className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
@@ -343,17 +338,6 @@ export default function NotebookPage() {
                 <span className="hidden sm:inline">{isAnalyzing ? "Tahlil qilmoqda..." : "AI Tahlil"}</span>
                 <span className="sm:hidden">{isAnalyzing ? "..." : "Tahlil"}</span>
               </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand/10 font-bold uppercase"
-                onClick={() => navigate("/pricing")}
-              >
-                <Crown className="h-4 w-4" />
-                <span className="hidden sm:inline">OBUNA BO'LISH</span>
-              </Button>
-            )}
 
             <Button
               variant="ghost"
