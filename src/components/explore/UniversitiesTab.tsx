@@ -108,7 +108,7 @@ export default function UniversitiesTab() {
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
-  const { isPremium } = useSubscription();
+  
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const handleGetRoadmap = useCallback((universityName: string) => {
