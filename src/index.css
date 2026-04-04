@@ -154,7 +154,7 @@
   }
 
   ::selection {
-    background: hsl(var(--foreground) / 0.15);
+    background: hsl(187 58% 54% / 0.2);
     color: inherit;
   }
 }
