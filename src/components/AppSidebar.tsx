@@ -236,7 +236,7 @@ export function AppSidebar() {
               collapsed && "justify-center p-3"
             )}
           >
-            <Avatar className="h-10 w-10 border-2 border-foreground shrink-0">
+            <Avatar className="h-10 w-10 border-2 border-primary shrink-0">
               {profile?.avatar_url ? (
                 <AvatarImage src={profile.avatar_url} alt={profileName} />
               ) : null}
