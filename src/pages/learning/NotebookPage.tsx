@@ -197,7 +197,7 @@ export default function NotebookPage() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [content, title, isPremium]);
+  }, [content, title]);
 
   // Auto-scroll analysis panel
   useEffect(() => {
