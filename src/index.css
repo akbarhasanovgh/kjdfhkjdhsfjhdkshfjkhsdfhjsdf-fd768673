@@ -30,24 +30,24 @@
     --muted: 0 0% 94%;
     --muted-foreground: 0 0% 40%;
 
-    --accent: 25 95% 53%;
+    --accent: 0 0% 0%;
     --accent-foreground: 0 0% 100%;
 
-    --coral: 25 95% 53%;
-    --blue: 210 85% 55%;
-    --yellow: 45 90% 55%;
-    --pink: 350 80% 60%;
-    --green: 160 70% 42%;
+    --coral: 0 0% 0%;
+    --blue: 0 0% 0%;
+    --yellow: 0 0% 0%;
+    --pink: 0 0% 0%;
+    --green: 0 0% 0%;
 
-    --success: 25 95% 53%;
+    --success: 0 0% 0%;
     --success-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 0% 20%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 0 0% 85%;
     --input: 0 0% 85%;
-    --ring: 25 95% 53%;
+    --ring: 0 0% 0%;
 
     --radius: 0.5rem;
 
