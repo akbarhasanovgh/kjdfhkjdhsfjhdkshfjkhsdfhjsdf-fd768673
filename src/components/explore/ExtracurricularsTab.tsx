@@ -56,7 +56,7 @@ export default function ExtracurricularsTab() {
 
   const limits = getLimits();
   const canAnalyze = canPerformAction("extracurricular_analysis");
-  const isPremium = tier === "premium" || tier === "elite";
+  
 
   const handleGetAIAdvice = (activityName: string, activityDescription: string | null, difficulty: string | null, impactLevel: string | null, timeCommitment: string | null) => {
     if (!isPremium) { toast.error("AI maslahat olish uchun Premium yoki Elite rejaga o'ting!"); return; }
