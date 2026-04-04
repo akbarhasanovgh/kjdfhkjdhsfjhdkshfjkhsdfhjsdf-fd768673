@@ -89,13 +89,13 @@ function MobileBottomNavComponent() {
                   <Avatar className={cn(
                     "h-10 w-10 transition-all duration-200",
                     active 
-                      ? "border-2 border-foreground ring-2 ring-coral/40" 
+                      ? "border-2 border-primary ring-2 ring-primary/30" 
                       : "border border-foreground/20"
                   )}>
                     {profile?.avatar_url ? (
                       <AvatarImage src={profile.avatar_url} alt={profileName} />
                     ) : null}
-                    <AvatarFallback className="bg-coral text-background font-black text-xs">
+                    <AvatarFallback className="bg-primary text-primary-foreground font-black text-xs">
                       {profileInitial}
                     </AvatarFallback>
                   </Avatar>

@@ -89,7 +89,7 @@ export function AppSidebar() {
                 "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
                 "transition-all duration-200 ease-out",
                 active 
-                  ? "bg-foreground text-background font-black" 
+                  ? "bg-primary text-primary-foreground font-black" 
                   : "text-foreground/70 hover:text-foreground hover:bg-secondary"
               )}
             >
@@ -97,7 +97,7 @@ export function AppSidebar() {
               {active && (
                 <motion.div 
                   layoutId="activeIndicator"
-                  className="absolute left-0 top-0 bottom-0 w-1 bg-accent"
+                  className="absolute left-0 top-0 bottom-0 w-1 bg-pink-brand"
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
@@ -236,11 +236,11 @@ export function AppSidebar() {
               collapsed && "justify-center p-3"
             )}
           >
-            <Avatar className="h-10 w-10 border-2 border-foreground shrink-0">
+            <Avatar className="h-10 w-10 border-2 border-primary shrink-0">
               {profile?.avatar_url ? (
                 <AvatarImage src={profile.avatar_url} alt={profileName} />
               ) : null}
-              <AvatarFallback className="bg-accent text-accent-foreground font-black text-sm">
+              <AvatarFallback className="bg-primary text-primary-foreground font-black text-sm">
                 {profileInitial}
               </AvatarFallback>
             </Avatar>

@@ -509,8 +509,8 @@ export default function Index() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding-sm sm:section-padding bg-foreground text-background relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 blur-[120px] pointer-events-none" />
+      <section className="section-padding-sm sm:section-padding bg-primary text-primary-foreground relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-pink-brand/30 blur-[120px] pointer-events-none" />
         <div className="container px-4 sm:px-6">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -520,22 +520,22 @@ export default function Index() {
             className="max-w-4xl mx-auto text-center">
             
             <div className="w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center mx-auto mb-6 sm:mb-10">
-              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain dark:invert-0 invert" />
+              <img src={edupathLogo} alt="EduPath" className="w-10 h-10 sm:w-16 sm:h-16 object-contain brightness-0 invert" />
             </div>
-            <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-background">
+            <h2 className="text-title sm:text-headline mb-5 sm:mb-8 text-white">
               {tx.cta_heading_line1 || "O'Z UNIVERSITETINGIZNI"}
               <br />
               <span className="text-primary-foreground">{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
             </h2>
-            <p className="text-sm sm:text-lg text-background/70 mb-8 sm:mb-12 max-w-xl mx-auto">
+            <p className="text-sm sm:text-lg text-white/70 mb-8 sm:mb-12 max-w-xl mx-auto">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <Button
                   size="lg"
-                  className="bg-background text-foreground border-2 border-background hover:bg-transparent hover:text-background w-full sm:w-auto shadow-brutal">
-                  
+                  className="bg-white text-primary border-2 border-white hover:bg-white/90 w-full sm:w-auto shadow-lg font-black">
+                
                   {tx.cta_primary || "Boshlash"}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
@@ -544,8 +544,8 @@ export default function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-2 border-background text-background hover:bg-background hover:text-foreground w-full sm:w-auto">
-                  
+                  className="border-2 border-white/50 text-white hover:bg-white hover:text-primary w-full sm:w-auto">
+                
                   {tx.cta_secondary || "Obuna rejalarini ko'rish"}
                 </Button>
               </Link>

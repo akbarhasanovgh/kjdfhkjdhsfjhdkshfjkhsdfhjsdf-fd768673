@@ -9,14 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-foreground text-background border-2 border-foreground hover:bg-transparent hover:text-foreground",
-        destructive: "bg-destructive text-destructive-foreground border-2 border-destructive hover:bg-transparent hover:text-destructive",
-        outline: "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
+        default: "bg-primary text-primary-foreground border-2 border-primary hover:bg-primary/90 hover:shadow-md",
+        destructive: "bg-destructive text-destructive-foreground border-2 border-destructive hover:bg-destructive/90",
+        outline: "border-2 border-border bg-transparent text-foreground hover:bg-secondary hover:border-foreground/30",
         secondary: "bg-secondary text-secondary-foreground border-2 border-secondary hover:bg-secondary/80",
         ghost: "hover:bg-secondary hover:text-foreground border-2 border-transparent",
-        link: "text-foreground underline-offset-4 hover:underline border-none",
-        coral: "bg-coral text-white border-2 border-coral hover:bg-transparent hover:text-coral",
-        blue: "bg-blue-brand text-white border-2 border-blue-brand hover:bg-transparent hover:text-blue-brand",
+        link: "text-primary underline-offset-4 hover:underline border-none",
+        coral: "bg-coral text-white border-2 border-coral hover:bg-coral/90 hover:shadow-md",
+        blue: "bg-blue-brand text-white border-2 border-blue-brand hover:bg-blue-brand/90 hover:shadow-md",
       },
       size: {
         default: "h-11 px-6 py-2",
