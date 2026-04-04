@@ -11,7 +11,7 @@
 
 @layer base {
   :root {
-    /* Pure Black & White */
+    /* Pure Black & White — High Contrast */
     --background: 0 0% 100%;
     --foreground: 0 0% 0%;
 
@@ -28,7 +28,7 @@
     --secondary-foreground: 0 0% 0%;
 
     --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 40%;
+    --muted-foreground: 0 0% 30%;
 
     --accent: 0 0% 0%;
     --accent-foreground: 0 0% 100%;
@@ -45,20 +45,20 @@
     --destructive: 0 0% 20%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 85%;
-    --input: 0 0% 85%;
+    --border: 0 0% 80%;
+    --input: 0 0% 80%;
     --ring: 0 0% 0%;
 
     --radius: 0.5rem;
 
     --font-display: 'Inter', sans-serif;
 
-    --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.04);
-    --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.06);
-    --shadow-md: 0 4px 12px -2px hsla(0, 0%, 0%, 0.08);
-    --shadow-lg: 0 12px 24px -4px hsla(0, 0%, 0%, 0.12);
-    --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.16);
-    --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.24);
+    --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.06);
+    --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.08);
+    --shadow-md: 0 4px 12px -2px hsla(0, 0%, 0%, 0.12);
+    --shadow-lg: 0 12px 24px -4px hsla(0, 0%, 0%, 0.16);
+    --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.2);
+    --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.28);
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 0%;
@@ -66,7 +66,7 @@
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 96%;
     --sidebar-accent-foreground: 0 0% 0%;
-    --sidebar-border: 0 0% 90%;
+    --sidebar-border: 0 0% 88%;
     --sidebar-ring: 0 0% 0%;
   }
 
