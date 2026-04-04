@@ -240,7 +240,7 @@ export default function NotebookPage() {
             <Button
               onClick={handleCreate}
               disabled={creating}
-              className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+              className="gap-2 bg-yellow-brand text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Yangi insho
