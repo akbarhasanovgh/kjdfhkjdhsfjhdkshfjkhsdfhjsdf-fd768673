@@ -112,10 +112,6 @@ export default function UniversitiesTab() {
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const handleGetRoadmap = useCallback((universityName: string) => {
-    if (!isPremium) {
-      toast.error("Roadmap olish uchun Premium yoki Elite obunasi kerak!");
-      return;
-    }
     const systemPrompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
 
 1. UNIVERSITY OVERVIEW: Key facts about ${universityName} including acceptance rate, what they look for in applicants, and unique aspects of their admissions process.
