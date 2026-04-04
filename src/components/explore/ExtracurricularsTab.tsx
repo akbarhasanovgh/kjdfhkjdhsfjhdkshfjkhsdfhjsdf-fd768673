@@ -197,10 +197,10 @@ Please provide:
     <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
       <Tabs defaultValue="analyze" className="w-full">
         <TabsList className="mb-6 sm:mb-8 w-full sm:w-auto grid grid-cols-2 sm:flex bg-transparent border-2 border-foreground p-1">
-          <TabsTrigger value="analyze" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
+          <TabsTrigger value="analyze" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-coral data-[state=active]:text-white">
             <Bot className="h-4 w-4" />{t("extracurriculars.aiAnalysis")}
           </TabsTrigger>
-          <TabsTrigger value="ideas" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
+          <TabsTrigger value="ideas" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-coral data-[state=active]:text-white">
             <Lightbulb className="h-4 w-4" />{t("extracurriculars.activityIdeas")}
           </TabsTrigger>
         </TabsList>
