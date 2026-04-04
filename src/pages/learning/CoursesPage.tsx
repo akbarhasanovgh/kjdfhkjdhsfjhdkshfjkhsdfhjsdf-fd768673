@@ -156,13 +156,13 @@ export default function CoursesPage() {
                         className={cn(
                           "w-full text-left p-3 flex items-start gap-3 transition-colors",
                           "hover:bg-secondary",
-                          activeVideo?.id === video.id && "bg-accent/10 border-l-4 border-accent"
+                          activeVideo?.id === video.id && "bg-blue-brand/10 border-l-4 border-blue-brand"
                         )}
                       >
                         <span className={cn(
                           "w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5",
                           activeVideo?.id === video.id
-                            ? "bg-accent text-accent-foreground"
+                            ? "bg-blue-brand text-white"
                             : "bg-secondary text-muted-foreground"
                         )}>
                           {activeVideo?.id === video.id ? (
@@ -174,7 +174,7 @@ export default function CoursesPage() {
                         <div className="min-w-0 flex-1">
                           <p className={cn(
                             "text-sm font-bold truncate",
-                            activeVideo?.id === video.id && "text-accent"
+                            activeVideo?.id === video.id && "text-blue-brand"
                           )}>
                             {video.title}
                           </p>
@@ -263,6 +263,7 @@ export default function CoursesPage() {
                     className="w-full text-left"
                   >
                     <Card className="overflow-hidden border-2 border-foreground hover:shadow-brutal transition-all duration-300 group cursor-pointer h-full">
+                      <div className="h-1.5 bg-blue-brand" />
                       {/* Thumbnail */}
                       {course.thumbnail_url ? (
                         <div className="aspect-video overflow-hidden border-b-2 border-foreground">

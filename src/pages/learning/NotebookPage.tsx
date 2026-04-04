@@ -240,7 +240,7 @@ export default function NotebookPage() {
             <Button
               onClick={handleCreate}
               disabled={creating}
-              className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+              className="gap-2 bg-yellow-brand text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Yangi insho
@@ -255,8 +255,8 @@ export default function NotebookPage() {
               animate={{ opacity: 1, y: 0 }}
               className="text-center py-16"
             >
-              <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
-                <PenTool className="h-8 w-8 text-muted-foreground" />
+              <div className="w-16 h-16 bg-yellow-brand border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
+                <PenTool className="h-8 w-8 text-foreground" />
               </div>
               <p className="text-lg font-black uppercase tracking-tight mb-2">Hali insho yo'q</p>
               <p className="text-sm text-muted-foreground mb-6 font-medium">Birinchi inshongizni yozing!</p>
@@ -275,7 +275,7 @@ export default function NotebookPage() {
                 <div
                   key={note.id}
                   onClick={() => navigate(`/learning/notebook/${note.id}`)}
-                  className="p-4 border-2 border-foreground/10 hover:border-foreground cursor-pointer transition-all bg-background hover:bg-secondary/50 flex items-center justify-between gap-4"
+                  className="p-4 border-2 border-foreground/10 hover:border-yellow-brand cursor-pointer transition-all bg-background hover:bg-yellow-brand/5 flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-sm truncate">{note.title}</p>

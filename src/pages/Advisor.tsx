@@ -228,7 +228,7 @@ export default function Advisor() {
                   <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
+                   <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
                 </div>
               </div>
               {user && <UsageBadge usageType="ai_requests" />}
@@ -245,8 +245,8 @@ export default function Advisor() {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center py-16 sm:py-24"
               >
-                <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                  <Brain className="w-10 h-10 opacity-50" />
+                <div className="w-20 h-20 bg-pink-brand/10 flex items-center justify-center mx-auto mb-6">
+                  <Brain className="w-10 h-10 text-pink-brand opacity-70" />
                 </div>
                 <h2 className="text-xl font-bold uppercase tracking-tight mb-2">
                   {t("advisor.emptyState")}
@@ -311,7 +311,7 @@ export default function Advisor() {
                       className="absolute -bottom-3 right-4"
                     >
                       {savedMessages.has(i) ? (
-                        <div className="flex items-center gap-1 text-xs bg-accent text-accent-foreground px-3 py-1.5 font-bold uppercase tracking-wide">
+                        <div className="flex items-center gap-1 text-xs bg-pink-brand text-white px-3 py-1.5 font-bold uppercase tracking-wide">
                           <Bookmark className="h-3 w-3 fill-current" />
                           Saved
                         </div>
