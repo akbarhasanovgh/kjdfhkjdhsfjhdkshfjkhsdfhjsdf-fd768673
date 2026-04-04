@@ -11,43 +11,51 @@
 
 @layer base {
   :root {
-    /* Pure Black & White — High Contrast */
+    /* ═══ Vibrant Palette ═══
+       Teal #3EC1D3 · Cream #F6F7D7 · Orange #FF9A00 · Pink #FF165D
+    */
     --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
+    --foreground: 220 20% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
+    --card-foreground: 220 20% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
+    --popover-foreground: 220 20% 10%;
 
-    --primary: 0 0% 0%;
+    /* Teal primary */
+    --primary: 187 58% 54%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 0%;
+    /* Cream secondary */
+    --secondary: 62 62% 93%;
+    --secondary-foreground: 220 20% 10%;
 
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 30%;
+    --muted: 62 30% 95%;
+    --muted-foreground: 220 10% 40%;
 
-    --accent: 0 0% 0%;
+    /* Orange accent */
+    --accent: 36 100% 50%;
     --accent-foreground: 0 0% 100%;
 
-    --coral: 0 0% 0%;
-    --blue: 0 0% 0%;
-    --yellow: 0 0% 0%;
-    --pink: 0 0% 0%;
-    --green: 0 0% 0%;
+    /* Brand palette */
+    --coral: 36 100% 50%;
+    --blue: 187 58% 54%;
+    --yellow: 62 62% 91%;
+    --pink: 342 100% 54%;
+    --green: 187 58% 40%;
 
-    --success: 0 0% 0%;
+    /* Success = teal variant */
+    --success: 187 58% 44%;
     --success-foreground: 0 0% 100%;
 
-    --destructive: 0 0% 20%;
+    /* Destructive = hot pink */
+    --destructive: 342 100% 54%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 80%;
-    --input: 0 0% 80%;
-    --ring: 0 0% 0%;
+    --border: 220 10% 88%;
+    --input: 220 10% 88%;
+    --ring: 187 58% 54%;
 
     --radius: 0.5rem;
 
