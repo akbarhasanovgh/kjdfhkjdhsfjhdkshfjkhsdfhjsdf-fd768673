@@ -209,10 +209,10 @@ Please provide:
           <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Usage Card */}
             <motion.div className="lg:col-span-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="border-2 border-blue-brand bg-blue-brand/10">
+              <Card className="border-2 border-coral bg-coral/10">
                 <CardContent className="py-4 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 flex items-center justify-center bg-blue-brand">
+                    <div className="w-12 h-12 flex items-center justify-center bg-coral">
                       <Sparkles className="h-6 w-6 text-white" />
                     </div>
                     <div>
