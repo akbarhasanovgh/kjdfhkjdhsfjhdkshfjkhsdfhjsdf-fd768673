@@ -162,7 +162,7 @@ export default function CoursesPage() {
                         <span className={cn(
                           "w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5",
                           activeVideo?.id === video.id
-                            ? "bg-accent text-accent-foreground"
+                            ? "bg-blue-brand text-white"
                             : "bg-secondary text-muted-foreground"
                         )}>
                           {activeVideo?.id === video.id ? (
