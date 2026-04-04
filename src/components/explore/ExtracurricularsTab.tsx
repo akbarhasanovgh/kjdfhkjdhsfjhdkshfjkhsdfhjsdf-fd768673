@@ -208,24 +208,19 @@ Please provide:
           <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Usage Card */}
             <motion.div className="lg:col-span-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className={cn("border-2", tier === "free" ? "border-yellow-brand bg-yellow-brand/10" : "border-blue-brand bg-blue-brand/10")}>
+              <Card className="border-2 border-blue-brand bg-blue-brand/10">
                 <CardContent className="py-4 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className={cn("w-12 h-12 flex items-center justify-center", tier === "free" ? "bg-yellow-brand" : "bg-blue-brand")}>
-                      {tier === "free" ? <Lock className="h-6 w-6 text-foreground" /> : <Crown className="h-6 w-6 text-white" />}
+                    <div className="w-12 h-12 flex items-center justify-center bg-blue-brand">
+                      <Sparkles className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <p className="font-bold uppercase tracking-tight">{limits.extracurricular_analysis.used}/{limits.extracurricular_analysis.max} tahlil ishlatildi</p>
+                      <p className="font-bold uppercase tracking-tight">{limits.ai_requests.used}/{limits.ai_requests.max} AI so'rov ishlatildi</p>
                       <p className="text-sm text-muted-foreground">
-                        {tier === "free" ? "Ko'proq imkoniyatlar uchun obuna oling!" : tier === "premium" ? "Premium: oyiga 3 ta" : "Elite: oyiga 10 ta"}
+                        Barcha AI funksiyalar uchun yagona limit
                       </p>
                     </div>
                   </div>
-                  {tier === "free" && (
-                    <Link to="/pricing">
-                      <Button variant="outline" className="gap-2"><Crown className="h-4 w-4" /> OBUNA</Button>
-                    </Link>
-                  )}
                 </CardContent>
               </Card>
             </motion.div>
