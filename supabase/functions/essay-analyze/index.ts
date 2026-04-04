@@ -169,7 +169,7 @@ Give 2 concrete exercises to improve writing skills.`;
     // Increment usage after successful response
     await serviceClient.rpc("increment_usage", {
       target_user_id: userId,
-      limit_type: "essay_analysis",
+      limit_type: "ai_requests",
     });
 
     return new Response(response.body, {
