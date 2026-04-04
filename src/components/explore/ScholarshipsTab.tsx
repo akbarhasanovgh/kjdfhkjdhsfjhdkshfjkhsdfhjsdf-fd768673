@@ -156,7 +156,7 @@ ENGAGEMENT RULES:
                       <div className="flex flex-wrap gap-2">
                         {scholarship.amount_text && <Badge className="bg-green-brand text-white gap-1"><DollarSign className="h-3 w-3" />{scholarship.amount_text}</Badge>}
                         {scholarship.deadline && <Badge variant="outline" className="gap-1"><Calendar className="h-3 w-3" />{format(new Date(scholarship.deadline), "MMM d, yyyy")}</Badge>}
-                        {scholarship.is_recurring && <Badge className="bg-accent text-white">Full Funding</Badge>}
+                        {scholarship.is_recurring && <Badge className="bg-coral text-white">Full Funding</Badge>}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {scholarship.countries?.slice(0, 3).map((c) => <Badge key={c} variant="secondary" className="text-xs gap-1"><MapPin className="h-2.5 w-2.5" />{c}</Badge>)}
