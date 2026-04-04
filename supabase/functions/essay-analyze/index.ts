@@ -48,10 +48,10 @@ serve(async (req) => {
       .eq("user_id", userId)
       .single();
 
-    // Check essay_analysis usage limit (free=1, premium=5, elite=10 per month)
+    // Unified AI usage limit
     const { data: canUse } = await serviceClient.rpc("check_usage_limit", {
       target_user_id: userId,
-      limit_type: "essay_analysis",
+      limit_type: "ai_requests",
     });
 
     if (canUse === false) {
