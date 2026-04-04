@@ -355,7 +355,7 @@ export default function MockTestsPage() {
       {premiumDialog}
       <div className="min-h-screen">
         {/* Header */}
-        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
+        <div className="bg-coral border-b-2 border-foreground text-white">
           <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -365,7 +365,7 @@ export default function MockTestsPage() {
             >
               <div className="flex items-start gap-4">
                  <div className="w-16 h-16 bg-white border-2 border-foreground flex items-center justify-center shrink-0">
-                   <FileText className="h-8 w-8 text-accent" />
+                   <FileText className="h-8 w-8 text-coral" />
                 </div>
                 <div>
                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight">{pt("title", "Testlar")}</h1>
