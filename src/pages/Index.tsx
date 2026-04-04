@@ -509,8 +509,8 @@ export default function Index() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding-sm sm:section-padding bg-foreground text-background relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 blur-[120px] pointer-events-none" />
+      <section className="section-padding-sm sm:section-padding bg-primary text-primary-foreground relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-pink-brand/30 blur-[120px] pointer-events-none" />
         <div className="container px-4 sm:px-6">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
