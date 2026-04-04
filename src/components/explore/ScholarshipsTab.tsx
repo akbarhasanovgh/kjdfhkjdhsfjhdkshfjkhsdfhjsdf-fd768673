@@ -139,6 +139,7 @@ ENGAGEMENT RULES:
               return (
                 <motion.div key={scholarship.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.4 }} whileHover={{ y: -6 }}>
                   <Card className="h-full group hover:shadow-brutal transition-all duration-300">
+                    <div className="h-1.5 bg-coral" />
                     <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
