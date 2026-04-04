@@ -103,7 +103,7 @@ export default function LearnPage() {
                       )}>
                         <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
                       </div>
-                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-blue-brand transition-colors">
+                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-green-brand transition-colors">
                         {section.title}
                       </h3>
                       <p className="text-sm text-muted-foreground mb-4">
