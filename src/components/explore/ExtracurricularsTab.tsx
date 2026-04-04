@@ -231,7 +231,7 @@ Please provide:
               <Card className="h-full">
                 <CardHeader className="border-b-2 border-foreground">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-brand flex items-center justify-center"><GraduationCap className="h-5 w-5 text-white" /></div>
+                    <div className="w-10 h-10 bg-coral flex items-center justify-center"><GraduationCap className="h-5 w-5 text-white" /></div>
                     <div>
                       <CardTitle className="text-lg font-bold uppercase tracking-tight">{t("extracurriculars.yourActivities")}</CardTitle>
                       <CardDescription className="text-sm">{t("extracurriculars.listActivities")}</CardDescription>
