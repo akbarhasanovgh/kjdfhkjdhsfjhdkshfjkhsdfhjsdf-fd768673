@@ -172,8 +172,8 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
       return { role: m.role, content: m.content };
     });
 
-    // Adjust max_tokens based on model tier
-    const maxTokens = hasImage ? 1200 : model.includes("flash-lite") ? 300 : 500;
+    // Generous max_tokens for complete responses
+    const maxTokens = hasImage ? 4096 : 4096;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
