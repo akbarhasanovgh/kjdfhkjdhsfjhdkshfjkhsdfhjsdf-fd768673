@@ -78,10 +78,6 @@ export default function MockTestsPage() {
   const { questions: cbQuestions, progress: cbProgress, fetchQuestions: cbFetch, reset: cbReset } = useCBQuestionsWithProgress();
 
   const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
-    if (!canAccessMockTests) {
-      setShowPremiumDialog(true);
-      return;
-    }
     setCbTest(test);
     setCbDomainName(domainName);
     cbFetch(test, domainId, cbDifficulty);

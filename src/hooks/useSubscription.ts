@@ -133,7 +133,7 @@ export function useSubscription() {
     return limits[actionType].used < limits[actionType].max;
   };
 
-  const canAccessMockTests = tier === "premium" || tier === "elite";
+  const canAccessMockTests = true; // Free for all users
   const canAccessCodeCompiler = tier === "premium" || tier === "elite";
   const canAccessDeepAnalysis = tier === "premium" || tier === "elite";
   const canAccessPremiumBlogs = tier === "premium" || tier === "elite";
