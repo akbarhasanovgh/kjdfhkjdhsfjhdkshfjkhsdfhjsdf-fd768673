@@ -37,7 +37,7 @@ export default function ExplorePage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Consistent orange header — same as all other pages */}
-        <div className="bg-coral border-b-2 border-foreground text-white">
+        <div className="bg-primary border-b-2 border-primary text-primary-foreground">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
