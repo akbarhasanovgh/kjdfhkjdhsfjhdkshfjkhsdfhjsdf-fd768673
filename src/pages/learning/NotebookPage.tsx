@@ -84,9 +84,6 @@ export default function NotebookPage() {
   };
 
   const handleAnalyseEssay = useCallback(async () => {
-    if (!isPremium) {
-      toast.error("Insho tahlili Premium funksiya. Tahlil uchun obuna oling!");
-      return;
     }
     if (!content || content.trim().length < 100) {
       toast.error("Avval inshongizni yozing (kamida 100 belgi)");
