@@ -275,7 +275,7 @@ export default function NotebookPage() {
                 <div
                   key={note.id}
                   onClick={() => navigate(`/learning/notebook/${note.id}`)}
-                  className="p-4 border-2 border-foreground/10 hover:border-foreground cursor-pointer transition-all bg-background hover:bg-secondary/50 flex items-center justify-between gap-4"
+                  className="p-4 border-2 border-foreground/10 hover:border-yellow-brand cursor-pointer transition-all bg-background hover:bg-yellow-brand/5 flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-sm truncate">{note.title}</p>
