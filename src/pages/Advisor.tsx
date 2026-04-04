@@ -213,7 +213,7 @@ export default function Advisor() {
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-4rem)] flex flex-col">
         {/* Header — consistent accent color instead of jarring black */}
-        <div className="border-b-2 border-foreground bg-accent text-accent-foreground">
+        <div className="border-b-2 border-foreground bg-pink-brand text-white">
           <div className="container max-w-4xl py-6 sm:py-8 px-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -222,7 +222,7 @@ export default function Advisor() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center">
-                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-accent" />
+                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-pink-brand" />
                 </div>
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">

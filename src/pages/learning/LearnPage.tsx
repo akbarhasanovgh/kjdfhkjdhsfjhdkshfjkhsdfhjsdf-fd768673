@@ -32,16 +32,16 @@ export default function LearnPage() {
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
-      color: "bg-accent",
-      accent: "border-accent",
+      color: "bg-yellow-brand",
+      accent: "border-yellow-brand",
     },
     {
       title: pt("courses", "Kurslar"),
       description: "YouTube playlistlardan tuzilgan video darslar",
       icon: BookOpen,
       to: "/learning/courses",
-      color: "bg-accent",
-      accent: "border-accent",
+      color: "bg-blue-brand",
+      accent: "border-blue-brand",
     },
   ];
 
