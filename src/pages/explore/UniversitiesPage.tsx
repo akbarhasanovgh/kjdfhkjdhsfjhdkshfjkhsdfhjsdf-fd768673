@@ -317,7 +317,6 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                 key={uni.id}
                 uni={uni}
                 index={i}
-                isPremium={isPremium}
                 onGetRoadmap={handleGetRoadmap}
                 t={t} />
 
