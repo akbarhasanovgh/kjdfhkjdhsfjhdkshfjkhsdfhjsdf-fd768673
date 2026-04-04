@@ -17,8 +17,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 
 const UniversityCard = memo(function UniversityCard({
-  uni, index, isPremium, onGetRoadmap, t
-}: { uni: University; index: number; isPremium: boolean; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
+  uni, index, onGetRoadmap, t
+}: { uni: University; index: number; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -78,20 +78,11 @@ const UniversityCard = memo(function UniversityCard({
             )}
           </div>
           <div className="flex flex-col gap-2 pt-2">
-            {isPremium ? (
               <Button size="sm" className="w-full group/btn" onClick={() => onGetRoadmap(uni.name)}>
                 <Sparkles className="h-4 w-4 mr-2" />
                 Roadmap olish
                 <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </Button>
-            ) : (
-              <Button size="sm" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" asChild>
-                <Link to="/pricing">
-                  <Crown className="h-4 w-4 mr-2" />
-                  ROADMAP OLISH
-                </Link>
-              </Button>
-            )}
             {uni.website && (
               <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground" asChild>
                 <a href={uni.website} target="_blank" rel="noopener noreferrer">
@@ -117,14 +108,10 @@ export default function UniversitiesTab() {
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
-  const { isPremium } = useSubscription();
+  
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const handleGetRoadmap = useCallback((universityName: string) => {
-    if (!isPremium) {
-      toast.error("Roadmap olish uchun Premium yoki Elite obunasi kerak!");
-      return;
-    }
     const systemPrompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
 
 1. UNIVERSITY OVERVIEW: Key facts about ${universityName} including acceptance rate, what they look for in applicants, and unique aspects of their admissions process.
@@ -146,7 +133,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
 
     const displayMessage = `Create a personalized roadmap for ${universityName}`;
     navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
-  }, [isPremium, navigate]);
+  }, [navigate]);
 
   const { data: universities, isLoading } = useUniversities({ country: country || undefined });
   const debouncedSearch = useDebounce(search, 200);
@@ -232,7 +219,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
           <>
             <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {visibleUniversities.map((uni, i) => (
-                <UniversityCard key={uni.id} uni={uni} index={i} isPremium={isPremium} onGetRoadmap={handleGetRoadmap} t={t} />
+                <UniversityCard key={uni.id} uni={uni} index={i} onGetRoadmap={handleGetRoadmap} t={t} />
               ))}
             </div>
             {hasMore && (
