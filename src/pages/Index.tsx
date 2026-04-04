@@ -544,8 +544,8 @@ export default function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-2 border-background text-background hover:bg-background hover:text-foreground w-full sm:w-auto">
-                  
+                  className="border-2 border-white/50 text-white hover:bg-white hover:text-primary w-full sm:w-auto">
+                
                   {tx.cta_secondary || "Obuna rejalarini ko'rish"}
                 </Button>
               </Link>

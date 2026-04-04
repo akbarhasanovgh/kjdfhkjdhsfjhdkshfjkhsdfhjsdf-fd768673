@@ -95,7 +95,7 @@ function MobileBottomNavComponent() {
                     {profile?.avatar_url ? (
                       <AvatarImage src={profile.avatar_url} alt={profileName} />
                     ) : null}
-                    <AvatarFallback className="bg-coral text-background font-black text-xs">
+                    <AvatarFallback className="bg-primary text-primary-foreground font-black text-xs">
                       {profileInitial}
                     </AvatarFallback>
                   </Avatar>
