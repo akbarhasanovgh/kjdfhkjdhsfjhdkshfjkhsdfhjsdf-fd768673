@@ -301,6 +301,7 @@ Please provide:
                   {ideas?.map((idea, i) => (
                     <motion.div key={idea.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.3) }} whileHover={{ y: -4 }}>
                       <Card className="h-full hover:shadow-brutal transition-all duration-300">
+                        <div className="h-1.5 bg-coral" />
                         <CardHeader className="pb-3 border-b-2 border-foreground/10">
                           <CardTitle className="text-base font-bold uppercase tracking-tight">{idea.name}</CardTitle>
                         </CardHeader>
