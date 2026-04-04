@@ -68,14 +68,14 @@
     --shadow-xl: 0 20px 40px -8px hsla(0, 0%, 0%, 0.2);
     --shadow-2xl: 0 32px 64px -12px hsla(0, 0%, 0%, 0.28);
 
-    --sidebar-background: 62 40% 97%;
-    --sidebar-foreground: 220 20% 10%;
-    --sidebar-primary: 187 58% 54%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 62 62% 91%;
-    --sidebar-accent-foreground: 220 20% 10%;
-    --sidebar-border: 220 10% 88%;
-    --sidebar-ring: 187 58% 54%;
+    --sidebar-background: 0 100% 99%;
+    --sidebar-foreground: 195 47% 33%;
+    --sidebar-primary: 195 47% 33%;
+    --sidebar-primary-foreground: 0 100% 99%;
+    --sidebar-accent: 0 100% 97%;
+    --sidebar-accent-foreground: 195 47% 33%;
+    --sidebar-border: 195 15% 88%;
+    --sidebar-ring: 195 47% 33%;
   }
 
   .dark {
