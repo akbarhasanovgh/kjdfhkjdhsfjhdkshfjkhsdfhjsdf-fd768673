@@ -527,7 +527,7 @@ export default function Index() {
               <br />
               <span className="text-primary-foreground">{tx.cta_heading_line2 || "TOPISHGA TAYYORMISIZ?"}</span>
             </h2>
-            <p className="text-sm sm:text-lg text-background/70 mb-8 sm:mb-12 max-w-xl mx-auto">
+            <p className="text-sm sm:text-lg text-white/70 mb-8 sm:mb-12 max-w-xl mx-auto">
               {tx.cta_description || "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
