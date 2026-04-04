@@ -77,18 +77,34 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Unified AI usage increment
-    await serviceClient.rpc("increment_usage", {
-      target_user_id: user.id,
-      limit_type: "ai_requests",
-    });
-
     if (action === "deep-dive") {
-      return await handleDeepDive(LOVABLE_API_KEY, articleTitle, articleExtract, question, corsHeaders);
+      return await handleDeepDive(
+        LOVABLE_API_KEY,
+        articleTitle,
+        articleExtract,
+        question,
+        corsHeaders,
+        async () => {
+          await serviceClient.rpc("increment_usage", {
+            target_user_id: user.id,
+            limit_type: "ai_requests",
+          });
+        }
+      );
     }
 
     if (action === "compare") {
-      return await handleCompare(LOVABLE_API_KEY, articles, corsHeaders);
+      return await handleCompare(
+        LOVABLE_API_KEY,
+        articles,
+        corsHeaders,
+        async () => {
+          await serviceClient.rpc("increment_usage", {
+            target_user_id: user.id,
+            limit_type: "ai_requests",
+          });
+        }
+      );
     }
 
     return new Response(
@@ -109,7 +125,8 @@ async function handleDeepDive(
   articleTitle: string,
   articleExtract: string,
   question: string,
-  headers: Record<string, string>
+  headers: Record<string, string>,
+  onSuccess?: () => Promise<void>
 ) {
   // COST: Truncate extract to 3000 chars (was 6000 — saves ~50% input tokens)
   const truncatedExtract =
@@ -159,6 +176,8 @@ Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`
     });
   }
 
+  await onSuccess?.();
+
   return new Response(response.body, {
     headers: { ...headers, "Content-Type": "text/event-stream" },
   });
@@ -167,7 +186,8 @@ Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`
 async function handleCompare(
   apiKey: string,
   articles: { title: string; snippet: string }[],
-  headers: Record<string, string>
+  headers: Record<string, string>,
+  onSuccess?: () => Promise<void>
 ) {
   if (!articles || articles.length < 2) {
     return new Response(
@@ -221,6 +241,8 @@ Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
       status: 500, headers: { ...headers, "Content-Type": "application/json" },
     });
   }
+
+  await onSuccess?.();
 
   return new Response(response.body, {
     headers: { ...headers, "Content-Type": "text/event-stream" },

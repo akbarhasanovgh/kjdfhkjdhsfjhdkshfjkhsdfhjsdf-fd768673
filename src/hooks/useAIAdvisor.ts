@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Profile } from "./useProfile";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -10,6 +11,7 @@ interface Message {
 export function useAIAdvisor(profile: Profile | null) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   // displayMessage allows showing a different message to the user than what's sent to the AI
   // hiddenContext is prepended to the message for the AI but not shown to the user
@@ -123,8 +125,9 @@ export function useAIAdvisor(profile: Profile | null) {
       ]);
     } finally {
       setIsLoading(false);
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
     }
-  }, [messages, profile]);
+  }, [messages, profile, queryClient]);
 
   const clearMessages = useCallback(() => {
     setMessages([]);
