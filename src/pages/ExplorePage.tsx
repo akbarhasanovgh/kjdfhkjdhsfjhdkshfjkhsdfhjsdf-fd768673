@@ -81,7 +81,7 @@ export default function ExplorePage() {
                     {isActive && (
                       <motion.div
                         layoutId="exploreTabIndicator"
-                        className="absolute -bottom-[3px] left-0 right-0 h-[3px] bg-coral"
+                        className="absolute -bottom-[3px] left-0 right-0 h-[3px] bg-primary"
                         transition={{ type: "spring", stiffness: 500, damping: 35 }}
                       />
                     )}
