@@ -38,7 +38,7 @@ export default function NotebookPage() {
   const [showAnalysis, setShowAnalysis] = useState(false);
   const analysisRef = useRef<HTMLDivElement>(null);
 
-  const isPremium = tier === "premium" || tier === "elite";
+  
 
   useEffect(() => {
     if (currentNotebook) {
