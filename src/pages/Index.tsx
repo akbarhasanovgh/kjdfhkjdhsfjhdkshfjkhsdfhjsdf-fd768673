@@ -50,25 +50,33 @@ export default function Index() {
     icon: Target,
     title: tx.feature1_title || "Universitetni topish",
     description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi",
-    color: "bg-accent"
+    color: "bg-coral",
+    accent: "border-coral",
+    hoverText: "group-hover:text-coral",
   },
   {
     icon: GraduationCap,
     title: tx.feature2_title || "Testga tayyorgarlik",
     description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar",
-    color: "bg-blue-brand"
+    color: "bg-blue-brand",
+    accent: "border-blue-brand",
+    hoverText: "group-hover:text-blue-brand",
   },
   {
     icon: Users,
     title: tx.feature3_title || "Faoliyat",
     description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
-    color: "bg-green-brand"
+    color: "bg-green-brand",
+    accent: "border-green-brand",
+    hoverText: "group-hover:text-green-brand",
   },
   {
     icon: Brain,
     title: tx.feature4_title || "AI Ustoz",
     description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
-    color: "bg-pink-brand"
+    color: "bg-pink-brand",
+    accent: "border-pink-brand",
+    hoverText: "group-hover:text-pink-brand",
   }];
 
 
@@ -403,25 +411,28 @@ export default function Index() {
                 className="group">
                 
                   <div className={cn(
-                  "p-5 sm:p-6 md:p-8 lg:p-10 h-full",
+                  "h-full overflow-hidden",
                   "bg-card border-2 border-foreground",
                   "hover:shadow-brutal transition-all duration-300"
                 )}>
-                    <div className={cn(
-                    "w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-4 sm:mb-6",
-                    "flex items-center justify-center",
-                    feature.color,
-                    "transition-transform duration-300 group-hover:scale-110"
-                  )}>
-                      <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 text-background" />
-                    </div>
+                    <div className={cn("h-1.5", feature.color)} />
+                    <div className="p-5 sm:p-6 md:p-8 lg:p-10">
+                      <div className={cn(
+                      "w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 mb-4 sm:mb-6",
+                      "flex items-center justify-center",
+                      feature.color,
+                      "transition-transform duration-300 group-hover:scale-110"
+                    )}>
+                        <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 text-background" />
+                      </div>
 
-                    <h3 className="text-base sm:text-xl md:text-2xl font-bold uppercase tracking-tight mb-2 sm:mb-3">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">{feature.description}</p>
+                      <h3 className={cn("text-base sm:text-xl md:text-2xl font-bold uppercase tracking-tight mb-2 sm:mb-3 transition-colors", feature.hoverText)}>{feature.title}</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">{feature.description}</p>
 
-                    <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
-                      <span>{tx.feature_learn_more || "Batafsil"}</span>
-                      <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                      <div className={cn("flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground transition-colors", feature.hoverText)}>
+                        <span>{tx.feature_learn_more || "Batafsil"}</span>
+                        <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                      </div>
                     </div>
                   </div>
                 </motion.div>
