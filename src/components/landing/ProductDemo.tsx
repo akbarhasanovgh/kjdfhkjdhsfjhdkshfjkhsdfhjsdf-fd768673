@@ -9,13 +9,13 @@ import {
 } from "lucide-react";
 
 const scenes = [
-  { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
-  { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-accent", description: "YouTube playlistlardan bepul video darslar" },
+  { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-blue-brand", description: "Statistikalar va tayyorlik darajangiz" },
+  { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-blue-brand", description: "YouTube playlistlardan bepul video darslar" },
   { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
-  { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
-  { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
-  { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
-  { id: "notebook", icon: Notebook, label: "Insho", color: "bg-accent", description: "Insho yozish va AI tahlil" },
+  { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-coral", description: "SAT, IELTS mashq testlari" },
+  { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-coral", description: "500+ universitetlar bazasi" },
+  { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-green-brand", description: "Sizga mos grantlar" },
+  { id: "notebook", icon: Notebook, label: "Insho", color: "bg-yellow-brand", description: "Insho yozish va AI tahlil" },
 ];
 
 const SCENE_DURATION = 4000;
