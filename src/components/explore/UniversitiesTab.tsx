@@ -133,7 +133,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
 
     const displayMessage = `Create a personalized roadmap for ${universityName}`;
     navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
-  }, [isPremium, navigate]);
+  }, [navigate]);
 
   const { data: universities, isLoading } = useUniversities({ country: country || undefined });
   const debouncedSearch = useDebounce(search, 200);
