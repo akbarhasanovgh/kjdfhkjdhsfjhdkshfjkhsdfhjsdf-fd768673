@@ -47,7 +47,6 @@ export default function ScholarshipsTab() {
   const { data: savedIds } = useSavedScholarships();
   const { mutate: toggleSave } = useSaveScholarship();
   const { tier } = useSubscription();
-  const isPremium = tier === "premium" || tier === "elite";
 
   const handleSave = (scholarshipId: string) => {
     if (!user) { toast.error(t("auth.signIn")); return; }
