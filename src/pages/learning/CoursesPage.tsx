@@ -156,7 +156,7 @@ export default function CoursesPage() {
                         className={cn(
                           "w-full text-left p-3 flex items-start gap-3 transition-colors",
                           "hover:bg-secondary",
-                          activeVideo?.id === video.id && "bg-accent/10 border-l-4 border-accent"
+                          activeVideo?.id === video.id && "bg-blue-brand/10 border-l-4 border-blue-brand"
                         )}
                       >
                         <span className={cn(
