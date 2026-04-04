@@ -245,8 +245,8 @@ export default function Advisor() {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center py-16 sm:py-24"
               >
-                <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                  <Brain className="w-10 h-10 opacity-50" />
+                <div className="w-20 h-20 bg-pink-brand/10 flex items-center justify-center mx-auto mb-6">
+                  <Brain className="w-10 h-10 text-pink-brand opacity-70" />
                 </div>
                 <h2 className="text-xl font-bold uppercase tracking-tight mb-2">
                   {t("advisor.emptyState")}
