@@ -324,8 +324,7 @@ export default function NotebookPage() {
           />
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {isPremium ? (
-              <Button
+            <Button
                 variant="outline"
                 size="sm"
                 className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-pink-brand text-pink-brand hover:bg-pink-brand/10 font-bold uppercase"
@@ -339,16 +338,6 @@ export default function NotebookPage() {
                 )}
                 <span className="hidden sm:inline">{isAnalyzing ? "Tahlil qilmoqda..." : "AI Tahlil"}</span>
                 <span className="sm:hidden">{isAnalyzing ? "..." : "Tahlil"}</span>
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5 h-10 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm border-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand/10 font-bold uppercase"
-                onClick={() => navigate("/pricing")}
-              >
-                <Crown className="h-4 w-4" />
-                <span className="hidden sm:inline">OBUNA BO'LISH</span>
               </Button>
             )}
 

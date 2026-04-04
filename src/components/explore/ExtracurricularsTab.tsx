@@ -318,14 +318,9 @@ Please provide:
                           {idea.resources && idea.resources.length > 0 && (
                             <div className="text-xs"><span className="text-muted-foreground font-medium">{t("extracurriculars.resources")}: </span>{idea.resources.join(", ")}</div>
                           )}
-                          {isPremium ? (
-                            <Button variant="outline" size="sm" className="w-full gap-2 group" onClick={() => handleGetAIAdvice(idea.name, idea.description, idea.difficulty, idea.impact_level, idea.time_commitment)}>
+                          <Button variant="outline" size="sm" className="w-full gap-2 group" onClick={() => handleGetAIAdvice(idea.name, idea.description, idea.difficulty, idea.impact_level, idea.time_commitment)}>
                               <Bot className="h-4 w-4" /> AI maslahat olish
                               <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </Button>
-                          ) : (
-                            <Button variant="outline" size="sm" className="w-full gap-2 border-yellow-brand text-yellow-brand hover:bg-yellow-brand hover:text-foreground" asChild>
-                              <Link to="/pricing"><Crown className="h-4 w-4" /> AI QO'LLANMA</Link>
                             </Button>
                           )}
                         </CardContent>
