@@ -83,7 +83,7 @@ export default function CoursesPage() {
       <SidebarLayout>
         <div className="min-h-screen">
           {/* Header */}
-        <div className="border-b-2 border-foreground bg-blue-brand text-white">
+           <div className="border-b-2 border-foreground bg-accent text-white">
             <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
               <Button
                 variant="ghost"
@@ -156,13 +156,13 @@ export default function CoursesPage() {
                         className={cn(
                           "w-full text-left p-3 flex items-start gap-3 transition-colors",
                           "hover:bg-secondary",
-                          activeVideo?.id === video.id && "bg-blue-brand/10 border-l-4 border-blue-brand"
+                          activeVideo?.id === video.id && "bg-accent/10 border-l-4 border-accent"
                         )}
                       >
                         <span className={cn(
                           "w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5",
                           activeVideo?.id === video.id
-                            ? "bg-blue-brand text-white"
+                            ? "bg-accent text-accent-foreground"
                             : "bg-secondary text-muted-foreground"
                         )}>
                           {activeVideo?.id === video.id ? (
@@ -174,7 +174,7 @@ export default function CoursesPage() {
                         <div className="min-w-0 flex-1">
                           <p className={cn(
                             "text-sm font-bold truncate",
-                            activeVideo?.id === video.id && "text-blue-brand"
+                            activeVideo?.id === video.id && "text-accent"
                           )}>
                             {video.title}
                           </p>
@@ -202,7 +202,7 @@ export default function CoursesPage() {
     <SidebarLayout>
       <div className="min-h-screen">
         {/* Header */}
-        <div className="border-b-2 border-foreground bg-blue-brand text-white">
+        <div className="border-b-2 border-foreground bg-accent text-white">
           <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -211,7 +211,7 @@ export default function CoursesPage() {
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-blue-brand" />
+                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
                 </div>
               </div>
               <h1 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
@@ -263,7 +263,6 @@ export default function CoursesPage() {
                     className="w-full text-left"
                   >
                     <Card className="overflow-hidden border-2 border-foreground hover:shadow-brutal transition-all duration-300 group cursor-pointer h-full">
-                      <div className="h-1.5 bg-blue-brand" />
                       {/* Thumbnail */}
                       {course.thumbnail_url ? (
                         <div className="aspect-video overflow-hidden border-b-2 border-foreground">

@@ -197,10 +197,10 @@ Please provide:
     <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
       <Tabs defaultValue="analyze" className="w-full">
         <TabsList className="mb-6 sm:mb-8 w-full sm:w-auto grid grid-cols-2 sm:flex bg-transparent border-2 border-foreground p-1">
-          <TabsTrigger value="analyze" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-coral data-[state=active]:text-white">
+          <TabsTrigger value="analyze" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
             <Bot className="h-4 w-4" />{t("extracurriculars.aiAnalysis")}
           </TabsTrigger>
-          <TabsTrigger value="ideas" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-coral data-[state=active]:text-white">
+          <TabsTrigger value="ideas" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
             <Lightbulb className="h-4 w-4" />{t("extracurriculars.activityIdeas")}
           </TabsTrigger>
         </TabsList>
@@ -209,10 +209,10 @@ Please provide:
           <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Usage Card */}
             <motion.div className="lg:col-span-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="border-2 border-coral bg-coral/10">
+              <Card className="border-2 border-blue-brand bg-blue-brand/10">
                 <CardContent className="py-4 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 flex items-center justify-center bg-coral">
+                    <div className="w-12 h-12 flex items-center justify-center bg-blue-brand">
                       <Sparkles className="h-6 w-6 text-white" />
                     </div>
                     <div>
@@ -231,7 +231,7 @@ Please provide:
               <Card className="h-full">
                 <CardHeader className="border-b-2 border-foreground">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-coral flex items-center justify-center"><GraduationCap className="h-5 w-5 text-white" /></div>
+                    <div className="w-10 h-10 bg-blue-brand flex items-center justify-center"><GraduationCap className="h-5 w-5 text-white" /></div>
                     <div>
                       <CardTitle className="text-lg font-bold uppercase tracking-tight">{t("extracurriculars.yourActivities")}</CardTitle>
                       <CardDescription className="text-sm">{t("extracurriculars.listActivities")}</CardDescription>
@@ -286,7 +286,7 @@ Please provide:
                   const Icon = getIcon(cat.icon);
                   const isSelected = selectedCategory === cat.id;
                   return (
-                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm shrink-0", isSelected && "shadow-brutal-sm bg-coral border-coral text-white")} onClick={() => setSelectedCategory(cat.id)}>
+                    <Button key={cat.id} variant={isSelected ? "default" : "outline"} className={cn("justify-start gap-2 h-10 text-sm shrink-0", isSelected && "shadow-brutal-sm")} onClick={() => setSelectedCategory(cat.id)}>
                       <Icon className="h-4 w-4" /><span className="truncate">{cat.name}</span>
                     </Button>
                   );
@@ -301,7 +301,6 @@ Please provide:
                   {ideas?.map((idea, i) => (
                     <motion.div key={idea.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.05, 0.3) }} whileHover={{ y: -4 }}>
                       <Card className="h-full hover:shadow-brutal transition-all duration-300">
-                        <div className="h-1.5 bg-coral" />
                         <CardHeader className="pb-3 border-b-2 border-foreground/10">
                           <CardTitle className="text-base font-bold uppercase tracking-tight">{idea.name}</CardTitle>
                         </CardHeader>

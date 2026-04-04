@@ -27,7 +27,6 @@ const UniversityCard = memo(function UniversityCard({
       whileHover={{ y: -6 }}
     >
       <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-        <div className="h-1.5 bg-coral" />
         <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
@@ -79,7 +78,7 @@ const UniversityCard = memo(function UniversityCard({
             )}
           </div>
           <div className="flex flex-col gap-2 pt-2">
-              <Button size="sm" className="w-full group/btn bg-coral text-white border-2 border-coral hover:bg-transparent hover:text-coral" onClick={() => onGetRoadmap(uni.name)}>
+              <Button size="sm" className="w-full group/btn" onClick={() => onGetRoadmap(uni.name)}>
                 <Sparkles className="h-4 w-4 mr-2" />
                 Roadmap olish
                 <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />

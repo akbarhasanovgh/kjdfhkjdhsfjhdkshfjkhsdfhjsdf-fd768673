@@ -139,7 +139,6 @@ ENGAGEMENT RULES:
               return (
                 <motion.div key={scholarship.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.4 }} whileHover={{ y: -6 }}>
                   <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-                    <div className="h-1.5 bg-coral" />
                     <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
@@ -156,7 +155,7 @@ ENGAGEMENT RULES:
                       <div className="flex flex-wrap gap-2">
                         {scholarship.amount_text && <Badge className="bg-green-brand text-white gap-1"><DollarSign className="h-3 w-3" />{scholarship.amount_text}</Badge>}
                         {scholarship.deadline && <Badge variant="outline" className="gap-1"><Calendar className="h-3 w-3" />{format(new Date(scholarship.deadline), "MMM d, yyyy")}</Badge>}
-                        {scholarship.is_recurring && <Badge className="bg-coral text-white">Full Funding</Badge>}
+                        {scholarship.is_recurring && <Badge className="bg-accent text-white">Full Funding</Badge>}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {scholarship.countries?.slice(0, 3).map((c) => <Badge key={c} variant="secondary" className="text-xs gap-1"><MapPin className="h-2.5 w-2.5" />{c}</Badge>)}
@@ -176,7 +175,7 @@ ENGAGEMENT RULES:
                             </a>
                           </Button>
                         )}
-                        <Button size="sm" className="w-full group/btn bg-coral text-white border-2 border-coral hover:bg-transparent hover:text-coral" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
+                        <Button size="sm" className="w-full group/btn" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
                             <Bot className="h-4 w-4 mr-2" />AI MASLAHAT OLISH
                             <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                           </Button>

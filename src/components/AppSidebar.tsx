@@ -89,7 +89,7 @@ export function AppSidebar() {
                 "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
                 "transition-all duration-200 ease-out",
                 active 
-                  ? "bg-primary text-primary-foreground font-black" 
+                  ? "bg-foreground text-background font-black" 
                   : "text-foreground/70 hover:text-foreground hover:bg-secondary"
               )}
             >
@@ -97,7 +97,7 @@ export function AppSidebar() {
               {active && (
                 <motion.div 
                   layoutId="activeIndicator"
-                  className="absolute left-0 top-0 bottom-0 w-1 bg-pink-brand"
+                  className="absolute left-0 top-0 bottom-0 w-1 bg-accent"
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
@@ -129,18 +129,11 @@ export function AppSidebar() {
       );
     });
 
-  const sectionColors: Record<string, string> = {
-    [t("nav.explore")]: "text-coral",
-    [t("nav.tools")]: "text-pink-brand",
-    [t("nav.learning")]: "text-green-brand",
-  };
-
   const renderSection = (label: string, items: typeof exploreItems) => (
     <SidebarGroup className="mb-1">
       <SidebarGroupLabel className={cn(
         "flex items-center gap-2 px-3 mb-2",
-        "text-[10px] uppercase tracking-[0.2em] font-black",
-        sectionColors[label] || "text-muted-foreground"
+        "text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground"
       )}>
         {label}
       </SidebarGroupLabel>
@@ -236,11 +229,11 @@ export function AppSidebar() {
               collapsed && "justify-center p-3"
             )}
           >
-            <Avatar className="h-10 w-10 border-2 border-primary shrink-0">
+            <Avatar className="h-10 w-10 border-2 border-foreground shrink-0">
               {profile?.avatar_url ? (
                 <AvatarImage src={profile.avatar_url} alt={profileName} />
               ) : null}
-              <AvatarFallback className="bg-primary text-primary-foreground font-black text-sm">
+              <AvatarFallback className="bg-accent text-accent-foreground font-black text-sm">
                 {profileInitial}
               </AvatarFallback>
             </Avatar>
