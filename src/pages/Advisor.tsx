@@ -345,10 +345,10 @@ export default function Advisor() {
 
           {/* Input Area */}
           {user && !canPerformAction("ai_requests") ? (
-            <Card className="border-2 border-accent bg-accent/10">
+            <Card className="border-2 border-pink-brand bg-pink-brand/10">
               <CardContent className="py-6 text-center">
-                <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto mb-3">
-                  <Lock className="h-6 w-6 text-accent-foreground" />
+                <div className="w-12 h-12 bg-pink-brand flex items-center justify-center mx-auto mb-3">
+                  <Lock className="h-6 w-6 text-white" />
                 </div>
                 <p className="font-bold uppercase tracking-tight mb-1">{t("advisor.monthlyLimitReached")}</p>
                 <p className="text-sm text-muted-foreground mb-4">
