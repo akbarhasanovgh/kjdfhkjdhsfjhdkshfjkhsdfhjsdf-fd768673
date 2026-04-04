@@ -311,7 +311,7 @@ export default function Advisor() {
                       className="absolute -bottom-3 right-4"
                     >
                       {savedMessages.has(i) ? (
-                        <div className="flex items-center gap-1 text-xs bg-accent text-accent-foreground px-3 py-1.5 font-bold uppercase tracking-wide">
+                        <div className="flex items-center gap-1 text-xs bg-pink-brand text-white px-3 py-1.5 font-bold uppercase tracking-wide">
                           <Bookmark className="h-3 w-3 fill-current" />
                           Saved
                         </div>
