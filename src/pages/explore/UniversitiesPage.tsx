@@ -25,14 +25,9 @@ import { useRef, useEffect } from "react";
 const UniversityCard = memo(function UniversityCard({
   uni,
   index,
-  isPremium,
   onGetRoadmap,
   t
-
-
-
-
-
+}: {uni: University;index: number;onGetRoadmap: (name: string) => void;t: (key: string) => string;}) {
 
 }: {uni: University;index: number;isPremium: boolean;onGetRoadmap: (name: string) => void;t: (key: string) => string;}) {
   return (
