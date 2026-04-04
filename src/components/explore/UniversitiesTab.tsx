@@ -17,8 +17,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 
 const UniversityCard = memo(function UniversityCard({
-  uni, index, isPremium, onGetRoadmap, t
-}: { uni: University; index: number; isPremium: boolean; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
+  uni, index, onGetRoadmap, t
+}: { uni: University; index: number; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
