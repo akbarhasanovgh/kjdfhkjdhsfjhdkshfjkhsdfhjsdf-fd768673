@@ -534,8 +534,8 @@ export default function Index() {
               <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                 <Button
                   size="lg"
-                  className="bg-background text-foreground border-2 border-background hover:bg-transparent hover:text-background w-full sm:w-auto shadow-brutal">
-                  
+                  className="bg-white text-primary border-2 border-white hover:bg-white/90 w-full sm:w-auto shadow-lg font-black">
+                
                   {tx.cta_primary || "Boshlash"}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
