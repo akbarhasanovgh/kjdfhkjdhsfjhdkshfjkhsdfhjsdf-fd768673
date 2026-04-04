@@ -56,7 +56,6 @@ export default function ScholarshipsTab() {
   };
 
   const handleGetAIAdvice = (scholarship: Scholarship) => {
-    if (!isPremium) { toast.error("Upgrade to Premium or Elite to get AI advice on scholarships!"); return; }
     const hiddenContext = `You are a scholarship application expert and counselor. The student is interested in this scholarship and needs your detailed guidance.
 
 SCHOLARSHIP DETAILS:
