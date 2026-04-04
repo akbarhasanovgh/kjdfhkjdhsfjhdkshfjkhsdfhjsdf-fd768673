@@ -255,8 +255,8 @@ export default function NotebookPage() {
               animate={{ opacity: 1, y: 0 }}
               className="text-center py-16"
             >
-              <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
-                <PenTool className="h-8 w-8 text-muted-foreground" />
+              <div className="w-16 h-16 bg-yellow-brand border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
+                <PenTool className="h-8 w-8 text-foreground" />
               </div>
               <p className="text-lg font-black uppercase tracking-tight mb-2">Hali insho yo'q</p>
               <p className="text-sm text-muted-foreground mb-6 font-medium">Birinchi inshongizni yozing!</p>
