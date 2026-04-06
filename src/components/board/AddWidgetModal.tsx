@@ -11,7 +11,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'pomodoro', icon: Timer, title: 'Pomodoro', desc: 'Fokus taymer' },
   { type: 'sticky-note', icon: StickyNote, title: 'Stiker', desc: 'Rangli yozuvlar' },
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i' },
-  { type: 'ai-search', icon: Search, title: 'AI Qidiruv', desc: 'AI bilan tadqiqot' },
+  { type: 'ai-search', icon: Search, title: 'Perplexity AI', desc: 'AI qidiruv tizimi' },
   { type: 'ai-tutor', icon: BookOpen, title: 'AI Tutor', desc: 'Shaxsiy o\'qituvchi' },
   { type: 'wikipedia', icon: Globe2, title: 'Wikipedia', desc: 'Maqolalar, rasmlar va faktlar' },
   { type: 'sat-test', icon: GraduationCap, title: 'SAT Test', desc: 'College Board savollarini yeching' },
