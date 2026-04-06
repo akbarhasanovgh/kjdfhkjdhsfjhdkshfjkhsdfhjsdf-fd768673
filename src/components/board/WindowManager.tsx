@@ -53,6 +53,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'khan-academy': KhanAcademyWidget,
   'web-embed': WebEmbedWidget,
   'essay': EssayWidget,
+  'world-map': WorldMapWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
