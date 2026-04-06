@@ -27,6 +27,7 @@ import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
 import { EssayWidget } from '@/components/board/widgets/EssayWidget';
 import { WorldMapWidget } from '@/components/board/widgets/WorldMapWidget';
 import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
+import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
 import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
 import { Pen, X } from 'lucide-react';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
@@ -56,6 +57,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'essay': EssayWidget,
   'world-map': WorldMapWidget,
   'symbolab': SymbolabWidget,
+  'ophysics': OPhysicsWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);

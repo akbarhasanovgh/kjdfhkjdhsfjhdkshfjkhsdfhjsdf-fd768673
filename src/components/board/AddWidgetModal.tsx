@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Earth, Calculator } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Earth, Calculator, Orbit } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -26,6 +26,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'web-embed', icon: Globe2, title: 'Web Embed', desc: 'Istalgan saytni embed qiling' },
   { type: 'world-map', icon: Earth, title: 'Dunyo xaritasi', desc: 'Interaktiv xarita va 3D globus' },
   { type: 'symbolab', icon: Calculator, title: 'Symbolab', desc: 'Matematik masalalarni qadam-baqadam yeching' },
+  { type: 'ophysics', icon: Orbit, title: 'oPhysics', desc: 'Interaktiv fizika simulyatsiyalari' },
 ];
 
 interface AddWidgetModalProps {

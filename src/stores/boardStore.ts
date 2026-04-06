@@ -27,6 +27,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'essay': { w: 460, h: 550 },
   'world-map': { w: 640, h: 520 },
   'symbolab': { w: 560, h: 500 },
+  'ophysics': { w: 600, h: 520 },
 };
 
 export type BoardTheme = 'light' | 'dark';
