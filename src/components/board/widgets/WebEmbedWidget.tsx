@@ -53,10 +53,6 @@ function getMatchedDomain(urlStr: string): string | null {
   }
 }
 
-function buildGoogleSearchUrl(query: string): string {
-  return `https://www.google.com/search?igu=1&q=${encodeURIComponent(query)}`;
-}
-
 const UNIQUE_PRESETS = ALLOWED_DOMAINS.filter(
   (d, i, arr) => arr.findIndex(x => x.label === d.label) === i
 );
