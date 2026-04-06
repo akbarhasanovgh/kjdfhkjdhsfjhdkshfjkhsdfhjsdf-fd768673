@@ -11,8 +11,6 @@ const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] 
   { domain: 'notion.site', label: 'Notion', placeholder: 'https://notion.site/...' },
   { domain: 'notion.so', label: 'Notion', placeholder: 'https://www.notion.so/...' },
   { domain: 'figma.com', label: 'Figma', placeholder: 'https://www.figma.com/file/...' },
-  { domain: 'youtube.com', label: 'YouTube', placeholder: 'https://www.youtube.com/embed/...' },
-  { domain: 'youtu.be', label: 'YouTube', placeholder: 'https://youtu.be/...' },
   { domain: 'wikipedia.org', label: 'Wikipedia', placeholder: 'https://en.wikipedia.org/wiki/...' },
   { domain: 'khanacademy.org', label: 'Khan Academy', placeholder: 'https://www.khanacademy.org/...' },
   { domain: 'geogebra.org', label: 'GeoGebra', placeholder: 'https://www.geogebra.org/...' },
