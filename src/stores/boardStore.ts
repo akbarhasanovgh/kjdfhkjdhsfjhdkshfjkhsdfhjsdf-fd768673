@@ -418,6 +418,7 @@ export const useBoardStore = create<BoardState>()(
 
       setClassroomMode: (on) => set({ classroomMode: on }),
       toggleClassroomMode: () => set(s => ({ classroomMode: !s.classroomMode })),
+      toggleCompactUI: () => set(s => ({ compactUI: !s.compactUI })),
     }),
     {
       name: 'edupath-boards',
