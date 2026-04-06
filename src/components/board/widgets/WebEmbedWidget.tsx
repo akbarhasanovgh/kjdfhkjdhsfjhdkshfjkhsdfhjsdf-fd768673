@@ -125,13 +125,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
     navigateTo(trimmed, label);
   };
 
-  const handleGoogleSearch = () => {
-    const q = searchQuery.trim();
-    if (!q) return;
-    const url = buildGoogleSearchUrl(q);
-    navigateTo(url, `Google: ${q}`);
-    setSearchQuery('');
-  };
+
 
   const clearUrl = () => {
     setUrlInput('');
