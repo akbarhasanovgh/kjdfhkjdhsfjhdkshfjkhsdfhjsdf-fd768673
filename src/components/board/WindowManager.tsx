@@ -749,7 +749,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       const textH = Math.max(48, Math.round(textSettings.fontSize * 1.6));
       const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: textW, h: textH };
       const config = type === 'text' ? { textConfig: { fontSize: textSettings.fontSize, fontFamily: textSettings.fontFamily, color: textSettings.color, hasBg: textSettings.hasBg } } : {};
-      const widget = { id, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config };
+      const widget = { id, boardId: store.activeBoardId!, pageId: store.activePageId || undefined, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config };
       useBoardStore.setState(s => ({
         widgets: [...s.widgets, widget],
         maxZIndex: s.maxZIndex + 1,
