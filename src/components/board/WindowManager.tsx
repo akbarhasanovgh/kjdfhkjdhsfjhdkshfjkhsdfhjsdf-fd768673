@@ -1084,7 +1084,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       }}
     >
       {/* Pen mode banner */}
-      {penMode && !hiddenUI && (
+      {penMode && !hiddenUI && !classroomMode && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-primary/95 text-primary-foreground px-4 py-2 rounded-xl shadow-2xl backdrop-blur-xl border border-primary-foreground/10"
           style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.3)' }}>
           <Pen className="h-4 w-4" />
