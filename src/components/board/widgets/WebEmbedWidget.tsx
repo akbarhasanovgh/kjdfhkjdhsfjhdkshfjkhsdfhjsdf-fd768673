@@ -66,7 +66,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
 
   const [urlInput, setUrlInput] = useState(savedUrl);
   const [error, setError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  
 
   // Navigation history
   const [history, setHistory] = useState<string[]>(savedUrl ? [savedUrl] : []);
