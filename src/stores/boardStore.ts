@@ -53,6 +53,7 @@ interface BoardState {
   canvasShapes: CanvasShape[];
   maxZIndex: number;
   boardTheme: BoardTheme;
+  classroomMode: boolean;
 
   // Undo/Redo stacks (not persisted)
   _undoStack: UndoAction[];
