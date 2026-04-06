@@ -81,7 +81,8 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
   }, []);
 
   // Compact mode for classroom — smaller, less distracting
-  const [compact, setCompact] = useState(false);
+  const compact = useBoardStore(s => s.compactUI);
+  const toggleCompactUI = useBoardStore(s => s.toggleCompactUI);
 
   // Classroom mode sizes — compact shrinks to near-default size
   const cm = classroomMode;
