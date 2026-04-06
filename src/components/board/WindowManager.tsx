@@ -1138,7 +1138,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
           if (!Component) return null;
           const frameless = FRAMELESS_TYPES.has(widget.type);
           return (
-            <AppWindow key={widget.id} widget={widget} zoom={zoom} frameless={frameless}>
+            <AppWindow key={widget.id} widget={widget} zoom={zoom} frameless={frameless} classroomMode={classroomMode}>
               <Component widgetId={widget.id} />
             </AppWindow>
           );
