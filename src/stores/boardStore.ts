@@ -28,6 +28,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'world-map': { w: 640, h: 520 },
   'symbolab': { w: 560, h: 500 },
   'ophysics': { w: 600, h: 520 },
+  'molviewer': { w: 520, h: 500 },
 };
 
 export type BoardTheme = 'light' | 'dark';
