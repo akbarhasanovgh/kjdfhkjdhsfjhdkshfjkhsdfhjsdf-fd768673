@@ -167,22 +167,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
             <span className="text-[10px] text-muted-foreground truncate flex-1">{savedTitle || currentUrl}</span>
           </div>
 
-          {/* Google search inline */}
-          <div className="flex items-center bg-background/80 border border-foreground/10 rounded overflow-hidden">
-            <input
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleGoogleSearch()}
-              placeholder="Google qidirish..."
-              className="h-6 w-28 px-1.5 text-[10px] bg-transparent border-none focus:outline-none"
-            />
-            <button
-              onClick={handleGoogleSearch}
-              className="h-6 w-6 flex items-center justify-center hover:bg-accent transition-colors"
-            >
-              <Search className="h-3 w-3 text-muted-foreground" />
-            </button>
-          </div>
+
 
           <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="p-1 hover:bg-accent rounded transition-colors shrink-0">
             <ExternalLink className="h-3 w-3" />
