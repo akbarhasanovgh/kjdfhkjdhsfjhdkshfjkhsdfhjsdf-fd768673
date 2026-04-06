@@ -95,8 +95,8 @@ export function useSubscription() {
       return data as UserUsage[];
     },
     enabled: !!user,
-    staleTime: 30_000, // 30 seconds - keep usage data fresh
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 24 * 60 * 60 * 1000, // 1 day
+    gcTime: 2 * 24 * 60 * 60 * 1000, // 2 days
   });
 
   const tier: SubscriptionTier = subscription?.tier || "free";

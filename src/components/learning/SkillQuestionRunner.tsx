@@ -662,7 +662,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   <div>
                     <p className="text-sm font-black uppercase">AI Tutor</p>
                     <p className="text-[10px] text-muted-foreground">
-                      {(() => { const l = getLimits(); return `${l.ai_requests.max - l.ai_requests.used}/${l.ai_requests.max} so'rov qoldi`; })()}
+                      {(() => { const l = getLimits(); return `${l.ai_requests.used}/${l.ai_requests.max}`; })()}
                     </p>
                   </div>
                 </div>
