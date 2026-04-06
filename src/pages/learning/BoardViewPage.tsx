@@ -140,8 +140,8 @@ export default function BoardViewPage() {
         <WindowManager hiddenUI={focusMode && !classroomMode} classroomMode={classroomMode} />
       </div>
 
-      {/* Page navigation — bottom right, next to toolbar */}
-      {totalPages > 0 && (
+      {/* Page navigation — bottom right, hidden in pure focus mode */}
+      {totalPages > 0 && !(!classroomMode && focusMode) && (
         <div className={`fixed z-[60] flex items-center bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-xl ${
           classroomMode && !compactUI
             ? 'bottom-4 right-4 rounded-xl p-1.5 gap-2'
