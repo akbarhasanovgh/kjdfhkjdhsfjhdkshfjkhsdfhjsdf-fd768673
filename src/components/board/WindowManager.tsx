@@ -1075,7 +1075,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
         handleCanvasPointerMove(e);
       }}
       onPointerUp={(e) => {
-        if (penMode && e.pointerType === 'touch') return;
+        if ((penMode || classroomMode) && e.pointerType === 'touch') return;
         if (rafId.current) { cancelAnimationFrame(rafId.current); rafId.current = 0; }
         handleCanvasPointerUp(e);
       }}
