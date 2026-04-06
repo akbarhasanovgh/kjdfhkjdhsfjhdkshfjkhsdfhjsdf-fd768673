@@ -359,6 +359,55 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     return { x: (clientX - rect.left - panRef.current.x) / zoomRef.current, y: (clientY - rect.top - panRef.current.y) / zoomRef.current };
   }, []);
 
+  // --- Paint live stroke directly to Canvas2D (bypasses React entirely) ---
+  const paintLiveStroke = useCallback(() => {
+    const canvas = liveCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { desynchronized: true });
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const points = strokeRef.current;
+    if (points.length < 2) return;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.translate(panRef.current.x, panRef.current.y);
+    ctx.scale(zoomRef.current, zoomRef.current);
+
+    // Use perfect-freehand for quality even during live drawing
+    const hasPressure = pressureRef.current.length === points.length && pressureRef.current.some(p => p !== 0.5);
+    const inputPoints = points.map((pt, i) => [pt[0], pt[1], hasPressure ? (pressureRef.current[i] ?? 0.5) : 0.5]);
+    const options = hasPressure
+      ? { size: penSettings.size * 2, thinning: 0.6, smoothing: 0.4, streamline: 0.4, simulatePressure: false, easing: (t: number) => t, start: { cap: true, taper: 0 }, end: { cap: true, taper: 0 } }
+      : { size: penSettings.size * 2, thinning: 0.5, smoothing: 0.5, streamline: 0.5, simulatePressure: true, easing: (t: number) => t, start: { cap: true, taper: 0 }, end: { cap: true, taper: 0 } };
+    const outlinePoints = getStroke(inputPoints, options);
+
+    if (outlinePoints.length > 0) {
+      ctx.fillStyle = penSettings.color;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      const [first, ...rest] = outlinePoints;
+      ctx.moveTo(first[0], first[1]);
+      for (let i = 0; i < rest.length; i++) {
+        const [x0, y0] = outlinePoints[i];
+        const [x1, y1] = rest[i];
+        ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }, [penSettings.color, penSettings.size]);
+
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return;
@@ -371,39 +420,50 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       isDrawing.current = true;
       strokeRef.current = [[ pos.x, pos.y ]];
       pressureRef.current = [pressure];
-      setCurrentStroke([[ pos.x, pos.y ]]);
-      setCurrentPressures([pressure]);
+      // Don't set React state for live stroke — paint directly to canvas
+      setCurrentStroke(null);
+      setCurrentPressures(null);
+      paintLiveStroke();
     } else if (activeTool === 'shape') {
       isShaping.current = true;
       setCurrentShape({ type: shapeSettings.shapeType, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y, color: shapeSettings.color, strokeWidth: shapeSettings.strokeWidth, fill: shapeSettings.fill });
     }
-  }, [activeTool, screenToCanvas, shapeSettings]);
+  }, [activeTool, screenToCanvas, shapeSettings, paintLiveStroke]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
     if (isDrawing.current) {
-      const pos = screenToCanvas(e.clientX, e.clientY);
-      const pressure = e.pressure || 0.5;
-      // Accumulate in refs, flush to state via rAF for batching
-      strokeRef.current.push([pos.x, pos.y]);
-      pressureRef.current.push(pressure);
+      // Use coalesced events for maximum point capture
+      const events = (e.nativeEvent as PointerEvent).getCoalescedEvents?.() ?? [e.nativeEvent as PointerEvent];
+      for (const evt of events) {
+        const pos = screenToCanvas(evt.clientX, evt.clientY);
+        const pressure = evt.pressure || 0.5;
+        strokeRef.current.push([pos.x, pos.y]);
+        pressureRef.current.push(pressure);
+      }
+      // Paint directly to Canvas2D via rAF — no React state updates during drawing
       if (!strokeFlushTimer.current) {
         strokeFlushTimer.current = requestAnimationFrame(() => {
           strokeFlushTimer.current = 0;
-          setCurrentStroke([...strokeRef.current]);
-          setCurrentPressures([...pressureRef.current]);
+          paintLiveStroke();
         });
       }
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
     }
-  }, [screenToCanvas]);
+  }, [screenToCanvas, paintLiveStroke]);
 
   const handleDrawingPointerUp = useCallback(() => {
     // Cancel any pending flush
     if (strokeFlushTimer.current) {
       cancelAnimationFrame(strokeFlushTimer.current);
       strokeFlushTimer.current = 0;
+    }
+    // Clear the live canvas
+    const canvas = liveCanvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     const finalStroke = strokeRef.current;
     const finalPressures = pressureRef.current;
@@ -425,7 +485,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     }
     isDrawing.current = false; isShaping.current = false;
     setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
-  }, [currentStroke, currentPressures, currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
+  }, [currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
 
   // --- Hit tests ---
   const hitTestShape = useCallback((canvasX: number, canvasY: number) => {
