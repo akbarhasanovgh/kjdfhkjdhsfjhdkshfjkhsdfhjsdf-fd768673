@@ -1052,12 +1052,14 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
       onPointerDown={(e) => {
+        // Auto pen mode detection
         if (e.pointerType === 'pen' && !penMode) {
           setPenMode(true);
           penModeToolRef.current = activeTool;
           setActiveTool('pen');
         }
-        if (penMode && e.pointerType === 'touch') {
+        // Palm rejection: in pen mode OR classroom mode, ignore touch for drawing
+        if ((penMode || classroomMode) && e.pointerType === 'touch') {
           e.preventDefault();
           return;
         }
