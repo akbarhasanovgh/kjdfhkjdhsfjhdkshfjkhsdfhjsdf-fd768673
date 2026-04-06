@@ -317,6 +317,7 @@ export const useBoardStore = create<BoardState>()(
         const widget: WidgetInstance = {
           id: uid(),
           boardId: activeBoardId,
+          pageId: activePageId || undefined,
           type,
           x: 60 + offset,
           y: 60 + offset,
