@@ -93,8 +93,8 @@ export default function NotebookPage() {
     }
 
     const plainText = content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-    if (plainText.length < 100) {
-      toast.error("Tahlildan oldin inshoga ko'proq matn yozing");
+    if (plainText.split(/\s+/).filter(w => w.length > 0).length < 100) {
+      toast.error("Tahlildan oldin inshoga ko'proq matn yozing (kamida 100 so'z)");
       return;
     }
 

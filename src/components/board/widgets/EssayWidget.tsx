@@ -181,7 +181,7 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
           <div className="px-3 py-2 border-t border-border shrink-0">
             <button
               onClick={handleAnalyze}
-              disabled={isAnalyzing || charCount < 50}
+              disabled={isAnalyzing || wordCount < 100}
               className="w-full flex items-center justify-center gap-2 py-2 rounded-md bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isAnalyzing ? (
