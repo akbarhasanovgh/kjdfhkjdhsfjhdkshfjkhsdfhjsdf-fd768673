@@ -38,6 +38,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [allSectionsMeta, setAllSectionsMeta] = useState<any[]>([]);
   const [showToc, setShowToc] = useState(false);
+  const [lang, setLang] = useState<'en' | 'uz'>('en');
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
@@ -53,7 +54,11 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     }, 100);
   }, []);
 
-  const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
+  const wikiBase = lang === 'uz' ? 'uz.wikipedia.org' : 'en.wikipedia.org';
+
+  const FEATURED = lang === 'uz'
+    ? ['Quyosh tizimi', 'DNK', "Sun'iy intellekt", 'Kvant mexanikasi']
+    : ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
 
   const handleSearch = async (term: string) => {
     if (!term.trim()) return;
@@ -69,14 +74,14 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     try {
       // Fetch page summary
       const summaryRes = await fetch(
-        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`,
+        `https://`+wikiBase+`/api/rest_v1/page/summary/${encodeURIComponent(term)}`,
         { headers: { Accept: 'application/json' } }
       );
 
       if (!summaryRes.ok) {
         // Try search instead
         const searchRes = await fetch(
-          `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=5&format=json&origin=*`
+          `https://`+wikiBase+`/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=5&format=json&origin=*`
         );
         if (searchRes.ok) {
           const [, titles] = await searchRes.json();
@@ -96,7 +101,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
         thumbnail: data.thumbnail?.source?.replace(/\/\d+px-/, '/600px-'),
         originalimage: data.originalimage?.source,
         description: data.description,
-        contentUrls: { desktop: data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(data.title)}` },
+        contentUrls: { desktop: data.content_urls?.desktop?.page || `https://`+wikiBase+`/wiki/${encodeURIComponent(data.title)}` },
       });
 
       // Fetch full article sections
@@ -114,7 +119,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const fetchSections = async (title: string) => {
     try {
       const res = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=sections|wikitext&format=json&origin=*`
+        `https://`+wikiBase+`/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=sections|wikitext&format=json&origin=*`
       );
       if (!res.ok) return;
       const data = await res.json();
@@ -139,7 +144,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     for (const sec of secs) {
       try {
         const contentRes = await fetch(
-          `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
+          `https://`+wikiBase+`/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
         );
         if (contentRes.ok) {
           const contentData = await contentRes.json();
@@ -184,7 +189,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     const imgs: WikiImage[] = [];
     try {
       const res = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=images&imlimit=10&format=json&origin=*`
+        `https://`+wikiBase+`/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=images&imlimit=10&format=json&origin=*`
       );
       if (res.ok) {
         const data = await res.json();
@@ -204,7 +209,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           for (const imgName of imgNames) {
             try {
               const imgRes = await fetch(
-                `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(imgName)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&format=json&origin=*`
+                `https://`+wikiBase+`/w/api.php?action=query&titles=${encodeURIComponent(imgName)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&format=json&origin=*`
               );
               if (imgRes.ok) {
                 const imgData = await imgRes.json();
@@ -243,14 +248,29 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   return (
     <div className="flex flex-col h-full">
       {/* Search bar */}
-      <div className="flex gap-2 mb-2 shrink-0">
+      <div className="flex gap-1.5 mb-2 shrink-0">
+        {/* Language toggle */}
+        <div className="flex h-8 rounded-lg border border-border overflow-hidden shrink-0">
+          <button
+            onClick={() => setLang('en')}
+            className={`px-2 text-[10px] font-bold transition-colors ${lang === 'en' ? 'bg-primary text-primary-foreground' : 'bg-muted/30 text-muted-foreground hover:text-foreground'}`}
+          >
+            EN
+          </button>
+          <button
+            onClick={() => setLang('uz')}
+            className={`px-2 text-[10px] font-bold transition-colors ${lang === 'uz' ? 'bg-primary text-primary-foreground' : 'bg-muted/30 text-muted-foreground hover:text-foreground'}`}
+          >
+            UZ
+          </button>
+        </div>
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch(query)}
-            placeholder="Search Wikipedia..."
+            placeholder={lang === 'uz' ? "Vikipediyada qidirish..." : "Search Wikipedia..."}
             className="w-full h-8 pl-8 pr-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
           />
         </div>
@@ -259,7 +279,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           disabled={loading}
           className="h-8 px-3 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
-          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Search'}
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (lang === 'uz' ? 'Qidirish' : 'Search')}
         </button>
       </div>
 
@@ -432,7 +452,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
             {/* Related searches */}
             <div className="pt-2 border-t border-border/30">
               <span className="text-[9px] text-muted-foreground/70 font-medium uppercase tracking-wider mb-1.5 block">Related topics</span>
-              <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} />
+              <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} wikiBase={wikiBase} />
             </div>
           </div>
         )}
@@ -473,7 +493,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   );
 }
 
-function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: string) => void }) {
+function RelatedTopics({ title, onSelect, wikiBase }: { title: string; onSelect: (t: string) => void; wikiBase: string }) {
   const [topics, setTopics] = useState<string[]>([]);
 
   useEffect(() => {
@@ -481,7 +501,7 @@ function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: strin
     (async () => {
       try {
         const res = await fetch(
-          `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
+          `https://${wikiBase}/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
         );
         if (res.ok) {
           const data = await res.json();
@@ -498,7 +518,7 @@ function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: strin
       } catch { /* skip */ }
     })();
     return () => { cancelled = true; };
-  }, [title]);
+  }, [title, wikiBase]);
 
   if (topics.length === 0) return null;
 
