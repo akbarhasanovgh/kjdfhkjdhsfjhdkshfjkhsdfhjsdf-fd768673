@@ -38,6 +38,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [allSectionsMeta, setAllSectionsMeta] = useState<any[]>([]);
   const [showToc, setShowToc] = useState(false);
+  const [lang, setLang] = useState<'en' | 'uz'>('en');
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
