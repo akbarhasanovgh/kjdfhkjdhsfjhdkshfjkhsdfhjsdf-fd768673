@@ -65,6 +65,15 @@ interface BoardState {
   renameBoard: (id: string, title: string) => void;
   setActiveBoard: (id: string) => void;
 
+  // Page management
+  addPage: () => string;
+  deletePage: (pageId: string) => void;
+  setActivePage: (pageId: string) => void;
+  goToNextPage: () => void;
+  goToPrevPage: () => void;
+  getActivePages: () => BoardPage[];
+  getActivePageIndex: () => number;
+
   addWidget: (type: WidgetType) => void;
   removeWidget: (id: string) => void;
   updateWidget: (id: string, updates: Partial<WidgetInstance>) => void;
