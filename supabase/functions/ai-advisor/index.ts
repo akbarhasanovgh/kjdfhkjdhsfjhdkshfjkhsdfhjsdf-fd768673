@@ -158,7 +158,7 @@ CORE RULES:
           ...truncatedMessages,
         ],
         stream: true,
-        max_tokens: 8192,
+        max_completion_tokens: 8192,
       }),
     });
 
