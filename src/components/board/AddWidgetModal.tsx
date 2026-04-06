@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Earth } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -24,6 +24,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'khan-academy', icon: School, title: 'Khan Academy', desc: 'Bepul darslar va mashqlar' },
   { type: 'essay', icon: PenLine, title: 'Insho Tahlili', desc: 'Insho yozing va AI tahlil qiling' },
   { type: 'web-embed', icon: Globe2, title: 'Web Embed', desc: 'Istalgan saytni embed qiling' },
+  { type: 'world-map', icon: Earth, title: 'Dunyo xaritasi', desc: 'Interaktiv xarita va 3D globus' },
 ];
 
 interface AddWidgetModalProps {
