@@ -55,6 +55,7 @@ interface BoardState {
   maxZIndex: number;
   boardTheme: BoardTheme;
   classroomMode: boolean;
+  compactUI: boolean;
 
   // Undo/Redo stacks (not persisted)
   _undoStack: UndoAction[];
