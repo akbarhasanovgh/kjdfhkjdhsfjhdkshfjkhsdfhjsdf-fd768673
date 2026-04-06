@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Globe, ExternalLink, ShieldCheck, ShieldX, ArrowLeft, ArrowRight, RotateCcw, Search } from 'lucide-react';
+import { Globe, ExternalLink, ShieldCheck, ShieldX, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 
 const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] = [
   { domain: 'docs.google.com', label: 'Google Docs', placeholder: 'https://docs.google.com/document/d/...' },
@@ -23,9 +23,6 @@ const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] 
   { domain: 'phet.colorado.edu', label: 'PhET', placeholder: 'https://phet.colorado.edu/...' },
   { domain: 'perplexity.ai', label: 'Perplexity', placeholder: 'https://www.perplexity.ai/' },
   { domain: 'symbolab.com', label: 'Symbolab', placeholder: 'https://www.symbolab.com/' },
-  // Google Search
-  { domain: 'google.com', label: 'Google', placeholder: 'https://www.google.com/search?igu=1&q=...' },
-  { domain: 'google.co.uz', label: 'Google UZ', placeholder: 'https://www.google.co.uz/search?igu=1&q=...' },
 ];
 
 function isValidUrl(str: string): boolean {
@@ -56,10 +53,6 @@ function getMatchedDomain(urlStr: string): string | null {
   }
 }
 
-function buildGoogleSearchUrl(query: string): string {
-  return `https://www.google.com/search?igu=1&q=${encodeURIComponent(query)}`;
-}
-
 const UNIQUE_PRESETS = ALLOWED_DOMAINS.filter(
   (d, i, arr) => arr.findIndex(x => x.label === d.label) === i
 );
@@ -73,7 +66,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
 
   const [urlInput, setUrlInput] = useState(savedUrl);
   const [error, setError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  
 
   // Navigation history
   const [history, setHistory] = useState<string[]>(savedUrl ? [savedUrl] : []);
@@ -132,13 +125,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
     navigateTo(trimmed, label);
   };
 
-  const handleGoogleSearch = () => {
-    const q = searchQuery.trim();
-    if (!q) return;
-    const url = buildGoogleSearchUrl(q);
-    navigateTo(url, `Google: ${q}`);
-    setSearchQuery('');
-  };
+
 
   const clearUrl = () => {
     setUrlInput('');
@@ -180,22 +167,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
             <span className="text-[10px] text-muted-foreground truncate flex-1">{savedTitle || currentUrl}</span>
           </div>
 
-          {/* Google search inline */}
-          <div className="flex items-center bg-background/80 border border-foreground/10 rounded overflow-hidden">
-            <input
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleGoogleSearch()}
-              placeholder="Google qidirish..."
-              className="h-6 w-28 px-1.5 text-[10px] bg-transparent border-none focus:outline-none"
-            />
-            <button
-              onClick={handleGoogleSearch}
-              className="h-6 w-6 flex items-center justify-center hover:bg-accent transition-colors"
-            >
-              <Search className="h-3 w-3 text-muted-foreground" />
-            </button>
-          </div>
+
 
           <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="p-1 hover:bg-accent rounded transition-colors shrink-0">
             <ExternalLink className="h-3 w-3" />
@@ -223,34 +195,9 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
       <Globe className="h-10 w-10 text-muted-foreground/40 mb-4" />
       <h3 className="font-bold text-sm mb-1">Web Embed</h3>
       <p className="text-[11px] text-muted-foreground mb-4 text-center">
-        Sayt embed qiling yoki Google'da qidiring
+        Xavfsiz URL embed qiling
       </p>
 
-      {/* Google Search box */}
-      <div className="w-full max-w-sm mb-3">
-        <div className="flex items-center border border-foreground/15 rounded-full overflow-hidden bg-accent/10 hover:shadow transition-shadow">
-          <Search className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
-          <input
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleGoogleSearch()}
-            placeholder="Google'da qidiring..."
-            className="flex-1 bg-transparent px-2 py-2 text-sm border-none focus:outline-none"
-          />
-          <button
-            onClick={handleGoogleSearch}
-            className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity"
-          >
-            Qidirish
-          </button>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 w-full max-w-sm mb-2">
-        <div className="flex-1 h-px bg-foreground/10" />
-        <span className="text-[10px] text-muted-foreground">yoki URL kiriting</span>
-        <div className="flex-1 h-px bg-foreground/10" />
-      </div>
 
       <div className="w-full max-w-sm space-y-2">
         <input
@@ -280,13 +227,8 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
           <button
             key={p.label}
             onClick={() => {
-              if (p.label === 'Google') {
-                // Focus search input
-                setSearchQuery('');
-              } else {
-                setUrlInput(p.placeholder);
-                setError('');
-              }
+              setUrlInput(p.placeholder);
+              setError('');
             }}
             className="px-2 py-0.5 text-[10px] border border-border rounded hover:border-foreground/40 text-muted-foreground hover:text-foreground transition-colors"
           >
