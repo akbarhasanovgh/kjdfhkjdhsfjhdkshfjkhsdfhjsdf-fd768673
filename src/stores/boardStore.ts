@@ -305,6 +305,9 @@ export const useBoardStore = create<BoardState>()(
 
       setBoardTheme: (theme) => set({ boardTheme: theme }),
       toggleBoardTheme: () => set(s => ({ boardTheme: s.boardTheme === 'light' ? 'dark' : 'light' })),
+
+      setClassroomMode: (on) => set({ classroomMode: on }),
+      toggleClassroomMode: () => set(s => ({ classroomMode: !s.classroomMode })),
     }),
     {
       name: 'edupath-boards',
