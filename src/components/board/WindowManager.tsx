@@ -115,6 +115,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
   const pressureRef = useRef<number[]>([]);
   const strokeFlushTimer = useRef<number>(0);
 
+  // Native Canvas2D ref for zero-latency live stroke rendering
+  const liveCanvasRef = useRef<HTMLCanvasElement>(null);
+
   // Multi-selection state
   const [selectedShapeIds, setSelectedShapeIds] = useState<Set<string>>(EMPTY_SET);
   const [selectedStrokeIds, setSelectedStrokeIds] = useState<Set<string>>(EMPTY_SET);
