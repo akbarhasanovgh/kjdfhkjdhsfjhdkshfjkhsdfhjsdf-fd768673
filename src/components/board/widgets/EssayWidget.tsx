@@ -28,8 +28,8 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
   const charCount = essayText.length;
 
   const handleAnalyze = async () => {
-    if (charCount < 50) {
-      toast.error("Kamida 50 belgi yozing!");
+    if (wordCount < 100) {
+      toast.error("Kamida 100 so'z yozing!");
       return;
     }
 
