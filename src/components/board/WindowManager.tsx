@@ -1280,7 +1280,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
           classroomMode={classroomMode}
         />
       )}
-      {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />}
+      {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} classroomMode={classroomMode} />}
       {isEmpty && !hiddenUI && <EmptyBoard />}
     </div>
   );
