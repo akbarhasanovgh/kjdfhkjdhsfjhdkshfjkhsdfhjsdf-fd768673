@@ -15,8 +15,7 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
 // Lazy load all other pages for faster initial load
-// Dashboard & Profile
-const Dashboard = lazy(() => import("./pages/Dashboard"));
+// Dashboard merged into Profile
 const Profile = lazy(() => import("./pages/Profile"));
 const Advisor = lazy(() => import("./pages/Advisor"));
 
@@ -146,7 +145,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/terms-of-service" element={<SuspenseWrapper><TermsOfServicePage /></SuspenseWrapper>} />
       
       {/* Account */}
-      <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
       <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       

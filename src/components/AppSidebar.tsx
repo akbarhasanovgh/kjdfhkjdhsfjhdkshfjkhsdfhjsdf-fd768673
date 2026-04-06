@@ -209,11 +209,7 @@ export function AppSidebar() {
           </div>
         )}
 
-        {/* Dashboard */}
-        {renderSection("ASOSIY", [
-          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-        ])}
-        {/* Navigation Sections */}
+        {/* Navigation Sections — no colored dots */}
         {renderSection(t("nav.explore"), exploreItems)}
         {renderSection(t("nav.tools"), toolsItems)}
         {renderSection(t("nav.learning"), learningItems)}
