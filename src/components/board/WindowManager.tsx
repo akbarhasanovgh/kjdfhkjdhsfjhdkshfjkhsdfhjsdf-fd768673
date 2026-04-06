@@ -1055,8 +1055,8 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
       onPointerDown={(e) => {
-        // Auto pen mode detection
-        if (e.pointerType === 'pen' && !penMode) {
+        // Auto pen mode detection (skip in classroom mode — stylus is default there)
+        if (!classroomMode && e.pointerType === 'pen' && !penMode) {
           setPenMode(true);
           penModeToolRef.current = activeTool;
           setActiveTool('pen');
@@ -1084,7 +1084,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       }}
     >
       {/* Pen mode banner */}
-      {penMode && !hiddenUI && (
+      {penMode && !hiddenUI && !classroomMode && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-primary/95 text-primary-foreground px-4 py-2 rounded-xl shadow-2xl backdrop-blur-xl border border-primary-foreground/10"
           style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.3)' }}>
           <Pen className="h-4 w-4" />
