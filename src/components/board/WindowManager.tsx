@@ -66,6 +66,7 @@ const EMPTY_SET = new Set<string>();
 
 export function WindowManager({ hiddenUI = false, classroomMode = false }: { hiddenUI?: boolean; classroomMode?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
+  const activePageId = useBoardStore(s => s.activePageId);
   const widgets = useBoardStore(s => s.widgets);
   const drawingStrokes = useBoardStore(s => s.drawingStrokes);
   const canvasShapes = useBoardStore(s => s.canvasShapes);
@@ -81,9 +82,10 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   const canUndo = useBoardStore(s => s._undoStack.length > 0);
   const canRedo = useBoardStore(s => s._redoStack.length > 0);
 
-  const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId), [widgets, activeBoardId]);
-  const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId), [drawingStrokes, activeBoardId]);
-  const boardShapes = useMemo(() => canvasShapes.filter(s => s.boardId === activeBoardId), [canvasShapes, activeBoardId]);
+  // Filter by both boardId and pageId (backward compat: items without pageId show on all pages)
+  const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId && (!w.pageId || w.pageId === activePageId)), [widgets, activeBoardId, activePageId]);
+  const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId && (!s.pageId || s.pageId === activePageId)), [drawingStrokes, activeBoardId, activePageId]);
+  const boardShapes = useMemo(() => canvasShapes.filter(s => s.boardId === activeBoardId && (!s.pageId || s.pageId === activePageId)), [canvasShapes, activeBoardId, activePageId]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
