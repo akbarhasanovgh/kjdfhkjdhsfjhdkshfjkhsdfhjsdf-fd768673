@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Earth, Calculator, Orbit } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Earth, Calculator, Orbit, Hexagon } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
