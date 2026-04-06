@@ -26,6 +26,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'web-embed', icon: Globe2, title: 'Web Embed', desc: 'Istalgan saytni embed qiling' },
   { type: 'world-map', icon: Earth, title: 'Dunyo xaritasi', desc: 'Interaktiv xarita va 3D globus' },
   { type: 'symbolab', icon: Calculator, title: 'Symbolab', desc: 'Matematik masalalarni qadam-baqadam yeching' },
+  { type: 'ophysics', icon: Orbit, title: 'oPhysics', desc: 'Interaktiv fizika simulyatsiyalari' },
 ];
 
 interface AddWidgetModalProps {

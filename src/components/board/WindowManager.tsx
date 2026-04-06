@@ -57,6 +57,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'essay': EssayWidget,
   'world-map': WorldMapWidget,
   'symbolab': SymbolabWidget,
+  'ophysics': OPhysicsWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
