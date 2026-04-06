@@ -123,6 +123,7 @@ export const useBoardStore = create<BoardState>()(
       maxZIndex: 1,
       boardTheme: 'light' as BoardTheme,
       classroomMode: false,
+      compactUI: false,
       _undoStack: [],
       _redoStack: [],
 
