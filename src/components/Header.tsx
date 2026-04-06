@@ -49,7 +49,7 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/explore", label: pt("explore", "Tadqiqot") },
+                { to: "/explore", label: pt("explore", "Kashf etish") },
               ].map((item, i) => (
                 <Link 
                   key={item.to} 
