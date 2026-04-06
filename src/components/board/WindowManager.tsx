@@ -225,7 +225,28 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     clearSelection();
   }, [selectedShapeIds, selectedStrokeIds, removeCanvasShape, removeDrawingStroke, clearSelection]);
 
-  useEffect(() => { setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select'); }, [activeBoardId]);
+  // Auto-fit on board change: if widgets exist and viewport is small, fit them
+  const hasAutoFitted = useRef(false);
+  useEffect(() => {
+    setZoom(1); setPan({ x: 0, y: 0 }); setActiveTool('select');
+    hasAutoFitted.current = false;
+  }, [activeBoardId]);
+
+  useEffect(() => {
+    if (hasAutoFitted.current || boardWidgets.length === 0) return;
+    // Auto-fit if any widget extends beyond viewport
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const maxWidgetRight = Math.max(...boardWidgets.map(w => w.x + w.w));
+    const maxWidgetBottom = Math.max(...boardWidgets.map(w => w.y + w.h));
+    if (maxWidgetRight > rect.width - 20 || maxWidgetBottom > rect.height - 20) {
+      hasAutoFitted.current = true;
+      // Defer to next frame so container is measured
+      requestAnimationFrame(() => handleFitToCenter());
+    } else {
+      hasAutoFitted.current = true;
+    }
+  }, [boardWidgets, handleFitToCenter]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
