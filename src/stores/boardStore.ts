@@ -300,7 +300,7 @@ export const useBoardStore = create<BoardState>()(
       },
 
       addWidget: (type) => {
-        const { activeBoardId, widgets, maxZIndex, pushUndo } = get();
+        const { activeBoardId, activePageId, widgets, maxZIndex, pushUndo } = get();
         if (!activeBoardId) return;
         const existing = widgets.filter(w => w.boardId === activeBoardId);
         const defaults = WIDGET_DEFAULTS[type];
