@@ -1066,7 +1066,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
         handleCanvasPointerDown(e);
       }}
       onPointerMove={(e) => {
-        if (penMode && e.pointerType === 'touch') return;
+        if ((penMode || classroomMode) && e.pointerType === 'touch') return;
         // rAF throttle for canvas pointer move (panning, dragging, resizing, rotation)
         if (rafId.current) return;
         rafId.current = requestAnimationFrame(() => {
