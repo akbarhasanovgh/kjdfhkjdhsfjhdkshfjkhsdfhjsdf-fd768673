@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 import { queryClient } from "@/lib/queryConfig";
+import { OfflineBanner } from "@/components/OfflineBanner";
 
 // Eagerly load critical pages
 import Index from "./pages/Index";
