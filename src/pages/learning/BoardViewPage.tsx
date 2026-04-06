@@ -14,6 +14,7 @@ export default function BoardViewPage() {
   const renameBoard = useBoardStore(s => s.renameBoard);
   const classroomMode = useBoardStore(s => s.classroomMode);
   const toggleClassroomMode = useBoardStore(s => s.toggleClassroomMode);
+  const compactUI = useBoardStore(s => s.compactUI);
   const addPage = useBoardStore(s => s.addPage);
   const goToNextPage = useBoardStore(s => s.goToNextPage);
   const goToPrevPage = useBoardStore(s => s.goToPrevPage);
@@ -111,20 +112,24 @@ export default function BoardViewPage() {
 
       {/* Classroom mode top controls (minimal) */}
       {classroomMode && (
-        <div className="fixed top-3 right-3 z-[100] flex items-center gap-2">
+        <div className={`fixed top-3 right-3 z-[100] flex items-center ${compactUI ? 'gap-1' : 'gap-2'}`}>
           <button
             onClick={() => setWidgetModalOpen(true)}
-            className="h-12 w-12 flex items-center justify-center bg-background/90 backdrop-blur-xl border-2 border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-xl shadow-lg"
+            className={`flex items-center justify-center bg-background/90 backdrop-blur-xl border-2 border-foreground/20 hover:border-foreground hover:bg-background transition-all shadow-lg ${
+              compactUI ? 'h-8 w-8 rounded-lg' : 'h-12 w-12 rounded-xl'
+            }`}
             title="Widget qo'shish"
           >
-            <Plus className="h-6 w-6 text-foreground" />
+            <Plus className={compactUI ? 'h-4 w-4 text-foreground' : 'h-6 w-6 text-foreground'} />
           </button>
           <button
             onClick={() => { toggleClassroomMode(); setFocusMode(false); }}
-            className="h-12 px-4 flex items-center gap-2 bg-background/90 backdrop-blur-xl border-2 border-primary hover:bg-background transition-all rounded-xl shadow-lg text-sm font-bold text-primary"
+            className={`flex items-center gap-2 bg-background/90 backdrop-blur-xl border-2 border-primary hover:bg-background transition-all shadow-lg font-bold text-primary ${
+              compactUI ? 'h-8 px-3 rounded-lg text-xs' : 'h-12 px-4 rounded-xl text-sm'
+            }`}
             title="Sinf rejimdan chiqish"
           >
-            <Monitor className="h-5 w-5" />
+            <Monitor className={compactUI ? 'h-3.5 w-3.5' : 'h-5 w-5'} />
             Chiqish
           </button>
         </div>
@@ -137,10 +142,10 @@ export default function BoardViewPage() {
 
       {/* Page navigation — bottom right, next to toolbar */}
       {totalPages > 0 && (
-        <div className={`fixed z-[60] flex items-center gap-1 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-xl ${
-          classroomMode
+        <div className={`fixed z-[60] flex items-center bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-xl ${
+          classroomMode && !compactUI
             ? 'bottom-4 right-4 rounded-xl p-1.5 gap-2'
-            : 'bottom-4 right-4 rounded-lg p-1'
+            : 'bottom-4 right-4 rounded-lg p-1 gap-1'
         }`}
           style={{ boxShadow: '0 4px 20px -4px rgba(0,0,0,0.2)' }}
         >
@@ -148,15 +153,15 @@ export default function BoardViewPage() {
             onClick={goToPrevPage}
             disabled={currentPageIndex <= 0}
             className={`flex items-center justify-center transition-all ${
-              classroomMode ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             } ${currentPageIndex <= 0 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Oldingi sahifa"
           >
-            <ChevronLeft className={classroomMode ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronLeft className={classroomMode && !compactUI ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
           
           <span className={`font-bold text-foreground select-none min-w-[40px] text-center ${
-            classroomMode ? 'text-lg px-2' : 'text-xs px-1'
+            classroomMode && !compactUI ? 'text-lg px-2' : 'text-xs px-1'
           }`}>
             {currentPageIndex + 1}/{totalPages}
           </span>
@@ -165,23 +170,23 @@ export default function BoardViewPage() {
             onClick={goToNextPage}
             disabled={currentPageIndex >= totalPages - 1}
             className={`flex items-center justify-center transition-all ${
-              classroomMode ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             } ${currentPageIndex >= totalPages - 1 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Keyingi sahifa"
           >
-            <ChevronRight className={classroomMode ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronRight className={classroomMode && !compactUI ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
 
-          <div className={`bg-foreground/10 ${classroomMode ? 'w-px h-8' : 'w-px h-5'}`} />
+          <div className={`bg-foreground/10 ${classroomMode && !compactUI ? 'w-px h-8' : 'w-px h-5'}`} />
 
           <button
             onClick={() => addPage()}
             className={`flex items-center justify-center transition-all hover:bg-accent ${
-              classroomMode ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             }`}
             title="Yangi sahifa"
           >
-            <FilePlus className={classroomMode ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
+            <FilePlus className={classroomMode && !compactUI ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
           </button>
         </div>
       )}

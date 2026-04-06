@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 import { useRef, useState, useCallback } from 'react';
+import { useBoardStore } from '@/stores/boardStore';
 
 export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape' | 'laser';
 
@@ -80,7 +81,8 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
   }, []);
 
   // Compact mode for classroom — smaller, less distracting
-  const [compact, setCompact] = useState(false);
+  const compact = useBoardStore(s => s.compactUI);
+  const toggleCompactUI = useBoardStore(s => s.toggleCompactUI);
 
   // Classroom mode sizes — compact shrinks to near-default size
   const cm = classroomMode;
@@ -358,7 +360,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               <Divider cm={cm} />
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={() => setCompact(c => !c)}>
+                  <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={toggleCompactUI}>
                     {compact ? <Maximize2 className={iconClass} /> : <Minimize2 className={iconClass} />}
                   </Button>
                 </TooltipTrigger>
