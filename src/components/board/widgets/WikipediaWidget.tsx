@@ -74,14 +74,14 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     try {
       // Fetch page summary
       const summaryRes = await fetch(
-        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`,
+        `https://`+wikiBase+`/api/rest_v1/page/summary/${encodeURIComponent(term)}`,
         { headers: { Accept: 'application/json' } }
       );
 
       if (!summaryRes.ok) {
         // Try search instead
         const searchRes = await fetch(
-          `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=5&format=json&origin=*`
+          `https://`+wikiBase+`/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=5&format=json&origin=*`
         );
         if (searchRes.ok) {
           const [, titles] = await searchRes.json();
@@ -101,7 +101,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
         thumbnail: data.thumbnail?.source?.replace(/\/\d+px-/, '/600px-'),
         originalimage: data.originalimage?.source,
         description: data.description,
-        contentUrls: { desktop: data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(data.title)}` },
+        contentUrls: { desktop: data.content_urls?.desktop?.page || `https://`+wikiBase+`/wiki/${encodeURIComponent(data.title)}` },
       });
 
       // Fetch full article sections
@@ -119,7 +119,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   const fetchSections = async (title: string) => {
     try {
       const res = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=sections|wikitext&format=json&origin=*`
+        `https://`+wikiBase+`/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=sections|wikitext&format=json&origin=*`
       );
       if (!res.ok) return;
       const data = await res.json();
@@ -144,7 +144,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     for (const sec of secs) {
       try {
         const contentRes = await fetch(
-          `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
+          `https://`+wikiBase+`/w/api.php?action=parse&page=${encodeURIComponent(title)}&section=${sec.index}&prop=text&format=json&origin=*`
         );
         if (contentRes.ok) {
           const contentData = await contentRes.json();
@@ -189,7 +189,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     const imgs: WikiImage[] = [];
     try {
       const res = await fetch(
-        `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=images&imlimit=10&format=json&origin=*`
+        `https://`+wikiBase+`/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=images&imlimit=10&format=json&origin=*`
       );
       if (res.ok) {
         const data = await res.json();
@@ -209,7 +209,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           for (const imgName of imgNames) {
             try {
               const imgRes = await fetch(
-                `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(imgName)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&format=json&origin=*`
+                `https://`+wikiBase+`/w/api.php?action=query&titles=${encodeURIComponent(imgName)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&format=json&origin=*`
               );
               if (imgRes.ok) {
                 const imgData = await imgRes.json();
@@ -486,7 +486,7 @@ function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: strin
     (async () => {
       try {
         const res = await fetch(
-          `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
+          `https://`+wikiBase+`/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
         );
         if (res.ok) {
           const data = await res.json();
