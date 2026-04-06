@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Globe, ExternalLink, ShieldCheck, ShieldX, ArrowLeft, ArrowRight, RotateCcw, Search } from 'lucide-react';
+import { Globe, ExternalLink, ShieldCheck, ShieldX, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 
 const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] = [
   { domain: 'docs.google.com', label: 'Google Docs', placeholder: 'https://docs.google.com/document/d/...' },
