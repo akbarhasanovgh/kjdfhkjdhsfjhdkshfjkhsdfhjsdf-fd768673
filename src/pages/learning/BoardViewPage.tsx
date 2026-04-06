@@ -13,8 +13,10 @@ export default function BoardViewPage() {
   const setActiveBoard = useBoardStore(s => s.setActiveBoard);
   const boards = useBoardStore(s => s.boards);
   const renameBoard = useBoardStore(s => s.renameBoard);
+  const createBoard = useBoardStore(s => s.createBoard);
   const classroomMode = useBoardStore(s => s.classroomMode);
   const toggleClassroomMode = useBoardStore(s => s.toggleClassroomMode);
+  const allBoards = useBoardStore(s => s.boards);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
