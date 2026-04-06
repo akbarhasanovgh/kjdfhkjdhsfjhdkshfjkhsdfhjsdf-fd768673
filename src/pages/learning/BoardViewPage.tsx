@@ -108,6 +108,43 @@ export default function BoardViewPage() {
       {/* Classroom mode floating controls */}
       {classroomMode && (
         <div className="fixed top-3 right-3 z-[100] flex items-center gap-2">
+          {/* New board button */}
+          <button
+            onClick={() => {
+              const id = createBoard('Yangi doska');
+              navigate(`/learning/board/${id}`);
+            }}
+            className="h-12 px-4 flex items-center gap-2 bg-background/90 backdrop-blur-xl border-2 border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-xl shadow-lg text-sm font-bold"
+            title="Yangi doska yaratish"
+          >
+            <FilePlus className="h-5 w-5" />
+            Yangi
+          </button>
+          {/* Switch board dropdown */}
+          {allBoards.length > 1 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="h-12 px-4 flex items-center gap-2 bg-background/90 backdrop-blur-xl border-2 border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-xl shadow-lg text-sm font-bold max-w-[180px]"
+                  title="Boshqa doskaga o'tish"
+                >
+                  <span className="truncate">{board.title}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="max-h-60 overflow-y-auto">
+                {allBoards.map(b => (
+                  <DropdownMenuItem
+                    key={b.id}
+                    onClick={() => navigate(`/learning/board/${b.id}`)}
+                    className={`text-sm font-semibold ${b.id === boardId ? 'bg-accent' : ''}`}
+                  >
+                    {b.title}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <button
             onClick={() => setWidgetModalOpen(true)}
             className="h-12 w-12 flex items-center justify-center bg-background/90 backdrop-blur-xl border-2 border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-xl shadow-lg"
