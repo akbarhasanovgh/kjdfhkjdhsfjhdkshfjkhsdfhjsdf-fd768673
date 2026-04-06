@@ -1,11 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Calculator, ArrowLeft, ArrowRight, RotateCcw, ExternalLink, Search, ScanLine, Maximize2, ChevronDown, Loader2 } from 'lucide-react';
-import { captureBoardAsImage, ScanRegion } from '@/lib/boardCapture';
-import { ScanSelectionOverlay } from '@/components/board/ScanSelectionOverlay';
-import { streamFromEdgeFunction } from '@/lib/streamChat';
-import { toast } from 'sonner';
+import { Calculator, ArrowLeft, ArrowRight, RotateCcw, ExternalLink, Search } from 'lucide-react';
 
 const SYMBOLAB_TOOLS = [
   { label: 'Kalkulyator', url: 'https://www.symbolab.com/solver/step-by-step', icon: '🧮' },
