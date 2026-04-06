@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Earth, Calculator, Orbit, Hexagon } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Calculator, Orbit, Hexagon } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -24,7 +24,6 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'khan-academy', icon: School, title: 'Khan Academy', desc: 'Bepul darslar va mashqlar' },
   { type: 'essay', icon: PenLine, title: 'Insho Tahlili', desc: 'Insho yozing va AI tahlil qiling' },
   { type: 'web-embed', icon: Globe2, title: 'Web Embed', desc: 'Istalgan saytni embed qiling' },
-  { type: 'world-map', icon: Earth, title: 'Dunyo xaritasi', desc: 'Interaktiv xarita va 3D globus' },
   { type: 'symbolab', icon: Calculator, title: 'Symbolab', desc: 'Matematik masalalarni qadam-baqadam yeching' },
   { type: 'ophysics', icon: Orbit, title: 'oPhysics', desc: 'Interaktiv fizika simulyatsiyalari' },
   { type: 'molviewer', icon: Hexagon, title: '3D Molekula', desc: '3D molekulyar vizualizatsiya' },

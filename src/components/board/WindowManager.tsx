@@ -25,7 +25,6 @@ import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
 import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
 import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
 import { EssayWidget } from '@/components/board/widgets/EssayWidget';
-import { WorldMapWidget } from '@/components/board/widgets/WorldMapWidget';
 import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
 import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
 import { MolViewerWidget } from '@/components/board/widgets/MolViewerWidget';
@@ -57,7 +56,6 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'khan-academy': KhanAcademyWidget,
   'web-embed': WebEmbedWidget,
   'essay': EssayWidget,
-  'world-map': WorldMapWidget,
   'symbolab': SymbolabWidget,
   'ophysics': OPhysicsWidget,
   'molviewer': MolViewerWidget,
