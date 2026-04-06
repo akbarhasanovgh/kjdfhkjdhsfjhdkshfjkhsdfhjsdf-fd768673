@@ -14,6 +14,7 @@ export default function BoardViewPage() {
   const renameBoard = useBoardStore(s => s.renameBoard);
   const classroomMode = useBoardStore(s => s.classroomMode);
   const toggleClassroomMode = useBoardStore(s => s.toggleClassroomMode);
+  const compactUI = useBoardStore(s => s.compactUI);
   const addPage = useBoardStore(s => s.addPage);
   const goToNextPage = useBoardStore(s => s.goToNextPage);
   const goToPrevPage = useBoardStore(s => s.goToPrevPage);
