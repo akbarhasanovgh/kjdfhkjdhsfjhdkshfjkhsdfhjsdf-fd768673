@@ -195,7 +195,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
       <Globe className="h-10 w-10 text-muted-foreground/40 mb-4" />
       <h3 className="font-bold text-sm mb-1">Web Embed</h3>
       <p className="text-[11px] text-muted-foreground mb-4 text-center">
-        Sayt embed qiling yoki Google'da qidiring
+        Xavfsiz URL embed qiling
       </p>
 
       {/* Google Search box */}
