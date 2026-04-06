@@ -146,7 +146,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/terms-of-service" element={<SuspenseWrapper><TermsOfServicePage /></SuspenseWrapper>} />
       
       {/* Account */}
-      <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
+      <Route path="/dashboard" element={<ProtectedRoute><SuspenseWrapper><Dashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       
