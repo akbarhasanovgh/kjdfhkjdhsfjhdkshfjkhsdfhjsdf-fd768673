@@ -64,7 +64,7 @@ const ZOOM_SCROLL_FACTOR = 0.001;
 
 const EMPTY_SET = new Set<string>();
 
-export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
+export function WindowManager({ hiddenUI = false, classroomMode = false }: { hiddenUI?: boolean; classroomMode?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
   const widgets = useBoardStore(s => s.widgets);
   const drawingStrokes = useBoardStore(s => s.drawingStrokes);
