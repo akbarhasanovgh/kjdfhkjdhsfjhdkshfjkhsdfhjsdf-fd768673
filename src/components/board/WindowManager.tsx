@@ -219,6 +219,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       newStrokeIds.add(newId);
       addDrawingStroke({
         boardId: activeBoardId,
+        pageId: activePageId || undefined,
         points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]),
         pressures: s.pressures ? [...s.pressures] : undefined,
         color: s.color,
