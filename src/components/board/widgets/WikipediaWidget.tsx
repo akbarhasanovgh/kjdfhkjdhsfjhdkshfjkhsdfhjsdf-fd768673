@@ -248,14 +248,29 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   return (
     <div className="flex flex-col h-full">
       {/* Search bar */}
-      <div className="flex gap-2 mb-2 shrink-0">
+      <div className="flex gap-1.5 mb-2 shrink-0">
+        {/* Language toggle */}
+        <div className="flex h-8 rounded-lg border border-border overflow-hidden shrink-0">
+          <button
+            onClick={() => setLang('en')}
+            className={`px-2 text-[10px] font-bold transition-colors ${lang === 'en' ? 'bg-primary text-primary-foreground' : 'bg-muted/30 text-muted-foreground hover:text-foreground'}`}
+          >
+            EN
+          </button>
+          <button
+            onClick={() => setLang('uz')}
+            className={`px-2 text-[10px] font-bold transition-colors ${lang === 'uz' ? 'bg-primary text-primary-foreground' : 'bg-muted/30 text-muted-foreground hover:text-foreground'}`}
+          >
+            UZ
+          </button>
+        </div>
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch(query)}
-            placeholder="Search Wikipedia..."
+            placeholder={lang === 'uz' ? "Vikipediyada qidirish..." : "Search Wikipedia..."}
             className="w-full h-8 pl-8 pr-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
           />
         </div>
@@ -264,7 +279,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           disabled={loading}
           className="h-8 px-3 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
-          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Search'}
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (lang === 'uz' ? 'Qidirish' : 'Search')}
         </button>
       </div>
 
