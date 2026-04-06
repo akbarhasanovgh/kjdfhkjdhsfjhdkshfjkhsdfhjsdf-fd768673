@@ -15,7 +15,8 @@ import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
 // Lazy load all other pages for faster initial load
-// Dashboard merged into Profile
+// Dashboard & Profile
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Advisor = lazy(() => import("./pages/Advisor"));
 
