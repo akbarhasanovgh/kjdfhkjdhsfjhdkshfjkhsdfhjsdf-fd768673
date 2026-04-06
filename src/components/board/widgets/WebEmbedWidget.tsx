@@ -22,6 +22,7 @@ const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] 
   { domain: 'scratch.mit.edu', label: 'Scratch', placeholder: 'https://scratch.mit.edu/projects/...' },
   { domain: 'phet.colorado.edu', label: 'PhET', placeholder: 'https://phet.colorado.edu/...' },
   { domain: 'perplexity.ai', label: 'Perplexity', placeholder: 'https://www.perplexity.ai/' },
+  { domain: 'symbolab.com', label: 'Symbolab', placeholder: 'https://www.symbolab.com/' },
   // Google Search
   { domain: 'google.com', label: 'Google', placeholder: 'https://www.google.com/search?igu=1&q=...' },
   { domain: 'google.co.uz', label: 'Google UZ', placeholder: 'https://www.google.co.uz/search?igu=1&q=...' },
