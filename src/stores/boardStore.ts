@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Board, WidgetInstance, WidgetType, DrawingStroke, CanvasShape, TaskItem, ShapeType } from '@/types/board';
+import { Board, BoardPage, WidgetInstance, WidgetType, DrawingStroke, CanvasShape, TaskItem, ShapeType } from '@/types/board';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
