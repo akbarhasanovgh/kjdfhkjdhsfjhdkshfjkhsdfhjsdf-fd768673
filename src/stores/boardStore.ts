@@ -100,6 +100,7 @@ interface BoardState {
 
   setClassroomMode: (on: boolean) => void;
   toggleClassroomMode: () => void;
+  toggleCompactUI: () => void;
 
   undo: () => void;
   redo: () => void;
