@@ -1144,6 +1144,13 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         marquee={activeTool === 'select' ? marquee : null}
       />
 
+      {/* Live stroke canvas — renders directly via Canvas2D, zero React overhead */}
+      <canvas
+        ref={liveCanvasRef}
+        className="absolute inset-0 pointer-events-none z-[25]"
+        style={{ width: '100%', height: '100%' }}
+      />
+
       {/* Drawing/shape overlay */}
       {(activeTool === 'pen' || activeTool === 'shape') && (
         <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair', touchAction: 'none' }}
