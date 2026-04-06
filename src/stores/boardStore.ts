@@ -25,7 +25,6 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'khan-academy': { w: 600, h: 550 },
   'web-embed': { w: 560, h: 480 },
   'essay': { w: 460, h: 550 },
-  'world-map': { w: 640, h: 520 },
   'symbolab': { w: 560, h: 500 },
   'ophysics': { w: 600, h: 520 },
   'molviewer': { w: 520, h: 500 },

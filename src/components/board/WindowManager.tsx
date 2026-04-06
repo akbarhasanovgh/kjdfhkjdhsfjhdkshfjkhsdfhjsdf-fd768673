@@ -56,7 +56,6 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'khan-academy': KhanAcademyWidget,
   'web-embed': WebEmbedWidget,
   'essay': EssayWidget,
-  'world-map': WorldMapWidget,
   'symbolab': SymbolabWidget,
   'ophysics': OPhysicsWidget,
   'molviewer': MolViewerWidget,
