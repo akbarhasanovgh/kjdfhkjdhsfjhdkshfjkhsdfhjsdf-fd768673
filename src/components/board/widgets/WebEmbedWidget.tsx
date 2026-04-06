@@ -227,13 +227,8 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
           <button
             key={p.label}
             onClick={() => {
-              if (p.label === 'Google') {
-                // Focus search input
-                setSearchQuery('');
-              } else {
-                setUrlInput(p.placeholder);
-                setError('');
-              }
+              setUrlInput(p.placeholder);
+              setError('');
             }}
             className="px-2 py-0.5 text-[10px] border border-border rounded hover:border-foreground/40 text-muted-foreground hover:text-foreground transition-colors"
           >
