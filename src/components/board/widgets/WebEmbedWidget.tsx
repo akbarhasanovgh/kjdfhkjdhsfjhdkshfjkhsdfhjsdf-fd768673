@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Globe, ExternalLink, ShieldCheck, ShieldX } from 'lucide-react';
+import { Globe, ExternalLink, ShieldCheck, ShieldX, ArrowLeft, ArrowRight, RotateCcw, Search } from 'lucide-react';
 
 const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] = [
   { domain: 'docs.google.com', label: 'Google Docs', placeholder: 'https://docs.google.com/document/d/...' },
@@ -21,8 +21,10 @@ const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] 
   { domain: 'codepen.io', label: 'CodePen', placeholder: 'https://codepen.io/...' },
   { domain: 'scratch.mit.edu', label: 'Scratch', placeholder: 'https://scratch.mit.edu/projects/...' },
   { domain: 'phet.colorado.edu', label: 'PhET', placeholder: 'https://phet.colorado.edu/...' },
-  // AI Chatbots
   { domain: 'perplexity.ai', label: 'Perplexity', placeholder: 'https://www.perplexity.ai/' },
+  // Google Search
+  { domain: 'google.com', label: 'Google', placeholder: 'https://www.google.com/search?igu=1&q=...' },
+  { domain: 'google.co.uz', label: 'Google UZ', placeholder: 'https://www.google.co.uz/search?igu=1&q=...' },
 ];
 
 function isValidUrl(str: string): boolean {
@@ -53,7 +55,10 @@ function getMatchedDomain(urlStr: string): string | null {
   }
 }
 
-// Deduplicate presets by label for the UI
+function buildGoogleSearchUrl(query: string): string {
+  return `https://www.google.com/search?igu=1&q=${encodeURIComponent(query)}`;
+}
+
 const UNIQUE_PRESETS = ALLOWED_DOMAINS.filter(
   (d, i, arr) => arr.findIndex(x => x.label === d.label) === i
 );
@@ -67,58 +72,141 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
 
   const [urlInput, setUrlInput] = useState(savedUrl);
   const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Navigation history
+  const [history, setHistory] = useState<string[]>(savedUrl ? [savedUrl] : []);
+  const [historyIndex, setHistoryIndex] = useState(savedUrl ? 0 : -1);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const currentUrl = historyIndex >= 0 ? history[historyIndex] : savedUrl;
+  const canGoBack = historyIndex > 0;
+  const canGoForward = historyIndex < history.length - 1;
+
+  const navigateTo = useCallback((url: string, title?: string) => {
+    const newHistory = [...history.slice(0, historyIndex + 1), url];
+    setHistory(newHistory);
+    setHistoryIndex(newHistory.length - 1);
+    updateWidget(widgetId, {
+      config: { ...widget?.config, embedUrl: url, title: title || getMatchedDomain(url) || new URL(url).hostname },
+    });
+  }, [history, historyIndex, widget, widgetId, updateWidget]);
+
+  const goBack = useCallback(() => {
+    if (!canGoBack) return;
+    const newIndex = historyIndex - 1;
+    setHistoryIndex(newIndex);
+    const url = history[newIndex];
+    updateWidget(widgetId, {
+      config: { ...widget?.config, embedUrl: url, title: getMatchedDomain(url) || '' },
+    });
+  }, [canGoBack, history, historyIndex, widget, widgetId, updateWidget]);
+
+  const goForward = useCallback(() => {
+    if (!canGoForward) return;
+    const newIndex = historyIndex + 1;
+    setHistoryIndex(newIndex);
+    const url = history[newIndex];
+    updateWidget(widgetId, {
+      config: { ...widget?.config, embedUrl: url, title: getMatchedDomain(url) || '' },
+    });
+  }, [canGoForward, history, historyIndex, widget, widgetId, updateWidget]);
+
+  const reload = useCallback(() => {
+    if (iframeRef.current) {
+      iframeRef.current.src = iframeRef.current.src;
+    }
+  }, []);
 
   const applyUrl = () => {
     const trimmed = urlInput.trim();
-    if (!trimmed) {
-      setError('URL kiriting');
-      return;
-    }
-    if (!isValidUrl(trimmed)) {
-      setError("Noto'g'ri URL formati");
-      return;
-    }
+    if (!trimmed) { setError('URL kiriting'); return; }
+    if (!isValidUrl(trimmed)) { setError("Noto'g'ri URL formati"); return; }
     if (!isDomainAllowed(trimmed)) {
       setError("Bu domen ruxsat etilmagan. Faqat xavfsiz ta'lim saytlaridan embed qilish mumkin.");
       return;
     }
     setError('');
     const label = getMatchedDomain(trimmed) || new URL(trimmed).hostname;
-    updateWidget(widgetId, {
-      config: { ...widget?.config, embedUrl: trimmed, title: label },
-    });
+    navigateTo(trimmed, label);
+  };
+
+  const handleGoogleSearch = () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    const url = buildGoogleSearchUrl(q);
+    navigateTo(url, `Google: ${q}`);
+    setSearchQuery('');
   };
 
   const clearUrl = () => {
     setUrlInput('');
     setError('');
+    setHistory([]);
+    setHistoryIndex(-1);
     updateWidget(widgetId, { config: { ...widget?.config, embedUrl: '', title: '' } });
   };
 
   if (savedUrl) {
     return (
       <div className="flex flex-col h-full bg-background text-foreground">
-        <div className="flex items-center gap-2 px-2 py-1.5 border-b border-border shrink-0">
-          <ShieldCheck className="h-3.5 w-3.5 text-green-500 shrink-0" />
-          <span className="text-[11px] text-muted-foreground truncate flex-1">{savedTitle || savedUrl}</span>
-          <a
-            href={savedUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-1 hover:bg-secondary transition-colors shrink-0"
+        {/* Browser-like toolbar */}
+        <div className="flex items-center gap-1 px-1.5 py-1 border-b border-border shrink-0 bg-accent/10">
+          {/* Nav buttons */}
+          <button
+            onClick={goBack}
+            disabled={!canGoBack}
+            className={`p-1 rounded transition-colors ${canGoBack ? 'hover:bg-accent text-foreground' : 'text-muted-foreground/30 cursor-not-allowed'}`}
+            title="Orqaga"
           >
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={goForward}
+            disabled={!canGoForward}
+            className={`p-1 rounded transition-colors ${canGoForward ? 'hover:bg-accent text-foreground' : 'text-muted-foreground/30 cursor-not-allowed'}`}
+            title="Oldinga"
+          >
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button onClick={reload} className="p-1 rounded hover:bg-accent text-muted-foreground transition-colors" title="Qayta yuklash">
+            <RotateCcw className="h-3 w-3" />
+          </button>
+
+          {/* URL / Search bar */}
+          <div className="flex-1 flex items-center bg-background/80 border border-foreground/10 rounded px-2 py-0.5 gap-1 mx-1">
+            <ShieldCheck className="h-3 w-3 text-green-500 shrink-0" />
+            <span className="text-[10px] text-muted-foreground truncate flex-1">{savedTitle || currentUrl}</span>
+          </div>
+
+          {/* Google search inline */}
+          <div className="flex items-center bg-background/80 border border-foreground/10 rounded overflow-hidden">
+            <input
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleGoogleSearch()}
+              placeholder="Google qidirish..."
+              className="h-6 w-28 px-1.5 text-[10px] bg-transparent border-none focus:outline-none"
+            />
+            <button
+              onClick={handleGoogleSearch}
+              className="h-6 w-6 flex items-center justify-center hover:bg-accent transition-colors"
+            >
+              <Search className="h-3 w-3 text-muted-foreground" />
+            </button>
+          </div>
+
+          <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="p-1 hover:bg-accent rounded transition-colors shrink-0">
             <ExternalLink className="h-3 w-3" />
           </a>
-          <button
-            onClick={clearUrl}
-            className="text-[10px] font-bold text-destructive hover:underline shrink-0"
-          >
-            O'zgartirish
+          <button onClick={clearUrl} className="text-[10px] font-bold text-destructive hover:underline shrink-0 px-1">
+            ✕
           </button>
         </div>
         <div className="flex-1 min-h-0">
           <iframe
-            src={savedUrl}
+            ref={iframeRef}
+            src={currentUrl}
             className="w-full h-full border-0"
             allow="fullscreen"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
@@ -134,8 +222,34 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
       <Globe className="h-10 w-10 text-muted-foreground/40 mb-4" />
       <h3 className="font-bold text-sm mb-1">Web Embed</h3>
       <p className="text-[11px] text-muted-foreground mb-4 text-center">
-        Faqat ruxsat etilgan xavfsiz saytlardan embed qiling
+        Sayt embed qiling yoki Google'da qidiring
       </p>
+
+      {/* Google Search box */}
+      <div className="w-full max-w-sm mb-3">
+        <div className="flex items-center border border-foreground/15 rounded-full overflow-hidden bg-accent/10 hover:shadow transition-shadow">
+          <Search className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
+          <input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleGoogleSearch()}
+            placeholder="Google'da qidiring..."
+            className="flex-1 bg-transparent px-2 py-2 text-sm border-none focus:outline-none"
+          />
+          <button
+            onClick={handleGoogleSearch}
+            className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity"
+          >
+            Qidirish
+          </button>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 w-full max-w-sm mb-2">
+        <div className="flex-1 h-px bg-foreground/10" />
+        <span className="text-[10px] text-muted-foreground">yoki URL kiriting</span>
+        <div className="flex-1 h-px bg-foreground/10" />
+      </div>
 
       <div className="w-full max-w-sm space-y-2">
         <input
@@ -143,7 +257,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
           onChange={e => { setUrlInput(e.target.value); setError(''); }}
           placeholder="https://..."
           maxLength={2048}
-          className="w-full bg-secondary/50 border border-border px-3 py-2 text-sm focus:outline-none focus:border-primary"
+          className="w-full bg-secondary/50 border border-border px-3 py-2 text-sm focus:outline-none focus:border-primary rounded"
           onKeyDown={e => e.key === 'Enter' && applyUrl()}
         />
         {error && (
@@ -154,7 +268,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
         )}
         <button
           onClick={applyUrl}
-          className="w-full bg-primary text-primary-foreground py-2 text-sm font-bold hover:opacity-90 transition-opacity"
+          className="w-full bg-primary text-primary-foreground py-2 text-sm font-bold hover:opacity-90 transition-opacity rounded"
         >
           Embed qilish
         </button>
@@ -164,8 +278,16 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
         {UNIQUE_PRESETS.map(p => (
           <button
             key={p.label}
-            onClick={() => { setUrlInput(p.placeholder); setError(''); }}
-            className="px-2 py-0.5 text-[10px] border border-border hover:border-foreground/40 text-muted-foreground hover:text-foreground transition-colors"
+            onClick={() => {
+              if (p.label === 'Google') {
+                // Focus search input
+                setSearchQuery('');
+              } else {
+                setUrlInput(p.placeholder);
+                setError('');
+              }
+            }}
+            className="px-2 py-0.5 text-[10px] border border-border rounded hover:border-foreground/40 text-muted-foreground hover:text-foreground transition-colors"
           >
             {p.label}
           </button>
