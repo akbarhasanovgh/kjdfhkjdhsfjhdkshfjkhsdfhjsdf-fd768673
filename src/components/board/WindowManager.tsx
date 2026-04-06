@@ -473,6 +473,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
     if (isDrawing.current && finalStroke.length > 1 && activeBoardId) {
       addDrawingStroke({
         boardId: activeBoardId,
+        pageId: activePageId || undefined,
         points: finalStroke,
         pressures: finalPressures.length > 0 ? finalPressures : undefined,
         color: penSettings.color,
@@ -483,7 +484,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       const dx = Math.abs(currentShape.x2 - currentShape.x1);
       const dy = Math.abs(currentShape.y2 - currentShape.y1);
       if (dx > 5 || dy > 5) {
-        addCanvasShape({ boardId: activeBoardId, type: currentShape.type, x1: currentShape.x1, y1: currentShape.y1, x2: currentShape.x2, y2: currentShape.y2, color: currentShape.color, strokeWidth: currentShape.strokeWidth, fill: currentShape.fill });
+        addCanvasShape({ boardId: activeBoardId, pageId: activePageId || undefined, type: currentShape.type, x1: currentShape.x1, y1: currentShape.y1, x2: currentShape.x2, y2: currentShape.y2, color: currentShape.color, strokeWidth: currentShape.strokeWidth, fill: currentShape.fill });
       }
     }
     isDrawing.current = false; isShaping.current = false;
