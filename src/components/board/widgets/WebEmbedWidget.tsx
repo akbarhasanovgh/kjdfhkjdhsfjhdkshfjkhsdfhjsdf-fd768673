@@ -22,13 +22,6 @@ const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] 
   { domain: 'scratch.mit.edu', label: 'Scratch', placeholder: 'https://scratch.mit.edu/projects/...' },
   { domain: 'phet.colorado.edu', label: 'PhET', placeholder: 'https://phet.colorado.edu/...' },
   // AI Chatbots
-  { domain: 'chatgpt.com', label: 'ChatGPT', placeholder: 'https://chatgpt.com/' },
-  { domain: 'chat.openai.com', label: 'ChatGPT', placeholder: 'https://chat.openai.com/' },
-  { domain: 'claude.ai', label: 'Claude', placeholder: 'https://claude.ai/' },
-  { domain: 'grok.com', label: 'Grok', placeholder: 'https://grok.com/' },
-  { domain: 'gemini.google.com', label: 'Gemini', placeholder: 'https://gemini.google.com/' },
-  { domain: 'bard.google.com', label: 'Gemini', placeholder: 'https://bard.google.com/' },
-  { domain: 'copilot.microsoft.com', label: 'Copilot', placeholder: 'https://copilot.microsoft.com/' },
   { domain: 'perplexity.ai', label: 'Perplexity', placeholder: 'https://www.perplexity.ai/' },
 ];
 
