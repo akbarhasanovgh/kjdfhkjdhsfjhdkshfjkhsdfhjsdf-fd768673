@@ -489,7 +489,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
     }
     isDrawing.current = false; isShaping.current = false;
     setCurrentStroke(null); setCurrentPressures(null); setCurrentShape(null);
-  }, [currentShape, activeBoardId, addDrawingStroke, addCanvasShape, penSettings]);
+  }, [currentShape, activeBoardId, activePageId, addDrawingStroke, addCanvasShape, penSettings]);
 
   // --- Hit tests ---
   const hitTestShape = useCallback((canvasX: number, canvasY: number) => {
