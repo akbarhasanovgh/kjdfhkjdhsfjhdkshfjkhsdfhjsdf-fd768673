@@ -109,6 +109,7 @@ export const useBoardStore = create<BoardState>()(
       canvasShapes: [],
       maxZIndex: 1,
       boardTheme: 'light' as BoardTheme,
+      classroomMode: false,
       _undoStack: [],
       _redoStack: [],
 
