@@ -208,14 +208,23 @@ export const useBoardStore = create<BoardState>()(
         const existing = widgets.filter(w => w.boardId === activeBoardId);
         const defaults = WIDGET_DEFAULTS[type];
         const offset = existing.length * 30;
+        
+        // Scale widget size to fit viewport on smaller screens
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+        const maxW = Math.max(280, vw - 40);
+        const maxH = Math.max(200, vh - 120);
+        const w = Math.min(defaults.w, maxW);
+        const h = Math.min(defaults.h, maxH);
+        
         const widget: WidgetInstance = {
           id: uid(),
           boardId: activeBoardId,
           type,
           x: 60 + offset,
           y: 60 + offset,
-          w: defaults.w,
-          h: defaults.h,
+          w,
+          h,
           zIndex: maxZIndex + 1,
           config: {},
         };
