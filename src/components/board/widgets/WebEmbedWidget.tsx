@@ -198,31 +198,6 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
         Xavfsiz URL embed qiling
       </p>
 
-      {/* Google Search box */}
-      <div className="w-full max-w-sm mb-3">
-        <div className="flex items-center border border-foreground/15 rounded-full overflow-hidden bg-accent/10 hover:shadow transition-shadow">
-          <Search className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
-          <input
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleGoogleSearch()}
-            placeholder="Google'da qidiring..."
-            className="flex-1 bg-transparent px-2 py-2 text-sm border-none focus:outline-none"
-          />
-          <button
-            onClick={handleGoogleSearch}
-            className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity"
-          >
-            Qidirish
-          </button>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 w-full max-w-sm mb-2">
-        <div className="flex-1 h-px bg-foreground/10" />
-        <span className="text-[10px] text-muted-foreground">yoki URL kiriting</span>
-        <div className="flex-1 h-px bg-foreground/10" />
-      </div>
 
       <div className="w-full max-w-sm space-y-2">
         <input
