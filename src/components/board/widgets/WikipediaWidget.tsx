@@ -518,7 +518,7 @@ function RelatedTopics({ title, onSelect, wikiBase }: { title: string; onSelect:
       } catch { /* skip */ }
     })();
     return () => { cancelled = true; };
-  }, [title]);
+  }, [title, wikiBase]);
 
   if (topics.length === 0) return null;
 
