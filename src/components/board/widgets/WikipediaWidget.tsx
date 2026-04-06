@@ -54,7 +54,11 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
     }, 100);
   }, []);
 
-  const FEATURED = ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
+  const wikiBase = lang === 'uz' ? 'uz.wikipedia.org' : 'en.wikipedia.org';
+
+  const FEATURED = lang === 'uz'
+    ? ['Quyosh tizimi', 'DNK', "Sun'iy intellekt", 'Kvant mexanikasi']
+    : ['Solar System', 'DNA', 'Artificial Intelligence', 'Quantum Mechanics'];
 
   const handleSearch = async (term: string) => {
     if (!term.trim()) return;
