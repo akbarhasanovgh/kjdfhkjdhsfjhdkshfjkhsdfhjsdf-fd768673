@@ -1,6 +1,7 @@
 import { Plus, Minus, Locate } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useBoardStore } from '@/stores/boardStore';
 
 interface CanvasControlsProps {
   zoom: number;
@@ -11,15 +12,17 @@ interface CanvasControlsProps {
 }
 
 export function CanvasControls({ zoom, onZoomIn, onZoomOut, onFitToCenter, classroomMode = false }: CanvasControlsProps) {
-  const btnSize = classroomMode ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-lg';
-  const iconSize = classroomMode ? 'h-5 w-5' : 'h-3.5 w-3.5';
-  const textSize = classroomMode ? 'text-base w-16' : 'text-xs w-11';
-  const dividerH = classroomMode ? 'h-8' : 'h-5';
+  const compactUI = useBoardStore(s => s.compactUI);
+  const isLarge = classroomMode && !compactUI;
+  const btnSize = isLarge ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-lg';
+  const iconSize = isLarge ? 'h-5 w-5' : 'h-3.5 w-3.5';
+  const textSize = isLarge ? 'text-base w-16' : 'text-xs w-11';
+  const dividerH = isLarge ? 'h-8' : 'h-5';
 
   return (
     <TooltipProvider delayDuration={150}>
       <div className={`absolute bottom-4 left-4 z-50 flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl p-1 ${
-        classroomMode ? 'rounded-xl p-1.5' : 'rounded-xl'
+        isLarge ? 'rounded-xl p-1.5' : 'rounded-xl'
       }`}
         style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
         <Tooltip>
