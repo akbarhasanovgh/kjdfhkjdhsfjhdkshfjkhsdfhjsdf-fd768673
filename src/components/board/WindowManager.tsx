@@ -838,10 +838,17 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     if (!rect) return;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     boardWidgets.forEach(w => { minX = Math.min(minX, w.x); minY = Math.min(minY, w.y); maxX = Math.max(maxX, w.x + w.w); maxY = Math.max(maxY, w.y + w.h); });
-    const newZoom = clampZoom(Math.min((rect.width - 160) / (maxX - minX), (rect.height - 160) / (maxY - minY), 1.5));
+    // Also include strokes and shapes in bounding box
+    boardStrokes.forEach(s => { s.points.forEach(([x, y]) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }); });
+    boardShapes.forEach(s => { minX = Math.min(minX, s.x1, s.x2); minY = Math.min(minY, s.y1, s.y2); maxX = Math.max(maxX, s.x1, s.x2); maxY = Math.max(maxY, s.y1, s.y2); });
+    const padding = Math.min(80, rect.width * 0.05);
+    const contentW = maxX - minX;
+    const contentH = maxY - minY;
+    if (contentW <= 0 || contentH <= 0) { setPan({ x: 0, y: 0 }); setZoom(1); return; }
+    const newZoom = clampZoom(Math.min((rect.width - padding * 2) / contentW, (rect.height - padding * 2) / contentH, 1.5));
     setPan({ x: rect.width / 2 - ((minX + maxX) / 2) * newZoom, y: rect.height / 2 - ((minY + maxY) / 2) * newZoom });
     setZoom(newZoom);
-  }, [boardWidgets, clampZoom]);
+  }, [boardWidgets, boardStrokes, boardShapes, clampZoom]);
 
   const handleClearDrawings = useCallback(() => { if (activeBoardId) clearBoardDrawings(activeBoardId); }, [activeBoardId, clearBoardDrawings]);
 
