@@ -95,7 +95,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
         
         {/* Quick color strip — always visible in classroom mode when pen is active */}
-        {cm && (activeTool === 'pen' || activeTool === 'shape') && (
+        {cm && !compact && (activeTool === 'pen' || activeTool === 'shape') && (
           <div className="flex items-center gap-2 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl p-2"
             style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25)' }}>
             {PEN_COLORS.map(c => (
