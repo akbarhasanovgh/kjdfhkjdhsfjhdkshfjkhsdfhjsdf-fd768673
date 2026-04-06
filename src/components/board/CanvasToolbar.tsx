@@ -1,4 +1,4 @@
-import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer } from 'lucide-react';
+import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer, Minimize2, Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
