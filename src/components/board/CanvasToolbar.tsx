@@ -351,6 +351,23 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               </Tooltip>
             </>
           )}
+
+          {/* Compact toggle — classroom only */}
+          {cm && (
+            <>
+              <Divider cm={cm} compact={isCompact} />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={() => setCompact(c => !c)}>
+                    {compact ? <Maximize2 className={iconClass} /> : <Minimize2 className={iconClass} />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className={`font-medium ${isCompact ? 'text-xs' : 'text-sm'}`}>
+                  {compact ? 'Kattalashtirish' : 'Kichiklashtirish'}
+                </TooltipContent>
+              </Tooltip>
+            </>
+          )}
         </div>
       </div>
     </TooltipProvider>
