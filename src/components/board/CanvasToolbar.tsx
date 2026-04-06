@@ -79,12 +79,16 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
     setClearProgress(false);
   }, []);
 
-  // Classroom mode sizes
+  // Compact mode for classroom — smaller, less distracting
+  const [compact, setCompact] = useState(false);
+
+  // Classroom mode sizes — compact shrinks to near-default size
   const cm = classroomMode;
-  const btnClass = cm ? 'h-14 w-14 rounded-xl' : 'h-9 w-9 rounded-lg';
-  const iconClass = cm ? 'h-7 w-7' : 'h-4 w-4';
-  const colorSize = cm ? 'h-10 w-10' : 'h-6 w-6';
-  const colorDotSize = cm ? 'h-4 w-4' : 'h-2.5 w-2.5';
+  const isCompact = cm && compact;
+  const btnClass = isCompact ? 'h-9 w-9 rounded-lg' : cm ? 'h-14 w-14 rounded-xl' : 'h-9 w-9 rounded-lg';
+  const iconClass = isCompact ? 'h-4 w-4' : cm ? 'h-7 w-7' : 'h-4 w-4';
+  const colorSize = isCompact ? 'h-6 w-6' : cm ? 'h-10 w-10' : 'h-6 w-6';
+  const colorDotSize = isCompact ? 'h-2.5 w-2.5' : cm ? 'h-4 w-4' : 'h-2.5 w-2.5';
 
   return (
     <TooltipProvider delayDuration={150}>
