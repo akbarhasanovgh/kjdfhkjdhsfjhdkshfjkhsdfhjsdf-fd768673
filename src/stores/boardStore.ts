@@ -87,6 +87,9 @@ interface BoardState {
   setBoardTheme: (theme: BoardTheme) => void;
   toggleBoardTheme: () => void;
 
+  setClassroomMode: (on: boolean) => void;
+  toggleClassroomMode: () => void;
+
   undo: () => void;
   redo: () => void;
   canUndo: () => boolean;
