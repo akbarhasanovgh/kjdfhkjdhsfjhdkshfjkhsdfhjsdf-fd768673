@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 import { useRef, useState, useCallback } from 'react';
+import { useBoardStore } from '@/stores/boardStore';
 
 export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape' | 'laser';
 
