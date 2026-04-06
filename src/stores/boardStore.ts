@@ -220,10 +220,24 @@ export const useBoardStore = create<BoardState>()(
       })),
 
       setActiveBoard: (id) => {
-        const board = get().boards.find(b => b.id === id);
-        const pages = board?.pages || [];
-        const firstPageId = pages.length > 0 ? pages[0].id : null;
-        set({ activeBoardId: id, activePageId: firstPageId, _undoStack: [], _redoStack: [] });
+        const state = get();
+        const board = state.boards.find(b => b.id === id);
+        let pages = board?.pages || [];
+        // Auto-create first page for legacy boards
+        if (pages.length === 0) {
+          const pageId = uid();
+          const newPage: BoardPage = { id: pageId, boardId: id, order: 0 };
+          pages = [newPage];
+          set(s => ({
+            boards: s.boards.map(b => b.id === id ? { ...b, pages: [newPage] } : b),
+            activeBoardId: id,
+            activePageId: pageId,
+            _undoStack: [],
+            _redoStack: [],
+          }));
+        } else {
+          set({ activeBoardId: id, activePageId: pages[0].id, _undoStack: [], _redoStack: [] });
+        }
       },
 
       // --- Page management ---
