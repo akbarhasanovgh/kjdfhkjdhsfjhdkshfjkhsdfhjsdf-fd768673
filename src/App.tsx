@@ -186,6 +186,7 @@ const App = () => (
       <TooltipProvider delayDuration={200}>
         <Toaster />
         <Sonner position="top-center" richColors closeButton />
+        <OfflineBanner />
         <BrowserRouter>
           <AuthProvider>
             <AppRoutes />
