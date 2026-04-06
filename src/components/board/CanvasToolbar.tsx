@@ -135,7 +135,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
         )}
 
         {/* Main toolbar */}
-        <div className={`flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl ${cm ? 'p-2 gap-1' : 'p-1'}`}
+        <div className={`flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl ${isCompact ? 'p-1' : cm ? 'p-2 gap-1' : 'p-1'}`}
           style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
           
           {/* Undo / Redo */}
