@@ -54,12 +54,14 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
     return () => document.removeEventListener('mousedown', handle);
   }, [showScanMenu]);
 
-  const navigateTo = (url: string, title: string) => {
-    const newHist = [...history.slice(0, historyIdx + 1), url];
-    setHistory(newHist);
-    setHistoryIdx(newHist.length - 1);
+  const navigateTo = useCallback((url: string, title: string) => {
+    setHistory(prev => {
+      const newHist = [...prev.slice(0, historyIdx + 1), url];
+      setHistoryIdx(newHist.length - 1);
+      return newHist;
+    });
     updateWidget(widgetId, { config: { ...widget?.config, url, title } });
-  };
+  }, [widgetId, historyIdx, updateWidget, widget?.config]);
 
   const goBack = () => {
     if (!canBack) return;
@@ -75,19 +77,20 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
     updateWidget(widgetId, { config: { ...widget?.config, url: history[i] } });
   };
 
-  const handleSearch = (query?: string) => {
+  const handleSearch = useCallback((query?: string) => {
     const q = (query || searchInput).trim();
     if (!q) return;
     navigateTo(`https://www.symbolab.com/solver/step-by-step/${encodeURIComponent(q)}`, q);
     setSearchInput('');
     setScanResult(null);
-  };
+  }, [searchInput, navigateTo]);
 
   // Scan board and use AI to recognize math, then send to Symbolab
   const doScan = useCallback(async (region?: ScanRegion) => {
     if (!activeBoardId || isScanning) return;
     setIsScanning(true);
     setShowScanMenu(false);
+    
     try {
       const imageData = await captureBoardAsImage(activeBoardId, region);
       if (!imageData) {
@@ -103,36 +106,47 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
         body: {
           messages: [{
             role: 'user',
-            content: 'Look at this board image. Extract ONLY the math expression or equation. Return ONLY the plain text math expression without any explanation, LaTeX, or formatting. For example: "x^2+5x+6=0" or "integrate sin(x)dx". If there are multiple expressions, return the most prominent one. Just the expression, nothing else.',
+            content: 'Look at this board image. Extract ONLY the math expression or equation written on the board. Return ONLY the raw math expression in plain text format that can be typed into a calculator. Examples of correct output format: "x^2+5x+6=0", "integral of sin(x)", "derivative of x^3+2x", "2x+3=7". Do NOT include any explanation, commentary, LaTeX formatting, or markdown. Just the bare math expression. If there are multiple expressions, return only the most prominent one on a single line.',
             image_data: imageData,
           }],
         },
-        onDelta: (chunk) => { recognized += chunk; },
+        onDelta: (chunk: string) => { 
+          recognized += chunk; 
+        },
         onDone: () => {
-          // Clean up the recognized text
-          const clean = recognized
-            .replace(/```[^`]*```/g, '')
+          // Clean up the recognized text - strip any formatting AI might add
+          let clean = recognized
+            .replace(/```[^`]*```/gs, '')
+            .replace(/\*\*/g, '')
+            .replace(/`/g, '')
             .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
             .replace(/\\boxed\{([^}]*)\}/g, '$1')
-            .replace(/\\/g, '')
-            .trim()
-            .split('\n')[0] // Take first line only
+            .replace(/^#+\s*/gm, '')
             .trim();
           
-          if (clean && clean.length > 0 && clean.length < 200) {
+          // Take first non-empty line
+          const lines = clean.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+          clean = lines[0] || '';
+          
+          console.log('Symbolab scan recognized:', clean);
+          
+          if (clean && clean.length > 0 && clean.length < 300) {
             setScanResult(clean);
-            // Auto-navigate to Symbolab with the recognized expression
-            navigateTo(
-              `https://www.symbolab.com/solver/step-by-step/${encodeURIComponent(clean)}`,
-              `Scan: ${clean}`
-            );
+            const symbolabUrl = `https://www.symbolab.com/solver/step-by-step/${encodeURIComponent(clean)}`;
+            // Direct state update instead of navigateTo to avoid closure issues
+            setHistory(prev => {
+              const newHist = [...prev, symbolabUrl];
+              setHistoryIdx(newHist.length - 1);
+              return newHist;
+            });
+            updateWidget(widgetId, { config: { url: symbolabUrl, title: `Scan: ${clean.slice(0, 40)}` } });
             toast.success(`Topildi: ${clean}`);
           } else {
             toast.error('Matematik ifoda topilmadi. Aniqroq yozing.');
           }
           setIsScanning(false);
         },
-        onError: (err) => {
+        onError: (err: string) => {
           toast.error(`Scan xatolik: ${err}`);
           setIsScanning(false);
         },
@@ -142,7 +156,7 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
       console.error('Symbolab scan error:', e);
       setIsScanning(false);
     }
-  }, [activeBoardId, isScanning, navigateTo]);
+  }, [activeBoardId, isScanning, widgetId, updateWidget]);
 
   const handleScanAll = useCallback(() => {
     setShowScanMenu(false);
@@ -183,7 +197,7 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
         {!compact && <ChevronDown className="h-3 w-3 text-muted-foreground" />}
       </button>
       {showScanMenu && (
-        <div className="absolute bottom-full mb-1 left-0 bg-background border border-border rounded-lg shadow-xl z-50 min-w-[180px] py-1">
+        <div className={`absolute ${compact ? 'top-full mt-1 right-0' : 'bottom-full mb-1 left-0'} bg-background border border-border rounded-lg shadow-xl z-[100] min-w-[180px] py-1`}>
           <button onClick={handleScanAll}
             className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
             <ScanLine className="h-3.5 w-3.5 text-primary" />
@@ -214,7 +228,6 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
           document.body
         )}
         <div className="flex flex-col h-full w-full bg-background">
-          {/* Browser bar */}
           <div className="flex items-center gap-1 px-1.5 py-1 border-b border-border shrink-0 bg-accent/10">
             <button onClick={goBack} disabled={!canBack}
               className={`p-1 rounded transition-colors ${canBack ? 'hover:bg-accent text-foreground' : 'text-muted-foreground/30 cursor-not-allowed'}`}>
@@ -282,7 +295,6 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
         document.body
       )}
       <div className="flex flex-col h-full w-full bg-background">
-        {/* Hero */}
         <div className="flex flex-col items-center pt-5 pb-3 px-4 shrink-0">
           <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-2">
             <Calculator className="h-6 w-6 text-primary" />
