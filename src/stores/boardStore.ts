@@ -53,6 +53,7 @@ interface BoardState {
   canvasShapes: CanvasShape[];
   maxZIndex: number;
   boardTheme: BoardTheme;
+  classroomMode: boolean;
 
   // Undo/Redo stacks (not persisted)
   _undoStack: UndoAction[];
@@ -86,6 +87,9 @@ interface BoardState {
   setBoardTheme: (theme: BoardTheme) => void;
   toggleBoardTheme: () => void;
 
+  setClassroomMode: (on: boolean) => void;
+  toggleClassroomMode: () => void;
+
   undo: () => void;
   redo: () => void;
   canUndo: () => boolean;
@@ -105,6 +109,7 @@ export const useBoardStore = create<BoardState>()(
       canvasShapes: [],
       maxZIndex: 1,
       boardTheme: 'light' as BoardTheme,
+      classroomMode: false,
       _undoStack: [],
       _redoStack: [],
 
@@ -300,6 +305,9 @@ export const useBoardStore = create<BoardState>()(
 
       setBoardTheme: (theme) => set({ boardTheme: theme }),
       toggleBoardTheme: () => set(s => ({ boardTheme: s.boardTheme === 'light' ? 'dark' : 'light' })),
+
+      setClassroomMode: (on) => set({ classroomMode: on }),
+      toggleClassroomMode: () => set(s => ({ classroomMode: !s.classroomMode })),
     }),
     {
       name: 'edupath-boards',

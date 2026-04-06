@@ -64,7 +64,7 @@ const ZOOM_SCROLL_FACTOR = 0.001;
 
 const EMPTY_SET = new Set<string>();
 
-export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
+export function WindowManager({ hiddenUI = false, classroomMode = false }: { hiddenUI?: boolean; classroomMode?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
   const widgets = useBoardStore(s => s.widgets);
   const drawingStrokes = useBoardStore(s => s.drawingStrokes);
@@ -1052,19 +1052,21 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       style={{ cursor: cursorStyle, touchAction: 'none' }}
       onWheel={handleWheel}
       onPointerDown={(e) => {
+        // Auto pen mode detection
         if (e.pointerType === 'pen' && !penMode) {
           setPenMode(true);
           penModeToolRef.current = activeTool;
           setActiveTool('pen');
         }
-        if (penMode && e.pointerType === 'touch') {
+        // Palm rejection: in pen mode OR classroom mode, ignore touch for drawing
+        if ((penMode || classroomMode) && e.pointerType === 'touch') {
           e.preventDefault();
           return;
         }
         handleCanvasPointerDown(e);
       }}
       onPointerMove={(e) => {
-        if (penMode && e.pointerType === 'touch') return;
+        if ((penMode || classroomMode) && e.pointerType === 'touch') return;
         // rAF throttle for canvas pointer move (panning, dragging, resizing, rotation)
         if (rafId.current) return;
         rafId.current = requestAnimationFrame(() => {
@@ -1073,7 +1075,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         handleCanvasPointerMove(e);
       }}
       onPointerUp={(e) => {
-        if (penMode && e.pointerType === 'touch') return;
+        if ((penMode || classroomMode) && e.pointerType === 'touch') return;
         if (rafId.current) { cancelAnimationFrame(rafId.current); rafId.current = 0; }
         handleCanvasPointerUp(e);
       }}
@@ -1155,15 +1157,15 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
       {(activeTool === 'pen' || activeTool === 'shape') && (
         <div className="absolute inset-0 z-30" style={{ cursor: 'crosshair', touchAction: 'none' }}
           onPointerDown={(e) => {
-            if (penMode && e.pointerType === 'touch') { e.preventDefault(); return; }
+            if ((penMode || classroomMode) && e.pointerType === 'touch') { e.preventDefault(); return; }
             handleDrawingPointerDown(e);
           }}
           onPointerMove={(e) => {
-            if (penMode && e.pointerType === 'touch') return;
+            if ((penMode || classroomMode) && e.pointerType === 'touch') return;
             handleDrawingPointerMove(e);
           }}
           onPointerUp={(e) => {
-            if (penMode && e.pointerType === 'touch') return;
+            if ((penMode || classroomMode) && e.pointerType === 'touch') return;
             handleDrawingPointerUp();
           }}
         />
@@ -1174,19 +1176,19 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
         <div className="absolute inset-0 z-30"
           style={{ cursor: 'none', touchAction: 'none' }}
           onPointerDown={(e) => {
-            if (penMode && e.pointerType === 'touch') { e.preventDefault(); return; }
+            if ((penMode || classroomMode) && e.pointerType === 'touch') { e.preventDefault(); return; }
             handleEraserPointerDown(e);
           }}
           onPointerMove={(e) => {
-            if (penMode && e.pointerType === 'touch') return;
+            if ((penMode || classroomMode) && e.pointerType === 'touch') return;
             handleEraserPointerMove(e);
           }}
           onPointerUp={(e) => {
-            if (penMode && e.pointerType === 'touch') return;
+            if ((penMode || classroomMode) && e.pointerType === 'touch') return;
             handleEraserPointerUp();
           }}
         >
-          <div className="pointer-events-none fixed w-6 h-6 rounded-full border-2 border-destructive bg-destructive/20 -translate-x-1/2 -translate-y-1/2"
+          <div className={`pointer-events-none fixed rounded-full border-2 border-destructive bg-destructive/20 -translate-x-1/2 -translate-y-1/2 ${classroomMode ? 'w-10 h-10' : 'w-6 h-6'}`}
             style={{ left: 'var(--eraser-x, -100px)', top: 'var(--eraser-y, -100px)' }} id="eraser-cursor" />
         </div>
       )}
@@ -1272,6 +1274,7 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
           canRedo={canRedo}
           onUndo={undo}
           onRedo={redo}
+          classroomMode={classroomMode}
         />
       )}
       {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />}
