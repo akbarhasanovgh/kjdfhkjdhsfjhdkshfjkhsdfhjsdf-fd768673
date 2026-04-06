@@ -85,36 +85,47 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
     setScanResult(null);
   }, [searchInput, navigateTo]);
 
-  // Scan board and use AI to recognize math, then send to Symbolab
+  // Scan board → AI recognizes math → send to Symbolab
   const doScan = useCallback(async (region?: ScanRegion) => {
-    if (!activeBoardId || isScanning) return;
+    if (!activeBoardId) {
+      toast.error('Board topilmadi');
+      return;
+    }
+    if (isScanning) return;
+    
     setIsScanning(true);
     setShowScanMenu(false);
+    console.log('[Symbolab] Starting scan, boardId:', activeBoardId);
     
     try {
       const imageData = await captureBoardAsImage(activeBoardId, region);
+      console.log('[Symbolab] Capture result:', imageData ? `${imageData.length} chars` : 'null');
+      
       if (!imageData) {
         toast.error(region ? 'Tanlangan joyda hech narsa yo\'q!' : 'Doska bo\'sh — avval yozing!');
         setIsScanning(false);
         return;
       }
 
-      // Use AI to recognize math from the board image
+      toast.info('Skanlanmoqda...');
       let recognized = '';
+      
       await streamFromEdgeFunction({
         functionName: 'ai-tutor',
         body: {
           messages: [{
             role: 'user',
-            content: 'Look at this board image. Extract ONLY the math expression or equation written on the board. Return ONLY the raw math expression in plain text format that can be typed into a calculator. Examples of correct output format: "x^2+5x+6=0", "integral of sin(x)", "derivative of x^3+2x", "2x+3=7". Do NOT include any explanation, commentary, LaTeX formatting, or markdown. Just the bare math expression. If there are multiple expressions, return only the most prominent one on a single line.',
+            content: 'Look at this board image. Extract ONLY the math expression or equation written on the board. Return ONLY the raw math expression in plain text format that can be typed into a calculator. Examples of correct output: "x^2+5x+6=0", "integral of sin(x)", "derivative of x^3+2x", "2x+3=7". Do NOT include any explanation, commentary, LaTeX formatting, or markdown. Just the bare math expression, nothing else.',
             image_data: imageData,
           }],
         },
         onDelta: (chunk: string) => { 
-          recognized += chunk; 
+          recognized += chunk;
         },
         onDone: () => {
-          // Clean up the recognized text - strip any formatting AI might add
+          console.log('[Symbolab] AI raw response:', recognized);
+          
+          // Clean up
           let clean = recognized
             .replace(/```[^`]*```/gs, '')
             .replace(/\*\*/g, '')
@@ -124,16 +135,14 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
             .replace(/^#+\s*/gm, '')
             .trim();
           
-          // Take first non-empty line
           const lines = clean.split('\n').map(l => l.trim()).filter(l => l.length > 0);
           clean = lines[0] || '';
           
-          console.log('Symbolab scan recognized:', clean);
+          console.log('[Symbolab] Cleaned expression:', clean);
           
           if (clean && clean.length > 0 && clean.length < 300) {
             setScanResult(clean);
             const symbolabUrl = `https://www.symbolab.com/solver/step-by-step/${encodeURIComponent(clean)}`;
-            // Direct state update instead of navigateTo to avoid closure issues
             setHistory(prev => {
               const newHist = [...prev, symbolabUrl];
               setHistoryIdx(newHist.length - 1);
@@ -147,23 +156,28 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
           setIsScanning(false);
         },
         onError: (err: string) => {
+          console.error('[Symbolab] AI error:', err);
           toast.error(`Scan xatolik: ${err}`);
           setIsScanning(false);
         },
       });
     } catch (e) {
+      console.error('[Symbolab] Scan error:', e);
       toast.error('Scan amalga oshmadi');
-      console.error('Symbolab scan error:', e);
       setIsScanning(false);
     }
   }, [activeBoardId, isScanning, widgetId, updateWidget]);
 
-  const handleScanAll = useCallback(() => {
+  const handleScanAll = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     setShowScanMenu(false);
     doScan();
   }, [doScan]);
 
-  const handleScanRegion = useCallback(() => {
+  const handleScanRegion = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     setShowScanMenu(false);
     setShowRegionSelector(true);
   }, []);
@@ -177,47 +191,36 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
     setShowRegionSelector(false);
   }, []);
 
-  // Scan button component
-  const ScanButton = ({ compact = false }: { compact?: boolean }) => (
-    <div className="relative" ref={scanMenuRef}>
-      <button
-        onClick={() => setShowScanMenu(v => !v)}
-        disabled={isScanning}
-        className={`flex items-center gap-1.5 ${compact 
-          ? 'p-1 rounded hover:bg-accent text-muted-foreground' 
-          : 'px-3 py-2 bg-accent/50 hover:bg-accent text-foreground rounded-lg border border-foreground/10'
-        } transition-all disabled:opacity-50`}
-      >
-        {isScanning ? (
-          <Loader2 className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} animate-spin`} />
-        ) : (
-          <ScanLine className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}`} />
-        )}
-        {!compact && <span className="text-xs font-bold">{isScanning ? 'Skanlanmoqda...' : 'Scan'}</span>}
-        {!compact && <ChevronDown className="h-3 w-3 text-muted-foreground" />}
-      </button>
-      {showScanMenu && (
-        <div className={`absolute ${compact ? 'top-full mt-1 right-0' : 'bottom-full mb-1 left-0'} bg-background border border-border rounded-lg shadow-xl z-[100] min-w-[180px] py-1`}>
-          <button onClick={handleScanAll}
-            className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
-            <ScanLine className="h-3.5 w-3.5 text-primary" />
-            <div>
-              <div className="text-xs font-bold">Butun doska</div>
-              <div className="text-[10px] text-muted-foreground">Barcha yozuvlarni skanla</div>
-            </div>
-          </button>
-          <button onClick={handleScanRegion}
-            className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
-            <Maximize2 className="h-3.5 w-3.5 text-primary" />
-            <div>
-              <div className="text-xs font-bold">Joy tanlash</div>
-              <div className="text-[10px] text-muted-foreground">Faqat tanlangan joyni skanla</div>
-            </div>
-          </button>
+  const toggleScanMenu = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setShowScanMenu(v => !v);
+  }, []);
+
+  // Scan dropdown menu (rendered inline, not as sub-component)
+  const scanDropdown = showScanMenu ? (
+    <div className="absolute z-[200] bg-background border border-border rounded-lg shadow-xl min-w-[180px] py-1"
+      style={{ bottom: '100%', left: 0, marginBottom: 4 }}
+      onMouseDown={e => e.stopPropagation()}
+    >
+      <button onClick={handleScanAll}
+        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
+        <ScanLine className="h-3.5 w-3.5 text-primary" />
+        <div>
+          <div className="text-xs font-bold">Butun doska</div>
+          <div className="text-[10px] text-muted-foreground">Barcha yozuvlarni skanla</div>
         </div>
-      )}
+      </button>
+      <button onClick={handleScanRegion}
+        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
+        <Maximize2 className="h-3.5 w-3.5 text-primary" />
+        <div>
+          <div className="text-xs font-bold">Joy tanlash</div>
+          <div className="text-[10px] text-muted-foreground">Faqat tanlangan joyni skanla</div>
+        </div>
+      </button>
     </div>
-  );
+  ) : null;
 
   // Embedded view
   if (currentUrl) {
@@ -249,8 +252,39 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
               <span className="text-[10px] text-muted-foreground truncate">{currentTitle || 'Symbolab'}</span>
             </div>
 
-            {/* Scan button in toolbar */}
-            <ScanButton compact />
+            {/* Compact scan button in toolbar */}
+            <div className="relative" ref={scanMenuRef} onMouseDown={e => e.stopPropagation()}>
+              <button
+                onClick={toggleScanMenu}
+                disabled={isScanning}
+                className="p-1 rounded hover:bg-accent text-muted-foreground transition-all disabled:opacity-50"
+              >
+                {isScanning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ScanLine className="h-3.5 w-3.5" />}
+              </button>
+              {showScanMenu && (
+                <div className="absolute z-[200] bg-background border border-border rounded-lg shadow-xl min-w-[180px] py-1"
+                  style={{ top: '100%', right: 0, marginTop: 4 }}
+                  onMouseDown={e => e.stopPropagation()}
+                >
+                  <button onClick={handleScanAll}
+                    className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
+                    <ScanLine className="h-3.5 w-3.5 text-primary" />
+                    <div>
+                      <div className="text-xs font-bold">Butun doska</div>
+                      <div className="text-[10px] text-muted-foreground">Barcha yozuvlarni skanla</div>
+                    </div>
+                  </button>
+                  <button onClick={handleScanRegion}
+                    className="w-full flex items-center gap-2 px-3 py-2 hover:bg-accent/50 transition-colors text-left">
+                    <Maximize2 className="h-3.5 w-3.5 text-primary" />
+                    <div>
+                      <div className="text-xs font-bold">Joy tanlash</div>
+                      <div className="text-[10px] text-muted-foreground">Faqat tanlangan joyni skanla</div>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* Inline search */}
             <div className="flex items-center bg-background/80 border border-foreground/10 rounded overflow-hidden shrink-0">
@@ -325,9 +359,24 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
           </div>
         </div>
 
-        {/* Scan button */}
-        <div className="px-4 pb-3 shrink-0">
-          <ScanButton />
+        {/* Scan button - full width */}
+        <div className="px-4 pb-3 shrink-0" onMouseDown={e => e.stopPropagation()}>
+          <div className="relative" ref={scanMenuRef}>
+            <button
+              onClick={toggleScanMenu}
+              disabled={isScanning}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-accent/50 hover:bg-accent text-foreground rounded-lg border border-foreground/10 transition-all disabled:opacity-50"
+            >
+              {isScanning ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ScanLine className="h-4 w-4" />
+              )}
+              <span className="text-xs font-bold">{isScanning ? 'Skanlanmoqda...' : '📷 Doskani skanla'}</span>
+              {!isScanning && <ChevronDown className="h-3 w-3 text-muted-foreground" />}
+            </button>
+            {scanDropdown}
+          </div>
           {scanResult && (
             <div className="mt-1.5 text-[10px] text-muted-foreground bg-accent/20 rounded px-2 py-1">
               Oxirgi scan: <span className="font-mono font-bold text-foreground">{scanResult}</span>
