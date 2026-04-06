@@ -201,6 +201,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       newShapeIds.add(newId);
       addCanvasShape({
         boardId: activeBoardId,
+        pageId: activePageId || undefined,
         type: s.type,
         x1: s.x1 + OFFSET,
         y1: s.y1 + OFFSET,
