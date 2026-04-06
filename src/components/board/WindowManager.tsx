@@ -25,7 +25,6 @@ import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
 import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
 import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
 import { EssayWidget } from '@/components/board/widgets/EssayWidget';
-import { WorldMapWidget } from '@/components/board/widgets/WorldMapWidget';
 import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
 import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
 import { MolViewerWidget } from '@/components/board/widgets/MolViewerWidget';
