@@ -4,6 +4,7 @@ export type ShapeType = 'rectangle' | 'circle' | 'arrow' | 'line' | 'diamond' | 
 export interface DrawingStroke {
   id: string;
   boardId: string;
+  pageId?: string;
   points: [number, number][];
   pressures?: number[];
   color: string;
@@ -13,6 +14,7 @@ export interface DrawingStroke {
 export interface CanvasShape {
   id: string;
   boardId: string;
+  pageId?: string;
   type: ShapeType;
   x1: number;
   y1: number;
@@ -24,16 +26,24 @@ export interface CanvasShape {
   rotation?: number;
 }
 
+export interface BoardPage {
+  id: string;
+  boardId: string;
+  order: number;
+}
+
 export interface Board {
   id: string;
   title: string;
   createdAt: string;
   updatedAt: string;
+  pages?: BoardPage[];
 }
 
 export interface WidgetInstance {
   id: string;
   boardId: string;
+  pageId?: string;
   type: WidgetType;
   x: number;
   y: number;

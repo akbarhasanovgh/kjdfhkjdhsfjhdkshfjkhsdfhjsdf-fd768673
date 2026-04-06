@@ -66,6 +66,7 @@ const EMPTY_SET = new Set<string>();
 
 export function WindowManager({ hiddenUI = false, classroomMode = false }: { hiddenUI?: boolean; classroomMode?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
+  const activePageId = useBoardStore(s => s.activePageId);
   const widgets = useBoardStore(s => s.widgets);
   const drawingStrokes = useBoardStore(s => s.drawingStrokes);
   const canvasShapes = useBoardStore(s => s.canvasShapes);
@@ -81,9 +82,10 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   const canUndo = useBoardStore(s => s._undoStack.length > 0);
   const canRedo = useBoardStore(s => s._redoStack.length > 0);
 
-  const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId), [widgets, activeBoardId]);
-  const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId), [drawingStrokes, activeBoardId]);
-  const boardShapes = useMemo(() => canvasShapes.filter(s => s.boardId === activeBoardId), [canvasShapes, activeBoardId]);
+  // Filter by both boardId and pageId (backward compat: items without pageId show on all pages)
+  const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId && (!w.pageId || w.pageId === activePageId)), [widgets, activeBoardId, activePageId]);
+  const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId && (!s.pageId || s.pageId === activePageId)), [drawingStrokes, activeBoardId, activePageId]);
+  const boardShapes = useMemo(() => canvasShapes.filter(s => s.boardId === activeBoardId && (!s.pageId || s.pageId === activePageId)), [canvasShapes, activeBoardId, activePageId]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -471,6 +473,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
     if (isDrawing.current && finalStroke.length > 1 && activeBoardId) {
       addDrawingStroke({
         boardId: activeBoardId,
+        pageId: activePageId || undefined,
         points: finalStroke,
         pressures: finalPressures.length > 0 ? finalPressures : undefined,
         color: penSettings.color,
@@ -481,7 +484,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       const dx = Math.abs(currentShape.x2 - currentShape.x1);
       const dy = Math.abs(currentShape.y2 - currentShape.y1);
       if (dx > 5 || dy > 5) {
-        addCanvasShape({ boardId: activeBoardId, type: currentShape.type, x1: currentShape.x1, y1: currentShape.y1, x2: currentShape.x2, y2: currentShape.y2, color: currentShape.color, strokeWidth: currentShape.strokeWidth, fill: currentShape.fill });
+        addCanvasShape({ boardId: activeBoardId, pageId: activePageId || undefined, type: currentShape.type, x1: currentShape.x1, y1: currentShape.y1, x2: currentShape.x2, y2: currentShape.y2, color: currentShape.color, strokeWidth: currentShape.strokeWidth, fill: currentShape.fill });
       }
     }
     isDrawing.current = false; isShaping.current = false;
@@ -746,7 +749,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       const textH = Math.max(48, Math.round(textSettings.fontSize * 1.6));
       const defaults = type === 'sticky-note' ? { w: 200, h: 200 } : { w: textW, h: textH };
       const config = type === 'text' ? { textConfig: { fontSize: textSettings.fontSize, fontFamily: textSettings.fontFamily, color: textSettings.color, hasBg: textSettings.hasBg } } : {};
-      const widget = { id, boardId: store.activeBoardId!, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config };
+      const widget = { id, boardId: store.activeBoardId!, pageId: store.activePageId || undefined, type, x: pos.x - defaults.w / 2, y: pos.y - defaults.h / 2, w: defaults.w, h: defaults.h, zIndex: store.maxZIndex + 1, config };
       useBoardStore.setState(s => ({
         widgets: [...s.widgets, widget],
         maxZIndex: s.maxZIndex + 1,

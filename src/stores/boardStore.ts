@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Board, WidgetInstance, WidgetType, DrawingStroke, CanvasShape, TaskItem, ShapeType } from '@/types/board';
+import { Board, BoardPage, WidgetInstance, WidgetType, DrawingStroke, CanvasShape, TaskItem, ShapeType } from '@/types/board';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -46,6 +46,7 @@ const MAX_UNDO = 100;
 interface BoardState {
   boards: Board[];
   activeBoardId: string | null;
+  activePageId: string | null;
   widgets: WidgetInstance[];
   notes: Record<string, string>;
   tasks: TaskItem[];
@@ -63,6 +64,15 @@ interface BoardState {
   deleteBoard: (id: string) => void;
   renameBoard: (id: string, title: string) => void;
   setActiveBoard: (id: string) => void;
+
+  // Page management
+  addPage: () => string;
+  deletePage: (pageId: string) => void;
+  setActivePage: (pageId: string) => void;
+  goToNextPage: () => void;
+  goToPrevPage: () => void;
+  getActivePages: () => BoardPage[];
+  getActivePageIndex: () => number;
 
   addWidget: (type: WidgetType) => void;
   removeWidget: (id: string) => void;
@@ -102,6 +112,7 @@ export const useBoardStore = create<BoardState>()(
     (set, get) => ({
       boards: [],
       activeBoardId: null,
+      activePageId: null,
       widgets: [],
       notes: {},
       tasks: [],
@@ -187,8 +198,10 @@ export const useBoardStore = create<BoardState>()(
 
       createBoard: (title) => {
         const id = uid();
-        const board: Board = { id, title, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-        set(s => ({ boards: [board, ...s.boards], activeBoardId: id }));
+        const pageId = uid();
+        const page: BoardPage = { id: pageId, boardId: id, order: 0 };
+        const board: Board = { id, title, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), pages: [page] };
+        set(s => ({ boards: [board, ...s.boards], activeBoardId: id, activePageId: pageId }));
         return id;
       },
 
@@ -199,16 +212,109 @@ export const useBoardStore = create<BoardState>()(
         drawingStrokes: s.drawingStrokes.filter(d => d.boardId !== id),
         canvasShapes: s.canvasShapes.filter(sh => sh.boardId !== id),
         activeBoardId: s.activeBoardId === id ? null : s.activeBoardId,
+        activePageId: s.activeBoardId === id ? null : s.activePageId,
       })),
 
       renameBoard: (id, title) => set(s => ({
         boards: s.boards.map(b => b.id === id ? { ...b, title, updatedAt: new Date().toISOString() } : b),
       })),
 
-      setActiveBoard: (id) => set({ activeBoardId: id, _undoStack: [], _redoStack: [] }),
+      setActiveBoard: (id) => {
+        const state = get();
+        const board = state.boards.find(b => b.id === id);
+        let pages = board?.pages || [];
+        // Auto-create first page for legacy boards
+        if (pages.length === 0) {
+          const pageId = uid();
+          const newPage: BoardPage = { id: pageId, boardId: id, order: 0 };
+          pages = [newPage];
+          set(s => ({
+            boards: s.boards.map(b => b.id === id ? { ...b, pages: [newPage] } : b),
+            activeBoardId: id,
+            activePageId: pageId,
+            _undoStack: [],
+            _redoStack: [],
+          }));
+        } else {
+          set({ activeBoardId: id, activePageId: pages[0].id, _undoStack: [], _redoStack: [] });
+        }
+      },
+
+      // --- Page management ---
+      addPage: () => {
+        const { activeBoardId } = get();
+        if (!activeBoardId) return '';
+        const pageId = uid();
+        set(s => {
+          const board = s.boards.find(b => b.id === activeBoardId);
+          const pages = board?.pages || [];
+          const newPage: BoardPage = { id: pageId, boardId: activeBoardId, order: pages.length };
+          return {
+            boards: s.boards.map(b => b.id === activeBoardId ? { ...b, pages: [...(b.pages || []), newPage] } : b),
+            activePageId: pageId,
+            _undoStack: [],
+            _redoStack: [],
+          };
+        });
+        return pageId;
+      },
+
+      deletePage: (pageId) => {
+        const { activeBoardId } = get();
+        if (!activeBoardId) return;
+        set(s => {
+          const board = s.boards.find(b => b.id === activeBoardId);
+          const pages = (board?.pages || []).filter(p => p.id !== pageId);
+          if (pages.length === 0) return s; // Don't delete the last page
+          const reordered = pages.map((p, i) => ({ ...p, order: i }));
+          const newActivePageId = s.activePageId === pageId ? reordered[0].id : s.activePageId;
+          return {
+            boards: s.boards.map(b => b.id === activeBoardId ? { ...b, pages: reordered } : b),
+            activePageId: newActivePageId,
+            widgets: s.widgets.filter(w => w.pageId !== pageId),
+            drawingStrokes: s.drawingStrokes.filter(d => d.pageId !== pageId),
+            canvasShapes: s.canvasShapes.filter(sh => sh.pageId !== pageId),
+          };
+        });
+      },
+
+      setActivePage: (pageId) => set({ activePageId: pageId, _undoStack: [], _redoStack: [] }),
+
+      goToNextPage: () => {
+        const { activeBoardId, activePageId } = get();
+        const board = get().boards.find(b => b.id === activeBoardId);
+        const pages = board?.pages || [];
+        const idx = pages.findIndex(p => p.id === activePageId);
+        if (idx < pages.length - 1) {
+          set({ activePageId: pages[idx + 1].id, _undoStack: [], _redoStack: [] });
+        }
+      },
+
+      goToPrevPage: () => {
+        const { activeBoardId, activePageId } = get();
+        const board = get().boards.find(b => b.id === activeBoardId);
+        const pages = board?.pages || [];
+        const idx = pages.findIndex(p => p.id === activePageId);
+        if (idx > 0) {
+          set({ activePageId: pages[idx - 1].id, _undoStack: [], _redoStack: [] });
+        }
+      },
+
+      getActivePages: () => {
+        const { activeBoardId } = get();
+        const board = get().boards.find(b => b.id === activeBoardId);
+        return board?.pages || [];
+      },
+
+      getActivePageIndex: () => {
+        const { activeBoardId, activePageId } = get();
+        const board = get().boards.find(b => b.id === activeBoardId);
+        const pages = board?.pages || [];
+        return pages.findIndex(p => p.id === activePageId);
+      },
 
       addWidget: (type) => {
-        const { activeBoardId, widgets, maxZIndex, pushUndo } = get();
+        const { activeBoardId, activePageId, widgets, maxZIndex, pushUndo } = get();
         if (!activeBoardId) return;
         const existing = widgets.filter(w => w.boardId === activeBoardId);
         const defaults = WIDGET_DEFAULTS[type];
@@ -225,6 +331,7 @@ export const useBoardStore = create<BoardState>()(
         const widget: WidgetInstance = {
           id: uid(),
           boardId: activeBoardId,
+          pageId: activePageId || undefined,
           type,
           x: 60 + offset,
           y: 60 + offset,
