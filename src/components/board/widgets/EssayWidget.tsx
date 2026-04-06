@@ -175,7 +175,7 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
           <textarea
             value={essayText}
             onChange={e => setEssayText(e.target.value)}
-            placeholder="Inshongizni shu yerga yozing...&#10;&#10;Kamida 50 belgi yozing va AI tahlilini boshlang."
+            placeholder="Inshongizni shu yerga yozing...&#10;&#10;Kamida 100 so'z yozing va AI tahlilini boshlang."
             className="flex-1 resize-none bg-transparent px-3 py-2 text-sm text-foreground focus:outline-none placeholder:text-muted-foreground/40 leading-relaxed"
           />
           <div className="px-3 py-2 border-t border-border shrink-0">
