@@ -452,7 +452,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
             {/* Related searches */}
             <div className="pt-2 border-t border-border/30">
               <span className="text-[9px] text-muted-foreground/70 font-medium uppercase tracking-wider mb-1.5 block">Related topics</span>
-              <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} />
+              <RelatedTopics title={page.title} onSelect={(t) => { setQuery(t); handleSearch(t); }} wikiBase={wikiBase} />
             </div>
           </div>
         )}
