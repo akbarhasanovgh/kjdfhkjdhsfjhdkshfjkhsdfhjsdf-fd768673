@@ -7,37 +7,45 @@ interface CanvasControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitToCenter: () => void;
+  classroomMode?: boolean;
 }
 
-export function CanvasControls({ zoom, onZoomIn, onZoomOut, onFitToCenter }: CanvasControlsProps) {
+export function CanvasControls({ zoom, onZoomIn, onZoomOut, onFitToCenter, classroomMode = false }: CanvasControlsProps) {
+  const btnSize = classroomMode ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-lg';
+  const iconSize = classroomMode ? 'h-5 w-5' : 'h-3.5 w-3.5';
+  const textSize = classroomMode ? 'text-base w-16' : 'text-xs w-11';
+  const dividerH = classroomMode ? 'h-8' : 'h-5';
+
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="absolute bottom-4 right-4 z-50 flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl p-1"
+      <div className={`absolute bottom-4 left-4 z-50 flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl p-1 ${
+        classroomMode ? 'rounded-xl p-1.5' : 'rounded-xl'
+      }`}
         style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-accent/50" onClick={onZoomOut}>
-              <Minus className="h-3.5 w-3.5" />
+            <Button variant="ghost" size="icon" className={`${btnSize} hover:bg-accent/50`} onClick={onZoomOut}>
+              <Minus className={iconSize} />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">Kichiklashtirish</TooltipContent>
         </Tooltip>
-        <span className="text-xs font-semibold text-muted-foreground w-11 text-center select-none tabular-nums">
+        <span className={`${textSize} font-semibold text-muted-foreground text-center select-none tabular-nums`}>
           {Math.round(zoom * 100)}%
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-accent/50" onClick={onZoomIn}>
-              <Plus className="h-3.5 w-3.5" />
+            <Button variant="ghost" size="icon" className={`${btnSize} hover:bg-accent/50`} onClick={onZoomIn}>
+              <Plus className={iconSize} />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">Kattalashtirish</TooltipContent>
         </Tooltip>
-        <div className="w-px h-5 bg-foreground/10 mx-0.5" />
+        <div className={`w-px ${dividerH} bg-foreground/10 mx-0.5`} />
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-accent/50" onClick={onFitToCenter}>
-              <Locate className="h-3.5 w-3.5" />
+            <Button variant="ghost" size="icon" className={`${btnSize} hover:bg-accent/50`} onClick={onFitToCenter}>
+              <Locate className={iconSize} />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">Markazga</TooltipContent>
