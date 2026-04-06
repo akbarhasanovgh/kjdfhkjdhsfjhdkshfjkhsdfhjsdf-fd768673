@@ -4,7 +4,8 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Maximize, Minimize, Monitor } from 'lucide-react';
+import { Plus, ArrowLeft, Maximize, Minimize, Monitor, FilePlus, ChevronDown } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export default function BoardViewPage() {
   const { boardId } = useParams<{ boardId: string }>();
