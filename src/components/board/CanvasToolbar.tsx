@@ -360,7 +360,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               <Divider cm={cm} />
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={() => setCompact(c => !c)}>
+                  <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={toggleCompactUI}>
                     {compact ? <Maximize2 className={iconClass} /> : <Minimize2 className={iconClass} />}
                   </Button>
                 </TooltipTrigger>
