@@ -1,4 +1,4 @@
-import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer } from 'lucide-react';
+import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer, Minimize2, Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -79,19 +79,23 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
     setClearProgress(false);
   }, []);
 
-  // Classroom mode sizes
+  // Compact mode for classroom — smaller, less distracting
+  const [compact, setCompact] = useState(false);
+
+  // Classroom mode sizes — compact shrinks to near-default size
   const cm = classroomMode;
-  const btnClass = cm ? 'h-14 w-14 rounded-xl' : 'h-9 w-9 rounded-lg';
-  const iconClass = cm ? 'h-7 w-7' : 'h-4 w-4';
-  const colorSize = cm ? 'h-10 w-10' : 'h-6 w-6';
-  const colorDotSize = cm ? 'h-4 w-4' : 'h-2.5 w-2.5';
+  const isCompact = cm && compact;
+  const btnClass = isCompact ? 'h-9 w-9 rounded-lg' : cm ? 'h-14 w-14 rounded-xl' : 'h-9 w-9 rounded-lg';
+  const iconClass = isCompact ? 'h-4 w-4' : cm ? 'h-7 w-7' : 'h-4 w-4';
+  const colorSize = isCompact ? 'h-6 w-6' : cm ? 'h-10 w-10' : 'h-6 w-6';
+  const colorDotSize = isCompact ? 'h-2.5 w-2.5' : cm ? 'h-4 w-4' : 'h-2.5 w-2.5';
 
   return (
     <TooltipProvider delayDuration={150}>
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
         
         {/* Quick color strip — always visible in classroom mode when pen is active */}
-        {cm && (activeTool === 'pen' || activeTool === 'shape') && (
+        {cm && !compact && (activeTool === 'pen' || activeTool === 'shape') && (
           <div className="flex items-center gap-2 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl p-2"
             style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25)' }}>
             {PEN_COLORS.map(c => (
@@ -131,7 +135,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
         )}
 
         {/* Main toolbar */}
-        <div className={`flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl ${cm ? 'p-2 gap-1' : 'p-1'}`}
+        <div className={`flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl rounded-xl ${isCompact ? 'p-1' : cm ? 'p-2 gap-1' : 'p-1'}`}
           style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
           
           {/* Undo / Redo */}
@@ -343,6 +347,23 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-medium">
                   {cm ? "Tozalash (bosib turing)" : "Tozalash"}
+                </TooltipContent>
+              </Tooltip>
+            </>
+          )}
+
+          {/* Compact toggle — classroom only */}
+          {cm && (
+            <>
+              <Divider cm={cm} />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={() => setCompact(c => !c)}>
+                    {compact ? <Maximize2 className={iconClass} /> : <Minimize2 className={iconClass} />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className={`font-medium ${isCompact ? 'text-xs' : 'text-sm'}`}>
+                  {compact ? 'Kattalashtirish' : 'Kichiklashtirish'}
                 </TooltipContent>
               </Tooltip>
             </>
