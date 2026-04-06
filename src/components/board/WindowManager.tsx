@@ -201,6 +201,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       newShapeIds.add(newId);
       addCanvasShape({
         boardId: activeBoardId,
+        pageId: activePageId || undefined,
         type: s.type,
         x1: s.x1 + OFFSET,
         y1: s.y1 + OFFSET,
@@ -218,6 +219,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       newStrokeIds.add(newId);
       addDrawingStroke({
         boardId: activeBoardId,
+        pageId: activePageId || undefined,
         points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]),
         pressures: s.pressures ? [...s.pressures] : undefined,
         color: s.color,
@@ -230,7 +232,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       shapes: shapes.map(s => ({ ...s, x1: s.x1 + OFFSET, y1: s.y1 + OFFSET, x2: s.x2 + OFFSET, y2: s.y2 + OFFSET })),
       strokes: strokes.map(s => ({ ...s, points: s.points.map(([x, y]) => [x + OFFSET, y + OFFSET] as [number, number]) })),
     };
-  }, [activeBoardId, addCanvasShape, addDrawingStroke]);
+  }, [activeBoardId, activePageId, addCanvasShape, addDrawingStroke]);
 
   // Delete all selected items
   const deleteSelected = useCallback(() => {
