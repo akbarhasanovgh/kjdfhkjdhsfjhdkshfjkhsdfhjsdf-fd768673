@@ -120,7 +120,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
       }
       const prompt = input.trim()
         ? `Look at what I wrote/drew on the board and: ${input.trim()}`
-        : 'Look at what I wrote/drew on the board. Identify ALL content — handwritten text, math equations, diagrams, symbols, numbers. For handwritten text: transcribe it accurately. For math problems: solve each one step by step. For diagrams: describe and explain. Correct any mistakes you spot.';
+        : 'Look at what I wrote/drew on the board. Identify ALL content — handwritten text, math equations, diagrams, symbols, numbers. For handwritten text: transcribe it accurately. For EVERY math problem: solve it completely using Photomath-style step-by-step format (Step 0: identify, Step 1, Step 2... Final Answer in boxed). Show all work with proper LaTeX formatting. Correct any mistakes you spot.';
       await handleSend(prompt, imageData);
     } catch (e) {
       toast.error('Failed to scan board');
