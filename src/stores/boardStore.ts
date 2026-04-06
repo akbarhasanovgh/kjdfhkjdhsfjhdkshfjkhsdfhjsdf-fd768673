@@ -25,6 +25,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'khan-academy': { w: 600, h: 550 },
   'web-embed': { w: 560, h: 480 },
   'essay': { w: 460, h: 550 },
+  'world-map': { w: 640, h: 520 },
 };
 
 export type BoardTheme = 'light' | 'dark';
