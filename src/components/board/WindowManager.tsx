@@ -1272,6 +1272,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
           canRedo={canRedo}
           onUndo={undo}
           onRedo={redo}
+          classroomMode={classroomMode}
         />
       )}
       {!hiddenUI && <CanvasControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFitToCenter={handleFitToCenter} />}
