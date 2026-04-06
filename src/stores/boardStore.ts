@@ -46,6 +46,7 @@ const MAX_UNDO = 100;
 interface BoardState {
   boards: Board[];
   activeBoardId: string | null;
+  activePageId: string | null;
   widgets: WidgetInstance[];
   notes: Record<string, string>;
   tasks: TaskItem[];
