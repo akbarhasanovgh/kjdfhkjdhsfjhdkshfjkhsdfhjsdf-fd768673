@@ -870,6 +870,9 @@ export function WindowManager({ hiddenUI = false }: { hiddenUI?: boolean }) {
     setZoom(newZoom);
   }, [boardWidgets, boardStrokes, boardShapes, clampZoom]);
 
+  // Keep ref updated for auto-fit on load
+  autoFitRef.current = handleFitToCenter;
+
   const handleClearDrawings = useCallback(() => { if (activeBoardId) clearBoardDrawings(activeBoardId); }, [activeBoardId, clearBoardDrawings]);
 
   // --- Eraser ---
