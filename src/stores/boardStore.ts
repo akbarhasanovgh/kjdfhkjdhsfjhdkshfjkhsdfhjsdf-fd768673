@@ -112,6 +112,7 @@ export const useBoardStore = create<BoardState>()(
     (set, get) => ({
       boards: [],
       activeBoardId: null,
+      activePageId: null,
       widgets: [],
       notes: {},
       tasks: [],
