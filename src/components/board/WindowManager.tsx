@@ -29,6 +29,7 @@ import { WorldMapWidget } from '@/components/board/widgets/WorldMapWidget';
 import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
 import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
 import { MolViewerWidget } from '@/components/board/widgets/MolViewerWidget';
+import { MolViewWidget } from '@/components/board/widgets/MolViewWidget';
 import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
 import { Pen, X } from 'lucide-react';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
@@ -60,6 +61,7 @@ const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>>
   'symbolab': SymbolabWidget,
   'ophysics': OPhysicsWidget,
   'molviewer': MolViewerWidget,
+  'molview': MolViewWidget,
 };
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);

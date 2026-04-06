@@ -29,6 +29,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'symbolab': { w: 560, h: 500 },
   'ophysics': { w: 600, h: 520 },
   'molviewer': { w: 520, h: 500 },
+  'molview': { w: 580, h: 500 },
 };
 
 export type BoardTheme = 'light' | 'dark';
