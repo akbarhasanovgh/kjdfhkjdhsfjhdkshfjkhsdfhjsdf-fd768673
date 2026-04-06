@@ -493,7 +493,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
   );
 }
 
-function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: string) => void }) {
+function RelatedTopics({ title, onSelect, wikiBase }: { title: string; onSelect: (t: string) => void; wikiBase: string }) {
   const [topics, setTopics] = useState<string[]>([]);
 
   useEffect(() => {
@@ -501,7 +501,7 @@ function RelatedTopics({ title, onSelect }: { title: string; onSelect: (t: strin
     (async () => {
       try {
         const res = await fetch(
-          `https://`+wikiBase+`/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
+          `https://${wikiBase}/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&pllimit=10&plnamespace=0&format=json&origin=*`
         );
         if (res.ok) {
           const data = await res.json();
