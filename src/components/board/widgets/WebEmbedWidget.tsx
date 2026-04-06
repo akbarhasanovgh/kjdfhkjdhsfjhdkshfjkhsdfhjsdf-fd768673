@@ -26,14 +26,10 @@ const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] 
   { domain: 'chat.openai.com', label: 'ChatGPT', placeholder: 'https://chat.openai.com/' },
   { domain: 'claude.ai', label: 'Claude', placeholder: 'https://claude.ai/' },
   { domain: 'grok.com', label: 'Grok', placeholder: 'https://grok.com/' },
-  { domain: 'x.com', label: 'Grok (X)', placeholder: 'https://x.com/i/grok' },
   { domain: 'gemini.google.com', label: 'Gemini', placeholder: 'https://gemini.google.com/' },
   { domain: 'bard.google.com', label: 'Gemini', placeholder: 'https://bard.google.com/' },
   { domain: 'copilot.microsoft.com', label: 'Copilot', placeholder: 'https://copilot.microsoft.com/' },
   { domain: 'perplexity.ai', label: 'Perplexity', placeholder: 'https://www.perplexity.ai/' },
-  { domain: 'deepseek.com', label: 'DeepSeek', placeholder: 'https://chat.deepseek.com/' },
-  { domain: 'poe.com', label: 'Poe', placeholder: 'https://poe.com/' },
-  { domain: 'huggingface.co', label: 'HuggingChat', placeholder: 'https://huggingface.co/chat/' },
 ];
 
 function isValidUrl(str: string): boolean {
