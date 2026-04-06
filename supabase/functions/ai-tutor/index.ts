@@ -216,7 +216,7 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
           ...apiMessages,
         ],
         stream: true,
-        max_tokens: maxTokens,
+        max_completion_tokens: maxTokens,
       }),
     });
 
