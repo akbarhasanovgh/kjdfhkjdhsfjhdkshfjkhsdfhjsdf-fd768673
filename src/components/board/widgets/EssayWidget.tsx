@@ -28,8 +28,8 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
   const charCount = essayText.length;
 
   const handleAnalyze = async () => {
-    if (charCount < 50) {
-      toast.error("Kamida 50 belgi yozing!");
+    if (wordCount < 100) {
+      toast.error("Kamida 100 so'z yozing!");
       return;
     }
 
@@ -175,13 +175,13 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
           <textarea
             value={essayText}
             onChange={e => setEssayText(e.target.value)}
-            placeholder="Inshongizni shu yerga yozing...&#10;&#10;Kamida 50 belgi yozing va AI tahlilini boshlang."
+            placeholder="Inshongizni shu yerga yozing...&#10;&#10;Kamida 100 so'z yozing va AI tahlilini boshlang."
             className="flex-1 resize-none bg-transparent px-3 py-2 text-sm text-foreground focus:outline-none placeholder:text-muted-foreground/40 leading-relaxed"
           />
           <div className="px-3 py-2 border-t border-border shrink-0">
             <button
               onClick={handleAnalyze}
-              disabled={isAnalyzing || charCount < 50}
+              disabled={isAnalyzing || wordCount < 100}
               className="w-full flex items-center justify-center gap-2 py-2 rounded-md bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isAnalyzing ? (
