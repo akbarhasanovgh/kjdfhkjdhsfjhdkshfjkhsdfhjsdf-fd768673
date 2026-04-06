@@ -28,6 +28,7 @@ import { EssayWidget } from '@/components/board/widgets/EssayWidget';
 import { WorldMapWidget } from '@/components/board/widgets/WorldMapWidget';
 import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
 import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
+import { MolViewerWidget } from '@/components/board/widgets/MolViewerWidget';
 import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
 import { Pen, X } from 'lucide-react';
 import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
