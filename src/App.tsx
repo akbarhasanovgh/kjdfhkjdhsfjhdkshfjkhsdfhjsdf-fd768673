@@ -161,29 +161,27 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Admin Routes */}
-      <Route path="/admin" element={<SuspenseWrapper><AdminDashboard /></SuspenseWrapper>} />
-      <Route path="/admin/analytics" element={<SuspenseWrapper><AdminAnalyticsPage /></SuspenseWrapper>} />
-      <Route path="/admin/users" element={<SuspenseWrapper><AdminUsersPage /></SuspenseWrapper>} />
-      <Route path="/admin/universities" element={<SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper>} />
+      <Route path="/admin" element={<ProtectedRoute><SuspenseWrapper><AdminDashboard /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/analytics" element={<ProtectedRoute><SuspenseWrapper><AdminAnalyticsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/users" element={<ProtectedRoute><SuspenseWrapper><AdminUsersPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/universities" element={<ProtectedRoute><SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper></ProtectedRoute>} />
       
+      <Route path="/admin/study-hub" element={<ProtectedRoute><SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/mock-tests" element={<ProtectedRoute><SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/custom-tests" element={<ProtectedRoute><SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/videos" element={<ProtectedRoute><SuspenseWrapper><AdminVideosPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/extracurriculars" element={<ProtectedRoute><SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/scholarships" element={<ProtectedRoute><SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/blog" element={<ProtectedRoute><SuspenseWrapper><AdminBlogPage /></SuspenseWrapper></ProtectedRoute>} />
       
-      <Route path="/admin/study-hub" element={<SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper>} />
-      <Route path="/admin/mock-tests" element={<SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper>} />
-      <Route path="/admin/custom-tests" element={<SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper>} />
-      <Route path="/admin/videos" element={<SuspenseWrapper><AdminVideosPage /></SuspenseWrapper>} />
-      <Route path="/admin/extracurriculars" element={<SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper>} />
-      <Route path="/admin/scholarships" element={<SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper>} />
-      <Route path="/admin/blog" element={<SuspenseWrapper><AdminBlogPage /></SuspenseWrapper>} />
+      <Route path="/admin/badges" element={<ProtectedRoute><SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/notifications" element={<ProtectedRoute><SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/subscriptions" element={<ProtectedRoute><SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper></ProtectedRoute>} />
       
-      
-      <Route path="/admin/badges" element={<SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper>} />
-      <Route path="/admin/notifications" element={<SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper>} />
-      <Route path="/admin/subscriptions" element={<SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper>} />
-      
-      <Route path="/admin/texts" element={<SuspenseWrapper><AdminTextsPage /></SuspenseWrapper>} />
-      <Route path="/admin/promocodes" element={<SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper>} />
-      <Route path="/admin/avatars" element={<SuspenseWrapper><AdminAvatarsPage /></SuspenseWrapper>} />
-      <Route path="/admin/referrals" element={<SuspenseWrapper><AdminReferralsPage /></SuspenseWrapper>} />
+      <Route path="/admin/texts" element={<ProtectedRoute><SuspenseWrapper><AdminTextsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/promocodes" element={<ProtectedRoute><SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/avatars" element={<ProtectedRoute><SuspenseWrapper><AdminAvatarsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/referrals" element={<ProtectedRoute><SuspenseWrapper><AdminReferralsPage /></SuspenseWrapper></ProtectedRoute>} />
       
       <Route path="*" element={<NotFound />} />
     </Routes>
