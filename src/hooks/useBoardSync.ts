@@ -299,5 +299,5 @@ export function useBoardSync() {
     }
   }, [user, loadFromCloud]);
 
-  return { syncNow: syncDirtyBoards };
+  return { syncNow: syncDirtyBoards, syncStatus, lastSyncTime };
 }
