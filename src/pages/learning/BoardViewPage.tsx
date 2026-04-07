@@ -37,6 +37,7 @@ export default function BoardViewPage() {
   const { handleExport, handleExportAll, exporting } = useExportBoard();
   const [focusMode, setFocusMode] = useState(false);
   const isLargeScreen = useIsLargeScreen();
+  useBoardSync();
 
   useEffect(() => {
     if (boardId) setActiveBoard(boardId);

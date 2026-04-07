@@ -21,7 +21,7 @@ export default function BoardDashboard() {
   const { getLimits, tier } = useSubscription();
   const incrementUsage = useIncrementUsage();
   const checkLimit = useCheckUsageLimit();
-
+  useBoardSync();
   useSEO({
     title: "Doska - O'quv taxtasi",
     description: "Interaktiv o'quv taxtasi: eslatmalar, videolar, vazifalar va boshqalar bilan o'rganishni samarali qiling.",
