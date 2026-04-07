@@ -6,6 +6,18 @@ import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
 import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus } from 'lucide-react';
 
+function useIsLargeScreen() {
+  const [isLarge, setIsLarge] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 2560px)');
+    const onChange = () => setIsLarge(mql.matches);
+    mql.addEventListener('change', onChange);
+    setIsLarge(mql.matches);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+  return isLarge;
+}
+
 export default function BoardViewPage() {
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
