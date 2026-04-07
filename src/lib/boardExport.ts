@@ -44,62 +44,23 @@ function getStrokePath(points: [number, number][], pressures: number[] | undefin
   return getSvgPathFromStroke(outlinePoints);
 }
 
-const logoCache: {
-  img: HTMLImageElement | null;
-  lightVariant: HTMLCanvasElement | null;
-  darkVariant: HTMLCanvasElement | null;
-} = {
-  img: null,
-  lightVariant: null,
-  darkVariant: null,
-};
+let cachedLogo: HTMLImageElement | null = null;
 
 function loadLogo(): Promise<HTMLImageElement> {
-  if (logoCache.img?.complete && logoCache.img.naturalWidth > 0) {
-    return Promise.resolve(logoCache.img);
+  if (cachedLogo?.complete && cachedLogo.naturalWidth > 0) {
+    return Promise.resolve(cachedLogo);
   }
-
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = async () => {
-      try {
-        if (typeof img.decode === 'function') {
-          await img.decode().catch(() => undefined);
-        }
-      } finally {
-        logoCache.img = img;
-        logoCache.lightVariant = null;
-        logoCache.darkVariant = null;
-        resolve(img);
-      }
+    img.onload = () => {
+      cachedLogo = img;
+      resolve(img);
     };
     img.onerror = reject;
     img.src = edupathLogoSrc;
   });
-}
-
-function getLogoVariant(logo: HTMLImageElement, isDark: boolean): HTMLCanvasElement {
-  const cacheKey = isDark ? 'darkVariant' : 'lightVariant';
-  const cachedVariant = logoCache[cacheKey];
-  if (cachedVariant) return cachedVariant;
-
-  const variant = document.createElement('canvas');
-  variant.width = logo.naturalWidth;
-  variant.height = logo.naturalHeight;
-
-  const variantCtx = variant.getContext('2d');
-  if (!variantCtx) return variant;
-
-  variantCtx.drawImage(logo, 0, 0, variant.width, variant.height);
-  variantCtx.globalCompositeOperation = 'source-in';
-  variantCtx.fillStyle = isDark
-    ? 'hsla(0, 0%, 100%, 0.96)'
-    : 'hsla(222, 47%, 11%, 0.88)';
-  variantCtx.fillRect(0, 0, variant.width, variant.height);
-
-  logoCache[cacheKey] = variant;
-  return variant;
 }
 
 loadLogo();
@@ -165,10 +126,11 @@ function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, can
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  const logoVariant = getLogoVariant(logo, isDark);
   const logoX = badgeX + badgePaddingX;
   const logoY = badgeY + (badgeH - logoH) / 2;
-  ctx.drawImage(logoVariant, logoX, logoY, logoW, logoH);
+  if (logo.naturalWidth > 0 && logo.naturalHeight > 0) {
+    ctx.drawImage(logo, logoX, logoY, logoW, logoH);
+  }
 
   ctx.font = '600 12px system-ui, sans-serif';
   ctx.fillStyle = isDark
