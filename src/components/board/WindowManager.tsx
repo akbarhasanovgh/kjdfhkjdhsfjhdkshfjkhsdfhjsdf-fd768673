@@ -1,4 +1,5 @@
 import { useBoardStore } from '@/stores/boardStore';
+import { useBoardWidgets, useBoardStrokes, useBoardShapes } from '@/hooks/useBoardSelectors';
 import getStroke from 'perfect-freehand';
 import { AppWindow } from './AppWindow';
 import { EmptyBoard } from './EmptyBoard';
