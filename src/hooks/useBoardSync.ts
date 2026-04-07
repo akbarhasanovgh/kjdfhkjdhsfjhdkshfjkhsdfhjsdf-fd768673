@@ -40,6 +40,8 @@ export function useBoardSync() {
   const lastSyncedRef = useRef<Record<string, string>>({}); // boardId -> updatedAt
   const isSyncingRef = useRef(false);
   const initialLoadDoneRef = useRef(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);
 
   // Collect data for a specific board from the store
   const collectBoardData = useCallback((boardId: string): BoardCloudPayload | null => {
