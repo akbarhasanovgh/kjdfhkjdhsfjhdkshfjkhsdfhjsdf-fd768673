@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 interface AvatarPickerProps {
   value: string | null | undefined;
-  onChange: (url: string) => void;
+  onChange: (url: string | null) => void;
 }
 
 const TIER_ORDER: Record<string, number> = { free: 0, premium: 1, elite: 2 };
