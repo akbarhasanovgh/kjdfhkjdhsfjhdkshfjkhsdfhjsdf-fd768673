@@ -258,153 +258,239 @@ function DoskaScene() {
   const [step, setStep] = useState(0);
   useEffect(() => {
     const timers = [
-      setTimeout(() => setStep(1), 400),
-      setTimeout(() => setStep(2), 1200),
-      setTimeout(() => setStep(3), 2000),
-      setTimeout(() => setStep(4), 2800),
+      setTimeout(() => setStep(1), 300),   // toolbar appears
+      setTimeout(() => setStep(2), 700),   // select pen tool
+      setTimeout(() => setStep(3), 1000),  // start drawing math
+      setTimeout(() => setStep(4), 2200),  // open widget menu
+      setTimeout(() => setStep(5), 2600),  // drop YouTube widget
+      setTimeout(() => setStep(6), 3100),  // drop sticky note
+      setTimeout(() => setStep(7), 3500),  // show page nav
     ];
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  // Animated drawing path
-  const drawPath = "M 20 60 Q 40 20 60 50 Q 80 80 100 40 Q 120 10 140 45 Q 160 70 180 30";
+  // Math formula drawing: "y = x² + 3"
+  const mathPath = "M 12 55 L 12 35 L 18 55 L 18 35";          // y
+  const equalsPath1 = "M 28 40 L 42 40";                        // =
+  const equalsPath2 = "M 28 48 L 42 48";
+  const xPath = "M 50 35 L 62 55 M 62 35 L 50 55";             // x
+  const squarePath = "M 64 30 Q 67 26 70 30";                   // ²
+  const plusPath = "M 78 45 L 90 45 M 84 38 L 84 52";           // +
+  const threePath = "M 98 33 Q 108 33 108 40 Q 108 44 98 44 Q 108 44 108 50 Q 108 57 98 57"; // 3
+
+  const allPaths = [
+    { d: mathPath, delay: 0 },
+    { d: equalsPath1, delay: 0.15 },
+    { d: equalsPath2, delay: 0.2 },
+    { d: xPath, delay: 0.35 },
+    { d: squarePath, delay: 0.5 },
+    { d: plusPath, delay: 0.6 },
+    { d: threePath, delay: 0.75 },
+  ];
 
   return (
-    <div className="space-y-3">
-      {/* Canvas area */}
+    <div className="space-y-2.5">
+      {/* Canvas area — the board itself */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="relative bg-secondary/30 border-2 border-foreground/10 rounded-sm overflow-hidden"
-        style={{ height: 140 }}
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4 }}
+        className="relative border-2 border-foreground/15 rounded-sm overflow-hidden bg-card"
+        style={{ height: 180 }}
       >
-        {/* Grid dots */}
-        <svg className="absolute inset-0 w-full h-full opacity-20">
-          {Array.from({ length: 8 }).map((_, row) =>
-            Array.from({ length: 12 }).map((_, col) => (
-              <circle key={`${row}-${col}`} cx={col * 20 + 10} cy={row * 20 + 10} r="1" fill="currentColor" />
+        {/* Dot grid background */}
+        <svg className="absolute inset-0 w-full h-full opacity-[0.12]">
+          {Array.from({ length: 10 }).map((_, row) =>
+            Array.from({ length: 16 }).map((_, col) => (
+              <circle key={`${row}-${col}`} cx={col * 18 + 9} cy={row * 18 + 9} r="0.8" fill="currentColor" />
             ))
           )}
         </svg>
 
-        {/* Animated drawing stroke */}
-        {step >= 1 && (
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 100" preserveAspectRatio="none">
-            <motion.path
-              d={drawPath}
-              fill="none"
-              stroke="hsl(var(--accent))"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            />
+        {/* Handwritten math formula drawing */}
+        {step >= 3 && (
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 90">
+            {allPaths.map((p, i) => (
+              <motion.path
+                key={i}
+                d={p.d}
+                fill="none"
+                stroke="hsl(var(--accent))"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ delay: p.delay, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              />
+            ))}
           </svg>
         )}
 
-        {/* Pen cursor */}
-        {step >= 1 && step < 2 && (
+        {/* Animated pen cursor following the writing */}
+        {step >= 3 && step < 4 && (
           <motion.div
-            className="absolute"
-            initial={{ left: "10%", top: "60%" }}
-            animate={{ left: "85%", top: "30%" }}
-            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute z-20 pointer-events-none"
+            initial={{ left: "5%", top: "55%" }}
+            animate={[
+              { left: "10%", top: "35%" },
+              { left: "30%", top: "45%" },
+              { left: "55%", top: "35%" },
+            ]}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], times: [0, 0.4, 1] }}
           >
-            <Pen className="w-4 h-4 text-accent -rotate-45" />
+            <div className="relative">
+              <div className="w-2 h-2 rounded-full bg-accent shadow-[0_0_6px_hsl(var(--accent)/0.5)]" />
+              <Pen className="w-3.5 h-3.5 text-accent absolute -top-4 -right-4 -rotate-[135deg]" />
+            </div>
           </motion.div>
         )}
 
-        {/* YouTube widget */}
-        {step >= 2 && (
+        {/* Widget add menu appearing */}
+        {step >= 4 && step < 5 && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.85, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ type: "spring", damping: 18 }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card border-2 border-foreground/20 shadow-lg p-2 z-10 w-32"
+          >
+            <div className="text-[8px] font-black uppercase text-muted-foreground mb-1.5 px-1">Widget qo'shish</div>
+            {[
+              { icon: Youtube, label: "YouTube", highlight: true },
+              { icon: StickyNote, label: "Stiker", highlight: false },
+              { icon: FileText, label: "Eslatma", highlight: false },
+            ].map((w, i) => (
+              <motion.div
+                key={w.label}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.06 }}
+                className={cn(
+                  "flex items-center gap-1.5 px-1.5 py-1 text-[9px] font-bold rounded-sm",
+                  w.highlight && "bg-blue-brand/10 text-blue-brand"
+                )}
+              >
+                <w.icon className="w-2.5 h-2.5" />
+                {w.label}
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* YouTube widget placed on canvas */}
+        {step >= 5 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", damping: 14, stiffness: 160 }}
+            className="absolute top-2 right-2 w-[90px] sm:w-[110px] bg-card border-2 border-foreground/20 shadow-md z-10"
+          >
+            <div className="bg-foreground/90 aspect-video flex items-center justify-center relative">
+              <div className="w-5 h-5 bg-red-500 rounded-sm flex items-center justify-center">
+                <div className="w-0 h-0 border-t-[3px] border-t-transparent border-l-[5px] border-l-white border-b-[3px] border-b-transparent ml-0.5" />
+              </div>
+            </div>
+            <div className="px-1.5 py-1 flex items-center gap-1">
+              <Youtube className="w-2.5 h-2.5 text-red-500 shrink-0" />
+              <div className="text-[7px] font-bold truncate">SAT Math — Algebra</div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Sticky note placed on canvas */}
+        {step >= 6 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6, rotate: -10 }}
+            animate={{ opacity: 1, scale: 1, rotate: -1.5 }}
+            transition={{ type: "spring", damping: 12 }}
+            className="absolute bottom-2 left-2 w-[80px] sm:w-[95px] bg-yellow-brand/15 border-2 border-yellow-brand/30 p-1.5 z-10"
+          >
+            <div className="text-[8px] font-black text-foreground flex items-center gap-1">
+              <StickyNote className="w-2.5 h-2.5 text-yellow-brand" />
+              Eslab qoling
+            </div>
+            <div className="text-[7px] text-muted-foreground mt-1 leading-tight">
+              y = mx + b<br/>
+              slope = Δy/Δx
+            </div>
+          </motion.div>
+        )}
+
+        {/* Page indicator (bottom-right) */}
+        {step >= 7 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", damping: 15 }}
-            className="absolute top-2 right-2 w-24 sm:w-28 bg-card border-2 border-foreground/20 shadow-sm"
+            className="absolute bottom-1.5 right-1.5 flex items-center gap-1 bg-card/90 border border-foreground/15 px-1.5 py-0.5 z-10"
           >
-            <div className="bg-foreground aspect-video flex items-center justify-center">
-              <Youtube className="w-4 h-4 text-background" />
-            </div>
-            <div className="px-1.5 py-1">
-              <div className="text-[8px] font-bold truncate">SAT Math Tips</div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Sticky note */}
-        {step >= 3 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            transition={{ type: "spring", damping: 12 }}
-            className="absolute bottom-2 left-2 w-20 sm:w-24 bg-yellow-brand/20 border-2 border-yellow-brand/40 p-1.5"
-          >
-            <div className="text-[8px] font-bold text-foreground">📝 Formulalar</div>
-            <div className="text-[7px] text-muted-foreground mt-0.5">a² + b² = c²</div>
+            {[1, 2, 3].map((p) => (
+              <div
+                key={p}
+                className={cn(
+                  "w-4 h-4 flex items-center justify-center text-[8px] font-black rounded-sm",
+                  p === 1 ? "bg-blue-brand text-white" : "bg-secondary text-muted-foreground"
+                )}
+              >
+                {p}
+              </div>
+            ))}
+            <div className="w-4 h-4 flex items-center justify-center text-[10px] text-muted-foreground font-bold">+</div>
           </motion.div>
         )}
       </motion.div>
 
-      {/* Toolbar */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="flex items-center gap-1.5"
-      >
-        {[
-          { icon: Pen, label: "Chizish", active: step >= 1 },
-          { icon: Youtube, label: "YouTube", active: step >= 2 },
-          { icon: StickyNote, label: "Stiker", active: step >= 3 },
-          { icon: FileText, label: "Eslatma", active: false },
-        ].map((tool, i) => (
-          <motion.div
-            key={tool.label}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 + i * 0.08 }}
-            className={cn(
-              "flex items-center gap-1.5 px-2 py-1.5 border-2 text-[10px] font-bold transition-colors",
-              tool.active ? "border-foreground bg-foreground text-background" : "border-foreground/10"
-            )}
-          >
-            <tool.icon className="w-3 h-3" />
-            <span className="hidden sm:inline">{tool.label}</span>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      {/* Pages */}
-      {step >= 4 && (
+      {/* Bottom toolbar — shows real tools */}
+      {step >= 1 && (
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2"
+          transition={{ duration: 0.3 }}
+          className="flex items-center justify-between"
         >
-          <span className="text-[10px] font-bold uppercase text-muted-foreground">Sahifalar:</span>
-          {[1, 2, 3].map((p, i) => (
-            <motion.div
-              key={p}
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: i * 0.1, type: "spring", damping: 12 }}
-              className={cn(
-                "w-6 h-6 flex items-center justify-center text-[10px] font-black border-2",
-                p === 1 ? "border-blue-brand bg-blue-brand text-white" : "border-foreground/10"
-              )}
-            >
-              {p}
-            </motion.div>
-          ))}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-[10px] text-muted-foreground"
-          >
-            + yangi sahifa
-          </motion.div>
+          <div className="flex items-center gap-1">
+            {[
+              { icon: Pen, label: "Pero", active: step >= 2 },
+              { icon: Layout, label: "Widget", active: step >= 4 && step < 5 },
+            ].map((tool) => (
+              <div
+                key={tool.label}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-1 border-2 text-[9px] font-bold uppercase",
+                  tool.active ? "border-foreground bg-foreground text-background" : "border-foreground/10"
+                )}
+              >
+                <tool.icon className="w-3 h-3" />
+                <span className="hidden xs:inline">{tool.label}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Step labels */}
+          <div className="flex items-center gap-1.5">
+            {[
+              { label: "Chizing", done: step >= 3 },
+              { label: "Widget", done: step >= 5 },
+              { label: "Sahifa", done: step >= 7 },
+            ].map((s, i) => (
+              <motion.div
+                key={s.label}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 + i * 0.08 }}
+                className="flex items-center gap-0.5"
+              >
+                <div className={cn(
+                  "w-3 h-3 rounded-full border flex items-center justify-center text-[7px]",
+                  s.done ? "bg-green-brand border-green-brand text-white" : "border-foreground/20"
+                )}>
+                  {s.done && "✓"}
+                </div>
+                <span className={cn("text-[9px] font-bold", s.done ? "text-foreground" : "text-muted-foreground")}>{s.label}</span>
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
       )}
     </div>
