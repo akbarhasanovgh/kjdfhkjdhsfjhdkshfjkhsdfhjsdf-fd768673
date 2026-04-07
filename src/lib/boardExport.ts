@@ -1,17 +1,7 @@
 import { useBoardStore } from '@/stores/boardStore';
-import { DrawingStroke, CanvasShape, WidgetInstance, ShapeType } from '@/types/board';
+import { DrawingStroke, CanvasShape } from '@/types/board';
 import getStroke from 'perfect-freehand';
 import edupathLogoSrc from '@/assets/edupath-logo.png';
-
-export interface ExportOptions {
-  format: 'png' | 'jpeg' | 'pdf';
-  includeDrawings: boolean;
-  includeWidgets: boolean;
-  exportArea: 'all' | 'drawings-only' | 'custom';
-  quality: number; // 1-3, maps to scale factor
-  withBranding: boolean;
-  pages: 'current' | 'all';
-}
 
 const MOUSE_STROKE_OPTIONS = {
   size: 8, thinning: 0.5, smoothing: 0.5, streamline: 0.5,
@@ -49,7 +39,6 @@ function getStrokePath(points: [number, number][], pressures: number[] | undefin
   return getSvgPathFromStroke(outlinePoints);
 }
 
-// Pre-cache logo
 const logoCache: { img: HTMLImageElement | null } = { img: null };
 function loadLogo(): Promise<HTMLImageElement> {
   if (logoCache.img) return Promise.resolve(logoCache.img);
@@ -62,103 +51,32 @@ function loadLogo(): Promise<HTMLImageElement> {
 }
 loadLogo();
 
-function computeBounds(strokes: DrawingStroke[], shapes: CanvasShape[], widgets: WidgetInstance[], includeDrawings: boolean, includeWidgets: boolean) {
+function computeBounds(strokes: DrawingStroke[], shapes: CanvasShape[]) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-
-  if (includeDrawings) {
-    for (const stroke of strokes) {
-      for (const [x, y] of stroke.points) {
-        minX = Math.min(minX, x - stroke.size);
-        minY = Math.min(minY, y - stroke.size);
-        maxX = Math.max(maxX, x + stroke.size);
-        maxY = Math.max(maxY, y + stroke.size);
-      }
-    }
-    for (const shape of shapes) {
-      minX = Math.min(minX, shape.x1, shape.x2);
-      minY = Math.min(minY, shape.y1, shape.y2);
-      maxX = Math.max(maxX, shape.x1, shape.x2);
-      maxY = Math.max(maxY, shape.y1, shape.y2);
+  for (const stroke of strokes) {
+    for (const [x, y] of stroke.points) {
+      minX = Math.min(minX, x - stroke.size);
+      minY = Math.min(minY, y - stroke.size);
+      maxX = Math.max(maxX, x + stroke.size);
+      maxY = Math.max(maxY, y + stroke.size);
     }
   }
-
-  if (includeWidgets) {
-    for (const w of widgets) {
-      minX = Math.min(minX, w.x);
-      minY = Math.min(minY, w.y);
-      maxX = Math.max(maxX, w.x + w.w);
-      maxY = Math.max(maxY, w.y + w.h);
-    }
+  for (const shape of shapes) {
+    minX = Math.min(minX, shape.x1, shape.x2);
+    minY = Math.min(minY, shape.y1, shape.y2);
+    maxX = Math.max(maxX, shape.x1, shape.x2);
+    maxY = Math.max(maxY, shape.y1, shape.y2);
   }
-
   if (!isFinite(minX)) return null;
   return { minX, minY, maxX, maxY };
 }
 
-function renderShapeToPath(shape: CanvasShape): string {
-  const { type, x1, y1, x2, y2 } = shape;
-  const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
-  const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-  const cx = minX + w / 2, cy = minY + h / 2;
-
-  switch (type) {
-    case 'rectangle': return `M ${minX} ${minY} h ${w} v ${h} h ${-w} Z`;
-    case 'circle': {
-      const rx = w / 2, ry = h / 2;
-      return `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
-    }
-    case 'diamond': return `M ${cx} ${minY} L ${minX + w} ${cy} L ${cx} ${minY + h} L ${minX} ${cy} Z`;
-    case 'triangle': return `M ${cx} ${minY} L ${minX + w} ${minY + h} L ${minX} ${minY + h} Z`;
-    case 'line': return `M ${x1} ${y1} L ${x2} ${y2}`;
-    case 'arrow': {
-      const dx = x2 - x1, dy = y2 - y1;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      if (len < 2) return '';
-      const headLen = Math.min(16, len * 0.3);
-      const ux = dx / len, uy = dy / len;
-      const px = -uy, py = ux;
-      return `M ${x1} ${y1} L ${x2} ${y2} M ${x2} ${y2} L ${x2 - ux * headLen + px * headLen * 0.4} ${y2 - uy * headLen + py * headLen * 0.4} M ${x2} ${y2} L ${x2 - ux * headLen - px * headLen * 0.4} ${y2 - uy * headLen - py * headLen * 0.4}`;
-    }
-    case 'star': {
-      const outerR = Math.min(w, h) / 2, innerR = outerR * 0.4;
-      const pts: string[] = [];
-      for (let i = 0; i < 10; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const angle = -Math.PI / 2 + (Math.PI / 5) * i;
-        pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
-      }
-      return `M ${pts[0]} L ${pts.slice(1).join(' L ')} Z`;
-    }
-    case 'hexagon': {
-      const r = Math.min(w, h) / 2;
-      const pts: string[] = [];
-      for (let i = 0; i < 6; i++) {
-        const angle = (Math.PI / 3) * i - Math.PI / 6;
-        pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
-      }
-      return `M ${pts[0]} L ${pts.slice(1).join(' L ')} Z`;
-    }
-    default: return '';
-  }
-}
-
 function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, canvasW: number, canvasH: number, isDark: boolean) {
-  const brandH = 48;
-  const pad = 24;
-  const y = canvasH - brandH;
-
-  // Divider line
-  ctx.strokeStyle = isDark ? '#444' : '#ddd';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(pad, y);
-  ctx.lineTo(canvasW - pad, y);
-  ctx.stroke();
-
-  // Logo
-  const logoH = 22;
+  const logoH = 14;
   const logoW = (logo.naturalWidth / logo.naturalHeight) * logoH;
-  const logoY = y + (brandH - logoH) / 2;
+  const pad = 12;
+  const x = canvasW - pad - logoW - 8 - 60; // logo + gap + text approx
+  const y = canvasH - pad - logoH;
 
   if (isDark) {
     const tmp = document.createElement('canvas');
@@ -169,254 +87,151 @@ function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, can
     tc.globalCompositeOperation = 'source-in';
     tc.fillStyle = '#ffffff';
     tc.fillRect(0, 0, tmp.width, tmp.height);
-    ctx.drawImage(tmp, pad, logoY, logoW, logoH);
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(tmp, canvasW - pad - logoW - 70, y, logoW, logoH);
+    ctx.globalAlpha = 1;
   } else {
-    ctx.drawImage(logo, pad, logoY, logoW, logoH);
+    ctx.globalAlpha = 0.4;
+    ctx.drawImage(logo, canvasW - pad - logoW - 70, y, logoW, logoH);
+    ctx.globalAlpha = 1;
   }
 
-  // Text
-  ctx.font = 'bold 13px system-ui, sans-serif';
-  ctx.fillStyle = isDark ? '#f0f0f0' : '#1a1a1a';
+  ctx.font = '500 11px system-ui, sans-serif';
+  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
   ctx.textBaseline = 'middle';
-  ctx.fillText('edupath.uz', pad + logoW + 10, y + brandH / 2);
+  ctx.textAlign = 'right';
+  ctx.fillText('edupath.uz', canvasW - pad, y + logoH / 2);
+  ctx.textAlign = 'left';
 }
 
-async function captureWidgetAsImage(widget: WidgetInstance, scale: number): Promise<HTMLCanvasElement | null> {
-  // Try to screenshot widget DOM elements  
-  const el = document.querySelector(`[data-widget-id="${widget.id}"]`) as HTMLElement | null;
-  if (!el) return null;
-
-  try {
-    const rect = el.getBoundingClientRect();
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(widget.w * scale);
-    canvas.height = Math.round(widget.h * scale);
-    const ctx = canvas.getContext('2d')!;
-    
-    // Draw a placeholder for widget (we can't html2canvas without the lib)
-    ctx.fillStyle = '#f5f5f5';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = '#ddd';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
-    
-    // Widget title
-    ctx.font = `bold ${14 * scale}px system-ui, sans-serif`;
-    ctx.fillStyle = '#666';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
-    ctx.fillText(`[${widget.type}]`, canvas.width / 2, canvas.height / 2);
-    
-    return canvas;
-  } catch {
-    return null;
-  }
-}
-
-export async function exportBoard(boardId: string, options: ExportOptions): Promise<Blob | null> {
+export async function exportBoardAsPng(boardId: string): Promise<Blob | null> {
   const store = useBoardStore.getState();
   const board = store.boards.find(b => b.id === boardId);
   if (!board) return null;
 
-  const isDark = document.documentElement.classList.contains('dark') || 
+  const isDark = document.documentElement.classList.contains('dark') ||
     document.querySelector('.board-dark') !== null;
 
-  const pages = board.pages || [];
-  const pageIds = options.pages === 'current' 
-    ? [store.activePageId].filter(Boolean) as string[]
-    : pages.map(p => p.id);
+  const pageId = store.activePageId;
+  const strokes = store.drawingStrokes.filter(s => s.boardId === boardId && (!s.pageId || s.pageId === pageId));
+  const shapes = store.canvasShapes.filter(s => s.boardId === boardId && (!s.pageId || s.pageId === pageId));
 
-  if (pageIds.length === 0) return null;
+  const bounds = computeBounds(strokes, shapes);
+  if (!bounds) return null;
 
-  const scale = options.quality === 3 ? 3 : options.quality === 2 ? 2 : 1.5;
-  const brandingH = options.withBranding ? 48 : 0;
+  const { minX, minY, maxX, maxY } = bounds;
   const pad = 40;
+  const scale = 3;
+  const contentW = maxX - minX + pad * 2;
+  const contentH = maxY - minY + pad * 2;
+  const canvasW = Math.round(contentW * scale);
+  const canvasH = Math.round(contentH * scale);
 
-  const logo = options.withBranding ? await loadLogo() : null;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+  const ctx = canvas.getContext('2d')!;
 
-  // For PDF with multiple pages, we need jsPDF - for simplicity use canvas per page and combine
-  const pageCanvases: HTMLCanvasElement[] = [];
+  ctx.fillStyle = isDark ? '#1a1a1a' : '#ffffff';
+  ctx.fillRect(0, 0, canvasW, canvasH);
 
-  for (const pageId of pageIds) {
-    const strokes = store.drawingStrokes.filter(s => s.boardId === boardId && (!s.pageId || s.pageId === pageId));
-    const shapes = store.canvasShapes.filter(s => s.boardId === boardId && (!s.pageId || s.pageId === pageId));
-    const widgets = store.widgets.filter(w => w.boardId === boardId && (!w.pageId || w.pageId === pageId));
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.translate(-minX + pad, -minY + pad);
 
-    const drawStrokes = options.includeDrawings ? strokes : [];
-    const drawShapes = options.includeDrawings ? shapes : [];
-    const drawWidgets = options.includeWidgets ? widgets : [];
+  // Shapes
+  for (const shape of shapes) {
+    const { type, x1, y1, x2, y2, color, strokeWidth, fill } = shape;
+    const sMinX = Math.min(x1, x2), sMinY = Math.min(y1, y2);
+    const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+    const cx = sMinX + w / 2, cy = sMinY + h / 2;
 
-    const bounds = computeBounds(drawStrokes, drawShapes, drawWidgets, options.includeDrawings, options.includeWidgets);
-    if (!bounds) continue;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = strokeWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    const { minX, minY, maxX, maxY } = bounds;
-    const contentW = maxX - minX + pad * 2;
-    const contentH = maxY - minY + pad * 2;
-
-    const canvasW = Math.round(contentW * scale);
-    const canvasH = Math.round((contentH + brandingH) * scale);
-
-    const canvas = document.createElement('canvas');
-    canvas.width = canvasW;
-    canvas.height = canvasH;
-    const ctx = canvas.getContext('2d')!;
-
-    // Background
-    ctx.fillStyle = isDark ? '#1a1a1a' : '#ffffff';
-    ctx.fillRect(0, 0, canvasW, canvasH);
-
-    ctx.save();
-    ctx.scale(scale, scale);
-    ctx.translate(-minX + pad, -minY + pad);
-
-    // Draw shapes
-    for (const shape of drawShapes) {
-      const path = renderShapeToPath(shape);
-      if (!path) continue;
-      const p2d = new Path2D(path);
-      
-      if (shape.fill && shape.fill !== 'none') {
-        ctx.fillStyle = shape.fill;
-        ctx.fill(p2d);
+    if (type === 'rectangle') {
+      if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fillRect(sMinX, sMinY, w, h); }
+      ctx.strokeRect(sMinX, sMinY, w, h);
+    } else if (type === 'circle') {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+      if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.stroke();
+    } else if (type === 'line') {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    } else if (type === 'arrow') {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+      if (len > 2) {
+        const headLen = Math.min(16, len * 0.3);
+        const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - ux * headLen + px * headLen * 0.4, y2 - uy * headLen + py * headLen * 0.4);
+        ctx.lineTo(x2 - ux * headLen - px * headLen * 0.4, y2 - uy * headLen - py * headLen * 0.4);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
       }
-      if (shape.type !== 'arrow') {
-        ctx.strokeStyle = shape.color;
-        ctx.lineWidth = shape.strokeWidth;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.stroke(p2d);
-      } else {
-        ctx.strokeStyle = shape.color;
-        ctx.lineWidth = shape.strokeWidth;
-        ctx.lineCap = 'round';
-        ctx.stroke(p2d);
-        // Fill arrowhead
-        const { x1, y1, x2, y2 } = shape;
-        const dx = x2 - x1, dy = y2 - y1;
-        const len = Math.sqrt(dx * dx + dy * dy);
-        if (len > 2) {
-          const headLen = Math.min(16, len * 0.3);
-          const ux = dx / len, uy = dy / len;
-          const px = -uy, py = ux;
-          ctx.beginPath();
-          ctx.moveTo(x2, y2);
-          ctx.lineTo(x2 - ux * headLen + px * headLen * 0.4, y2 - uy * headLen + py * headLen * 0.4);
-          ctx.lineTo(x2 - ux * headLen - px * headLen * 0.4, y2 - uy * headLen - py * headLen * 0.4);
-          ctx.closePath();
-          ctx.fillStyle = shape.color;
-          ctx.fill();
-        }
+    } else if (type === 'diamond') {
+      ctx.beginPath();
+      ctx.moveTo(cx, sMinY); ctx.lineTo(sMinX + w, cy); ctx.lineTo(cx, sMinY + h); ctx.lineTo(sMinX, cy); ctx.closePath();
+      if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.stroke();
+    } else if (type === 'triangle') {
+      ctx.beginPath();
+      ctx.moveTo(cx, sMinY); ctx.lineTo(sMinX + w, sMinY + h); ctx.lineTo(sMinX, sMinY + h); ctx.closePath();
+      if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.stroke();
+    } else if (type === 'star') {
+      const outerR = Math.min(w, h) / 2, innerR = outerR * 0.4;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = -Math.PI / 2 + (Math.PI / 5) * i;
+        const px2 = cx + r * Math.cos(angle), py2 = cy + r * Math.sin(angle);
+        i === 0 ? ctx.moveTo(px2, py2) : ctx.lineTo(px2, py2);
       }
+      ctx.closePath();
+      if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.stroke();
+    } else if (type === 'hexagon') {
+      const r = Math.min(w, h) / 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 6;
+        const px2 = cx + r * Math.cos(angle), py2 = cy + r * Math.sin(angle);
+        i === 0 ? ctx.moveTo(px2, py2) : ctx.lineTo(px2, py2);
+      }
+      ctx.closePath();
+      if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
+      ctx.stroke();
     }
-
-    // Draw strokes using perfect-freehand
-    for (const stroke of drawStrokes) {
-      const d = getStrokePath(stroke.points, stroke.pressures, stroke.size);
-      if (!d) continue;
-      const p2d = new Path2D(d);
-      ctx.fillStyle = stroke.color;
-      ctx.fill(p2d);
-    }
-
-    // Draw widget placeholders
-    for (const widget of drawWidgets) {
-      ctx.fillStyle = isDark ? '#2a2a2a' : '#f8f8f8';
-      ctx.fillRect(widget.x, widget.y, widget.w, widget.h);
-      ctx.strokeStyle = isDark ? '#555' : '#e0e0e0';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(widget.x, widget.y, widget.w, widget.h);
-
-      // Widget type label
-      ctx.font = 'bold 14px system-ui, sans-serif';
-      ctx.fillStyle = isDark ? '#888' : '#999';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const typeLabels: Record<string, string> = {
-        'youtube': '▶ YouTube', 'notes': '📝 Notes', 'tasks': '✓ Tasks',
-        'sticky-note': '📌 Sticky', 'pomodoro': '⏱ Pomodoro', 'pdf': '📄 PDF',
-        'ai-search': '🔍 AI Search', 'wikipedia': '📖 Wikipedia', 'dictionary': '📚 Dictionary',
-        'flashcards': '🃏 Flashcards', 'geogebra': '📐 GeoGebra', 'desmos': '📊 Desmos',
-        'symbolab': '∑ Symbolab', 'essay': '✏️ Essay', 'web-embed': '🌐 Web',
-        'periodic-table': '⚛ Periodic Table', 'phet': '🔬 PhET',
-      };
-      ctx.fillText(typeLabels[widget.type] || widget.type, widget.x + widget.w / 2, widget.y + widget.h / 2);
-      ctx.textAlign = 'left';
-    }
-
-    ctx.restore();
-
-    // Branding
-    if (options.withBranding && logo) {
-      drawBranding(ctx, logo, canvasW / scale, canvasH / scale, isDark);
-      // Re-scale branding (we drew at 1x, need scale)
-      // Actually let's redraw with scale context
-      ctx.save();
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      // Clear branding area and redraw
-      ctx.fillStyle = isDark ? '#1a1a1a' : '#ffffff';
-      ctx.fillRect(0, (canvasH / scale) - brandingH, canvasW / scale, brandingH);
-      drawBranding(ctx, logo, canvasW / scale, canvasH / scale, isDark);
-      ctx.restore();
-    }
-
-    pageCanvases.push(canvas);
   }
 
-  if (pageCanvases.length === 0) return null;
-
-  if (options.format === 'pdf') {
-    return await createPdfFromCanvases(pageCanvases);
+  // Strokes
+  for (const stroke of strokes) {
+    const d = getStrokePath(stroke.points, stroke.pressures, stroke.size);
+    if (!d) continue;
+    const p2d = new Path2D(d);
+    ctx.fillStyle = stroke.color;
+    ctx.fill(p2d);
   }
 
-  // For image export, just use the first page
-  const mainCanvas = pageCanvases[0];
-  const mimeType = options.format === 'png' ? 'image/png' : 'image/jpeg';
-  const quality = options.format === 'jpeg' ? 0.95 : undefined;
+  ctx.restore();
+
+  // Branding
+  const logo = await loadLogo();
+  ctx.save();
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawBranding(ctx, logo, contentW, contentH, isDark);
+  ctx.restore();
 
   return new Promise<Blob | null>((resolve) => {
-    mainCanvas.toBlob((blob) => resolve(blob), mimeType, quality);
+    canvas.toBlob((blob) => resolve(blob), 'image/png');
   });
-}
-
-async function createPdfFromCanvases(canvases: HTMLCanvasElement[]): Promise<Blob> {
-  // Simple PDF builder - creates a minimal valid PDF from canvas images
-  // Each canvas becomes a page
-  const images: { data: string; w: number; h: number }[] = [];
-
-  for (const canvas of canvases) {
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-    images.push({ data: dataUrl, w: canvas.width, h: canvas.height });
-  }
-
-  // Use canvas-to-blob approach and create a simple multi-page download
-  // For proper PDF, we create pages as individual images and build PDF structure
-  // Simple approach: use the first canvas as single-page PDF via print
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    // Fallback: download as PNG
-    return new Promise<Blob>((resolve) => {
-      canvases[0].toBlob((blob) => resolve(blob!), 'image/png');
-    });
-  }
-
-  const html = `<!DOCTYPE html><html><head><title>EduPath Board Export</title><style>
-    @page { margin: 0; }
-    body { margin: 0; padding: 0; }
-    img { display: block; max-width: 100%; height: auto; page-break-after: always; }
-    img:last-child { page-break-after: auto; }
-  </style></head><body>${images.map(img => `<img src="${img.data}" />`).join('')}</body></html>`;
-
-  printWindow.document.write(html);
-  printWindow.document.close();
-
-  // Give time for images to load then trigger print
-  setTimeout(() => {
-    printWindow.print();
-    setTimeout(() => printWindow.close(), 1000);
-  }, 500);
-
-  // Return a dummy blob since PDF is handled via print dialog
-  return new Blob([''], { type: 'application/pdf' });
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

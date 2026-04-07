@@ -4,8 +4,8 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download } from 'lucide-react';
-import { ExportBoardModal } from '@/components/board/ExportBoardModal';
+import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Loader2 } from 'lucide-react';
+import { useExportBoard } from '@/components/board/ExportBoardModal';
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);
@@ -33,7 +33,7 @@ export default function BoardViewPage() {
   const goToPrevPage = useBoardStore(s => s.goToPrevPage);
   const activePageId = useBoardStore(s => s.activePageId);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
-  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const { handleExport, exporting } = useExportBoard();
   const [focusMode, setFocusMode] = useState(false);
   const isLargeScreen = useIsLargeScreen();
 
@@ -109,13 +109,16 @@ export default function BoardViewPage() {
               <Maximize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
             </button>
             <button
-              onClick={() => setExportModalOpen(true)}
+              onClick={handleExport}
+              disabled={exporting}
               className={`flex items-center gap-1.5 border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all font-bold uppercase text-muted-foreground ${
                 isLargeScreen ? 'h-11 px-4 text-sm' : 'h-8 px-3 text-xs'
-              }`}
+              } ${exporting ? 'opacity-50 pointer-events-none' : ''}`}
               title="Eksport"
             >
-              <Download className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
+              {exporting
+                ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
+                : <Download className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
               Eksport
             </button>
             <Button size="sm" onClick={() => setWidgetModalOpen(true)} className={`bg-foreground text-background hover:bg-foreground/80 font-bold uppercase ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-8 text-xs px-3'}`}>
@@ -219,7 +222,7 @@ export default function BoardViewPage() {
       )}
 
       <AddWidgetModal open={widgetModalOpen} onOpenChange={setWidgetModalOpen} />
-      <ExportBoardModal open={exportModalOpen} onOpenChange={setExportModalOpen} />
+      
     </div>
   );
 }
