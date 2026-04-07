@@ -75,8 +75,11 @@ export default function BoardDashboard() {
             <h1 className="text-2xl font-black uppercase tracking-tight">Doska</h1>
             <p className="text-sm text-muted-foreground mt-1">O'quv taxtangizni yarating va o'rganishni boshlang</p>
           </div>
-          <div className="text-xs text-muted-foreground border border-border px-3 py-1.5 font-mono">
-            {boardsUsed}/{boardsMax} oylik
+          <div className="flex items-center gap-3">
+            {user && <SyncIndicator status={syncStatus} lastSyncTime={lastSyncTime} />}
+            <div className="text-xs text-muted-foreground border border-border px-3 py-1.5 font-mono">
+              {boardsUsed}/{boardsMax} oylik
+            </div>
           </div>
         </div>
 
