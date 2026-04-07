@@ -3,6 +3,11 @@ import { DrawingStroke, CanvasShape } from '@/types/board';
 import getStroke from 'perfect-freehand';
 import edupathLogoSrc from '@/assets/edupath-logo.png';
 
+const EXPORT_PADDING = 40;
+const EXPORT_SCALE = 3;
+const BRANDING_FOOTER_HEIGHT = 36;
+const BRANDING_TEXT = 'edupath.uz';
+
 const MOUSE_STROKE_OPTIONS = {
   size: 8, thinning: 0.5, smoothing: 0.5, streamline: 0.5,
   simulatePressure: true, easing: (t: number) => t,
@@ -39,16 +44,64 @@ function getStrokePath(points: [number, number][], pressures: number[] | undefin
   return getSvgPathFromStroke(outlinePoints);
 }
 
-const logoCache: { img: HTMLImageElement | null } = { img: null };
+const logoCache: {
+  img: HTMLImageElement | null;
+  lightVariant: HTMLCanvasElement | null;
+  darkVariant: HTMLCanvasElement | null;
+} = {
+  img: null,
+  lightVariant: null,
+  darkVariant: null,
+};
+
 function loadLogo(): Promise<HTMLImageElement> {
-  if (logoCache.img) return Promise.resolve(logoCache.img);
+  if (logoCache.img?.complete && logoCache.img.naturalWidth > 0) {
+    return Promise.resolve(logoCache.img);
+  }
+
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => { logoCache.img = img; resolve(img); };
+    img.decoding = 'async';
+    img.onload = async () => {
+      try {
+        if (typeof img.decode === 'function') {
+          await img.decode().catch(() => undefined);
+        }
+      } finally {
+        logoCache.img = img;
+        logoCache.lightVariant = null;
+        logoCache.darkVariant = null;
+        resolve(img);
+      }
+    };
     img.onerror = reject;
     img.src = edupathLogoSrc;
   });
 }
+
+function getLogoVariant(logo: HTMLImageElement, isDark: boolean): HTMLCanvasElement {
+  const cacheKey = isDark ? 'darkVariant' : 'lightVariant';
+  const cachedVariant = logoCache[cacheKey];
+  if (cachedVariant) return cachedVariant;
+
+  const variant = document.createElement('canvas');
+  variant.width = logo.naturalWidth;
+  variant.height = logo.naturalHeight;
+
+  const variantCtx = variant.getContext('2d');
+  if (!variantCtx) return variant;
+
+  variantCtx.drawImage(logo, 0, 0, variant.width, variant.height);
+  variantCtx.globalCompositeOperation = 'source-in';
+  variantCtx.fillStyle = isDark
+    ? 'hsla(0, 0%, 100%, 0.96)'
+    : 'hsla(222, 47%, 11%, 0.88)';
+  variantCtx.fillRect(0, 0, variant.width, variant.height);
+
+  logoCache[cacheKey] = variant;
+  return variant;
+}
+
 loadLogo();
 
 function computeBounds(strokes: DrawingStroke[], shapes: CanvasShape[]) {
@@ -71,45 +124,59 @@ function computeBounds(strokes: DrawingStroke[], shapes: CanvasShape[]) {
   return { minX, minY, maxX, maxY };
 }
 
+function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + width - r, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+  ctx.lineTo(x + width, y + height - r);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  ctx.lineTo(x + r, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
 function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, canvasW: number, canvasH: number, isDark: boolean) {
   const logoH = 16;
   const logoW = (logo.naturalWidth / logo.naturalHeight) * logoH;
-  const pad = 14;
-  const textStr = 'edupath.uz';
-
-  // Measure text width
-  ctx.font = '600 12px system-ui, sans-serif';
-  const textWidth = ctx.measureText(textStr).width;
   const gap = 6;
-
-  // Position: bottom-right, logo then text
-  const totalW = logoW + gap + textWidth;
-  const logoX = canvasW - pad - totalW;
-  const logoY = canvasH - pad - logoH;
-
-  if (isDark) {
-    const tmp = document.createElement('canvas');
-    tmp.width = Math.ceil(logoW);
-    tmp.height = Math.ceil(logoH);
-    const tc = tmp.getContext('2d')!;
-    tc.drawImage(logo, 0, 0, logoW, logoH);
-    tc.globalCompositeOperation = 'source-in';
-    tc.fillStyle = '#ffffff';
-    tc.fillRect(0, 0, tmp.width, tmp.height);
-    ctx.globalAlpha = 0.5;
-    ctx.drawImage(tmp, logoX, logoY, logoW, logoH);
-    ctx.globalAlpha = 1;
-  } else {
-    ctx.globalAlpha = 0.45;
-    ctx.drawImage(logo, logoX, logoY, logoW, logoH);
-    ctx.globalAlpha = 1;
-  }
+  const badgePaddingX = 8;
+  const badgePaddingY = 6;
 
   ctx.font = '600 12px system-ui, sans-serif';
-  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.35)';
+  const textWidth = ctx.measureText(BRANDING_TEXT).width;
+
+  const badgeW = Math.ceil(logoW + gap + textWidth + badgePaddingX * 2);
+  const badgeH = Math.ceil(Math.max(logoH, 12) + badgePaddingY * 2);
+  const badgeX = Math.max(12, canvasW - EXPORT_PADDING - badgeW);
+  const badgeY = Math.max(12, canvasH - EXPORT_PADDING - badgeH);
+
+  drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 10);
+  ctx.fillStyle = isDark
+    ? 'hsla(0, 0%, 100%, 0.08)'
+    : 'hsla(222, 47%, 11%, 0.06)';
+  ctx.fill();
+  ctx.strokeStyle = isDark
+    ? 'hsla(0, 0%, 100%, 0.14)'
+    : 'hsla(222, 47%, 11%, 0.10)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const logoVariant = getLogoVariant(logo, isDark);
+  const logoX = badgeX + badgePaddingX;
+  const logoY = badgeY + (badgeH - logoH) / 2;
+  ctx.drawImage(logoVariant, logoX, logoY, logoW, logoH);
+
+  ctx.font = '600 12px system-ui, sans-serif';
+  ctx.fillStyle = isDark
+    ? 'hsla(0, 0%, 100%, 0.92)'
+    : 'hsla(222, 47%, 11%, 0.82)';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(textStr, logoX + logoW + gap, logoY + logoH / 2);
+  ctx.fillText(BRANDING_TEXT, logoX + logoW + gap, badgeY + badgeH / 2);
 }
 
 async function renderPageAsPng(
@@ -125,26 +192,23 @@ async function renderPageAsPng(
   if (!bounds) return null;
 
   const { minX, minY, maxX, maxY } = bounds;
-  const pad = 40;
-  const scale = 3;
-  const contentW = maxX - minX + pad * 2;
-  const contentH = maxY - minY + pad * 2;
-  const canvasW = Math.round(contentW * scale);
-  const canvasH = Math.round(contentH * scale);
+  const contentW = maxX - minX + EXPORT_PADDING * 2;
+  const contentH = maxY - minY + EXPORT_PADDING * 2 + BRANDING_FOOTER_HEIGHT;
+  const canvasW = Math.round(contentW * EXPORT_SCALE);
+  const canvasH = Math.round(contentH * EXPORT_SCALE);
 
   const canvas = document.createElement('canvas');
   canvas.width = canvasW;
   canvas.height = canvasH;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = isDark ? '#1a1a1a' : '#ffffff';
+  ctx.fillStyle = isDark ? 'hsl(0, 0%, 10%)' : 'hsl(0, 0%, 100%)';
   ctx.fillRect(0, 0, canvasW, canvasH);
 
   ctx.save();
-  ctx.scale(scale, scale);
-  ctx.translate(-minX + pad, -minY + pad);
+  ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
+  ctx.translate(-minX + EXPORT_PADDING, -minY + EXPORT_PADDING);
 
-  // Shapes
   for (const shape of shapes) {
     const { type, x1, y1, x2, y2, color, strokeWidth, fill } = shape;
     const sMinX = Math.min(x1, x2), sMinY = Math.min(y1, y2);
@@ -165,9 +229,15 @@ async function renderPageAsPng(
       if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
       ctx.stroke();
     } else if (type === 'line') {
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
     } else if (type === 'arrow') {
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
       const dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
       if (len > 2) {
         const headLen = Math.min(16, len * 0.3);
@@ -182,12 +252,19 @@ async function renderPageAsPng(
       }
     } else if (type === 'diamond') {
       ctx.beginPath();
-      ctx.moveTo(cx, sMinY); ctx.lineTo(sMinX + w, cy); ctx.lineTo(cx, sMinY + h); ctx.lineTo(sMinX, cy); ctx.closePath();
+      ctx.moveTo(cx, sMinY);
+      ctx.lineTo(sMinX + w, cy);
+      ctx.lineTo(cx, sMinY + h);
+      ctx.lineTo(sMinX, cy);
+      ctx.closePath();
       if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
       ctx.stroke();
     } else if (type === 'triangle') {
       ctx.beginPath();
-      ctx.moveTo(cx, sMinY); ctx.lineTo(sMinX + w, sMinY + h); ctx.lineTo(sMinX, sMinY + h); ctx.closePath();
+      ctx.moveTo(cx, sMinY);
+      ctx.lineTo(sMinX + w, sMinY + h);
+      ctx.lineTo(sMinX, sMinY + h);
+      ctx.closePath();
       if (fill && fill !== 'none') { ctx.fillStyle = fill; ctx.fill(); }
       ctx.stroke();
     } else if (type === 'star') {
@@ -216,7 +293,6 @@ async function renderPageAsPng(
     }
   }
 
-  // Strokes
   for (const stroke of strokes) {
     const d = getStrokePath(stroke.points, stroke.pressures, stroke.size);
     if (!d) continue;
@@ -227,10 +303,9 @@ async function renderPageAsPng(
 
   ctx.restore();
 
-  // Branding
   const logo = await loadLogo();
   ctx.save();
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.setTransform(EXPORT_SCALE, 0, 0, EXPORT_SCALE, 0, 0);
   drawBranding(ctx, logo, contentW, contentH, isDark);
   ctx.restore();
 
