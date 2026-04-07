@@ -33,6 +33,7 @@ export default function BoardViewPage() {
   const activePageId = useBoardStore(s => s.activePageId);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const isLargeScreen = useIsLargeScreen();
 
   useEffect(() => {
     if (boardId) setActiveBoard(boardId);
