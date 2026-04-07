@@ -186,15 +186,13 @@ export default function Profile() {
   const getScoreColor = () => {
     if (readiness >= 8) return "text-green-brand";
     if (readiness >= 6) return "text-yellow-brand";
-    if (readiness >= 4) return "text-coral";
-    return "text-pink-brand";
+    return "text-coral";
   };
 
   const getScoreBg = () => {
     if (readiness >= 8) return "bg-green-brand";
     if (readiness >= 6) return "bg-yellow-brand";
-    if (readiness >= 4) return "bg-coral";
-    return "bg-pink-brand";
+    return "bg-coral";
   };
 
   const tierColor = tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary";
