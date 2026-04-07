@@ -5,62 +5,10 @@ import { EmptyBoard } from './EmptyBoard';
 import { CanvasControls } from './CanvasControls';
 import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings, TextSettings } from './CanvasToolbar';
 import { DrawingLayer } from './DrawingLayer';
-import { YouTubeWidget } from '@/components/board/widgets/YouTubeWidget';
-import { NotesWidget } from '@/components/board/widgets/NotesWidget';
-import { TasksWidget } from '@/components/board/widgets/TasksWidget';
-import { StickyNoteWidget } from '@/components/board/widgets/StickyNoteWidget';
-import { TextLabelWidget } from '@/components/board/widgets/TextLabelWidget';
-import { PomodoroWidget } from '@/components/board/widgets/PomodoroWidget';
-import { SATTestWidget } from '@/components/board/widgets/SATTestWidget';
-import { PdfViewerWidget } from '@/components/board/widgets/PdfViewerWidget';
-import { AISearchWidget } from '@/components/board/widgets/AISearchWidget';
-import { AITutorWidget } from '@/components/board/widgets/AITutorWidget';
-import { WikipediaWidget } from '@/components/board/widgets/WikipediaWidget';
-import { PhETWidget } from '@/components/board/widgets/PhETWidget';
-import { PeriodicTableWidget } from '@/components/board/widgets/PeriodicTableWidget';
-import { DictionaryWidget } from '@/components/board/widgets/DictionaryWidget';
-import { FlashcardWidget } from '@/components/board/widgets/FlashcardWidget';
-import { GeoGebraWidget } from '@/components/board/widgets/GeoGebraWidget';
-import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
-import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
-import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
-import { EssayWidget } from '@/components/board/widgets/EssayWidget';
-import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
-import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
-import { MolViewerWidget } from '@/components/board/widgets/MolViewerWidget';
-import { MolViewWidget } from '@/components/board/widgets/MolViewWidget';
+import { LazyWidgetWrapper } from './LazyWidgets';
 import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
 import { Pen, X } from 'lucide-react';
-import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
-
-const uid = () => Math.random().toString(36).slice(2, 10);
-
-const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
-  'youtube': YouTubeWidget,
-  'notes': NotesWidget,
-  'tasks': TasksWidget,
-  'sticky-note': StickyNoteWidget,
-  'text': TextLabelWidget,
-  'pomodoro': PomodoroWidget,
-  'sat-test': SATTestWidget,
-  'pdf': PdfViewerWidget,
-  'ai-search': AISearchWidget,
-  'ai-tutor': AITutorWidget,
-  'wikipedia': WikipediaWidget,
-  'phet': PhETWidget,
-  'periodic-table': PeriodicTableWidget,
-  'dictionary': DictionaryWidget,
-  'flashcards': FlashcardWidget,
-  'geogebra': GeoGebraWidget,
-  'desmos': DesmosWidget,
-  'khan-academy': KhanAcademyWidget,
-  'web-embed': WebEmbedWidget,
-  'essay': EssayWidget,
-  'symbolab': SymbolabWidget,
-  'ophysics': OPhysicsWidget,
-  'molviewer': MolViewerWidget,
-  'molview': MolViewWidget,
-};
+import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
 const PLACEMENT_TOOLS: Set<CanvasTool> = new Set(['sticky-note', 'text']);
