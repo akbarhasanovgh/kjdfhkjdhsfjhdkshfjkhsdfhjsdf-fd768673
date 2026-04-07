@@ -108,6 +108,16 @@ export default function BoardViewPage() {
             >
               <Maximize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
             </button>
+            <button
+              onClick={() => setExportModalOpen(true)}
+              className={`flex items-center gap-1.5 border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all font-bold uppercase text-muted-foreground ${
+                isLargeScreen ? 'h-11 px-4 text-sm' : 'h-8 px-3 text-xs'
+              }`}
+              title="Eksport"
+            >
+              <Download className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
+              Eksport
+            </button>
             <Button size="sm" onClick={() => setWidgetModalOpen(true)} className={`bg-foreground text-background hover:bg-foreground/80 font-bold uppercase ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-8 text-xs px-3'}`}>
               <Plus className={isLargeScreen ? 'h-5 w-5 mr-1.5' : 'h-3.5 w-3.5 mr-1'} />
               Widget
