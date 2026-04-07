@@ -1,8 +1,10 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface BoardCloudPayload {
   board: {
