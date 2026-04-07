@@ -32,6 +32,11 @@ const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
 const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 
+// Prepare pages
+const PreparePage = lazy(() => import("./pages/prepare/PreparePage"));
+const ExamPrepPage = lazy(() => import("./pages/prepare/ExamPrepPage"));
+const LessonPage = lazy(() => import("./pages/prepare/LessonPage"));
+
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
@@ -128,6 +133,11 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/courses" element={<SuspenseWrapper><CoursesPage /></SuspenseWrapper>} />
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
+      
+      {/* Prepare */}
+      <Route path="/prepare" element={<SuspenseWrapper><PreparePage /></SuspenseWrapper>} />
+      <Route path="/prepare/:examType" element={<SuspenseWrapper><ExamPrepPage /></SuspenseWrapper>} />
+      <Route path="/prepare/:examType/lesson/:lessonId" element={<ProtectedRoute><SuspenseWrapper><LessonPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
