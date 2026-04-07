@@ -126,10 +126,11 @@ function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, can
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  const logoVariant = getLogoVariant(logo, isDark);
   const logoX = badgeX + badgePaddingX;
   const logoY = badgeY + (badgeH - logoH) / 2;
-  ctx.drawImage(logoVariant, logoX, logoY, logoW, logoH);
+  if (logo.naturalWidth > 0 && logo.naturalHeight > 0) {
+    ctx.drawImage(logo, logoX, logoY, logoW, logoH);
+  }
 
   ctx.font = '600 12px system-ui, sans-serif';
   ctx.fillStyle = isDark
