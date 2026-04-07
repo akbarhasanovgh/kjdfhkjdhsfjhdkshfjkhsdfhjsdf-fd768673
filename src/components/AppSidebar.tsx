@@ -221,7 +221,7 @@ export function AppSidebar() {
         {renderSection(t("nav.tools"), toolsItems)}
         {renderSection(t("nav.learning"), learningItems)}
         {/* {renderSection("INTERAKTIV", interactiveItems)} */}
-        {renderSection("Tayyorgarlik", prepareItems)}
+        {renderSection("Imtihonlar", prepareItems)}
       </SidebarContent>
 
       {/* Footer with better avatar spacing */}
