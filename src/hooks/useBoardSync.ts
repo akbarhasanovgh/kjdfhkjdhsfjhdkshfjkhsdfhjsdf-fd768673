@@ -92,11 +92,13 @@ export function useBoardSync() {
 
       if (error) {
         console.error('[BoardSync] Cloud save error:', error.message);
+        setSyncStatus('error');
       } else {
         lastSyncedRef.current[boardId] = payload.board.updatedAt;
       }
     } catch (err) {
       console.error('[BoardSync] Network error:', err);
+      setSyncStatus('offline');
     }
   }, [user, collectBoardData]);
 
