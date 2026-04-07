@@ -46,6 +46,23 @@ function getStrokePath(points: [number, number][], pressures: number[] | undefin
 
 let cachedLogo: HTMLImageElement | null = null;
 
+function loadLogo(): Promise<HTMLImageElement> {
+  if (cachedLogo?.complete && cachedLogo.naturalWidth > 0) {
+    return Promise.resolve(cachedLogo);
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => {
+      cachedLogo = img;
+      resolve(img);
+    };
+    img.onerror = reject;
+    img.src = edupathLogoSrc;
+  });
+}
+
 loadLogo();
 
 function computeBounds(strokes: DrawingStroke[], shapes: CanvasShape[]) {
