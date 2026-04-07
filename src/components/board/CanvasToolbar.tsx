@@ -94,7 +94,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
 
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
         
         {/* Quick color strip — always visible in classroom mode when pen is active */}
         {cm && !compact && (activeTool === 'pen' || activeTool === 'shape') && (

@@ -21,7 +21,7 @@ export function CanvasControls({ zoom, onZoomIn, onZoomOut, onFitToCenter, class
 
   return (
     <TooltipProvider delayDuration={150}>
-      <div className={`absolute bottom-4 left-4 z-50 flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl p-1 ${
+      <div className={`fixed bottom-4 left-4 z-50 flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-2xl p-1 ${
         isLarge ? 'rounded-xl p-1.5' : 'rounded-xl'
       }`}
         style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
