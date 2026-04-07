@@ -2,15 +2,16 @@ import { motion, AnimatePresence, useInView, PanInfo } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import {
-  BarChart3, Brain, BookOpen, Globe, Swords,
-  Award, Notebook, GraduationCap,
-  Clock, Search, CheckCircle2, Play, Pause,
-  ChevronLeft, ChevronRight
+  BarChart3, Brain, BookOpen, Globe,
+  Award, Notebook, GraduationCap, Layout,
+  Clock, Search, Play, Pause,
+  ChevronLeft, ChevronRight, Pen, Youtube, StickyNote, FileText
 } from "lucide-react";
 
 const scenes = [
   { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
   { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-accent", description: "YouTube playlistlardan bepul video darslar" },
+  { id: "doska", icon: Layout, label: "Doska", color: "bg-blue-brand", description: "Interaktiv o'quv doskasi — chizing, widget qo'shing" },
   { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
   { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
@@ -253,8 +254,165 @@ function CoursesScene() {
   );
 }
 
+function DoskaScene() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timers = [
+      setTimeout(() => setStep(1), 400),
+      setTimeout(() => setStep(2), 1200),
+      setTimeout(() => setStep(3), 2000),
+      setTimeout(() => setStep(4), 2800),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+
+  // Animated drawing path
+  const drawPath = "M 20 60 Q 40 20 60 50 Q 80 80 100 40 Q 120 10 140 45 Q 160 70 180 30";
+
+  return (
+    <div className="space-y-3">
+      {/* Canvas area */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="relative bg-secondary/30 border-2 border-foreground/10 rounded-sm overflow-hidden"
+        style={{ height: 140 }}
+      >
+        {/* Grid dots */}
+        <svg className="absolute inset-0 w-full h-full opacity-20">
+          {Array.from({ length: 8 }).map((_, row) =>
+            Array.from({ length: 12 }).map((_, col) => (
+              <circle key={`${row}-${col}`} cx={col * 20 + 10} cy={row * 20 + 10} r="1" fill="currentColor" />
+            ))
+          )}
+        </svg>
+
+        {/* Animated drawing stroke */}
+        {step >= 1 && (
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 100" preserveAspectRatio="none">
+            <motion.path
+              d={drawPath}
+              fill="none"
+              stroke="hsl(var(--accent))"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </svg>
+        )}
+
+        {/* Pen cursor */}
+        {step >= 1 && step < 2 && (
+          <motion.div
+            className="absolute"
+            initial={{ left: "10%", top: "60%" }}
+            animate={{ left: "85%", top: "30%" }}
+            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Pen className="w-4 h-4 text-accent -rotate-45" />
+          </motion.div>
+        )}
+
+        {/* YouTube widget */}
+        {step >= 2 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", damping: 15 }}
+            className="absolute top-2 right-2 w-24 sm:w-28 bg-card border-2 border-foreground/20 shadow-sm"
+          >
+            <div className="bg-foreground aspect-video flex items-center justify-center">
+              <Youtube className="w-4 h-4 text-background" />
+            </div>
+            <div className="px-1.5 py-1">
+              <div className="text-[8px] font-bold truncate">SAT Math Tips</div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Sticky note */}
+        {step >= 3 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
+            animate={{ opacity: 1, scale: 1, rotate: -2 }}
+            transition={{ type: "spring", damping: 12 }}
+            className="absolute bottom-2 left-2 w-20 sm:w-24 bg-yellow-brand/20 border-2 border-yellow-brand/40 p-1.5"
+          >
+            <div className="text-[8px] font-bold text-foreground">📝 Formulalar</div>
+            <div className="text-[7px] text-muted-foreground mt-0.5">a² + b² = c²</div>
+          </motion.div>
+        )}
+      </motion.div>
+
+      {/* Toolbar */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="flex items-center gap-1.5"
+      >
+        {[
+          { icon: Pen, label: "Chizish", active: step >= 1 },
+          { icon: Youtube, label: "YouTube", active: step >= 2 },
+          { icon: StickyNote, label: "Stiker", active: step >= 3 },
+          { icon: FileText, label: "Eslatma", active: false },
+        ].map((tool, i) => (
+          <motion.div
+            key={tool.label}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 + i * 0.08 }}
+            className={cn(
+              "flex items-center gap-1.5 px-2 py-1.5 border-2 text-[10px] font-bold transition-colors",
+              tool.active ? "border-foreground bg-foreground text-background" : "border-foreground/10"
+            )}
+          >
+            <tool.icon className="w-3 h-3" />
+            <span className="hidden sm:inline">{tool.label}</span>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      {/* Pages */}
+      {step >= 4 && (
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-2"
+        >
+          <span className="text-[10px] font-bold uppercase text-muted-foreground">Sahifalar:</span>
+          {[1, 2, 3].map((p, i) => (
+            <motion.div
+              key={p}
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: i * 0.1, type: "spring", damping: 12 }}
+              className={cn(
+                "w-6 h-6 flex items-center justify-center text-[10px] font-black border-2",
+                p === 1 ? "border-blue-brand bg-blue-brand text-white" : "border-foreground/10"
+              )}
+            >
+              {p}
+            </motion.div>
+          ))}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-[10px] text-muted-foreground"
+          >
+            + yangi sahifa
+          </motion.div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
 const sceneComponents: Record<string, () => JSX.Element> = {
-  "dashboard": DashboardScene, "courses": CoursesScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
+  "dashboard": DashboardScene, "courses": CoursesScene, "doska": DoskaScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
   "universities": UniversitiesScene, "scholarships": ScholarshipsScene,
   "notebook": NotebookScene,
 };
