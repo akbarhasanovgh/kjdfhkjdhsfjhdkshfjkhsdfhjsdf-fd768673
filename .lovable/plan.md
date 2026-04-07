@@ -1,70 +1,52 @@
 
+Goal: make EduPath branding render reliably in both PNG and ZIP exports in light and dark mode, fixing the current “white rectangle instead of logo” problem.
 
-# E-Whiteboard / Classroom Mode — Plan
+1. Root cause
+- The export code in `src/lib/boardExport.ts` loads `edupath-logo.png` and creates a recolored canvas variant with `globalCompositeOperation = 'source-in'`.
+- That recoloring approach is likely flattening the PNG into a solid box when exported, which matches your symptom exactly: text shows, but the logo area becomes a white rectangle.
+- In the rest of the app, the logo is used directly as an image and theme handling is done visually (`dark:invert`), not by repainting the PNG pixels in canvas.
 
-## Problem
-The current board is built for personal laptop/tablet use. On large e-screens (55"–86" interactive displays used in classrooms), the toolbar icons are tiny, touch targets are too small for finger/stylus use, and there's no teacher-friendly workflow (quick color switch, clean board, presentation tools).
+2. What to change
+- Remove the current `getLogoVariant()` recolor pipeline from `src/lib/boardExport.ts`.
+- Replace it with a more reliable export-safe approach:
+  - draw the original logo image directly onto the export canvas
+  - keep the small branded badge behind it for visibility
+  - add theme-aware fallback styling around the logo so it stays visible in both modes
+- If theme adaptation is still needed, use a safer canvas treatment only around the badge/background, not by repainting the logo asset itself.
 
-## What We'll Build
+3. Recommended implementation
+- Keep `loadLogo()` and image caching.
+- Simplify `drawBranding()`:
+  - use the original logo image directly with `ctx.drawImage(logo, ...)`
+  - keep the existing badge container and border
+  - tune badge colors for strong contrast in both light/dark exports
+- Add a defensive logo-render check:
+  - if `logo.naturalWidth` or `logo.naturalHeight` is missing, skip only the logo image but still render the text badge
+  - avoid generating broken logo variants into cache
+- Keep branding placement in the reserved footer area so it never overlaps user content.
 
-### 1. Classroom Mode Toggle
-Add a "Sinf rejimi" (Classroom Mode) button in the BoardViewPage top bar. When activated:
-- Toolbar scales up 2x (larger icons, bigger touch targets)
-- Pen size defaults increase (min 4px instead of 1px)
-- Top bar gets larger buttons
-- Focus mode auto-activates (hide navigation clutter)
+4. ZIP export impact
+- No separate ZIP-specific branding logic is needed.
+- Since ZIP export already calls the same `renderPageAsPng()` for every page, fixing the branding pipeline once in `boardExport.ts` will fix both:
+  - single-page PNG export
+  - multi-page ZIP export
 
-### 2. Oversized Toolbar for Touch Screens
-**File: `src/components/board/CanvasToolbar.tsx`**
-- Accept a `classroomMode` prop
-- When active: icon buttons become `h-14 w-14` (from `h-9 w-9`), icons `h-7 w-7` (from `h-4 w-4`)
-- Color palette circles become `h-10 w-10` for easy finger tapping
-- Pen size slider becomes taller with larger thumb
-- Toolbar padding increases to `p-2`
-- Move toolbar to left side vertically (common on e-screens) or keep bottom but make it wider
+5. Validation to do after implementation
+- Test PNG export in light mode: logo + `edupath.uz` visible every time
+- Test PNG export in dark mode: logo + `edupath.uz` visible every time
+- Test ZIP export on a 2+ page board in light mode
+- Test ZIP export on a 2+ page board in dark mode
+- Verify the logo is the actual brand mark, not a filled rectangle, and that badge placement stays outside user drawings
 
-### 3. Quick Color Strip
-**File: `src/components/board/CanvasToolbar.tsx`**
-- In classroom mode, show a persistent horizontal color strip above the toolbar (no popover needed — teachers need instant color access)
-- 8 large color circles always visible when pen tool is active
-- Single tap switches color without opening any menu
-
-### 4. Palm Rejection Enhancement
-**File: `src/components/board/WindowManager.tsx`**
-- Detect `pointerType === 'touch'` vs `'pen'` — in classroom mode, auto-enable palm rejection
-- Ignore touch inputs when a stylus is nearby (use `isPrimary` flag)
-- Only allow `pointerType === 'pen'` for drawing when pen mode is detected
-
-### 5. Quick "Clear Board" Gesture
-**File: `src/components/board/CanvasToolbar.tsx`**
-- In classroom mode, add a prominent "Tozalash" (Clear) button in the toolbar — large, red, unmissable
-- Confirmation via single long-press (not a dialog popup — dialogs are awkward on e-screens)
-
-### 6. Larger Pen Cursor
-**File: `src/components/board/WindowManager.tsx`**
-- In classroom mode, scale the pen cursor circle to match the actual stroke width at current zoom, with a minimum visible size of 8px
-
-### 7. BoardViewPage Classroom UI
-**File: `src/pages/learning/BoardViewPage.tsx`**
-- Add classroom mode state, pass to WindowManager
-- In classroom mode: hide the back arrow and rename input (teachers don't need these mid-lesson)
-- Show only: Clear, Undo, Redo, Color, Pen size — as large floating buttons
-
-### 8. Board Store — Classroom Defaults
-**File: `src/stores/boardStore.ts`**
-- Add `classroomMode: boolean` to persisted state
-- When classroom mode, `addWidget` places widgets larger by default (1.5x)
-
-## Technical Details
-
-- All changes are CSS-driven via a `classroomMode` prop threading from BoardViewPage → WindowManager → CanvasToolbar
-- No new dependencies needed
-- Palm rejection uses existing `PointerEvent.pointerType` API — no polyfills
-- Persisted in zustand store so classroom devices remember the setting
-
-## Files Changed
-1. `src/stores/boardStore.ts` — add `classroomMode` state + toggle
-2. `src/pages/learning/BoardViewPage.tsx` — classroom mode toggle button, pass prop
-3. `src/components/board/WindowManager.tsx` — accept classroomMode, palm rejection, larger cursors
-4. `src/components/board/CanvasToolbar.tsx` — scaled-up UI, quick color strip, clear button
-
+Technical details
+- File to update: `src/lib/boardExport.ts`
+- Main change:
+  - remove or stop using `getLogoVariant()`
+  - draw the raw `HTMLImageElement` directly inside `drawBranding()`
+- Keep:
+  - `EXPORT_SCALE = 3`
+  - footer-based branding space
+  - shared rendering path for PNG + ZIP
+- Expected result:
+  - branding becomes stable and deterministic across themes and export types
+  - no more white rectangle artifact from canvas compositing
