@@ -157,7 +157,7 @@ export function AppSidebar() {
       {/* Logo Header */}
       <SidebarHeader className="p-0 border-b-2 border-foreground">
         <Link 
-          to="/" 
+          to={user ? "/explore" : "/"} 
           className="flex items-center justify-center group"
         >
           <div className={cn("p-4", collapsed && "p-3")}>
