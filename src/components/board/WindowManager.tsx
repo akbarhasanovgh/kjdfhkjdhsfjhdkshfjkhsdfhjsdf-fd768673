@@ -1,66 +1,17 @@
 import { useBoardStore } from '@/stores/boardStore';
+import { useBoardWidgets, useBoardStrokes, useBoardShapes } from '@/hooks/useBoardSelectors';
 import getStroke from 'perfect-freehand';
 import { AppWindow } from './AppWindow';
 import { EmptyBoard } from './EmptyBoard';
 import { CanvasControls } from './CanvasControls';
 import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings, TextSettings } from './CanvasToolbar';
 import { DrawingLayer } from './DrawingLayer';
-import { YouTubeWidget } from '@/components/board/widgets/YouTubeWidget';
-import { NotesWidget } from '@/components/board/widgets/NotesWidget';
-import { TasksWidget } from '@/components/board/widgets/TasksWidget';
-import { StickyNoteWidget } from '@/components/board/widgets/StickyNoteWidget';
-import { TextLabelWidget } from '@/components/board/widgets/TextLabelWidget';
-import { PomodoroWidget } from '@/components/board/widgets/PomodoroWidget';
-import { SATTestWidget } from '@/components/board/widgets/SATTestWidget';
-import { PdfViewerWidget } from '@/components/board/widgets/PdfViewerWidget';
-import { AISearchWidget } from '@/components/board/widgets/AISearchWidget';
-import { AITutorWidget } from '@/components/board/widgets/AITutorWidget';
-import { WikipediaWidget } from '@/components/board/widgets/WikipediaWidget';
-import { PhETWidget } from '@/components/board/widgets/PhETWidget';
-import { PeriodicTableWidget } from '@/components/board/widgets/PeriodicTableWidget';
-import { DictionaryWidget } from '@/components/board/widgets/DictionaryWidget';
-import { FlashcardWidget } from '@/components/board/widgets/FlashcardWidget';
-import { GeoGebraWidget } from '@/components/board/widgets/GeoGebraWidget';
-import { DesmosWidget } from '@/components/board/widgets/DesmosWidget';
-import { KhanAcademyWidget } from '@/components/board/widgets/KhanAcademyWidget';
-import { WebEmbedWidget } from '@/components/board/widgets/WebEmbedWidget';
-import { EssayWidget } from '@/components/board/widgets/EssayWidget';
-import { SymbolabWidget } from '@/components/board/widgets/SymbolabWidget';
-import { OPhysicsWidget } from '@/components/board/widgets/OPhysicsWidget';
-import { MolViewerWidget } from '@/components/board/widgets/MolViewerWidget';
-import { MolViewWidget } from '@/components/board/widgets/MolViewWidget';
+import { LazyWidgetWrapper } from './LazyWidgets';
 import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
 import { Pen, X } from 'lucide-react';
-import { ComponentType, useMemo, useRef, useState, useCallback, useEffect } from 'react';
+import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
-
-const WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
-  'youtube': YouTubeWidget,
-  'notes': NotesWidget,
-  'tasks': TasksWidget,
-  'sticky-note': StickyNoteWidget,
-  'text': TextLabelWidget,
-  'pomodoro': PomodoroWidget,
-  'sat-test': SATTestWidget,
-  'pdf': PdfViewerWidget,
-  'ai-search': AISearchWidget,
-  'ai-tutor': AITutorWidget,
-  'wikipedia': WikipediaWidget,
-  'phet': PhETWidget,
-  'periodic-table': PeriodicTableWidget,
-  'dictionary': DictionaryWidget,
-  'flashcards': FlashcardWidget,
-  'geogebra': GeoGebraWidget,
-  'desmos': DesmosWidget,
-  'khan-academy': KhanAcademyWidget,
-  'web-embed': WebEmbedWidget,
-  'essay': EssayWidget,
-  'symbolab': SymbolabWidget,
-  'ophysics': OPhysicsWidget,
-  'molviewer': MolViewerWidget,
-  'molview': MolViewWidget,
-};
 
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
 const PLACEMENT_TOOLS: Set<CanvasTool> = new Set(['sticky-note', 'text']);
@@ -75,9 +26,6 @@ const EMPTY_SET = new Set<string>();
 export function WindowManager({ hiddenUI = false, classroomMode = false }: { hiddenUI?: boolean; classroomMode?: boolean }) {
   const activeBoardId = useBoardStore(s => s.activeBoardId);
   const activePageId = useBoardStore(s => s.activePageId);
-  const widgets = useBoardStore(s => s.widgets);
-  const drawingStrokes = useBoardStore(s => s.drawingStrokes);
-  const canvasShapes = useBoardStore(s => s.canvasShapes);
   const addDrawingStroke = useBoardStore(s => s.addDrawingStroke);
   const removeDrawingStroke = useBoardStore(s => s.removeDrawingStroke);
   const updateDrawingStroke = useBoardStore(s => s.updateDrawingStroke);
@@ -90,10 +38,10 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   const canUndo = useBoardStore(s => s._undoStack.length > 0);
   const canRedo = useBoardStore(s => s._redoStack.length > 0);
 
-  // Filter by both boardId and pageId (backward compat: items without pageId show on all pages)
-  const boardWidgets = useMemo(() => widgets.filter(w => w.boardId === activeBoardId && (!w.pageId || w.pageId === activePageId)), [widgets, activeBoardId, activePageId]);
-  const boardStrokes = useMemo(() => drawingStrokes.filter(s => s.boardId === activeBoardId && (!s.pageId || s.pageId === activePageId)), [drawingStrokes, activeBoardId, activePageId]);
-  const boardShapes = useMemo(() => canvasShapes.filter(s => s.boardId === activeBoardId && (!s.pageId || s.pageId === activePageId)), [canvasShapes, activeBoardId, activePageId]);
+  // Memoized board-scoped data via shared selectors
+  const boardWidgets = useBoardWidgets();
+  const boardStrokes = useBoardStrokes();
+  const boardShapes = useBoardShapes();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -1136,12 +1084,10 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
         }}
       >
         {boardWidgets.map(widget => {
-          const Component = WIDGET_COMPONENTS[widget.type];
-          if (!Component) return null;
           const frameless = FRAMELESS_TYPES.has(widget.type);
           return (
             <AppWindow key={widget.id} widget={widget} zoom={zoom} frameless={frameless} classroomMode={classroomMode}>
-              <Component widgetId={widget.id} />
+              <LazyWidgetWrapper type={widget.type} widgetId={widget.id} />
             </AppWindow>
           );
         })}
