@@ -12,6 +12,44 @@ import { toast } from 'sonner';
 import { useBoardSync, type SyncStatus } from '@/hooks/useBoardSync';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
+function SyncIndicator({ status, lastSyncTime }: { status: SyncStatus; lastSyncTime: Date | null }) {
+  const icon = {
+    idle: <Cloud className="h-3.5 w-3.5 text-muted-foreground" />,
+    syncing: <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />,
+    synced: <Check className="h-3.5 w-3.5 text-green-500" />,
+    offline: <CloudOff className="h-3.5 w-3.5 text-yellow-500" />,
+    error: <AlertCircle className="h-3.5 w-3.5 text-destructive" />,
+  }[status];
+
+  const label = {
+    idle: 'Cloud kutmoqda',
+    syncing: 'Sinxronizatsiya...',
+    synced: 'Saqlangan',
+    offline: 'Oflayn',
+    error: 'Xatolik',
+  }[status];
+
+  const timeStr = lastSyncTime
+    ? lastSyncTime.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
+    : null;
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border px-2.5 py-1.5 cursor-default">
+            {icon}
+            <span className="hidden sm:inline font-mono">{label}</span>
+          </div>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{label}{timeStr ? ` • ${timeStr}` : ''}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
   const createBoard = useBoardStore(s => s.createBoard);
