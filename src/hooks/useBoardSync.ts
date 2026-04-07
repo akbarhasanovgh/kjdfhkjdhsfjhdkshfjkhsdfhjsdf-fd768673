@@ -104,6 +104,7 @@ export function useBoardSync() {
   const syncDirtyBoards = useCallback(async () => {
     if (!user || isSyncingRef.current) return;
     isSyncingRef.current = true;
+    setSyncStatus('syncing');
 
     const state = useBoardStore.getState();
     const dirtyBoards = state.boards.filter(b => {
@@ -111,11 +112,18 @@ export function useBoardSync() {
       return !lastSynced || lastSynced !== b.updatedAt;
     });
 
+    let hasError = false;
     for (const board of dirtyBoards) {
       await syncBoardToCloud(board.id);
     }
 
     isSyncingRef.current = false;
+    if (!hasError && dirtyBoards.length > 0) {
+      setLastSyncTime(new Date());
+      setSyncStatus('synced');
+    } else if (!hasError) {
+      setSyncStatus('synced');
+    }
   }, [user, syncBoardToCloud]);
 
   // Delete a board from cloud
