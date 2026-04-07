@@ -14,10 +14,19 @@ const NotFound = () => {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="text-center">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          className="mb-6"
+        >
+          <img src="/edupath-logo.png" alt="EduPath" className="h-12 mx-auto" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        </motion.div>
+
         <motion.h1
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
           className="text-[10rem] md:text-[14rem] font-black leading-none tracking-tighter text-foreground select-none mb-4"
         >
           404
