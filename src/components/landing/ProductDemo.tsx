@@ -332,12 +332,11 @@ function DoskaScene() {
           <motion.div
             className="absolute z-20 pointer-events-none"
             initial={{ left: "5%", top: "55%" }}
-            animate={[
-              { left: "10%", top: "35%" },
-              { left: "30%", top: "45%" },
-              { left: "55%", top: "35%" },
-            ]}
-            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], times: [0, 0.4, 1] }}
+            animate={{ 
+              left: ["5%", "10%", "30%", "55%"],
+              top: ["55%", "35%", "45%", "35%"],
+            }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="relative">
               <div className="w-2 h-2 rounded-full bg-accent shadow-[0_0_6px_hsl(var(--accent)/0.5)]" />
