@@ -74,10 +74,7 @@ export function AppSidebar() {
   ];
 
   const prepareItems = [
-    { title: "IELTS", url: "/prepare/ielts", icon: Languages },
-    { title: "SAT", url: "/prepare/sat", icon: GraduationCap },
-    { title: "DTM", url: "/prepare/dtm", icon: School },
-    { title: "AP", url: "/prepare/ap", icon: Award },
+    { title: "Tayyorgarlik", url: "/prepare", icon: GraduationCap },
   ];
 
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
@@ -224,7 +221,7 @@ export function AppSidebar() {
         {renderSection(t("nav.tools"), toolsItems)}
         {renderSection(t("nav.learning"), learningItems)}
         {/* {renderSection("INTERAKTIV", interactiveItems)} */}
-        {renderSection("Tayyorgarlik", prepareItems)}
+        {renderSection("Imtihonlar", prepareItems)}
       </SidebarContent>
 
       {/* Footer with better avatar spacing */}
