@@ -1,8 +1,10 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface BoardCloudPayload {
   board: {
@@ -38,6 +40,8 @@ export function useBoardSync() {
   const lastSyncedRef = useRef<Record<string, string>>({}); // boardId -> updatedAt
   const isSyncingRef = useRef(false);
   const initialLoadDoneRef = useRef(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);
 
   // Collect data for a specific board from the store
   const collectBoardData = useCallback((boardId: string): BoardCloudPayload | null => {
@@ -88,11 +92,13 @@ export function useBoardSync() {
 
       if (error) {
         console.error('[BoardSync] Cloud save error:', error.message);
+        setSyncStatus('error');
       } else {
         lastSyncedRef.current[boardId] = payload.board.updatedAt;
       }
     } catch (err) {
       console.error('[BoardSync] Network error:', err);
+      setSyncStatus('offline');
     }
   }, [user, collectBoardData]);
 
@@ -100,6 +106,7 @@ export function useBoardSync() {
   const syncDirtyBoards = useCallback(async () => {
     if (!user || isSyncingRef.current) return;
     isSyncingRef.current = true;
+    setSyncStatus('syncing');
 
     const state = useBoardStore.getState();
     const dirtyBoards = state.boards.filter(b => {
@@ -107,11 +114,18 @@ export function useBoardSync() {
       return !lastSynced || lastSynced !== b.updatedAt;
     });
 
+    let hasError = false;
     for (const board of dirtyBoards) {
       await syncBoardToCloud(board.id);
     }
 
     isSyncingRef.current = false;
+    if (!hasError && dirtyBoards.length > 0) {
+      setLastSyncTime(new Date());
+      setSyncStatus('synced');
+    } else if (!hasError) {
+      setSyncStatus('synced');
+    }
   }, [user, syncBoardToCloud]);
 
   // Delete a board from cloud
@@ -285,5 +299,5 @@ export function useBoardSync() {
     }
   }, [user, loadFromCloud]);
 
-  return { syncNow: syncDirtyBoards };
+  return { syncNow: syncDirtyBoards, syncStatus, lastSyncTime };
 }
