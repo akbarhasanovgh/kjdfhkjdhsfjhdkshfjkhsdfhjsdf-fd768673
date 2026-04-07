@@ -96,14 +96,17 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
   // Compact mode for classroom — smaller, less distracting
   const compact = useBoardStore(s => s.compactUI);
   const toggleCompactUI = useBoardStore(s => s.toggleCompactUI);
+  const isLargeScreen = useIsLargeScreen();
 
   // Classroom mode sizes — compact shrinks to near-default size
+  // Large screen (e-board) auto-scales up even in default mode
   const cm = classroomMode;
   const isCompact = cm && compact;
-  const btnClass = isCompact ? 'h-9 w-9 rounded-lg' : cm ? 'h-14 w-14 rounded-xl' : 'h-9 w-9 rounded-lg';
-  const iconClass = isCompact ? 'h-4 w-4' : cm ? 'h-7 w-7' : 'h-4 w-4';
-  const colorSize = isCompact ? 'h-6 w-6' : cm ? 'h-10 w-10' : 'h-6 w-6';
-  const colorDotSize = isCompact ? 'h-2.5 w-2.5' : cm ? 'h-4 w-4' : 'h-2.5 w-2.5';
+  const lg = !cm && isLargeScreen; // large screen in default mode
+  const btnClass = isCompact ? 'h-9 w-9 rounded-lg' : cm ? 'h-14 w-14 rounded-xl' : lg ? 'h-12 w-12 rounded-xl' : 'h-9 w-9 rounded-lg';
+  const iconClass = isCompact ? 'h-4 w-4' : cm ? 'h-7 w-7' : lg ? 'h-6 w-6' : 'h-4 w-4';
+  const colorSize = isCompact ? 'h-6 w-6' : cm ? 'h-10 w-10' : lg ? 'h-8 w-8' : 'h-6 w-6';
+  const colorDotSize = isCompact ? 'h-2.5 w-2.5' : cm ? 'h-4 w-4' : lg ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5';
 
   return (
     <TooltipProvider delayDuration={150}>
