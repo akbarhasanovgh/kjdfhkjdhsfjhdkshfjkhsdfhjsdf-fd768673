@@ -1086,12 +1086,10 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
         }}
       >
         {boardWidgets.map(widget => {
-          const Component = WIDGET_COMPONENTS[widget.type];
-          if (!Component) return null;
           const frameless = FRAMELESS_TYPES.has(widget.type);
           return (
             <AppWindow key={widget.id} widget={widget} zoom={zoom} frameless={frameless} classroomMode={classroomMode}>
-              <Component widgetId={widget.id} />
+              <LazyWidgetWrapper type={widget.type} widgetId={widget.id} />
             </AppWindow>
           );
         })}
