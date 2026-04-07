@@ -33,7 +33,7 @@ export default function BoardViewPage() {
   const goToPrevPage = useBoardStore(s => s.goToPrevPage);
   const activePageId = useBoardStore(s => s.activePageId);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
-  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const { handleExport, exporting } = useExportBoard();
   const [focusMode, setFocusMode] = useState(false);
   const isLargeScreen = useIsLargeScreen();
 
