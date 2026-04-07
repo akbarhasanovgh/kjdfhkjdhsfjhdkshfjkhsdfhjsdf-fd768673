@@ -2,10 +2,10 @@ import { motion, AnimatePresence, useInView, PanInfo } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import {
-  BarChart3, Brain, BookOpen, Globe, Swords,
-  Award, Notebook, GraduationCap,
-  Clock, Search, CheckCircle2, Play, Pause,
-  ChevronLeft, ChevronRight
+  BarChart3, Brain, BookOpen, Globe,
+  Award, Notebook, GraduationCap, Layout,
+  Clock, Search, Play, Pause,
+  ChevronLeft, ChevronRight, Pen, Youtube, StickyNote, FileText
 } from "lucide-react";
 
 const scenes = [
