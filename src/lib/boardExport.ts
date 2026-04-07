@@ -72,36 +72,44 @@ function computeBounds(strokes: DrawingStroke[], shapes: CanvasShape[]) {
 }
 
 function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, canvasW: number, canvasH: number, isDark: boolean) {
-  const logoH = 14;
+  const logoH = 16;
   const logoW = (logo.naturalWidth / logo.naturalHeight) * logoH;
-  const pad = 12;
-  const x = canvasW - pad - logoW - 8 - 60; // logo + gap + text approx
-  const y = canvasH - pad - logoH;
+  const pad = 14;
+  const textStr = 'edupath.uz';
+
+  // Measure text width
+  ctx.font = '600 12px system-ui, sans-serif';
+  const textWidth = ctx.measureText(textStr).width;
+  const gap = 6;
+
+  // Position: bottom-right, logo then text
+  const totalW = logoW + gap + textWidth;
+  const logoX = canvasW - pad - totalW;
+  const logoY = canvasH - pad - logoH;
 
   if (isDark) {
     const tmp = document.createElement('canvas');
     tmp.width = Math.ceil(logoW);
-    tmp.height = logoH;
+    tmp.height = Math.ceil(logoH);
     const tc = tmp.getContext('2d')!;
     tc.drawImage(logo, 0, 0, logoW, logoH);
     tc.globalCompositeOperation = 'source-in';
     tc.fillStyle = '#ffffff';
     tc.fillRect(0, 0, tmp.width, tmp.height);
     ctx.globalAlpha = 0.5;
-    ctx.drawImage(tmp, canvasW - pad - logoW - 70, y, logoW, logoH);
+    ctx.drawImage(tmp, logoX, logoY, logoW, logoH);
     ctx.globalAlpha = 1;
   } else {
-    ctx.globalAlpha = 0.4;
-    ctx.drawImage(logo, canvasW - pad - logoW - 70, y, logoW, logoH);
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(logo, logoX, logoY, logoW, logoH);
     ctx.globalAlpha = 1;
   }
 
-  ctx.font = '500 11px system-ui, sans-serif';
-  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
+  ctx.font = '600 12px system-ui, sans-serif';
+  ctx.fillStyle = isDark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.35)';
   ctx.textBaseline = 'middle';
-  ctx.textAlign = 'right';
-  ctx.fillText('edupath.uz', canvasW - pad, y + logoH / 2);
   ctx.textAlign = 'left';
+  ctx.fillText(textStr, logoX + logoW + gap, logoY + logoH / 2);
 }
 
 async function renderPageAsPng(
