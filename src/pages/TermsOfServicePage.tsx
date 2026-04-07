@@ -1,356 +1,372 @@
 import { motion } from "framer-motion";
-import { GraduationCap, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Scale } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useSEO } from "@/hooks/useSEO";
+import edupathLogo from "@/assets/edupath-logo.png";
 
 export default function TermsOfServicePage() {
+  useSEO({
+    title: "Foydalanish shartlari — EduPath",
+    description: "EduPath platformasi foydalanish shartlari. Platforma xizmatlaridan foydalanish qoidalari va huquqiy asoslar.",
+  });
+
+  const Section = ({ num, title, children }: { num: string; title: string; children: React.ReactNode }) => (
+    <section className="space-y-4">
+      <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight flex items-center gap-3">
+        <span className="w-8 h-8 bg-foreground text-background flex items-center justify-center text-xs font-black shrink-0">
+          {num}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
+      {/* Header */}
+      <div className="bg-foreground text-background border-b-2 border-foreground">
+        <div className="container mx-auto px-4 py-8 sm:py-12 max-w-4xl">
           <Link to="/auth?mode=signup">
-            <Button variant="ghost" size="sm" className="mb-6">
+            <Button variant="ghost" size="sm" className="mb-6 text-background/70 hover:text-background hover:bg-background/10">
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Ro'yxatdan o'tishga qaytish
+              Orqaga
             </Button>
           </Link>
-
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-              <GraduationCap className="w-6 h-6 text-primary-foreground" />
+          <div className="flex items-center gap-4">
+            <img src={edupathLogo} alt="EduPath" className="w-10 h-10 object-contain invert" />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                Foydalanish shartlari
+              </h1>
+              <p className="text-sm opacity-60 mt-1">Oxirgi yangilanish: 2026-yil 7-aprel</p>
             </div>
-            <h1 className="text-3xl font-bold">Foydalanish shartlari</h1>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="container mx-auto px-4 py-8 sm:py-12 max-w-4xl">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="space-y-10 text-sm sm:text-base leading-relaxed text-foreground/80"
+        >
+          {/* Intro */}
+          <div className="border-2 border-foreground p-5 sm:p-6 bg-secondary/30">
+            <p className="font-medium text-foreground">
+              Ushbu hujjat EduPath platformasi ("Platforma", "biz") va siz — foydalanuvchi o'rtasidagi 
+              huquqiy munosabatlarni tartibga soladi. Platformadan foydalanishni boshlash orqali siz ushbu 
+              shartlarni to'liq o'qib chiqqaningizni va ularga rozilik bildirganingizni tasdiqlaysiz.
+            </p>
           </div>
 
-          <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6">
-            <p className="text-muted-foreground">Kuchga kirgan sana: 2026-yil 1-yanvar</p>
-
+          {/* 1 */}
+          <Section num="1" title="Platforma haqida">
             <p>
-              Ushbu hujjat EduPath platformasi (keyingi o'rinlarda — "Platforma") va siz — foydalanuvchi o'rtasidagi 
-              huquqiy munosabatlarni tartibga soladi. Platformadan foydalanishni boshlash orqali siz ushbu shartlarni 
-              to'liq o'qib chiqqaningizni va ularga rozilik bildirganingizni tasdiqlaysiz.
+              EduPath — O'zbekistondagi o'quvchilarga chet el universitetlariga tayyorlanish jarayonida 
+              yordam berishga mo'ljallangan sun'iy intellektga asoslangan ta'lim platformasi.
+            </p>
+            <p>Platforma quyidagi xizmatlarni taqdim etadi:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>IELTS, SAT, DTM, AP imtihonlariga bosqichma-bosqich tayyorgarlik darslari</li>
+              <li>SAT va IELTS bo'yicha mock testlar</li>
+              <li>AI Maslahatchi — shaxsiy ta'lim maslahati</li>
+              <li>AI Tutor — test savollari bo'yicha tushuntirish</li>
+              <li>Insho yozish va AI tahlili</li>
+              <li>Universitetlar va tanlovlar (grantlar) ma'lumotlar bazasi</li>
+              <li>Qo'shimcha faoliyat g'oyalari va AI tahlili</li>
+              <li>Video kurslar (Study Hub)</li>
+              <li>Doska — interaktiv o'quv ish maydoni (cloud sinxronizatsiya)</li>
+              <li>Universitet roadmap generatori</li>
+            </ul>
+
+            <div className="border-2 border-destructive/50 p-4 bg-destructive/5 mt-4">
+              <p className="font-black text-destructive uppercase text-sm">Muhim ogohlantirish:</p>
+              <ul className="list-disc pl-6 space-y-1 mt-2">
+                <li>EduPath hech qanday universitet yoki ta'lim muassasasi bilan <strong>rasmiy aloqador emas</strong></li>
+                <li>Platforma universitetga <strong>qabul qilinishni kafolatlamaydi</strong></li>
+                <li>Grantlar, vizalar yoki akademik natijalar uchun <strong>kafolat berilmaydi</strong></li>
+                <li>Barcha ma'lumotlar <strong>faqat axborot maqsadida</strong> taqdim etiladi</li>
+                <li>Yakuniy qarorlar uchun <strong>rasmiy manbalar</strong>ga murojaat qiling</li>
+              </ul>
+            </div>
+          </Section>
+
+          {/* 2 */}
+          <Section num="2" title="Hisob yaratish va autentifikatsiya">
+            <h3 className="font-bold text-foreground">2.1 Ro'yxatdan o'tish</h3>
+            <p>
+              Platformadan foydalanish uchun elektron pochta va parol orqali hisob yaratishingiz kerak. 
+              Email manzilingiz 6 raqamli tasdiqlash kodi orqali tasdiqlanadi.
             </p>
 
-            {/* ============ 1. PLATFORMA HAQIDA ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">1. Platforma nima va nima emas</h2>
-              <p>
-                EduPath — O'zbekistondagi o'quvchilarga chet el universitetlariga hujjat topshirish jarayonida 
-                yordam berishga mo'ljallangan sun'iy intellektga asoslangan ta'lim platformasi.
-              </p>
-              <p>Platforma quyidagi xizmatlarni taqdim etadi:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Universitetlar va grantlar ma'lumotlar bazasi va qidiruv tizimi</li>
-                <li>AI Ustoz — sun'iy intellekt yordamida shaxsiy maslahat</li>
-                <li>SAT, IELTS, TOEFL bo'yicha mashq testlari va sinov imtihonlari</li>
-                <li>Video darsliklar (YouTube orqali joylashtirilgan kurslar)</li>
-                <li>Qo'shimcha faoliyat g'oyalari va AI tahlili</li>
-                <li>Inglizcha lug'at (tashqi API orqali)</li>
-                <li>Tadqiqot vositasi (Wikipedia API orqali)</li>
-                <li>Insho yozish va AI tahlil</li>
-                <li>SAT bellashuv tizimi (raqobatli viktorinalar)</li>
+            <h3 className="font-bold text-foreground mt-4">2.2 Ma'lumotlar to'g'riligi</h3>
+            <p>
+              Ro'yxatdan o'tishda to'g'ri va dolzarb ma'lumotlar kiritishingiz shart. Noto'g'ri ma'lumotlar 
+              AI tavsiyalari sifatini pasaytirishi mumkin — buning uchun Platforma javobgar emas.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">2.3 Hisob xavfsizligi</h3>
+            <p>
+              Parolingiz va hisobingiz xavfsizligi uchun siz to'liq javobgarsiz. Hisobingiz ostida amalga 
+              oshirilgan barcha harakatlar sizning harakatlaringiz hisoblanadi.
+            </p>
+            <p>
+              Hisob ma'lumotlarini boshqalar bilan baham ko'rish <strong>qat'iyan taqiqlanadi</strong>.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">2.4 Yosh cheklovi</h3>
+            <p>
+              <strong>16 yoshdan kichik</strong> foydalanuvchilar faqat ota-onasi yoki qonuniy vasiysi 
+              roziligiga ega bo'lgan holda foydalanishlari mumkin.
+            </p>
+          </Section>
+
+          {/* 3 */}
+          <Section num="3" title="AI xizmatlari">
+            <p>Platformada quyidagi AI funksiyalar mavjud:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><strong>AI Maslahatchi</strong> — universitetga qabul, test tayyorgarligi bo'yicha suhbat</li>
+              <li><strong>AI Tutor</strong> — mock test va tayyorgarlik savollariga tushuntirish</li>
+              <li><strong>Insho tahlili</strong> — IELTS/TOEFL yozma ishlarni baholash</li>
+              <li><strong>Qo'shimcha faoliyat tahlili</strong> — faoliyatingizni AI orqali baholash</li>
+              <li><strong>Roadmap generatori</strong> — universitetga yo'l xaritasi yaratish</li>
+              <li><strong>Tanlov AI maslahati</strong> — grantlarga mosligingizni tekshirish</li>
+            </ul>
+
+            <div className="border-l-4 border-accent pl-4 py-2 bg-accent/5 mt-3">
+              <p className="font-bold text-foreground text-sm">AI cheklovlari:</p>
+              <ul className="list-disc pl-6 space-y-1 mt-2">
+                <li>AI javoblari <strong>professional maslahat o'rnini bosmaydi</strong></li>
+                <li>AI noto'g'ri, eskirgan yoki to'liqsiz ma'lumot berishi mumkin</li>
+                <li>AI tavsiyalariga asoslangan qarorlar uchun <strong>faqat siz javobgarsiz</strong></li>
+                <li>Barcha AI so'rovlar oylik limit bilan cheklanadi</li>
+                <li>AI so'rovlar orasida 10 soniyalik kutish muddati mavjud</li>
               </ul>
+            </div>
+          </Section>
 
-              <div className="bg-destructive/10 p-4 rounded-lg border border-destructive/30">
-                <p className="font-bold text-destructive">MUHIM OGOHLANTIRISH:</p>
-                <ul className="list-disc pl-6 space-y-2 mt-2">
-                  <li>EduPath hech qanday universitet, kollej yoki ta'lim muassasasi bilan <strong>rasmiy aloqador emas</strong></li>
-                  <li>Platforma universitetga <strong>qabul qilinishni kafolatlamaydi</strong></li>
-                  <li>Grantlar, vizalar yoki akademik natijalar uchun <strong>hech qanday kafolat berilmaydi</strong></li>
-                  <li>Platformadagi barcha ma'lumotlar <strong>faqat axborot maqsadida</strong> taqdim etiladi</li>
-                  <li>Yakuniy qarorlar uchun <strong>rasmiy universitet manbalari</strong> va malakali maslahatchilarga murojaat qiling</li>
-                </ul>
-              </div>
-            </section>
+          {/* 4 */}
+          <Section num="4" title="Obuna rejalari va to'lov">
+            <p>Platforma uchta obuna rejasini taklif qiladi:</p>
+            <div className="space-y-2 mt-2">
+              {[
+                ["Free (Bepul)", "10 ta AI so'rov, 3 ta doska, boshlang'ich darslar, cheklangan mock testlar"],
+                ["Premium", "50 ta AI so'rov, 10 ta doska, barcha darslar, to'liq mock testlar, insho tahlili"],
+                ["Elite", "100 ta AI so'rov, 30 ta doska, eksklyuziv materiallar, ustuvor qo'llab-quvvatlash"],
+              ].map(([name, desc]) => (
+                <div key={name} className="flex gap-3 py-2 border-b border-foreground/5 last:border-0">
+                  <span className="font-bold text-foreground min-w-[140px] shrink-0">{name}</span>
+                  <span>{desc}</span>
+                </div>
+              ))}
+            </div>
 
-            {/* ============ 2. HISOB VA RO'YXATDAN O'TISH ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">2. Hisob yaratish va autentifikatsiya</h2>
-              
-              <h3 className="text-lg font-medium">2.1 Ro'yxatdan o'tish tartibi</h3>
-              <p>
-                Platformaning asosiy funksiyalaridan foydalanish uchun elektron pochta va parol orqali hisob yaratishingiz kerak. 
-                Ro'yxatdan o'tish jarayonida elektron pochtangizga yuborilgan 6 raqamli tasdiqlash kodi orqali email manzilingiz 
-                tasdiqlanadi.
+            <h3 className="font-bold text-foreground mt-4">4.1 Promokodlar</h3>
+            <p>
+              Obunalar promokodlar orqali faollashtiriladi. Har bir promokod belgilangan muddat, 
+              faollashtirish cheklovi va obuna darajasiga ega.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">4.2 Referral dasturi</h3>
+            <p>
+              Har bir taklif qilingan do'st uchun <strong>+5 ta AI so'rov</strong> va <strong>+1 ta doska</strong> limiti 
+              qo'shiladi. Referral bonuslari har oyda qayta tiklanadi.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">4.3 Xizmat o'zgarishlari</h3>
+            <p>
+              Biz obuna rejalarining tarkibi, narxi va cheklovlarini o'zgartirish huquqini saqlaymiz. 
+              O'zgarishlar haqida oldindan xabar beriladi.
+            </p>
+          </Section>
+
+          {/* 5 */}
+          <Section num="5" title="Tayyorgarlik darslari">
+            <p>
+              Platforma IELTS, SAT, DTM va AP imtihonlariga bosqichma-bosqich tayyorgarlik materiallarini taqdim etadi. 
+              Materiallar matnli darslar va mashq testlaridan iborat.
+            </p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>Boshlang'ich darslar barcha foydalanuvchilar uchun bepul</li>
+              <li>Ilg'or materiallar Premium va Elite obunachilarga ochiq</li>
+              <li>O'quv jarayoni avtomatik kuzatiladi va progress saqlanadi</li>
+              <li>Tayyorgarlik materiallari axborot maqsadida taqdim etiladi — rasmiy imtihon natijalariga kafolat berilmaydi</li>
+            </ul>
+          </Section>
+
+          {/* 6 */}
+          <Section num="6" title="Doska va cloud sinxronizatsiya">
+            <h3 className="font-bold text-foreground">6.1 Doska funksiyasi</h3>
+            <p>
+              Doska — foydalanuvchilarga o'quv materiallarini tashkil qilish, yozuvlar yozish, chizish, 
+              widgetlardan foydalanish va tashqi veb-saytlarni embed qilish imkonini beruvchi interaktiv ish maydoni.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">6.2 Cloud sinxronizatsiya</h3>
+            <p>
+              Doska ma'lumotlari avval qurilmangizda (localStorage), keyin bulutga sinxronizatsiya qilinadi. 
+              Biz ma'lumotlarning yo'qolmasligini kafolatlashga harakat qilamiz, ammo texnik nosozliklar sababli 
+              ma'lumotlar yo'qolishi mumkin — buning uchun Platforma javobgar emas.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">6.3 Web Embed cheklovlari</h3>
+            <p>
+              Web Embed widgeti faqat <strong>ruxsat etilgan domenlar</strong>dagi saytlarni embed qilishga ruxsat beradi 
+              (Google Docs, Canva, YouTube, Khan Academy, GeoGebra, Desmos, PhET va boshqalar). 
+              Boshqa saytlar texnik jihatdan bloklangan.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">6.4 Doska limiti</h3>
+            <p>
+              Oylik doska yaratish limiti obuna rejangizga bog'liq (Free: 3, Premium: 10, Elite: 30). 
+              Limitlar har oy boshida qayta tiklanadi.
+            </p>
+          </Section>
+
+          {/* 7 */}
+          <Section num="7" title="Foydalanuvchi kontenti va intellektual mulk">
+            <h3 className="font-bold text-foreground">7.1 Sizning kontentingiz</h3>
+            <p>
+              Siz yaratgan kontent — insholar, doska yozuvlari, AI suhbatlari — sizga tegishli bo'lib qoladi. 
+              Platformadan foydalanish orqali siz EduPath ga ushbu kontentni xizmatni ta'minlash maqsadida 
+              saqlash va qayta ishlash uchun cheklangan litsenziya berasiz.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">7.2 Platforma kontenti</h3>
+            <p>
+              Platformaning dizayni, kodi, test materiallari, tayyorgarlik darslari va boshqa original kontenti 
+              EduPath ga tegishli. Ularni ruxsatsiz nusxalash, tarqatish yoki tijorat maqsadida ishlatish taqiqlanadi.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">7.3 Foydalanuvchi javobgarligi</h3>
+            <p>
+              Doska, insho va boshqa bo'limlar orqali yaratilgan barcha kontent uchun 
+              <strong> foydalanuvchi to'liq javobgar</strong>. Noqonuniy, haqoratli yoki mualliflik huquqini 
+              buzuvchi kontentni joylashtirish taqiqlanadi.
+            </p>
+          </Section>
+
+          {/* 8 */}
+          <Section num="8" title="Mualliflik huquqi va DMCA">
+            <p>
+              EduPath mualliflik huquqini hurmat qiladi. Platformada himoyalangan materiallarni ruxsatsiz 
+              joylashtirish qat'iyan taqiqlanadi.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">8.1 Shikoyat tartibi</h3>
+            <p>Mualliflik huquqingiz buzilganini aniqlasangiz, quyidagilarni yuboring:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>Himoyalangan asarning tavsifi va egalik huquqini tasdiqlovchi dalillar</li>
+              <li>Buzuvchi kontentning aniq joylashuvi</li>
+              <li>To'liq ism va aloqa ma'lumotlari</li>
+              <li>Yozma tasdiqlash</li>
+            </ul>
+
+            <h3 className="font-bold text-foreground mt-4">8.2 Ko'rib chiqish</h3>
+            <p>
+              To'g'ri tuzilgan shikoyat olingandan so'ng, <strong>5 ish kuni ichida</strong> ko'rib chiqamiz. 
+              Takroriy buzilishlar hisobning to'xtatilishiga olib keladi.
+            </p>
+          </Section>
+
+          {/* 9 */}
+          <Section num="9" title="Uchinchi tomon xizmatlari">
+            <p>Platforma quyidagi tashqi xizmatlardan foydalanadi:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li><strong>YouTube</strong> — video darsliklar (YouTube foydalanish shartlari qo'llaniladi)</li>
+              <li><strong>AI modellari</strong> — uchinchi tomon AI provayderlari orqali</li>
+              <li><strong>Embed xizmatlari</strong> — GeoGebra, Desmos, PhET, Khan Academy va boshqalar</li>
+            </ul>
+            <p className="mt-2">
+              Uchinchi tomon xizmatlarining uzluksiz ishlashi va ma'lumotlarining to'g'riligi uchun javobgar emasmiz.
+            </p>
+          </Section>
+
+          {/* 10 */}
+          <Section num="10" title="Taqiqlangan harakatlar">
+            <p>Quyidagi harakatlar qat'iyan taqiqlanadi:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>Platformadan noqonuniy maqsadlarda foydalanish</li>
+              <li>Hisob ma'lumotlarini boshqalar bilan baham ko'rish yoki sotish</li>
+              <li>Foydalanish cheklovlarini chetlab o'tish (bir nechta hisob, VPN orqali limit aylanish)</li>
+              <li>Platformaga avtomatik so'rovlar yuborish (bot, scraper)</li>
+              <li>Test javoblarini yoki tayyorgarlik materiallarini ommaviy tarqatish</li>
+              <li>Boshqa foydalanuvchilarni aldash yoki noto'g'ri ma'lumot tarqatish</li>
+              <li>Platformaning xavfsizlik tizimlarini buzishga urinish</li>
+              <li>Doska orqali mualliflik huquqi bilan himoyalangan materiallarni ruxsatsiz yuklash</li>
+            </ul>
+          </Section>
+
+          {/* 11 */}
+          <Section num="11" title="Xizmat mavjudligi va javobgarlik cheklovi">
+            <h3 className="font-bold text-foreground">11.1 Xizmat mavjudligi</h3>
+            <p>
+              Platforma "boricha" va "mavjud bo'lgancha" asosida taqdim etiladi. Uzluksiz, xatosiz ishlashni kafolatlamaymiz.
+            </p>
+
+            <h3 className="font-bold text-foreground mt-4">11.2 Javobgarlik cheklovi</h3>
+            <p>Qonun ruxsat bergan darajada, EduPath quyidagilar uchun javobgar emas:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>AI tavsiyalariga asoslangan qarorlar natijalari</li>
+              <li>Universitetga qabul qilinmaslik yoki grant olinmaslik</li>
+              <li>Imtihon tayyorgarligi natijasida kutilgan ball olinmaslik</li>
+              <li>Eskirgan yoki noto'g'ri ma'lumotlar sababli muammolar</li>
+              <li>Uchinchi tomon xizmatlarining ishlamay qolishi</li>
+              <li>Doska ma'lumotlarining texnik nosozlik sababli yo'qolishi</li>
+              <li>Foydalanuvchi beparvoligi sababli hisobga ruxsatsiz kirish</li>
+              <li>Foydalanuvchi joylashtirilgan kontent va embed qilingan saytlar</li>
+            </ul>
+          </Section>
+
+          {/* 12 */}
+          <Section num="12" title="Hisobni to'xtatish va o'chirish">
+            <p>
+              <strong>Platforma tomonidan:</strong> Shartlar buzilgan, suiiste'mol qilingan yoki shubhali faoliyat 
+              aniqlangan taqdirda hisob ogohlantirishsiz to'xtatilishi yoki o'chirilishi mumkin.
+            </p>
+            <p>
+              <strong>Foydalanuvchi tomonidan:</strong> Istalgan vaqtda hisobingizni o'chirishni so'rashingiz mumkin. 
+              Barcha shaxsiy ma'lumotlar va kontent <strong>30 kun ichida</strong> serverlardan o'chiriladi.
+            </p>
+          </Section>
+
+          {/* 13 */}
+          <Section num="13" title="Qo'llaniladigan qonunchilik">
+            <p>Ushbu Shartlar quyidagi qonunlarga muvofiq tartibga solinadi:</p>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuni</li>
+              <li>O'zbekiston Respublikasining Fuqarolik kodeksi</li>
+              <li>O'zbekiston Respublikasining "Axborotlashtirish to'g'risida"gi qonuni</li>
+              <li>O'zbekiston Respublikasining "Mualliflik huquqi va turdosh huquqlar to'g'risida"gi qonuni</li>
+            </ul>
+            <p className="mt-2">
+              Nizolar avvalo muzokaralar orqali hal qilinadi. Natija bermaganida, 
+              O'zbekiston Respublikasi sudlarida ko'rib chiqiladi.
+            </p>
+          </Section>
+
+          {/* 14 */}
+          <Section num="14" title="Shartlarni o'zgartirish">
+            <p>
+              Biz ushbu Shartlarni istalgan vaqtda o'zgartirish huquqiga egamiz. 
+              Muhim o'zgarishlar haqida Platformada yoki email orqali xabar beriladi. 
+              O'zgarishlardan keyin foydalanishni davom ettirsangiz, yangi Shartlarga rozilik bildirgan hisoblanasiz.
+            </p>
+          </Section>
+
+          {/* 15 */}
+          <Section num="15" title="Aloqa">
+            <p>Shartlar yoki Platforma bo'yicha savollar uchun:</p>
+            <div className="border-2 border-foreground p-4 inline-block">
+              <p className="font-bold text-foreground">
+                Telegram: <a href="https://t.me/akbariouz" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">@akbariouz</a>
               </p>
-
-              <h3 className="text-lg font-medium">2.2 Ma'lumotlar to'g'riligi</h3>
-              <p>
-                Siz ro'yxatdan o'tishda to'g'ri va dolzarb ma'lumotlarni kiritishga majbursiz. Noto'g'ri ma'lumotlar kiritilishi 
-                natijasida AI tavsiyalarining sifati pasayishi mumkin — buning uchun Platforma javobgar emas.
-              </p>
-
-              <h3 className="text-lg font-medium">2.3 Hisob xavfsizligi</h3>
-              <p>
-                Siz parolingiz va hisobingiz xavfsizligi uchun to'liq javobgarsiz. Hisobingiz ostida amalga oshirilgan barcha 
-                harakatlar sizning harakatlaringiz deb hisoblanadi. Ruxsatsiz kirishni sezgan zahoti bizga xabar bering.
-              </p>
-              <p>
-                Bir hisob ma'lumotlarini bir nechta shaxs bilan baham ko'rish <strong>qat'iyan taqiqlanadi</strong>.
-              </p>
-
-              <h3 className="text-lg font-medium">2.4 Yosh cheklovi</h3>
-              <p>
-                Platforma asosan oliy ta'limga tayyorlanayotgan o'quvchilar uchun mo'ljallangan. 
-                16 yoshdan kichik foydalanuvchilar ota-onasi yoki qonuniy vasiysi roziligiga ega bo'lishlari kerak.
-              </p>
-            </section>
-
-            {/* ============ 3. AI XIZMATLARI ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">3. Sun'iy intellekt (AI) xizmatlari</h2>
-              
-              <p>Platformada quyidagi AI funksiyalar mavjud:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>AI Ustoz</strong> — universitetga qabul, test tayyorgarligi va qo'shimcha faoliyat bo'yicha suhbat</li>
-                <li><strong>Qo'shimcha faoliyat tahlili</strong> — faoliyatingizni tahlil qilish va mos universitetlarni tavsiya qilish</li>
-                <li><strong>Insho tahlili</strong> — yozma ishlarni ko'rib chiqish va fikr bildirish</li>
-              </ul>
-
-              <div className="bg-yellow-brand/10 p-4 rounded-lg border border-yellow-brand/30">
-                <p className="font-bold">AI cheklovlari haqida:</p>
-                <ul className="list-disc pl-6 space-y-2 mt-2">
-                  <li>AI javoblari <strong>professional maslahat o'rnini bosmaydi</strong></li>
-                  <li>AI noto'g'ri, eskirgan yoki to'liqsiz ma'lumot berishi mumkin</li>
-                  <li>Universitetlar haqidagi ma'lumotlar vaqt o'tishi bilan o'zgarishi mumkin — <strong>doimo rasmiy manbalardan tekshiring</strong></li>
-                  <li>AI tavsiyalariga tayanib qabul qilingan qarorlar uchun <strong>faqat siz javobgarsiz</strong></li>
-                  <li>AI javoblarining sifati kiritilgan ma'lumotlarga bog'liq</li>
-                </ul>
-              </div>
-            </section>
-
-            {/* ============ 4. OBUNA REJALARI ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">4. Obuna rejalari va to'lov</h2>
-              
-              <p>Platforma uchta obuna rejasini taklif qiladi:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Free (Bepul)</strong> — cheklangan AI so'rovlar, asosiy funksiyalar</li>
-                <li><strong>Premium</strong> — ko'proq AI so'rovlar, qo'shimcha faoliyat tahlili, insho tahlili</li>
-                <li><strong>Elite</strong> — barcha funksiyalarga to'liq kirish, eng yuqori limitlar</li>
-              </ul>
-
-              <h3 className="text-lg font-medium">4.1 Promokodlar</h3>
-              <p>
-                Obunalar promokodlar orqali faollashtiriladi. Har bir promokod belgilangan muddat, 
-                faollashtirish cheklovi va obuna darajasiga ega. Promokod shartlari foydalanish vaqtida ko'rsatiladi.
-              </p>
-
-              <h3 className="text-lg font-medium">4.2 Xizmat o'zgarishlari</h3>
-              <p>
-                Biz obuna rejalarining tarkibi, narxi va cheklovlarini o'zgartirish huquqini saqlab qolamiz. 
-                O'zgarishlar haqida oldindan xabar beriladi. Amaldagi obuna muddati tugagunga qadar joriy shartlar saqlanadi.
-              </p>
-            </section>
-
-            {/* ============ 5. TASHQI XIZMATLAR ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">5. Uchinchi tomon xizmatlari</h2>
-              <p>Platforma quyidagi tashqi xizmatlardan foydalanadi:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>YouTube</strong> — video darsliklar YouTube platformasida joylashtirilgan. YouTube ning o'z Foydalanish shartlari va Maxfiylik siyosati qo'llaniladi</li>
-                <li><strong>Wikipedia API</strong> — tadqiqot vositasi Wikipedia ma'lumotlarini ko'rsatadi. Ma'lumotlarning to'g'riligi uchun Wikipedia javobgar</li>
-                <li><strong>Free Dictionary API</strong> — inglizcha lug'at tashqi API orqali ishlaydi</li>
-                <li><strong>AI modellari</strong> — sun'iy intellekt funksiyalari uchinchi tomon AI modellari orqali ta'minlanadi</li>
-              </ul>
-              <p>
-                Biz uchinchi tomon xizmatlarining uzluksiz ishlashi, ma'lumotlarining to'g'riligi yoki 
-                ularning maxfiylik siyosatlari uchun javobgar emasmiz.
-              </p>
-            </section>
-
-            {/* ============ 6. FOYDALANUVCHI KONTENTI ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">6. Foydalanuvchi kontenti va intellektual mulk</h2>
-              
-              <h3 className="text-lg font-medium">6.1 Sizning kontentingiz</h3>
-              <p>
-                Siz yaratgan kontent — insholar, AI suhbatlari, saqlangan tadqiqotlar — sizga tegishli bo'lib qoladi. 
-                Platformadan foydalanish orqali siz EduPath ga ushbu kontentni xizmatni ta'minlash maqsadida saqlash va 
-                qayta ishlash uchun cheklangan litsenziya berasiz.
-              </p>
-
-              <h3 className="text-lg font-medium">6.2 Platforma kontenti</h3>
-              <p>
-                Platformaning dizayni, kodi, test materiallari va boshqa original kontenti EduPath ga tegishli. 
-                Ularni ruxsatsiz nusxalash, tarqatish yoki tijorat maqsadida ishlatish taqiqlanadi.
-              </p>
-
-              <h3 className="text-lg font-medium">6.3 Ma'lumotlar bazasi kontenti</h3>
-              <p>
-                Universitetlar, grantlar va qo'shimcha faoliyat haqidagi ma'lumotlar ommaviy manbalardan olingan va 
-                axborot maqsadida taqdim etilgan. Ularning to'liqligi va dolzarbligi kafolatlanmaydi.
-              </p>
-            </section>
-
-            {/* ============ 7. DOSKA (BOARD) SIYOSATI ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">7. Doska (Board) va Web Embed siyosati</h2>
-
-              <h3 className="text-lg font-medium">7.1 Doska funksiyasi</h3>
-              <p>
-                Doska — foydalanuvchilarga o'quv materiallarini tashkil qilish, yozuvlar yozish, widgetlardan foydalanish 
-                va tashqi veb-saytlarni embed qilish imkonini beruvchi interaktiv ish maydoni.
-              </p>
-
-              <h3 className="text-lg font-medium">7.2 Web Embed cheklovlari</h3>
-              <p>
-                Xavfsizlik maqsadida Web Embed widgeti faqat <strong>ruxsat etilgan domenlar ro'yxati</strong>dagi 
-                saytlarni embed qilishga imkon beradi. Ruxsat etilgan saytlar:
-              </p>
-              <ul className="list-disc pl-6 space-y-1">
-                <li>Google Docs, Sheets, Slides, Drive</li>
-                <li>Canva, Notion, Figma</li>
-                <li>YouTube, Wikipedia</li>
-                <li>Khan Academy, GeoGebra, Desmos, PhET</li>
-                <li>Quizlet, CodePen, Scratch</li>
-              </ul>
-              <p>
-                Boshqa saytlarni embed qilish <strong>texnik jihatdan bloklangan</strong>. 
-                Ruxsat etilgan saytlar ro'yxati Platforma tomonidan yangilanishi mumkin.
-              </p>
-
-              <h3 className="text-lg font-medium">7.3 Foydalanuvchi javobgarligi</h3>
-              <p>
-                Doska orqali yaratilgan barcha kontent (yozuvlar, sticky note-lar, embed qilingan sahifalar) uchun 
-                <strong> foydalanuvchi to'liq javobgar</strong>. Noqonuniy, haqoratli yoki mualliflik huquqini buzuvchi 
-                kontentni joylashtirish taqiqlanadi.
-              </p>
-            </section>
-
-            {/* ============ 8. DMCA VA MUALLIFLIK HUQUQI ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">8. Mualliflik huquqi va DMCA siyosati</h2>
-
-              <h3 className="text-lg font-medium">8.1 Mualliflik huquqiga hurmat</h3>
-              <p>
-                EduPath mualliflik huquqini hurmat qiladi. Platformada mualliflik huquqi bilan himoyalangan 
-                materiallarni ruxsatsiz joylashtirish, tarqatish yoki ko'paytirish qat'iyan taqiqlanadi.
-              </p>
-
-              <h3 className="text-lg font-medium">8.2 Huquq buzilishi haqida xabar berish</h3>
-              <p>
-                Agar siz mualliflik huquqingiz buzilganini aniqlasangiz, quyidagi ma'lumotlarni bizga yuboring:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Himoyalangan asarning tavsifi va unga egalik huquqingizni tasdiqlovchi dalillar</li>
-                <li>Platformadagi buzuvchi kontentning aniq joylashuvi (URL yoki sahifa nomi)</li>
-                <li>Sizning to'liq ism-sharifingiz va aloqa ma'lumotlaringiz</li>
-                <li>Yozma tasdiqlash: "Ushbu materialdan foydalanish mualliflik huquqi egasi tomonidan ruxsat etilmagan"</li>
-              </ul>
-
-              <h3 className="text-lg font-medium">8.3 Jarayon</h3>
-              <p>
-                To'g'ri tuzilgan shikoyat olingandan so'ng, biz <strong>5 ish kuni ichida</strong> buzuvchi kontentni 
-                ko'rib chiqamiz va zarur hollarda olib tashlaymiz. Takroriy buzilishlar hisobning to'xtatilishiga olib kelishi mumkin.
-              </p>
-
-              <h3 className="text-lg font-medium">8.4 PDF va hujjat yuklash</h3>
-              <p>
-                Foydalanuvchilar Doskaga yuklagan PDF va boshqa hujjatlar uchun to'liq javobgar. 
-                Mualliflik huquqi bilan himoyalangan kitoblar, testlar yoki boshqa materiallarni 
-                ruxsatsiz yuklash <strong>qat'iyan taqiqlanadi</strong> va hisobning o'chirilishiga sabab bo'lishi mumkin.
-              </p>
-            </section>
-
-            {/* ============ 9. TAQIQLANGAN HARAKATLAR ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">9. Taqiqlangan harakatlar</h2>
-              <p>Quyidagi harakatlar qat'iyan taqiqlanadi:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Platformadan noqonuniy maqsadlarda foydalanish</li>
-                <li>Hisob ma'lumotlarini boshqalar bilan baham ko'rish yoki sotish</li>
-                <li>Foydalanish cheklovlarini sun'iy ravishda chetlab o'tish (masalan, bir nechta hisob yaratish)</li>
-                <li>Platformaga avtomatik so'rovlar yuborish (bot, scraper va boshqalar)</li>
-                <li>Test javoblarini ommaviy tarqatish</li>
-                <li>Boshqa foydalanuvchilarni aldash yoki noto'g'ri ma'lumot tarqatish</li>
-                <li>Platformaning xavfsizlik tizimlarini buzishga urinish</li>
-              </ul>
-            </section>
-
-            {/* ============ 10. XIZMAT MAVJUDLIGI ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">10. Xizmat mavjudligi va javobgarlik cheklovi</h2>
-              
-              <h3 className="text-lg font-medium">10.1 Xizmat mavjudligi</h3>
-              <p>
-                Platforma "boricha" va "mavjud bo'lgancha" asosida taqdim etiladi. Biz uzluksiz, xatosiz ishlashni 
-                kafolatlamaymiz. Texnik xizmat ko'rsatish, yangilanishlar yoki tashqi omillar sababli vaqtinchalik 
-                uzilishlar bo'lishi mumkin.
-              </p>
-
-              <h3 className="text-lg font-medium">10.2 Javobgarlik cheklovi</h3>
-              <p>Qonun ruxsat bergan eng katta darajada, EduPath quyidagilar uchun javobgar emas:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>AI tavsiyalariga asoslangan qarorlar natijalari</li>
-                <li>Universitetga qabul qilinmaslik yoki grant olinmaslik</li>
-                <li>Eskirgan yoki noto'g'ri ma'lumotlar sababli yuzaga kelgan muammolar</li>
-                <li>Uchinchi tomon xizmatlarining ishlamay qolishi</li>
-                <li>Foydalanuvchining beparvoligi sababli hisobga ruxsatsiz kirish</li>
-                <li>Test natijalari va akademik ko'rsatkichlar</li>
-                <li>Foydalanuvchi tomonidan Doska orqali joylashtirilgan kontent</li>
-                <li>Embed qilingan tashqi saytlar kontenti</li>
-              </ul>
-            </section>
-
-            {/* ============ 11. HISOB TO'XTATISH ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">11. Hisobni to'xtatish va o'chirish</h2>
-              <p>
-                <strong>Platforma tomonidan:</strong> Ushbu Shartlar buzilgan, suiiste'mol qilingan, mualliflik huquqi 
-                buzilgan yoki shubhali faoliyat aniqlangan taqdirda hisobingiz ogohlantirishsiz to'xtatilishi yoki o'chirilishi mumkin.
-              </p>
-              <p>
-                <strong>Foydalanuvchi tomonidan:</strong> Siz istalgan vaqtda hisobingizni o'chirishni so'rashingiz mumkin. 
-                Hisob o'chirilgandan so'ng, barcha shaxsiy ma'lumotlar va kontent 30 kun ichida serverlardan o'chiriladi.
-              </p>
-            </section>
-
-            {/* ============ 12. QONUN ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">12. Qo'llaniladigan qonunchilik</h2>
-              <p>
-                Ushbu Shartlar O'zbekiston Respublikasining amaldagi qonunchiligiga muvofiq tartibga solinadi va talqin qilinadi, 
-                jumladan:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuni</li>
-                <li>O'zbekiston Respublikasining Fuqarolik kodeksi</li>
-                <li>O'zbekiston Respublikasining "Axborotlashtirish to'g'risida"gi qonuni</li>
-                <li>O'zbekiston Respublikasining "Mualliflik huquqi va turdosh huquqlar to'g'risida"gi qonuni</li>
-              </ul>
-              <p>
-                Nizolar avvalo muzokaralar orqali hal qilinadi. Muzokaralar natija bermaganida, 
-                O'zbekiston Respublikasi sudlarida ko'rib chiqiladi.
-              </p>
-            </section>
-
-            {/* ============ 13. O'ZGARISHLAR ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">13. Shartlarni o'zgartirish</h2>
-              <p>
-                Biz ushbu Shartlarni istalgan vaqtda o'zgartirish huquqiga egamiz. Muhim o'zgarishlar haqida 
-                Platformada yoki elektron pochta orqali xabar beriladi. Yangilangan Shartlar e'lon qilingan kundan 
-                boshlab kuchga kiradi. O'zgarishlardan keyin Platformadan foydalanishni davom ettirsangiz, yangi 
-                Shartlarga rozilik bildirgan hisoblanasiz.
-              </p>
-            </section>
-
-            {/* ============ 14. ALOQA ============ */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">14. Aloqa</h2>
-              <p>
-                Ushbu Shartlar yoki Platforma bo'yicha savollar va shikoyatlar uchun quyidagi kanal orqali murojaat qiling:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Telegram: <a href="https://t.me/akbariouz" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">@akbariouz</a></li>
-              </ul>
-            </section>
-          </div>
+            </div>
+          </Section>
         </motion.div>
       </div>
     </div>
