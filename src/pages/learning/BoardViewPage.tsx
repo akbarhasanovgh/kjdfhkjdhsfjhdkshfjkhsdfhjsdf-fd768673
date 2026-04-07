@@ -6,6 +6,7 @@ import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
 import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Archive, Loader2 } from 'lucide-react';
 import { useExportBoard } from '@/components/board/ExportBoardModal';
+import { useBoardSync } from '@/hooks/useBoardSync';
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);
