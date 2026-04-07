@@ -910,6 +910,159 @@ export type Database = {
         }
         Relationships: []
       }
+      prep_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          exam_type: string
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          order_index: number
+          parent_id: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          exam_type: string
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          order_index?: number
+          parent_id?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          exam_type?: string
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          order_index?: number
+          parent_id?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prep_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "prep_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prep_lessons: {
+        Row: {
+          category_id: string
+          content_text: string | null
+          content_type: string
+          created_at: string
+          difficulty: string | null
+          duration_minutes: number | null
+          id: string
+          is_active: boolean
+          is_free: boolean
+          order_index: number
+          title: string
+          updated_at: string
+          video_id: string | null
+          video_url: string | null
+        }
+        Insert: {
+          category_id: string
+          content_text?: string | null
+          content_type?: string
+          created_at?: string
+          difficulty?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          is_free?: boolean
+          order_index?: number
+          title: string
+          updated_at?: string
+          video_id?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          category_id?: string
+          content_text?: string | null
+          content_type?: string
+          created_at?: string
+          difficulty?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          is_free?: boolean
+          order_index?: number
+          title?: string
+          updated_at?: string
+          video_id?: string | null
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prep_lessons_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "prep_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prep_user_progress: {
+        Row: {
+          created_at: string
+          id: string
+          is_completed: boolean
+          last_accessed_at: string | null
+          lesson_id: string
+          score: number | null
+          time_spent_seconds: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          last_accessed_at?: string | null
+          lesson_id: string
+          score?: number | null
+          time_spent_seconds?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          last_accessed_at?: string | null
+          lesson_id?: string
+          score?: number | null
+          time_spent_seconds?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prep_user_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "prep_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           age: number | null
