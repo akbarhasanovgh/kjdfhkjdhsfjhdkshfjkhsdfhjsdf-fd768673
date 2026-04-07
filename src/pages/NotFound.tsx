@@ -49,7 +49,7 @@ const NotFound = () => {
           className="flex items-center justify-center gap-3"
         >
           <Button asChild size="lg">
-            <Link to="/">
+            <Link to="/explore">
               <Home className="w-5 h-5 mr-2" />
               Bosh sahifa
             </Link>
