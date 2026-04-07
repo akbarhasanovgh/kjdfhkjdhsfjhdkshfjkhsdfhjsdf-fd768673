@@ -87,9 +87,11 @@ export default function TermsOfServicePage() {
               <p className="font-black text-destructive uppercase text-sm">Muhim ogohlantirish:</p>
               <ul className="list-disc pl-6 space-y-1 mt-2">
                 <li>EduPath hech qanday universitet yoki ta'lim muassasasi bilan <strong>rasmiy aloqador emas</strong></li>
+                <li>SAT® savollari va materiallari <strong>College Board</strong> ga tegishli. EduPath College Board bilan <strong>hech qanday tarzda aloqador emas</strong>, uning tasdiqlagan yoki vakolatli vakili emas. SAT® — College Board ning ro'yxatdan o'tgan savdo belgisi</li>
+                <li>IELTS materiallari British Council, IDP va Cambridge ga tegishli. EduPath ular bilan <strong>rasmiy aloqador emas</strong></li>
                 <li>Platforma universitetga <strong>qabul qilinishni kafolatlamaydi</strong></li>
                 <li>Grantlar, vizalar yoki akademik natijalar uchun <strong>kafolat berilmaydi</strong></li>
-                <li>Barcha ma'lumotlar <strong>faqat axborot maqsadida</strong> taqdim etiladi</li>
+                <li>Barcha ma'lumotlar <strong>faqat axborot va mashq maqsadida</strong> taqdim etiladi</li>
                 <li>Yakuniy qarorlar uchun <strong>rasmiy manbalar</strong>ga murojaat qiling</li>
               </ul>
             </div>
