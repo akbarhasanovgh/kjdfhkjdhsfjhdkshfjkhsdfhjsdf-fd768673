@@ -118,10 +118,10 @@ export default function BoardViewPage() {
       {focusMode && !classroomMode && (
         <button
           onClick={() => setFocusMode(false)}
-          className="fixed top-3 right-3 z-[100] h-8 w-8 flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm"
+          className={`fixed top-3 right-3 z-[100] flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm ${isLargeScreen ? 'h-12 w-12' : 'h-8 w-8'}`}
           title="Fokus rejimdan chiqish (Esc)"
         >
-          <Minimize className="h-3.5 w-3.5 text-foreground" />
+          <Minimize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
         </button>
       )}
 
