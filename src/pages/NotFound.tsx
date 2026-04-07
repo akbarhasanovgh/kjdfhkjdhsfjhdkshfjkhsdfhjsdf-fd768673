@@ -21,7 +21,7 @@ const NotFound = () => {
           transition={{ duration: 0.5 }}
           className="mb-6"
         >
-          <img src="/edupath-logo.png" alt="EduPath" className="h-12 mx-auto" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src={edupathLogo} alt="EduPath" className="h-12 mx-auto" />
         </motion.div>
 
         <motion.h1
