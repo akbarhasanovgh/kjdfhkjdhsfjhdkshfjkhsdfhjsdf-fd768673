@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
-import { Plus, Trash2, Layout as LayoutIcon, Lock } from 'lucide-react';
+import { Plus, Trash2, Layout as LayoutIcon, Lock, Cloud, CloudOff, Loader2, Check, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Layout } from '@/components/Layout';
@@ -9,7 +9,8 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSubscription, useIncrementUsage, useCheckUsageLimit } from '@/hooks/useSubscription';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
-import { useBoardSync } from '@/hooks/useBoardSync';
+import { useBoardSync, type SyncStatus } from '@/hooks/useBoardSync';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
