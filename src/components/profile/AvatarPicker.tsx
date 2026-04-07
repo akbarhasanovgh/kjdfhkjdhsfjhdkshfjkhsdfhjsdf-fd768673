@@ -52,6 +52,16 @@ export function AvatarPicker({ value, onChange }: AvatarPickerProps) {
 
   return (
     <div className="space-y-4">
+      {/* Remove avatar button */}
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange(null)}
+          className="w-full text-xs font-bold uppercase text-destructive hover:text-destructive/80 border-2 border-destructive/20 hover:border-destructive/40 rounded-lg py-2 transition-all"
+        >
+          Avatarni olib tashlash
+        </button>
+      )}
       {tierGroups.map((tierKey) => (
         <div key={tierKey}>
           <div className="flex items-center gap-2 mb-2">
