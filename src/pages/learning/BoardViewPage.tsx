@@ -219,6 +219,7 @@ export default function BoardViewPage() {
       )}
 
       <AddWidgetModal open={widgetModalOpen} onOpenChange={setWidgetModalOpen} />
+      <ExportBoardModal open={exportModalOpen} onOpenChange={setExportModalOpen} />
     </div>
   );
 }
