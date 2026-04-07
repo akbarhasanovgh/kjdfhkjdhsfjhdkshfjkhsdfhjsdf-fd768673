@@ -6,6 +6,18 @@ import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
 import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus } from 'lucide-react';
 
+function useIsLargeScreen() {
+  const [isLarge, setIsLarge] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 2560px)');
+    const onChange = () => setIsLarge(mql.matches);
+    mql.addEventListener('change', onChange);
+    setIsLarge(mql.matches);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+  return isLarge;
+}
+
 export default function BoardViewPage() {
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
@@ -21,6 +33,7 @@ export default function BoardViewPage() {
   const activePageId = useBoardStore(s => s.activePageId);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const isLargeScreen = useIsLargeScreen();
 
   useEffect(() => {
     if (boardId) setActiveBoard(boardId);
@@ -55,44 +68,46 @@ export default function BoardViewPage() {
   const currentPageIndex = pages.findIndex(p => p.id === activePageId);
   const totalPages = pages.length;
   const showTopBar = !focusMode && !classroomMode;
-
+  const lgNav = (classroomMode && !compactUI) || (!classroomMode && isLargeScreen);
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-background">
       {/* Top bar */}
       {showTopBar && (
-        <div className="h-12 border-b-2 border-foreground/20 flex items-center justify-between px-4 shrink-0 bg-background">
+        <div className={`border-b-2 border-foreground/20 flex items-center justify-between px-4 shrink-0 bg-background ${isLargeScreen ? 'h-16' : 'h-12'}`}>
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/learning/board')} className="text-muted-foreground hover:text-foreground transition-colors p-1 hover:bg-secondary">
-              <ArrowLeft className="h-4 w-4" />
+            <button onClick={() => navigate('/learning/board')} className={`text-muted-foreground hover:text-foreground transition-colors hover:bg-secondary ${isLargeScreen ? 'p-2' : 'p-1'}`}>
+              <ArrowLeft className={isLargeScreen ? 'h-6 w-6' : 'h-4 w-4'} />
             </button>
             <input
               value={board.title}
               onChange={e => renameBoard(board.id, e.target.value)}
-              className="text-sm font-black bg-transparent border-none focus:outline-none text-foreground w-48 truncate uppercase"
+              className={`font-black bg-transparent border-none focus:outline-none text-foreground w-48 truncate uppercase ${isLargeScreen ? 'text-lg' : 'text-sm'}`}
             />
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={toggleClassroomMode}
-              className={`h-8 px-3 flex items-center gap-1.5 border-2 transition-all text-xs font-bold uppercase ${
+              className={`flex items-center gap-1.5 border-2 transition-all font-bold uppercase ${
+                isLargeScreen ? 'h-11 px-4 text-sm' : 'h-8 px-3 text-xs'
+              } ${
                 classroomMode
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-foreground/20 hover:border-foreground hover:bg-secondary/50 text-muted-foreground'
               }`}
               title="Sinf rejimi — katta ekranlar uchun"
             >
-              <Monitor className="h-3.5 w-3.5" />
+              <Monitor className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
               Sinf
             </button>
             <button
               onClick={() => setFocusMode(true)}
-              className="h-8 w-8 flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all"
+              className={`flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all ${isLargeScreen ? 'h-11 w-11' : 'h-8 w-8'}`}
               title="Fokus rejim (F11)"
             >
-              <Maximize className="h-3.5 w-3.5 text-foreground" />
+              <Maximize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
             </button>
-            <Button size="sm" onClick={() => setWidgetModalOpen(true)} className="h-8 text-xs px-3 bg-foreground text-background hover:bg-foreground/80 font-bold uppercase">
-              <Plus className="h-3.5 w-3.5 mr-1" />
+            <Button size="sm" onClick={() => setWidgetModalOpen(true)} className={`bg-foreground text-background hover:bg-foreground/80 font-bold uppercase ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-8 text-xs px-3'}`}>
+              <Plus className={isLargeScreen ? 'h-5 w-5 mr-1.5' : 'h-3.5 w-3.5 mr-1'} />
               Widget
             </Button>
           </div>
@@ -103,10 +118,10 @@ export default function BoardViewPage() {
       {focusMode && !classroomMode && (
         <button
           onClick={() => setFocusMode(false)}
-          className="fixed top-3 right-3 z-[100] h-8 w-8 flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm"
+          className={`fixed top-3 right-3 z-[100] flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm ${isLargeScreen ? 'h-12 w-12' : 'h-8 w-8'}`}
           title="Fokus rejimdan chiqish (Esc)"
         >
-          <Minimize className="h-3.5 w-3.5 text-foreground" />
+          <Minimize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
         </button>
       )}
 
@@ -143,7 +158,7 @@ export default function BoardViewPage() {
       {/* Page navigation — bottom right, hidden in pure focus mode */}
       {totalPages > 0 && !(!classroomMode && focusMode) && (
         <div className={`fixed z-[60] flex items-center bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-xl ${
-          classroomMode && !compactUI
+          lgNav
             ? 'bottom-4 right-4 rounded-xl p-1.5 gap-2'
             : 'bottom-4 right-4 rounded-lg p-1 gap-1'
         }`}
@@ -153,15 +168,15 @@ export default function BoardViewPage() {
             onClick={goToPrevPage}
             disabled={currentPageIndex <= 0}
             className={`flex items-center justify-center transition-all ${
-              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              lgNav ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             } ${currentPageIndex <= 0 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Oldingi sahifa"
           >
-            <ChevronLeft className={classroomMode && !compactUI ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronLeft className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
           
           <span className={`font-bold text-foreground select-none min-w-[40px] text-center ${
-            classroomMode && !compactUI ? 'text-lg px-2' : 'text-xs px-1'
+            lgNav ? 'text-lg px-2' : 'text-xs px-1'
           }`}>
             {currentPageIndex + 1}/{totalPages}
           </span>
@@ -170,23 +185,23 @@ export default function BoardViewPage() {
             onClick={goToNextPage}
             disabled={currentPageIndex >= totalPages - 1}
             className={`flex items-center justify-center transition-all ${
-              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              lgNav ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             } ${currentPageIndex >= totalPages - 1 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Keyingi sahifa"
           >
-            <ChevronRight className={classroomMode && !compactUI ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronRight className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
 
-          <div className={`bg-foreground/10 ${classroomMode && !compactUI ? 'w-px h-8' : 'w-px h-5'}`} />
+          <div className={`bg-foreground/10 ${lgNav ? 'w-px h-8' : 'w-px h-5'}`} />
 
           <button
             onClick={() => addPage()}
             className={`flex items-center justify-center transition-all hover:bg-accent ${
-              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              lgNav ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             }`}
             title="Yangi sahifa"
           >
-            <FilePlus className={classroomMode && !compactUI ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
+            <FilePlus className={lgNav ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
           </button>
         </div>
       )}
