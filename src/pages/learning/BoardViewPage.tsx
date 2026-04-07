@@ -68,7 +68,7 @@ export default function BoardViewPage() {
   const currentPageIndex = pages.findIndex(p => p.id === activePageId);
   const totalPages = pages.length;
   const showTopBar = !focusMode && !classroomMode;
-
+  const lgNav = (classroomMode && !compactUI) || (!classroomMode && isLargeScreen);
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-background">
       {/* Top bar */}
