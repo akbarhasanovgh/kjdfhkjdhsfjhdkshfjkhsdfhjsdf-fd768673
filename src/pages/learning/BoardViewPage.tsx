@@ -158,7 +158,7 @@ export default function BoardViewPage() {
       {/* Page navigation — bottom right, hidden in pure focus mode */}
       {totalPages > 0 && !(!classroomMode && focusMode) && (
         <div className={`fixed z-[60] flex items-center bg-background/95 backdrop-blur-xl border border-foreground/15 shadow-xl ${
-          classroomMode && !compactUI
+          lgNav
             ? 'bottom-4 right-4 rounded-xl p-1.5 gap-2'
             : 'bottom-4 right-4 rounded-lg p-1 gap-1'
         }`}
@@ -168,15 +168,15 @@ export default function BoardViewPage() {
             onClick={goToPrevPage}
             disabled={currentPageIndex <= 0}
             className={`flex items-center justify-center transition-all ${
-              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              lgNav ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             } ${currentPageIndex <= 0 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Oldingi sahifa"
           >
-            <ChevronLeft className={classroomMode && !compactUI ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronLeft className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
           
           <span className={`font-bold text-foreground select-none min-w-[40px] text-center ${
-            classroomMode && !compactUI ? 'text-lg px-2' : 'text-xs px-1'
+            lgNav ? 'text-lg px-2' : 'text-xs px-1'
           }`}>
             {currentPageIndex + 1}/{totalPages}
           </span>
@@ -185,23 +185,23 @@ export default function BoardViewPage() {
             onClick={goToNextPage}
             disabled={currentPageIndex >= totalPages - 1}
             className={`flex items-center justify-center transition-all ${
-              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              lgNav ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             } ${currentPageIndex >= totalPages - 1 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Keyingi sahifa"
           >
-            <ChevronRight className={classroomMode && !compactUI ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronRight className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
 
-          <div className={`bg-foreground/10 ${classroomMode && !compactUI ? 'w-px h-8' : 'w-px h-5'}`} />
+          <div className={`bg-foreground/10 ${lgNav ? 'w-px h-8' : 'w-px h-5'}`} />
 
           <button
             onClick={() => addPage()}
             className={`flex items-center justify-center transition-all hover:bg-accent ${
-              classroomMode && !compactUI ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
+              lgNav ? 'h-12 w-12 rounded-xl' : 'h-8 w-8 rounded-md'
             }`}
             title="Yangi sahifa"
           >
-            <FilePlus className={classroomMode && !compactUI ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
+            <FilePlus className={lgNav ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
           </button>
         </div>
       )}
