@@ -10,6 +10,8 @@ import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board
 import { Pen, X } from 'lucide-react';
 import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
 
+const uid = () => Math.random().toString(36).slice(2, 10);
+
 const FRAMELESS_TYPES: Set<WidgetType> = new Set(['sticky-note', 'text']);
 const PLACEMENT_TOOLS: Set<CanvasTool> = new Set(['sticky-note', 'text']);
 
