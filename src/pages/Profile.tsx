@@ -299,7 +299,7 @@ export default function Profile() {
                         </div>
                         <AvatarPicker
                           value={formData.avatar_url}
-                          onChange={(url) => setFormData(p => ({ ...p, avatar_url: url }))}
+                          onChange={(url) => setFormData(p => ({ ...p, avatar_url: url || "" }))}
                         />
                       </div>
                       {/* Location */}
