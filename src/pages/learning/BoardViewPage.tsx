@@ -73,39 +73,41 @@ export default function BoardViewPage() {
     <div className="h-screen flex flex-col overflow-hidden bg-background">
       {/* Top bar */}
       {showTopBar && (
-        <div className="h-12 border-b-2 border-foreground/20 flex items-center justify-between px-4 shrink-0 bg-background">
+        <div className={`border-b-2 border-foreground/20 flex items-center justify-between px-4 shrink-0 bg-background ${isLargeScreen ? 'h-16' : 'h-12'}`}>
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/learning/board')} className="text-muted-foreground hover:text-foreground transition-colors p-1 hover:bg-secondary">
-              <ArrowLeft className="h-4 w-4" />
+            <button onClick={() => navigate('/learning/board')} className={`text-muted-foreground hover:text-foreground transition-colors hover:bg-secondary ${isLargeScreen ? 'p-2' : 'p-1'}`}>
+              <ArrowLeft className={isLargeScreen ? 'h-6 w-6' : 'h-4 w-4'} />
             </button>
             <input
               value={board.title}
               onChange={e => renameBoard(board.id, e.target.value)}
-              className="text-sm font-black bg-transparent border-none focus:outline-none text-foreground w-48 truncate uppercase"
+              className={`font-black bg-transparent border-none focus:outline-none text-foreground w-48 truncate uppercase ${isLargeScreen ? 'text-lg' : 'text-sm'}`}
             />
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={toggleClassroomMode}
-              className={`h-8 px-3 flex items-center gap-1.5 border-2 transition-all text-xs font-bold uppercase ${
+              className={`flex items-center gap-1.5 border-2 transition-all font-bold uppercase ${
+                isLargeScreen ? 'h-11 px-4 text-sm' : 'h-8 px-3 text-xs'
+              } ${
                 classroomMode
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-foreground/20 hover:border-foreground hover:bg-secondary/50 text-muted-foreground'
               }`}
               title="Sinf rejimi — katta ekranlar uchun"
             >
-              <Monitor className="h-3.5 w-3.5" />
+              <Monitor className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />
               Sinf
             </button>
             <button
               onClick={() => setFocusMode(true)}
-              className="h-8 w-8 flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all"
+              className={`flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all ${isLargeScreen ? 'h-11 w-11' : 'h-8 w-8'}`}
               title="Fokus rejim (F11)"
             >
-              <Maximize className="h-3.5 w-3.5 text-foreground" />
+              <Maximize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
             </button>
-            <Button size="sm" onClick={() => setWidgetModalOpen(true)} className="h-8 text-xs px-3 bg-foreground text-background hover:bg-foreground/80 font-bold uppercase">
-              <Plus className="h-3.5 w-3.5 mr-1" />
+            <Button size="sm" onClick={() => setWidgetModalOpen(true)} className={`bg-foreground text-background hover:bg-foreground/80 font-bold uppercase ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-8 text-xs px-3'}`}>
+              <Plus className={isLargeScreen ? 'h-5 w-5 mr-1.5' : 'h-3.5 w-3.5 mr-1'} />
               Widget
             </Button>
           </div>
