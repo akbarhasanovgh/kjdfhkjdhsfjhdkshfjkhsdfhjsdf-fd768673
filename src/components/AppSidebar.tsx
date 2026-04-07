@@ -17,6 +17,9 @@ import {
   ArrowUpRight,
   BookOpen,
   PenTool,
+  Languages,
+  GraduationCap,
+  School,
 } from "lucide-react";
 import {
   Sidebar,
