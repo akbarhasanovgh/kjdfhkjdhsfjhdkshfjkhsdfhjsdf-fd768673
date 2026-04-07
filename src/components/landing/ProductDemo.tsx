@@ -11,6 +11,7 @@ import {
 const scenes = [
   { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
   { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-accent", description: "YouTube playlistlardan bepul video darslar" },
+  { id: "doska", icon: Layout, label: "Doska", color: "bg-blue-brand", description: "Interaktiv o'quv doskasi — chizing, widget qo'shing" },
   { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
   { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
