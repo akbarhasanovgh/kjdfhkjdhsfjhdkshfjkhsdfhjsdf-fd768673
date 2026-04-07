@@ -434,14 +434,21 @@ export const useBoardStore = create<BoardState>()(
 
       addCanvasShape: (shape) => {
         const id = uid();
+        const { activeBoardId } = get();
         const fullShape = { ...shape, id };
-        set(s => ({ canvasShapes: [...s.canvasShapes, fullShape] }));
+        set(s => ({
+          canvasShapes: [...s.canvasShapes, fullShape],
+          boards: activeBoardId ? s.boards.map(b => b.id === activeBoardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        }));
         get().pushUndo({ type: 'addShape', shape: fullShape });
       },
       removeCanvasShape: (id) => {
         const shape = get().canvasShapes.find(s => s.id === id);
         if (shape) get().pushUndo({ type: 'removeShape', shape });
-        set(s => ({ canvasShapes: s.canvasShapes.filter(sh => sh.id !== id) }));
+        set(s => ({
+          canvasShapes: s.canvasShapes.filter(sh => sh.id !== id),
+          boards: shape ? s.boards.map(b => b.id === shape.boardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        }));
       },
       updateCanvasShape: (id, updates) => {
         const shape = get().canvasShapes.find(s => s.id === id);
