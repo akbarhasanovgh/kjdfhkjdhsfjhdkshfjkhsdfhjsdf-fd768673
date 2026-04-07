@@ -347,19 +347,33 @@ export const useBoardStore = create<BoardState>()(
           zIndex: maxZIndex + 1,
           config: {},
         };
-        set(s => ({ widgets: [...s.widgets, widget], maxZIndex: s.maxZIndex + 1 }));
+        set(s => ({
+          widgets: [...s.widgets, widget],
+          maxZIndex: s.maxZIndex + 1,
+          boards: s.boards.map(b => b.id === activeBoardId ? { ...b, updatedAt: new Date().toISOString() } : b),
+        }));
         pushUndo({ type: 'addWidget', widget });
       },
 
       removeWidget: (id) => {
         const widget = get().widgets.find(w => w.id === id);
         if (widget) get().pushUndo({ type: 'removeWidget', widget });
-        set(s => ({ widgets: s.widgets.filter(w => w.id !== id) }));
+        set(s => {
+          const boardId = widget?.boardId;
+          return {
+            widgets: s.widgets.filter(w => w.id !== id),
+            boards: boardId ? s.boards.map(b => b.id === boardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+          };
+        });
       },
 
-      updateWidget: (id, updates) => set(s => ({
-        widgets: s.widgets.map(w => w.id === id ? { ...w, ...updates } : w),
-      })),
+      updateWidget: (id, updates) => set(s => {
+        const widget = s.widgets.find(w => w.id === id);
+        return {
+          widgets: s.widgets.map(w => w.id === id ? { ...w, ...updates } : w),
+          boards: widget ? s.boards.map(b => b.id === widget.boardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        };
+      }),
 
       bringToFront: (id) => {
         const { maxZIndex } = get();
@@ -370,26 +384,42 @@ export const useBoardStore = create<BoardState>()(
         }));
       },
 
-      updateNote: (widgetId, content) => set(s => ({ notes: { ...s.notes, [widgetId]: content } })),
+      updateNote: (widgetId, content) => set(s => {
+        const widget = s.widgets.find(w => w.id === widgetId);
+        return {
+          notes: { ...s.notes, [widgetId]: content },
+          boards: widget ? s.boards.map(b => b.id === widget.boardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        };
+      }),
 
       addTask: (text) => {
         const { activeBoardId } = get();
         if (!activeBoardId) return;
-        set(s => ({ tasks: [...s.tasks, { id: uid(), boardId: activeBoardId, text, done: false }] }));
+        set(s => ({
+          tasks: [...s.tasks, { id: uid(), boardId: activeBoardId, text, done: false }],
+          boards: s.boards.map(b => b.id === activeBoardId ? { ...b, updatedAt: new Date().toISOString() } : b),
+        }));
       },
       toggleTask: (id) => set(s => ({ tasks: s.tasks.map(t => t.id === id ? { ...t, done: !t.done } : t) })),
       removeTask: (id) => set(s => ({ tasks: s.tasks.filter(t => t.id !== id) })),
 
       addDrawingStroke: (stroke) => {
         const id = uid();
+        const { activeBoardId } = get();
         const fullStroke = { ...stroke, id };
-        set(s => ({ drawingStrokes: [...s.drawingStrokes, fullStroke] }));
+        set(s => ({
+          drawingStrokes: [...s.drawingStrokes, fullStroke],
+          boards: activeBoardId ? s.boards.map(b => b.id === activeBoardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        }));
         get().pushUndo({ type: 'addStroke', stroke: fullStroke });
       },
       removeDrawingStroke: (id) => {
         const stroke = get().drawingStrokes.find(s => s.id === id);
         if (stroke) get().pushUndo({ type: 'removeStroke', stroke });
-        set(s => ({ drawingStrokes: s.drawingStrokes.filter(d => d.id !== id) }));
+        set(s => ({
+          drawingStrokes: s.drawingStrokes.filter(d => d.id !== id),
+          boards: stroke ? s.boards.map(b => b.id === stroke.boardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        }));
       },
       updateDrawingStroke: (id, updates) => {
         const stroke = get().drawingStrokes.find(s => s.id === id);
@@ -397,18 +427,28 @@ export const useBoardStore = create<BoardState>()(
         const updated = { ...stroke, ...updates };
         set(s => ({ drawingStrokes: s.drawingStrokes.map(d => d.id === id ? updated : d) }));
       },
-      clearBoardDrawings: (boardId) => set(s => ({ drawingStrokes: s.drawingStrokes.filter(d => d.boardId !== boardId) })),
+      clearBoardDrawings: (boardId) => set(s => ({
+        drawingStrokes: s.drawingStrokes.filter(d => d.boardId !== boardId),
+        boards: s.boards.map(b => b.id === boardId ? { ...b, updatedAt: new Date().toISOString() } : b),
+      })),
 
       addCanvasShape: (shape) => {
         const id = uid();
+        const { activeBoardId } = get();
         const fullShape = { ...shape, id };
-        set(s => ({ canvasShapes: [...s.canvasShapes, fullShape] }));
+        set(s => ({
+          canvasShapes: [...s.canvasShapes, fullShape],
+          boards: activeBoardId ? s.boards.map(b => b.id === activeBoardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        }));
         get().pushUndo({ type: 'addShape', shape: fullShape });
       },
       removeCanvasShape: (id) => {
         const shape = get().canvasShapes.find(s => s.id === id);
         if (shape) get().pushUndo({ type: 'removeShape', shape });
-        set(s => ({ canvasShapes: s.canvasShapes.filter(sh => sh.id !== id) }));
+        set(s => ({
+          canvasShapes: s.canvasShapes.filter(sh => sh.id !== id),
+          boards: shape ? s.boards.map(b => b.id === shape.boardId ? { ...b, updatedAt: new Date().toISOString() } : b) : s.boards,
+        }));
       },
       updateCanvasShape: (id, updates) => {
         const shape = get().canvasShapes.find(s => s.id === id);

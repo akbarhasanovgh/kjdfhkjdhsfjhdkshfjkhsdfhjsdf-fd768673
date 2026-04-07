@@ -9,6 +9,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSubscription, useIncrementUsage, useCheckUsageLimit } from '@/hooks/useSubscription';
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
+import { useBoardSync } from '@/hooks/useBoardSync';
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
@@ -20,7 +21,7 @@ export default function BoardDashboard() {
   const { getLimits, tier } = useSubscription();
   const incrementUsage = useIncrementUsage();
   const checkLimit = useCheckUsageLimit();
-
+  useBoardSync();
   useSEO({
     title: "Doska - O'quv taxtasi",
     description: "Interaktiv o'quv taxtasi: eslatmalar, videolar, vazifalar va boshqalar bilan o'rganishni samarali qiling.",

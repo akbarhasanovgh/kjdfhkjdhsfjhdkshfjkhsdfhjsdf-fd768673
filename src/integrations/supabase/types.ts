@@ -123,6 +123,39 @@ export type Database = {
         }
         Relationships: []
       }
+      board_cloud_data: {
+        Row: {
+          board_id: string
+          created_at: string
+          data: Json
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          data?: Json
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          data?: Json
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           created_at: string
