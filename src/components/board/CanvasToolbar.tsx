@@ -4,8 +4,21 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
+
+// Detect large screens (e-boards, interactive displays)
+function useIsLargeScreen() {
+  const [isLarge, setIsLarge] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 2560px)');
+    const onChange = () => setIsLarge(mql.matches);
+    mql.addEventListener('change', onChange);
+    setIsLarge(mql.matches);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+  return isLarge;
+}
 
 export type CanvasTool = 'select' | 'hand' | 'sticky-note' | 'text' | 'pen' | 'eraser' | 'shape' | 'laser';
 
