@@ -104,15 +104,12 @@ function drawBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, can
   ctx.textAlign = 'left';
 }
 
-export async function exportBoardAsPng(boardId: string): Promise<Blob | null> {
+async function renderPageAsPng(
+  boardId: string,
+  pageId: string,
+  isDark: boolean
+): Promise<Blob | null> {
   const store = useBoardStore.getState();
-  const board = store.boards.find(b => b.id === boardId);
-  if (!board) return null;
-
-  const isDark = document.documentElement.classList.contains('dark') ||
-    document.querySelector('.board-dark') !== null;
-
-  const pageId = store.activePageId;
   const strokes = store.drawingStrokes.filter(s => s.boardId === boardId && (!s.pageId || s.pageId === pageId));
   const shapes = store.canvasShapes.filter(s => s.boardId === boardId && (!s.pageId || s.pageId === pageId));
 
@@ -232,6 +229,46 @@ export async function exportBoardAsPng(boardId: string): Promise<Blob | null> {
   return new Promise<Blob | null>((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png');
   });
+}
+
+export async function exportBoardAsPng(boardId: string): Promise<Blob | null> {
+  const store = useBoardStore.getState();
+  const board = store.boards.find(b => b.id === boardId);
+  if (!board) return null;
+
+  const isDark = document.documentElement.classList.contains('dark') ||
+    document.querySelector('.board-dark') !== null;
+
+  const pageId = store.activePageId;
+  return renderPageAsPng(boardId, pageId, isDark);
+}
+
+export async function exportAllPagesAsZip(boardId: string): Promise<Blob | null> {
+  const JSZip = (await import('jszip')).default;
+  const store = useBoardStore.getState();
+  const board = store.boards.find(b => b.id === boardId);
+  if (!board) return null;
+
+  const isDark = document.documentElement.classList.contains('dark') ||
+    document.querySelector('.board-dark') !== null;
+
+  const pages = board.pages || [];
+  if (pages.length === 0) return null;
+
+  const zip = new JSZip();
+  let hasContent = false;
+
+  for (let i = 0; i < pages.length; i++) {
+    const page = pages[i];
+    const blob = await renderPageAsPng(boardId, page.id, isDark);
+    if (blob) {
+      zip.file(`${board.title || 'board'}-sahifa-${i + 1}.png`, blob);
+      hasContent = true;
+    }
+  }
+
+  if (!hasContent) return null;
+  return zip.generateAsync({ type: 'blob' });
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

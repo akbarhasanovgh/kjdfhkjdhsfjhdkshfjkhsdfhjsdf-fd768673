@@ -4,7 +4,7 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Loader2 } from 'lucide-react';
+import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Archive, Loader2 } from 'lucide-react';
 import { useExportBoard } from '@/components/board/ExportBoardModal';
 
 function useIsLargeScreen() {
@@ -33,7 +33,7 @@ export default function BoardViewPage() {
   const goToPrevPage = useBoardStore(s => s.goToPrevPage);
   const activePageId = useBoardStore(s => s.activePageId);
   const [widgetModalOpen, setWidgetModalOpen] = useState(false);
-  const { handleExport, exporting } = useExportBoard();
+  const { handleExport, handleExportAll, exporting } = useExportBoard();
   const [focusMode, setFocusMode] = useState(false);
   const isLargeScreen = useIsLargeScreen();
 
@@ -114,13 +114,28 @@ export default function BoardViewPage() {
               className={`flex items-center gap-1.5 border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all font-bold uppercase text-muted-foreground ${
                 isLargeScreen ? 'h-11 px-4 text-sm' : 'h-8 px-3 text-xs'
               } ${exporting ? 'opacity-50 pointer-events-none' : ''}`}
-              title="Eksport"
+              title="Joriy sahifani eksport qilish"
             >
               {exporting
                 ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
                 : <Download className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
-              Eksport
+              PNG
             </button>
+            {(board.pages?.length || 0) > 1 && (
+              <button
+                onClick={handleExportAll}
+                disabled={exporting}
+                className={`flex items-center gap-1.5 border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all font-bold uppercase text-muted-foreground ${
+                  isLargeScreen ? 'h-11 px-4 text-sm' : 'h-8 px-3 text-xs'
+                } ${exporting ? 'opacity-50 pointer-events-none' : ''}`}
+                title="Barcha sahifalarni ZIP sifatida eksport qilish"
+              >
+                {exporting
+                  ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
+                  : <Archive className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
+                ZIP
+              </button>
+            )}
             <Button size="sm" onClick={() => setWidgetModalOpen(true)} className={`bg-foreground text-background hover:bg-foreground/80 font-bold uppercase ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-8 text-xs px-3'}`}>
               <Plus className={isLargeScreen ? 'h-5 w-5 mr-1.5' : 'h-3.5 w-3.5 mr-1'} />
               Widget
