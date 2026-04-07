@@ -32,6 +32,11 @@ const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
 const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 
+// Prepare pages
+const PreparePage = lazy(() => import("./pages/prepare/PreparePage"));
+const ExamPrepPage = lazy(() => import("./pages/prepare/ExamPrepPage"));
+const LessonPage = lazy(() => import("./pages/prepare/LessonPage"));
+
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
