@@ -115,8 +115,8 @@ export function useIELTSTestAttempts() {
     queryKey: ["ielts-attempts", user?.id],
     queryFn: async () => {
       if (!user) return [];
-      const { data, error } = await supabase
-        .from("ielts_test_attempts" as any)
+      const { data, error } = await (supabase as any)
+        .from("ielts_test_attempts")
         .select("*")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
