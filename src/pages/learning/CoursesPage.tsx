@@ -37,6 +37,7 @@ export default function CoursesPage() {
   const [selectedCourse, setSelectedCourse] = useState<LearningCourse | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
 
   useSEO({
     title: "Video kurslar – bepul online ta'lim",
