@@ -529,7 +529,7 @@ function ListeningSection({
           )}
           {showTranscript && (
             <div className="border-t border-foreground/10 pt-3 max-h-[300px] overflow-y-auto">
-              <p className="text-xs text-foreground/80 whitespace-pre-wrap leading-relaxed">{section.transcript}</p>
+              <RenderMarkdown text={section.transcript} className="text-xs text-foreground/80 leading-relaxed" />
             </div>
           )}
         </div>
