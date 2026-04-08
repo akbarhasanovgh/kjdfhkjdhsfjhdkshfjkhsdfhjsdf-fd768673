@@ -348,6 +348,127 @@ function PracticeContent({
 
 function LearnContent({ section }: { section: typeof learnSections[0] }) {
   const Icon = section.icon;
+  const [selectedCourse, setSelectedCourse] = useState<any>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+
+  const { data: courses, isLoading } = useQuery({
+    queryKey: ["ielts-courses"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("learning_courses")
+        .select("*")
+        .eq("category", "IELTS Prep")
+        .order("title");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { data: videos } = useQuery({
+    queryKey: ["ielts-course-videos", selectedCourse?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("learning_videos")
+        .select("*")
+        .eq("course_id", selectedCourse!.id)
+        .order("order_index", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selectedCourse,
+  });
+
+  // Filter courses by section keywords
+  const filteredCourses = courses?.filter((c) => {
+    const title = c.title.toLowerCase();
+    if (section.key === "general") {
+      // General = courses that don't match any specific section
+      const specificKeywords = ["reading", "listening", "writing", "task 1", "task 2", "speaking"];
+      return !specificKeywords.some((kw) => title.includes(kw));
+    }
+    return section.keywords.some((kw) => title.includes(kw));
+  });
+
+  const activeVideo = videos?.find((v) => v.id === activeVideoId) || videos?.[0];
+
+  // Course player view
+  if (selectedCourse && videos) {
+    return (
+      <motion.div
+        key={`player-${selectedCourse.id}`}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <button
+          onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
+          className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Orqaga
+        </button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Video Player */}
+          <div className="lg:col-span-2">
+            {activeVideo && (
+              <div className="space-y-3">
+                <div className="aspect-video bg-foreground border-2 border-foreground overflow-hidden">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${activeVideo.youtube_video_id}`}
+                    title={activeVideo.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                </div>
+                <h3 className="text-sm font-black uppercase tracking-tight">{activeVideo.title}</h3>
+              </div>
+            )}
+          </div>
+
+          {/* Playlist */}
+          <div className="lg:col-span-1">
+            <div className="border-2 border-foreground bg-card">
+              <div className="p-3 border-b-2 border-foreground bg-secondary">
+                <h3 className="text-xs font-black uppercase tracking-tight">
+                  Darslar ({videos.length})
+                </h3>
+              </div>
+              <div className="max-h-[50vh] overflow-y-auto divide-y divide-border">
+                {videos.map((video, i) => (
+                  <button
+                    key={video.id}
+                    onClick={() => setActiveVideoId(video.id)}
+                    className={cn(
+                      "w-full text-left p-3 flex items-start gap-3 transition-colors hover:bg-secondary",
+                      activeVideo?.id === video.id && "bg-accent/10 border-l-4 border-accent"
+                    )}
+                  >
+                    <span className={cn(
+                      "w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5",
+                      activeVideo?.id === video.id ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground"
+                    )}>
+                      {activeVideo?.id === video.id ? <Play className="h-3 w-3" /> : i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("text-xs font-bold truncate", activeVideo?.id === video.id && "text-accent")}>
+                        {video.title}
+                      </p>
+                      {video.duration && (
+                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <Clock className="h-3 w-3" />{video.duration}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
@@ -369,49 +490,63 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
         </div>
       </div>
 
-      {/* Resources */}
-      {section.resources.length > 0 ? (
+      {/* Courses */}
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-none" />)}
+        </div>
+      ) : !filteredCourses?.length ? (
+        <div className="border-2 border-dashed border-foreground/20 p-8 text-center">
+          <GraduationCap className="w-8 h-8 mx-auto mb-3 opacity-30" />
+          <h3 className="text-sm font-black uppercase mb-1">Kurslar tez kunda</h3>
+          <p className="text-[11px] text-muted-foreground">
+            Bu bo'lim uchun video kurslar qo'shilmoqda
+          </p>
+        </div>
+      ) : (
         <div className="space-y-2">
-          {section.resources.map((res, i) => (
+          {filteredCourses.map((course, i) => (
             <motion.div
-              key={res.title}
+              key={course.id}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.04 }}
             >
-              <div
+              <button
+                onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
                 className={cn(
-                  "flex items-center gap-4 p-4 border-2 border-foreground/10",
-                  "hover:border-foreground hover:bg-secondary/50 transition-all group cursor-pointer"
+                  "w-full text-left flex items-center gap-4 p-4 border-2 border-foreground/10",
+                  "hover:border-foreground hover:bg-secondary/50 transition-all group"
                 )}
               >
-                <div className="w-8 h-8 bg-secondary flex items-center justify-center text-xs font-black shrink-0">
-                  {i + 1}
-                </div>
+                {course.thumbnail_url ? (
+                  <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
+                    <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
+                    <Play className="w-5 h-5 text-muted-foreground" />
+                  </div>
+                )}
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-bold group-hover:text-primary transition-colors">
-                    {res.title}
+                  <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                    {course.title}
                   </h4>
-                </div>
-                <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0 shrink-0">
-                  {res.type === "video" ? (
-                    <><Play className="w-3 h-3 mr-1" />Video</>
-                  ) : (
-                    "Dars"
+                  {course.description && (
+                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                      {course.description}
+                    </p>
                   )}
-                </Badge>
+                  {course.instructor && (
+                    <p className="text-[10px] text-muted-foreground mt-1">
+                      {course.instructor}
+                    </p>
+                  )}
+                </div>
                 <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
-              </div>
+              </button>
             </motion.div>
           ))}
-        </div>
-      ) : (
-        <div className="border-2 border-dashed border-foreground/20 p-8 text-center">
-          <GraduationCap className="w-8 h-8 mx-auto mb-3 opacity-30" />
-          <h3 className="text-sm font-black uppercase mb-1">Materiallar tez kunda</h3>
-          <p className="text-[11px] text-muted-foreground">
-            Video darslar, YouTube kurslar va interaktiv mashqlar qo'shilmoqda
-          </p>
         </div>
       )}
     </motion.div>
