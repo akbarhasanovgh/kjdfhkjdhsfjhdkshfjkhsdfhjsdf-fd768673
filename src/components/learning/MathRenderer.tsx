@@ -174,8 +174,10 @@ function renderBlock(block: Block): string {
 }
 
 function renderTextBlock(text: string): string {
+  // Markdown bold
+  let t = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   // Markdown italic
-  let t = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
   // Handle bare [ math ] blocks that look like LaTeX
   t = t.replace(
@@ -183,6 +185,23 @@ function renderTextBlock(text: string): string {
     (match, math) => {
       if (/\\[a-zA-Z]|[_^{}]/.test(math)) {
         return renderKatex(math, true);
+      }
+      return match;
+    }
+  );
+
+  // Smart implicit math: if a text segment contains variables with operators/equals, render as math
+  t = t.replace(
+    /(?:^|\s)(-?\d*[a-zA-Z]\s*[+\-*/^=]\s*(?:\d*[a-zA-Z]|\d+)(?:\s*[+\-*/^=]\s*(?:\d*[a-zA-Z]|\d+))*)(?:\s|$|[.,;])/g,
+    (match, expr) => {
+      const trimmed = expr.trim();
+      // Skip if looks like English words
+      if (/^[A-Z][a-z]{2,}/.test(trimmed)) return match;
+      // Skip very short or ambiguous
+      if (trimmed.length < 3) return match;
+      // Must have at least one operator and one letter
+      if (/[=+\-^]/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
+        return " " + renderKatex(trimmed, false) + " ";
       }
       return match;
     }
