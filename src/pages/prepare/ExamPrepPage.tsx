@@ -207,13 +207,15 @@ function LessonsList({
     "Geometry & Trigonometry": ["geometry", "trigonometry", "additional topics"],
   };
 
+  // General SAT courses shown in a dedicated "Umumiy" bucket per section
+  const generalSATTitles = ["sat kursi", "sat math", "digital sat math speedruns"];
+
   const filteredCourses = courses?.filter((c) => {
     const title = c.title.toLowerCase();
     const keywords = sectionKeywords[categoryName];
     if (!keywords) return false;
-    // Also include general SAT courses (kursi, speedruns, SAT Math for math sections)
-    if (categoryName !== "Reading & Writing" && (title === "sat math" || title.includes("speedrun"))) return true;
-    if (categoryName === "Reading & Writing" && title === "sat kursi") return false;
+    // Skip general courses — they'd duplicate across sections
+    if (generalSATTitles.some((g) => title === g || title.includes("speedrun"))) return false;
     return keywords.some((kw) => title.includes(kw));
   });
 
