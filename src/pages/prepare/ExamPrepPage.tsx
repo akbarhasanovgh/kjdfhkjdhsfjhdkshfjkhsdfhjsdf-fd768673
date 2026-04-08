@@ -423,7 +423,7 @@ function LessonsList({
       )}
 
       {/* SAT Courses for this section */}
-      {examType === "sat" && filteredCourses && filteredCourses.length > 0 && (
+      {(examType === "sat" || examType === "ap") && filteredCourses && filteredCourses.length > 0 && (
         <div>
           <div className="border-2 border-foreground p-4 mb-4">
             <div className="flex items-center gap-3">
