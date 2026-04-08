@@ -3,16 +3,17 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 
 /**
- * Renders a string that may contain LaTeX expressions.
- * Supports both \(...\) inline and \[...\] display math, plus $...$ and $$...$$ .
- * Also handles *italic* markdown syntax common in PineSAT questions.
+ * Production-grade math rendering engine for CollegeBoard SAT questions.
+ * Pipeline: Raw Input → Sanitize → Normalize → Parse Blocks → Render
  */
+
+// ─── Public Components ────────────────────────────────────────────
+
 export function MathRenderer({ text, className }: { text: string; className?: string }) {
-  const html = useMemo(() => renderMathInText(text), [text]);
+  const html = useMemo(() => renderPipeline(text), [text]);
   return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** Renders multi-line text (e.g. systems of equations) with each line on its own row */
 export function MathBlock({ text, className }: { text: string; className?: string }) {
   if (!text) return null;
   const lines = text.split("\n").filter(l => l.trim());
@@ -31,31 +32,144 @@ export function MathBlock({ text, className }: { text: string; className?: strin
   );
 }
 
-function sanitizeInput(text: string): string {
-  // Decode HTML entities
+// ─── Pipeline ─────────────────────────────────────────────────────
+
+function renderPipeline(input: string): string {
+  if (!input) return "";
+  const sanitized = sanitize(input);
+  const normalized = normalizeMath(sanitized);
+  const blocks = parseBlocks(normalized);
+  return blocks.map(renderBlock).join("");
+}
+
+// ─── Step 1: Sanitize ─────────────────────────────────────────────
+
+function sanitize(text: string): string {
   return text
-    .replace(/&#x27;/g, "'")
-    .replace(/&#39;/g, "'")
+    // Decode all HTML entities
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&nbsp;/g, " ")
-    // Remove HTML tags (spans, divs, etc.) but keep their text content
-    .replace(/<[^>]+>/g, "");
+    .replace(/&rsquo;/g, "\u2019")
+    .replace(/&lsquo;/g, "\u2018")
+    .replace(/&rdquo;/g, "\u201D")
+    .replace(/&ldquo;/g, "\u201C")
+    .replace(/&ndash;/g, "\u2013")
+    .replace(/&mdash;/g, "\u2014")
+    .replace(/&times;/g, "\u00D7")
+    .replace(/&divide;/g, "\u00F7")
+    .replace(/&plusmn;/g, "\u00B1")
+    .replace(/&deg;/g, "\u00B0")
+    // Strip ALL HTML tags, keep text content
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    // Normalize whitespace (but keep newlines)
+    .replace(/[ \t]+/g, " ")
+    .trim();
 }
 
-function renderMathInText(input: string): string {
-  if (!input) return "";
+// ─── Step 2: Normalize math patterns ──────────────────────────────
 
-  // Sanitize first: remove HTML tags and decode entities
-  let text = sanitizeInput(input);
+function normalizeMath(text: string): string {
+  let t = text;
 
-  // Replace *text* with <em>text</em> (markdown italic)
-  text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  // Fix ordinals OUTSIDE math delimiters: 1st → 1^{\text{st}}, 2nd, 3rd, 4th etc.
+  // Only if not already inside $ or \( delimiters
+  t = t.replace(/(?<!\$)(?<!\\[(\[])\b(\d+)(st|nd|rd|th)\b/gi, (_, num, suffix) => {
+    return `\\(${num}^{\\text{${suffix.toLowerCase()}}}\\)`;
+  });
 
-  // Fix bare [ math ] blocks (no backslash before [) containing LaTeX commands
-  text = text.replace(
+  // Fix degree symbol patterns: 90° → 90^{\circ}  (outside math mode)
+  t = t.replace(/(\d+)\s*°/g, (_, num) => `\\(${num}^{\\circ}\\)`);
+
+  // Fix "f(x)" style function notation that isn't in math mode
+  t = t.replace(/(?<!\$)(?<!\\[(\[])(?<![a-zA-Z])(f|g|h|p|q)\(([^)]{1,30})\)(?![^$]*\$)/g, (match, fn, arg) => {
+    // Only convert if arg looks math-like
+    if (/[a-z0-9+\-*/^=\\]/.test(arg) && !/^[A-Z][a-z]+/.test(arg)) {
+      return `\\(${fn}(${arg})\\)`;
+    }
+    return match;
+  });
+
+  return t;
+}
+
+// ─── Step 3: Parse into structured blocks ─────────────────────────
+
+type Block =
+  | { type: "text"; value: string }
+  | { type: "math"; value: string; display: boolean };
+
+function parseBlocks(text: string): Block[] {
+  const blocks: Block[] = [];
+  let remaining = text;
+
+  // Order matters: process display math first, then inline
+  const patterns: { regex: RegExp; display: boolean }[] = [
+    // Display: \[...\]
+    { regex: /\\\[([\s\S]*?)\\\]/, display: true },
+    // Display: $$...$$
+    { regex: /\$\$([\s\S]*?)\$\$/, display: true },
+    // Inline: \(...\)
+    { regex: /\\\(([\s\S]*?)\\\)/, display: false },
+    // Inline: $...$ (careful with currency)
+    { regex: /(?<![\\$\d])\$(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
+  ];
+
+  while (remaining.length > 0) {
+    let earliestMatch: { index: number; length: number; math: string; display: boolean } | null = null;
+
+    for (const { regex, display } of patterns) {
+      const m = remaining.match(regex);
+      if (m && m.index !== undefined) {
+        if (!earliestMatch || m.index < earliestMatch.index) {
+          earliestMatch = {
+            index: m.index,
+            length: m[0].length,
+            math: m[1],
+            display,
+          };
+        }
+      }
+    }
+
+    if (!earliestMatch) {
+      // No more math — rest is text
+      if (remaining) blocks.push({ type: "text", value: remaining });
+      break;
+    }
+
+    // Text before the math
+    if (earliestMatch.index > 0) {
+      blocks.push({ type: "text", value: remaining.slice(0, earliestMatch.index) });
+    }
+
+    blocks.push({ type: "math", value: earliestMatch.math, display: earliestMatch.display });
+    remaining = remaining.slice(earliestMatch.index + earliestMatch.length);
+  }
+
+  return blocks;
+}
+
+// ─── Step 4: Render blocks ────────────────────────────────────────
+
+function renderBlock(block: Block): string {
+  if (block.type === "text") {
+    return renderTextBlock(block.value);
+  }
+  return renderKatex(block.value, block.display);
+}
+
+function renderTextBlock(text: string): string {
+  // Markdown italic
+  let t = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+  // Handle bare [ math ] blocks that look like LaTeX
+  t = t.replace(
     /(?<!\\)\[([^\[\]]*(?:\\[a-zA-Z]+|[_^{}\\])[^\[\]]*)\]/g,
     (match, math) => {
       if (/\\[a-zA-Z]|[_^{}]/.test(math)) {
@@ -65,27 +179,30 @@ function renderMathInText(input: string): string {
     }
   );
 
-  // Process display math: \[...\] and $$...$$
-  text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_, math) => renderKatex(math, true));
-  text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => renderKatex(math, true));
-
-  // Process inline math: \(...\) and $...$
-  text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => renderKatex(math, false));
-  // Single $ - be careful not to match currency like "$5" or escaped \$
-  text = text.replace(/(?<![\\$\d])\$(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per)\b))((?:[^$\\]|\\.)+?)\$/g, (_, math) => renderKatex(math, false));
-
-  return text;
+  return t;
 }
 
 function renderKatex(math: string, displayMode: boolean): string {
+  const cleaned = math.trim();
+  if (!cleaned) return "";
+
   try {
-    return katex.renderToString(math.trim(), {
+    return katex.renderToString(cleaned, {
       displayMode,
       throwOnError: false,
       trust: true,
-      strict: false,
+      strict: "ignore",
+      // Enable more commands
+      macros: {
+        "\\degree": "^{\\circ}",
+      },
     });
   } catch {
-    return math;
+    // Fallback: show math in a styled code-like span, never broken HTML
+    const escaped = cleaned
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return `<code style="font-family:KaTeX_Main,serif;color:inherit;background:transparent;padding:0 2px">${escaped}</code>`;
   }
 }
