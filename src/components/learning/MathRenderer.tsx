@@ -78,21 +78,30 @@ function normalizeMath(text: string): string {
   let t = text;
 
   // Fix ordinals OUTSIDE math delimiters: 1st → 1^{\text{st}}, 2nd, 3rd, 4th etc.
-  // Only if not already inside $ or \( delimiters
   t = t.replace(/(?<!\$)(?<!\\[(\[])\b(\d+)(st|nd|rd|th)\b/gi, (_, num, suffix) => {
     return `\\(${num}^{\\text{${suffix.toLowerCase()}}}\\)`;
   });
 
-  // Fix degree symbol patterns: 90° → 90^{\circ}  (outside math mode)
+  // Fix degree symbol patterns: 90° → 90^{\circ}
   t = t.replace(/(\d+)\s*°/g, (_, num) => `\\(${num}^{\\circ}\\)`);
+
+  // Normalize coordinate text: "(3 comma 2)" → "(3, 2)"
+  t = t.replace(/\((\d+)\s*comma\s*(\d+)\)/gi, "($1, $2)");
 
   // Fix "f(x)" style function notation that isn't in math mode
   t = t.replace(/(?<!\$)(?<!\\[(\[])(?<![a-zA-Z])(f|g|h|p|q)\(([^)]{1,30})\)(?![^$]*\$)/g, (match, fn, arg) => {
-    // Only convert if arg looks math-like
     if (/[a-z0-9+\-*/^=\\]/.test(arg) && !/^[A-Z][a-z]+/.test(arg)) {
       return `\\(${fn}(${arg})\\)`;
     }
     return match;
+  });
+
+  // Detect implicit math expressions (equations like "8x + 4y = 32") not yet in delimiters
+  // Only wrap standalone segments that look like algebraic expressions
+  t = t.replace(/(?<!\$)(?<!\\[(\[])(?:^|(?<=\n)|(?<=:\s)|(?<=\.\s)|(?<=,\s)|(?<=\)\s))(-?\d*[a-zA-Z](?:\s*[+\-]\s*\d*[a-zA-Z])*\s*=\s*-?\d+(?:\.\d+)?)(?!\$)(?!\\[)\]])/gm, (match) => {
+    // Extra safety: skip if it looks like plain English
+    if (/^[A-Z][a-z]{2,}/.test(match.trim())) return match;
+    return `\\(${match.trim()}\\)`;
   });
 
   return t;
@@ -165,8 +174,10 @@ function renderBlock(block: Block): string {
 }
 
 function renderTextBlock(text: string): string {
+  // Markdown bold
+  let t = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   // Markdown italic
-  let t = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
   // Handle bare [ math ] blocks that look like LaTeX
   t = t.replace(
@@ -174,6 +185,23 @@ function renderTextBlock(text: string): string {
     (match, math) => {
       if (/\\[a-zA-Z]|[_^{}]/.test(math)) {
         return renderKatex(math, true);
+      }
+      return match;
+    }
+  );
+
+  // Smart implicit math: if a text segment contains variables with operators/equals, render as math
+  t = t.replace(
+    /(?:^|\s)(-?\d*[a-zA-Z]\s*[+\-*/^=]\s*(?:\d*[a-zA-Z]|\d+)(?:\s*[+\-*/^=]\s*(?:\d*[a-zA-Z]|\d+))*)(?:\s|$|[.,;])/g,
+    (match, expr) => {
+      const trimmed = expr.trim();
+      // Skip if looks like English words
+      if (/^[A-Z][a-z]{2,}/.test(trimmed)) return match;
+      // Skip very short or ambiguous
+      if (trimmed.length < 3) return match;
+      // Must have at least one operator and one letter
+      if (/[=+\-^]/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
+        return " " + renderKatex(trimmed, false) + " ";
       }
       return match;
     }
