@@ -598,7 +598,7 @@ function WritingSection({
           </div>
         </div>
         <div className="p-4">
-          <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{task.prompt}</p>
+          <RenderMarkdown text={task.prompt} className="text-sm text-foreground leading-relaxed" />
           {task.image_description && (
             <div className="mt-3 p-3 bg-secondary/50 border border-foreground/10">
               <p className="text-xs text-muted-foreground italic">{task.image_description}</p>
