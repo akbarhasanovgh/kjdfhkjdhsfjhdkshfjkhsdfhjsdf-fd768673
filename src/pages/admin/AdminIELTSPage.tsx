@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useIELTSTests, useGenerateIELTSTest } from "@/hooks/useIELTSTests";
+import { useAllIELTSTests, useGenerateIELTSTest } from "@/hooks/useIELTSTests";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen, Headphones, PenLine, Mic, Loader2, Plus,
-  Trash2, Eye, CheckCircle, XCircle, RefreshCw
+  Trash2, CheckCircle, XCircle, RefreshCw, Edit2, Save, X,
+  Sparkles
 } from "lucide-react";
 
 const sectionIcons: Record<string, React.ElementType> = {
@@ -20,44 +23,65 @@ const sectionIcons: Record<string, React.ElementType> = {
   speaking: Mic,
 };
 
+const sectionLabels: Record<string, string> = {
+  reading: "Reading",
+  listening: "Listening",
+  writing: "Writing",
+  speaking: "Speaking",
+};
+
 export default function AdminIELTSPage() {
-  const { data: tests, isLoading, refetch } = useIELTSTests();
+  const { data: allTests, isLoading: loadingAll, refetch } = useAllIELTSTests();
   const generateTest = useGenerateIELTSTest();
+  const queryClient = useQueryClient();
   const [generatingSection, setGeneratingSection] = useState<string | null>(null);
+  const [generationLog, setGenerationLog] = useState<string[]>([]);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  // Also fetch non-ready tests for admin
-  const [allTests, setAllTests] = useState<any[]>([]);
-  const [loadingAll, setLoadingAll] = useState(false);
-
-  const fetchAllTests = async () => {
-    setLoadingAll(true);
-    const { data } = await (supabase as any)
-      .from("ielts_practice_tests")
-      .select("*")
-      .order("test_number", { ascending: false });
-    setAllTests(data || []);
-    setLoadingAll(false);
-  };
-
-  useState(() => { fetchAllTests(); });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
 
   const handleGenerate = async (section: string) => {
     setGeneratingSection(section);
+    setGenerationLog([
+      `🚀 ${section === "full" ? "To'liq test" : sectionLabels[section] || section} generatsiya boshlanmoqda...`,
+      `📡 Model: Gemini 2.5 Pro`,
+      `📝 Tur: Academic | Qiyinlik: Medium`,
+    ]);
+
+    if (section === "full") {
+      setGenerationLog((prev) => [
+        ...prev,
+        "📖 Reading (3 passage, 39 savol)...",
+        "🎧 Listening (4 section, 40 savol)...",
+        "✍️ Writing (Task 1 + Task 2)...",
+        "🎤 Speaking (Part 1-3)...",
+      ]);
+    } else {
+      const details: Record<string, string> = {
+        reading: "📖 3 ta passage (700-900 so'z), 39 savol (T/F/NG, MCQ, Matching...)",
+        listening: "🎧 4 ta section, 40 savol, transkript bilan",
+        writing: "✍️ Task 1 (grafik/jadval) + Task 2 (essay), sample answer bilan",
+        speaking: "🎤 Part 1 (tanishuv), Part 2 (cue card), Part 3 (muhokama)",
+      };
+      setGenerationLog((prev) => [...prev, details[section] || ""]);
+    }
+
     try {
       await generateTest.mutateAsync({ section, test_type: "academic", difficulty: "medium" });
-      fetchAllTests();
+      setGenerationLog((prev) => [...prev, "✅ Muvaffaqiyatli yaratildi!"]);
+      refetch();
+    } catch (e: any) {
+      setGenerationLog((prev) => [...prev, `❌ Xatolik: ${e.message}`]);
     } finally {
       setGeneratingSection(null);
     }
   };
 
   const handleDelete = async (testId: string) => {
-    if (!confirm("Bu testni o'chirmoqchimisiz?")) return;
+    if (!confirm("Bu testni butunlay o'chirmoqchimisiz? Bu qaytarib bo'lmaydi.")) return;
     setDeletingId(testId);
     try {
       const sb = supabase as any;
-      // Delete related data first
       const { data: passages } = await sb.from("ielts_reading_passages").select("id").eq("test_id", testId);
       if (passages?.length) {
         for (const p of passages) {
@@ -77,13 +101,25 @@ export default function AdminIELTSPage() {
       await sb.from("ielts_test_attempts").delete().eq("test_id", testId);
       await sb.from("ielts_practice_tests").delete().eq("id", testId);
       toast.success("Test o'chirildi");
-      fetchAllTests();
+      queryClient.invalidateQueries({ queryKey: ["ielts-tests"] });
       refetch();
     } catch (e: any) {
       toast.error(e.message || "O'chirishda xatolik");
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleRename = async (testId: string) => {
+    if (!editTitle.trim()) return;
+    await (supabase as any)
+      .from("ielts_practice_tests")
+      .update({ title: editTitle.trim() })
+      .eq("id", testId);
+    toast.success("Nom o'zgartirildi");
+    setEditingId(null);
+    queryClient.invalidateQueries({ queryKey: ["ielts-tests"] });
+    refetch();
   };
 
   const toggleStatus = async (testId: string, currentStatus: string) => {
@@ -93,7 +129,7 @@ export default function AdminIELTSPage() {
       .update({ status: newStatus })
       .eq("id", testId);
     toast.success(`Status: ${newStatus}`);
-    fetchAllTests();
+    queryClient.invalidateQueries({ queryKey: ["ielts-tests"] });
     refetch();
   };
 
@@ -103,10 +139,12 @@ export default function AdminIELTSPage() {
         {/* Generate Section */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">AI bilan yangi test yaratish</CardTitle>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Sparkles className="w-5 h-5" />
+              AI bilan yangi test yaratish
+            </CardTitle>
             <p className="text-sm text-muted-foreground">
-              Gemini 2.5 Pro modeli bilan Cambridge uslubida test generatsiya qiladi. 
-              Yaratilgan testlar "ready" statusida bo'lganda barcha foydalanuvchilarga ko'rinadi.
+              Gemini 2.5 Pro modeli bilan Cambridge uslubida test generatsiya qiladi.
             </p>
           </CardHeader>
           <CardContent>
@@ -143,14 +181,44 @@ export default function AdminIELTSPage() {
                 <><Plus className="w-4 h-4 mr-2" /> To'liq IELTS Test (4 seksiya)</>
               )}
             </Button>
+
+            {/* Generation Log */}
+            {generationLog.length > 0 && (
+              <div className="mt-4 border rounded-lg bg-secondary/30 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wide">Generatsiya logi</h4>
+                  {!generatingSection && (
+                    <Button variant="ghost" size="sm" onClick={() => setGenerationLog([])}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  )}
+                </div>
+                <div className="space-y-1 font-mono text-xs">
+                  {generationLog.map((log, i) => (
+                    <div key={i} className="text-muted-foreground">{log}</div>
+                  ))}
+                  {generatingSection && (
+                    <div className="flex items-center gap-2 text-primary">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Generatsiya davom etmoqda... (30-60 soniya)</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
         {/* Tests List */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg">Barcha testlar</CardTitle>
-            <Button variant="ghost" size="sm" onClick={fetchAllTests}>
+            <div>
+              <CardTitle className="text-lg">Barcha testlar</CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                {allTests?.length || 0} ta test
+              </p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => refetch()}>
               <RefreshCw className={cn("w-4 h-4", loadingAll && "animate-spin")} />
             </Button>
           </CardHeader>
@@ -163,32 +231,71 @@ export default function AdminIELTSPage() {
               <p className="text-sm text-muted-foreground text-center py-8">Hali testlar yo'q</p>
             ) : (
               <div className="space-y-2">
-                {allTests.map((test) => (
+                {allTests.map((test: any) => (
                   <div
                     key={test.id}
                     className="flex items-center gap-3 p-3 border rounded-lg"
                   >
-                    <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center font-bold rounded">
+                    <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center font-bold rounded shrink-0">
                       {test.test_number}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{test.title}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <Badge
-                          variant={test.status === "ready" ? "default" : "secondary"}
-                          className="text-[10px]"
-                        >
-                          {test.status === "ready" && <CheckCircle className="w-3 h-3 mr-1" />}
-                          {test.status === "generating" && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
-                          {test.status === "failed" && <XCircle className="w-3 h-3 mr-1" />}
-                          {test.status}
-                        </Badge>
-                        <span className="text-[10px] text-muted-foreground">
-                          {test.test_type} · {test.difficulty_level}
-                        </span>
-                      </div>
+                      {editingId === test.id ? (
+                        <div className="flex items-center gap-2">
+                          <Input
+                            value={editTitle}
+                            onChange={(e) => setEditTitle(e.target.value)}
+                            className="h-8 text-sm"
+                            onKeyDown={(e) => e.key === "Enter" && handleRename(test.id)}
+                          />
+                          <Button size="sm" variant="ghost" onClick={() => handleRename(test.id)}>
+                            <Save className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
+                            <X className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-sm font-medium truncate">{test.title}</p>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <Badge
+                              variant={test.status === "ready" ? "default" : "secondary"}
+                              className="text-[10px]"
+                            >
+                              {test.status === "ready" && <CheckCircle className="w-3 h-3 mr-1" />}
+                              {test.status === "generating" && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
+                              {test.status === "failed" && <XCircle className="w-3 h-3 mr-1" />}
+                              {test.status}
+                            </Badge>
+                            {test.sections?.map((s: string) => {
+                              const SIcon = sectionIcons[s];
+                              return (
+                                <Badge key={s} variant="outline" className="text-[10px] gap-1">
+                                  {SIcon && <SIcon className="w-3 h-3" />}
+                                  {sectionLabels[s]}
+                                </Badge>
+                              );
+                            })}
+                            <span className="text-[10px] text-muted-foreground">
+                              {test.test_type} · {test.difficulty_level}
+                            </span>
+                          </div>
+                        </>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditingId(test.id);
+                          setEditTitle(test.title);
+                        }}
+                        title="Nomini o'zgartirish"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -196,9 +303,9 @@ export default function AdminIELTSPage() {
                         title={test.status === "ready" ? "Yashirish" : "Faollashtirish"}
                       >
                         {test.status === "ready" ? (
-                          <Eye className="w-4 h-4" />
+                          <CheckCircle className="w-4 h-4 text-accent" />
                         ) : (
-                          <CheckCircle className="w-4 h-4" />
+                          <CheckCircle className="w-4 h-4 text-muted-foreground" />
                         )}
                       </Button>
                       <Button
@@ -207,6 +314,7 @@ export default function AdminIELTSPage() {
                         onClick={() => handleDelete(test.id)}
                         disabled={deletingId === test.id}
                         className="text-destructive hover:text-destructive"
+                        title="O'chirish"
                       >
                         {deletingId === test.id ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
