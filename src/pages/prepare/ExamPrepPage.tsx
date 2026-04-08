@@ -1,6 +1,8 @@
 import { useParams, Link } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { useExamCategories, usePrepLessons, useUserPrepProgress } from "@/hooks/usePrep";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   Languages, GraduationCap, School, Award,
   BookOpen, ArrowLeft, ChevronRight, Lock,
-  CheckCircle2, Circle, Play, FileText
+  CheckCircle2, Circle, Play, FileText, Clock,
+  Target, Pencil
 } from "lucide-react";
 import { useState, useMemo } from "react";
 
