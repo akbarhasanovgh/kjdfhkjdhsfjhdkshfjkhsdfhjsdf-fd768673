@@ -169,19 +169,20 @@ function LessonsList({
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
-  // Fetch SAT courses for this section
+  // Fetch courses for this section (SAT or AP)
+  const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : null;
   const { data: courses } = useQuery({
-    queryKey: ["sat-section-courses", categoryName],
+    queryKey: ["prep-section-courses", courseCategory, categoryName],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("learning_courses")
         .select("*")
-        .eq("category", "SAT Prep")
+        .eq("category", courseCategory!)
         .order("title");
       if (error) throw error;
       return data;
     },
-    enabled: examType === "sat",
+    enabled: !!courseCategory,
   });
 
   const { data: courseVideos } = useQuery({
