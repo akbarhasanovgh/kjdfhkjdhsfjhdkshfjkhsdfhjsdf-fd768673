@@ -37,7 +37,6 @@ const PreparePage = lazy(() => import("./pages/prepare/PreparePage"));
 const ExamPrepPage = lazy(() => import("./pages/prepare/ExamPrepPage"));
 const LessonPage = lazy(() => import("./pages/prepare/LessonPage"));
 const IELTSPracticePage = lazy(() => import("./pages/prepare/IELTSPracticePage"));
-const IELTSPracticePage = lazy(() => import("./pages/prepare/IELTSPracticePage"));
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
