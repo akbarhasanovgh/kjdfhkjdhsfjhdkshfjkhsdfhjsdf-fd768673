@@ -12,6 +12,25 @@ import {
   ChevronLeft, ChevronRight, Clock, Check, AlertCircle,
   Eye, EyeOff, Send
 } from "lucide-react";
+import React from "react";
+
+/** Render basic markdown: **bold**, *italic*, and preserve line breaks */
+function RenderMarkdown({ text, className }: { text: string; className?: string }) {
+  if (!text) return null;
+  
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const elements = parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+
+  return <div className={cn("whitespace-pre-wrap", className)}>{elements}</div>;
+}
 
 type Section = "reading" | "writing" | "listening" | "speaking";
 
