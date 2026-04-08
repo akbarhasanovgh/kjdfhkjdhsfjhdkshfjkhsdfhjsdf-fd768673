@@ -404,15 +404,16 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       isDrawing.current = true;
       strokeRef.current = [[ pos.x, pos.y ]];
       pressureRef.current = [pressure];
-      // Don't set React state for live stroke — paint directly to canvas
+      lastPaintedIndex.current = 0;
       setCurrentStroke(null);
       setCurrentPressures(null);
-      paintLiveStroke();
+      // Ensure canvas is sized before first paint
+      ensureCanvasSize();
     } else if (activeTool === 'shape') {
       isShaping.current = true;
       setCurrentShape({ type: shapeSettings.shapeType, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y, color: shapeSettings.color, strokeWidth: shapeSettings.strokeWidth, fill: shapeSettings.fill });
     }
-  }, [activeTool, screenToCanvas, shapeSettings, paintLiveStroke]);
+  }, [activeTool, screenToCanvas, shapeSettings, ensureCanvasSize]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
     if (isDrawing.current) {
@@ -424,18 +425,13 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
         strokeRef.current.push([pos.x, pos.y]);
         pressureRef.current.push(pressure);
       }
-      // Paint directly to Canvas2D via rAF — no React state updates during drawing
-      if (!strokeFlushTimer.current) {
-        strokeFlushTimer.current = requestAnimationFrame(() => {
-          strokeFlushTimer.current = 0;
-          paintLiveStroke();
-        });
-      }
+      // Paint IMMEDIATELY — no rAF delay for lowest possible latency
+      paintLiveStrokeIncremental();
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
     }
-  }, [screenToCanvas, paintLiveStroke]);
+  }, [screenToCanvas, paintLiveStrokeIncremental]);
 
   const handleDrawingPointerUp = useCallback(() => {
     // Cancel any pending flush
