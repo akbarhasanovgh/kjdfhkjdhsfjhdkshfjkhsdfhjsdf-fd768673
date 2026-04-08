@@ -3,7 +3,7 @@ import { useAllUsers, useUpdateUserRole, useDeleteUser } from "@/hooks/useAdmin"
 import { useAdminCrud } from "@/hooks/useAdminCrud";
 import { useAdminAvatarOptions } from "@/hooks/useAvatarOptions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Building2, BookOpen, FileText, Award, Video, PlayCircle, ClipboardList, UserCircle } from "lucide-react";
+import { Users, Building2, BookOpen, FileText, Award, Video, PlayCircle, ClipboardList, UserCircle, Languages } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const stats = [
@@ -11,6 +11,7 @@ const stats = [
   { title: "Universities", icon: Building2, url: "/admin/universities", key: "universities" },
   { title: "Courses", icon: BookOpen, url: "/admin/courses", key: "courses" },
   { title: "Study Hub", icon: PlayCircle, url: "/admin/study-hub", key: "learning_courses" },
+  { title: "IELTS Tests", icon: Languages, url: "/admin/ielts", key: "ielts_practice_tests" },
   { title: "Mock Tests", icon: ClipboardList, url: "/admin/mock-tests", key: "mock_test_results" },
   { title: "Blog Posts", icon: FileText, url: "/admin/blog", key: "blog_posts" },
   { title: "Videos", icon: Video, url: "/admin/videos", key: "videos" },
