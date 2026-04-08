@@ -142,6 +142,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/prepare/:examType" element={<SuspenseWrapper><ExamPrepPage /></SuspenseWrapper>} />
       <Route path="/prepare/:examType/lesson/:lessonId" element={<ProtectedRoute><SuspenseWrapper><LessonPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/prepare/ielts" element={<SuspenseWrapper><IELTSPracticePage /></SuspenseWrapper>} />
+      <Route path="/prepare/ielts/test/:testId" element={<ProtectedRoute><SuspenseWrapper><IELTSTestPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
