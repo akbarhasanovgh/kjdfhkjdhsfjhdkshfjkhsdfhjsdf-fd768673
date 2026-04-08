@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { useIELTSTests, useIELTSTestAttempts } from "@/hooks/useIELTSTests";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft, BookOpen, Headphones, PenLine, Mic,
   ChevronRight, Monitor, FileText, GraduationCap,
-  Play, Target, Sparkles, Clock
+  Play, Target, Sparkles, Clock, Trophy
 } from "lucide-react";
 
 type TabMode = "practice" | "learn";
@@ -18,28 +20,24 @@ const practiceSections = [
     title: "Reading",
     icon: BookOpen,
     description: "Academic passage o'qish va savollarni yechish",
-    topics: [],
   },
   {
     key: "listening",
     title: "Listening",
     icon: Headphones,
     description: "Audio tinglash va savollarni yechish",
-    topics: [],
   },
   {
     key: "writing",
     title: "Writing",
     icon: PenLine,
     description: "Task 1 va Task 2 yozish mashqlari",
-    topics: [],
   },
   {
     key: "speaking",
     title: "Speaking",
     icon: Mic,
     description: "Part 1-3 gaplashish mashqlari",
-    topics: [],
   },
 ];
 
@@ -77,6 +75,8 @@ const learnSections = [
 export default function IELTSPracticePage() {
   const [activeTab, setActiveTab] = useState<TabMode>("practice");
   const [selectedSection, setSelectedSection] = useState<string>("reading");
+  const { data: tests, isLoading: testsLoading } = useIELTSTests();
+  const { data: attempts } = useIELTSTestAttempts();
 
   const sections = activeTab === "practice" ? practiceSections : learnSections;
   const currentSection = sections.find((s) => s.key === selectedSection) || sections[0];
@@ -193,7 +193,12 @@ export default function IELTSPracticePage() {
             {/* Main Content */}
             <div className="flex-1 min-w-0">
               {activeTab === "practice" ? (
-                <PracticeContent section={currentSection as typeof practiceSections[0]} />
+                <PracticeContent
+                  section={currentSection}
+                  tests={tests}
+                  isLoading={testsLoading}
+                  attempts={attempts}
+                />
               ) : (
                 <LearnContent section={currentSection as typeof learnSections[0]} />
               )}
@@ -205,8 +210,19 @@ export default function IELTSPracticePage() {
   );
 }
 
-function PracticeContent({ section }: { section: typeof practiceSections[0] }) {
+function PracticeContent({
+  section,
+  tests,
+  isLoading,
+  attempts,
+}: {
+  section: typeof practiceSections[0];
+  tests: any[] | undefined;
+  isLoading: boolean;
+  attempts: any[] | undefined;
+}) {
   const Icon = section.icon;
+  const attemptedTestIds = new Set(attempts?.map((a) => a.test_id) || []);
 
   return (
     <motion.div
@@ -228,46 +244,97 @@ function PracticeContent({ section }: { section: typeof practiceSections[0] }) {
         </div>
       </div>
 
-      {/* Topics */}
-      <div className="space-y-2">
-        {section.topics.map((topic, i) => (
-          <motion.div
-            key={topic.title}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.04 }}
-          >
-            <div
-              className={cn(
-                "flex items-center gap-4 p-4 border-2 border-foreground/10",
-                "hover:border-foreground hover:bg-secondary/50 transition-all group cursor-pointer"
-              )}
-            >
-              <div className="w-8 h-8 bg-secondary flex items-center justify-center text-xs font-black shrink-0">
-                {i + 1}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold group-hover:text-primary transition-colors">
-                  {topic.title}
-                </h4>
-                <p className="text-[11px] text-muted-foreground mt-0.5">{topic.desc}</p>
-              </div>
-              <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0 shrink-0">
-                Tez kunda
-              </Badge>
-              <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      {/* Stats */}
+      {attempts && attempts.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="border-2 border-foreground/10 p-3 text-center">
+            <Trophy className="w-5 h-5 mx-auto mb-1 text-primary" />
+            <p className="text-lg font-black">{attempts.length}</p>
+            <p className="text-[10px] text-muted-foreground uppercase">Urinishlar</p>
+          </div>
+          <div className="border-2 border-foreground/10 p-3 text-center">
+            <Target className="w-5 h-5 mx-auto mb-1 text-primary" />
+            <p className="text-lg font-black">
+              {attempts[0]?.reading_score || attempts[0]?.listening_score || "—"}
+            </p>
+            <p className="text-[10px] text-muted-foreground uppercase">Oxirgi Band</p>
+          </div>
+          <div className="border-2 border-foreground/10 p-3 text-center">
+            <Clock className="w-5 h-5 mx-auto mb-1 text-primary" />
+            <p className="text-lg font-black">
+              {attempts[0]?.time_taken_seconds
+                ? `${Math.round(attempts[0].time_taken_seconds / 60)}m`
+                : "—"}
+            </p>
+            <p className="text-[10px] text-muted-foreground uppercase">Oxirgi vaqt</p>
+          </div>
+        </div>
+      )}
 
-      <div className="mt-8 border-2 border-dashed border-foreground/20 p-8 text-center">
-        <Sparkles className="w-8 h-8 mx-auto mb-3 opacity-30" />
-        <h3 className="text-sm font-black uppercase mb-1">Mashqlar tez kunda qo'shiladi</h3>
-        <p className="text-[11px] text-muted-foreground">
-          Real IELTS imtihon savollariga o'xshash interaktiv mashqlar tayyorlanmoqda
-        </p>
-      </div>
+      {/* Tests List */}
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-none" />)}
+        </div>
+      ) : !tests?.length ? (
+        <div className="border-2 border-dashed border-foreground/20 p-12 text-center">
+          <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
+          <h3 className="text-lg font-black uppercase mb-2">Hali testlar yo'q</h3>
+          <p className="text-sm text-muted-foreground">
+            Testlar admin tomonidan yaratiladi va tez orada qo'shiladi
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {tests.map((test: any, i: number) => {
+            const hasAttempted = attemptedTestIds.has(test.id);
+            return (
+              <motion.div
+                key={test.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.04 }}
+              >
+                <Link
+                  to={`/prepare/ielts/test/${test.id}`}
+                  className={cn(
+                    "flex items-center gap-4 p-4 border-2 border-foreground/10",
+                    "hover:border-foreground hover:bg-secondary/50 transition-all group"
+                  )}
+                >
+                  <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center font-black text-lg shrink-0">
+                    {test.test_number}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                      {test.title}
+                    </h3>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                        {test.test_type === "academic" ? "Academic" : "General"}
+                      </Badge>
+                      <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                        {test.difficulty_level}
+                      </Badge>
+                      {test.target_band && (
+                        <span className="text-[10px] text-muted-foreground">
+                          Band {test.target_band}
+                        </span>
+                      )}
+                      {hasAttempted && (
+                        <Badge className="text-[10px] rounded-none px-1.5 py-0 bg-accent/10 text-accent border-accent/30">
+                          ✓ Yechilgan
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -296,48 +363,50 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
       </div>
 
       {/* Resources */}
-      <div className="space-y-2">
-        {section.resources.map((res, i) => (
-          <motion.div
-            key={res.title}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.04 }}
-          >
-            <div
-              className={cn(
-                "flex items-center gap-4 p-4 border-2 border-foreground/10",
-                "hover:border-foreground hover:bg-secondary/50 transition-all group cursor-pointer"
-              )}
+      {section.resources.length > 0 ? (
+        <div className="space-y-2">
+          {section.resources.map((res, i) => (
+            <motion.div
+              key={res.title}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.04 }}
             >
-              <div className="w-8 h-8 bg-secondary flex items-center justify-center text-xs font-black shrink-0">
-                {i + 1}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold group-hover:text-primary transition-colors">
-                  {res.title}
-                </h4>
-              </div>
-              <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0 shrink-0">
-                {res.type === "video" ? (
-                  <><Play className="w-3 h-3 mr-1" />Video</>
-                ) : (
-                  "Dars"
+              <div
+                className={cn(
+                  "flex items-center gap-4 p-4 border-2 border-foreground/10",
+                  "hover:border-foreground hover:bg-secondary/50 transition-all group cursor-pointer"
                 )}
-              </Badge>
-              <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="mt-8 border-2 border-dashed border-foreground/20 p-8 text-center">
-        <GraduationCap className="w-8 h-8 mx-auto mb-3 opacity-30" />
-        <h3 className="text-sm font-black uppercase mb-1">Ko'proq materiallar tez kunda</h3>
-        <p className="text-[11px] text-muted-foreground">
-          Video darslar, YouTube kurslar va interaktiv mashqlar qo'shilmoqda
-        </p>
-      </div>
+              >
+                <div className="w-8 h-8 bg-secondary flex items-center justify-center text-xs font-black shrink-0">
+                  {i + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-sm font-bold group-hover:text-primary transition-colors">
+                    {res.title}
+                  </h4>
+                </div>
+                <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0 shrink-0">
+                  {res.type === "video" ? (
+                    <><Play className="w-3 h-3 mr-1" />Video</>
+                  ) : (
+                    "Dars"
+                  )}
+                </Badge>
+                <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <div className="border-2 border-dashed border-foreground/20 p-8 text-center">
+          <GraduationCap className="w-8 h-8 mx-auto mb-3 opacity-30" />
+          <h3 className="text-sm font-black uppercase mb-1">Materiallar tez kunda</h3>
+          <p className="text-[11px] text-muted-foreground">
+            Video darslar, YouTube kurslar va interaktiv mashqlar qo'shilmoqda
+          </p>
+        </div>
+      )}
     </motion.div>
   );
 }
