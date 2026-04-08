@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, CSSProperties } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
