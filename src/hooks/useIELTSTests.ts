@@ -134,8 +134,8 @@ export function useSaveTestAttempt() {
   return useMutation({
     mutationFn: async (attempt: any) => {
       if (!user) throw new Error("Not authenticated");
-      const { data, error } = await supabase
-        .from("ielts_test_attempts" as any)
+      const { data, error } = await (supabase as any)
+        .from("ielts_test_attempts")
         .insert({ ...attempt, user_id: user.id })
         .select()
         .single();
