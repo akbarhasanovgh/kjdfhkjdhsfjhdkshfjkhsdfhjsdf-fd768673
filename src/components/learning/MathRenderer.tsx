@@ -162,8 +162,16 @@ function normalizeMath(text: string): string {
   // ── Degree symbol: 90° → rendered ──
   t = t.replace(/(\d+)\s*°/g, (_, num) => `\\(${num}^{\\circ}\\)`);
 
-  // Normalize coordinate text: "(3 comma 2)" → "(3, 2)"
-  t = t.replace(/\((\d+)\s*comma\s*(\d+)\)/gi, "($1, $2)");
+  // Normalize coordinate text: "(3 comma 2)" → "(3, 2)" including negatives
+  t = t.replace(/\((-?\d+)\s*comma\s*(-?\d+)\)/gi, "($1, $2)");
+
+  // Convert verbal negatives: "negative 5" → "-5"
+  t = t.replace(/negative\s+(\d+)/gi, "-$1");
+
+  // Wrap "y = f(x)" style implicit equations
+  t = t.replace(/(?<!\$)(?<!\\[(\[])(?<![a-zA-Z])\b([a-zA-Z]\s*=\s*[a-zA-Z]\([a-zA-Z]\))/g, (_, expr) => {
+    return `\\(${expr}\\)`;
+  });
 
   // Fix "f(x)" style function notation that isn't in math mode
   t = t.replace(/(?<!\$)(?<!\\[(\[])(?<![a-zA-Z])(f|g|h|p|q)\(([^)]{1,30})\)(?![^$]*\$)/g, (match, fn, arg) => {
