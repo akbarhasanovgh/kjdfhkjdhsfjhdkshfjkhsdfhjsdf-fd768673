@@ -54,6 +54,7 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'ophysics': LazyOPhysics,
   'molviewer': LazyMolViewer,
   'molview': LazyMolView,
+  'course': LazyCourse,
 };
 
 export function WidgetFallback() {

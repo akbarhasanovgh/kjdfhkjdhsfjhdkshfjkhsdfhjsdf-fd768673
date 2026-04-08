@@ -27,6 +27,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'ophysics', icon: Orbit, title: 'oPhysics', desc: 'Interaktiv fizika simulyatsiyalari' },
   { type: 'molviewer', icon: Hexagon, title: '3D Molekula', desc: '3D molekulyar vizualizatsiya' },
   { type: 'molview', icon: FlaskConical, title: 'MolView', desc: 'Molekula qurish va 3D ko\'rish' },
+  { type: 'course', icon: Play, title: 'Kurslar', desc: 'Video kurslarni o\'rganing' },
 ];
 
 interface AddWidgetModalProps {
