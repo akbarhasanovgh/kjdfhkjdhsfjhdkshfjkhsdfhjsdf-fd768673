@@ -632,9 +632,7 @@ function WritingSection({
               Namuna javob (Band {task.sample_band_score})
             </span>
           </div>
-          <div className="p-4 text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">
-            {task.sample_answer}
-          </div>
+          <RenderMarkdown text={task.sample_answer} className="p-4 text-sm text-foreground/80 leading-relaxed" />
         </div>
       )}
 
