@@ -80,7 +80,7 @@ interface BoardState {
   getActivePages: () => BoardPage[];
   getActivePageIndex: () => number;
 
-  addWidget: (type: WidgetType) => void;
+  addWidget: (type: WidgetType, initialConfig?: Record<string, any>) => void;
   removeWidget: (id: string) => void;
   updateWidget: (id: string, updates: Partial<WidgetInstance>) => void;
   bringToFront: (id: string) => void;
