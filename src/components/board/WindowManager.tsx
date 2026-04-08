@@ -72,7 +72,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   // Ref-based stroke accumulation during drawing (avoids setState per point)
   const strokeRef = useRef<[number, number][]>([]);
   const pressureRef = useRef<number[]>([]);
-  const strokeFlushTimer = useRef<number>(0);
+  // (strokeFlushTimer removed — painting is now immediate for zero latency)
 
   // Native Canvas2D ref for zero-latency live stroke rendering
   const liveCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -320,54 +320,77 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
     return { x: (clientX - rect.left - panRef.current.x) / zoomRef.current, y: (clientY - rect.top - panRef.current.y) / zoomRef.current };
   }, []);
 
-  // --- Paint live stroke directly to Canvas2D (bypasses React entirely) ---
-  const paintLiveStroke = useCallback(() => {
+  // --- Cache canvas dimensions to avoid per-frame resize ---
+  const canvasSizeRef = useRef({ w: 0, h: 0 });
+
+  const ensureCanvasSize = useCallback(() => {
+    const canvas = liveCanvasRef.current;
+    if (!canvas) return false;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (canvasSizeRef.current.w !== w || canvasSizeRef.current.h !== h) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvasSizeRef.current = { w, h };
+    }
+    return true;
+  }, []);
+
+  // --- Incremental live stroke painting (O(1) per point, no perfect-freehand) ---
+  const lastPaintedIndex = useRef(0);
+
+  const paintLiveStrokeIncremental = useCallback(() => {
     const canvas = liveCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { desynchronized: true });
     if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-    }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const points = strokeRef.current;
-    if (points.length < 2) return;
+    const start = lastPaintedIndex.current;
+    if (points.length < 2 || start >= points.length - 1) return;
 
+    const dpr = window.devicePixelRatio || 1;
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.translate(panRef.current.x, panRef.current.y);
     ctx.scale(zoomRef.current, zoomRef.current);
 
-    // Use perfect-freehand for quality even during live drawing
-    const hasPressure = pressureRef.current.length === points.length && pressureRef.current.some(p => p !== 0.5);
-    const inputPoints = points.map((pt, i) => [pt[0], pt[1], hasPressure ? (pressureRef.current[i] ?? 0.5) : 0.5]);
-    const options = hasPressure
-      ? { size: penSettings.size * 2, thinning: 0.6, smoothing: 0.4, streamline: 0.4, simulatePressure: false, easing: (t: number) => t, start: { cap: true, taper: 0 }, end: { cap: true, taper: 0 } }
-      : { size: penSettings.size * 2, thinning: 0.5, smoothing: 0.5, streamline: 0.5, simulatePressure: true, easing: (t: number) => t, start: { cap: true, taper: 0 }, end: { cap: true, taper: 0 } };
-    const outlinePoints = getStroke(inputPoints, options);
+    ctx.strokeStyle = penSettings.color;
+    ctx.globalAlpha = 0.85;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    if (outlinePoints.length > 0) {
-      ctx.fillStyle = penSettings.color;
-      ctx.globalAlpha = 0.85;
+    // Pressure-based or fixed line width
+    const hasPressure = pressureRef.current.length === points.length && pressureRef.current.some(p => p !== 0.5);
+
+    for (let i = Math.max(1, start); i < points.length; i++) {
+      const [x0, y0] = points[i - 1];
+      const [x1, y1] = points[i];
+      const pressure = hasPressure ? (pressureRef.current[i] ?? 0.5) : 0.5;
+      ctx.lineWidth = penSettings.size * 2 * (0.4 + pressure * 0.6);
       ctx.beginPath();
-      const [first, ...rest] = outlinePoints;
-      ctx.moveTo(first[0], first[1]);
-      for (let i = 0; i < rest.length; i++) {
-        const [x0, y0] = outlinePoints[i];
-        const [x1, y1] = rest[i];
-        ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
-      }
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
     }
 
+    lastPaintedIndex.current = points.length - 1;
     ctx.restore();
   }, [penSettings.color, penSettings.size]);
+
+  // Full redraw for when pan/zoom changes mid-stroke (rare)
+  const paintLiveStrokeFull = useCallback(() => {
+    const canvas = liveCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { desynchronized: true });
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    ensureCanvasSize();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lastPaintedIndex.current = 0;
+    paintLiveStrokeIncremental();
+  }, [ensureCanvasSize, paintLiveStrokeIncremental]);
 
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
@@ -381,15 +404,16 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       isDrawing.current = true;
       strokeRef.current = [[ pos.x, pos.y ]];
       pressureRef.current = [pressure];
-      // Don't set React state for live stroke — paint directly to canvas
+      lastPaintedIndex.current = 0;
       setCurrentStroke(null);
       setCurrentPressures(null);
-      paintLiveStroke();
+      // Ensure canvas is sized before first paint
+      ensureCanvasSize();
     } else if (activeTool === 'shape') {
       isShaping.current = true;
       setCurrentShape({ type: shapeSettings.shapeType, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y, color: shapeSettings.color, strokeWidth: shapeSettings.strokeWidth, fill: shapeSettings.fill });
     }
-  }, [activeTool, screenToCanvas, shapeSettings, paintLiveStroke]);
+  }, [activeTool, screenToCanvas, shapeSettings, ensureCanvasSize]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
     if (isDrawing.current) {
@@ -401,31 +425,22 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
         strokeRef.current.push([pos.x, pos.y]);
         pressureRef.current.push(pressure);
       }
-      // Paint directly to Canvas2D via rAF — no React state updates during drawing
-      if (!strokeFlushTimer.current) {
-        strokeFlushTimer.current = requestAnimationFrame(() => {
-          strokeFlushTimer.current = 0;
-          paintLiveStroke();
-        });
-      }
+      // Paint IMMEDIATELY — no rAF delay for lowest possible latency
+      paintLiveStrokeIncremental();
     } else if (isShaping.current) {
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
     }
-  }, [screenToCanvas, paintLiveStroke]);
+  }, [screenToCanvas, paintLiveStrokeIncremental]);
 
   const handleDrawingPointerUp = useCallback(() => {
-    // Cancel any pending flush
-    if (strokeFlushTimer.current) {
-      cancelAnimationFrame(strokeFlushTimer.current);
-      strokeFlushTimer.current = 0;
-    }
     // Clear the live canvas
     const canvas = liveCanvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
+    lastPaintedIndex.current = 0;
     const finalStroke = strokeRef.current;
     const finalPressures = pressureRef.current;
     if (isDrawing.current && finalStroke.length > 1 && activeBoardId) {
@@ -1028,11 +1043,6 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       }}
       onPointerMove={(e) => {
         if ((penMode || classroomMode) && e.pointerType === 'touch') return;
-        // rAF throttle for canvas pointer move (panning, dragging, resizing, rotation)
-        if (rafId.current) return;
-        rafId.current = requestAnimationFrame(() => {
-          rafId.current = 0;
-        });
         handleCanvasPointerMove(e);
       }}
       onPointerUp={(e) => {
