@@ -121,12 +121,23 @@ export default function CoursesPage() {
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight">
                 {selectedCourse.title}
               </h1>
-              {selectedCourse.instructor && (
-                <p className="text-white/70 text-sm mt-1 flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5" />
-                  {selectedCourse.instructor}
-                </p>
-              )}
+              <div className="flex items-center gap-3 mt-2">
+                {selectedCourse.instructor && (
+                  <p className="text-white/70 text-sm flex items-center gap-1.5">
+                    <User className="h-3.5 w-3.5" />
+                    {selectedCourse.instructor}
+                  </p>
+                )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => handleOpenInDoska(selectedCourse)}
+                  className="ml-auto text-xs font-bold"
+                >
+                  <Layout className="h-3.5 w-3.5 mr-1.5" />
+                  Doskada ochish
+                </Button>
+              </div>
             </div>
           </div>
 
