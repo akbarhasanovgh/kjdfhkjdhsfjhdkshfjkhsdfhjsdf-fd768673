@@ -122,6 +122,8 @@ function hardNormalize(text: string): string {
   return text
     .replace(/\\\\\(/g, "\\(")
     .replace(/\\\\\)/g, "\\)")
+    // Convert currency in LaTeX to plain text: \(\$35\) → $35, \(\$600\) → $600
+    .replace(/\\\(\s*\\\$\s*(\d[\d,.]*)\s*\\\)/g, (_, num) => `$${num}`)
     .replace(/>\s*or\s*=/gi, "\\ge")
     .replace(/<\s*or\s*=/gi, "\\le")
     .replace(/(\d+)\s*degrees?/gi, "$1^\\circ");
