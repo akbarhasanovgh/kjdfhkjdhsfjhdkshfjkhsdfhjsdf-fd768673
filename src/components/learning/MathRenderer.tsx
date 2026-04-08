@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, CSSProperties } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
@@ -10,8 +10,65 @@ import "katex/dist/katex.min.css";
 // ─── Public Components ────────────────────────────────────────────
 
 export function MathRenderer({ text, className }: { text: string; className?: string }) {
-  const html = useMemo(() => renderPipeline(text), [text]);
+  const tableData = useMemo(() => isTableLike(text) ? parseXYTable(text) : null, [text]);
+  const html = useMemo(() => tableData ? "" : renderPipeline(text), [text, tableData]);
+
+  if (tableData) {
+    return <TableRenderer data={tableData} className={className} />;
+  }
+
   return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+// ─── Table Detection & Rendering ──────────────────────────────────
+
+function isTableLike(text: string): boolean {
+  const trimmed = text.trim();
+  return /^x\s+y\b/i.test(trimmed) && /\d/.test(trimmed) && trimmed.split(/\s+/).length >= 6;
+}
+
+function parseXYTable(text: string): { headers: string[]; rows: string[][] } | null {
+  const tokens = text.trim().split(/\s+/);
+  if (tokens.length < 6) return null;
+  const headers = tokens.slice(0, 2);
+  const values = tokens.slice(2);
+  const rows: string[][] = [];
+  for (let i = 0; i < values.length; i += 2) {
+    if (values[i + 1] !== undefined) {
+      rows.push([values[i], values[i + 1]]);
+    }
+  }
+  if (rows.length === 0) return null;
+  return { headers, rows };
+}
+
+const cellStyle: CSSProperties = {
+  border: "1px solid hsl(var(--border))",
+  padding: "8px 16px",
+  textAlign: "center",
+};
+
+function TableRenderer({ data, className }: { data: { headers: string[]; rows: string[][] }; className?: string }) {
+  return (
+    <table className={className} style={{ borderCollapse: "collapse", margin: "8px 0" }}>
+      <thead>
+        <tr>
+          {data.headers.map((h, i) => (
+            <th key={i} style={{ ...cellStyle, fontWeight: 700, background: "hsl(var(--muted))" }}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {data.rows.map((row, i) => (
+          <tr key={i}>
+            {row.map((cell, j) => (
+              <td key={j} style={cellStyle}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 export function MathBlock({ text, className }: { text: string; className?: string }) {
