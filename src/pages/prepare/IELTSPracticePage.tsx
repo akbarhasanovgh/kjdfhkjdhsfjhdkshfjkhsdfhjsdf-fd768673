@@ -271,70 +271,68 @@ function PracticeContent({
         </div>
       )}
 
-      {/* Tests List */}
+      {/* Tests List - filtered by section */}
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-none" />)}
         </div>
-      ) : !tests?.length ? (
-        <div className="border-2 border-dashed border-foreground/20 p-12 text-center">
-          <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
-          <h3 className="text-lg font-black uppercase mb-2">Hali testlar yo'q</h3>
-          <p className="text-sm text-muted-foreground">
-            Testlar admin tomonidan yaratiladi va tez orada qo'shiladi
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {tests.map((test: any, i: number) => {
-            const hasAttempted = attemptedTestIds.has(test.id);
-            return (
-              <motion.div
-                key={test.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.04 }}
-              >
-                <Link
-                  to={`/prepare/ielts/test/${test.id}`}
-                  className={cn(
-                    "flex items-center gap-4 p-4 border-2 border-foreground/10",
-                    "hover:border-foreground hover:bg-secondary/50 transition-all group"
-                  )}
+      ) : (() => {
+        const filteredTests = (tests || []).filter((t: any) => t.sections?.includes(section.key));
+        return !filteredTests.length ? (
+          <div className="border-2 border-dashed border-foreground/20 p-12 text-center">
+            <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
+            <h3 className="text-lg font-black uppercase mb-2">Hali testlar yo'q</h3>
+            <p className="text-sm text-muted-foreground">
+              {section.title} uchun testlar admin tomonidan yaratiladi va tez orada qo'shiladi
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {filteredTests.map((test: any, i: number) => {
+              const hasAttempted = attemptedTestIds.has(test.id);
+              return (
+                <motion.div
+                  key={test.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.04 }}
                 >
-                  <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center font-black text-lg shrink-0">
-                    {test.test_number}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
-                      {test.title}
-                    </h3>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
-                        {test.test_type === "academic" ? "Academic" : "General"}
-                      </Badge>
-                      <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
-                        {test.difficulty_level}
-                      </Badge>
-                      {test.target_band && (
-                        <span className="text-[10px] text-muted-foreground">
-                          Band {test.target_band}
-                        </span>
-                      )}
-                      {hasAttempted && (
-                        <Badge className="text-[10px] rounded-none px-1.5 py-0 bg-accent/10 text-accent border-accent/30">
-                          ✓ Yechilgan
-                        </Badge>
-                      )}
+                  <Link
+                    to={`/prepare/ielts/test/${test.id}`}
+                    className={cn(
+                      "flex items-center gap-4 p-4 border-2 border-foreground/10",
+                      "hover:border-foreground hover:bg-secondary/50 transition-all group"
+                    )}
+                  >
+                    <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center font-black text-lg shrink-0">
+                      {test.test_number}
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
-                </Link>
-              </motion.div>
-            );
-          })}
-        </div>
-      )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                        {test.title}
+                      </h3>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                          {test.test_type === "academic" ? "Academic" : "General"}
+                        </Badge>
+                        <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                          {test.difficulty_level}
+                        </Badge>
+                        {hasAttempted && (
+                          <Badge className="text-[10px] rounded-none px-1.5 py-0 bg-accent/10 text-accent border-accent/30">
+                            ✓ Yechilgan
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+        );
+      })()}
     </motion.div>
   );
 }
