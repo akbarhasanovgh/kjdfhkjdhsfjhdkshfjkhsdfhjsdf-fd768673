@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useSEO } from "@/hooks/useSEO";
+import { useBoardStore } from "@/stores/boardStore";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Play, ArrowLeft, Search, Clock, User, ChevronRight, Sparkles } from "lucide-react";
+import { BookOpen, Play, ArrowLeft, Search, Clock, User, ChevronRight, Sparkles, Layout } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LearningCourse {
