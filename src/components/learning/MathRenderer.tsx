@@ -122,6 +122,8 @@ function hardNormalize(text: string): string {
   return text
     .replace(/\\\\\(/g, "\\(")
     .replace(/\\\\\)/g, "\\)")
+    // Convert currency in LaTeX to plain text: \(\$35\) → $35, \(\$600\) → $600
+    .replace(/\\\(\s*\\\$\s*(\d[\d,.]*)\s*\\\)/g, (_, num) => `$${num}`)
     .replace(/>\s*or\s*=/gi, "\\ge")
     .replace(/<\s*or\s*=/gi, "\\le")
     .replace(/(\d+)\s*degrees?/gi, "$1^\\circ");
@@ -237,7 +239,7 @@ function parseBlocks(text: string): Block[] {
     // Inline: \(...\)
     { regex: /\\\(([\s\S]*?)\\\)/, display: false },
     // Inline: $...$ (careful with currency)
-    { regex: /(?<![\\$\d])\$(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
+    { regex: /(?<![\\$\d])\$(?!\d)(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
   ];
 
   while (remaining.length > 0) {
