@@ -75,6 +75,7 @@ const CATEGORY_OPTIONS = [
   { value: "Science", label: "Science" },
   { value: "Biology", label: "Biology" },
   { value: "SAT Prep", label: "SAT Prep" },
+  { value: "AP Prep", label: "AP Prep" },
   { value: "IELTS Prep", label: "IELTS Prep" },
   { value: "TOEFL Prep", label: "TOEFL Prep" },
   { value: "Essay Writing", label: "Essay Writing" },
