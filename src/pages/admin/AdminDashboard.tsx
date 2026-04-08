@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   const { items: learningCourses } = useAdminCrud<any>("learning_courses");
   const { items: mockTestResults } = useAdminCrud<any>("mock_test_results");
   const { items: blogPosts } = useAdminCrud<any>("blog_posts");
-  const { items: ieltsTests } = useAdminCrud<any>("ielts_practice_tests");
+  const { data: ieltsTests } = useIELTSTests();
   
   const { items: videos } = useAdminCrud<any>("videos");
   const { items: badges } = useAdminCrud<any>("badges");
