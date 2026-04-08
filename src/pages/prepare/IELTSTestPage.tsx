@@ -322,9 +322,7 @@ function ReadingSection({
         </div>
         <div className="p-4 sm:p-6 overflow-y-auto max-h-[600px]">
           <h3 className="text-base font-black mb-4">{passage.title}</h3>
-          <div className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
-            {passage.passage_text}
-          </div>
+          <RenderMarkdown text={passage.passage_text} className="text-sm leading-relaxed text-foreground/90" />
         </div>
       </div>
 
