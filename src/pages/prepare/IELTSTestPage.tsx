@@ -382,6 +382,42 @@ function QuestionCard({
   const qType = question.question_type;
 
   const renderInput = () => {
+    if (qType === "matching_headings") {
+      // Parse heading options from group_instruction (e.g. "i. Some heading\nii. Another heading")
+      const headingOptions: { value: string; text: string }[] = [];
+      if (question.group_instruction) {
+        const lines = question.group_instruction.split("\n");
+        for (const line of lines) {
+          const match = line.trim().match(/^([ivxlcdm]+)\.\s+(.+)$/i);
+          if (match) {
+            headingOptions.push({ value: match[1].toLowerCase(), text: `${match[1].toLowerCase()}. ${match[2]}` });
+          }
+        }
+      }
+      if (headingOptions.length > 0) {
+        return (
+          <select
+            value={answer}
+            onChange={(e) => !showResults && setAnswer(e.target.value)}
+            disabled={showResults}
+            className={cn(
+              "w-full px-3 py-2 text-sm border-2 bg-transparent focus:outline-none transition-colors appearance-none cursor-pointer",
+              showResults
+                ? isCorrect
+                  ? "border-green-500 bg-green-500/5"
+                  : "border-red-500 bg-red-500/5"
+                : "border-foreground/20 focus:border-foreground"
+            )}
+          >
+            <option value="">— Heading tanlang —</option>
+            {headingOptions.map((h) => (
+              <option key={h.value} value={h.value}>{h.text}</option>
+            ))}
+          </select>
+        );
+      }
+    }
+
     if (qType === "true_false_not_given" || qType === "yes_no_not_given") {
       const options = qType === "true_false_not_given"
         ? ["True", "False", "Not Given"]
