@@ -560,16 +560,41 @@ function ListeningSection({
         </div>
       </div>
 
-      <div className="space-y-3">
-        {section.questions?.map((q: any) => (
-          <QuestionCard
-            key={q.id}
-            question={q}
-            answer={answers[q.id] || ""}
-            setAnswer={(val) => setAnswer(q.id, val)}
-            showResults={showResults}
-          />
-        ))}
+      <div className="space-y-1">
+        {(() => {
+          const questions = section.questions || [];
+          const groups: { instruction: string | null; items: any[] }[] = [];
+          let lastInstruction: string | null = "__INIT__";
+          questions.forEach((q: any) => {
+            const gi = q.group_instruction || null;
+            if (gi !== lastInstruction) {
+              groups.push({ instruction: gi, items: [q] });
+              lastInstruction = gi;
+            } else {
+              groups[groups.length - 1].items.push(q);
+            }
+          });
+          return groups.map((group, gi) => (
+            <div key={gi}>
+              {group.instruction && (
+                <div className="bg-foreground/5 border-2 border-foreground/10 p-3 mb-1">
+                  <p className="text-[11px] text-foreground/80 font-bold uppercase leading-relaxed whitespace-pre-wrap">
+                    {group.instruction}
+                  </p>
+                </div>
+              )}
+              {group.items.map((q: any) => (
+                <QuestionCard
+                  key={q.id}
+                  question={{ ...q, group_instruction: null }}
+                  answer={answers[q.id] || ""}
+                  setAnswer={(val) => setAnswer(q.id, val)}
+                  showResults={showResults}
+                />
+              ))}
+            </div>
+          ));
+        })()}
       </div>
     </div>
   );
