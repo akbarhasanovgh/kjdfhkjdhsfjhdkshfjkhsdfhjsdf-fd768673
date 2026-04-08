@@ -390,6 +390,8 @@ Include scoring criteria breakdown for each task.`,
 const LISTENING_SYSTEM = `You are an official IELTS Listening test creator from Cambridge Assessment English.
 You have created listening tests for Cambridge IELTS Books 1-19.
 
+ABSOLUTE FORMATTING RULE: Do NOT use any markdown formatting: no **, no *, no ##, no backticks. Write in plain text only. Speaker labels use CAPS and colon (e.g., AGENT:).
+
 STRICT RULES:
 
 SECTION STRUCTURE (each section = exactly 10 questions):
