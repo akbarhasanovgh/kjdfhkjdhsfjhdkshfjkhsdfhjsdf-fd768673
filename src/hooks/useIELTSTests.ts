@@ -24,12 +24,13 @@ export function useIELTSTestDetail(testId?: string) {
     queryKey: ["ielts-test-detail", testId],
     queryFn: async () => {
       if (!testId) return null;
+      const sb = supabase as any;
       const [testRes, readingRes, writingRes, listeningRes, speakingRes] = await Promise.all([
-        supabase.from("ielts_practice_tests" as any).select("*").eq("id", testId).single(),
-        supabase.from("ielts_reading_passages" as any).select("*").eq("test_id", testId).order("passage_number"),
-        supabase.from("ielts_writing_tasks" as any).select("*").eq("test_id", testId).order("task_number"),
-        supabase.from("ielts_listening_sections" as any).select("*").eq("test_id", testId).order("section_number"),
-        supabase.from("ielts_speaking_parts" as any).select("*").eq("test_id", testId).order("part_number"),
+        sb.from("ielts_practice_tests").select("*").eq("id", testId).single(),
+        sb.from("ielts_reading_passages").select("*").eq("test_id", testId).order("passage_number"),
+        sb.from("ielts_writing_tasks").select("*").eq("test_id", testId).order("task_number"),
+        sb.from("ielts_listening_sections").select("*").eq("test_id", testId).order("section_number"),
+        sb.from("ielts_speaking_parts").select("*").eq("test_id", testId).order("part_number"),
       ]);
 
       // Fetch questions for reading passages
