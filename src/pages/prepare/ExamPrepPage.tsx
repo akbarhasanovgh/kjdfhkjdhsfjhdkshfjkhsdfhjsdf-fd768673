@@ -207,17 +207,22 @@ function LessonsList({
     "Geometry & Trigonometry": ["geometry", "trigonometry", "additional topics"],
   };
 
-  // General SAT courses shown in a dedicated "Umumiy" bucket per section
-  const generalSATTitles = ["sat kursi", "sat math", "digital sat math speedruns"];
+  const isMathSection = categoryName !== "Reading & Writing";
 
   const filteredCourses = courses?.filter((c) => {
     const title = c.title.toLowerCase();
     const keywords = sectionKeywords[categoryName];
     if (!keywords) return false;
-    // Skip general courses — they'd duplicate across sections
-    if (generalSATTitles.some((g) => title === g || title.includes("speedrun"))) return false;
+    // Show "SAT Math" by Organic Chemistry Tutor in every math section (deduplicated)
+    if (title === "sat math" && c.instructor === "The Organic Chemistry Tutor") {
+      return isMathSection;
+    }
+    // Skip other general courses to avoid duplicates
+    if (title.includes("speedrun") || title === "sat kursi") return false;
     return keywords.some((kw) => title.includes(kw));
-  });
+  })
+  // Deduplicate by title (keep first occurrence)
+  ?.filter((c, i, arr) => arr.findIndex((x) => x.title === c.title) === i);
 
   const activeVideo = courseVideos?.find((v) => v.id === activeVideoId) || courseVideos?.[0];
 
