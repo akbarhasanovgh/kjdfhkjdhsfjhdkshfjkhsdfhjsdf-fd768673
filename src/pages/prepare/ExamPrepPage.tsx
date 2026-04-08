@@ -166,6 +166,131 @@ function LessonsList({
   examType: string;
 }) {
   const { data: lessons, isLoading } = usePrepLessons(categoryId);
+  const [selectedCourse, setSelectedCourse] = useState<any>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+
+  // Fetch SAT courses for this section
+  const { data: courses } = useQuery({
+    queryKey: ["sat-section-courses", categoryName],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("learning_courses")
+        .select("*")
+        .eq("category", "SAT Prep")
+        .order("title");
+      if (error) throw error;
+      return data;
+    },
+    enabled: examType === "sat",
+  });
+
+  const { data: courseVideos } = useQuery({
+    queryKey: ["sat-course-videos", selectedCourse?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("learning_videos")
+        .select("*")
+        .eq("course_id", selectedCourse!.id)
+        .order("order_index", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selectedCourse,
+  });
+
+  // Map courses to SAT sections by keywords
+  const sectionKeywords: Record<string, string[]> = {
+    "Reading & Writing": ["reading", "writing"],
+    "Algebra": ["algebra", "heart of algebra"],
+    "Advanced Math": ["advanced math", "passport"],
+    "Problem Solving & Data": ["problem solving", "data analysis"],
+    "Geometry & Trigonometry": ["geometry", "trigonometry", "additional topics"],
+  };
+
+  const filteredCourses = courses?.filter((c) => {
+    const title = c.title.toLowerCase();
+    const keywords = sectionKeywords[categoryName];
+    if (!keywords) return false;
+    // Also include general SAT courses (kursi, speedruns, SAT Math for math sections)
+    if (categoryName !== "Reading & Writing" && (title === "sat math" || title.includes("speedrun"))) return true;
+    if (categoryName === "Reading & Writing" && title === "sat kursi") return false;
+    return keywords.some((kw) => title.includes(kw));
+  });
+
+  const activeVideo = courseVideos?.find((v) => v.id === activeVideoId) || courseVideos?.[0];
+
+  // Course player view
+  if (selectedCourse && courseVideos) {
+    return (
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <button
+          onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
+          className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Orqaga
+        </button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2">
+            {activeVideo && (
+              <div className="space-y-3">
+                <div className="aspect-video bg-foreground border-2 border-foreground overflow-hidden">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${activeVideo.youtube_video_id}`}
+                    title={activeVideo.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                </div>
+                <h3 className="text-sm font-black uppercase tracking-tight">{activeVideo.title}</h3>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-1">
+            <div className="border-2 border-foreground bg-card">
+              <div className="p-3 border-b-2 border-foreground bg-secondary">
+                <h3 className="text-xs font-black uppercase tracking-tight">
+                  Darslar ({courseVideos.length})
+                </h3>
+              </div>
+              <div className="max-h-[50vh] overflow-y-auto divide-y divide-border">
+                {courseVideos.map((video, i) => (
+                  <button
+                    key={video.id}
+                    onClick={() => setActiveVideoId(video.id)}
+                    className={cn(
+                      "w-full text-left p-3 flex items-start gap-3 transition-colors hover:bg-secondary",
+                      activeVideo?.id === video.id && "bg-accent/10 border-l-4 border-accent"
+                    )}
+                  >
+                    <span className={cn(
+                      "w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5",
+                      activeVideo?.id === video.id ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground"
+                    )}>
+                      {activeVideo?.id === video.id ? <Play className="h-3 w-3" /> : i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("text-xs font-bold truncate", activeVideo?.id === video.id && "text-accent")}>
+                        {video.title}
+                      </p>
+                      {video.duration && (
+                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <Clock className="h-3 w-3" />{video.duration}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -177,125 +302,166 @@ function LessonsList({
     );
   }
 
-  if (!lessons?.length) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="border-2 border-dashed border-foreground/20 p-12 text-center"
-      >
-        <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
-        <h3 className="text-lg font-black uppercase mb-2">Darslar tez kunda</h3>
-        <p className="text-sm text-muted-foreground">
-          {categoryName} uchun materiallar tayyorlanmoqda
-        </p>
-      </motion.div>
-    );
-  }
-
-  const completedCount = lessons.filter((l) => completedLessonIds.has(l.id)).length;
-  const progressPercent = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
+  const completedCount = lessons?.filter((l) => completedLessonIds.has(l.id)).length || 0;
+  const progressPercent = lessons?.length ? Math.round((completedCount / lessons.length) * 100) : 0;
 
   return (
     <div>
       {/* Progress bar */}
-      <div className="mb-6 border-2 border-foreground p-4">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-black uppercase tracking-wide">{categoryName}</h3>
-          <span className="text-xs font-bold text-muted-foreground">
-            {completedCount}/{lessons.length} dars
-          </span>
+      {lessons && lessons.length > 0 && (
+        <div className="mb-6 border-2 border-foreground p-4">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-black uppercase tracking-wide">{categoryName}</h3>
+            <span className="text-xs font-bold text-muted-foreground">
+              {completedCount}/{lessons.length} dars
+            </span>
+          </div>
+          <div className="h-2 bg-secondary border border-foreground/10">
+            <div
+              className="h-full bg-accent transition-all duration-500"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
         </div>
-        <div className="h-2 bg-secondary border border-foreground/10">
-          <div
-            className="h-full bg-accent transition-all duration-500"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
+      )}
 
       {/* Lessons list */}
-      <div className="space-y-2">
-        {lessons.map((lesson, i) => {
-          const isCompleted = completedLessonIds.has(lesson.id);
-          return (
-            <motion.div
-              key={lesson.id}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              <Link
-                to={`/prepare/${examType}/lesson/${lesson.id}`}
-                className={cn(
-                  "flex items-center gap-4 p-4 border-2",
-                  "transition-all duration-200 group",
-                  isCompleted
-                    ? "border-accent/50 bg-accent/5"
-                    : "border-foreground/10 hover:border-foreground hover:bg-secondary/50",
-                  !lesson.is_free && "opacity-70"
-                )}
+      {lessons && lessons.length > 0 && (
+        <div className="space-y-2 mb-8">
+          {lessons.map((lesson, i) => {
+            const isCompleted = completedLessonIds.has(lesson.id);
+            return (
+              <motion.div
+                key={lesson.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
               >
-                {/* Status icon */}
-                <div className="shrink-0">
-                  {isCompleted ? (
-                    <CheckCircle2 className="w-5 h-5 text-accent" />
-                  ) : !lesson.is_free ? (
-                    <Lock className="w-5 h-5 text-muted-foreground" />
-                  ) : (
-                    <Circle className="w-5 h-5 text-muted-foreground" />
+                <Link
+                  to={`/prepare/${examType}/lesson/${lesson.id}`}
+                  className={cn(
+                    "flex items-center gap-4 p-4 border-2",
+                    "transition-all duration-200 group",
+                    isCompleted
+                      ? "border-accent/50 bg-accent/5"
+                      : "border-foreground/10 hover:border-foreground hover:bg-secondary/50",
+                    !lesson.is_free && "opacity-70"
                   )}
-                </div>
-
-                {/* Lesson info */}
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-bold truncate group-hover:text-accent transition-colors">
-                    {lesson.title}
-                  </h4>
-                  <div className="flex items-center gap-2 mt-1">
-                    {lesson.content_type === "video" || lesson.content_type === "mixed" ? (
-                      <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
-                        <Play className="w-3 h-3 mr-1" />
-                        Video
-                      </Badge>
-                    ) : null}
-                    {lesson.content_type === "text" || lesson.content_type === "mixed" ? (
-                      <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
-                        <FileText className="w-3 h-3 mr-1" />
-                        Matn
-                      </Badge>
-                    ) : null}
-                    {lesson.difficulty && (
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          "text-[10px] rounded-none px-1.5 py-0",
-                          lesson.difficulty === "beginner" && "border-green-500/50 text-green-600",
-                          lesson.difficulty === "intermediate" && "border-yellow-500/50 text-yellow-600",
-                          lesson.difficulty === "advanced" && "border-red-500/50 text-red-600"
-                        )}
-                      >
-                        {lesson.difficulty === "beginner"
-                          ? "Boshlang'ich"
-                          : lesson.difficulty === "intermediate"
-                          ? "O'rta"
-                          : "Yuqori"}
-                      </Badge>
-                    )}
-                    {lesson.duration_minutes && (
-                      <span className="text-[10px] text-muted-foreground">
-                        {lesson.duration_minutes} daq
-                      </span>
+                >
+                  <div className="shrink-0">
+                    {isCompleted ? (
+                      <CheckCircle2 className="w-5 h-5 text-accent" />
+                    ) : !lesson.is_free ? (
+                      <Lock className="w-5 h-5 text-muted-foreground" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-muted-foreground" />
                     )}
                   </div>
-                </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-bold truncate group-hover:text-accent transition-colors">
+                      {lesson.title}
+                    </h4>
+                    <div className="flex items-center gap-2 mt-1">
+                      {lesson.content_type === "video" || lesson.content_type === "mixed" ? (
+                        <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                          <Play className="w-3 h-3 mr-1" />Video
+                        </Badge>
+                      ) : null}
+                      {lesson.content_type === "text" || lesson.content_type === "mixed" ? (
+                        <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                          <FileText className="w-3 h-3 mr-1" />Matn
+                        </Badge>
+                      ) : null}
+                      {lesson.difficulty && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[10px] rounded-none px-1.5 py-0",
+                            lesson.difficulty === "beginner" && "border-accent/50 text-accent",
+                            lesson.difficulty === "intermediate" && "border-primary/50 text-primary",
+                            lesson.difficulty === "advanced" && "border-destructive/50 text-destructive"
+                          )}
+                        >
+                          {lesson.difficulty === "beginner" ? "Boshlang'ich" : lesson.difficulty === "intermediate" ? "O'rta" : "Yuqori"}
+                        </Badge>
+                      )}
+                      {lesson.duration_minutes && (
+                        <span className="text-[10px] text-muted-foreground">{lesson.duration_minutes} daq</span>
+                      )}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity" />
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
 
-                <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            </motion.div>
-          );
-        })}
-      </div>
+      {/* SAT Courses for this section */}
+      {examType === "sat" && filteredCourses && filteredCourses.length > 0 && (
+        <div>
+          <div className="border-2 border-foreground p-4 mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-foreground text-background flex items-center justify-center shrink-0">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wide">Video kurslar</h3>
+                <p className="text-[10px] text-muted-foreground">{categoryName} bo'yicha YouTube kurslar</p>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {filteredCourses.map((course, i) => (
+              <motion.div
+                key={course.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.04 }}
+              >
+                <button
+                  onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
+                  className={cn(
+                    "w-full text-left flex items-center gap-4 p-4 border-2 border-foreground/10",
+                    "hover:border-foreground hover:bg-secondary/50 transition-all group"
+                  )}
+                >
+                  {course.thumbnail_url ? (
+                    <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
+                      <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
+                      <Play className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                      {course.title}
+                    </h4>
+                    {course.description && (
+                      <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
+                    )}
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Empty state when no lessons and no courses */}
+      {(!lessons || lessons.length === 0) && (!filteredCourses || filteredCourses.length === 0) && (
+        <div className="border-2 border-dashed border-foreground/20 p-12 text-center">
+          <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
+          <h3 className="text-lg font-black uppercase mb-2">Darslar tez kunda</h3>
+          <p className="text-sm text-muted-foreground">
+            {categoryName} uchun materiallar tayyorlanmoqda
+          </p>
+        </div>
+      )}
     </div>
   );
 }
