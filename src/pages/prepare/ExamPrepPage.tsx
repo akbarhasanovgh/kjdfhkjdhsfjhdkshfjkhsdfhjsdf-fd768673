@@ -169,19 +169,20 @@ function LessonsList({
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
-  // Fetch SAT courses for this section
+  // Fetch courses for this section (SAT or AP)
+  const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : null;
   const { data: courses } = useQuery({
-    queryKey: ["sat-section-courses", categoryName],
+    queryKey: ["prep-section-courses", courseCategory, categoryName],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("learning_courses")
         .select("*")
-        .eq("category", "SAT Prep")
+        .eq("category", courseCategory!)
         .order("title");
       if (error) throw error;
       return data;
     },
-    enabled: examType === "sat",
+    enabled: !!courseCategory,
   });
 
   const { data: courseVideos } = useQuery({
@@ -198,7 +199,17 @@ function LessonsList({
     enabled: !!selectedCourse,
   });
 
-  // Map courses to SAT sections by keywords
+  // AP section keywords mapping
+  const apSectionKeywords: Record<string, string[]> = {
+    "AP Human Geography": ["human geography"],
+    "AP World History": ["world history"],
+    "AP Chemistry": ["chemistry"],
+    "AP Macroeconomics": ["macroeconomics", "macro unit", "crash course economics"],
+    "AP Microeconomics": ["microeconomics", "micro unit"],
+    "AP Statistics": ["statistics"],
+  };
+
+  // SAT section keywords mapping
   const sectionKeywords: Record<string, string[]> = {
     "Reading & Writing": ["reading", "writing"],
     "Algebra": ["algebra", "heart of algebra"],
@@ -211,17 +222,23 @@ function LessonsList({
 
   const filteredCourses = courses?.filter((c) => {
     const title = c.title.toLowerCase();
+
+    if (examType === "ap") {
+      const keywords = apSectionKeywords[categoryName];
+      if (!keywords) return false;
+      return keywords.some((kw) => title.includes(kw));
+    }
+
+    // SAT logic
     const keywords = sectionKeywords[categoryName];
     if (!keywords) return false;
-    // Show "SAT Math" by Organic Chemistry Tutor in every math section (deduplicated)
+    const generalSATTitles = ["sat kursi", "sat math", "digital sat math speedruns"];
     if (title === "sat math" && c.instructor === "The Organic Chemistry Tutor") {
       return isMathSection;
     }
-    // Skip other general courses to avoid duplicates
-    if (title.includes("speedrun") || title === "sat kursi") return false;
+    if (generalSATTitles.some((g) => title === g || title.includes("speedrun"))) return false;
     return keywords.some((kw) => title.includes(kw));
   })
-  // Deduplicate by title (keep first occurrence)
   ?.filter((c, i, arr) => arr.findIndex((x) => x.title === c.title) === i);
 
   const activeVideo = courseVideos?.find((v) => v.id === activeVideoId) || courseVideos?.[0];
@@ -406,7 +423,7 @@ function LessonsList({
       )}
 
       {/* SAT Courses for this section */}
-      {examType === "sat" && filteredCourses && filteredCourses.length > 0 && (
+      {(examType === "sat" || examType === "ap") && filteredCourses && filteredCourses.length > 0 && (
         <div>
           <div className="border-2 border-foreground p-4 mb-4">
             <div className="flex items-center gap-3">
