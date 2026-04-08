@@ -29,6 +29,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'ophysics': { w: 600, h: 520 },
   'molviewer': { w: 520, h: 500 },
   'molview': { w: 580, h: 500 },
+  'course': { w: 480, h: 560 },
 };
 
 export type BoardTheme = 'light' | 'dark';
@@ -79,7 +80,7 @@ interface BoardState {
   getActivePages: () => BoardPage[];
   getActivePageIndex: () => number;
 
-  addWidget: (type: WidgetType) => void;
+  addWidget: (type: WidgetType, initialConfig?: Record<string, any>) => void;
   removeWidget: (id: string) => void;
   updateWidget: (id: string, updates: Partial<WidgetInstance>) => void;
   bringToFront: (id: string) => void;
@@ -320,14 +321,13 @@ export const useBoardStore = create<BoardState>()(
         return pages.findIndex(p => p.id === activePageId);
       },
 
-      addWidget: (type) => {
+      addWidget: (type, initialConfig) => {
         const { activeBoardId, activePageId, widgets, maxZIndex, pushUndo } = get();
         if (!activeBoardId) return;
         const existing = widgets.filter(w => w.boardId === activeBoardId);
         const defaults = WIDGET_DEFAULTS[type];
         const offset = existing.length * 30;
         
-        // Scale widget size to fit viewport on smaller screens
         const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
         const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
         const maxW = Math.max(280, vw - 40);
@@ -345,7 +345,7 @@ export const useBoardStore = create<BoardState>()(
           w,
           h,
           zIndex: maxZIndex + 1,
-          config: {},
+          config: initialConfig || {},
         };
         set(s => ({
           widgets: [...s.widgets, widget],

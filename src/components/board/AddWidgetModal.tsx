@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Calculator, Orbit, Hexagon } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Calculator, Orbit, Hexagon, Play } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -27,6 +27,7 @@ const WIDGETS: { type: WidgetType; icon: typeof Youtube; title: string; desc: st
   { type: 'ophysics', icon: Orbit, title: 'oPhysics', desc: 'Interaktiv fizika simulyatsiyalari' },
   { type: 'molviewer', icon: Hexagon, title: '3D Molekula', desc: '3D molekulyar vizualizatsiya' },
   { type: 'molview', icon: FlaskConical, title: 'MolView', desc: 'Molekula qurish va 3D ko\'rish' },
+  { type: 'course', icon: Play, title: 'Kurslar', desc: 'Video kurslarni o\'rganing' },
 ];
 
 interface AddWidgetModalProps {

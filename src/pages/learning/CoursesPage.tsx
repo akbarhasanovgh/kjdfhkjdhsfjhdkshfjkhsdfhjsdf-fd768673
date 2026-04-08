@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useSEO } from "@/hooks/useSEO";
+import { useBoardStore } from "@/stores/boardStore";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Play, ArrowLeft, Search, Clock, User, ChevronRight, Sparkles } from "lucide-react";
+import { BookOpen, Play, ArrowLeft, Search, Clock, User, ChevronRight, Sparkles, Layout } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LearningCourse {
@@ -34,10 +36,21 @@ interface LearningVideo {
 }
 
 export default function CoursesPage() {
+  const navigate = useNavigate();
+  const createBoard = useBoardStore(s => s.createBoard);
+  const setActiveBoard = useBoardStore(s => s.setActiveBoard);
+  const addWidget = useBoardStore(s => s.addWidget);
   const [selectedCourse, setSelectedCourse] = useState<LearningCourse | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
+
+  const handleOpenInDoska = (course: LearningCourse) => {
+    const boardId = createBoard(course.title);
+    setActiveBoard(boardId);
+    addWidget('course', { courseId: course.id });
+    navigate(`/learning/board/${boardId}`);
+  };
 
   useSEO({
     title: "Video kurslar – bepul online ta'lim",
@@ -108,12 +121,23 @@ export default function CoursesPage() {
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight">
                 {selectedCourse.title}
               </h1>
-              {selectedCourse.instructor && (
-                <p className="text-white/70 text-sm mt-1 flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5" />
-                  {selectedCourse.instructor}
-                </p>
-              )}
+              <div className="flex items-center gap-3 mt-2">
+                {selectedCourse.instructor && (
+                  <p className="text-white/70 text-sm flex items-center gap-1.5">
+                    <User className="h-3.5 w-3.5" />
+                    {selectedCourse.instructor}
+                  </p>
+                )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => handleOpenInDoska(selectedCourse)}
+                  className="ml-auto text-xs font-bold"
+                >
+                  <Layout className="h-3.5 w-3.5 mr-1.5" />
+                  Doskada ochish
+                </Button>
+              </div>
             </div>
           </div>
 
