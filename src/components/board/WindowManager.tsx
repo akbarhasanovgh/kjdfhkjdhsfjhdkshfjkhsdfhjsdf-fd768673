@@ -72,7 +72,7 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   // Ref-based stroke accumulation during drawing (avoids setState per point)
   const strokeRef = useRef<[number, number][]>([]);
   const pressureRef = useRef<number[]>([]);
-  const strokeFlushTimer = useRef<number>(0);
+  // (strokeFlushTimer removed — painting is now immediate for zero latency)
 
   // Native Canvas2D ref for zero-latency live stroke rendering
   const liveCanvasRef = useRef<HTMLCanvasElement>(null);
