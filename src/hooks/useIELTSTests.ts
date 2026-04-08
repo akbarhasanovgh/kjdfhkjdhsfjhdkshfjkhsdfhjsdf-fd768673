@@ -7,13 +7,33 @@ export function useIELTSTests() {
   return useQuery({
     queryKey: ["ielts-tests"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const sb = supabase as any;
+      const { data: tests, error } = await sb
         .from("ielts_practice_tests")
         .select("*")
         .eq("status", "ready")
         .order("test_number", { ascending: true });
       if (error) throw error;
-      return data as any[];
+
+      // Fetch section counts for each test
+      const enriched = await Promise.all(
+        (tests || []).map(async (t: any) => {
+          const [r, w, l, s] = await Promise.all([
+            sb.from("ielts_reading_passages").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+            sb.from("ielts_writing_tasks").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+            sb.from("ielts_listening_sections").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+            sb.from("ielts_speaking_parts").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+          ]);
+          const sections: string[] = [];
+          if (r.count > 0) sections.push("reading");
+          if (w.count > 0) sections.push("writing");
+          if (l.count > 0) sections.push("listening");
+          if (s.count > 0) sections.push("speaking");
+          return { ...t, sections };
+        })
+      );
+
+      return enriched as any[];
     },
     staleTime: 1000 * 60 * 10,
   });
@@ -33,7 +53,6 @@ export function useIELTSTestDetail(testId?: string) {
         sb.from("ielts_speaking_parts").select("*").eq("test_id", testId).order("part_number"),
       ]);
 
-      // Fetch questions for reading passages
       const readingPassages = readingRes.data || [];
       const passagesWithQuestions = await Promise.all(
         readingPassages.map(async (p: any) => {
@@ -46,7 +65,6 @@ export function useIELTSTestDetail(testId?: string) {
         })
       );
 
-      // Fetch questions for listening sections
       const listeningSections = listeningRes.data || [];
       const sectionsWithQuestions = await Promise.all(
         listeningSections.map(async (s: any) => {
@@ -69,6 +87,40 @@ export function useIELTSTestDetail(testId?: string) {
     },
     enabled: !!testId,
     staleTime: 1000 * 60 * 30,
+  });
+}
+
+export function useAllIELTSTests() {
+  return useQuery({
+    queryKey: ["ielts-tests-admin"],
+    queryFn: async () => {
+      const sb = supabase as any;
+      const { data, error } = await sb
+        .from("ielts_practice_tests")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+
+      const enriched = await Promise.all(
+        (data || []).map(async (t: any) => {
+          const [r, w, l, s] = await Promise.all([
+            sb.from("ielts_reading_passages").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+            sb.from("ielts_writing_tasks").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+            sb.from("ielts_listening_sections").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+            sb.from("ielts_speaking_parts").select("id", { count: "exact", head: true }).eq("test_id", t.id),
+          ]);
+          const sections: string[] = [];
+          if (r.count > 0) sections.push("reading");
+          if (w.count > 0) sections.push("writing");
+          if (l.count > 0) sections.push("listening");
+          if (s.count > 0) sections.push("speaking");
+          return { ...t, sections };
+        })
+      );
+
+      return enriched as any[];
+    },
+    staleTime: 1000 * 60 * 2,
   });
 }
 
@@ -101,6 +153,7 @@ export function useGenerateIELTSTest() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ielts-tests"] });
+      queryClient.invalidateQueries({ queryKey: ["ielts-tests-admin"] });
       toast.success("Yangi test yaratildi!");
     },
     onError: (e: Error) => {
