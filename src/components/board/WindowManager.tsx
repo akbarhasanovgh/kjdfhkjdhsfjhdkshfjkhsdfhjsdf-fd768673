@@ -434,17 +434,13 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   }, [screenToCanvas, paintLiveStrokeIncremental]);
 
   const handleDrawingPointerUp = useCallback(() => {
-    // Cancel any pending flush
-    if (strokeFlushTimer.current) {
-      cancelAnimationFrame(strokeFlushTimer.current);
-      strokeFlushTimer.current = 0;
-    }
     // Clear the live canvas
     const canvas = liveCanvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
+    lastPaintedIndex.current = 0;
     const finalStroke = strokeRef.current;
     const finalPressures = pressureRef.current;
     if (isDrawing.current && finalStroke.length > 1 && activeBoardId) {
