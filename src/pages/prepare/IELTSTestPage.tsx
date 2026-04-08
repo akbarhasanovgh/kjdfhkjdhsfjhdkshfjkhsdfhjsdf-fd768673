@@ -689,7 +689,7 @@ function SpeakingSection({ parts }: { parts: any[] }) {
           {part.cue_card && (
             <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-500/10 border-2 border-yellow-500/30">
               <p className="text-xs font-bold uppercase text-yellow-700 dark:text-yellow-500 mb-2">Cue Card</p>
-              <p className="text-sm whitespace-pre-wrap">{part.cue_card}</p>
+              <RenderMarkdown text={part.cue_card} className="text-sm" />
             </div>
           )}
 
