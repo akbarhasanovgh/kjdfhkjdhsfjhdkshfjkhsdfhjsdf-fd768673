@@ -77,12 +77,32 @@ function sanitize(text: string): string {
 function normalizeMath(text: string): string {
   let t = text;
 
-  // Fix ordinals OUTSIDE math delimiters: 1st → 1^{\text{st}}, 2nd, 3rd, 4th etc.
+  // ── Pre-cleanup: fix common CollegeBoard formatting artifacts ──
+
+  // Fix broken degree patterns: \(0^{\circ}s → proper degree, strip stray 's'
+  t = t.replace(/\\[(\[]\s*(\d+)\s*\^\{\\circ\}s?\s*\\[)\]]/g, (_, num) => `\\(${num}^{\\circ}\\)`);
+
+  // Fix "°F°F" or "° F° F" duplication → single °F
+  t = t.replace(/(°\s*F)\s*°\s*F/g, "$1");
+
+  // Remove stray "(circ)" or "( circ )" text artifacts
+  t = t.replace(/\(\s*circ\s*\)/gi, "");
+
+  // Fix "55.\(0^{\circ}..." → merge number with degree: "55.0°..."
+  // Pattern: number followed by .\( digit ^{\circ} \)
+  t = t.replace(/(\d+)\.\s*\\[(\[]\s*(\d+)\s*\^\{\\circ\}\s*(?:s\s*)?\\[)\]]/g, (_, whole, dec) => {
+    return `\\(${whole}.${dec}^{\\circ}\\)`;
+  });
+
+  // Fix "( ° F )" → °F
+  t = t.replace(/\(\s*°\s*F\s*\)/g, "°F");
+
+  // ── Ordinals ──
   t = t.replace(/(?<!\$)(?<!\\[(\[])\b(\d+)(st|nd|rd|th)\b/gi, (_, num, suffix) => {
     return `\\(${num}^{\\text{${suffix.toLowerCase()}}}\\)`;
   });
 
-  // Fix degree symbol patterns: 90° → 90^{\circ}
+  // ── Degree symbol: 90° → rendered ──
   t = t.replace(/(\d+)\s*°/g, (_, num) => `\\(${num}^{\\circ}\\)`);
 
   // Normalize coordinate text: "(3 comma 2)" → "(3, 2)"
@@ -96,10 +116,8 @@ function normalizeMath(text: string): string {
     return match;
   });
 
-  // Detect implicit math expressions (equations like "8x + 4y = 32") not yet in delimiters
-  // Only wrap standalone segments that look like algebraic expressions
+  // Detect implicit math expressions (equations like "8x + 4y = 32")
   t = t.replace(/(?<!\$)(?<!\\[(\[])(?:^|(?<=\n)|(?<=:\s)|(?<=\.\s)|(?<=,\s)|(?<=\)\s))(-?\d*[a-zA-Z](?:\s*[+\-]\s*\d*[a-zA-Z])*\s*=\s*-?\d+(?:\.\d+)?)(?!\$)(?!\\[)\]])/gm, (match) => {
-    // Extra safety: skip if it looks like plain English
     if (/^[A-Z][a-z]{2,}/.test(match.trim())) return match;
     return `\\(${match.trim()}\\)`;
   });
