@@ -7,8 +7,8 @@ export function useIELTSTests() {
   return useQuery({
     queryKey: ["ielts-tests"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ielts_practice_tests" as any)
+      const { data, error } = await (supabase as any)
+        .from("ielts_practice_tests")
         .select("*")
         .eq("status", "ready")
         .order("test_number", { ascending: true });
