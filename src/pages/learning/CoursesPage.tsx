@@ -36,10 +36,21 @@ interface LearningVideo {
 }
 
 export default function CoursesPage() {
+  const navigate = useNavigate();
+  const createBoard = useBoardStore(s => s.createBoard);
+  const setActiveBoard = useBoardStore(s => s.setActiveBoard);
+  const addWidget = useBoardStore(s => s.addWidget);
   const [selectedCourse, setSelectedCourse] = useState<LearningCourse | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
+
+  const handleOpenInDoska = (course: LearningCourse) => {
+    const boardId = createBoard(course.title);
+    setActiveBoard(boardId);
+    addWidget('course', { courseId: course.id });
+    navigate(`/learning/board/${boardId}`);
+  };
 
   useSEO({
     title: "Video kurslar – bepul online ta'lim",
