@@ -37,6 +37,7 @@ export default function CoursesPage() {
   const [selectedCourse, setSelectedCourse] = useState<LearningCourse | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
 
   useSEO({
     title: "Video kurslar – bepul online ta'lim",
@@ -70,10 +71,19 @@ export default function CoursesPage() {
     enabled: !!selectedCourse,
   });
 
-  const filteredCourses = courses?.filter(c =>
-    c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const categories = [
+    { key: "all", label: "Barchasi" },
+    { key: "IELTS Prep", label: "IELTS" },
+    { key: "SAT Prep", label: "SAT" },
+    { key: "Math", label: "Matematika" },
+  ];
+
+  const filteredCourses = courses?.filter(c => {
+    const matchesSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = activeCategory === "all" || c.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const activeVideo = videos?.find(v => v.id === activeVideoId) || videos?.[0];
 
@@ -227,7 +237,7 @@ export default function CoursesPage() {
         {/* Content */}
         <div className="p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto">
           {/* Search */}
-          <div className="relative mb-6">
+          <div className="relative mb-4">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Kurs qidirish..."
@@ -235,6 +245,24 @@ export default function CoursesPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 border-2 border-foreground h-11"
             />
+          </div>
+
+          {/* Category Filters */}
+          <div className="flex flex-wrap gap-2 mb-6">
+            {categories.map((cat) => (
+              <button
+                key={cat.key}
+                onClick={() => setActiveCategory(cat.key)}
+                className={cn(
+                  "px-4 py-2 text-xs font-black uppercase tracking-wide border-2 transition-all",
+                  activeCategory === cat.key
+                    ? "bg-foreground text-background border-foreground"
+                    : "border-foreground/20 hover:border-foreground hover:bg-secondary"
+                )}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
 
           {isLoading ? (
