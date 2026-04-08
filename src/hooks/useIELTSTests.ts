@@ -37,8 +37,8 @@ export function useIELTSTestDetail(testId?: string) {
       const readingPassages = readingRes.data || [];
       const passagesWithQuestions = await Promise.all(
         readingPassages.map(async (p: any) => {
-          const { data: questions } = await supabase
-            .from("ielts_reading_questions" as any)
+          const { data: questions } = await sb
+            .from("ielts_reading_questions")
             .select("*")
             .eq("passage_id", p.id)
             .order("question_number");
