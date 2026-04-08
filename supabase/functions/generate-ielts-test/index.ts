@@ -119,6 +119,11 @@ async function callAIStructured(prompt: string, systemPrompt: string, apiKey: st
 const READING_SYSTEM = `You are an official IELTS test writer with deep expertise in Cambridge IELTS standards.
 You have written tests for Cambridge IELTS Books 1-19 and the British Council.
 
+ABSOLUTE FORMATTING RULE:
+- Do NOT use any markdown formatting whatsoever: no **, no *, no ##, no backticks, no underscores for emphasis.
+- Write in PLAIN TEXT only. Use paragraph breaks for structure.
+- Paragraph labels like A, B, C should be on their own line before the paragraph text.
+
 STRICT RULES YOU MUST FOLLOW:
 
 PASSAGE QUALITY:
@@ -143,22 +148,32 @@ QUESTION QUALITY:
 
 DIFFICULTY: Band 7-9 level. Complex vocabulary, paraphrasing, inference-based reasoning required.`;
 
+// Real Cambridge IELTS-style topics (based on actual Cambridge IELTS Books 1-19 themes)
 const READING_TOPICS = [
-  "the neuroscience of bilingualism and its cognitive advantages",
-  "the evolution of sustainable urban planning in megacities",
-  "the role of microbiomes in human health and disease prevention",
-  "ancient hydraulic engineering and its influence on modern water systems",
-  "the psychology of collective decision-making in organizations",
-  "the impact of artificial light on nocturnal ecosystems",
-  "the history and science of fermentation across cultures",
-  "deep-sea mining: technological advances and environmental concerns",
-  "the cognitive effects of digital reading versus print media",
-  "the archaeology of ancient trade routes and cultural exchange",
-  "genetic modification in agriculture: promises and ethical dilemmas",
-  "the physics of sound and its applications in modern medicine",
-  "climate change adaptation strategies in coastal communities",
-  "the evolution of written language systems across civilizations",
-  "biomimicry: how nature inspires engineering innovation",
+  "the development of the London Underground railway system",
+  "how children acquire language skills in their early years",
+  "the effects of deforestation on indigenous communities",
+  "the history of glass-making and its modern applications",
+  "the decline of bee populations and its consequences for agriculture",
+  "how music affects the human brain and cognitive performance",
+  "the development of radar technology during World War II",
+  "the changing role of zoos in wildlife conservation",
+  "the psychology of risk-taking behaviour in adolescents",
+  "water management systems in ancient civilizations",
+  "the impact of tourism on traditional cultures and heritage sites",
+  "theories of intelligence and how they have changed over time",
+  "the origins and spread of writing systems across the world",
+  "renewable energy solutions for developing nations",
+  "the science of memory and techniques for improving recall",
+  "the social and economic effects of migration in modern societies",
+  "the challenges of preserving endangered languages",
+  "the development of antibiotics and the rise of drug resistance",
+  "how architecture reflects cultural identity and values",
+  "the exploration of Mars and its scientific significance",
+  "the relationship between diet and mental health",
+  "the role of play in childhood development across cultures",
+  "transport planning and urban congestion management",
+  "the history of timekeeping and the evolution of clocks",
 ];
 
 async function generateReading(supabase: any, testId: string, testType: string, difficulty: string, apiKey: string) {
@@ -272,6 +287,8 @@ CRITICAL:
 const WRITING_SYSTEM = `You are an official IELTS Writing examiner and test creator from Cambridge Assessment English.
 You have written and graded thousands of IELTS Writing tests.
 
+ABSOLUTE FORMATTING RULE: Do NOT use any markdown formatting: no **, no *, no ##, no backticks. Write in plain text only.
+
 STRICT RULES:
 
 TASK 1 (Academic):
@@ -372,6 +389,8 @@ Include scoring criteria breakdown for each task.`,
 
 const LISTENING_SYSTEM = `You are an official IELTS Listening test creator from Cambridge Assessment English.
 You have created listening tests for Cambridge IELTS Books 1-19.
+
+ABSOLUTE FORMATTING RULE: Do NOT use any markdown formatting: no **, no *, no ##, no backticks. Write in plain text only. Speaker labels use CAPS and colon (e.g., AGENT:).
 
 STRICT RULES:
 
@@ -529,7 +548,7 @@ QUESTION REQUIREMENTS (exactly 10 questions, numbered ${i * 10 + 1}-${i * 10 + 1
 
 const SPEAKING_SYSTEM = `You are an official IELTS Speaking examiner from Cambridge Assessment English.
 
-STRICT RULES:
+ABSOLUTE FORMATTING RULE: Do NOT use any markdown formatting: no **, no *, no ##, no backticks. Write in plain text only.
 
 PART 1 (Introduction & Interview, 4-5 minutes):
 - Choose 3 familiar topics (e.g., hometown, work/study, hobbies, food, weather, travel)

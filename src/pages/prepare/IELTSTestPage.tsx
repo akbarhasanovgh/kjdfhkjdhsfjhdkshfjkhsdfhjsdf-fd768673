@@ -12,6 +12,25 @@ import {
   ChevronLeft, ChevronRight, Clock, Check, AlertCircle,
   Eye, EyeOff, Send
 } from "lucide-react";
+import React from "react";
+
+/** Render basic markdown: **bold**, *italic*, and preserve line breaks */
+function RenderMarkdown({ text, className }: { text: string; className?: string }) {
+  if (!text) return null;
+  
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const elements = parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+
+  return <div className={cn("whitespace-pre-wrap", className)}>{elements}</div>;
+}
 
 type Section = "reading" | "writing" | "listening" | "speaking";
 
@@ -303,9 +322,7 @@ function ReadingSection({
         </div>
         <div className="p-4 sm:p-6 overflow-y-auto max-h-[600px]">
           <h3 className="text-base font-black mb-4">{passage.title}</h3>
-          <div className="text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
-            {passage.passage_text}
-          </div>
+          <RenderMarkdown text={passage.passage_text} className="text-sm leading-relaxed text-foreground/90" />
         </div>
       </div>
 
@@ -512,7 +529,7 @@ function ListeningSection({
           )}
           {showTranscript && (
             <div className="border-t border-foreground/10 pt-3 max-h-[300px] overflow-y-auto">
-              <p className="text-xs text-foreground/80 whitespace-pre-wrap leading-relaxed">{section.transcript}</p>
+              <RenderMarkdown text={section.transcript} className="text-xs text-foreground/80 leading-relaxed" />
             </div>
           )}
         </div>
@@ -581,7 +598,7 @@ function WritingSection({
           </div>
         </div>
         <div className="p-4">
-          <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{task.prompt}</p>
+          <RenderMarkdown text={task.prompt} className="text-sm text-foreground leading-relaxed" />
           {task.image_description && (
             <div className="mt-3 p-3 bg-secondary/50 border border-foreground/10">
               <p className="text-xs text-muted-foreground italic">{task.image_description}</p>
@@ -615,9 +632,7 @@ function WritingSection({
               Namuna javob (Band {task.sample_band_score})
             </span>
           </div>
-          <div className="p-4 text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">
-            {task.sample_answer}
-          </div>
+          <RenderMarkdown text={task.sample_answer} className="p-4 text-sm text-foreground/80 leading-relaxed" />
         </div>
       )}
 
@@ -674,7 +689,7 @@ function SpeakingSection({ parts }: { parts: any[] }) {
           {part.cue_card && (
             <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-500/10 border-2 border-yellow-500/30">
               <p className="text-xs font-bold uppercase text-yellow-700 dark:text-yellow-500 mb-2">Cue Card</p>
-              <p className="text-sm whitespace-pre-wrap">{part.cue_card}</p>
+              <RenderMarkdown text={part.cue_card} className="text-sm" />
             </div>
           )}
 
