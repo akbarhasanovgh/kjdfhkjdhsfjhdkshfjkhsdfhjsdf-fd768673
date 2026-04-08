@@ -38,7 +38,7 @@ export default function AdminDashboard() {
     universities: universities.data?.length || 0,
     courses: courses.data?.length || 0,
     learning_courses: learningCourses.data?.length || 0,
-    ielts_practice_tests: ieltsTests.data?.length || 0,
+    ielts_practice_tests: ieltsTests?.length || 0,
     mock_test_results: mockTestResults.data?.length || 0,
     blog_posts: blogPosts.data?.length || 0,
     
