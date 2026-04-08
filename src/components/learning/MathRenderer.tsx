@@ -10,21 +10,33 @@ import "katex/dist/katex.min.css";
 // ─── Public Components ────────────────────────────────────────────
 
 export function MathRenderer({ text, className }: { text: string; className?: string }) {
-  const tableData = useMemo(() => isTableLike(text) ? parseXYTable(text) : null, [text]);
-  const html = useMemo(() => tableData ? "" : renderPipeline(text), [text, tableData]);
+  const result = useMemo(() => {
+    if (!text) return { table: null, html: "" };
+    const tableMatch = extractTable(text);
+    if (tableMatch) {
+      const tableData = parseXYTable(tableMatch);
+      const cleanText = text.replace(tableMatch, "").trim();
+      const html = cleanText ? renderPipeline(cleanText) : "";
+      return { table: tableData, html };
+    }
+    return { table: null, html: renderPipeline(text) };
+  }, [text]);
 
-  if (tableData) {
-    return <TableRenderer data={tableData} className={className} />;
-  }
-
-  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <span className={className}>
+      {result.html && <span dangerouslySetInnerHTML={{ __html: result.html }} />}
+      {result.table && <TableRenderer data={result.table} />}
+    </span>
+  );
 }
 
 // ─── Table Detection & Rendering ──────────────────────────────────
 
-function isTableLike(text: string): boolean {
-  const trimmed = text.trim();
-  return /^x\s+y\b/i.test(trimmed) && /\d/.test(trimmed) && trimmed.split(/\s+/).length >= 6;
+function extractTable(text: string): string | null {
+  const match = text.match(/x\s+y[\s\S]+?(?=\n\n|$)/i);
+  if (!match) return null;
+  const tokens = match[0].trim().split(/\s+/);
+  return tokens.length >= 6 ? match[0] : null;
 }
 
 function parseXYTable(text: string): { headers: string[]; rows: string[][] } | null {
@@ -35,17 +47,21 @@ function parseXYTable(text: string): { headers: string[]; rows: string[][] } | n
   const rows: string[][] = [];
   for (let i = 0; i < values.length; i += 2) {
     if (values[i + 1] !== undefined) {
-      rows.push([values[i], values[i + 1]]);
+      rows.push([cleanCell(values[i]), cleanCell(values[i + 1])]);
     }
   }
   if (rows.length === 0) return null;
   return { headers, rows };
 }
 
+function cleanCell(cell: string): string {
+  return cell.replace(/\\\(/g, "").replace(/\\\)/g, "").trim();
+}
+
 const cellStyle: CSSProperties = {
   border: "1px solid hsl(var(--border))",
   padding: "8px 16px",
-  textAlign: "center",
+  textAlign: "center" as const,
 };
 
 function TableRenderer({ data, className }: { data: { headers: string[]; rows: string[][] }; className?: string }) {
