@@ -26,7 +26,7 @@ export default function AdminDashboard() {
   const { items: learningCourses } = useAdminCrud<any>("learning_courses");
   const { items: mockTestResults } = useAdminCrud<any>("mock_test_results");
   const { items: blogPosts } = useAdminCrud<any>("blog_posts");
-  
+  const { items: ieltsTests } = useAdminCrud<any>("ielts_practice_tests");
   
   const { items: videos } = useAdminCrud<any>("videos");
   const { items: badges } = useAdminCrud<any>("badges");
@@ -37,6 +37,7 @@ export default function AdminDashboard() {
     universities: universities.data?.length || 0,
     courses: courses.data?.length || 0,
     learning_courses: learningCourses.data?.length || 0,
+    ielts_practice_tests: ieltsTests.data?.length || 0,
     mock_test_results: mockTestResults.data?.length || 0,
     blog_posts: blogPosts.data?.length || 0,
     
