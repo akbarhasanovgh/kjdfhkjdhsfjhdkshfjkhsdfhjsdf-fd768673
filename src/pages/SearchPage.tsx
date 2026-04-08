@@ -164,14 +164,6 @@ export default function SearchPage() {
                   </CardContent>
                 </Card>
               </Link>
-              <Link to="/interactive/battle">
-                <Card className="hover:shadow-md transition-all hover:border-coral/50 cursor-pointer">
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <Swords className="h-5 w-5 text-coral" />
-                    <span>{t("search.satBattle")}</span>
-                  </CardContent>
-                </Card>
-              </Link>
             </motion.div>
           )}
         </AnimatePresence>
