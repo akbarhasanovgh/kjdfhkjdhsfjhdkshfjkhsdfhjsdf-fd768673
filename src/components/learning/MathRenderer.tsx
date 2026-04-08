@@ -237,7 +237,7 @@ function parseBlocks(text: string): Block[] {
     // Inline: \(...\)
     { regex: /\\\(([\s\S]*?)\\\)/, display: false },
     // Inline: $...$ (careful with currency)
-    { regex: /(?<![\\$\d])\$(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
+    { regex: /(?<![\\$\d])\$(?!\d)(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
   ];
 
   while (remaining.length > 0) {
