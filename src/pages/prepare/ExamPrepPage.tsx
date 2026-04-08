@@ -199,7 +199,17 @@ function LessonsList({
     enabled: !!selectedCourse,
   });
 
-  // Map courses to SAT sections by keywords
+  // AP section keywords mapping
+  const apSectionKeywords: Record<string, string[]> = {
+    "AP Human Geography": ["human geography"],
+    "AP World History": ["world history"],
+    "AP Chemistry": ["chemistry"],
+    "AP Macroeconomics": ["macroeconomics", "macro unit", "crash course economics"],
+    "AP Microeconomics": ["microeconomics", "micro unit"],
+    "AP Statistics": ["statistics"],
+  };
+
+  // SAT section keywords mapping
   const sectionKeywords: Record<string, string[]> = {
     "Reading & Writing": ["reading", "writing"],
     "Algebra": ["algebra", "heart of algebra"],
@@ -212,17 +222,23 @@ function LessonsList({
 
   const filteredCourses = courses?.filter((c) => {
     const title = c.title.toLowerCase();
+
+    if (examType === "ap") {
+      const keywords = apSectionKeywords[categoryName];
+      if (!keywords) return false;
+      return keywords.some((kw) => title.includes(kw));
+    }
+
+    // SAT logic
     const keywords = sectionKeywords[categoryName];
     if (!keywords) return false;
-    // Show "SAT Math" by Organic Chemistry Tutor in every math section (deduplicated)
+    const generalSATTitles = ["sat kursi", "sat math", "digital sat math speedruns"];
     if (title === "sat math" && c.instructor === "The Organic Chemistry Tutor") {
       return isMathSection;
     }
-    // Skip other general courses to avoid duplicates
-    if (title.includes("speedrun") || title === "sat kursi") return false;
+    if (generalSATTitles.some((g) => title === g || title.includes("speedrun"))) return false;
     return keywords.some((kw) => title.includes(kw));
   })
-  // Deduplicate by title (keep first occurrence)
   ?.filter((c, i, arr) => arr.findIndex((x) => x.title === c.title) === i);
 
   const activeVideo = courseVideos?.find((v) => v.id === activeVideoId) || courseVideos?.[0];
