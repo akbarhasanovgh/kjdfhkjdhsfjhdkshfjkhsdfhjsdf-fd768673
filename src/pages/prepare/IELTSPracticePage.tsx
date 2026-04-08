@@ -49,44 +49,28 @@ const learnSections = [
     title: "Reading Strategies",
     icon: BookOpen,
     description: "O'qish strategiyalari va texnikalari",
-    resources: [
-      { title: "Skimming va Scanning texnikasi", type: "lesson" },
-      { title: "Vaqtni boshqarish — 20 daqiqa qoidasi", type: "lesson" },
-      { title: "Savol turlariga yondashuv", type: "lesson" },
-    ],
+    resources: [],
   },
   {
     key: "listening",
     title: "Listening Skills",
     icon: Headphones,
     description: "Tinglash ko'nikmalari va usullari",
-    resources: [
-      { title: "Predictive listening texnikasi", type: "lesson" },
-      { title: "Spelling va raqamlarni yozish", type: "lesson" },
-      { title: "Signal so'zlarni tanish", type: "lesson" },
-    ],
+    resources: [],
   },
   {
     key: "writing",
     title: "Writing Mastery",
     icon: PenLine,
     description: "Yozish mahoratini oshirish",
-    resources: [
-      { title: "Band 7+ uchun vocabulary", type: "lesson" },
-      { title: "Task Achievement — nima baholanadi?", type: "lesson" },
-      { title: "Coherence va Cohesion qoidalari", type: "lesson" },
-    ],
+    resources: [],
   },
   {
     key: "speaking",
     title: "Speaking Confidence",
     icon: Mic,
     description: "Og'zaki nutqni rivojlantirish",
-    resources: [
-      { title: "Idiomatic expressions", type: "lesson" },
-      { title: "Filler words va ularni kamaytirish", type: "lesson" },
-      { title: "Complex sentences og'zaki nutqda", type: "lesson" },
-    ],
+    resources: [],
   },
 ];
 
