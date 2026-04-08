@@ -76,7 +76,7 @@ export default function ExamPrepPage() {
             </div>
             {examType === "ielts" && (
               <Link
-                to="/prepare/ielts/practice"
+                to="/prepare/ielts"
                 className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-background/20 border border-background/30 text-sm font-bold uppercase tracking-wide hover:bg-background/30 transition-colors"
               >
                 <BookOpen className="w-4 h-4" />

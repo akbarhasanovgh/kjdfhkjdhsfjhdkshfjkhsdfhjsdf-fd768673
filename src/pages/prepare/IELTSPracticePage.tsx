@@ -26,11 +26,11 @@ export default function IELTSPracticePage() {
         <div className="bg-foreground text-background">
           <div className="container mx-auto px-4 py-8 sm:py-12">
             <Link
-              to="/prepare/ielts"
+              to="/prepare"
               className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide opacity-70 hover:opacity-100 mb-4 transition-opacity"
             >
               <ArrowLeft className="w-4 h-4" />
-              IELTS Tayyorgarlik
+              Tayyorgarlik
             </Link>
 
             <div className="flex items-center gap-4 mb-4">

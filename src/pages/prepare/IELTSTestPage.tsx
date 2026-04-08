@@ -119,7 +119,7 @@ export default function IELTSTestPage() {
         <div className="container mx-auto px-4 py-12 text-center">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 opacity-30" />
           <h2 className="text-xl font-black uppercase mb-2">Test topilmadi</h2>
-          <Link to="/prepare/ielts/practice" className="text-primary underline text-sm">
+          <Link to="/prepare/ielts" className="text-primary underline text-sm">
             Ortga qaytish
           </Link>
         </div>
@@ -143,7 +143,7 @@ export default function IELTSTestPage() {
         <div className="sticky top-0 z-30 bg-foreground text-background border-b-2 border-foreground">
           <div className="container mx-auto px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Link to="/prepare/ielts/practice" className="hover:opacity-70 transition-opacity">
+              <Link to="/prepare/ielts" className="hover:opacity-70 transition-opacity">
                 <ArrowLeft className="w-4 h-4" />
               </Link>
               <span className="text-sm font-black uppercase tracking-wide">
