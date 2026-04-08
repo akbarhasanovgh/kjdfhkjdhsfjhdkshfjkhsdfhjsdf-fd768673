@@ -31,17 +31,33 @@ export function MathBlock({ text, className }: { text: string; className?: strin
   );
 }
 
+function sanitizeInput(text: string): string {
+  // Decode HTML entities
+  return text
+    .replace(/&#x27;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    // Remove HTML tags (spans, divs, etc.) but keep their text content
+    .replace(/<[^>]+>/g, "");
+}
+
 function renderMathInText(input: string): string {
   if (!input) return "";
 
+  // Sanitize first: remove HTML tags and decode entities
+  let text = sanitizeInput(input);
+
   // Replace *text* with <em>text</em> (markdown italic)
-  let text = input.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
   // Fix bare [ math ] blocks (no backslash before [) containing LaTeX commands
   text = text.replace(
     /(?<!\\)\[([^\[\]]*(?:\\[a-zA-Z]+|[_^{}\\])[^\[\]]*)\]/g,
     (match, math) => {
-      // Only convert if it looks like math (has LaTeX commands or math symbols)
       if (/\\[a-zA-Z]|[_^{}]/.test(math)) {
         return renderKatex(math, true);
       }
