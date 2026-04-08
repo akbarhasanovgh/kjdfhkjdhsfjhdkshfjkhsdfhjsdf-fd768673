@@ -548,7 +548,7 @@ QUESTION REQUIREMENTS (exactly 10 questions, numbered ${i * 10 + 1}-${i * 10 + 1
 
 const SPEAKING_SYSTEM = `You are an official IELTS Speaking examiner from Cambridge Assessment English.
 
-STRICT RULES:
+ABSOLUTE FORMATTING RULE: Do NOT use any markdown formatting: no **, no *, no ##, no backticks. Write in plain text only.
 
 PART 1 (Introduction & Interview, 4-5 minutes):
 - Choose 3 familiar topics (e.g., hometown, work/study, hobbies, food, weather, travel)
