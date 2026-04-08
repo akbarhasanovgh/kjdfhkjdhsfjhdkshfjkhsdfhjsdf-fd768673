@@ -551,6 +551,398 @@ export type Database = {
         }
         Relationships: []
       }
+      ielts_listening_questions: {
+        Row: {
+          correct_answer: string
+          created_at: string
+          explanation: string | null
+          group_instruction: string | null
+          id: string
+          options: Json | null
+          question_number: number
+          question_text: string
+          question_type: string
+          section_id: string
+        }
+        Insert: {
+          correct_answer: string
+          created_at?: string
+          explanation?: string | null
+          group_instruction?: string | null
+          id?: string
+          options?: Json | null
+          question_number: number
+          question_text: string
+          question_type: string
+          section_id: string
+        }
+        Update: {
+          correct_answer?: string
+          created_at?: string
+          explanation?: string | null
+          group_instruction?: string | null
+          id?: string
+          options?: Json | null
+          question_number?: number
+          question_text?: string
+          question_type?: string
+          section_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_listening_questions_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_listening_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ielts_listening_sections: {
+        Row: {
+          audio_url: string | null
+          context_description: string | null
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          section_number: number
+          speaker_count: number | null
+          test_id: string
+          title: string
+          transcript: string
+        }
+        Insert: {
+          audio_url?: string | null
+          context_description?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          section_number: number
+          speaker_count?: number | null
+          test_id: string
+          title: string
+          transcript: string
+        }
+        Update: {
+          audio_url?: string | null
+          context_description?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          section_number?: number
+          speaker_count?: number | null
+          test_id?: string
+          title?: string
+          transcript?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_listening_sections_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_practice_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ielts_practice_tests: {
+        Row: {
+          created_at: string
+          description: string | null
+          difficulty_level: string | null
+          id: string
+          status: string
+          target_band: number | null
+          test_number: number
+          test_type: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          difficulty_level?: string | null
+          id?: string
+          status?: string
+          target_band?: number | null
+          test_number: number
+          test_type?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          difficulty_level?: string | null
+          id?: string
+          status?: string
+          target_band?: number | null
+          test_number?: number
+          test_type?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ielts_reading_passages: {
+        Row: {
+          created_at: string
+          id: string
+          passage_number: number
+          passage_text: string
+          source_description: string | null
+          test_id: string
+          title: string
+          topic_category: string | null
+          word_count: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          passage_number: number
+          passage_text: string
+          source_description?: string | null
+          test_id: string
+          title: string
+          topic_category?: string | null
+          word_count?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          passage_number?: number
+          passage_text?: string
+          source_description?: string | null
+          test_id?: string
+          title?: string
+          topic_category?: string | null
+          word_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_reading_passages_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_practice_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ielts_reading_questions: {
+        Row: {
+          correct_answer: string
+          created_at: string
+          explanation: string | null
+          group_instruction: string | null
+          id: string
+          options: Json | null
+          passage_id: string
+          question_number: number
+          question_text: string
+          question_type: string
+        }
+        Insert: {
+          correct_answer: string
+          created_at?: string
+          explanation?: string | null
+          group_instruction?: string | null
+          id?: string
+          options?: Json | null
+          passage_id: string
+          question_number: number
+          question_text: string
+          question_type: string
+        }
+        Update: {
+          correct_answer?: string
+          created_at?: string
+          explanation?: string | null
+          group_instruction?: string | null
+          id?: string
+          options?: Json | null
+          passage_id?: string
+          question_number?: number
+          question_text?: string
+          question_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_reading_questions_passage_id_fkey"
+            columns: ["passage_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_reading_passages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ielts_speaking_parts: {
+        Row: {
+          created_at: string
+          cue_card: string | null
+          follow_up_questions: Json | null
+          id: string
+          part_number: number
+          preparation_time_seconds: number | null
+          questions: Json
+          test_id: string
+          time_limit_minutes: number | null
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          cue_card?: string | null
+          follow_up_questions?: Json | null
+          id?: string
+          part_number: number
+          preparation_time_seconds?: number | null
+          questions: Json
+          test_id: string
+          time_limit_minutes?: number | null
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          cue_card?: string | null
+          follow_up_questions?: Json | null
+          id?: string
+          part_number?: number
+          preparation_time_seconds?: number | null
+          questions?: Json
+          test_id?: string
+          time_limit_minutes?: number | null
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_speaking_parts_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_practice_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ielts_test_attempts: {
+        Row: {
+          answers: Json | null
+          completed_at: string | null
+          created_at: string
+          feedback: Json | null
+          id: string
+          listening_score: number | null
+          overall_score: number | null
+          reading_score: number | null
+          section: string
+          speaking_score: number | null
+          started_at: string
+          status: string
+          test_id: string
+          time_taken_seconds: number | null
+          user_id: string
+          writing_score: number | null
+        }
+        Insert: {
+          answers?: Json | null
+          completed_at?: string | null
+          created_at?: string
+          feedback?: Json | null
+          id?: string
+          listening_score?: number | null
+          overall_score?: number | null
+          reading_score?: number | null
+          section: string
+          speaking_score?: number | null
+          started_at?: string
+          status?: string
+          test_id: string
+          time_taken_seconds?: number | null
+          user_id: string
+          writing_score?: number | null
+        }
+        Update: {
+          answers?: Json | null
+          completed_at?: string | null
+          created_at?: string
+          feedback?: Json | null
+          id?: string
+          listening_score?: number | null
+          overall_score?: number | null
+          reading_score?: number | null
+          section?: string
+          speaking_score?: number | null
+          started_at?: string
+          status?: string
+          test_id?: string
+          time_taken_seconds?: number | null
+          user_id?: string
+          writing_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_test_attempts_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_practice_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ielts_writing_tasks: {
+        Row: {
+          created_at: string
+          id: string
+          image_data: Json | null
+          image_description: string | null
+          prompt: string
+          sample_answer: string | null
+          sample_band_score: number | null
+          scoring_criteria: Json | null
+          task_number: number
+          task_type: string
+          test_id: string
+          time_limit_minutes: number | null
+          word_limit: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_data?: Json | null
+          image_description?: string | null
+          prompt: string
+          sample_answer?: string | null
+          sample_band_score?: number | null
+          scoring_criteria?: Json | null
+          task_number: number
+          task_type: string
+          test_id: string
+          time_limit_minutes?: number | null
+          word_limit?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_data?: Json | null
+          image_description?: string | null
+          prompt?: string
+          sample_answer?: string | null
+          sample_band_score?: number | null
+          scoring_criteria?: Json | null
+          task_number?: number
+          task_type?: string
+          test_id?: string
+          time_limit_minutes?: number | null
+          word_limit?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ielts_writing_tasks_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "ielts_practice_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learning_courses: {
         Row: {
           category: string
