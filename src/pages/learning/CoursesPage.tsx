@@ -75,6 +75,7 @@ export default function CoursesPage() {
     { key: "all", label: "Barchasi" },
     { key: "IELTS Prep", label: "IELTS" },
     { key: "SAT Prep", label: "SAT" },
+    { key: "AP Prep", label: "AP" },
     { key: "Math", label: "Matematika" },
   ];
 
