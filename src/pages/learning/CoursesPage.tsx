@@ -237,7 +237,7 @@ export default function CoursesPage() {
         {/* Content */}
         <div className="p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto">
           {/* Search */}
-          <div className="relative mb-6">
+          <div className="relative mb-4">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Kurs qidirish..."
@@ -245,6 +245,24 @@ export default function CoursesPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 border-2 border-foreground h-11"
             />
+          </div>
+
+          {/* Category Filters */}
+          <div className="flex flex-wrap gap-2 mb-6">
+            {categories.map((cat) => (
+              <button
+                key={cat.key}
+                onClick={() => setActiveCategory(cat.key)}
+                className={cn(
+                  "px-4 py-2 text-xs font-black uppercase tracking-wide border-2 transition-all",
+                  activeCategory === cat.key
+                    ? "bg-foreground text-background border-foreground"
+                    : "border-foreground/20 hover:border-foreground hover:bg-secondary"
+                )}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
 
           {isLoading ? (
