@@ -71,10 +71,19 @@ export default function CoursesPage() {
     enabled: !!selectedCourse,
   });
 
-  const filteredCourses = courses?.filter(c =>
-    c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const categories = [
+    { key: "all", label: "Barchasi" },
+    { key: "IELTS Prep", label: "IELTS" },
+    { key: "SAT Prep", label: "SAT" },
+    { key: "Math", label: "Matematika" },
+  ];
+
+  const filteredCourses = courses?.filter(c => {
+    const matchesSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = activeCategory === "all" || c.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const activeVideo = videos?.find(v => v.id === activeVideoId) || videos?.[0];
 
