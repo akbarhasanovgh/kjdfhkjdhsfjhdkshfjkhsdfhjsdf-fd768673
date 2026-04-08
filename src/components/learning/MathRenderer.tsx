@@ -110,9 +110,21 @@ export function MathBlock({ text, className }: { text: string; className?: strin
 function renderPipeline(input: string): string {
   if (!input) return "";
   const sanitized = sanitize(input);
-  const normalized = normalizeMath(sanitized);
+  const hardNorm = hardNormalize(sanitized);
+  const normalized = normalizeMath(hardNorm);
   const blocks = parseBlocks(normalized);
   return blocks.map(renderBlock).join("");
+}
+
+// ─── Step 0: Hard Normalization ───────────────────────────────────
+
+function hardNormalize(text: string): string {
+  return text
+    .replace(/\\\\\(/g, "\\(")
+    .replace(/\\\\\)/g, "\\)")
+    .replace(/>\s*or\s*=/gi, "\\ge")
+    .replace(/<\s*or\s*=/gi, "\\le")
+    .replace(/(\d+)\s*degrees?/gi, "$1^\\circ");
 }
 
 // ─── Step 1: Sanitize ─────────────────────────────────────────────
