@@ -50,8 +50,8 @@ export function useIELTSTestDetail(testId?: string) {
       const listeningSections = listeningRes.data || [];
       const sectionsWithQuestions = await Promise.all(
         listeningSections.map(async (s: any) => {
-          const { data: questions } = await supabase
-            .from("ielts_listening_questions" as any)
+          const { data: questions } = await sb
+            .from("ielts_listening_questions")
             .select("*")
             .eq("section_id", s.id)
             .order("question_number");
