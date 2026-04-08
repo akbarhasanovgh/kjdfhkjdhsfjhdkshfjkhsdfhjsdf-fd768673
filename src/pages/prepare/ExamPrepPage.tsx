@@ -77,6 +77,16 @@ export default function ExamPrepPage() {
                 </p>
               </div>
             </div>
+
+            {/* Practice Button for SAT */}
+            {examType === "sat" && (
+              <Link to="/learning/mock-tests" className="mt-4 inline-block">
+                <Button className="bg-background text-foreground hover:bg-background/90 font-black uppercase text-xs tracking-wide gap-2">
+                  <Pencil className="w-4 h-4" />
+                  Practice — Testlar yechish
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
 
