@@ -111,8 +111,8 @@ function renderPipeline(input: string): string {
   if (!input) return "";
   const sanitized = sanitize(input);
   const hardNorm = hardNormalize(sanitized);
-  const normalized = normalizeMath(hardNorm);
-  const blocks = parseBlocks(normalized);
+  // Parse blocks FIRST, then normalize only inside math blocks
+  const blocks = parseBlocks(hardNorm);
   return blocks.map(renderBlock).join("");
 }
 
