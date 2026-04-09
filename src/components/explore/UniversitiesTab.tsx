@@ -112,26 +112,26 @@ export default function UniversitiesTab() {
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const handleGetRoadmap = useCallback((universityName: string) => {
-    const systemPrompt = `I want a comprehensive and highly detailed roadmap to get accepted into ${universityName}. Based on my complete profile information (including my country, grade, field of interest, test scores, target countries, and current extracurriculars), please provide:
+    const systemPrompt = `Men ${universityName} universitetiga qabul qilinish uchun batafsil va to'liq yo'l xaritasini xohlayman. Mening profil ma'lumotlarim (mamlakat, sinf, qiziqish sohasi, test ballari, maqsadli mamlakatlar va hozirgi faoliyatlarim) asosida quyidagilarni taqdim et:
 
-1. UNIVERSITY OVERVIEW: Key facts about ${universityName} including acceptance rate, what they look for in applicants, and unique aspects of their admissions process.
+1. UNIVERSITET HAQIDA: ${universityName} haqida asosiy ma'lumotlar — qabul foizi, ular talabgorlardan nimani kutadi, qabul jarayonining o'ziga xos tomonlari.
 
-2. TIMELINE & MILESTONES: A detailed month-by-month or semester-by-semester action plan from now until application deadline, with specific tasks and deadlines.
+2. VAQT JADVALI VA BOSQICHLAR: Hozirdan ariza muddatigacha bo'lgan batafsil oy-oylik yoki semestr-semestrlik harakat rejasi, aniq vazifalar va muddatlar bilan.
 
-3. ACADEMIC PREPARATION: What courses, GPA targets, and standardized test scores I should aim for specifically for ${universityName}.
+3. AKADEMIK TAYYORGARLIK: ${universityName} uchun qanday kurslar, GPA maqsadlari va standartlashtirilgan test ballari kerakligi.
 
-4. EXTRACURRICULAR STRATEGY: Based on the extracurricular ideas database, suggest 3-5 UNIQUE and IMPACTFUL activities that would make my application stand out for ${universityName}. These should be creative, achievable, and directly relevant to my field of interest. Explain WHY each activity would impress admissions officers.
+4. FAOLIYATLAR STRATEGIYASI: Mening qiziqish soham uchun ${universityName}ga arizamni ajralib turishi uchun 3-5 ta NOYOB va TA'SIRLI faoliyatlarni tavsiya et. Har bir faoliyat nima uchun qabul komissiyasini hayratga solishini tushuntir.
 
-5. APPLICATION COMPONENTS: Tips for essays, recommendation letters, and interviews specific to ${universityName}.
+5. ARIZA KOMPONENTLARI: ${universityName} uchun insho, tavsiya xatlari va intervyu bo'yicha maslahatlar.
 
-6. WEEKLY ACTION ITEMS: Practical weekly habits and tasks I should adopt starting today.
+6. HAFTALIK VAZIFALAR: Bugundan boshlab bajariladigan amaliy haftalik odatlar va vazifalar.
 
-Make this roadmap realistic, personalized to my profile, and genuinely helpful. Be specific with names, resources, and actionable steps rather than generic advice.
+Bu yo'l xaritasini real, mening profilimga moslashtirilgan va chindan ham foydali qil. Umumiy maslahatlar o'rniga aniq nomlar, resurslar va amaliy qadamlarni ko'rsat.
 
-CRITICAL INSTRUCTION FOR CONVERSATION FLOW:
-After providing the roadmap, you MUST end your response by expressing genuine excitement and motivation to continue helping! Say something warm like "I'm really excited to help you on this journey to ${universityName}!" Then ask 2-3 engaging follow-up questions to personalize the roadmap further.`;
+MUHIM KO'RSATMA:
+Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yordam berishdan juda xursandman!" kabi iliq so'zlar bilan tugat. Keyin yo'l xaritasini yanada shaxsiylashtirish uchun 2-3 ta qiziqarli savol ber.`;
 
-    const displayMessage = `Create a personalized roadmap for ${universityName}`;
+    const displayMessage = `${universityName} uchun shaxsiy yo'l xaritasi yaratish`;
     navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
   }, [navigate]);
 
