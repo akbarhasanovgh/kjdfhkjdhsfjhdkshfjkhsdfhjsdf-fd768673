@@ -76,6 +76,12 @@ export default function AuthPage() {
           return;
         }
 
+        if (isDisposableEmail(email)) {
+          toast.error("Vaqtinchalik email xizmatlari qabul qilinmaydi. Iltimos, haqiqiy email manzilingizni kiriting.");
+          setLoading(false);
+          return;
+        }
+
         const checkRes = await supabase.functions.invoke("send-verification-email", {
           body: { action: "check-email", email },
         });
