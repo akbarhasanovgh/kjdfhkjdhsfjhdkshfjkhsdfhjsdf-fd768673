@@ -4,86 +4,173 @@ import "katex/dist/katex.min.css";
 
 /**
  * Production-grade math rendering engine for CollegeBoard SAT questions.
- * Pipeline: Raw Input → Sanitize → Normalize → Parse Blocks → Render
+ * Pipeline: Raw Input → Sanitize → Hard Normalize → Split Inline Tables → Detect Blocks → Render
  */
 
 // ─── Public Components ────────────────────────────────────────────
 
+type ContentBlock =
+  | { type: "text"; value: string }
+  | { type: "table"; value: string };
+
 export function MathRenderer({ text, className }: { text: string; className?: string }) {
-  const result = useMemo(() => {
-    if (!text) return { table: null, html: "" };
-    const tableMatch = extractTable(text);
-    if (tableMatch && isValidTable(tableMatch)) {
-      const tableData = parseXYTable(tableMatch);
-      const cleanText = text.replace(tableMatch, "").trim();
-      const html = cleanText ? renderPipeline(cleanText) : "";
-      return { table: tableData, html };
-    }
-    return { table: null, html: renderPipeline(text) };
+  const blocks = useMemo(() => {
+    if (!text) return [];
+    const sanitized = sanitize(text);
+    const hardNorm = hardNormalize(sanitized);
+    const parts = splitInlineTable(hardNorm);
+    return detectBlocks(parts);
   }, [text]);
+
+  if (blocks.length === 0) return null;
 
   return (
     <span className={className}>
-      {result.html && <span dangerouslySetInnerHTML={{ __html: result.html }} />}
-      {result.table && <TableRenderer data={result.table} />}
+      {blocks.map((block, i) => {
+        if (block.type === "table") {
+          const tableData = parseXYTable(block.value);
+          return tableData ? <TableRenderer key={i} data={tableData} /> : null;
+        }
+        // Text block → math pipeline
+        const html = renderMathPipeline(block.value);
+        return html ? <span key={i} dangerouslySetInnerHTML={{ __html: html }} /> : null;
+      })}
     </span>
   );
 }
 
-// ─── Table Detection & Rendering ──────────────────────────────────
+export function MathBlock({ text, className }: { text: string; className?: string }) {
+  if (!text) return null;
+  const lines = text.split("\n").filter(l => l.trim());
+  if (lines.length <= 1) {
+    return <MathRenderer text={text} className={className} />;
+  }
+  return (
+    <span className={className}>
+      {lines.map((line, i) => (
+        <span key={i}>
+          <MathRenderer text={line} />
+          {i < lines.length - 1 && <br />}
+        </span>
+      ))}
+    </span>
+  );
+}
 
-function extractTable(text: string): string | null {
-  // Only match lines that start with "x y" header followed by numeric data
-  const lines = text.split("\n");
-  const tableLines: string[] = [];
+// ─── Block Detection ──────────────────────────────────────────────
 
-  for (const line of lines) {
-    const trimmed = line.trim();
-    // Header line: "x y" or "x  y"
-    if (/^x\s+y\s*$/i.test(trimmed) && tableLines.length === 0) {
-      tableLines.push(trimmed);
+function isInlineTableData(text: string): boolean {
+  return /\bx\s+y(?:\s+-?\d+(?:\.\d+)?){4,}/i.test(text);
+}
+
+function isMultiLineTableStart(line: string): boolean {
+  return /^x\s+y\s*$/i.test(line.trim());
+}
+
+function isNumericPairLine(line: string): boolean {
+  return /^-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?$/.test(line.trim());
+}
+
+/** Split text that contains inline table data like "x y 18 130 23 160 26 178 For line h..." */
+function splitInlineTable(text: string): string[] {
+  const match = text.match(/\bx\s+y(?:\s+-?\d+(?:\.\d+)?){4,}/i);
+  if (!match || match.index === undefined) return [text];
+
+  const parts: string[] = [];
+  const before = text.slice(0, match.index).trim();
+  const after = text.slice(match.index + match[0].length).trim();
+
+  if (before) parts.push(before);
+  parts.push(match[0]);
+  if (after) parts.push(after);
+
+  return parts;
+}
+
+/** Detect blocks from split parts, handling multi-line table format too */
+function detectBlocks(parts: string[]): ContentBlock[] {
+  const blocks: ContentBlock[] = [];
+
+  for (const part of parts) {
+    if (isInlineTableData(part) && /^\s*x\s+y/i.test(part)) {
+      blocks.push({ type: "table", value: part });
       continue;
     }
-    // Numeric row after header: "-2 5" or "3 -10"
-    if (tableLines.length > 0 && /^-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?$/.test(trimmed)) {
-      tableLines.push(trimmed);
-      continue;
+
+    // Check for multi-line table (x y header + numeric rows)
+    const lines = part.split("\n");
+    let tableLines: string[] = [];
+    let textBefore: string[] = [];
+    let textAfter: string[] = [];
+    let inTable = false;
+    let tableEnded = false;
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      if (!inTable && !tableEnded && isMultiLineTableStart(trimmed) && tableLines.length === 0) {
+        inTable = true;
+        tableLines.push(trimmed);
+      } else if (inTable && isNumericPairLine(trimmed)) {
+        tableLines.push(trimmed);
+      } else if (inTable) {
+        inTable = false;
+        tableEnded = true;
+        textAfter.push(trimmed);
+      } else if (tableEnded) {
+        textAfter.push(trimmed);
+      } else {
+        textBefore.push(trimmed);
+      }
     }
-    // If we started collecting but hit a non-matching line, stop
-    if (tableLines.length > 0) break;
+
+    // Need header + at least 2 data rows for valid table
+    const hasValidTable = tableLines.length >= 3;
+
+    if (textBefore.length > 0) {
+      blocks.push({ type: "text", value: textBefore.join(" ") });
+    }
+    if (hasValidTable) {
+      blocks.push({ type: "table", value: tableLines.join("\n") });
+    } else if (tableLines.length > 0) {
+      // Not enough rows, treat as text
+      blocks.push({ type: "text", value: tableLines.join(" ") });
+    }
+    if (textAfter.length > 0) {
+      blocks.push({ type: "text", value: textAfter.join(" ") });
+    }
+
+    // If no table found and no lines split, push as text
+    if (!hasValidTable && tableLines.length === 0 && textBefore.length === 0 && textAfter.length === 0) {
+      blocks.push({ type: "text", value: part });
+    }
   }
 
-  // Need header + at least 2 data rows
-  if (tableLines.length < 3) return null;
-  return tableLines.join("\n");
+  return blocks;
 }
 
-function isValidTable(text: string): boolean {
-  const lines = text.trim().split("\n");
-  if (lines.length < 3) return false;
-  // First line must be header
-  if (!/^x\s+y$/i.test(lines[0].trim())) return false;
-  // Rest must be numeric pairs
-  return lines.slice(1).every(l => /^-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?$/.test(l.trim()));
-}
+// ─── Table Parsing & Rendering ────────────────────────────────────
 
 function parseXYTable(text: string): { headers: string[]; rows: string[][] } | null {
-  const lines = text.trim().split("\n");
-  if (lines.length < 3) return null;
-  const headers = lines[0].trim().split(/\s+/);
+  // Handle inline format: "x y 18 130 23 160"
+  const tokens = text.trim().split(/\s+/);
+  if (tokens.length < 6) return null;
+
+  if (!/^x$/i.test(tokens[0]) || !/^y$/i.test(tokens[1])) return null;
+
+  const headers = [tokens[0], tokens[1]];
+  const values = tokens.slice(2);
   const rows: string[][] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cells = lines[i].trim().split(/\s+/);
-    if (cells.length === 2) {
-      rows.push([cleanCell(cells[0]), cleanCell(cells[1])]);
+
+  for (let i = 0; i < values.length - 1; i += 2) {
+    if (/^-?\d+(?:\.\d+)?$/.test(values[i]) && /^-?\d+(?:\.\d+)?$/.test(values[i + 1])) {
+      rows.push([values[i], values[i + 1]]);
     }
   }
-  if (rows.length === 0) return null;
-  return { headers, rows };
-}
 
-function cleanCell(cell: string): string {
-  return cell.replace(/\\\(/g, "").replace(/\\\)/g, "").trim();
+  if (rows.length < 2) return null;
+  return { headers, rows };
 }
 
 const cellStyle: CSSProperties = {
@@ -115,53 +202,18 @@ function TableRenderer({ data, className }: { data: { headers: string[]; rows: s
   );
 }
 
-export function MathBlock({ text, className }: { text: string; className?: string }) {
-  if (!text) return null;
-  const lines = text.split("\n").filter(l => l.trim());
-  if (lines.length <= 1) {
-    return <MathRenderer text={text} className={className} />;
-  }
-  return (
-    <span className={className}>
-      {lines.map((line, i) => (
-        <span key={i}>
-          <MathRenderer text={line} />
-          {i < lines.length - 1 && <br />}
-        </span>
-      ))}
-    </span>
-  );
-}
+// ─── Math Rendering Pipeline ──────────────────────────────────────
 
-// ─── Pipeline ─────────────────────────────────────────────────────
-
-function renderPipeline(input: string): string {
+function renderMathPipeline(input: string): string {
   if (!input) return "";
-  const sanitized = sanitize(input);
-  const hardNorm = hardNormalize(sanitized);
-  // Parse blocks FIRST, then normalize only inside math blocks
-  const blocks = parseBlocks(hardNorm);
-  return blocks.map(renderBlock).join("");
+  const blocks = parseMathBlocks(input);
+  return blocks.map(renderMathBlock).join("");
 }
 
-// ─── Step 0: Hard Normalization ───────────────────────────────────
-
-function hardNormalize(text: string): string {
-  return text
-    .replace(/\\\\\(/g, "\\(")
-    .replace(/\\\\\)/g, "\\)")
-    // Convert currency in LaTeX to plain text: \(\$35\) → $35, \(\$600\) → $600
-    .replace(/\\\(\s*\\\$\s*(\d[\d,.]*)\s*\\\)/g, (_, num) => `$${num}`)
-    .replace(/>\s*or\s*=/gi, "\\ge")
-    .replace(/<\s*or\s*=/gi, "\\le")
-    .replace(/(\d+)\s*degrees?/gi, "$1^\\circ");
-}
-
-// ─── Step 1: Sanitize ─────────────────────────────────────────────
+// ─── Sanitize ─────────────────────────────────────────────────────
 
 function sanitize(text: string): string {
   return text
-    // Decode all HTML entities
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
     .replace(/&quot;/g, '"')
@@ -179,59 +231,57 @@ function sanitize(text: string): string {
     .replace(/&divide;/g, "\u00F7")
     .replace(/&plusmn;/g, "\u00B1")
     .replace(/&deg;/g, "\u00B0")
-    // Strip ALL HTML tags, keep text content
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
-    // Normalize whitespace (but keep newlines)
     .replace(/[ \t]+/g, " ")
     .trim();
 }
 
-// ─── Step 2: Normalize math patterns ──────────────────────────────
+// ─── Hard Normalization ───────────────────────────────────────────
+
+function hardNormalize(text: string): string {
+  return text
+    .replace(/\\\\\(/g, "\\(")
+    .replace(/\\\\\)/g, "\\)")
+    .replace(/\\\(\s*\\\$\s*(\d[\d,.]*)\s*\\\)/g, (_, num) => `$${num}`)
+    .replace(/>\s*or\s*=/gi, "\\ge")
+    .replace(/<\s*or\s*=/gi, "\\le")
+    .replace(/(\d+)\s*degrees?/gi, "$1^\\circ");
+}
+
+// ─── Normalize math patterns (applied to text blocks only) ────────
 
 function normalizeMath(text: string): string {
   let t = text;
 
-  // ── Pre-cleanup: fix common CollegeBoard formatting artifacts ──
-
-  // Fix broken degree patterns: \(0^{\circ}s → proper degree, strip stray 's'
   t = t.replace(/\\[(\[]\s*(\d+)\s*\^\{\\circ\}s?\s*\\[)\]]/g, (_, num) => `\\(${num}^{\\circ}\\)`);
-
-  // Fix "°F°F" or "° F° F" duplication → single °F
   t = t.replace(/(°\s*F)\s*°\s*F/g, "$1");
-
-  // Remove stray "(circ)" or "( circ )" text artifacts
   t = t.replace(/\(\s*circ\s*\)/gi, "");
-
-  // Fix "55.\(0^{\circ}..." → merge number with degree: "55.0°..."
-  // Pattern: number followed by .\( digit ^{\circ} \)
   t = t.replace(/(\d+)\.\s*\\[(\[]\s*(\d+)\s*\^\{\\circ\}\s*(?:s\s*)?\\[)\]]/g, (_, whole, dec) => {
     return `\\(${whole}.${dec}^{\\circ}\\)`;
   });
-
-  // Fix "( ° F )" → °F
   t = t.replace(/\(\s*°\s*F\s*\)/g, "°F");
 
-  // ── Ordinals ──
+  // Ordinals
   t = t.replace(/(?<!\$)(?<!\\[(\[])\b(\d+)(st|nd|rd|th)\b/gi, (_, num, suffix) => {
     return `\\(${num}^{\\text{${suffix.toLowerCase()}}}\\)`;
   });
 
-  // ── Degree symbol: 90° → rendered ──
+  // Degree symbol
   t = t.replace(/(\d+)\s*°/g, (_, num) => `\\(${num}^{\\circ}\\)`);
 
-  // Normalize coordinate text: "(3 comma 2)" → "(3, 2)" including negatives
+  // Coordinates: "(3 comma 2)" → "(3, 2)"
   t = t.replace(/\((-?\d+)\s*comma\s*(-?\d+)\)/gi, "($1, $2)");
 
-  // Convert verbal negatives: "negative 5" → "-5"
+  // Verbal negatives
   t = t.replace(/negative\s+(\d+)/gi, "-$1");
 
-  // Wrap "y = f(x)" style implicit equations
+  // y = f(x) style
   t = t.replace(/(?<!\$)(?<!\\[(\[])(?<![a-zA-Z])\b([a-zA-Z]\s*=\s*[a-zA-Z]\([a-zA-Z]\))/g, (_, expr) => {
     return `\\(${expr}\\)`;
   });
 
-  // Fix "f(x)" style function notation that isn't in math mode
+  // f(x) notation
   t = t.replace(/(?<!\$)(?<!\\[(\[])(?<![a-zA-Z])(f|g|h|p|q)\(([^)]{1,30})\)(?![^$]*\$)/g, (match, fn, arg) => {
     if (/[a-z0-9+\-*/^=\\]/.test(arg) && !/^[A-Z][a-z]+/.test(arg)) {
       return `\\(${fn}(${arg})\\)`;
@@ -239,7 +289,7 @@ function normalizeMath(text: string): string {
     return match;
   });
 
-  // Detect implicit math expressions (equations like "8x + 4y = 32")
+  // Implicit equations: "8x + 4y = 32"
   t = t.replace(/(?<!\$)(?<!\\[(\[])(?:^|(?<=\n)|(?<=:\s)|(?<=\.\s)|(?<=,\s)|(?<=\)\s))(-?\d*[a-zA-Z](?:\s*[+\-]\s*\d*[a-zA-Z])*\s*=\s*-?\d+(?:\.\d+)?)(?!\$)(?!\\[)\]])/gm, (match) => {
     if (/^[A-Z][a-z]{2,}/.test(match.trim())) return match;
     return `\\(${match.trim()}\\)`;
@@ -248,25 +298,20 @@ function normalizeMath(text: string): string {
   return t;
 }
 
-// ─── Step 3: Parse into structured blocks ─────────────────────────
+// ─── Parse math delimiters into blocks ────────────────────────────
 
-type Block =
+type MathBlock =
   | { type: "text"; value: string }
   | { type: "math"; value: string; display: boolean };
 
-function parseBlocks(text: string): Block[] {
-  const blocks: Block[] = [];
+function parseMathBlocks(text: string): MathBlock[] {
+  const blocks: MathBlock[] = [];
   let remaining = text;
 
-  // Order matters: process display math first, then inline
   const patterns: { regex: RegExp; display: boolean }[] = [
-    // Display: \[...\]
     { regex: /\\\[([\s\S]*?)\\\]/, display: true },
-    // Display: $$...$$
     { regex: /\$\$([\s\S]*?)\$\$/, display: true },
-    // Inline: \(...\)
     { regex: /\\\(([^]*?)\\\)/, display: false },
-    // Inline: $...$ (careful with currency)
     { regex: /(?<![\\$\d])\$(?!\d)(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
   ];
 
@@ -277,23 +322,16 @@ function parseBlocks(text: string): Block[] {
       const m = remaining.match(regex);
       if (m && m.index !== undefined) {
         if (!earliestMatch || m.index < earliestMatch.index) {
-          earliestMatch = {
-            index: m.index,
-            length: m[0].length,
-            math: m[1],
-            display,
-          };
+          earliestMatch = { index: m.index, length: m[0].length, math: m[1], display };
         }
       }
     }
 
     if (!earliestMatch) {
-      // No more math — rest is text
       if (remaining) blocks.push({ type: "text", value: remaining });
       break;
     }
 
-    // Text before the math
     if (earliestMatch.index > 0) {
       blocks.push({ type: "text", value: remaining.slice(0, earliestMatch.index) });
     }
@@ -305,14 +343,13 @@ function parseBlocks(text: string): Block[] {
   return blocks;
 }
 
-// ─── Step 4: Render blocks ────────────────────────────────────────
+// ─── Render math blocks ───────────────────────────────────────────
 
-function renderBlock(block: Block): string {
+function renderMathBlock(block: MathBlock): string {
   if (block.type === "text") {
-    // Apply smart normalization only to text blocks (implicit math detection)
+    // Normalize text → may create new math delimiters
     const normalized = normalizeMath(block.value);
-    // Re-parse in case normalization created new math delimiters
-    const subBlocks = parseBlocks(normalized);
+    const subBlocks = parseMathBlocks(normalized);
     if (subBlocks.length === 1 && subBlocks[0].type === "text") {
       return renderTextBlock(subBlocks[0].value);
     }
@@ -321,40 +358,29 @@ function renderBlock(block: Block): string {
       return renderKatex(sb.value.trim(), sb.display);
     }).join("");
   }
-  // Math blocks: normalize only the math content (fix ^\\circ etc.)
-  const normalizedMath = block.value
-    .replace(/\^\\circ/g, "^{\\circ}")
-    .trim();
+  // Math: minor fixes
+  const normalizedMath = block.value.replace(/\^\\circ/g, "^{\\circ}").trim();
   return renderKatex(normalizedMath, block.display);
 }
 
 function renderTextBlock(text: string): string {
-  // Markdown bold
   let t = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  // Markdown italic
   t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  // Handle bare [ math ] blocks that look like LaTeX
   t = t.replace(
     /(?<!\\)\[([^\[\]]*(?:\\[a-zA-Z]+|[_^{}\\])[^\[\]]*)\]/g,
     (match, math) => {
-      if (/\\[a-zA-Z]|[_^{}]/.test(math)) {
-        return renderKatex(math, true);
-      }
+      if (/\\[a-zA-Z]|[_^{}]/.test(math)) return renderKatex(math, true);
       return match;
     }
   );
 
-  // Smart implicit math: if a text segment contains variables with operators/equals, render as math
   t = t.replace(
     /(?:^|\s)(-?\d*[a-zA-Z]\s*[+\-*/^=]\s*(?:\d*[a-zA-Z]|\d+)(?:\s*[+\-*/^=]\s*(?:\d*[a-zA-Z]|\d+))*)(?:\s|$|[.,;])/g,
     (match, expr) => {
       const trimmed = expr.trim();
-      // Skip if looks like English words
       if (/^[A-Z][a-z]{2,}/.test(trimmed)) return match;
-      // Skip very short or ambiguous
       if (trimmed.length < 3) return match;
-      // Must have at least one operator and one letter
       if (/[=+\-^]/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) {
         return " " + renderKatex(trimmed, false) + " ";
       }
@@ -375,17 +401,10 @@ function renderKatex(math: string, displayMode: boolean): string {
       throwOnError: false,
       trust: true,
       strict: "ignore",
-      // Enable more commands
-      macros: {
-        "\\degree": "^{\\circ}",
-      },
+      macros: { "\\degree": "^{\\circ}" },
     });
   } catch {
-    // Fallback: show math in a styled code-like span, never broken HTML
-    const escaped = cleaned
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+    const escaped = cleaned.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     return `<code style="font-family:KaTeX_Main,serif;color:inherit;background:transparent;padding:0 2px">${escaped}</code>`;
   }
 }
