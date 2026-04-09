@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useCallback, useRef } from "react";
+import { MathMLToLaTeX } from "mathml-to-latex";
 import type { NormalizedQuestion } from "./usePineSAT";
 
 // CB lookup response types
@@ -54,6 +55,10 @@ interface CBQuestionDetail {
   [key: string]: any;
 }
 
+const BLOCK_BREAK_TOKEN = "\u2029";
+const DIAGRAM_ALT_HINTS = /\b(graph|diagram|figure|triangle|circle|arc|ray|segment|line|coordinate plane|xy-plane|plane|grid|point|histogram|scatterplot|bar graph|box plot|table)\b/i;
+const MATH_ALT_HINTS = /(StartFraction|EndFraction|StartRoot|EndRoot|Superscript|Subscript|left parenthesis|right parenthesis|left bracket|right bracket|greater than|less than|equals|plus|minus|times|divided by|negative|squared|cubed|degree|percent|comma|pi|infinity|[=<>≤≥×÷√^_]|\d+\s*[a-zA-Z]|[a-zA-Z]\s*\d)/i;
+
 /**
  * Extract SVG content from HTML string, returning { svg, rest }.
  */
@@ -65,83 +70,111 @@ function extractSvg(html: string): { svg: string; rest: string } {
   return { svg, rest };
 }
 
+function normalizeLatexText(input: string): string {
+  return input
+    .replace(/≤/g, "\\leq")
+    .replace(/≥/g, "\\geq")
+    .replace(/×/g, "\\times")
+    .replace(/÷/g, "\\div")
+    .replace(/π/g, "\\pi")
+    .replace(/∞/g, "\\infty")
+    .replace(/°/g, "^{\\circ}")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function wrapMathText(latex: string): string {
+  const cleaned = normalizeLatexText(latex);
+  return cleaned ? ` \\(${cleaned}\\) ` : "";
+}
+
+function isLikelyMathAlt(alt: string): boolean {
+  const trimmed = alt.trim();
+  if (!trimmed) return false;
+  if (DIAGRAM_ALT_HINTS.test(trimmed) && !MATH_ALT_HINTS.test(trimmed)) return false;
+  return MATH_ALT_HINTS.test(trimmed);
+}
+
+function convertMathElementToLatex(mathElement: Element): string {
+  const alttext = mathElement.getAttribute("alttext")?.trim();
+  if (alttext) {
+    return cbAlttextToLatex(alttext);
+  }
+
+  try {
+    return normalizeLatexText(MathMLToLaTeX.convert(mathElement.outerHTML));
+  } catch {
+    const fallbackText = mathElement.textContent?.replace(/\s+/g, " ").trim() || "";
+    return cbAlttextToLatex(fallbackText);
+  }
+}
+
+function convertImageAltToLatex(alt: string): string {
+  return cbAlttextToLatex(alt);
+}
+
 /**
- * Pipeline: CB HTML → extract alttext from <math> → convert CB notation to LaTeX → KaTeX
- * 
- * College Board embeds math as MathML with `alttext` attributes containing
- * structured English descriptions like "StartFraction 12 x Over 4 EndFraction".
- * We extract these, convert to LaTeX, and wrap in \( \) for KaTeX rendering.
+ * Pipeline: CB HTML → DOM parse → convert MathML/images to LaTeX → clean text → KaTeX
  */
 function convertCBHtml(html: string): string {
   if (!html) return "";
 
   try {
-    // Remove SVGs (handled separately via extractSvg)
-    let h = html.replace(/<svg[\s\S]*?<\/svg>/gi, "");
+    let h = extractSvg(html).rest;
 
-    // ── 1. Replace <math alttext="...">...</math> with LaTeX from alttext ──
-    h = h.replace(
-      /<math[^>]*alttext="([^"]*)"[^>]*>[\s\S]*?<\/math>/gi,
-      (_, alttext) => {
-        const latex = cbAlttextToLatex(alttext);
-        // Short single-char alttexts are just inline variables, no delimiters needed
-        if (alttext.trim().length <= 2) return ` ${latex} `;
-        return ` \\(${latex}\\) `;
-      }
-    );
+    // Preserve line breaks before parsing
+    h = h.replace(/<br\s*\/?>/gi, BLOCK_BREAK_TOKEN);
+    h = h.replace(/<\/(p|div|tr|li|h[1-6]|blockquote|figure)>\s*/gi, BLOCK_BREAK_TOKEN);
+    h = h.replace(/<\/(td|th)>\s*/gi, "  ");
 
-    // ── 2. Handle <math> without alttext (fallback: extract text content) ──
-    h = h.replace(/<math[^>]*>[\s\S]*?<\/math>/gi, (match) => {
-      const text = stripTags(match).replace(/\s+/g, " ").trim();
-      return ` ${text} `;
-    });
-
-    // ── 2b. Convert Base64/data math images to LaTeX using alt text ──
-    h = h.replace(/<img[^>]*alt="([^"]*)"[^>]*>/gi, (match, alt) => {
-      if (!alt || alt.trim().length === 0) return "";
-      // If alt contains math-like content, convert to LaTeX
-      if (/[=+\-<>≤≥×÷^√∞πΣ]/.test(alt) || /\d+[a-zA-Z]/.test(alt)) {
-        const latex = alt
-          .replace(/≤/g, "\\leq").replace(/≥/g, "\\geq")
-          .replace(/×/g, "\\times").replace(/÷/g, "\\div")
-          .replace(/√/g, "\\sqrt").replace(/π/g, "\\pi")
-          .replace(/∞/g, "\\infty").replace(/°/g, "^{\\circ}");
-        return ` \\(${latex}\\) `;
-      }
-      // Non-math alt text (e.g., diagram descriptions) — keep as plain text
-      return ` ${alt} `;
-    });
-
-    // ── 3. Convert HTML fraction patterns (sup/sub) ──
+    // Pre-handle HTML superscript/subscript fraction patterns
     h = h.replace(
       /<sup[^>]*>([\s\S]*?)<\/sup>\s*(?:&frasl;|&#x2044;|\/)\s*<sub[^>]*>([\s\S]*?)<\/sub>/gi,
-      (_, num, den) => ` \\(\\frac{${stripTags(num).trim()}}{${stripTags(den).trim()}}\\) `
+      (_, num, den) => ` ${wrapMathText(`\\frac{${stripTags(num).trim()}}{${stripTags(den).trim()}}`)} `
     );
 
-    // ── 4. Convert remaining exponents and subscripts ──
-    h = h.replace(/<sup[^>]*>([\s\S]*?)<\/sup>/gi, (_, exp) => `^{${stripTags(exp).trim()}}`);
-    h = h.replace(/<sub[^>]*>([\s\S]*?)<\/sub>/gi, (_, sub) => `_{${stripTags(sub).trim()}}`);
-
-    // ── 5. Convert block elements to newline placeholders ──
-    const NL = "\u2029";
-    h = h.replace(/<br\s*\/?>/gi, NL);
-    h = h.replace(/<\/p>\s*/gi, NL);
-    h = h.replace(/<\/div>\s*/gi, NL);
-    h = h.replace(/<\/tr>\s*/gi, NL);
-    h = h.replace(/<\/(td|th)>\s*/gi, "  ");
-    h = h.replace(/<\/li>\s*/gi, NL);
-    h = h.replace(/<\/(h[1-6]|blockquote)>\s*/gi, NL);
-
-    // ── 6. Use DOMParser for entity decoding ──
     const doc = new DOMParser().parseFromString(h, "text/html");
+
+    doc.querySelectorAll("svg").forEach((svg) => svg.remove());
+
+    doc.querySelectorAll("math").forEach((mathElement) => {
+      const latex = convertMathElementToLatex(mathElement);
+      mathElement.replaceWith(doc.createTextNode(wrapMathText(latex)));
+    });
+
+    doc.querySelectorAll("img").forEach((img) => {
+      const alt = (img.getAttribute("alt") || img.getAttribute("aria-label") || "").trim();
+      if (!alt) {
+        img.remove();
+        return;
+      }
+
+      if (isLikelyMathAlt(alt)) {
+        img.replaceWith(doc.createTextNode(wrapMathText(convertImageAltToLatex(alt))));
+      } else {
+        img.replaceWith(doc.createTextNode(` ${alt} `));
+      }
+    });
+
+    doc.querySelectorAll("sup").forEach((sup) => {
+      const exp = sup.textContent?.trim() || "";
+      sup.replaceWith(doc.createTextNode(exp ? `^{${exp}}` : ""));
+    });
+
+    doc.querySelectorAll("sub").forEach((sub) => {
+      const value = sub.textContent?.trim() || "";
+      sub.replaceWith(doc.createTextNode(value ? `_{${value}}` : ""));
+    });
+
     let text = doc.body.textContent || "";
 
-    // ── 7. Clean up whitespace ──
     text = text.replace(/[\n\r\t]+/g, " ");
-    text = text.replace(new RegExp(NL, "g"), "\n");
+    text = text.replace(new RegExp(BLOCK_BREAK_TOKEN, "g"), "\n");
     text = text
       .replace(/_{1,}\s*blank\b/gi, "______")
       .replace(/\bblank\b(?=\s|$)/gi, "______")
+      .replace(/ +\n/g, "\n")
+      .replace(/\n +/g, "\n")
       .replace(/ {2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
@@ -154,48 +187,34 @@ function convertCBHtml(html: string): string {
 
 /**
  * Convert College Board alttext notation to LaTeX.
- * 
- * Examples:
- *  "StartFraction 12 x Over 4 EndFraction"  →  "\\frac{12x}{4}"
- *  "x Superscript 2 Baseline plus 3"        →  "x^{2} + 3"
- *  "f left parenthesis x right parenthesis"  →  "f(x)"
- *  "negative 5"                              →  "-5"
- *  "StartRoot 2 EndRoot"                     →  "\\sqrt{2}"
- *  "one fourteenth"                          →  "\\frac{1}{14}"
  */
 function cbAlttextToLatex(alt: string): string {
   let t = alt.trim();
 
-  // ── Fractions: StartFraction ... Over ... EndFraction ──
   t = t.replace(
     /StartFraction\s+([\s\S]*?)\s+Over\s+([\s\S]*?)\s+EndFraction/gi,
     (_, num, den) => `\\frac{${cbAlttextToLatex(num)}}{${cbAlttextToLatex(den)}}`
   );
 
-  // ── Roots: StartRoot ... EndRoot ──
   t = t.replace(
     /StartRoot\s+([\s\S]*?)\s+EndRoot/gi,
     (_, inner) => `\\sqrt{${cbAlttextToLatex(inner)}}`
   );
 
-  // ── Absolute value: StartAbsoluteValue ... EndAbsoluteValue ──
   t = t.replace(
     /StartAbsoluteValue\s+([\s\S]*?)\s+EndAbsoluteValue/gi,
     (_, inner) => `|${cbAlttextToLatex(inner)}|`
   );
 
-  // ── Superscript/Baseline: "x Superscript 2 Baseline" → "x^{2}" ──
   t = t.replace(
     /(\S+)\s+Superscript\s+(.*?)\s*Baseline/gi,
     (_, base, exp) => `${base}^{${exp.trim()}}`
   );
-  // Superscript at end (no Baseline)
   t = t.replace(
     /(\S+)\s+Superscript\s+(.+)/gi,
     (_, base, exp) => `${base}^{${exp.trim()}}`
   );
 
-  // ── Subscript: "x Subscript 1 Baseline" → "x_{1}" ──
   t = t.replace(
     /(\S+)\s+Subscript\s+(.*?)\s*Baseline/gi,
     (_, base, sub) => `${base}_{${sub.trim()}}`
@@ -205,25 +224,25 @@ function cbAlttextToLatex(alt: string): string {
     (_, base, sub) => `${base}_{${sub.trim()}}`
   );
 
-  // ── Parentheses ──
   t = t.replace(/left parenthesis/gi, "(");
   t = t.replace(/right parenthesis/gi, ")");
   t = t.replace(/left bracket/gi, "[");
   t = t.replace(/right bracket/gi, "]");
+  t = t.replace(/left brace/gi, "{");
+  t = t.replace(/right brace/gi, "}");
 
-  // ── Operators and symbols ──
+  t = t.replace(/\bgreater than or equals\b/gi, "\\geq");
+  t = t.replace(/\bless than or equals\b/gi, "\\leq");
+  t = t.replace(/\bnot equals\b/gi, "\\neq");
+  t = t.replace(/\bdivided by\b/gi, "\\div");
+  t = t.replace(/\btimes\b/gi, "\\times");
   t = t.replace(/\bnegative\b/gi, "-");
   t = t.replace(/\bplus\b/gi, "+");
   t = t.replace(/\bminus\b/gi, "-");
-  t = t.replace(/\btimes\b/gi, "\\times");
-  t = t.replace(/\bdivided by\b/gi, "\\div");
   t = t.replace(/\bequals\b/gi, "=");
-  t = t.replace(/\bgreater than or equals\b/gi, "\\geq");
-  t = t.replace(/\bless than or equals\b/gi, "\\leq");
   t = t.replace(/\bgreater than\b/gi, ">");
   t = t.replace(/\bless than\b/gi, "<");
-  t = t.replace(/\bnot equals\b/gi, "\\neq");
-  t = t.replace(/\bdegree/gi, "°");
+  t = t.replace(/\bdegree\b/gi, "°");
   t = t.replace(/\bcubed\b/gi, "^{3}");
   t = t.replace(/\bsquared\b/gi, "^{2}");
   t = t.replace(/\bpi\b/gi, "\\pi");
@@ -232,9 +251,8 @@ function cbAlttextToLatex(alt: string): string {
   t = t.replace(/\bdollar sign\b/gi, "$");
   t = t.replace(/\bdollar\b/gi, "$");
   t = t.replace(/\bpercent\b/gi, "%");
-  t = t.replace(/\bupper\s+([A-Z])/gi, (_, letter) => letter);
+  t = t.replace(/\bupper\s+([A-Z])\b/gi, (_, letter) => letter);
 
-  // ── Word fractions: "one half", "three fourths" etc ──
   const wordNums: Record<string, string> = {
     one: "1", two: "2", three: "3", four: "4", five: "5",
     six: "6", seven: "7", eight: "8", nine: "9", ten: "10",
@@ -260,10 +278,9 @@ function cbAlttextToLatex(alt: string): string {
     return `\\frac{${n}}{${d}}`;
   });
 
-  // Collapse extra spaces
-  t = t.replace(/ {2,}/g, " ").trim();
+  t = t.replace(/\b([a-zA-Z])\s+(\d+)\b/g, "$1_{$2}");
 
-  return t;
+  return normalizeLatexText(t);
 }
 
 /** Strip HTML tags only */
