@@ -33,21 +33,49 @@ export function MathRenderer({ text, className }: { text: string; className?: st
 // ─── Table Detection & Rendering ──────────────────────────────────
 
 function extractTable(text: string): string | null {
-  const match = text.match(/x\s+y[\s\S]+?(?=\n\n|$)/i);
-  if (!match) return null;
-  const tokens = match[0].trim().split(/\s+/);
-  return tokens.length >= 6 ? match[0] : null;
+  // Only match lines that start with "x y" header followed by numeric data
+  const lines = text.split("\n");
+  const tableLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    // Header line: "x y" or "x  y"
+    if (/^x\s+y\s*$/i.test(trimmed) && tableLines.length === 0) {
+      tableLines.push(trimmed);
+      continue;
+    }
+    // Numeric row after header: "-2 5" or "3 -10"
+    if (tableLines.length > 0 && /^-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?$/.test(trimmed)) {
+      tableLines.push(trimmed);
+      continue;
+    }
+    // If we started collecting but hit a non-matching line, stop
+    if (tableLines.length > 0) break;
+  }
+
+  // Need header + at least 2 data rows
+  if (tableLines.length < 3) return null;
+  return tableLines.join("\n");
+}
+
+function isValidTable(text: string): boolean {
+  const lines = text.trim().split("\n");
+  if (lines.length < 3) return false;
+  // First line must be header
+  if (!/^x\s+y$/i.test(lines[0].trim())) return false;
+  // Rest must be numeric pairs
+  return lines.slice(1).every(l => /^-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?$/.test(l.trim()));
 }
 
 function parseXYTable(text: string): { headers: string[]; rows: string[][] } | null {
-  const tokens = text.trim().split(/\s+/);
-  if (tokens.length < 6) return null;
-  const headers = tokens.slice(0, 2);
-  const values = tokens.slice(2);
+  const lines = text.trim().split("\n");
+  if (lines.length < 3) return null;
+  const headers = lines[0].trim().split(/\s+/);
   const rows: string[][] = [];
-  for (let i = 0; i < values.length; i += 2) {
-    if (values[i + 1] !== undefined) {
-      rows.push([cleanCell(values[i]), cleanCell(values[i + 1])]);
+  for (let i = 1; i < lines.length; i++) {
+    const cells = lines[i].trim().split(/\s+/);
+    if (cells.length === 2) {
+      rows.push([cleanCell(cells[0]), cleanCell(cells[1])]);
     }
   }
   if (rows.length === 0) return null;
