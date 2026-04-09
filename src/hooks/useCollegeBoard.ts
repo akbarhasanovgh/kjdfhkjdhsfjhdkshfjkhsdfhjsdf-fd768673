@@ -96,6 +96,22 @@ function convertCBHtml(html: string): string {
       return ` ${text} `;
     });
 
+    // ── 2b. Convert Base64/data math images to LaTeX using alt text ──
+    h = h.replace(/<img[^>]*alt="([^"]*)"[^>]*>/gi, (match, alt) => {
+      if (!alt || alt.trim().length === 0) return "";
+      // If alt contains math-like content, convert to LaTeX
+      if (/[=+\-<>≤≥×÷^√∞πΣ]/.test(alt) || /\d+[a-zA-Z]/.test(alt)) {
+        const latex = alt
+          .replace(/≤/g, "\\leq").replace(/≥/g, "\\geq")
+          .replace(/×/g, "\\times").replace(/÷/g, "\\div")
+          .replace(/√/g, "\\sqrt").replace(/π/g, "\\pi")
+          .replace(/∞/g, "\\infty").replace(/°/g, "^{\\circ}");
+        return ` \\(${latex}\\) `;
+      }
+      // Non-math alt text (e.g., diagram descriptions) — keep as plain text
+      return ` ${alt} `;
+    });
+
     // ── 3. Convert HTML fraction patterns (sup/sub) ──
     h = h.replace(
       /<sup[^>]*>([\s\S]*?)<\/sup>\s*(?:&frasl;|&#x2044;|\/)\s*<sub[^>]*>([\s\S]*?)<\/sub>/gi,
