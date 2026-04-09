@@ -76,8 +76,10 @@ export default function AuthPage() {
           return;
         }
 
-        if (isBlockedEmail(email)) {
-          toast.error("Vaqtinchalik email xizmatlari qabul qilinmaydi. Iltimos, haqiqiy email manzilingizni kiriting.");
+        if (!isAllowedEmailDomain(email)) {
+          toast.error("Faqat mashhur email provayderlar qabul qilinadi (Gmail, Outlook, Yahoo, Mail.ru, Yandex va boshqalar). Iltimos, shaxsiy email manzilingizni kiriting.", {
+            duration: 6000,
+          });
           setLoading(false);
           return;
         }
