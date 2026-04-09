@@ -11,6 +11,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
+import { isDisposableEmail } from "@/lib/disposableEmails";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 export default function AuthPage() {
@@ -71,6 +72,12 @@ export default function AuthPage() {
       if (isSignUp) {
         if (!agreedToTerms) {
           toast.error(t("auth.agreeRequired"));
+          setLoading(false);
+          return;
+        }
+
+        if (isDisposableEmail(email)) {
+          toast.error("Vaqtinchalik email xizmatlari qabul qilinmaydi. Iltimos, haqiqiy email manzilingizni kiriting.");
           setLoading(false);
           return;
         }
