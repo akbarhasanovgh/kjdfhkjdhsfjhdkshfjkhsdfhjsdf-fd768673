@@ -139,18 +139,9 @@ export function isAllowedEmailDomain(email: string): boolean {
   // Allow educational and government domains
   if (domain.endsWith(".edu") || domain.endsWith(".edu.uz") || domain.endsWith(".ac.uk") || domain.endsWith(".edu.au")) return true;
   if (domain.endsWith(".gov") || domain.endsWith(".gov.uz")) return true;
-  
-  // Allow corporate/org domains (not free email — likely real company)
-  // But only if it has a valid TLD structure
+
+  // Allow .uz and .org domains
   if (domain.endsWith(".org") || domain.endsWith(".uz")) return true;
 
   return ALLOWED_DOMAINS.has(domain);
-}
-
-/**
- * Check if an email should be blocked.
- * @returns true if the email should be BLOCKED
- */
-export function isBlockedEmail(email: string): boolean {
-  return !isAllowedEmailDomain(email);
 }

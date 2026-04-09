@@ -11,7 +11,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
-import { isBlockedEmail } from "@/lib/disposableEmails";
+import { isAllowedEmailDomain } from "@/lib/disposableEmails";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 export default function AuthPage() {
@@ -76,8 +76,10 @@ export default function AuthPage() {
           return;
         }
 
-        if (isBlockedEmail(email)) {
-          toast.error("Vaqtinchalik email xizmatlari qabul qilinmaydi. Iltimos, haqiqiy email manzilingizni kiriting.");
+        if (!isAllowedEmailDomain(email)) {
+          toast.error("Faqat mashhur email provayderlar qabul qilinadi (Gmail, Outlook, Yahoo, Mail.ru, Yandex va boshqalar). Iltimos, shaxsiy email manzilingizni kiriting.", {
+            duration: 6000,
+          });
           setLoading(false);
           return;
         }
