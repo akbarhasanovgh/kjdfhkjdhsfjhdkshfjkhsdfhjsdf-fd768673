@@ -111,8 +111,8 @@ function renderPipeline(input: string): string {
   if (!input) return "";
   const sanitized = sanitize(input);
   const hardNorm = hardNormalize(sanitized);
-  const normalized = normalizeMath(hardNorm);
-  const blocks = parseBlocks(normalized);
+  // Parse blocks FIRST, then normalize only inside math blocks
+  const blocks = parseBlocks(hardNorm);
   return blocks.map(renderBlock).join("");
 }
 
@@ -237,7 +237,7 @@ function parseBlocks(text: string): Block[] {
     // Display: $$...$$
     { regex: /\$\$([\s\S]*?)\$\$/, display: true },
     // Inline: \(...\)
-    { regex: /\\\(([\s\S]*?)\\\)/, display: false },
+    { regex: /\\\(([^]*?)\\\)/, display: false },
     // Inline: $...$ (careful with currency)
     { regex: /(?<![\\$\d])\$(?!\d)(?![\d\s]*(?:[.,]\d|\b(?:dollar|USD|per|each|every|total|price|cost|worth|deposit|pay|earn|spend|save|budget|income|salary|wage|fee|tax|rent|bill|loan|debt|credit|cash|money|cent|penny|dime|nickel|quarter)\b))((?:[^$\\]|\\.)+?)\$/, display: false },
   ];
@@ -281,9 +281,23 @@ function parseBlocks(text: string): Block[] {
 
 function renderBlock(block: Block): string {
   if (block.type === "text") {
-    return renderTextBlock(block.value);
+    // Apply smart normalization only to text blocks (implicit math detection)
+    const normalized = normalizeMath(block.value);
+    // Re-parse in case normalization created new math delimiters
+    const subBlocks = parseBlocks(normalized);
+    if (subBlocks.length === 1 && subBlocks[0].type === "text") {
+      return renderTextBlock(subBlocks[0].value);
+    }
+    return subBlocks.map(sb => {
+      if (sb.type === "text") return renderTextBlock(sb.value);
+      return renderKatex(sb.value.trim(), sb.display);
+    }).join("");
   }
-  return renderKatex(block.value, block.display);
+  // Math blocks: normalize only the math content (fix ^\\circ etc.)
+  const normalizedMath = block.value
+    .replace(/\^\\circ/g, "^{\\circ}")
+    .trim();
+  return renderKatex(normalizedMath, block.display);
 }
 
 function renderTextBlock(text: string): string {
