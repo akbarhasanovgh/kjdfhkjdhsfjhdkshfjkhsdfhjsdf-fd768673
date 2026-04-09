@@ -55,7 +55,7 @@ export default function Index() {
   {
     icon: GraduationCap,
     title: tx.feature2_title || "Testga tayyorgarlik",
-    description: tx.feature2_desc || "SAT, IELTS va TOEFL bo'yicha mashq testlari va materiallar",
+    description: tx.feature2_desc || "SAT, IELTS va AP bo'yicha mashq testlari va materiallar",
     color: "bg-blue-brand"
   },
   {
