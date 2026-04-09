@@ -13,7 +13,7 @@ export function MathRenderer({ text, className }: { text: string; className?: st
   const result = useMemo(() => {
     if (!text) return { table: null, html: "" };
     const tableMatch = extractTable(text);
-    if (tableMatch) {
+    if (tableMatch && isValidTable(tableMatch)) {
       const tableData = parseXYTable(tableMatch);
       const cleanText = text.replace(tableMatch, "").trim();
       const html = cleanText ? renderPipeline(cleanText) : "";
