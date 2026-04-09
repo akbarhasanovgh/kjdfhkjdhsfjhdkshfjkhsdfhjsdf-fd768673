@@ -40,13 +40,15 @@ const ALLOWED_DOMAINS = new Set([
   "ymail.com", "rocketmail.com",
   // Apple
   "icloud.com", "me.com", "mac.com",
-  // Russian/CIS
-  "mail.ru", "inbox.ru", "list.ru", "bk.ru",
-  "yandex.ru", "yandex.com", "yandex.ua", "yandex.kz", "yandex.by",
+  // Russian/CIS (very popular in Uzbekistan)
+  "mail.ru", "inbox.ru", "list.ru", "bk.ru", "internet.ru",
+  "yandex.ru", "yandex.com", "yandex.ua", "yandex.kz", "yandex.by", "yandex.uz",
   "ya.ru",
   "rambler.ru",
   // Uzbekistan
-  "umail.uz", "mail.uz", "bk.uz",
+  "umail.uz", "mail.uz", "bk.uz", "inbox.uz",
+  "kun.uz", "norma.uz", "sarkor.uz",
+  "uztelecom.uz", "turonmail.uz",
   // AOL
   "aol.com", "aim.com",
   // Zoho
