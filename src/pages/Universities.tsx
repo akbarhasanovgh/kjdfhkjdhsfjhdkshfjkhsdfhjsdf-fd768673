@@ -19,8 +19,8 @@ export default function Universities() {
       navigate("/pricing");
       return;
     }
-    const systemPrompt = `Give me a clear and realistic roadmap to get accepted into ${universityName} based on my profile information. Include specific steps, timeline, and actionable advice.`;
-    const displayMessage = `Create a personalized roadmap for ${universityName}`;
+    const systemPrompt = `${universityName} universitetiga qabul qilinish uchun aniq va real yo'l xaritasini ber. Mening profil ma'lumotlarimga asoslanib, aniq qadamlar, vaqt jadvali va amaliy maslahatlarni o'z ichiga olsin.`;
+    const displayMessage = `${universityName} uchun shaxsiy yo'l xaritasi`;
     navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
   };
 
