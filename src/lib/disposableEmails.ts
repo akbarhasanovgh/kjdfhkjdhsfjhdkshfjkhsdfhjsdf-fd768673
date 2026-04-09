@@ -22,12 +22,21 @@ const ALLOWED_DOMAINS = new Set([
   "outlook.sg", "hotmail.sg",
   "outlook.com.tr", "hotmail.com.tr",
   "outlook.sa", "hotmail.co.za",
+  "outlook.com.ar", "hotmail.com.ar",
+  "outlook.cl", "hotmail.cl",
+  "outlook.co.id", "hotmail.co.id",
+  "outlook.co.th", "hotmail.co.th",
+  "outlook.com.vn", "outlook.ph",
+  "outlook.my", "hotmail.my",
   // Yahoo
   "yahoo.com", "yahoo.co.uk", "yahoo.co.jp", "yahoo.co.in",
   "yahoo.ca", "yahoo.com.au", "yahoo.com.br", "yahoo.de",
   "yahoo.fr", "yahoo.it", "yahoo.es", "yahoo.com.mx",
   "yahoo.com.sg", "yahoo.com.hk", "yahoo.co.kr",
   "yahoo.co.id", "yahoo.com.tw", "yahoo.com.tr",
+  "yahoo.com.ar", "yahoo.com.co", "yahoo.com.vn",
+  "yahoo.co.th", "yahoo.com.ph", "yahoo.com.my",
+  "yahoo.co.nz", "yahoo.ie", "yahoo.gr",
   "ymail.com", "rocketmail.com",
   // Apple
   "icloud.com", "me.com", "mac.com",
@@ -52,35 +61,67 @@ const ALLOWED_DOMAINS = new Set([
   "naver.com", "hanmail.net", "daum.net",
   // QQ / 163 (China)
   "qq.com", "163.com", "126.com", "yeah.net", "sina.com", "sohu.com",
+  "foxmail.com", "aliyun.com",
   // India
   "rediffmail.com",
   // France
   "laposte.net", "orange.fr", "sfr.fr", "free.fr", "wanadoo.fr",
   // Italy
-  "libero.it", "virgilio.it", "tin.it", "alice.it",
+  "libero.it", "virgilio.it", "tin.it", "alice.it", "tiscali.it",
   // Germany
-  "freenet.de", "arcor.de", "online.de",
+  "freenet.de", "arcor.de", "online.de", "posteo.de", "mailbox.org",
   // UK
   "btinternet.com", "sky.com", "talktalk.net", "virginmedia.com",
+  // Spain / Portugal
+  "telefonica.net", "terra.es", "sapo.pt", "iol.pt",
   // Brazil
-  "bol.com.br", "uol.com.br", "terra.com.br", "ig.com.br",
+  "bol.com.br", "uol.com.br", "terra.com.br", "ig.com.br", "globo.com",
   // Japan
-  "docomo.ne.jp", "ezweb.ne.jp", "softbank.ne.jp",
-  // Educational common
-  "edu", // will be checked as endsWith
+  "docomo.ne.jp", "ezweb.ne.jp", "softbank.ne.jp", "i.softbank.jp",
+  // Turkey
+  "mynet.com", "turk.net", "superonline.com",
+  // Middle East
+  "emirates.net.ae", "etisalat.ae",
+  // Poland
+  "wp.pl", "onet.pl", "interia.pl", "o2.pl", "poczta.fm",
+  // Czech / Slovakia
+  "seznam.cz", "centrum.cz", "atlas.sk", "azet.sk",
+  // Scandinavia
+  "telia.com", "tele2.se", "bredband.net",
+  // Netherlands / Belgium
+  "ziggo.nl", "kpnmail.nl", "hetnet.nl", "telenet.be", "skynet.be", "proximus.be",
+  // Switzerland
+  "bluewin.ch", "sunrise.ch",
+  // Austria
+  "a1.net", "chello.at", "aon.at",
+  // Southeast Asia
+  "globomail.com", "singnet.com.sg", "starhub.com",
   // ProtonMail (legitimate privacy-focused)
   "protonmail.com", "proton.me", "pm.me",
   // Tutanota (legitimate privacy-focused)
   "tutanota.com", "tutanota.de", "tuta.io",
   // FastMail
   "fastmail.com", "fastmail.fm",
-  // Comcast / ISP
+  // US ISPs
   "comcast.net", "verizon.net", "att.net", "sbcglobal.net",
-  "cox.net", "charter.net", "earthlink.net",
+  "cox.net", "charter.net", "earthlink.net", "optonline.net",
+  "frontier.com", "windstream.net", "centurylink.net",
   // Canada
-  "shaw.ca", "rogers.com", "bell.net", "sympatico.ca",
+  "shaw.ca", "rogers.com", "bell.net", "sympatico.ca", "telus.net", "cogeco.ca",
   // Australia
-  "bigpond.com", "optusnet.com.au", "tpg.com.au",
+  "bigpond.com", "optusnet.com.au", "tpg.com.au", "iinet.net.au",
+  // New Zealand
+  "xtra.co.nz",
+  // Mexico
+  "prodigy.net.mx",
+  // Argentina
+  "fibertel.com.ar", "arnet.com.ar",
+  // Colombia
+  "une.net.co",
+  // South Africa
+  "telkomsa.net", "mweb.co.za", "webmail.co.za",
+  // Nigeria
+  "naij.com",
 ]);
 
 /**
