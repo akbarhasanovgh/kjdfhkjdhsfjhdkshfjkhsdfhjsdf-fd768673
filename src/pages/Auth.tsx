@@ -11,7 +11,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
-import { isDisposableEmail } from "@/lib/disposableEmails";
+import { isBlockedEmail } from "@/lib/disposableEmails";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 export default function AuthPage() {
