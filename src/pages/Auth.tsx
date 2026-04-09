@@ -76,7 +76,7 @@ export default function AuthPage() {
           return;
         }
 
-        if (isDisposableEmail(email)) {
+        if (isBlockedEmail(email)) {
           toast.error("Vaqtinchalik email xizmatlari qabul qilinmaydi. Iltimos, haqiqiy email manzilingizni kiriting.");
           setLoading(false);
           return;
