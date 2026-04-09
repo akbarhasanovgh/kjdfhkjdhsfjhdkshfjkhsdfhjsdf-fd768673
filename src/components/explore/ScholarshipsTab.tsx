@@ -56,36 +56,36 @@ export default function ScholarshipsTab() {
   };
 
   const handleGetAIAdvice = (scholarship: Scholarship) => {
-    const hiddenContext = `You are a scholarship application expert and counselor. The student is interested in this scholarship and needs your detailed guidance.
+    const hiddenContext = `Sen grant arizalari bo'yicha mutaxassissan. Talaba quyidagi grant haqida batafsil maslahat olmoqchi.
 
-SCHOLARSHIP DETAILS:
-- Name: ${scholarship.name}
-- Provider: ${scholarship.provider}
-- Award Amount: ${scholarship.amount_text || "Not specified"}
-- Deadline: ${scholarship.deadline ? format(new Date(scholarship.deadline), "MMMM d, yyyy") : "Rolling/Not specified"}
-- Eligible Countries: ${scholarship.countries?.join(", ") || "Various"}
-- Target Majors: ${scholarship.majors?.join(", ") || "All majors"}
-- Eligibility Requirements: ${scholarship.eligibility?.join("; ") || "See official website"}
-- Description: ${scholarship.description || "No description available"}
-- Is Full Funding/Recurring: ${scholarship.is_recurring ? "Yes" : "No"}
+GRANT MA'LUMOTLARI:
+- Nomi: ${scholarship.name}
+- Tashkilot: ${scholarship.provider}
+- Miqdori: ${scholarship.amount_text || "Ko'rsatilmagan"}
+- Muddat: ${scholarship.deadline ? format(new Date(scholarship.deadline), "d MMMM, yyyy") : "Aniqlanmagan"}
+- Mamlakatlar: ${scholarship.countries?.join(", ") || "Turli"}
+- Yo'nalishlar: ${scholarship.majors?.join(", ") || "Barcha yo'nalishlar"}
+- Talablar: ${scholarship.eligibility?.join("; ") || "Rasmiy saytga qarang"}
+- Tavsif: ${scholarship.description || "Tavsif mavjud emas"}
+- To'liq moliyalashtirish: ${scholarship.is_recurring ? "Ha" : "Yo'q"}
 
-YOUR TASK:
-1. Start with a brief, engaging overview of this scholarship and why it's a great opportunity
-2. Explain the key eligibility requirements in detail
-3. Provide a step-by-step application strategy with specific timeline
-4. Share 3-5 insider tips to make the application stand out (be specific and actionable)
-5. Mention common mistakes applicants make and how to avoid them
-6. If essay is typically required, give specific advice on what to highlight
-7. Suggest how to strengthen weak areas of an application
+VAZIFANG:
+1. Bu grant haqida qisqa va qiziqarli umumiy ko'rinish ber
+2. Asosiy talablarni batafsil tushuntir
+3. Ariza berish uchun bosqichma-bosqich strategiya va vaqt jadvali ber
+4. Arizani ajralib turishi uchun 3-5 ta maxsus maslahat ber (aniq va amaliy)
+5. Arizachilar yo'l qo'yadigan keng tarqalgan xatolar va ulardan qanday qochish kerakligini ayt
+6. Insho talab qilinsa, nimani ta'kidlash kerakligi bo'yicha aniq maslahat ber
+7. Arizaning zaif tomonlarini qanday mustahkamlash mumkinligini taklif et
 
-ENGAGEMENT RULES:
-- Be enthusiastic but professional
-- Use plain text only, no markdown symbols like ** or ##
-- Use numbered lists and dashes for clarity
-- After your advice, ask 2-3 specific follow-up questions to personalize guidance further
-- Make the student feel confident they can win this scholarship with proper preparation`;
+QOIDALAR:
+- Ishchan lekin professional bo'l
+- Faqat oddiy matn ishlat, ** yoki ## ishlatma
+- Raqamli ro'yxat va tireler ishlat
+- Maslahatdan so'ng, yanada shaxsiylashtirish uchun 2-3 ta aniq savol ber
+- Talabani to'g'ri tayyorgarlik bilan bu grantni yutishi mumkinligiga ishontir`;
 
-    const userMessage = `Tell me about the ${scholarship.name} scholarship and how I can successfully apply for it.`;
+    const userMessage = `${scholarship.name} granti haqida ma'lumot bering va qanday muvaffaqiyatli ariza berish mumkin?`;
     navigate("/advisor", { state: { initialMessage: userMessage, hiddenContext } });
   };
 
