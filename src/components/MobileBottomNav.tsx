@@ -1,10 +1,8 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { 
-  Compass, 
-  Sparkles, 
-  Play, 
-} from "lucide-react";
+import icon3dCompass from "@/assets/icons/3d-compass.png";
+import icon3dSparkles from "@/assets/icons/3d-sparkles.png";
+import icon3dPlay from "@/assets/icons/3d-play.png";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
@@ -13,7 +11,7 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
 interface NavItem {
-  icon?: React.ElementType;
+  icon3d?: string;
   labelKey: string;
   defaultLabel: string;
   path: string;
@@ -22,9 +20,9 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Compass, labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore", color: "bg-coral" },
-  { icon: Sparkles, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
-  { icon: Play, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-accent" },
+  { icon3d: icon3dCompass, labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore", color: "bg-coral" },
+  { icon3d: icon3dSparkles, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
+  { icon3d: icon3dPlay, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-accent" },
   { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand", isProfile: true },
 ];
 
@@ -101,13 +99,26 @@ function MobileBottomNavComponent() {
                   </Avatar>
                 </motion.div>
               ) : (
-                <div className={cn(
-                  "w-10 h-10 flex items-center justify-center",
-                  "transition-all duration-200",
-                  active && cn("border-2 border-foreground", item.color)
-                )}>
-                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-accent-foreground")} />}
-                </div>
+                <motion.div 
+                  className={cn(
+                    "w-10 h-10 flex items-center justify-center",
+                    "transition-all duration-200",
+                  )}
+                  whileTap={{ scale: 0.85 }}
+                >
+                  {item.icon3d && (
+                    <img 
+                      src={item.icon3d} 
+                      alt="" 
+                      className={cn(
+                        "w-7 h-7 object-contain transition-all duration-200",
+                        active ? "drop-shadow-md scale-110" : "opacity-60 grayscale-[30%]"
+                      )}
+                      width={28}
+                      height={28}
+                    />
+                  )}
+                </motion.div>
               )}
               
               <span className={cn(
