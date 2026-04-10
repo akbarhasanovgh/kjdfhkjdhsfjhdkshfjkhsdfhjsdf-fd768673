@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { LogOut, User, Compass, Sun, Moon } from "lucide-react";
+import { LogOut, CircleUser, Compass, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import edupathLogo from "@/assets/edupath-logo.png";
