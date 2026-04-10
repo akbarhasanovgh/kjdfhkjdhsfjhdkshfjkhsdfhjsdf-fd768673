@@ -70,7 +70,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
                       <LogOut className="h-5 w-5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom">Sign Out</TooltipContent>
+                  <TooltipContent side="bottom">Chiqish</TooltipContent>
                 </Tooltip>
               </div>
             )}

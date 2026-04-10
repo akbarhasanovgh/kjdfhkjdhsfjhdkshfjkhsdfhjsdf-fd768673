@@ -347,7 +347,7 @@ export default function AuthPage() {
                       <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                       <Input
                         id="fullName"
-                        placeholder="John Doe"
+                        placeholder="Ism Familiya"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         className="pl-12 focus-visible:ring-accent"
@@ -366,7 +366,7 @@ export default function AuthPage() {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="you@example.com"
+                      placeholder="sizning@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-12 focus-visible:ring-accent"
