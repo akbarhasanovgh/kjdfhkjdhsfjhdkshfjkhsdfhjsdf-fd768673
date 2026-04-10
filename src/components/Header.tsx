@@ -4,18 +4,16 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { LogOut, CircleUser, Compass, Sun, Moon } from "lucide-react";
+import { LogOut, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import edupathLogo from "@/assets/edupath-logo.png";
-import { useState } from "react";
 
 export function Header() {
   const { user, signOut } = useAuth();
   const { prefetchOnHover } = usePrefetch();
   const pt = usePT("nav");
   const { theme, toggleTheme } = useTheme();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <motion.header
@@ -28,19 +26,15 @@ export function Header() {
         "safe-area-inset"
       )}
     >
-      <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="container mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
         {/* Logo */}
         <Link to={user ? "/explore" : "/"} className="flex items-center gap-3 group">
           <motion.div 
             whileHover={{ rotate: -5 }}
             whileTap={{ scale: 0.95 }}
-            className={cn(
-              "w-10 h-10",
-              "flex items-center justify-center",
-              "transition-all duration-200"
-            )}
+            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center"
           >
-            <img src={edupathLogo} alt="EduPath" className="w-10 h-10 object-contain dark:invert" />
+            <img src={edupathLogo} alt="EduPath" className="w-9 h-9 sm:w-10 sm:h-10 object-contain dark:invert" />
           </motion.div>
         </Link>
 
@@ -50,7 +44,7 @@ export function Header() {
             <>
               {[
                 { to: "/explore", label: pt("explore", "Kashf etish") },
-              ].map((item, i) => (
+              ].map((item) => (
                 <Link 
                   key={item.to} 
                   to={item.to} 
@@ -78,15 +72,6 @@ export function Header() {
               >
                 {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </Button>
-              <Link to="/profile" {...prefetchOnHover("/profile")}>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
-                >
-                  <CircleUser className="w-5 h-5" />
-                </Button>
-              </Link>
               <Button 
                 variant="ghost" 
                 size="icon" 
@@ -126,59 +111,31 @@ export function Header() {
           )}
         </nav>
 
-        {/* Mobile Navigation */}
-        <div className="flex md:hidden items-center gap-1">
+        {/* Mobile Navigation - Simplified: only theme toggle + sign out/sign up */}
+        <div className="flex md:hidden items-center gap-0.5">
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
+            className="h-9 w-9 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
           >
-            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {theme === "dark" ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
           </Button>
-          {user && (
-            <div className="flex items-center gap-0.5">
-              {[
-                { to: "/explore", icon: Compass },
-              ].map((item) => (
-                <Link key={item.to} to={item.to} {...prefetchOnHover(item.to)}>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
-                  >
-                    <item.icon className="w-5 h-5" />
-                  </Button>
-                </Link>
-              ))}
-            </div>
-          )}
           
           {user ? (
-            <>
-              <Link to="/profile" {...prefetchOnHover("/profile")}>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
-                >
-                  <CircleUser className="w-5 h-5" />
-                </Button>
-              </Link>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={signOut} 
-                className="h-10 w-10 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
-              >
-                <LogOut className="w-5 h-5" />
-              </Button>
-            </>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={signOut} 
+              className="h-9 w-9 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
+            >
+              <LogOut className="w-4.5 h-4.5" />
+            </Button>
           ) : (
             <Link to="/auth?mode=signup">
               <Button 
                 className={cn(
-                  "h-10 px-4 rounded-none",
+                  "h-9 px-3 rounded-none",
                   "bg-foreground text-background",
                   "font-bold uppercase tracking-wide text-xs",
                   "border-2 border-foreground",
