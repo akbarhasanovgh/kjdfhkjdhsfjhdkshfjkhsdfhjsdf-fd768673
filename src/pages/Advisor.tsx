@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState, useRef, useEffect } from "react";
-import { Brain, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight } from "lucide-react";
+import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
@@ -222,7 +222,7 @@ export default function Advisor() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center">
-                  <Brain className="w-6 h-6 sm:w-7 sm:h-7 text-accent" />
+                  <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-accent" />
                 </div>
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
@@ -246,7 +246,7 @@ export default function Advisor() {
                 className="text-center py-16 sm:py-24"
               >
                 <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                  <Brain className="w-10 h-10 opacity-50" />
+                  <Bot className="w-10 h-10 opacity-50" />
                 </div>
                 <h2 className="text-xl font-bold uppercase tracking-tight mb-2">
                   {t("advisor.emptyState")}
