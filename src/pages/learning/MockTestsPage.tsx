@@ -145,12 +145,12 @@ export default function MockTestsPage() {
 
   // CB Loading with progress
   if (cbTest && cbIsLoading) {
-    const accentColor = cbTest === "math" ? "bg-coral" : "bg-green-brand";
+    const accentColor = cbTest === "math" ? "bg-coral" : "bg-accent";
     return (
       <SidebarLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center w-full max-w-sm px-6">
-            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-coral" : "text-green-brand")} />
+            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-coral" : "text-accent")} />
             <p className="font-black uppercase tracking-tight text-lg mb-1">
               {cbProgress.phase === "listing" ? "Savollar ro'yxati yuklanmoqda..." : "Savollar yuklanmoqda..."}
             </p>
@@ -265,8 +265,8 @@ export default function MockTestsPage() {
                       onClick={() => startCBDomain("rw", domain.primaryClassCd, domain.text)}
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
-                      <span className="font-bold text-sm text-green-brand">Hammasi</span>
-                      <ChevronRight className="h-4 w-4 text-green-brand shrink-0" />
+                      <span className="font-bold text-sm text-accent">Hammasi</span>
+                      <ChevronRight className="h-4 w-4 text-accent shrink-0" />
                     </button>
                   </CardContent>
                 </Card>
