@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { LogOut, User, Compass, Sun, Moon } from "lucide-react";
+import { LogOut, CircleUser, Compass, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import edupathLogo from "@/assets/edupath-logo.png";
@@ -84,7 +84,7 @@ export function Header() {
                   size="icon" 
                   className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
-                  <User className="w-5 h-5" />
+                  <CircleUser className="w-5 h-5" />
                 </Button>
               </Link>
               <Button 
@@ -162,7 +162,7 @@ export function Header() {
                   size="icon" 
                   className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
                 >
-                  <User className="w-5 h-5" />
+                  <CircleUser className="w-5 h-5" />
                 </Button>
               </Link>
               <Button 

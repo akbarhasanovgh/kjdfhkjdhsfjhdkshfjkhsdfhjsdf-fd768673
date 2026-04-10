@@ -4,22 +4,21 @@ import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
-  Building2,
-  Award,
-  Lightbulb,
+  Compass,
+  Sparkles,
   Notebook,
-  Bot,
   User,
   LayoutDashboard,
   Search,
-  ClipboardCheck,
+  Target,
   Gamepad2,
   ArrowUpRight,
-  BookOpen,
-  PenTool,
+  Play,
+  FileEdit,
   Languages,
-  GraduationCap,
+  Flame,
   School,
+  Presentation,
 } from "lucide-react";
 import {
   Sidebar,
@@ -55,18 +54,18 @@ export function AppSidebar() {
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
   const exploreItems = [
-    { title: pt("explore", "Kashf etish"), url: "/explore", icon: Building2 },
+    { title: pt("explore", "Kashf etish"), url: "/explore", icon: Compass },
   ];
 
   const toolsItems = [
-    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot },
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Sparkles },
   ];
 
   const learningItems = [
-    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: BookOpen },
-    { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: ClipboardCheck },
-    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: Notebook },
-    { title: "Doska", url: "/learning/board", icon: PenTool },
+    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: Play },
+    { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: Target },
+    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: FileEdit },
+    { title: "Doska", url: "/learning/board", icon: Presentation },
   ];
 
   const interactiveItems = [
@@ -74,7 +73,7 @@ export function AppSidebar() {
   ];
 
   const prepareItems = [
-    { title: "Tayyorgarlik", url: "/prepare", icon: GraduationCap },
+    { title: "Tayyorgarlik", url: "/prepare", icon: Flame },
   ];
 
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
