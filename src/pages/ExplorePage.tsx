@@ -71,12 +71,12 @@ export default function ExplorePage() {
                     variant={isActive ? "default" : "outline"}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "gap-1.5 sm:gap-2 font-bold uppercase tracking-tight shrink-0 h-10 sm:h-11 relative",
+                      "gap-1 sm:gap-2 font-bold uppercase tracking-tight shrink-0 h-9 sm:h-11 px-2.5 sm:px-4 relative",
                       isActive && "shadow-brutal-sm"
                     )}
                   >
                     <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-xs sm:text-sm">{tab.label}</span>
+                    <span className="text-[11px] sm:text-sm">{tab.label}</span>
                     {/* Active underline indicator */}
                     {isActive && (
                       <motion.div

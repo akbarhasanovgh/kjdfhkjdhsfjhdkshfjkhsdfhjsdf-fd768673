@@ -531,7 +531,7 @@ export default function Profile() {
                   <div className="space-y-3">
                     {[
                       { label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
-                      { label: "Notes", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
+                      { label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
                     ].map(item => (
                       <div key={item.label}>
                         <div className="flex items-center justify-between mb-1">
