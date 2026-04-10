@@ -12,20 +12,29 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       position="top-center"
       toastOptions={{
+        style: {
+          borderRadius: '0px',
+          border: '2px solid',
+          fontWeight: 700,
+          textTransform: 'uppercase' as const,
+          letterSpacing: '0.05em',
+          fontSize: '0.875rem',
+          boxShadow: '4px 4px 0 rgba(0,0,0,0.3)',
+        },
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-foreground group-[.toaster]:text-background group-[.toaster]:border-2 group-[.toaster]:border-foreground group-[.toaster]:rounded-none group-[.toaster]:shadow-[4px_4px_0_hsl(var(--foreground)/0.3)] group-[.toaster]:font-bold group-[.toaster]:uppercase group-[.toaster]:tracking-wide group-[.toaster]:text-sm",
-          description: "group-[.toast]:text-background/70 group-[.toast]:font-normal group-[.toast]:normal-case group-[.toast]:tracking-normal",
-          actionButton: "group-[.toast]:bg-accent group-[.toast]:text-accent-foreground group-[.toast]:border-2 group-[.toast]:border-accent group-[.toast]:rounded-none group-[.toast]:font-black group-[.toast]:uppercase group-[.toast]:tracking-wide",
-          cancelButton: "group-[.toast]:bg-transparent group-[.toast]:text-background/70 group-[.toast]:border-2 group-[.toast]:border-background/30 group-[.toast]:rounded-none group-[.toast]:font-bold group-[.toast]:uppercase",
+            "group toast !rounded-none !border-2 !border-foreground !bg-foreground !text-background !shadow-[4px_4px_0_rgba(0,0,0,0.3)] !font-bold !uppercase !tracking-wide !text-sm",
+          description: "!text-background/70 !font-normal !normal-case !tracking-normal",
+          actionButton: "!bg-accent !text-accent-foreground !border-2 !border-accent !rounded-none !font-black !uppercase !tracking-wide",
+          cancelButton: "!bg-transparent !text-background/70 !border-2 !border-background/30 !rounded-none !font-bold !uppercase",
           success:
-            "group-[.toaster]:bg-foreground group-[.toaster]:text-background group-[.toaster]:border-foreground",
+            "!bg-foreground !text-background !border-foreground",
           error:
-            "group-[.toaster]:bg-destructive group-[.toaster]:text-destructive-foreground group-[.toaster]:border-2 group-[.toaster]:border-destructive group-[.toaster]:shadow-[4px_4px_0_hsl(var(--destructive)/0.3)]",
+            "!bg-destructive !text-destructive-foreground !border-2 !border-destructive !shadow-[4px_4px_0_rgba(220,38,38,0.3)]",
           warning:
-            "group-[.toaster]:bg-yellow-brand group-[.toaster]:text-foreground group-[.toaster]:border-2 group-[.toaster]:border-yellow-brand group-[.toaster]:shadow-[4px_4px_0_hsl(var(--yellow)/0.3)]",
+            "!bg-yellow-brand !text-foreground !border-2 !border-yellow-brand !shadow-[4px_4px_0_rgba(234,179,8,0.3)]",
           info:
-            "group-[.toaster]:bg-foreground group-[.toaster]:text-background group-[.toaster]:border-foreground",
+            "!bg-foreground !text-background !border-foreground",
         },
       }}
       {...props}
