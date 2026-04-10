@@ -61,7 +61,7 @@ export function ReferralSection() {
           <div className="text-xs leading-relaxed">
             <span className="font-black text-foreground">Har bir taklif uchun:</span>{" "}
             <span className="inline-flex items-center gap-1 font-bold text-coral">
-              <Zap className="h-3 w-3" /> +5 AI so'rov
+              <Zap className="h-3 w-3" /> +1 AI so'rov
             </span>
             {" va "}
             <span className="inline-flex items-center gap-1 font-bold text-blue-brand">
