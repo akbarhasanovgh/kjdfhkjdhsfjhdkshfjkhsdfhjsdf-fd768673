@@ -161,7 +161,7 @@ ASOSIY QOIDALAR:
           ...truncatedMessages,
         ],
         stream: true,
-        max_completion_tokens: 4096,
+        max_completion_tokens: 8192,
       }),
     });
 
