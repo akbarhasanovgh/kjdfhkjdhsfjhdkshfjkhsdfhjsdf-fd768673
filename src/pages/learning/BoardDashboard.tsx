@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
 import { Plus, Trash2, Layout as LayoutIcon, Lock } from 'lucide-react';
@@ -10,6 +10,7 @@ import { useSubscription, useIncrementUsage, useCheckUsageLimit } from '@/hooks/
 import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
 import { useBoardSync } from '@/hooks/useBoardSync';
+import { useBoardTransition } from '@/lib/boardTransition';
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
@@ -120,26 +121,11 @@ export default function BoardDashboard() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {boards.map(board => (
-              <button
+              <BoardCard
                 key={board.id}
-                onClick={() => navigate(`/learning/board/${board.id}`)}
-                className="group text-left p-4 border-2 border-foreground/20 hover:border-foreground bg-background hover:bg-secondary/50 transition-all"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-black uppercase truncate">{board.title}</h3>
-                    <p className="text-[11px] text-muted-foreground mt-1">
-                      {new Date(board.updatedAt).toLocaleDateString('uz-UZ')}
-                    </p>
-                  </div>
-                  <button
-                    onClick={e => { e.stopPropagation(); deleteBoard(board.id); }}
-                    className="h-6 w-6 flex items-center justify-center text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all shrink-0"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </button>
+                board={board}
+                onDelete={deleteBoard}
+              />
             ))}
           </div>
         )}
