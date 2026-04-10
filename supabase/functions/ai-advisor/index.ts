@@ -36,7 +36,7 @@ interface UserProfile {
   extracurriculars?: string[];
 }
 
-function truncateMessages(messages: any[], maxMessages: number = 5): any[] {
+function truncateMessages(messages: any[], maxMessages: number = 4): any[] {
   if (messages.length <= maxMessages) return messages;
   return messages.slice(-maxMessages);
 }
@@ -146,7 +146,7 @@ ASOSIY QOIDALAR:
 8. GRANTLAR: Grant imkoniyatlari, talablar, ariza yozish strategiyalari haqida batafsil ma'lumot ber.
 9. FAOLIYATLAR: Extracurricular faoliyatlarni qanday tanlash, rivojlantirish va aplikatsiyada ko'rsatish bo'yicha maslahat ber.${profileContext}`;
 
-    const truncatedMessages = truncateMessages(messages, 5);
+    const truncatedMessages = truncateMessages(messages, 4);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -161,7 +161,7 @@ ASOSIY QOIDALAR:
           ...truncatedMessages,
         ],
         stream: true,
-        max_completion_tokens: 8192,
+        max_completion_tokens: 4096,
       }),
     });
 
