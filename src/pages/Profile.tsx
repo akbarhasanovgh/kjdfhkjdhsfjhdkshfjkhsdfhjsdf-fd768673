@@ -268,6 +268,19 @@ export default function Profile() {
                       </span>
                     )}
                   </div>
+                  {/* Quick links */}
+                  <div className="flex items-center gap-2 mt-3">
+                    <Link to="/learning/boards">
+                      <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
+                        <Presentation className="h-3 w-3" /> Doska
+                      </Button>
+                    </Link>
+                    <Link to="/learning/courses">
+                      <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
+                        <Play className="h-3 w-3" /> Kurslar
+                      </Button>
+                    </Link>
+                  </div>
                 </motion.div>
               </div>
 
