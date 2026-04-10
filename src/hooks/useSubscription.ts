@@ -114,7 +114,7 @@ export function useSubscription() {
     };
 
     const aiUsed = getUsageForType("ai_requests");
-    const aiMax = tierLimits.ai_requests + (referralCount * 5);
+    const aiMax = tierLimits.ai_requests + referralCount;
 
     return {
       ai_requests: { used: aiUsed, max: aiMax },

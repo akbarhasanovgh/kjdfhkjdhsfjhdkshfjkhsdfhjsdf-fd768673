@@ -41,7 +41,7 @@ export function useReferrals() {
 
   // Milestone rewards
   const rewards = {
-    aiBonus: referralCount * 5,
+    aiBonus: referralCount,
     boardBonus: referralCount,
     hasReferralistAvatar: referralCount >= 5,
     hasBadge10: referralCount >= 10,
