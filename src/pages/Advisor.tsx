@@ -170,7 +170,7 @@ export default function Advisor() {
 
   const handleSaveRoadmap = (content: string, messageIndex: number) => {
     if (!isPremium) {
-      toast.error("Saving roadmaps is a Premium feature. Upgrade to save your roadmaps!");
+      toast.error("Roadmaplarni saqlash Premium xususiyati. Saqlash uchun obunani yangilang!");
       return;
     }
 
@@ -203,7 +203,7 @@ export default function Advisor() {
           );
         },
         onError: () => {
-          toast.error("Failed to save roadmap. Please try again.");
+          toast.error("Roadmapni saqlashda xatolik. Qayta urinib ko'ring.");
         },
       }
     );
@@ -212,23 +212,23 @@ export default function Advisor() {
   return (
     <Layout showFooter={false}>
       <div className="min-h-[calc(100vh-4rem)] flex flex-col">
-        {/* Header — consistent accent color instead of jarring black */}
+        {/* Header */}
         <div className="border-b-2 border-foreground bg-accent text-accent-foreground">
-          <div className="container max-w-4xl py-6 sm:py-8 px-4">
+          <div className="container max-w-4xl py-4 sm:py-6 md:py-8 px-3 sm:px-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-between gap-4"
+              className="flex items-center justify-between gap-3"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center">
-                  <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-accent" />
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-white flex items-center justify-center shrink-0">
+                  <Bot className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-accent" />
                 </div>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
+                <div className="min-w-0">
+                  <h1 className="text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight truncate">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-sm text-white/70">{t("advisor.subtitle")}</p>
+                  <p className="text-xs sm:text-sm text-white/70 truncate">{t("advisor.subtitle")}</p>
                 </div>
               </div>
               {user && <UsageBadge usageType="ai_requests" />}
@@ -237,30 +237,30 @@ export default function Advisor() {
         </div>
 
         {/* Chat Area */}
-        <div className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 flex flex-col">
-          <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+        <div className="flex-1 container max-w-4xl py-3 sm:py-4 md:py-6 px-3 sm:px-4 flex flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 mb-3 sm:mb-4">
             {messages.length === 0 && (
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center py-16 sm:py-24"
+                className="text-center py-10 sm:py-16 md:py-24 px-2"
               >
-                <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                  <Bot className="w-10 h-10 opacity-50" />
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                  <Bot className="w-8 h-8 sm:w-10 sm:h-10 opacity-50" />
                 </div>
-                <h2 className="text-xl font-bold uppercase tracking-tight mb-2">
+                <h2 className="text-base sm:text-xl font-bold uppercase tracking-tight mb-2">
                   {t("advisor.emptyState")}
                 </h2>
-                <p className="text-muted-foreground max-w-md mx-auto">
+                <p className="text-muted-foreground max-w-md mx-auto text-sm">
                   {t("advisor.trySuggestion")}
                 </p>
                 
-                {/* Quick prompts */}
-                <div className="mt-8 flex flex-wrap justify-center gap-2 max-w-lg mx-auto">
+                {/* Quick prompts — vertical stack on mobile */}
+                <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 max-w-lg mx-auto">
                   {[
-                    { key: "chooseUni", fallback: "Help me choose a university" },
-                    { key: "reviewExtras", fallback: "Review my extracurriculars" },
-                    { key: "satTips", fallback: "SAT preparation tips" },
+                    { key: "chooseUni", fallback: "Universitet tanlashda yordam bering" },
+                    { key: "reviewExtras", fallback: "Faoliyatlarimni ko'rib chiqing" },
+                    { key: "satTips", fallback: "SAT tayyorgarlik maslahatlari" },
                   ].map(({ key, fallback }) => (
                     <Button
                       key={key}
@@ -269,10 +269,10 @@ export default function Advisor() {
                       onClick={() => {
                         setInput(t(`advisor.quickPrompts.${key}`, fallback));
                       }}
-                      className="text-xs"
+                      className="text-xs justify-start sm:justify-center"
                     >
-                      <Sparkles className="h-3 w-3 mr-1" />
-                      {t(`advisor.quickPrompts.${key}`, fallback)}
+                      <Sparkles className="h-3 w-3 mr-1 shrink-0" />
+                      <span className="truncate">{t(`advisor.quickPrompts.${key}`, fallback)}</span>
                     </Button>
                   ))}
                 </div>
@@ -286,7 +286,7 @@ export default function Advisor() {
                 animate={{ opacity: 1, y: 0 }}
                 className={cn(
                   "relative group",
-                  msg.role === "user" ? "ml-8 sm:ml-16" : "mr-8 sm:mr-16"
+                  msg.role === "user" ? "ml-4 sm:ml-8 md:ml-16" : "mr-4 sm:mr-8 md:mr-16"
                 )}
               >
                 <Card className={cn(
@@ -295,8 +295,8 @@ export default function Advisor() {
                     ? "bg-foreground text-background border-foreground" 
                     : "bg-secondary border-foreground/20"
                 )}>
-                  <CardContent className="p-4 sm:p-5">
-                    <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                  <CardContent className="p-3 sm:p-4 md:p-5">
+                    <div className="whitespace-pre-wrap text-sm leading-relaxed break-words">
                       {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
                     </div>
                   </CardContent>
@@ -308,24 +308,24 @@ export default function Advisor() {
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="absolute -bottom-3 right-4"
+                      className="absolute -bottom-3 right-2 sm:right-4"
                     >
                       {savedMessages.has(i) ? (
-                        <div className="flex items-center gap-1 text-xs bg-accent text-accent-foreground px-3 py-1.5 font-bold uppercase tracking-wide">
+                        <div className="flex items-center gap-1 text-[10px] sm:text-xs bg-accent text-accent-foreground px-2 sm:px-3 py-1 sm:py-1.5 font-bold uppercase tracking-wide">
                           <Bookmark className="h-3 w-3 fill-current" />
-                          Saved
+                          Saqlandi
                         </div>
                       ) : (
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 text-xs gap-1 bg-background font-bold uppercase"
+                          className="h-7 sm:h-8 text-[10px] sm:text-xs gap-1 bg-background font-bold uppercase"
                           onClick={() => handleSaveRoadmap(msg.content, i)}
                           disabled={createNotebook.isPending}
                         >
                           {!isPremium && <Lock className="h-3 w-3" />}
                           <Bookmark className="h-3 w-3" />
-                          {isPremium ? "Save" : "Premium"}
+                          {isPremium ? "Saqlash" : "Premium"}
                         </Button>
                       )}
                     </motion.div>
@@ -335,52 +335,54 @@ export default function Advisor() {
             ))}
             
             {isLoading && messages[messages.length - 1]?.role === "user" && (
-              <div className="flex items-center gap-3 p-4 bg-secondary border-2 border-foreground/20 mr-8 sm:mr-16">
-                <Loader2 className="w-5 h-5 animate-spin" /> 
+              <div className="flex items-center gap-3 p-3 sm:p-4 bg-secondary border-2 border-foreground/20 mr-4 sm:mr-8 md:mr-16">
+                <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin shrink-0" /> 
                 <span className="text-sm font-medium">{t("advisor.thinking")}</span>
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Area */}
-          {user && !canPerformAction("ai_requests") ? (
-            <Card className="border-2 border-accent bg-accent/10">
-              <CardContent className="py-6 text-center">
-                <div className="w-12 h-12 bg-accent flex items-center justify-center mx-auto mb-3">
-                  <Lock className="h-6 w-6 text-accent-foreground" />
-                </div>
-                <p className="font-bold uppercase tracking-tight mb-1">{t("advisor.monthlyLimitReached")}</p>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {t("advisor.usedAllRequests")}
-                </p>
-                <Button asChild>
-                  <Link to="/pricing">
-                    {t("advisor.upgradeForMore")}
-                    <ArrowUpRight className="h-4 w-4 ml-2" />
-                  </Link>
+          {/* Input Area — sticky at bottom with safe area padding */}
+          <div className="pb-safe">
+            {user && !canPerformAction("ai_requests") ? (
+              <Card className="border-2 border-accent bg-accent/10">
+                <CardContent className="py-4 sm:py-6 text-center px-3 sm:px-6">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-accent flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                    <Lock className="h-5 w-5 sm:h-6 sm:w-6 text-accent-foreground" />
+                  </div>
+                  <p className="font-bold uppercase tracking-tight mb-1 text-sm">{t("advisor.monthlyLimitReached")}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
+                    {t("advisor.usedAllRequests")}
+                  </p>
+                  <Button asChild size="sm">
+                    <Link to="/pricing">
+                      {t("advisor.upgradeForMore")}
+                      <ArrowUpRight className="h-4 w-4 ml-2" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex gap-2 sm:gap-3">
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={t("advisor.placeholder")}
+                  disabled={isLoading}
+                  className="h-11 sm:h-12 text-sm sm:text-base min-w-0"
+                />
+                <Button 
+                  type="submit" 
+                  disabled={isLoading || !input.trim()} 
+                  size="icon" 
+                  className="h-11 w-11 sm:h-12 sm:w-12 shrink-0"
+                >
+                  <Send className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex gap-3">
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={t("advisor.placeholder")}
-                disabled={isLoading}
-                className="h-12 text-base"
-              />
-              <Button 
-                type="submit" 
-                disabled={isLoading || !input.trim()} 
-                size="icon" 
-                className="h-12 w-12 shrink-0"
-              >
-                <Send className="w-5 h-5" />
-              </Button>
-            </form>
-          )}
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </Layout>
