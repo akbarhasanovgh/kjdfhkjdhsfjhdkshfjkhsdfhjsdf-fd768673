@@ -445,7 +445,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   "h-7 w-7 p-0",
                   marked.has(currentIndex) && "bg-yellow-brand text-foreground hover:bg-yellow-brand/80"
                 )}
-                title="Mark for Review"
+                title="Ko'rib chiqish uchun belgilash"
               >
                 <Bookmark className="h-3.5 w-3.5" />
               </Button>
@@ -672,7 +672,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     size="sm"
                     onClick={() => { aiClear(); }}
                     className="h-7 w-7 p-0 text-muted-foreground"
-                    title="Clear chat"
+                    title="Chatni tozalash"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </Button>
