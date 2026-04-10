@@ -767,25 +767,29 @@
 
 [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
   border-radius: 0 !important;
-  border: 2px solid currentColor !important;
+  border: 1px solid currentColor !important;
   background: transparent !important;
-  width: 20px !important;
-  height: 20px !important;
+  width: 14px !important;
+  height: 14px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  top: 6px !important;
-  right: 6px !important;
-  transition: background 0.15s, transform 0.15s !important;
+  top: 50% !important;
+  right: 8px !important;
+  transform: translateY(-50%) !important;
+  position: absolute !important;
+  left: auto !important;
+  opacity: 0.6;
+  transition: opacity 0.15s !important;
 }
 
 [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
-  background: currentColor !important;
-  transform: scale(1.1) !important;
+  opacity: 1;
+  transform: translateY(-50%) !important;
 }
 
 [data-sonner-toaster] [data-sonner-toast] [data-close-button] svg {
-  width: 12px !important;
-  height: 12px !important;
+  width: 8px !important;
+  height: 8px !important;
 }
