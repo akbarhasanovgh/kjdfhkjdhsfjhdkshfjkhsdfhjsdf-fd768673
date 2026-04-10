@@ -24,9 +24,9 @@ export default function BoardDashboard() {
   const checkLimit = useCheckUsageLimit();
   useBoardSync();
   useSEO({
-    title: "Doska - O'quv taxtasi",
-    description: "Interaktiv o'quv taxtasi: eslatmalar, videolar, vazifalar va boshqalar bilan o'rganishni samarali qiling.",
-    keywords: "doska, whiteboard, o'quv taxtasi, ta'lim, edupath",
+    title: "Doska - O'quv doskasi",
+    description: "Interaktiv o'quv doskasi: eslatmalar, videolar, vazifalar va boshqalar bilan o'rganishni samarali qiling.",
+    keywords: "doska, whiteboard, o'quv doskasi, ta'lim, edupath",
   });
 
   const limits = getLimits();
