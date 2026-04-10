@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Archive, Loader2 } from 'lucide-react';
 import { useExportBoard } from '@/components/board/ExportBoardModal';
 import { useBoardSync } from '@/hooks/useBoardSync';
+import { useBoardTransition } from '@/lib/boardTransition';
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);

@@ -134,7 +134,7 @@ export default function BoardDashboard() {
   );
 }
 
-function BoardCard({ board, onDelete }: { board: { id: string; title: string; updatedAt: number }; onDelete: (id: string) => void }) {
+function BoardCard({ board, onDelete }: { board: { id: string; title: string; updatedAt: string }; onDelete: (id: string) => void }) {
   const navigate = useNavigate();
   const cardRef = useRef<HTMLButtonElement>(null);
   const { setSourceRect, setTransitioning } = useBoardTransition();
