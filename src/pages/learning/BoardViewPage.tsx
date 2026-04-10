@@ -67,6 +67,57 @@ export default function BoardViewPage() {
     if (classroomMode) setFocusMode(true);
   }, [classroomMode]);
 
+  const { getSourceRect, isTransitioning, setTransitioning } = useBoardTransition();
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [showContent, setShowContent] = useState(!isTransitioning);
+
+  // Morph-in animation
+  useEffect(() => {
+    if (!isTransitioning || !boardId) {
+      setShowContent(true);
+      return;
+    }
+    const sourceRect = getSourceRect(boardId);
+    if (!sourceRect || !overlayRef.current) {
+      setTransitioning(false);
+      setShowContent(true);
+      return;
+    }
+    const el = overlayRef.current;
+    // Start at source card position
+    el.style.position = 'fixed';
+    el.style.zIndex = '9999';
+    el.style.top = `${sourceRect.top}px`;
+    el.style.left = `${sourceRect.left}px`;
+    el.style.width = `${sourceRect.width}px`;
+    el.style.height = `${sourceRect.height}px`;
+    el.style.borderRadius = '0px';
+    el.style.opacity = '1';
+    el.style.transition = 'none';
+    el.style.display = 'block';
+
+    // Force reflow
+    el.getBoundingClientRect();
+
+    // Animate to fullscreen
+    el.style.transition = 'all 0.45s cubic-bezier(0.4, 0, 0.15, 1)';
+    el.style.top = '0px';
+    el.style.left = '0px';
+    el.style.width = '100vw';
+    el.style.height = '100vh';
+    el.style.borderRadius = '0px';
+
+    const onEnd = () => {
+      el.style.display = 'none';
+      setTransitioning(false);
+      setShowContent(true);
+      el.removeEventListener('transitionend', onEnd);
+    };
+    el.addEventListener('transitionend', onEnd);
+
+    return () => el.removeEventListener('transitionend', onEnd);
+  }, [isTransitioning, boardId, getSourceRect, setTransitioning]);
+
   if (!board) return null;
 
   const pages = board.pages || [];
@@ -75,7 +126,14 @@ export default function BoardViewPage() {
   const showTopBar = !focusMode && !classroomMode;
   const lgNav = (classroomMode && !compactUI) || (!classroomMode && isLargeScreen);
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background">
+    <>
+      {/* Morph overlay */}
+      <div
+        ref={overlayRef}
+        className="bg-background border-2 border-foreground/20"
+        style={{ display: 'none', pointerEvents: 'none' }}
+      />
+    <div className={`h-screen flex flex-col overflow-hidden bg-background ${showContent ? 'animate-fade-in' : 'opacity-0'}`} style={{ animationDuration: '0.2s' }}>
       {/* Top bar */}
       {showTopBar && (
         <div className={`border-b-2 border-foreground/20 flex items-center justify-between px-4 shrink-0 bg-background ${isLargeScreen ? 'h-16' : 'h-12'}`}>
