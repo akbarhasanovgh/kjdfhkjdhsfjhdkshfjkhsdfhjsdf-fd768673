@@ -72,7 +72,7 @@ export default function BoardDashboard() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-black uppercase tracking-tight">Doska</h1>
-            <p className="text-sm text-muted-foreground mt-1">O'quv taxtangizni yarating va o'rganishni boshlang</p>
+            <p className="text-sm text-muted-foreground mt-1">O'quv doskangizni yarating va o'rganishni boshlang</p>
           </div>
           <div className="text-xs text-muted-foreground border border-border px-3 py-1.5 font-mono">
             {boardsUsed}/{boardsMax} oylik
