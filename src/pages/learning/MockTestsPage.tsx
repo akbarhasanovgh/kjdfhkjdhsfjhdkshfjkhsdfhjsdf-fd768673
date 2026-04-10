@@ -339,15 +339,6 @@ export default function MockTestsPage() {
     );
   }
 
-  if (view === "results") {
-    return (
-      <SidebarLayout>
-        <div className="p-4 md:p-6">
-          <MockTestResults onBack={() => setView("home")} />
-        </div>
-      </SidebarLayout>
-    );
-  }
 
   // Home view — only CB cards + IELTS
   return (
@@ -372,14 +363,6 @@ export default function MockTestsPage() {
                    <p className="text-white/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                onClick={() => setView("results")}
-                className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
-              >
-                <Trophy className="h-4 w-4 mr-2" />
-                Natijalar
-              </Button>
             </motion.div>
           </div>
         </div>
