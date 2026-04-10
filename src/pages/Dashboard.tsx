@@ -69,7 +69,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-10 h-10 animate-spin" />
-            <span className="text-muted-foreground text-sm uppercase tracking-wide font-bold">Loading...</span>
+            <span className="text-muted-foreground text-sm uppercase tracking-wide font-bold">Yuklanmoqda...</span>
           </div>
         </div>
       </Layout>
@@ -103,10 +103,10 @@ export default function Dashboard() {
   };
 
   const quickActions = [
-    { to: "/advisor", icon: MessageSquare, label: "AI Coach", color: "bg-coral" },
-    { to: "/explore/universities", icon: GraduationCap, label: "Universities", color: "bg-blue-brand" },
-    { to: "/learning", icon: BookOpen, label: "Courses", color: "bg-green-brand" },
-    { to: "/explore/scholarships", icon: Zap, label: "Scholarships", color: "bg-yellow-brand" },
+    { to: "/advisor", icon: MessageSquare, label: "AI Ustoz", color: "bg-coral" },
+    { to: "/explore/universities", icon: GraduationCap, label: "Universitetlar", color: "bg-blue-brand" },
+    { to: "/learning", icon: BookOpen, label: "Kurslar", color: "bg-green-brand" },
+    { to: "/explore/scholarships", icon: Zap, label: "Grantlar", color: "bg-yellow-brand" },
   ];
 
   return (
@@ -198,8 +198,8 @@ export default function Dashboard() {
                         tier === "elite" || tier === "premium" ? "text-white" : "text-foreground"
                       )} />
                     </div>
-                    Subscription
-                    {pt("subscription", "Subscription")}
+                    Obuna
+                    {pt("subscription", "Obuna")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -207,7 +207,7 @@ export default function Dashboard() {
                   <div className="space-y-4">
                     {[
                       { icon: MessageSquare, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
-                      { icon: NotebookPen, label: "Notes", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
+                      { icon: NotebookPen, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
                     ].map((item) => (
                       <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
@@ -233,14 +233,14 @@ export default function Dashboard() {
                         <div className="w-6 h-6 flex items-center justify-center bg-pink-brand border border-foreground">
                           <Code className="h-3 w-3 text-foreground" />
                         </div>
-                        <span className="text-muted-foreground font-bold text-xs uppercase">Code Compiler</span>
+                        <span className="text-muted-foreground font-bold text-xs uppercase">Kod kompilyatori</span>
                       </div>
                       {tier === "premium" || tier === "elite" ? (
                         <Badge className="text-xs font-bold bg-green-brand text-white border-0">
-                          Unlocked
+                          Ochiq
                         </Badge>
                       ) : (
-                        <Badge className="text-xs font-bold bg-secondary border-2 border-foreground">Locked</Badge>
+                        <Badge className="text-xs font-bold bg-secondary border-2 border-foreground">Yopiq</Badge>
                       )}
                     </div>
                   </div>
@@ -250,7 +250,7 @@ export default function Dashboard() {
                       <Link to="/pricing">
                         <Button className="w-full font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                           <Crown className="h-4 w-4 mr-2" />
-                          {pt("upgrade_plan", "Upgrade Plan")}
+                          {pt("upgrade_plan", "OBUNA BO'LISH")}
                         </Button>
                       </Link>
                     </div>
@@ -273,7 +273,7 @@ export default function Dashboard() {
                     <div className="w-8 h-8 bg-green-brand border-2 border-foreground flex items-center justify-center">
                       <BookOpen className="w-4 h-4 text-white" />
                     </div>
-                    {pt("learning_progress", "Learning Progress")}
+                    {pt("learning_progress", "O'quv jarayoni")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -315,15 +315,16 @@ export default function Dashboard() {
                         <Target className="h-5 w-5 sm:h-7 sm:w-7 text-foreground" />
                       </div>
                       <div>
-                        <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">{pt("complete_profile", "Complete Your Profile")}</h3>
+                        <h3 className="font-black text-sm sm:text-lg uppercase tracking-tight mb-0.5 sm:mb-1">{pt("complete_profile", "Profilni to'ldiring")}</h3>
                         <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                          {pt("complete_profile_desc", "Add your information to get personalized recommendations.")}
+                          {pt("complete_profile_desc", "Shaxsiy tavsiyalar olish uchun ma'lumotlaringizni kiriting.")}
                         </p>
                       </div>
                     </div>
                     <Link to="/profile" className="w-full sm:w-auto">
                       <Button className="w-full sm:w-auto font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
                         Complete Profile
+                        Profilni to'ldirish
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
                     </Link>
