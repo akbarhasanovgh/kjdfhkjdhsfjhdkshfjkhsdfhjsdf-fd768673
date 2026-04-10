@@ -40,13 +40,29 @@ Deno.serve(async (req) => {
 
     if (emailError) throw emailError;
 
+    // 3. Clean up board documents older than 1 year
+    const { data: boardCleanup, error: boardError } = await supabase.rpc("cleanup_old_board_documents");
+    if (boardError) console.error("Board docs cleanup error:", boardError);
+    const boardDocsDeleted = boardCleanup || 0;
+
+    // 4. Clean up expired usage records older than 90 days
+    const usageCutoff = new Date();
+    usageCutoff.setDate(usageCutoff.getDate() - 90);
+    const { data: usageData, error: usageError } = await supabase
+      .from("user_usage")
+      .delete()
+      .lt("reset_at", usageCutoff.toISOString())
+      .select("id");
+    if (usageError) console.error("Usage cleanup error:", usageError);
+    const usageDeleted = usageData?.length || 0;
+
     const activityDeleted = activityData?.length || 0;
     const emailDeleted = emailData?.length || 0;
 
-    console.log(`[Cleanup] Deleted ${activityDeleted} old activity logs, ${emailDeleted} old email verifications`);
+    console.log(`[Cleanup] Deleted ${activityDeleted} activity logs, ${emailDeleted} email verifications, ${boardDocsDeleted} board docs, ${usageDeleted} old usage records`);
 
     return new Response(
-      JSON.stringify({ success: true, activity_deleted: activityDeleted, email_verifications_deleted: emailDeleted }),
+      JSON.stringify({ success: true, activity_deleted: activityDeleted, email_verifications_deleted: emailDeleted, board_docs_deleted: boardDocsDeleted, usage_deleted: usageDeleted }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {

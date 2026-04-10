@@ -29,7 +29,6 @@ function checkRateLimit(userId: string): boolean {
  * - Short/simple text (<50 chars) → gemini-2.5-flash-lite
  */
 function selectModel(hasImage: boolean, lastUserMessage: string): string {
-  if (hasImage) return "openai/gpt-5-mini";
   
   const len = lastUserMessage.length;
   
@@ -41,9 +40,9 @@ function selectModel(hasImage: boolean, lastUserMessage: string): string {
   ];
   const isComplex = complexIndicators.some(ind => lastUserMessage.toLowerCase().includes(ind));
   
-  if (isComplex || len > 150) return "openai/gpt-5-mini";
-  if (len < 50) return "google/gemini-2.5-flash-lite";
-  return "google/gemini-2.5-flash";
+  if (hasImage) return "openai/gpt-5-mini";
+  if (isComplex || len > 150) return "google/gemini-2.5-flash";
+  return "google/gemini-2.5-flash-lite";
 }
 
 serve(async (req) => {
@@ -143,15 +142,7 @@ serve(async (req) => {
 8. LANGUAGE RULE: Answer in English by default. Switch to Uzbek only if student writes in Uzbek.
 9. TONE: Friendly, supportive, like a favorite teacher.
 10. VISUAL AIDS: [VISUAL:search_term] on its own line.
-11. YOUTUBE VIDEOS: [YOUTUBE:search query]. 1-2 per response.
-12. FOLLOW-UP SUGGESTIONS: At END, ALWAYS include 3: [FOLLOWUP:suggestion text]
-13. QUIZ: After explanation, include ONE:
-    [QUIZ]
-    Question?
-    [A] Option [B] Option [C] Option [D] Option
-    [ANSWER:X]
-    [EXPLAIN:Brief explanation]
-    [/QUIZ]
+11. YOUTUBE VIDEOS: [YOUTUBE:search query]. 1 per response max.`;
 
 14. BOARD SCAN & HANDWRITING RECOGNITION:
     When the user sends an image of their whiteboard/handwriting:
@@ -178,7 +169,7 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
     const model = selectModel(hasImage, lastUserText);
 
     // Build API messages with multimodal format
-    const apiMessages = messages.slice(-5).map((m: any) => {
+    const apiMessages = messages.slice(-4).map((m: any) => {
       if (m.image_data) {
         const base64 = m.image_data.replace(/^data:image\/\w+;base64,/, '');
         const mimeMatch = m.image_data.match(/^data:(image\/\w+);base64,/);
@@ -201,7 +192,7 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
     });
 
     // Generous max_tokens for complete responses
-    const maxTokens = hasImage ? 4096 : 4096;
+    const maxTokens = hasImage ? 4096 : 2048;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
