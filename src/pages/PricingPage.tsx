@@ -114,7 +114,7 @@ export default function PricingPage() {
     <Layout>
       <div className="min-h-screen">
         {/* Bauhaus Header */}
-        <div className="bg-yellow-brand border-b-4 border-foreground">
+        <div className="bg-yellow-brand dark:bg-yellow-brand/15 border-b-4 border-foreground dark:border-yellow-brand/30">
           <div className="container py-12 sm:py-16 md:py-20 px-4 max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -122,11 +122,11 @@ export default function PricingPage() {
               transition={{ duration: 0.4 }}
               className="flex flex-col md:flex-row md:items-center gap-6">
 
-              <div className="w-20 h-20 md:w-24 md:h-24 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                <DollarSign className="h-10 w-10 md:h-12 md:w-12 text-yellow-brand" />
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-foreground dark:bg-yellow-brand/20 border-2 border-foreground dark:border-yellow-brand/40 flex items-center justify-center shrink-0">
+                <DollarSign className="h-10 w-10 md:h-12 md:w-12 text-yellow-brand dark:text-yellow-brand" />
               </div>
               <div>
-                <Badge className="mb-3 bg-foreground text-background font-bold uppercase border-0">
+                <Badge className="mb-3 bg-foreground dark:bg-yellow-brand/20 text-background dark:text-yellow-brand font-bold uppercase border-0">
                   KELAJAK UCHUN SARMOYA!
                 </Badge>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-2">
@@ -156,9 +156,9 @@ export default function PricingPage() {
                 {plan.badge &&
               <div className="absolute -top-3 left-4 z-10">
                     <Badge className={cn(
-                  "px-3 py-1 font-black uppercase text-xs border-2 border-foreground",
+                  "px-3 py-1 font-black uppercase text-xs border-2 border-foreground dark:border-green-brand/50",
                   plan.badgeColor,
-                  plan.badgeColor === "bg-green-brand" ? "text-white" : "text-white"
+                  "text-white"
                 )}>
                       {plan.badge}
                     </Badge>
@@ -167,8 +167,8 @@ export default function PricingPage() {
 
                 <Card className={cn(
                 "relative h-full flex flex-col border-2",
-                "hover:shadow-brutal hover:-translate-y-1 transition-all duration-300",
-                plan.highlighted ? "border-4 border-blue-brand" : "border-foreground",
+                "hover:shadow-brutal dark:hover:shadow-lg hover:-translate-y-1 transition-all duration-300",
+                plan.highlighted ? "border-4 border-blue-brand" : "border-foreground dark:border-border",
                 tier === plan.current && "bg-secondary"
               )}>
                   {/* Color bar */}
@@ -178,9 +178,9 @@ export default function PricingPage() {
                     {/* Plan Header */}
                     <div className="mb-6">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className={cn(
-                        "w-14 h-14 flex items-center justify-center border-2 border-foreground",
-                        plan.color
+                      <div className={cn(
+                        "w-14 h-14 flex items-center justify-center border-2 border-foreground dark:border-border",
+                        plan.color, "dark:opacity-90"
                       )}>
                           <plan.icon className={cn("h-7 w-7", plan.iconColor)} />
                         </div>
@@ -190,7 +190,7 @@ export default function PricingPage() {
                     </div>
 
                     {/* Price */}
-                    <div className={cn("mb-8 p-4 border-2", plan.accentColor)}>
+                    <div className={cn("mb-8 p-4 border-2 dark:border-border", plan.accentColor)}>
                       {plan.originalPrice &&
                     <div className="text-sm text-muted-foreground line-through mb-1 font-medium">
                           {plan.originalPrice} {plan.currency}
@@ -211,7 +211,7 @@ export default function PricingPage() {
                         "w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 border",
                         plan.highlighted ?
                         "bg-blue-brand border-blue-brand" :
-                        "bg-foreground border-foreground"
+                        "bg-foreground border-foreground dark:bg-muted-foreground dark:border-muted-foreground"
                       )}>
                             <Check className="h-3 w-3 text-white" />
                           </div>
@@ -224,7 +224,7 @@ export default function PricingPage() {
                     <div className="mt-auto">
                       {tier === plan.current ?
                     <Button
-                      className="w-full font-bold uppercase tracking-wide border-2 border-foreground"
+                      className="w-full font-bold uppercase tracking-wide border-2 border-foreground dark:border-border"
                       variant="outline"
                       disabled>
 
@@ -233,7 +233,7 @@ export default function PricingPage() {
                     plan.name === "Free" ?
                     <Button
                       variant="outline"
-                      className="w-full font-bold uppercase tracking-wide border-2 border-foreground"
+                      className="w-full font-bold uppercase tracking-wide border-2 border-foreground dark:border-border"
                       disabled>
 
                           Standart reja
@@ -242,11 +242,11 @@ export default function PricingPage() {
                     <Button
                       asChild
                       className={cn(
-                        "w-full group font-bold uppercase tracking-wide border-2 border-foreground",
-                        "shadow-brutal-sm hover:shadow-brutal",
+                        "w-full group font-bold uppercase tracking-wide border-2 border-foreground dark:border-border",
+                        "shadow-brutal-sm hover:shadow-brutal dark:shadow-lg",
                         plan.highlighted ?
                         "bg-blue-brand hover:bg-blue-brand/90 text-white" :
-                        "bg-foreground text-background"
+                        "bg-foreground text-background dark:bg-coral dark:text-white dark:border-coral/50"
                       )}>
 
                           <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
@@ -280,7 +280,7 @@ export default function PricingPage() {
             "Telegram orqali xavfsiz to'lov"].
             map((text) =>
             <span key={text} className="flex items-center gap-2 font-medium">
-                <div className="w-6 h-6 bg-green-brand border-2 border-foreground flex items-center justify-center">
+                <div className="w-6 h-6 bg-green-brand border-2 border-foreground dark:border-green-brand flex items-center justify-center">
                   <Check className="h-3 w-3 text-white" />
                 </div>
                 {text}
@@ -294,11 +294,11 @@ export default function PricingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}>
 
-            <Card className="max-w-lg mx-auto border-2 border-foreground hover:shadow-brutal transition-all duration-300">
+            <Card className="max-w-lg mx-auto border-2 border-foreground dark:border-border hover:shadow-brutal dark:hover:shadow-lg transition-all duration-300">
               <div className="h-3 bg-coral" />
               <CardContent className="py-10 px-8 text-center">
-                <div className="w-20 h-20 bg-foreground border-2 border-foreground flex items-center justify-center mx-auto mb-6">
-                  <MessageCircle className="h-10 w-10 text-coral" />
+                <div className="w-20 h-20 bg-foreground dark:bg-coral/20 border-2 border-foreground dark:border-coral/40 flex items-center justify-center mx-auto mb-6">
+                  <MessageCircle className="h-10 w-10 text-coral dark:text-coral" />
                 </div>
                 <h3 className="text-2xl font-black uppercase tracking-tight mb-2">TAYYORMISIZ?</h3>
                 <p className="text-sm text-muted-foreground mb-8 max-w-sm mx-auto font-medium">
@@ -307,7 +307,7 @@ export default function PricingPage() {
                 <Button
                   asChild
                   size="lg"
-                  className="gap-2 group font-bold uppercase tracking-wide bg-coral text-white border-2 border-foreground shadow-brutal-sm hover:shadow-brutal hover:bg-coral/90">
+                  className="gap-2 group font-bold uppercase tracking-wide bg-coral text-white border-2 border-foreground dark:border-coral/50 shadow-brutal-sm hover:shadow-brutal dark:shadow-lg hover:bg-coral/90">
 
                   <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" />
