@@ -142,15 +142,7 @@ serve(async (req) => {
 8. LANGUAGE RULE: Answer in English by default. Switch to Uzbek only if student writes in Uzbek.
 9. TONE: Friendly, supportive, like a favorite teacher.
 10. VISUAL AIDS: [VISUAL:search_term] on its own line.
-11. YOUTUBE VIDEOS: [YOUTUBE:search query]. 1-2 per response.
-12. FOLLOW-UP SUGGESTIONS: At END, ALWAYS include 3: [FOLLOWUP:suggestion text]
-13. QUIZ: After explanation, include ONE:
-    [QUIZ]
-    Question?
-    [A] Option [B] Option [C] Option [D] Option
-    [ANSWER:X]
-    [EXPLAIN:Brief explanation]
-    [/QUIZ]
+11. YOUTUBE VIDEOS: [YOUTUBE:search query]. 1 per response max.`;
 
 14. BOARD SCAN & HANDWRITING RECOGNITION:
     When the user sends an image of their whiteboard/handwriting:
