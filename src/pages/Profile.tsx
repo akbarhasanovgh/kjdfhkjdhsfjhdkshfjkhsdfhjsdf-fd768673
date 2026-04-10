@@ -16,7 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useState, useEffect } from "react";
 import { 
   Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
-  Crown, Sparkles, Zap, PlayCircle, Clock, BookOpen, TrendingUp, Globe, ChevronRight
+  Crown, Sparkles, Zap, PlayCircle, Clock, BookOpen, TrendingUp, Globe, ChevronRight, Presentation, Play
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
@@ -267,6 +267,19 @@ export default function Profile() {
                         <BookOpen className="w-3 h-3" /> {profile.field_of_study}
                       </span>
                     )}
+                  </div>
+                  {/* Quick links */}
+                  <div className="flex items-center gap-2 mt-3">
+                    <Link to="/learning/boards">
+                      <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
+                        <Presentation className="h-3 w-3" /> Doska
+                      </Button>
+                    </Link>
+                    <Link to="/learning/courses">
+                      <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
+                        <Play className="h-3 w-3" /> Kurslar
+                      </Button>
+                    </Link>
                   </div>
                 </motion.div>
               </div>
