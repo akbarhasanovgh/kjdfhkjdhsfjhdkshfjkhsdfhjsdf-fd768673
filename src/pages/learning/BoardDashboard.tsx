@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
 import { Plus, Trash2, Layout as LayoutIcon, Lock } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Layout } from '@/components/Layout';
@@ -120,25 +119,11 @@ export default function BoardDashboard() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {boards.map((board, index) => (
-              <motion.button
+            {boards.map(board => (
+              <button
                 key={board.id}
-                layoutId={`board-card-${board.id}`}
                 onClick={() => navigate(`/learning/board/${board.id}`)}
-                className="group text-left p-4 border-2 border-foreground/20 hover:border-foreground bg-background hover:bg-secondary/50 transition-colors"
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ 
-                  type: "spring", 
-                  stiffness: 300, 
-                  damping: 25, 
-                  delay: index * 0.06 
-                }}
-                whileHover={{ 
-                  y: -4, 
-                  boxShadow: "6px 6px 0 hsl(var(--foreground))",
-                }}
-                whileTap={{ scale: 0.97 }}
+                className="group text-left p-4 border-2 border-foreground/20 hover:border-foreground bg-background hover:bg-secondary/50 transition-all"
               >
                 <div className="flex items-start justify-between">
                   <div className="min-w-0">
@@ -154,7 +139,7 @@ export default function BoardDashboard() {
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              </motion.button>
+              </button>
             ))}
           </div>
         )}

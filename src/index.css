@@ -653,33 +653,6 @@
    Micro-interactions
    ============================================ */
 
-/* Material-style ripple effect on buttons */
-.ripple-container {
-  position: relative;
-  overflow: hidden;
-}
-
-.ripple-container .ripple-effect {
-  position: absolute;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.18;
-  transform: scale(0);
-  animation: ripple-expand 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  pointer-events: none;
-}
-
-@keyframes ripple-expand {
-  0% {
-    transform: scale(0);
-    opacity: 0.18;
-  }
-  100% {
-    transform: scale(4);
-    opacity: 0;
-  }
-}
-
 /* #3 — Link underline draw left-to-right */
 .link-underline {
   position: relative;

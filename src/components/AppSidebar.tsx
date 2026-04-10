@@ -71,7 +71,7 @@ export function AppSidebar() {
   const profileInitial = profileName.charAt(0).toUpperCase();
 
   const renderMenuItems = (items: typeof exploreItems) =>
-    items.map((item, index) => {
+    items.map((item) => {
       const active = isActive(item.url);
       return (
         <SidebarMenuItem key={item.url}>
@@ -80,63 +80,47 @@ export function AppSidebar() {
             isActive={active}
             tooltip={collapsed ? item.title : undefined}
           >
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ 
-                type: "spring", 
-                stiffness: 300, 
-                damping: 24, 
-                delay: index * 0.05 
-              }}
+            <NavLink 
+              to={item.url} 
+              className={cn(
+                "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
+                "transition-all duration-200 ease-out",
+                active 
+                  ? "bg-foreground text-background font-black" 
+                  : "text-foreground/70 hover:text-foreground hover:bg-secondary"
+              )}
             >
-              <NavLink 
-                to={item.url} 
-                className={cn(
-                  "group/item flex items-center gap-3 px-3 py-2.5 relative overflow-hidden",
-                  "transition-all duration-200 ease-out",
-                  active 
-                    ? "bg-foreground text-background font-black" 
-                    : "text-foreground/70 hover:text-foreground hover:bg-secondary"
-                )}
-              >
-                {/* Accent indicator */}
-                {active && (
-                  <motion.div 
-                    layoutId="sidebarActiveIndicator"
-                    className="absolute left-0 top-0 bottom-0 w-1 bg-accent"
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                  />
-                )}
-                
-                {/* Icon container */}
+              {/* Accent indicator */}
+              {active && (
                 <motion.div 
-                  className={cn(
-                    "w-8 h-8 flex items-center justify-center shrink-0 transition-all duration-200",
-                    active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
-                    "border border-foreground/10"
-                  )}
-                  whileHover={{ scale: 1.1, rotate: -3 }}
-                  whileTap={{ scale: 0.9 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                >
-                  <item.icon className="h-4 w-4 shrink-0" />
-                </motion.div>
-                
-                {!collapsed && (
-                  <span className="text-sm uppercase tracking-wide font-bold">{item.title}</span>
-                )}
-                
-                {/* Hover accent */}
-                {!active && (
-                  <div className={cn(
-                    "absolute right-0 top-0 w-0 h-full transition-all duration-200",
-                    "group-hover/item:w-1",
-                    "bg-accent"
-                  )} />
-                )}
-              </NavLink>
-            </motion.div>
+                  layoutId="activeIndicator"
+                  className="absolute left-0 top-0 bottom-0 w-1 bg-accent"
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                />
+              )}
+              
+              {/* Icon container */}
+              <div className={cn(
+                "w-8 h-8 flex items-center justify-center shrink-0 transition-all duration-200",
+                active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
+                "border border-foreground/10"
+              )}>
+                <item.icon className="h-4 w-4 shrink-0" />
+              </div>
+              
+              {!collapsed && (
+                <span className="text-sm uppercase tracking-wide font-bold">{item.title}</span>
+              )}
+              
+              {/* Hover accent */}
+              {!active && (
+                <div className={cn(
+                  "absolute right-0 top-0 w-0 h-full transition-all duration-200",
+                  "group-hover/item:w-1",
+                  "bg-accent"
+                )} />
+              )}
+            </NavLink>
           </SidebarMenuButton>
         </SidebarMenuItem>
       );
