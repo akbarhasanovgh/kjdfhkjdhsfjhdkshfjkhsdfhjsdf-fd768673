@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
 import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { MockTestResults } from "@/components/learning/MockTestResults";
+
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
@@ -53,7 +53,7 @@ function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onC
   );
 }
 
-type ExamView = "home" | "cb-english" | "cb-math" | "results";
+type ExamView = "home" | "cb-english" | "cb-math";
 
 export default function MockTestsPage() {
   const pt = usePT("tests");
