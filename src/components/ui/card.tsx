@@ -7,7 +7,9 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     ref={ref} 
     className={cn(
       "bg-card text-card-foreground border-2 border-foreground",
-      "transition-all duration-300 ease-out",
+      "transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]",
+      "hover:-translate-y-0.5 hover:shadow-[4px_4px_0_hsl(var(--foreground))]",
+      "active:translate-y-0 active:shadow-none active:scale-[0.995]",
       className
     )} 
     {...props} 
