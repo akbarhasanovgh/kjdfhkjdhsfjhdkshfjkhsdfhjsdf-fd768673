@@ -270,7 +270,7 @@ export default function Profile() {
                   </div>
                   {/* Quick links */}
                   <div className="flex items-center gap-2 mt-3">
-                    <Link to="/learning/boards">
+                    <Link to="/learning/board">
                       <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
                         <Presentation className="h-3 w-3" /> Doska
                       </Button>
