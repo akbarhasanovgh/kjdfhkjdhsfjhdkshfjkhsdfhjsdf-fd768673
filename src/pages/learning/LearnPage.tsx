@@ -4,7 +4,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles, BookOpen } from "lucide-react";
+import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles, BookOpen, Presentation, Play, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,15 @@ export default function LearnPage() {
 
   const sections = [
     {
-      title: pt("tests", "Mock Testlar"),
+      title: pt("courses", "Kurslar"),
+      description: "YouTube playlistlardan tuzilgan video darslar",
+      icon: Play,
+      to: "/learning/courses",
+      color: "bg-blue-brand",
+      accent: "border-blue-brand",
+    },
+    {
+      title: pt("tests", "Testlar"),
       description: "SAT, IELTS va boshqa testlarga tayyorlaning",
       icon: ClipboardCheck,
       to: "/learning/mock-tests",
@@ -28,7 +36,7 @@ export default function LearnPage() {
       accent: "border-coral",
     },
     {
-      title: pt("notebook", "Insho"),
+      title: "Insho",
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
@@ -36,12 +44,20 @@ export default function LearnPage() {
       accent: "border-accent",
     },
     {
-      title: pt("courses", "Kurslar"),
-      description: "YouTube playlistlardan tuzilgan video darslar",
-      icon: BookOpen,
-      to: "/learning/courses",
-      color: "bg-accent",
-      accent: "border-accent",
+      title: "Doska",
+      description: "Interaktiv o'quv doskangizni yarating",
+      icon: Presentation,
+      to: "/learning/board",
+      color: "bg-yellow-brand",
+      accent: "border-yellow-brand",
+    },
+    {
+      title: "Tayyorgarlik",
+      description: "IELTS, SAT, DTM, AP darslari va mashqlar",
+      icon: Flame,
+      to: "/prepare",
+      color: "bg-pink-brand",
+      accent: "border-pink-brand",
     },
   ];
 
