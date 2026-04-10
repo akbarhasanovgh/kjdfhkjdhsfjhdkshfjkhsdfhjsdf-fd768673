@@ -24,7 +24,7 @@ const plans = [
   iconColor: "text-foreground",
   accentColor: "border-foreground",
   features: [
-    "10 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
+    "3 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
     "3 ta doska/oy (cloud sinxronizatsiya)",
     "IELTS/SAT/DTM/AP — bepul darslar",
     "SAT/IELTS mock testlar (cheklangan)",
