@@ -201,7 +201,6 @@ const App = () => (
         <Toaster />
         <Sonner position="top-center" richColors closeButton />
         <OfflineBanner />
-        <OfflineBanner />
         <BrowserRouter>
           <AuthProvider>
             <BoardTransitionProvider>
