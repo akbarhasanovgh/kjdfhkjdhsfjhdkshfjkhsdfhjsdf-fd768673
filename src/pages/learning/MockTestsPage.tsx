@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
+import { BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { MockTestResults } from "@/components/learning/MockTestResults";
+
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
@@ -53,7 +53,7 @@ function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onC
   );
 }
 
-type ExamView = "home" | "cb-english" | "cb-math" | "results";
+type ExamView = "home" | "cb-english" | "cb-math";
 
 export default function MockTestsPage() {
   const pt = usePT("tests");
@@ -339,15 +339,6 @@ export default function MockTestsPage() {
     );
   }
 
-  if (view === "results") {
-    return (
-      <SidebarLayout>
-        <div className="p-4 md:p-6">
-          <MockTestResults onBack={() => setView("home")} />
-        </div>
-      </SidebarLayout>
-    );
-  }
 
   // Home view — only CB cards + IELTS
   return (
@@ -372,14 +363,6 @@ export default function MockTestsPage() {
                    <p className="text-white/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                onClick={() => setView("results")}
-                className="bg-white text-foreground font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal self-start md:self-auto"
-              >
-                <Trophy className="h-4 w-4 mr-2" />
-                Natijalar
-              </Button>
             </motion.div>
           </div>
         </div>
