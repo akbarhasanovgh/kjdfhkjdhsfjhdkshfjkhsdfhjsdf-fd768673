@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 import { queryClient } from "@/lib/queryConfig";
+import { BoardTransitionProvider } from "@/lib/boardTransition";
 import { OfflineBanner } from "@/components/OfflineBanner";
 
 // Eagerly load critical pages
@@ -203,7 +204,9 @@ const App = () => (
         <OfflineBanner />
         <BrowserRouter>
           <AuthProvider>
-            <AppRoutes />
+            <BoardTransitionProvider>
+              <AppRoutes />
+            </BoardTransitionProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
