@@ -97,9 +97,9 @@ export function useAutoAwardBadges() {
       if (toAward.length === 0) return;
 
       for (const badgeId of toAward) {
-        await supabase.from("user_badges").insert({
-          user_id: user.id,
-          badge_id: badgeId,
+        await supabase.rpc("award_badge", {
+          _user_id: user.id,
+          _badge_id: badgeId,
         });
       }
       queryClient.invalidateQueries({ queryKey: ["user-badges", user.id] });

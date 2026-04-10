@@ -2092,6 +2092,10 @@ export type Database = {
     }
     Functions: {
       activate_promocode: { Args: { promo_code: string }; Returns: Json }
+      award_badge: {
+        Args: { _badge_id: string; _user_id: string }
+        Returns: boolean
+      }
       check_usage_limit: {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
