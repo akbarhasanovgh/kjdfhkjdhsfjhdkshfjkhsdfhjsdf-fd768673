@@ -5,7 +5,7 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  Sparkles,
+  Bot,
   Gamepad2,
   ArrowUpRight,
   Search,
@@ -53,7 +53,7 @@ export function AppSidebar() {
   ];
 
   const toolsItems = [
-    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Sparkles },
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot },
   ];
 
   const learningItems = [
