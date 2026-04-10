@@ -3,20 +3,17 @@ import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
-import icon3dCompass from "@/assets/icons/3d-compass.png";
-import icon3dSparkles from "@/assets/icons/3d-sparkles.png";
-import icon3dPlay from "@/assets/icons/3d-play.png";
-import icon3dTarget from "@/assets/icons/3d-target.png";
-import icon3dWrite from "@/assets/icons/3d-write.png";
-import icon3dBoard from "@/assets/icons/3d-board.png";
-import icon3dFlame from "@/assets/icons/3d-flame.png";
-import icon3dSearch from "@/assets/icons/3d-search.png";
 import {
   Compass,
   Sparkles,
   Gamepad2,
   ArrowUpRight,
   Search,
+  Play,
+  Target,
+  FileEdit,
+  Presentation,
+  Flame,
 } from "lucide-react";
 import {
   Sidebar,
@@ -39,13 +36,6 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
-interface NavItem {
-  title: string;
-  url: string;
-  icon3d: string;
-  iconFallback: React.ElementType;
-}
-
 export function AppSidebar() {
   const { t } = useTranslation();
   const pt = usePT("nav");
@@ -58,29 +48,29 @@ export function AppSidebar() {
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + "/");
 
-  const exploreItems: NavItem[] = [
-    { title: pt("explore", "Kashf etish"), url: "/explore", icon3d: icon3dCompass, iconFallback: Compass },
+  const exploreItems = [
+    { title: pt("explore", "Kashf etish"), url: "/explore", icon: Compass },
   ];
 
-  const toolsItems: NavItem[] = [
-    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon3d: icon3dSparkles, iconFallback: Sparkles },
+  const toolsItems = [
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Sparkles },
   ];
 
-  const learningItems: NavItem[] = [
-    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon3d: icon3dPlay, iconFallback: Compass },
-    { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon3d: icon3dTarget, iconFallback: Compass },
-    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon3d: icon3dWrite, iconFallback: Compass },
-    { title: "Doska", url: "/learning/board", icon3d: icon3dBoard, iconFallback: Compass },
+  const learningItems = [
+    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: Play },
+    { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: Target },
+    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: FileEdit },
+    { title: "Doska", url: "/learning/board", icon: Presentation },
   ];
 
-  const prepareItems: NavItem[] = [
-    { title: "Tayyorgarlik", url: "/prepare", icon3d: icon3dFlame, iconFallback: Compass },
+  const prepareItems = [
+    { title: "Tayyorgarlik", url: "/prepare", icon: Flame },
   ];
 
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
-  const renderMenuItems = (items: NavItem[]) =>
+  const renderMenuItems = (items: typeof exploreItems) =>
     items.map((item) => {
       const active = isActive(item.url);
       return (
@@ -109,28 +99,14 @@ export function AppSidebar() {
                 />
               )}
               
-              {/* 3D Icon */}
-              <motion.div 
-                className={cn(
-                  "w-8 h-8 flex items-center justify-center shrink-0",
-                  "transition-all duration-200"
-                )}
-                whileHover={{ scale: 1.15, rotate: -5 }}
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              >
-                <img 
-                  src={item.icon3d} 
-                  alt="" 
-                  className={cn(
-                    "w-7 h-7 object-contain drop-shadow-sm",
-                    active && "drop-shadow-md"
-                  )}
-                  loading="lazy"
-                  width={28}
-                  height={28}
-                />
-              </motion.div>
+              {/* Icon container */}
+              <div className={cn(
+                "w-8 h-8 flex items-center justify-center shrink-0 transition-all duration-200",
+                active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
+                "border border-foreground/10"
+              )}>
+                <item.icon className="h-4 w-4 shrink-0" />
+              </div>
               
               {!collapsed && (
                 <span className="text-sm uppercase tracking-wide font-bold">{item.title}</span>
@@ -150,7 +126,7 @@ export function AppSidebar() {
       );
     });
 
-  const renderSection = (label: string, items: NavItem[]) => (
+  const renderSection = (label: string, items: typeof exploreItems) => (
     <SidebarGroup className="mb-1">
       <SidebarGroupLabel className={cn(
         "flex items-center gap-2 px-3 mb-2",
@@ -214,8 +190,8 @@ export function AppSidebar() {
                   "group"
                 )}
               >
-                <div className="w-7 h-7 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <img src={icon3dSearch} alt="" className="w-6 h-6 object-contain" width={24} height={24} />
+                <div className="w-6 h-6 bg-accent/20 flex items-center justify-center group-hover:bg-accent transition-colors">
+                  <Search className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-sm font-bold">{t("common.search")}...</span>
                 <kbd className={cn(
