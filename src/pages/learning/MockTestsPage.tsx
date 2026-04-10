@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
-import { Trophy, BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
+import { BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 import { useSubscription } from "@/hooks/useSubscription";
