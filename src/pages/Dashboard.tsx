@@ -198,7 +198,6 @@ export default function Dashboard() {
                         tier === "elite" || tier === "premium" ? "text-white" : "text-foreground"
                       )} />
                     </div>
-                    Obuna
                     {pt("subscription", "Obuna")}
                   </CardTitle>
                 </CardHeader>
