@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 import { queryClient } from "@/lib/queryConfig";
-import { OfflineBanner } from "@/components/OfflineBanner";
+import { BoardTransitionProvider } from "@/lib/boardTransition";
 
 // Eagerly load critical pages
 import Index from "./pages/Index";
@@ -201,9 +201,12 @@ const App = () => (
         <Toaster />
         <Sonner position="top-center" richColors closeButton />
         <OfflineBanner />
+        <OfflineBanner />
         <BrowserRouter>
           <AuthProvider>
-            <AppRoutes />
+            <BoardTransitionProvider>
+              <AppRoutes />
+            </BoardTransitionProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
