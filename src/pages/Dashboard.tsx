@@ -323,7 +323,6 @@ export default function Dashboard() {
                     </div>
                     <Link to="/profile" className="w-full sm:w-auto">
                       <Button className="w-full sm:w-auto font-bold uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-                        Complete Profile
                         Profilni to'ldirish
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
