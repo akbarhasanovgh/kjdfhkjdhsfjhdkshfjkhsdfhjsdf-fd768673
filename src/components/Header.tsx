@@ -129,7 +129,7 @@ export function Header() {
               onClick={signOut} 
               className="h-9 w-9 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
             >
-              <LogOut className="w-4.5 h-4.5" />
+              <SignOut className="w-4.5 h-4.5" />
             </Button>
           ) : (
             <Link to="/auth?mode=signup">
