@@ -32,6 +32,7 @@ const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
 const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
+const VocabularyPage = lazy(() => import("./pages/learning/VocabularyPage"));
 
 // Prepare pages
 const PreparePage = lazy(() => import("./pages/prepare/PreparePage"));
@@ -137,6 +138,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/courses" element={<SuspenseWrapper><CoursesPage /></SuspenseWrapper>} />
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/vocabulary" element={<ProtectedRoute><SuspenseWrapper><VocabularyPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Prepare */}
       <Route path="/prepare" element={<SuspenseWrapper><PreparePage /></SuspenseWrapper>} />
