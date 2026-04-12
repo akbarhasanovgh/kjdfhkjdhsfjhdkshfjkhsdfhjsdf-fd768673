@@ -2033,6 +2033,126 @@ export type Database = {
         }
         Relationships: []
       }
+      user_vocab_progress: {
+        Row: {
+          created_at: string
+          ease_factor: number
+          id: string
+          interval_days: number
+          last_reviewed_at: string | null
+          next_review_at: string
+          repetitions: number
+          times_correct: number
+          times_reviewed: number
+          updated_at: string
+          user_id: string
+          user_vocab_word_id: string | null
+          vocab_word_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          ease_factor?: number
+          id?: string
+          interval_days?: number
+          last_reviewed_at?: string | null
+          next_review_at?: string
+          repetitions?: number
+          times_correct?: number
+          times_reviewed?: number
+          updated_at?: string
+          user_id: string
+          user_vocab_word_id?: string | null
+          vocab_word_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          ease_factor?: number
+          id?: string
+          interval_days?: number
+          last_reviewed_at?: string | null
+          next_review_at?: string
+          repetitions?: number
+          times_correct?: number
+          times_reviewed?: number
+          updated_at?: string
+          user_id?: string
+          user_vocab_word_id?: string | null
+          vocab_word_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_vocab_progress_user_vocab_word_id_fkey"
+            columns: ["user_vocab_word_id"]
+            isOneToOne: false
+            referencedRelation: "user_vocab_words"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_vocab_progress_vocab_word_id_fkey"
+            columns: ["vocab_word_id"]
+            isOneToOne: false
+            referencedRelation: "vocab_words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_vocab_words: {
+        Row: {
+          audio_url: string | null
+          created_at: string
+          definition: string | null
+          difficulty: string | null
+          exam_type: string | null
+          example_sentence: string | null
+          id: string
+          is_learned: boolean
+          part_of_speech: string | null
+          pronunciation: string | null
+          source: string
+          source_context: string | null
+          updated_at: string
+          user_id: string
+          uzbek_translation: string | null
+          word: string
+        }
+        Insert: {
+          audio_url?: string | null
+          created_at?: string
+          definition?: string | null
+          difficulty?: string | null
+          exam_type?: string | null
+          example_sentence?: string | null
+          id?: string
+          is_learned?: boolean
+          part_of_speech?: string | null
+          pronunciation?: string | null
+          source?: string
+          source_context?: string | null
+          updated_at?: string
+          user_id: string
+          uzbek_translation?: string | null
+          word: string
+        }
+        Update: {
+          audio_url?: string | null
+          created_at?: string
+          definition?: string | null
+          difficulty?: string | null
+          exam_type?: string | null
+          example_sentence?: string | null
+          id?: string
+          is_learned?: boolean
+          part_of_speech?: string | null
+          pronunciation?: string | null
+          source?: string
+          source_context?: string | null
+          updated_at?: string
+          user_id?: string
+          uzbek_translation?: string | null
+          word?: string
+        }
+        Relationships: []
+      }
       videos: {
         Row: {
           category: string | null
@@ -2082,6 +2202,95 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vocab_sets: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          exam_type: string
+          id: string
+          is_active: boolean
+          name: string
+          order_index: number
+          updated_at: string
+          word_count: number
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          exam_type?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          order_index?: number
+          updated_at?: string
+          word_count?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          exam_type?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          order_index?: number
+          updated_at?: string
+          word_count?: number
+        }
+        Relationships: []
+      }
+      vocab_words: {
+        Row: {
+          created_at: string
+          definition: string
+          difficulty: string
+          example_sentence: string | null
+          id: string
+          order_index: number
+          part_of_speech: string | null
+          pronunciation: string | null
+          set_id: string
+          uzbek_translation: string | null
+          word: string
+        }
+        Insert: {
+          created_at?: string
+          definition: string
+          difficulty?: string
+          example_sentence?: string | null
+          id?: string
+          order_index?: number
+          part_of_speech?: string | null
+          pronunciation?: string | null
+          set_id: string
+          uzbek_translation?: string | null
+          word: string
+        }
+        Update: {
+          created_at?: string
+          definition?: string
+          difficulty?: string
+          example_sentence?: string | null
+          id?: string
+          order_index?: number
+          part_of_speech?: string | null
+          pronunciation?: string | null
+          set_id?: string
+          uzbek_translation?: string | null
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vocab_words_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "vocab_sets"
             referencedColumns: ["id"]
           },
         ]
