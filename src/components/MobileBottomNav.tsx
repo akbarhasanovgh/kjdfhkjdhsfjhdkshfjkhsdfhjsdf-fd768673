@@ -23,8 +23,8 @@ interface NavItem {
 
 const navItemsConfig: NavItem[] = [
   { icon: Compass, labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore", color: "bg-coral" },
-  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
-  { icon: Play, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-accent" },
+  { icon: Robot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
+  { icon: PlayCircle, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-accent" },
   { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand", isProfile: true },
 ];
 

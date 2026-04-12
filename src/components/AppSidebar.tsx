@@ -52,18 +52,18 @@ export function AppSidebar() {
   ];
 
   const toolsItems = [
-    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot },
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Robot },
   ];
 
   const learningItems = [
-    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: Play },
+    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: PlayCircle },
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: Target },
-    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: FileEdit },
-    { title: "Doska", url: "/learning/board", icon: Presentation },
+    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: NotePencil },
+    { title: "Doska", url: "/learning/board", icon: ProjectorScreen },
   ];
 
   const prepareItems = [
-    { title: "Tayyorgarlik", url: "/prepare", icon: Flame },
+    { title: "Tayyorgarlik", url: "/prepare", icon: Fire },
   ];
 
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
@@ -190,7 +190,7 @@ export function AppSidebar() {
                 )}
               >
                 <div className="w-6 h-6 bg-accent/20 flex items-center justify-center group-hover:bg-accent transition-colors">
-                  <Search className="h-3.5 w-3.5" />
+                  <MagnifyingGlass className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-sm font-bold">{t("common.search")}...</span>
                 <kbd className={cn(
@@ -256,7 +256,7 @@ export function AppSidebar() {
                   <div className="absolute inset-0 bg-accent translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
                   <span className="relative z-10 flex items-center">
                     {t("nav.login")}
-                    <ArrowUpRight className="w-4 h-4 ml-2" />
+                    <ArrowSquareUpRight className="w-4 h-4 ml-2" />
                   </span>
                 </Button>
               </Link>
