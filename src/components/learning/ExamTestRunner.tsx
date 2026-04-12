@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
-import { ArrowCounterClockwise, BookOpen, CaretLeft, CaretRight, CheckCircle, Warning, XCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, BookOpen, CaretLeft, CaretRight, CheckCircle, Flag, Warning, XCircle } from "@phosphor-icons/react";
 import {
   AlertDialog,
   AlertDialogAction,

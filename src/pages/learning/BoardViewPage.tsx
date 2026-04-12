@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useExportBoard } from '@/components/board/ExportBoardModal';
 import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
-import { ArrowLeft, CaretLeft, CaretRight, DownloadSimple, Monitor, Plus, SpinnerGap } from "@phosphor-icons/react";
+import { Archive, ArrowLeft, ArrowsIn, ArrowsOut, CaretLeft, CaretRight, DownloadSimple, FilePlus, Monitor, Plus, SpinnerGap } from "@phosphor-icons/react";
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);
@@ -168,7 +168,7 @@ export default function BoardViewPage() {
               className={`flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all ${isLargeScreen ? 'h-11 w-11' : 'h-8 w-8'}`}
               title="Fokus rejim (F11)"
             >
-              <Maximize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
+              <ArrowsOut className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
             </button>
             <button
               onClick={handleExport}
@@ -213,7 +213,7 @@ export default function BoardViewPage() {
           className={`fixed top-3 right-3 z-[100] flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm ${isLargeScreen ? 'h-12 w-12' : 'h-8 w-8'}`}
           title="Fokus rejimdan chiqish (Esc)"
         >
-          <Minimize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
+          <ArrowsIn className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
         </button>
       )}
 

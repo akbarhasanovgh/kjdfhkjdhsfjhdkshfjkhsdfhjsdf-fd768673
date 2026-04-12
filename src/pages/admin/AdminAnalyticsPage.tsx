@@ -21,7 +21,7 @@ import {
 } from "recharts";
 
 import { format, subDays } from "date-fns";
-import { ArrowSquareUpRight, BookOpen, Buildings, FileText, TrendUp, Trophy, Users } from "@phosphor-icons/react";
+import { ArrowDownRight, ArrowSquareUpRight, BookOpen, Buildings, FileText, TrendUp, Trophy, Users } from "@phosphor-icons/react";
 
 const COLORS = ["hsl(var(--primary))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))", "hsl(var(--muted-foreground))"];
 

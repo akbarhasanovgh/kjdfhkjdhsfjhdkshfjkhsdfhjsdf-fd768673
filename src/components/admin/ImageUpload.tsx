@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { CheckCircle, SpinnerGap, UploadSimple, X } from "@phosphor-icons/react";
+import { CheckCircle, ImageSquare, SpinnerGap, UploadSimple, X } from "@phosphor-icons/react";
 
 interface ImageUploadProps {
   value?: string;
@@ -166,7 +166,7 @@ export function ImageUpload({ value, onChange, label, placeholder }: ImageUpload
               </>
             ) : (
               <>
-                <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                <ImageSquare className="h-6 w-6 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-sm">
                     Drop image or <span className="text-primary">browse</span>

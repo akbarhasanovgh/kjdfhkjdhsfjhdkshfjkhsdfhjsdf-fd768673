@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 
 import React from "react";
-import { ArrowLeft, BookOpen, CaretLeft, CaretRight, Check, Clock, Eye, EyeSlash, PaperPlaneRight, PenNib, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, BookOpen, CaretLeft, CaretRight, Check, Clock, Eye, EyeSlash, Headphones, Layout, Microphone, PaperPlaneRight, PenNib, WarningCircle } from "@phosphor-icons/react";
 
 /** Render basic markdown: **bold**, *italic*, and preserve line breaks */
 function RenderMarkdown({ text, className }: { text: string; className?: string }) {
@@ -35,7 +35,7 @@ const sectionTabs: { key: Section; label: string; icon: React.ElementType }[] = 
   { key: "reading", label: "Reading", icon: BookOpen },
   { key: "listening", label: "Listening", icon: Headphones },
   { key: "writing", label: "Writing", icon: PenNib },
-  { key: "speaking", label: "Speaking", icon: Mic },
+  { key: "speaking", label: "Speaking", icon: Microphone },
 ];
 
 export default function IELTSTestPage() {

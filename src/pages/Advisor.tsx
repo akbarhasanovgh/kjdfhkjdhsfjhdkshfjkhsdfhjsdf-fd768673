@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState, useRef, useEffect } from "react";
-import { Robot, PaperPlaneRight, SpinnerGap, Lock, BookmarkSimple, Sparkle, ArrowSquareUpRight } from "@phosphor-icons/react";
+import { ArrowSquareUpRight, BookmarkSimple, Layout, Lock, PaperPlaneRight, Robot, Sparkle, SpinnerGap } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";

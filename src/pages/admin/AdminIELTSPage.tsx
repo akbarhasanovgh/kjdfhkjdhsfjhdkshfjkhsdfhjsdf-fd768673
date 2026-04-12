@@ -10,13 +10,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowsClockwise, BookOpen, CheckCircle, FloppyDisk, PenNib, Plus, Sparkle, SpinnerGap, Trash, X, XCircle } from "@phosphor-icons/react";
+import { ArrowsClockwise, BookOpen, CheckCircle, FloppyDisk, Headphones, List, Microphone, PenNib, PencilSimple, Plus, Sparkle, SpinnerGap, Trash, X, XCircle } from "@phosphor-icons/react";
 
 const sectionIcons: Record<string, React.ElementType> = {
   reading: BookOpen,
   listening: Headphones,
   writing: PenNib,
-  speaking: Mic,
+  speaking: Microphone,
 };
 
 const sectionLabels: Record<string, string> = {
@@ -146,7 +146,7 @@ export default function AdminIELTSPage() {
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {["reading", "listening", "writing", "speaking"].map((sec) => {
-                const Icon = sectionIcons[sec];
+                const Icon = sectionicons[sec];
                 const isGen = generatingSection === sec;
                 return (
                   <Button
@@ -265,7 +265,7 @@ export default function AdminIELTSPage() {
                               {test.status}
                             </Badge>
                             {test.sections?.map((s: string) => {
-                              const SIcon = sectionIcons[s];
+                              const SIcon = sectionicons[s];
                               return (
                                 <Badge key={s} variant="outline" className="text-[10px] gap-1">
                                   {SIcon && <SIcon className="w-3 h-3" />}
@@ -290,7 +290,7 @@ export default function AdminIELTSPage() {
                         }}
                         title="Nomini o'zgartirish"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <PencilSimple className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="ghost"

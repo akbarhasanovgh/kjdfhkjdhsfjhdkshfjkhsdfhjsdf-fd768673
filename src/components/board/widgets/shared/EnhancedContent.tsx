@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 import ReactMarkdown from 'react-markdown';
 import { MathRenderer } from '@/components/learning/MathRenderer';
-import { ArrowRight, CheckCircle, Play, Question, SpinnerGap, XCircle } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, ImageSquare, Play, Question, SpinnerGap, XCircle } from "@phosphor-icons/react";
 
 // ── Types ──
 type WikiImage = {
@@ -194,7 +194,7 @@ function WikiVisualGallery({ term }: { term: string }) {
           <img src={images[0].url} alt={images[0].title} className={`w-full object-cover transition-all ${expanded === 0 ? 'max-h-[400px]' : 'max-h-[160px]'}`} loading="lazy" />
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-1.5">
             <div className="flex items-center gap-1">
-              <ImageIcon className="h-2.5 w-2.5 text-white/80" />
+              <ImageSquare className="h-2.5 w-2.5 text-white/80" />
               <span className="text-[9px] text-white/90 font-medium truncate">{images[0].title}</span>
             </div>
             {images[0].description && <span className="text-[8px] text-white/60 line-clamp-1">{images[0].description}</span>}
@@ -213,7 +213,7 @@ function WikiVisualGallery({ term }: { term: string }) {
         </div>
       )}
       <div className="text-[8px] text-muted-foreground/60 flex items-center gap-1">
-        <ImageIcon className="h-2 w-2" /> Wikipedia · {images.length} image{images.length > 1 ? 's' : ''}
+        <ImageSquare className="h-2 w-2" /> Wikipedia · {images.length} image{images.length > 1 ? 's' : ''}
       </div>
     </div>
   );

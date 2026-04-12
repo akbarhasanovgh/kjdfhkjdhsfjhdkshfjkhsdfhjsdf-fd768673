@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
 import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
-import { Lock, Plus, Trash } from "@phosphor-icons/react";
+import { Layout, Lock, Plus, Trash } from "@phosphor-icons/react";
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
@@ -114,7 +114,7 @@ export default function BoardDashboard() {
         {boards.length === 0 ? (
           <div className="text-center py-20">
             <div className="h-16 w-16 mx-auto mb-4 bg-accent/20 border-2 border-foreground flex items-center justify-center">
-              <LayoutIcon className="h-8 w-8 text-foreground" />
+              <Layout className="h-8 w-8 text-foreground" />
             </div>
             <h2 className="text-lg font-black uppercase mb-2">Hali doskalar yo'q</h2>
             <p className="text-sm text-muted-foreground">Yuqoridagi tugmadan yangi doska yarating</p>

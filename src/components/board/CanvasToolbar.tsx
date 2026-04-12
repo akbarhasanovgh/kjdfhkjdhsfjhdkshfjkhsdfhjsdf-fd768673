@@ -6,7 +6,7 @@ import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { ArrowRight, ArrowsIn, ArrowsOut, Circle, Cursor, Eraser, Hand, Hexagon, Minus, Note, Pen, Square, Star, TextT, Trash, Triangle } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUTurnLeft, ArrowUTurnRight, ArrowsIn, ArrowsOut, Circle, Cursor, Diamond, Eraser, Hand, Hexagon, Minus, Note, Pen, Square, Star, TextT, Trash, Triangle } from "@phosphor-icons/react";
 
 // Detect large screens (e-boards, interactive displays)
 function useIsLargeScreen() {
@@ -158,8 +158,8 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
           style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
           
           {/* Undo / Redo */}
-          <ToolButton active={false} label="Orqaga (Ctrl+Z)" icon={Undo2} onClick={onUndo} disabled={!canUndo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
-          <ToolButton active={false} label="Oldinga (Ctrl+Y)" icon={Redo2} onClick={onRedo} disabled={!canRedo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={false} label="Orqaga (Ctrl+Z)" icon={ArrowUTurnLeft} onClick={onUndo} disabled={!canUndo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={false} label="Oldinga (Ctrl+Y)" icon={ArrowUTurnRight} onClick={onRedo} disabled={!canRedo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           <Divider cm={cm} />
 
@@ -272,7 +272,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
           )}
 
           <ToolButton active={activeTool === 'eraser'} label="O'chirg'ich (E)" icon={Eraser} onClick={() => onToolChange('eraser')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
-          <ToolButton active={activeTool === 'laser'} label="Lazer (L)" icon={Pointer} onClick={() => onToolChange('laser')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={activeTool === 'laser'} label="Lazer (L)" icon={Cursor} onClick={() => onToolChange('laser')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           <Divider cm={cm} />
 

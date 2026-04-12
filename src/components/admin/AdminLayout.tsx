@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { BookOpen, Briefcase, Buildings, CaretLeft, ChartBar, CreditCard, CurrencyDollar, FileText, GraduationCap, Lightbulb, Shield, SquaresFour, Translate, Trophy, Users, VideoCamera } from "@phosphor-icons/react";
+import { Bell, BookOpen, Briefcase, Buildings, CaretLeft, ChartBar, CreditCard, CurrencyDollar, FileText, GraduationCap, House, Lightbulb, Shield, SquaresFour, Translate, Trophy, Users, VideoCamera } from "@phosphor-icons/react";
 
 const adminNavItems = [
   { title: "Dashboard", url: "/admin", icon: SquaresFour },
@@ -67,7 +67,7 @@ export function AdminLayout({ children, title }: AdminLayoutProps) {
             You don't have permission to access the admin panel. This area is restricted to administrators only.
           </p>
           <Button asChild>
-            <Link to="/">Return Home</Link>
+            <Link to="/">Return House</Link>
           </Button>
         </div>
       </div>

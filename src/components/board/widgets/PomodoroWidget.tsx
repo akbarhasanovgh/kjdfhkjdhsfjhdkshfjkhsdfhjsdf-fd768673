@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 import { cn } from '@/lib/utils';
-import { ArrowCounterClockwise, Pause, Play } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Brain, Coffee, Pause, Play } from "@phosphor-icons/react";
 
 type PomodoroPhase = 'study' | 'short-break' | 'long-break';
 

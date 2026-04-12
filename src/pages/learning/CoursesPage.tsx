@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@/lib/utils";
-import { ArrowLeft, BookOpen, CaretRight, Clock, MagnifyingGlass, Play, Sparkle, User } from "@phosphor-icons/react";
+import { ArrowLeft, BookOpen, CaretRight, Clock, Layout, MagnifyingGlass, Play, Sparkle, User } from "@phosphor-icons/react";
 
 interface LearningCourse {
   id: string;

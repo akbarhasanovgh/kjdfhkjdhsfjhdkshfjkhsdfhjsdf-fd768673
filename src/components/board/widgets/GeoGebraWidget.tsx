@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 
 import { ComponentType } from 'react';
-import { ArrowSquareOut, Calculator, ChartLine, Stack } from "@phosphor-icons/react";
+import { ArrowSquareOut, Calculator, ChartLine, Cube, Polygon, Stack } from "@phosphor-icons/react";
 
 interface GeoGebraApp {
   id: string;
@@ -15,8 +15,8 @@ interface GeoGebraApp {
 const APPS: GeoGebraApp[] = [
   { id: 'graphing', label: 'Grafik', url: 'https://www.geogebra.org/graphing', icon: ChartLine, desc: 'Funksiyalar va grafik chizish' },
   { id: 'calculator', label: 'Kalkulyator', url: 'https://www.geogebra.org/calculator', icon: Calculator, desc: 'CAS va hisoblash' },
-  { id: 'geometry', label: 'Geometriya', url: 'https://www.geogebra.org/geometry', icon: Shapes, desc: 'Shakllar va konstruksiya' },
-  { id: '3d', label: '3D', url: 'https://www.geogebra.org/3d', icon: Box, desc: '3D grafik va jismlar' },
+  { id: 'geometry', label: 'Geometriya', url: 'https://www.geogebra.org/geometry', icon: Polygon, desc: 'Shakllar va konstruksiya' },
+  { id: '3d', label: '3D', url: 'https://www.geogebra.org/3d', icon: Cube, desc: '3D grafik va jismlar' },
   { id: 'classic', label: 'Classic', url: 'https://www.geogebra.org/classic', icon: Stack, desc: 'To\'liq asboblar to\'plami' },
 ];
 
@@ -40,7 +40,7 @@ export function GeoGebraWidget({ widgetId }: { widgetId: string }) {
       <div className="flex flex-col h-full bg-background text-foreground">
         <div className="flex-1 flex flex-col items-center justify-center p-6">
           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-            <Shapes className="h-6 w-6 text-primary" />
+            <Polygon className="h-6 w-6 text-primary" />
           </div>
           <h3 className="font-black text-base mb-1">GeoGebra</h3>
           <p className="text-[11px] text-muted-foreground mb-6 text-center">

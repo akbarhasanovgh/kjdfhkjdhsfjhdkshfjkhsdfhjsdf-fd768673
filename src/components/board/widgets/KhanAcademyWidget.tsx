@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 
 import { ComponentType, CSSProperties } from 'react';
-import { ArrowSquareOut, Calculator, Flask, GraduationCap, Link, Student, TrendUp } from "@phosphor-icons/react";
+import { ArrowSquareOut, Calculator, CodeBlock, Flask, GraduationCap, Link, Student, TrendUp } from "@phosphor-icons/react";
 
 interface KhanSection {
   id: string;
@@ -16,7 +16,7 @@ interface KhanSection {
 const SECTIONS: KhanSection[] = [
   { id: 'math', label: 'Matematika', url: 'https://www.khanacademy.org/math', icon: Calculator, desc: 'Algebra, geometriya, statistika', color: 'hsl(210 80% 55%)' },
   { id: 'science', label: 'Fan', url: 'https://www.khanacademy.org/science', icon: Flask, desc: 'Fizika, kimyo, biologiya', color: 'hsl(150 60% 45%)' },
-  { id: 'computing', label: 'Kompyuter', url: 'https://www.khanacademy.org/computing', icon: Code2, desc: 'Dasturlash, algoritmlar', color: 'hsl(270 60% 55%)' },
+  { id: 'computing', label: 'Kompyuter', url: 'https://www.khanacademy.org/computing', icon: CodeBlock, desc: 'Dasturlash, algoritmlar', color: 'hsl(270 60% 55%)' },
   { id: 'economics', label: 'Iqtisod', url: 'https://www.khanacademy.org/economics-finance-domain', icon: TrendUp, desc: 'Mikro/makro iqtisod, moliya', color: 'hsl(45 90% 50%)' },
   { id: 'sat', label: 'SAT Prep', url: 'https://www.khanacademy.org/digital-sat', icon: GraduationCap, desc: 'Digital SAT tayyorgarlik', color: 'hsl(340 75% 55%)' },
 ];

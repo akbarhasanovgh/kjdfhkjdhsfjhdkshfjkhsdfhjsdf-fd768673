@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowSquareUpRight, GraduationCap, Lightning, Shield, Target, TrendUp, Users } from "@phosphor-icons/react";
+import { ArrowRight, ArrowSquareUpRight, Brain, GraduationCap, Layout, Lightning, Shield, Target, TextUnderline, TrendUp, Users } from "@phosphor-icons/react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 50 },
@@ -149,7 +149,7 @@ export default function Index() {
               </span>
               <span className="block text-primary relative">
                 TA'LIM PLATFORMASI
-                {/* Underline scribble under TA'LIM PLATFORMASI */}
+                {/* TextUnderline scribble under TA'LIM PLATFORMASI */}
                 <motion.svg
                   initial={{ opacity: 0 }}
                   animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}

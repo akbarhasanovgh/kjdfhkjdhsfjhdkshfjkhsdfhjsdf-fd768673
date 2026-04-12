@@ -10,7 +10,7 @@ import { captureBoardAsImage, ScanRegion } from '@/lib/boardCapture';
 import { ScanSelectionOverlay } from '@/components/board/ScanSelectionOverlay';
 import { useBoardStore } from '@/stores/boardStore';
 import { toast } from 'sonner';
-import { ArrowsOut, CaretDown, GraduationCap, Lock, PaperPlaneRight, Sparkle, SpinnerGap, User } from "@phosphor-icons/react";
+import { ArrowsOut, CaretDown, GraduationCap, Lock, PaperPlaneRight, Scan, Sparkle, SpinnerGap, User } from "@phosphor-icons/react";
 
 type Message = { role: 'user' | 'assistant'; content: string; image?: string };
 
@@ -193,7 +193,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   disabled={!hasQuota || isScanning}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all text-[11px] font-medium text-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <ScanLine className="h-3.5 w-3.5" />
+                  <Scan className="h-3.5 w-3.5" />
                   {isScanning ? 'Scanning...' : 'Scan All'}
                 </button>
                 <button
@@ -264,7 +264,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                 title="Scan entire board"
                 className="h-8 w-7 flex items-center justify-center rounded-l-lg border border-r-0 border-primary/30 bg-primary/5 text-primary hover:bg-primary/15 transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isScanning ? <SpinnerGap className="h-3 w-3 animate-spin" /> : <ScanLine className="h-3 w-3" />}
+                {isScanning ? <SpinnerGap className="h-3 w-3 animate-spin" /> : <Scan className="h-3 w-3" />}
               </button>
               <button
                 onClick={() => setShowScanMenu(v => !v)}
@@ -282,7 +282,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   onClick={handleScanAll}
                   className="w-full flex items-center gap-2 px-3 py-2 text-[11px] text-foreground hover:bg-accent transition-colors"
                 >
-                  <ScanLine className="h-3.5 w-3.5 text-primary" />
+                  <Scan className="h-3.5 w-3.5 text-primary" />
                   <div className="text-left">
                     <div className="font-medium">Scan Entire Board</div>
                     <div className="text-[9px] text-muted-foreground">Capture all content</div>

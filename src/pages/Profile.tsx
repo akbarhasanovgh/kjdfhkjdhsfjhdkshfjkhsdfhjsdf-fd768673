@@ -25,7 +25,7 @@ import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ReferralSection } from "@/components/profile/ReferralSection";
-import { BookOpen, CaretRight, Check, Clock, Crown, FileText, FloppyDisk, Globe, GraduationCap, Lightning, MapPin, Pencil, Play, PlayCircle, ProjectorScreen, Sparkle, SpinnerGap, Target, TrendUp, Trophy, User } from "@phosphor-icons/react";
+import { BookOpen, CaretRight, Check, Clock, Crown, FileText, FloppyDisk, Globe, GraduationCap, Layout, Lightning, MapPin, Pencil, Play, PlayCircle, ProjectorScreen, Sparkle, SpinnerGap, Target, TrendUp, Trophy, User } from "@phosphor-icons/react";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -108,8 +108,8 @@ export default function Profile() {
     avatar_url: "",
   });
 
-  const getIcon = (iconName: string): LucideIcon => {
-    const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
+  const getIcon = (iconName: string): React.ElementType => {
+    const IconComponent = (Icons as unknown as Record<string, React.ElementType>)[iconName];
     return IconComponent || Trophy;
   };
 

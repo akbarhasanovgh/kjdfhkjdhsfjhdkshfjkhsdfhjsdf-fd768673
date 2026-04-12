@@ -14,7 +14,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Crown, FloppyDisk, Plus, Sparkle, SpinnerGap, Trash, X } from "@phosphor-icons/react";
+import { ArrowLeft, Crown, FloppyDisk, PenNib, Plus, Sparkle, SpinnerGap, Trash, X } from "@phosphor-icons/react";
 
 export default function NotebookPage() {
   const { id } = useParams<{ id: string }>();
@@ -213,7 +213,7 @@ export default function NotebookPage() {
       <SidebarLayout>
         <div className="p-6 text-center py-20">
           <div className="w-20 h-20 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-            <PenTool className="h-10 w-10 text-foreground" />
+            <PenNib className="h-10 w-10 text-foreground" />
           </div>
           <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Insho yozish uchun tizimga kiring</h2>
           <p className="text-muted-foreground font-medium">Insholaringizni yozing va AI bilan tahlil qiling</p>
@@ -256,7 +256,7 @@ export default function NotebookPage() {
               className="text-center py-16"
             >
               <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
-                <PenTool className="h-8 w-8 text-muted-foreground" />
+                <PenNib className="h-8 w-8 text-muted-foreground" />
               </div>
               <p className="text-lg font-black uppercase tracking-tight mb-2">Hali insho yo'q</p>
               <p className="text-sm text-muted-foreground mb-6 font-medium">Birinchi inshongizni yozing!</p>

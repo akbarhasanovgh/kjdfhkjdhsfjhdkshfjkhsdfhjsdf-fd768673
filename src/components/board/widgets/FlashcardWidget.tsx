@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, Plus, Stack, Trash, X } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, List, PencilSimple, Plus, Shuffle, Stack, Trash, X } from "@phosphor-icons/react";
 
 interface Flashcard {
   id: string;
@@ -280,7 +280,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                     <button onClick={() => setEditingCardId(card.id)} className="p-1 hover:bg-secondary">
-                      <Edit3 className="h-3 w-3" />
+                      <PencilSimple className="h-3 w-3" />
                     </button>
                     <button onClick={() => deleteCard(card.id)} className="p-1 hover:bg-destructive/20">
                       <Trash className="h-3 w-3 text-destructive" />
@@ -313,7 +313,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => setView('edit')} className="p-1.5 hover:bg-secondary transition-colors" title="Tahrirlash">
-            <Edit3 className="h-3.5 w-3.5" />
+            <PencilSimple className="h-3.5 w-3.5" />
           </button>
           <button onClick={shuffleCards} className="p-1.5 hover:bg-secondary transition-colors" title="Aralashtirish">
             <Shuffle className="h-3.5 w-3.5" />

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 
 import { MathRenderer } from '@/components/learning/MathRenderer';
-import { BookOpen, CaretDown, CaretLeft, CaretRight, CaretUp, Globe, MagnifyingGlass, SpinnerGap, X } from "@phosphor-icons/react";
+import { BookOpen, CaretDown, CaretLeft, CaretRight, CaretUp, Globe, ImageSquare, List, MagnifyingGlass, SpinnerGap, X } from "@phosphor-icons/react";
 
 type WikiPage = {
   title: string;
@@ -395,7 +395,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
             {(images.length > 0 || imagesLoading) && (
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <ImageIcon className="h-3 w-3 text-primary" />
+                  <ImageSquare className="h-3 w-3 text-primary" />
                   <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Images</span>
                   {imagesLoading && <SpinnerGap className="h-3 w-3 animate-spin text-muted-foreground" />}
                 </div>
