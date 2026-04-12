@@ -1,5 +1,6 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { useBoardStore } from "@/stores/boardStore";
 import { useExamCategories, usePrepLessons, useUserPrepProgress } from "@/hooks/usePrep";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +13,7 @@ import {
   Languages, GraduationCap, School, Award,
   BookOpen, ArrowLeft, ChevronRight, Lock,
   CheckCircle2, Circle, Play, FileText, Clock,
-  Target, Pencil
+  Target, Pencil, LayoutDashboard
 } from "lucide-react";
 import { useState, useMemo } from "react";
 
@@ -168,6 +169,17 @@ function LessonsList({
   const { data: lessons, isLoading } = usePrepLessons(categoryId);
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const createBoard = useBoardStore(s => s.createBoard);
+  const addWidget = useBoardStore(s => s.addWidget);
+
+  const openInDoska = (course: any) => {
+    const boardId = createBoard(course.title || "Yangi doska");
+    // Need to set active board first, then add widget
+    useBoardStore.getState().setActiveBoard(boardId);
+    useBoardStore.getState().addWidget('course', { courseId: course.id });
+    navigate(`/learning/board/${boardId}`);
+  };
 
   // Fetch courses for this section (SAT or AP)
   const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : null;
@@ -247,13 +259,23 @@ function LessonsList({
   if (selectedCourse && courseVideos) {
     return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-        <button
-          onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
-          className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground mb-4 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Orqaga
-        </button>
+        <div className="flex items-center justify-between mb-4">
+          <button
+            onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Orqaga
+          </button>
+          <Button
+            size="sm"
+            onClick={() => openInDoska(selectedCourse)}
+            className="gap-2 text-xs font-bold uppercase tracking-wide"
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            Doskada ochish
+          </Button>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2">
@@ -444,32 +466,43 @@ function LessonsList({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04 }}
               >
-                <button
-                  onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
+                <div
                   className={cn(
                     "w-full text-left flex items-center gap-4 p-4 border-2 border-foreground/10",
                     "hover:border-foreground hover:bg-secondary/50 transition-all group"
                   )}
                 >
-                  {course.thumbnail_url ? (
-                    <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
-                      <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
-                    </div>
-                  ) : (
-                    <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
-                      <Play className="w-5 h-5 text-muted-foreground" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
-                      {course.title}
-                    </h4>
-                    {course.description && (
-                      <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
+                  <button
+                    onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
+                    className="flex items-center gap-4 flex-1 min-w-0 text-left"
+                  >
+                    {course.thumbnail_url ? (
+                      <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
+                        <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
+                        <Play className="w-5 h-5 text-muted-foreground" />
+                      </div>
                     )}
-                  </div>
-                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
-                </button>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                        {course.title}
+                      </h4>
+                      {course.description && (
+                        <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
+                      )}
+                    </div>
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); openInDoska(course); }}
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide border-2 border-foreground/20 hover:border-accent hover:text-accent transition-colors"
+                    title="Doskada ochish"
+                  >
+                    <LayoutDashboard className="w-3 h-3" />
+                    <span className="hidden sm:inline">Doskada ochish</span>
+                  </button>
+                </div>
               </motion.div>
             ))}
           </div>
