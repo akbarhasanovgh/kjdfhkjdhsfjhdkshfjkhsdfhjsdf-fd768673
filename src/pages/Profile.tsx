@@ -280,6 +280,11 @@ export default function Profile() {
                         <Play className="h-3 w-3" /> Kurslar
                       </Button>
                     </Link>
+                    <Link to="/pricing">
+                      <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
+                        <Crown className="h-3 w-3" /> Obuna
+                      </Button>
+                    </Link>
                   </div>
                 </motion.div>
               </div>
@@ -510,51 +515,49 @@ export default function Profile() {
             
             {/* Subscription */}
             <motion.div {...fadeIn} transition={{ delay: 0.2 }}>
-              <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full">
-                <div className="h-2 bg-coral" />
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-black text-sm uppercase tracking-tight flex items-center gap-2">
-                      <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
-                        <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-white")} />
-                      </div>
-                      Obuna
-                    </h3>
-                    <Badge className={cn(
-                      "font-black uppercase text-[10px] border-2 border-foreground",
-                      tier === "free" ? "bg-secondary" : tier === "premium" ? "bg-blue-brand text-white" : "bg-coral text-white"
-                    )}>
-                      {tierLabel}
-                    </Badge>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    {[
-                      { label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
-                      { label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
-                    ].map(item => (
-                      <div key={item.label}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs text-muted-foreground font-bold uppercase flex items-center gap-1.5">
-                            <item.icon className="w-3 h-3" /> {item.label}
-                          </span>
-                          <span className="text-xs font-black">{item.used}/{item.max}</span>
+              <Link to="/pricing" className="block h-full">
+                <div className="border-2 border-foreground bg-card hover:shadow-brutal transition-all duration-300 h-full cursor-pointer">
+                  <div className="h-2 bg-coral" />
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-black text-sm uppercase tracking-tight flex items-center gap-2">
+                        <div className={cn("w-7 h-7 flex items-center justify-center border border-foreground", tierColor)}>
+                          <Crown className={cn("h-3.5 w-3.5", tier === "free" ? "text-foreground" : "text-white")} />
                         </div>
-                        <Progress value={(item.used / item.max) * 100} className="h-2" />
-                      </div>
-                    ))}
+                        Obuna
+                      </h3>
+                      <Badge className={cn(
+                        "font-black uppercase text-[10px] border-2 border-foreground",
+                        tier === "free" ? "bg-secondary" : tier === "premium" ? "bg-blue-brand text-white" : "bg-coral text-white"
+                      )}>
+                        {tierLabel}
+                      </Badge>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {[
+                        { label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
+                        { label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
+                      ].map(item => (
+                        <div key={item.label}>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs text-muted-foreground font-bold uppercase flex items-center gap-1.5">
+                              <item.icon className="w-3 h-3" /> {item.label}
+                            </span>
+                            <span className="text-xs font-black">{item.used}/{item.max}</span>
+                          </div>
+                          <Progress value={(item.used / item.max) * 100} className="h-2" />
+                        </div>
+                      ))}
+                    </div>
+                    
+                    <div className="mt-4 flex items-center justify-center gap-1.5 text-xs font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">
+                      <Crown className="h-3 w-3" /> Batafsil ko'rish
+                      <ChevronRight className="h-3 w-3" />
+                    </div>
                   </div>
-                  
-                  {tier === "free" && (
-                    <Link to="/pricing" className="block mt-4">
-                      <Button className="w-full h-9 text-xs font-bold uppercase bg-foreground text-background border-2 border-foreground group">
-                        <Crown className="h-3 w-3 mr-1.5" /> Obunani yangilash
-                        <ChevronRight className="h-3 w-3 ml-auto group-hover:translate-x-0.5 transition-transform" />
-                      </Button>
-                    </Link>
-                  )}
                 </div>
-              </div>
+              </Link>
             </motion.div>
 
             {/* Learning Progress */}
