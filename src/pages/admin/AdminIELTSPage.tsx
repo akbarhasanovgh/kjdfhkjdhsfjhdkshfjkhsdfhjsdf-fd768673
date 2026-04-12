@@ -10,16 +10,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  BookOpen, Headphones, PenLine, Mic, Loader2, Plus,
-  Trash2, CheckCircle, XCircle, RefreshCw, Edit2, Save, X,
-  Sparkles
-} from "lucide-react";
+import { ArrowsClockwise, BookOpen, CheckCircle, FloppyDisk, PenNib, Plus, Sparkle, SpinnerGap, Trash, X, XCircle } from "@phosphor-icons/react";
 
 const sectionIcons: Record<string, React.ElementType> = {
   reading: BookOpen,
   listening: Headphones,
-  writing: PenLine,
+  writing: PenNib,
   speaking: Mic,
 };
 
@@ -140,7 +136,7 @@ export default function AdminIELTSPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Sparkles className="w-5 h-5" />
+              <Sparkle className="w-5 h-5" />
               AI bilan yangi test yaratish
             </CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -161,7 +157,7 @@ export default function AdminIELTSPage() {
                     className="flex flex-col items-center gap-2 h-auto py-4"
                   >
                     {isGen ? (
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <SpinnerGap className="w-5 h-5 animate-spin" />
                     ) : (
                       <Icon className="w-5 h-5" />
                     )}
@@ -176,7 +172,7 @@ export default function AdminIELTSPage() {
               className="w-full"
             >
               {generatingSection === "full" ? (
-                <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Yaratilmoqda...</>
+                <><SpinnerGap className="w-4 h-4 animate-spin mr-2" /> Yaratilmoqda...</>
               ) : (
                 <><Plus className="w-4 h-4 mr-2" /> To'liq IELTS Test (4 seksiya)</>
               )}
@@ -199,7 +195,7 @@ export default function AdminIELTSPage() {
                   ))}
                   {generatingSection && (
                     <div className="flex items-center gap-2 text-primary">
-                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <SpinnerGap className="w-3 h-3 animate-spin" />
                       <span>Generatsiya davom etmoqda... (30-60 soniya)</span>
                     </div>
                   )}
@@ -219,7 +215,7 @@ export default function AdminIELTSPage() {
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => refetch()}>
-              <RefreshCw className={cn("w-4 h-4", loadingAll && "animate-spin")} />
+              <ArrowsClockwise className={cn("w-4 h-4", loadingAll && "animate-spin")} />
             </Button>
           </CardHeader>
           <CardContent>
@@ -249,7 +245,7 @@ export default function AdminIELTSPage() {
                             onKeyDown={(e) => e.key === "Enter" && handleRename(test.id)}
                           />
                           <Button size="sm" variant="ghost" onClick={() => handleRename(test.id)}>
-                            <Save className="w-3.5 h-3.5" />
+                            <FloppyDisk className="w-3.5 h-3.5" />
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
                             <X className="w-3.5 h-3.5" />
@@ -264,7 +260,7 @@ export default function AdminIELTSPage() {
                               className="text-[10px]"
                             >
                               {test.status === "ready" && <CheckCircle className="w-3 h-3 mr-1" />}
-                              {test.status === "generating" && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
+                              {test.status === "generating" && <SpinnerGap className="w-3 h-3 mr-1 animate-spin" />}
                               {test.status === "failed" && <XCircle className="w-3 h-3 mr-1" />}
                               {test.status}
                             </Badge>
@@ -317,9 +313,9 @@ export default function AdminIELTSPage() {
                         title="O'chirish"
                       >
                         {deletingId === test.id ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <SpinnerGap className="w-4 h-4 animate-spin" />
                         ) : (
-                          <Trash2 className="w-4 h-4" />
+                          <Trash className="w-4 h-4" />
                         )}
                       </Button>
                     </div>

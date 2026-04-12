@@ -5,8 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Bot, Lock } from "lucide-react";
+
 import { useNavigate } from "react-router-dom";
+import { Lock, Robot } from "@phosphor-icons/react";
 
 export default function Universities() {
   const { data: universities, isLoading } = useUniversities();
@@ -62,7 +63,7 @@ export default function Universities() {
                       size="sm" 
                       className="w-full mt-3 gap-2"
                     >
-                      {isFree ? <Lock className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+                      {isFree ? <Lock className="h-4 w-4" /> : <Robot className="h-4 w-4" />}
                       ROADMAP OLISH
                     </Button>
                   </CardContent>

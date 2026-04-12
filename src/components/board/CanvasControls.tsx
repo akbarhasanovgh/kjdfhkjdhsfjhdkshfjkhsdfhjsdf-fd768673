@@ -1,8 +1,9 @@
-import { Plus, Minus, Locate } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useBoardStore } from '@/stores/boardStore';
 import { useEffect, useState } from 'react';
+import { Minus, Plus } from "@phosphor-icons/react";
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);

@@ -4,8 +4,8 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { GraduationCap, CaretRight, Sparkle, BookOpen, ProjectorScreen, PlayCircle, Fire } from "@phosphor-icons/react";
-import { ClipboardCheck, Notebook } from "lucide-react";
+import { BookOpen, CaretRight, ClipboardText, Fire, GraduationCap, Notebook, PlayCircle, ProjectorScreen, Sparkle } from "@phosphor-icons/react";
+
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export default function LearnPage() {
     {
       title: pt("tests", "Testlar"),
       description: "SAT, IELTS va boshqa testlarga tayyorlaning",
-      icon: ClipboardCheck,
+      icon: ClipboardText,
       to: "/learning/mock-tests",
       color: "bg-coral",
       accent: "border-coral",

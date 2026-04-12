@@ -7,11 +7,10 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  ArrowLeft, CheckCircle2, Play, FileText, Clock, ChevronLeft, ChevronRight
-} from "lucide-react";
+
 import ReactMarkdown from "react-markdown";
 import { useMemo } from "react";
+import { ArrowLeft, CaretLeft, CaretRight, CheckCircle, Clock, FileText, Play } from "@phosphor-icons/react";
 
 export default function LessonPage() {
   const { examType, lessonId } = useParams<{ examType: string; lessonId: string }>();
@@ -164,7 +163,7 @@ export default function LessonPage() {
                 disabled={markComplete.isPending}
                 className="rounded-none bg-accent text-accent-foreground font-bold uppercase text-xs"
               >
-                <CheckCircle2 className="w-4 h-4 mr-2" />
+                <CheckCircle className="w-4 h-4 mr-2" />
                 Tugatdim
               </Button>
             )}
@@ -177,7 +176,7 @@ export default function LessonPage() {
                 to={`/prepare/${examType}/lesson/${prevLesson.id}`}
                 className="flex items-center gap-2 text-sm font-bold hover:text-accent transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <CaretLeft className="w-4 h-4" />
                 <span className="truncate max-w-[200px]">{prevLesson.title}</span>
               </Link>
             ) : (
@@ -189,7 +188,7 @@ export default function LessonPage() {
                 className="flex items-center gap-2 text-sm font-bold hover:text-accent transition-colors"
               >
                 <span className="truncate max-w-[200px]">{nextLesson.title}</span>
-                <ChevronRight className="w-4 h-4" />
+                <CaretRight className="w-4 h-4" />
               </Link>
             ) : (
               <div />

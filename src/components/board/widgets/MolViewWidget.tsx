@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { FlaskConical, ArrowLeft, ArrowRight, RotateCcw, ExternalLink, Search, X } from 'lucide-react';
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowSquareOut, Flask, MagnifyingGlass, X } from "@phosphor-icons/react";
 
 const MOLVIEW_PRESETS = [
   { label: 'Suv (H₂O)', q: 'water' },
@@ -66,10 +66,10 @@ export function MolViewWidget({ widgetId }: { widgetId: string }) {
           </button>
           <button onClick={() => { const f = document.querySelector(`#molview-${widgetId}`) as HTMLIFrameElement; if (f) f.src = f.src; }}
             className="p-1 rounded hover:bg-accent text-muted-foreground transition-colors">
-            <RotateCcw className="h-3 w-3" />
+            <ArrowCounterClockwise className="h-3 w-3" />
           </button>
           <div className="flex-1 flex items-center bg-background/80 border border-foreground/10 rounded px-2 py-0.5 gap-1 mx-1 min-w-0">
-            <FlaskConical className="h-3 w-3 text-primary shrink-0" />
+            <Flask className="h-3 w-3 text-primary shrink-0" />
             <span className="text-[10px] text-muted-foreground truncate">{currentTitle || 'MolView'}</span>
           </div>
           <div className="flex items-center bg-background/80 border border-foreground/10 rounded overflow-hidden shrink-0">
@@ -77,7 +77,7 @@ export function MolViewWidget({ widgetId }: { widgetId: string }) {
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder="Molekula..." className="h-6 w-24 px-1.5 text-[10px] bg-transparent border-none focus:outline-none" />
             <button onClick={handleSearch} className="h-6 w-6 flex items-center justify-center hover:bg-accent transition-colors">
-              <Search className="h-3 w-3 text-muted-foreground" />
+              <MagnifyingGlass className="h-3 w-3 text-muted-foreground" />
             </button>
           </div>
           <button onClick={() => updateWidget(widgetId, { config: { ...widget?.config, url: '', title: '' } })}
@@ -94,14 +94,14 @@ export function MolViewWidget({ widgetId }: { widgetId: string }) {
   return (
     <div className="flex flex-col h-full w-full bg-background items-center justify-center p-5">
       <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-2">
-        <FlaskConical className="h-6 w-6 text-primary" />
+        <Flask className="h-6 w-6 text-primary" />
       </div>
       <h3 className="font-black text-sm uppercase tracking-wide">MolView</h3>
       <p className="text-[11px] text-muted-foreground mt-0.5 mb-4 text-center">Molekulalarni quring, tahrirlang va 3D da ko'ring</p>
 
       <div className="w-full max-w-xs mb-3">
         <div className="flex items-center border border-foreground/15 rounded-lg overflow-hidden bg-accent/10">
-          <Search className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
+          <MagnifyingGlass className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
           <input value={searchInput} onChange={e => setSearchInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch()}
             placeholder="Molekula nomi: caffeine, water..."
@@ -124,7 +124,7 @@ export function MolViewWidget({ widgetId }: { widgetId: string }) {
           {MOLVIEW_PRESETS.map(p => (
             <button key={p.q} onClick={() => openPreset(p.q, p.label)}
               className="flex items-center gap-2 p-2 rounded-lg border border-foreground/8 hover:border-foreground/25 hover:bg-accent/30 transition-all text-left">
-              <FlaskConical className="h-3.5 w-3.5 text-foreground/50 shrink-0" />
+              <Flask className="h-3.5 w-3.5 text-foreground/50 shrink-0" />
               <span className="text-[11px] font-bold text-foreground truncate">{p.label}</span>
             </button>
           ))}
@@ -133,7 +133,7 @@ export function MolViewWidget({ widgetId }: { widgetId: string }) {
 
       <a href="https://molview.org" target="_blank" rel="noopener noreferrer"
         className="flex items-center gap-1 mt-4 text-[10px] text-muted-foreground hover:text-foreground transition-colors">
-        <ExternalLink className="h-2.5 w-2.5" /> molview.org
+        <ArrowSquareOut className="h-2.5 w-2.5" /> molview.org
       </a>
     </div>
   );

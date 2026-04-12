@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Calculator, ArrowLeft, ArrowRight, RotateCcw, ExternalLink, Search } from 'lucide-react';
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowSquareOut, Calculator, MagnifyingGlass } from "@phosphor-icons/react";
 
 const SYMBOLAB_TOOLS = [
   { label: 'Kalkulyator', url: 'https://www.symbolab.com/solver/step-by-step', icon: '🧮' },
@@ -78,7 +78,7 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
             const iframe = document.querySelector(`#symbolab-${widgetId}`) as HTMLIFrameElement;
             if (iframe) iframe.src = iframe.src;
           }} className="p-1 rounded hover:bg-accent text-muted-foreground transition-colors">
-            <RotateCcw className="h-3 w-3" />
+            <ArrowCounterClockwise className="h-3 w-3" />
           </button>
 
           <div className="flex-1 flex items-center bg-background/80 border border-foreground/10 rounded px-2 py-0.5 gap-1 mx-1 min-w-0">
@@ -96,7 +96,7 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
               className="h-6 w-24 sm:w-28 px-1.5 text-[10px] bg-transparent border-none focus:outline-none"
             />
             <button onClick={() => handleSearch()} className="h-6 w-6 flex items-center justify-center hover:bg-accent transition-colors">
-              <Search className="h-3 w-3 text-muted-foreground" />
+              <MagnifyingGlass className="h-3 w-3 text-muted-foreground" />
             </button>
           </div>
 
@@ -133,10 +133,10 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
         </p>
       </div>
 
-      {/* Search */}
+      {/* MagnifyingGlass */}
       <div className="px-4 pb-3 shrink-0">
         <div className="flex items-center border border-foreground/15 rounded-lg overflow-hidden bg-accent/10 hover:shadow transition-shadow">
-          <Search className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
+          <MagnifyingGlass className="h-4 w-4 text-muted-foreground ml-3 shrink-0" />
           <input
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
@@ -178,7 +178,7 @@ export function SymbolabWidget({ widgetId }: { widgetId: string }) {
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
         >
-          <ExternalLink className="h-2.5 w-2.5" />
+          <ArrowSquareOut className="h-2.5 w-2.5" />
           Symbolab.com da ochish
         </a>
       </div>

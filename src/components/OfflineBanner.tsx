@@ -1,5 +1,5 @@
 import { useOnlineStatus } from '@/hooks/useOffline';
-import { WifiOff, Wifi } from 'lucide-react';
+
 import { useEffect, useState } from 'react';
 
 export function OfflineBanner() {

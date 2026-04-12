@@ -10,11 +10,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Search, Crown, Sparkles, User, Loader2, Edit } from "lucide-react";
+
 import { format, addDays } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { Crown, MagnifyingGlass, PencilSimple, Sparkle, SpinnerGap, User } from "@phosphor-icons/react";
 
 interface SubscriptionWithProfile {
   id: string;
@@ -117,7 +118,7 @@ export default function AdminSubscriptionsPage() {
       case "premium":
         return (
           <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0">
-            <Sparkles className="h-3 w-3 mr-1" />
+            <Sparkle className="h-3 w-3 mr-1" />
             Premium
           </Badge>
         );
@@ -160,9 +161,9 @@ export default function AdminSubscriptionsPage() {
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name or email..."
+              placeholder="MagnifyingGlass by name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -186,7 +187,7 @@ export default function AdminSubscriptionsPage() {
           <CardContent className="p-0">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <SpinnerGap className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : filteredSubs && filteredSubs.length > 0 ? (
               <Table>
@@ -227,7 +228,7 @@ export default function AdminSubscriptionsPage() {
                           size="icon"
                           onClick={() => handleEditClick(sub)}
                         >
-                          <Edit className="h-4 w-4" />
+                          <PencilSimple className="h-4 w-4" />
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -243,11 +244,11 @@ export default function AdminSubscriptionsPage() {
         </Card>
       </div>
 
-      {/* Edit Dialog */}
+      {/* PencilSimple Dialog */}
       <Dialog open={!!editingUser} onOpenChange={() => setEditingUser(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Subscription</DialogTitle>
+            <DialogTitle>PencilSimple Subscription</DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4 py-4">
@@ -271,7 +272,7 @@ export default function AdminSubscriptionsPage() {
                   </SelectItem>
                   <SelectItem value="premium">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-3 w-3 text-purple-500" />
+                      <Sparkle className="h-3 w-3 text-purple-500" />
                       Premium
                     </div>
                   </SelectItem>
@@ -332,7 +333,7 @@ export default function AdminSubscriptionsPage() {
               Cancel
             </Button>
             <Button onClick={handleSaveSubscription} disabled={updateSubscription.isPending}>
-              {updateSubscription.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {updateSubscription.isPending && <SpinnerGap className="h-4 w-4 mr-2 animate-spin" />}
               Save Changes
             </Button>
           </DialogFooter>

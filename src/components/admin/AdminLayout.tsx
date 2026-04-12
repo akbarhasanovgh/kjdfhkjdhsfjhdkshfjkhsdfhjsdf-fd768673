@@ -2,40 +2,36 @@ import { ReactNode } from "react";
 import { Navigate, Link, useLocation } from "react-router-dom";
 import { useIsAdmin } from "@/hooks/useAdmin";
 import { useAuth } from "@/lib/auth";
-import { 
-  LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
-  Video, Award, Bell, FileText, Book, GraduationCap,
-  Briefcase, DollarSign, Shield, ChevronLeft, BarChart3, CreditCard,
-  Languages
-} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { BookOpen, Briefcase, Buildings, CaretLeft, ChartBar, CreditCard, CurrencyDollar, FileText, GraduationCap, Lightbulb, Shield, SquaresFour, Translate, Trophy, Users, VideoCamera } from "@phosphor-icons/react";
 
 const adminNavItems = [
-  { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
-  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
+  { title: "Dashboard", url: "/admin", icon: SquaresFour },
+  { title: "Analytics", url: "/admin/analytics", icon: ChartBar },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Subscriptions", url: "/admin/subscriptions", icon: CreditCard },
   { title: "Promocodes", url: "/admin/promocodes", icon: CreditCard },
-  { title: "Platform Texts", url: "/admin/texts", icon: Languages },
-  { title: "Universities", url: "/admin/universities", icon: Building2 },
+  { title: "Platform Texts", url: "/admin/texts", icon: Translate },
+  { title: "Universities", url: "/admin/universities", icon: Buildings },
   
   { title: "Courses", url: "/admin/courses", icon: BookOpen },
-  { title: "Study Hub", url: "/admin/study-hub", icon: Video },
+  { title: "Study Hub", url: "/admin/study-hub", icon: VideoCamera },
   { title: "Mock Tests", url: "/admin/mock-tests", icon: FileText },
   { title: "Custom Tests", url: "/admin/custom-tests", icon: FileText },
-  { title: "IELTS Tests", url: "/admin/ielts", icon: Languages },
-  { title: "Videos", url: "/admin/videos", icon: Video },
+  { title: "IELTS Tests", url: "/admin/ielts", icon: Translate },
+  { title: "Videos", url: "/admin/videos", icon: VideoCamera },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
-  { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
+  { title: "Scholarships", url: "/admin/scholarships", icon: CurrencyDollar },
   
   { title: "Blog Posts", url: "/admin/blog", icon: FileText },
   
   
   { title: "Referrals", url: "/admin/referrals", icon: Users },
   { title: "Avatars", url: "/admin/avatars", icon: Users },
-  { title: "Badges", url: "/admin/badges", icon: Award },
+  { title: "Badges", url: "/admin/badges", icon: Trophy },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
 ];
 
@@ -84,7 +80,7 @@ export function AdminLayout({ children, title }: AdminLayoutProps) {
       <aside className="w-64 border-r bg-card shrink-0">
         <div className="p-4 border-b">
           <Link to="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ChevronLeft className="h-4 w-4" />
+            <CaretLeft className="h-4 w-4" />
             <span className="text-sm">Back to App</span>
           </Link>
           <h1 className="text-xl font-bold mt-3 flex items-center gap-2">

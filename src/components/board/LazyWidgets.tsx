@@ -1,6 +1,6 @@
 import { lazy, Suspense, ComponentType } from 'react';
 import { WidgetType } from '@/types/board';
-import { Loader2 } from 'lucide-react';
+import { SpinnerGap } from "@phosphor-icons/react";
 
 // Lazy-load all 22 widgets — only the active ones get bundled at runtime
 const LazyYouTube = lazy(() => import('@/components/board/widgets/YouTubeWidget').then(m => ({ default: m.YouTubeWidget })));
@@ -60,7 +60,7 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
 export function WidgetFallback() {
   return (
     <div className="flex items-center justify-center w-full h-full bg-background/50">
-      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <SpinnerGap className="h-6 w-6 animate-spin text-muted-foreground" />
     </div>
   );
 }

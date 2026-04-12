@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, Crown, ArrowUpRight } from "lucide-react";
+
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { ArrowSquareOut, ArrowSquareUpRight, Calendar, Crown, CurrencyDollar, Heart, MagnifyingGlass, MapPin, Robot, Trophy } from "@phosphor-icons/react";
 
 interface Scholarship {
   id: string;
@@ -70,7 +71,7 @@ export default function ScholarshipsPage() {
 SCHOLARSHIP DETAILS:
 - Name: ${scholarship.name}
 - Provider: ${scholarship.provider}
-- Award Amount: ${scholarship.amount_text || "Not specified"}
+- Trophy Amount: ${scholarship.amount_text || "Not specified"}
 - Deadline: ${scholarship.deadline ? format(new Date(scholarship.deadline), "MMMM d, yyyy") : "Rolling/Not specified"}
 - Eligible Countries: ${scholarship.countries?.join(", ") || "Various"}
 - Target Majors: ${scholarship.majors?.join(", ") || "All majors"}
@@ -122,7 +123,7 @@ ENGAGEMENT RULES:
             >
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-foreground flex items-center justify-center">
-                  <Award className="h-7 w-7 text-yellow-brand" />
+                  <Trophy className="h-7 w-7 text-yellow-brand" />
                 </div>
               </div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3 text-foreground">
@@ -145,7 +146,7 @@ ENGAGEMENT RULES:
               className="flex flex-col sm:flex-row gap-3"
             >
               <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   placeholder={t("scholarships.searchPlaceholder")}
                   value={search}
@@ -185,7 +186,7 @@ ENGAGEMENT RULES:
           {isLoading ? (
             <div className="text-center py-20">
               <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4 animate-pulse">
-                <Award className="h-8 w-8 opacity-50" />
+                <Trophy className="h-8 w-8 opacity-50" />
               </div>
               <p className="text-muted-foreground">{t("common.loading")}</p>
             </div>
@@ -234,7 +235,7 @@ ENGAGEMENT RULES:
                         <div className="flex flex-wrap gap-2">
                           {scholarship.amount_text && (
                             <Badge className="bg-green-brand text-white gap-1">
-                              <DollarSign className="h-3 w-3" />
+                              <CurrencyDollar className="h-3 w-3" />
                               {scholarship.amount_text}
                             </Badge>
                           )}
@@ -284,7 +285,7 @@ ENGAGEMENT RULES:
                             >
                               <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
                                 {t("scholarships.apply")}
-                                <ExternalLink className="h-3.5 w-3.5 ml-auto" />
+                                <ArrowSquareOut className="h-3.5 w-3.5 ml-auto" />
                               </a>
                             </Button>
                           )}
@@ -294,9 +295,9 @@ ENGAGEMENT RULES:
                               className="w-full group/btn"
                               onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
                             >
-                              <Bot className="h-4 w-4 mr-2" />
+                              <Robot className="h-4 w-4 mr-2" />
                               AI MASLAHAT OLISH
-                              <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                              <ArrowSquareUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                             </Button>
                           ) : (
                             <Button
@@ -325,7 +326,7 @@ ENGAGEMENT RULES:
               className="text-center py-20"
             >
               <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-                <Award className="h-10 w-10 opacity-50" />
+                <Trophy className="h-10 w-10 opacity-50" />
               </div>
               <p className="font-bold uppercase tracking-tight text-lg mb-2">No Scholarships Found</p>
               <p className="text-muted-foreground">{t("scholarships.noScholarships")}</p>

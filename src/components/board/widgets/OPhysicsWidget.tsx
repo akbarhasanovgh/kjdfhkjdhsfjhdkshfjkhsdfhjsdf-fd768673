@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { ArrowLeft, ArrowRight, RotateCcw, ExternalLink, Search, Orbit } from 'lucide-react';
+
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowSquareOut, MagnifyingGlass, Planet } from "@phosphor-icons/react";
 
 const OPHYSICS_SIMS = [
   { label: 'Proyektil harakati', url: 'https://ophysics.com/k2.html', cat: 'Kinematika' },
@@ -73,10 +74,10 @@ export function OPhysicsWidget({ widgetId }: { widgetId: string }) {
           </button>
           <button onClick={() => { const f = document.querySelector(`#ophysics-${widgetId}`) as HTMLIFrameElement; if (f) f.src = f.src; }}
             className="p-1 rounded hover:bg-accent text-muted-foreground transition-colors">
-            <RotateCcw className="h-3 w-3" />
+            <ArrowCounterClockwise className="h-3 w-3" />
           </button>
           <div className="flex-1 flex items-center bg-background/80 border border-foreground/10 rounded px-2 py-0.5 gap-1 mx-1 min-w-0">
-            <Orbit className="h-3 w-3 text-primary shrink-0" />
+            <Planet className="h-3 w-3 text-primary shrink-0" />
             <span className="text-[10px] text-muted-foreground truncate">{currentTitle || 'oPhysics'}</span>
           </div>
           <button onClick={() => updateWidget(widgetId, { config: { ...widget?.config, url: '', title: '' } })}
@@ -94,7 +95,7 @@ export function OPhysicsWidget({ widgetId }: { widgetId: string }) {
     <div className="flex flex-col h-full w-full bg-background">
       <div className="flex flex-col items-center pt-4 pb-2 px-4 shrink-0">
         <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-1.5">
-          <Orbit className="h-5 w-5 text-primary" />
+          <Planet className="h-5 w-5 text-primary" />
         </div>
         <h3 className="font-black text-sm uppercase tracking-wide">oPhysics</h3>
         <p className="text-[11px] text-muted-foreground mt-0.5">Interaktiv fizika simulyatsiyalari</p>
@@ -102,7 +103,7 @@ export function OPhysicsWidget({ widgetId }: { widgetId: string }) {
 
       <div className="px-3 pb-1.5 shrink-0">
         <div className="relative">
-          <Search className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <MagnifyingGlass className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Simulyatsiya qidiring..."
             className="w-full h-7 pl-7 pr-2 text-xs bg-accent/20 border border-foreground/10 rounded-md focus:outline-none focus:border-primary" />
         </div>
@@ -124,7 +125,7 @@ export function OPhysicsWidget({ widgetId }: { widgetId: string }) {
             <button key={sim.url} onClick={() => navigateTo(sim.url, sim.label)}
               className="w-full flex items-center gap-2.5 p-2.5 rounded-lg border border-foreground/8 hover:border-foreground/25 hover:bg-accent/30 transition-all text-left">
               <div className="h-8 w-8 rounded-lg bg-accent/40 flex items-center justify-center shrink-0">
-                <Orbit className="h-4 w-4 text-foreground/70" />
+                <Planet className="h-4 w-4 text-foreground/70" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-foreground truncate">{sim.label}</p>
@@ -138,7 +139,7 @@ export function OPhysicsWidget({ widgetId }: { widgetId: string }) {
       <div className="px-3 py-1.5 border-t border-border shrink-0">
         <a href="https://ophysics.com" target="_blank" rel="noopener noreferrer"
           className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors">
-          <ExternalLink className="h-2.5 w-2.5" /> ophysics.com da ochish
+          <ArrowSquareOut className="h-2.5 w-2.5" /> ophysics.com da ochish
         </a>
       </div>
     </div>

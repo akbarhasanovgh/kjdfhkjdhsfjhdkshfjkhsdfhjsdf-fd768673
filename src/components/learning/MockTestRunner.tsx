@@ -4,19 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Flag, 
-  AlertTriangle, 
-  CheckCircle2, 
-  XCircle,
-  RotateCcw
-} from "lucide-react";
+
 import { MockTest } from "@/data/mockTestQuestions";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
 import {
+import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, Warning, XCircle } from "@phosphor-icons/react";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -159,9 +152,9 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
               <CardHeader className="text-center">
                 <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                   {results.percentage >= 70 ? (
-                    <CheckCircle2 className="h-8 w-8 sm:h-10 sm:w-10 text-green-500" />
+                    <CheckCircle className="h-8 w-8 sm:h-10 sm:w-10 text-green-500" />
                   ) : (
-                    <RotateCcw className="h-8 w-8 sm:h-10 sm:w-10 text-amber-500" />
+                    <ArrowCounterClockwise className="h-8 w-8 sm:h-10 sm:w-10 text-amber-500" />
                   )}
                 </div>
                 <CardTitle className="text-xl sm:text-2xl">Test Complete!</CardTitle>
@@ -211,7 +204,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
                     >
                       <div className="flex items-start gap-2 sm:gap-3">
                         {isCorrect ? (
-                          <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 mt-0.5 shrink-0" />
+                          <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-green-500 mt-0.5 shrink-0" />
                         ) : (
                           <XCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-500 mt-0.5 shrink-0" />
                         )}
@@ -260,7 +253,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-4 min-w-0">
               <Button variant="ghost" size="sm" onClick={() => setShowExitDialog(true)} className="shrink-0">
-                <ChevronLeft className="h-4 w-4 sm:mr-1" />
+                <CaretLeft className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Exit</span>
               </Button>
               <Badge variant="outline" className="uppercase text-[10px] sm:text-xs shrink-0">{test.type}</Badge>
@@ -351,7 +344,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
               disabled={currentSectionIndex === 0 && currentQuestionIndex === 0}
               className="h-10 px-3 sm:px-4"
             >
-              <ChevronLeft className="h-4 w-4 sm:mr-1" />
+              <CaretLeft className="h-4 w-4 sm:mr-1" />
               <span className="hidden xs:inline">Previous</span>
             </Button>
 
@@ -370,7 +363,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
             ) : (
               <Button onClick={handleNext} size="sm" className="h-10 px-3 sm:px-4">
                 <span className="hidden xs:inline">Next</span>
-                <ChevronRight className="h-4 w-4 xs:ml-1" />
+                <CaretRight className="h-4 w-4 xs:ml-1" />
               </Button>
             )}
           </div>
@@ -381,7 +374,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
         <AlertDialogContent className="max-w-[90vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <Warning className="h-5 w-5 text-amber-500" />
               Exit Test?
             </AlertDialogTitle>
             <AlertDialogDescription>

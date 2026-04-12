@@ -8,8 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Search, Trash2, Shield, User, Loader2 } from "lucide-react";
+
 import { format } from "date-fns";
+import { MagnifyingGlass, Shield, SpinnerGap, Trash, User } from "@phosphor-icons/react";
 
 export default function AdminUsersPage() {
   const { data: users, isLoading } = useAllUsers();
@@ -40,9 +41,9 @@ export default function AdminUsersPage() {
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name, email, country..."
+              placeholder="MagnifyingGlass by name, email, country..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -65,7 +66,7 @@ export default function AdminUsersPage() {
           <CardContent className="p-0">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <SpinnerGap className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : filteredUsers && filteredUsers.length > 0 ? (
               <Table>
@@ -124,7 +125,7 @@ export default function AdminUsersPage() {
                           className="text-destructive hover:text-destructive"
                           onClick={() => setDeleteUserId(user.user_id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </TableCell>
                     </TableRow>

@@ -1,21 +1,16 @@
 import { motion, AnimatePresence, useInView, PanInfo } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import {
-  BarChart3, Brain, BookOpen, Globe,
-  Award, Notebook, GraduationCap, Layout,
-  Clock, Search, Play, Pause,
-  ChevronLeft, ChevronRight, Pen, Youtube, StickyNote, FileText
-} from "lucide-react";
+import { BookOpen, CaretLeft, CaretRight, ChartBar, Clock, FileText, Globe, GraduationCap, MagnifyingGlass, Note, Notebook, Pause, Pen, Play, Trophy, YoutubeLogo } from "@phosphor-icons/react";
 
 const scenes = [
-  { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
+  { id: "dashboard", icon: ChartBar, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
   { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-accent", description: "YouTube playlistlardan bepul video darslar" },
   { id: "doska", icon: Layout, label: "Doska", color: "bg-blue-brand", description: "Interaktiv o'quv doskasi — chizing, widget qo'shing" },
   { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
   { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
   { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
-  { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
+  { id: "scholarships", icon: Trophy, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
   { id: "notebook", icon: Notebook, label: "Insho", color: "bg-accent", description: "Insho yozish va AI tahlil" },
 ];
 
@@ -125,7 +120,7 @@ function UniversitiesScene() {
   return (
     <div className="space-y-3">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 px-3 py-2.5 border-2 border-foreground/20 bg-secondary/50">
-        <Search className="w-3.5 h-3.5 text-muted-foreground" />
+        <MagnifyingGlass className="w-3.5 h-3.5 text-muted-foreground" />
         <span className="text-xs sm:text-sm text-muted-foreground">Computer Science, USA...</span>
       </motion.div>
       {unis.map((u, i) => (
@@ -324,7 +319,7 @@ function DoskaScene() {
             className="absolute top-2 right-2 w-24 sm:w-28 bg-card border-2 border-foreground/20 shadow-sm"
           >
             <div className="bg-foreground aspect-video flex items-center justify-center">
-              <Youtube className="w-4 h-4 text-background" />
+              <YoutubeLogo className="w-4 h-4 text-background" />
             </div>
             <div className="px-1.5 py-1">
               <div className="text-[8px] font-bold truncate">SAT Math Tips</div>
@@ -355,8 +350,8 @@ function DoskaScene() {
       >
         {[
           { icon: Pen, label: "Chizish", active: step >= 1 },
-          { icon: Youtube, label: "YouTube", active: step >= 2 },
-          { icon: StickyNote, label: "Stiker", active: step >= 3 },
+          { icon: YoutubeLogo, label: "YouTube", active: step >= 2 },
+          { icon: Note, label: "Stiker", active: step >= 3 },
           { icon: FileText, label: "Eslatma", active: false },
         ].map((tool, i) => (
           <motion.div
@@ -468,13 +463,13 @@ export function ProductDemo() {
             </div>
             <div className="flex items-center gap-1">
               <button onClick={goPrev} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors touch-target">
-                <ChevronLeft className="w-4 h-4" />
+                <CaretLeft className="w-4 h-4" />
               </button>
               <button onClick={() => setIsPlaying(!isPlaying)} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors touch-target">
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               </button>
               <button onClick={goNext} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors touch-target">
-                <ChevronRight className="w-4 h-4" />
+                <CaretRight className="w-4 h-4" />
               </button>
             </div>
           </div>

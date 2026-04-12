@@ -4,10 +4,11 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Archive, Loader2 } from 'lucide-react';
+
 import { useExportBoard } from '@/components/board/ExportBoardModal';
 import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
+import { ArrowLeft, CaretLeft, CaretRight, DownloadSimple, Monitor, Plus, SpinnerGap } from "@phosphor-icons/react";
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);
@@ -178,8 +179,8 @@ export default function BoardViewPage() {
               title="Joriy sahifani eksport qilish"
             >
               {exporting
-                ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
-                : <Download className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
+                ? <SpinnerGap className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
+                : <DownloadSimple className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
               PNG
             </button>
             {(board.pages?.length || 0) > 1 && (
@@ -192,7 +193,7 @@ export default function BoardViewPage() {
                 title="Barcha sahifalarni ZIP sifatida eksport qilish"
               >
                 {exporting
-                  ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
+                  ? <SpinnerGap className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
                   : <Archive className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
                 ZIP
               </button>
@@ -263,7 +264,7 @@ export default function BoardViewPage() {
             } ${currentPageIndex <= 0 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Oldingi sahifa"
           >
-            <ChevronLeft className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
+            <CaretLeft className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
           
           <span className={`font-bold text-foreground select-none min-w-[40px] text-center ${
@@ -280,7 +281,7 @@ export default function BoardViewPage() {
             } ${currentPageIndex >= totalPages - 1 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Keyingi sahifa"
           >
-            <ChevronRight className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
+            <CaretRight className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
 
           <div className={`bg-foreground/10 ${lgNav ? 'w-px h-8' : 'w-px h-5'}`} />

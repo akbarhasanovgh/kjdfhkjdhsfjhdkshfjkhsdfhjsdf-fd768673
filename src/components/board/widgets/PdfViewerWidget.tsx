@@ -1,7 +1,8 @@
 import { useBoardStore } from '@/stores/boardStore';
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { FileUp, ExternalLink, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, FileText, Presentation, File } from 'lucide-react';
+
 import { supabase } from '@/integrations/supabase/client';
+import { ArrowSquareOut, CaretLeft, CaretRight, File, FileText, ProjectorScreen } from "@phosphor-icons/react";
 // Dynamic import to avoid bundling 4.4MB pdfjs-dist in main chunk
 let pdfjsLib: typeof import('pdfjs-dist') | null = null;
 const getPdfjs = async () => {
@@ -26,7 +27,7 @@ function detectDocType(filename: string): DocType {
 
 function getDocIcon(docType: DocType) {
   switch (docType) {
-    case 'pptx': case 'ppt': return Presentation;
+    case 'pptx': case 'ppt': return ProjectorScreen;
     case 'docx': case 'doc': return FileText;
     default: return File;
   }
@@ -239,11 +240,11 @@ function PdfRenderer({ pdfData }: { pdfData: string }) {
     <div className="flex flex-col flex-1 min-h-0">
       <div className="flex items-center justify-center gap-1 py-1 px-2 border-b border-foreground/10 shrink-0">
         <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} className="h-6 w-6 flex items-center justify-center hover:bg-secondary/50 disabled:opacity-30 text-foreground transition-colors">
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <CaretLeft className="h-3.5 w-3.5" />
         </button>
         <span className="text-[11px] text-foreground font-bold min-w-[60px] text-center">{page} / {totalPages}</span>
         <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="h-6 w-6 flex items-center justify-center hover:bg-secondary/50 disabled:opacity-30 text-foreground transition-colors">
-          <ChevronRight className="h-3.5 w-3.5" />
+          <CaretRight className="h-3.5 w-3.5" />
         </button>
         <div className="w-px h-4 bg-foreground/10 mx-1" />
         <button onClick={() => setScale(s => Math.max(0.5, s - 0.25))} disabled={scale <= 0.5} className="h-6 w-6 flex items-center justify-center hover:bg-secondary/50 disabled:opacity-30 text-foreground transition-colors">
@@ -283,7 +284,7 @@ function EmptyState({ onFileSelect, onUrlSubmit, uploading }: { onFileSelect: (e
             <div className="flex-1 h-px bg-foreground/10" />
           </div>
           <button onClick={() => setMode('url')} className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors">
-            <ExternalLink className="h-3 w-3" />
+            <ArrowSquareOut className="h-3 w-3" />
             URL orqali ochish
           </button>
         </>

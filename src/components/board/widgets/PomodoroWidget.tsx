@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, Pause, RotateCcw, Coffee, Brain } from 'lucide-react';
+
 import { cn } from '@/lib/utils';
+import { ArrowCounterClockwise, Pause, Play } from "@phosphor-icons/react";
 
 type PomodoroPhase = 'study' | 'short-break' | 'long-break';
 
@@ -87,7 +88,7 @@ export function PomodoroWidget({ widgetId }: { widgetId: string }) {
       </div>
       <div className={cn('flex items-center shrink-0', isTiny ? 'gap-1.5' : 'gap-2.5')}>
         <button onClick={() => { setRunning(false); setTimeLeft(PHASE_DURATIONS[phase]); }} className={cn('flex items-center justify-center bg-secondary text-muted-foreground hover:bg-secondary/80 transition-colors', isTiny ? 'h-6 w-6' : isCompact ? 'h-7 w-7' : 'h-8 w-8')}>
-          <RotateCcw className={isTiny ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          <ArrowCounterClockwise className={isTiny ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
         </button>
         <button onClick={() => setRunning(r => !r)} className={cn('flex items-center justify-center transition-all bg-foreground text-background hover:bg-foreground/80 shadow-sm', isTiny ? 'h-8 w-8' : isCompact ? 'h-9 w-9' : 'h-11 w-11')}>
           {running ? <Pause className={isTiny ? 'h-3 w-3' : 'h-4 w-4'} /> : <Play className={cn(isTiny ? 'h-3 w-3' : 'h-4 w-4', 'ml-0.5')} />}

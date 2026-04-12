@@ -10,8 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
-import { BookOpen, GraduationCap, Globe, Calendar, User, ArrowRight } from "lucide-react";
+
 import { format } from "date-fns";
+import { ArrowRight, BookOpen, Calendar, Globe, GraduationCap, User } from "@phosphor-icons/react";
 
 export default function BlogPage() {
   const { t } = useTranslation();

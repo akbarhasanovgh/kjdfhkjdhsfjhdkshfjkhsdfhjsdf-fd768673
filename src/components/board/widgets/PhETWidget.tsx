@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Search, ArrowLeft, ExternalLink, Atom } from 'lucide-react';
+import { ArrowLeft, ArrowSquareOut, Atom, MagnifyingGlass } from "@phosphor-icons/react";
 
 interface PhETSim {
   name: string;
@@ -191,7 +191,7 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
             rel="noopener noreferrer"
             className="p-1 hover:bg-secondary rounded transition-colors"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ArrowSquareOut className="h-3.5 w-3.5" />
           </a>
         </div>
         <div className="flex-1 min-h-0">
@@ -210,7 +210,7 @@ export function PhETWidget({ widgetId }: { widgetId: string }) {
     <div className="flex flex-col h-full">
       <div className="p-2 border-b border-border shrink-0">
         <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <MagnifyingGlass className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}

@@ -17,20 +17,11 @@ import {
   useDeletePlatformText,
   PlatformText 
 } from "@/hooks/usePlatformTexts";
-import { 
-  Languages, 
-  Search, 
-  Save, 
-  Plus, 
-  Trash2, 
-  RotateCcw,
-  CheckCircle,
-  FileText,
-  Loader2
-} from "lucide-react";
+
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { ArrowCounterClockwise, CheckCircle, FileText, FloppyDisk, MagnifyingGlass, Plus, SpinnerGap, Translate, Trash } from "@phosphor-icons/react";
 
 export default function AdminTextsPage() {
   const { data: allTexts, isLoading } = usePlatformTexts();
@@ -173,7 +164,7 @@ export default function AdminTextsPage() {
     return (
       <AdminLayout title="Platform Texts">
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-8 h-8 animate-spin" />
+          <SpinnerGap className="w-8 h-8 animate-spin" />
         </div>
       </AdminLayout>
     );
@@ -190,7 +181,7 @@ export default function AdminTextsPage() {
         >
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 bg-yellow-brand border-2 border-foreground flex items-center justify-center">
-              <Languages className="w-7 h-7 text-foreground" />
+              <Translate className="w-7 h-7 text-foreground" />
             </div>
             <div>
               <h1 className="text-2xl font-black uppercase tracking-tight">Platform Texts</h1>
@@ -254,7 +245,7 @@ export default function AdminTextsPage() {
                     className="w-full bg-foreground text-background"
                     disabled={addText.isPending}
                   >
-                    {addText.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add Text"}
+                    {addText.isPending ? <SpinnerGap className="w-4 h-4 animate-spin" /> : "Add Text"}
                   </Button>
                 </div>
               </DialogContent>
@@ -267,24 +258,24 @@ export default function AdminTextsPage() {
                 disabled={batchUpdate.isPending}
               >
                 {batchUpdate.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  <SpinnerGap className="w-4 h-4 animate-spin mr-2" />
                 ) : (
-                  <Save className="w-4 h-4 mr-2" />
+                  <FloppyDisk className="w-4 h-4 mr-2" />
                 )}
-                Save All ({Object.keys(editedTexts).length})
+                FloppyDisk All ({Object.keys(editedTexts).length})
               </Button>
             )}
           </div>
         </motion.div>
 
-        {/* Search & Filters */}
+        {/* MagnifyingGlass & Filters */}
         <Card className="border-2 border-foreground">
           <CardContent className="p-4">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search texts..."
+                  placeholder="MagnifyingGlass texts..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10 border-2"
@@ -437,7 +428,7 @@ export default function AdminTextsPage() {
                                 disabled={updateText.isPending}
                                 className="bg-green-brand text-white"
                               >
-                                <Save className="w-4 h-4" />
+                                <FloppyDisk className="w-4 h-4" />
                               </Button>
                             )}
                             {(isTranslated || currentValue) && (
@@ -448,7 +439,7 @@ export default function AdminTextsPage() {
                                 disabled={updateText.isPending}
                                 className="border-2"
                               >
-                                <RotateCcw className="w-4 h-4" />
+                                <ArrowCounterClockwise className="w-4 h-4" />
                               </Button>
                             )}
                             <Button
@@ -458,7 +449,7 @@ export default function AdminTextsPage() {
                               disabled={deleteText.isPending}
                               className="text-destructive hover:text-destructive"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash className="w-4 h-4" />
                             </Button>
                           </div>
                         </div>

@@ -19,17 +19,9 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import {
-  Users,
-  TrendingUp,
-  BookOpen,
-  Building2,
-  FileText,
-  Award,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+
 import { format, subDays } from "date-fns";
+import { ArrowSquareUpRight, BookOpen, Buildings, FileText, TrendUp, Trophy, Users } from "@phosphor-icons/react";
 
 const COLORS = ["hsl(var(--primary))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))", "hsl(var(--muted-foreground))"];
 
@@ -58,7 +50,7 @@ function StatCard({
         <div className="text-2xl font-bold">{value}</div>
         {(description || trendValue) && (
           <div className="flex items-center gap-1 mt-1">
-            {trend === "up" && <ArrowUpRight className="h-3 w-3 text-green-500" />}
+            {trend === "up" && <ArrowSquareUpRight className="h-3 w-3 text-green-500" />}
             {trend === "down" && <ArrowDownRight className="h-3 w-3 text-red-500" />}
             <p className="text-xs text-muted-foreground">
               {trendValue && <span className={trend === "up" ? "text-green-500" : trend === "down" ? "text-red-500" : ""}>{trendValue} </span>}
@@ -111,7 +103,7 @@ export default function AdminAnalyticsPage() {
           <StatCard
             title="New This Week"
             value={lastWeekUsers}
-            icon={TrendingUp}
+            icon={TrendUp}
             description="new signups"
           />
         </div>
@@ -127,7 +119,7 @@ export default function AdminAnalyticsPage() {
               <Card className="md:col-span-2">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5" />
+                    <TrendUp className="h-5 w-5" />
                     User Growth Over Time
                   </CardTitle>
                   <CardDescription>Cumulative user registrations</CardDescription>
@@ -269,10 +261,10 @@ export default function AdminAnalyticsPage() {
                   ) : contentStats ? (
                     <div className="space-y-3">
                       {[
-                        { label: "Universities", value: contentStats.universities, icon: Building2 },
+                        { label: "Universities", value: contentStats.universities, icon: Buildings },
                         { label: "Courses", value: contentStats.courses, icon: BookOpen },
                         { label: "Blog Posts", value: contentStats.blogs, icon: FileText },
-                        { label: "Badges", value: contentStats.badges, icon: Award },
+                        { label: "Badges", value: contentStats.badges, icon: Trophy },
                       ].map((item) => (
                         <div key={item.label} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                           <div className="flex items-center gap-3">

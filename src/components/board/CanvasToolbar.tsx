@@ -1,4 +1,4 @@
-import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer, Minimize2, Maximize2 } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -6,6 +6,7 @@ import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
+import { ArrowRight, ArrowsIn, ArrowsOut, Circle, Cursor, Eraser, Hand, Hexagon, Minus, Note, Pen, Square, Star, TextT, Trash, Triangle } from "@phosphor-icons/react";
 
 // Detect large screens (e-boards, interactive displays)
 function useIsLargeScreen() {
@@ -44,7 +45,7 @@ const SHAPE_TYPES: { id: ShapeType; icon: typeof Square; label: string }[] = [
   { id: 'triangle', icon: Triangle, label: 'Uchburchak' },
   { id: 'star', icon: Star, label: 'Yulduz' },
   { id: 'hexagon', icon: Hexagon, label: 'Oltiburchak' },
-  { id: 'arrow', icon: MoveRight, label: 'Strelka' },
+  { id: 'arrow', icon: ArrowRight, label: 'Strelka' },
   { id: 'line', icon: Minus, label: 'Chiziq' },
 ];
 
@@ -163,7 +164,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
           <Divider cm={cm} />
 
           {/* Core tools */}
-          <ToolButton active={activeTool === 'select'} label="Tanlash (V)" icon={MousePointer2} onClick={() => onToolChange('select')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={activeTool === 'select'} label="Tanlash (V)" icon={Cursor} onClick={() => onToolChange('select')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
           <ToolButton active={activeTool === 'hand'} label="Qo'l (H / Bo'sh joy)" icon={Hand} onClick={() => onToolChange('hand')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           <Divider cm={cm} />
@@ -204,7 +205,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                     </div>
                     {onClearDrawings && (
                       <Button variant="outline" size="sm" className="w-full text-xs h-8 rounded-lg gap-1.5" onClick={onClearDrawings}>
-                        <Trash2 className="h-3 w-3" />
+                        <Trash className="h-3 w-3" />
                         Hammasini o'chirish
                       </Button>
                     )}
@@ -276,18 +277,18 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
           <Divider cm={cm} />
 
           {/* Placement tools */}
-          <ToolButton active={activeTool === 'sticky-note'} label="Stiker (S)" icon={StickyNote} onClick={() => onToolChange('sticky-note')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={activeTool === 'sticky-note'} label="Stiker (S)" icon={Note} onClick={() => onToolChange('sticky-note')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           {/* Text with settings — simplified in classroom mode */}
           {cm ? (
-            <ToolButton active={activeTool === 'text'} label="Matn (T)" icon={Type} onClick={() => onToolChange('text')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+            <ToolButton active={activeTool === 'text'} label="Matn (T)" icon={TextT} onClick={() => onToolChange('text')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
           ) : (
             <Tooltip>
               <Popover>
                 <TooltipTrigger asChild>
                   <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon" className={`${btnClass} relative transition-all ${activeTool === 'text' ? 'bg-accent text-accent-foreground shadow-sm' : 'hover:bg-accent/50'}`} onClick={() => onToolChange('text')}>
-                      <Type className={iconClass} />
+                      <TextT className={iconClass} />
                       {textSettings.color && <span className={`absolute bottom-0.5 right-0.5 ${colorDotSize} rounded-full border-2 border-background shadow-sm`} style={{ background: textSettings.color }} />}
                     </Button>
                   </PopoverTrigger>
@@ -360,7 +361,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                     onPointerUp={handleClearUp}
                     onPointerLeave={handleClearUp}
                   >
-                    <Trash2 className={`${iconClass} text-destructive`} />
+                    <Trash className={`${iconClass} text-destructive`} />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-medium">
@@ -377,7 +378,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={toggleCompactUI}>
-                    {compact ? <Maximize2 className={iconClass} /> : <Minimize2 className={iconClass} />}
+                    {compact ? <ArrowsOut className={iconClass} /> : <ArrowsIn className={iconClass} />}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className={`font-medium ${isCompact ? 'text-xs' : 'text-sm'}`}>
@@ -397,7 +398,7 @@ function Divider({ cm = false }: { cm?: boolean }) {
 }
 
 function ToolButton({ active, label, icon: Icon, onClick, disabled, cm = false, btnClass, iconClass, dotColor, dotSize }: { 
-  active: boolean; label: string; icon: typeof MousePointer2; onClick?: () => void; disabled?: boolean;
+  active: boolean; label: string; icon: typeof Cursor; onClick?: () => void; disabled?: boolean;
   cm?: boolean; btnClass: string; iconClass: string; dotColor?: string; dotSize?: string;
 }) {
   return (

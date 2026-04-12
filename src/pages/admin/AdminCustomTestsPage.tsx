@@ -11,9 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAdminCustomTests, useAdminTestQuestions, CustomTest, CustomTestQuestion } from "@/hooks/useCustomTests";
-import { Plus, Pencil, Trash2, ChevronRight, Image, FileText, ArrowLeft } from "lucide-react";
+
 import { format } from "date-fns";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ArrowLeft, CaretRight, FileText, ImageSquare, Pencil, Plus, Trash } from "@phosphor-icons/react";
 
 function TestForm({ 
   test, 
@@ -132,7 +133,6 @@ function QuestionForm({
     });
   };
 
-
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
       <div>
@@ -146,7 +146,7 @@ function QuestionForm({
         />
       </div>
       <ImageUpload
-        label="Question Image (optional)"
+        label="Question ImageSquare (optional)"
         value={imageUrl}
         onChange={setImageUrl}
         placeholder="Upload an image for the question"
@@ -171,7 +171,7 @@ function QuestionForm({
               />
               {options.length > 2 && (
                 <Button type="button" variant="ghost" size="icon" onClick={() => removeOption(index)}>
-                  <Trash2 className="h-4 w-4" />
+                  <Trash className="h-4 w-4" />
                 </Button>
               )}
             </div>
@@ -262,7 +262,7 @@ function TestQuestions({ test, onBack }: { test: CustomTest; onBack: () => void 
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <Badge variant="outline">Q{index + 1}</Badge>
-                      {q.question_image_url && <Image className="h-4 w-4 text-muted-foreground" />}
+                      {q.question_image_url && <ImageSquare className="h-4 w-4 text-muted-foreground" />}
                     </div>
                     <p className="font-medium mb-2">{q.question}</p>
                     {q.question_image_url && (
@@ -289,7 +289,7 @@ function TestQuestions({ test, onBack }: { test: CustomTest; onBack: () => void 
                       onClick={() => deleteQuestion.mutate(q.id)}
                       className="text-destructive"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -406,7 +406,7 @@ export default function AdminCustomTestsPage() {
                     <TableCell>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="icon" onClick={() => setSelectedTest(test)}>
-                          <ChevronRight className="h-4 w-4" />
+                          <CaretRight className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => setEditingTest(test)}>
                           <Pencil className="h-4 w-4" />
@@ -417,7 +417,7 @@ export default function AdminCustomTestsPage() {
                           onClick={() => deleteTest.mutate(test.id)}
                           className="text-destructive"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </div>
                     </TableCell>

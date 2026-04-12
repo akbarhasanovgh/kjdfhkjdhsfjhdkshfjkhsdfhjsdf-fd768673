@@ -5,20 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Flag,
-  AlertTriangle,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  BookOpen,
-} from "lucide-react";
+
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
 import {
+import { ArrowCounterClockwise, BookOpen, CaretLeft, CaretRight, CheckCircle, Warning, XCircle } from "@phosphor-icons/react";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -118,9 +110,9 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               <CardHeader className="text-center">
                 <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                   {results.percentage >= 70 ? (
-                    <CheckCircle2 className="h-10 w-10 text-green-500" />
+                    <CheckCircle className="h-10 w-10 text-green-500" />
                   ) : (
-                    <RotateCcw className="h-10 w-10 text-amber-500" />
+                    <ArrowCounterClockwise className="h-10 w-10 text-amber-500" />
                   )}
                 </div>
                 <CardTitle className="text-xl sm:text-2xl">Test Complete!</CardTitle>
@@ -169,7 +161,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
                     >
                       <div className="flex items-start gap-3">
                         {isCorrect ? (
-                          <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
                         ) : (
                           <XCircle className="h-5 w-5 text-red-500 mt-0.5 shrink-0" />
                         )}
@@ -212,7 +204,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="sm" onClick={() => setShowExitDialog(true)}>
-                <ChevronLeft className="h-4 w-4 sm:mr-1" />
+                <CaretLeft className="h-4 w-4 sm:mr-1" />
                 <span className="hidden sm:inline">Exit</span>
               </Button>
               <Badge variant="outline" className="uppercase text-xs">
@@ -349,7 +341,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
         <div className="max-w-5xl mx-auto px-3 sm:px-4 py-3">
           <div className="flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
-              <ChevronLeft className="h-4 w-4 sm:mr-1" />
+              <CaretLeft className="h-4 w-4 sm:mr-1" />
               <span className="hidden sm:inline">Previous</span>
             </Button>
             <span className="text-sm text-muted-foreground">
@@ -361,7 +353,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
             ) : (
               <Button onClick={handleNext} size="sm">
                 <span className="hidden sm:inline">Next</span>
-                <ChevronRight className="h-4 w-4 sm:ml-1" />
+                <CaretRight className="h-4 w-4 sm:ml-1" />
               </Button>
             )}
           </div>
@@ -372,7 +364,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <Warning className="h-5 w-5 text-amber-500" />
               Exit Test?
             </AlertDialogTitle>
             <AlertDialogDescription>

@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Globe, ExternalLink, ShieldCheck, ShieldX, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowSquareOut, Globe, ShieldCheck } from "@phosphor-icons/react";
 
 const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] = [
   { domain: 'docs.google.com', label: 'Google Docs', placeholder: 'https://docs.google.com/document/d/...' },
@@ -123,8 +123,6 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
     navigateTo(trimmed, label);
   };
 
-
-
   const clearUrl = () => {
     setUrlInput('');
     setError('');
@@ -156,7 +154,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
           <button onClick={reload} className="p-1 rounded hover:bg-accent text-muted-foreground transition-colors" title="Qayta yuklash">
-            <RotateCcw className="h-3 w-3" />
+            <ArrowCounterClockwise className="h-3 w-3" />
           </button>
 
           {/* URL / Search bar */}
@@ -165,10 +163,8 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
             <span className="text-[10px] text-muted-foreground truncate flex-1">{savedTitle || currentUrl}</span>
           </div>
 
-
-
           <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="p-1 hover:bg-accent rounded transition-colors shrink-0">
-            <ExternalLink className="h-3 w-3" />
+            <ArrowSquareOut className="h-3 w-3" />
           </a>
           <button onClick={clearUrl} className="text-[10px] font-bold text-destructive hover:underline shrink-0 px-1">
             ✕
@@ -195,7 +191,6 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
       <p className="text-[11px] text-muted-foreground mb-4 text-center">
         Xavfsiz URL embed qiling
       </p>
-
 
       <div className="w-full max-w-sm space-y-2">
         <input
