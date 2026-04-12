@@ -56,28 +56,21 @@ export default function ExamPrepPage() {
     <Layout>
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <div className="bg-foreground text-background border-b-2 border-foreground">
+        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
           <div className="container mx-auto px-4 py-6 sm:py-8">
             <Link
               to="/prepare"
-              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide opacity-70 hover:opacity-100 mb-4 transition-opacity"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-white/70 hover:text-white mb-4 transition-opacity"
             >
               <ArrowLeft className="w-4 h-4" />
               Barcha imtihonlar
             </Link>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-background/20 border border-background/30 flex items-center justify-center">
-                <Icon className="w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-                  {examName} Tayyorgarlik
-                </h1>
-                <p className="text-sm opacity-70">
-                  {rootCategory?.description}
-                </p>
-              </div>
-            </div>
+            <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-2">
+              {examName} Tayyorgarlik
+            </h1>
+            <p className="text-white/80 text-base sm:text-lg lg:text-xl max-w-xl">
+              {rootCategory?.description}
+            </p>
 
             {/* Practice Button for SAT */}
             {examType === "sat" && (
