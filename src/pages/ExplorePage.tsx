@@ -5,7 +5,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Building2, Award, Lightbulb, Compass } from "lucide-react";
+import { Building2, Award, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Lazy-load tab content to keep bundle efficient
