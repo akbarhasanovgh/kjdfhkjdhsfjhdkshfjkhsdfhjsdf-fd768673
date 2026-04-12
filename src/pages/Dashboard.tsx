@@ -103,10 +103,10 @@ export default function Dashboard() {
   };
 
   const quickActions = [
-    { to: "/advisor", icon: MessageSquare, label: "AI Ustoz", color: "bg-coral" },
+    { to: "/advisor", icon: ChatCircle, label: "AI Ustoz", color: "bg-coral" },
     { to: "/explore/universities", icon: GraduationCap, label: "Universitetlar", color: "bg-blue-brand" },
     { to: "/learning", icon: BookOpen, label: "Kurslar", color: "bg-green-brand" },
-    { to: "/explore/scholarships", icon: Zap, label: "Grantlar", color: "bg-yellow-brand" },
+    { to: "/explore/scholarships", icon: Lightning, label: "Grantlar", color: "bg-yellow-brand" },
   ];
 
   return (
@@ -205,8 +205,8 @@ export default function Dashboard() {
                   {/* Usage Items */}
                   <div className="space-y-4">
                     {[
-                      { icon: MessageSquare, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
-                      { icon: NotebookPen, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
+                      { icon: ChatCircle, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
+                      { icon: NotePencil, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
                     ].map((item) => (
                       <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
