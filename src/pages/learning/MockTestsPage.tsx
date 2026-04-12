@@ -354,14 +354,9 @@ export default function MockTestsPage() {
               transition={{ duration: 0.4 }}
               className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
             >
-              <div className="flex items-start gap-4">
-                 <div className="w-16 h-16 bg-white border-2 border-foreground flex items-center justify-center shrink-0">
-                   <FileText className="h-8 w-8 text-accent" />
-                </div>
-                <div>
-                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight">{pt("title", "Testlar")}</h1>
-                   <p className="text-white/80 font-medium mt-1">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
-                </div>
+              <div>
+                <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight">{pt("title", "Testlar")}</h1>
+                <p className="text-white/80 font-medium mt-1 text-base sm:text-lg lg:text-xl">{pt("subtitle", "Imtihon darajasidagi savollar bilan mashq qiling")}</p>
               </div>
             </motion.div>
           </div>
