@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, FileType, Search, BookOpen, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, School, PenLine, Calculator, Orbit, Hexagon, Play } from 'lucide-react';
+import { YoutubeLogo, FileText, CheckSquare, Timer, Note, TextT, GraduationCap, MagnifyingGlass, BookOpen, Globe, Atom, Flask, BookBookmark, Stack, Ruler, ChartLine, Student, PenNib, Calculator, Planet, Hexagon, PlayCircle } from '@phosphor-icons/react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
