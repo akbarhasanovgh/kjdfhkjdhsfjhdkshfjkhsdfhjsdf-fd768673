@@ -19,17 +19,17 @@ import {
   PlayCircle, 
   BookOpen, 
   Crown, 
-  Sparkles, 
+  Sparkle, 
   Code, 
-  MessageSquare, 
-  NotebookPen,
+  ChatCircle, 
+  NotePencil,
   ArrowRight,
-  ArrowUpRight,
+  ArrowSquareUpRight,
   TrendingUp,
-  Zap,
-  LayoutDashboard,
-  Loader2
-} from "lucide-react";
+  Lightning,
+  SquaresFour,
+  SpinnerGap
+} from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
