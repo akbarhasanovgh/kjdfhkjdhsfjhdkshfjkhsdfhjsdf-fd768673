@@ -182,7 +182,7 @@ function LessonsList({
   };
 
   // Fetch courses for this section (SAT or AP)
-  const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : null;
+  const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : examType === "ielts" ? "IELTS Prep" : null;
   const { data: courses } = useQuery({
     queryKey: ["prep-section-courses", courseCategory, categoryName],
     queryFn: async () => {
@@ -239,6 +239,12 @@ function LessonsList({
       const keywords = apSectionKeywords[categoryName];
       if (!keywords) return false;
       return keywords.some((kw) => title.includes(kw));
+    }
+
+    if (examType === "ielts") {
+      // Show all IELTS courses matching section name keywords
+      const sectionLower = categoryName.toLowerCase();
+      return title.includes(sectionLower) || title.includes("ielts");
     }
 
     // SAT logic
@@ -445,7 +451,7 @@ function LessonsList({
       )}
 
       {/* SAT Courses for this section */}
-      {(examType === "sat" || examType === "ap") && filteredCourses && filteredCourses.length > 0 && (
+      {filteredCourses && filteredCourses.length > 0 && (
         <div>
           <div className="border-2 border-foreground p-4 mb-4">
             <div className="flex items-center gap-3">
@@ -466,43 +472,32 @@ function LessonsList({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.04 }}
               >
-                <div
+                <button
+                  onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
                   className={cn(
                     "w-full text-left flex items-center gap-4 p-4 border-2 border-foreground/10",
                     "hover:border-foreground hover:bg-secondary/50 transition-all group"
                   )}
                 >
-                  <button
-                    onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
-                    className="flex items-center gap-4 flex-1 min-w-0 text-left"
-                  >
-                    {course.thumbnail_url ? (
-                      <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
-                        <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
-                      </div>
-                    ) : (
-                      <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
-                        <Play className="w-5 h-5 text-muted-foreground" />
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
-                        {course.title}
-                      </h4>
-                      {course.description && (
-                        <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
-                      )}
+                  {course.thumbnail_url ? (
+                    <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
+                      <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
                     </div>
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); openInDoska(course); }}
-                    className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide border-2 border-foreground/20 hover:border-accent hover:text-accent transition-colors"
-                    title="Doskada ochish"
-                  >
-                    <LayoutDashboard className="w-3 h-3" />
-                    <span className="hidden sm:inline">Doskada ochish</span>
-                  </button>
-                </div>
+                  ) : (
+                    <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
+                      <Play className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                      {course.title}
+                    </h4>
+                    {course.description && (
+                      <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
+                    )}
+                  </div>
+                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                </button>
               </motion.div>
             ))}
           </div>
