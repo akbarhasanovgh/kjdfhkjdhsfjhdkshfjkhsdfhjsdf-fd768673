@@ -352,6 +352,15 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
   const Icon = section.icon;
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const createBoard = useBoardStore(s => s.createBoard);
+
+  const openInDoska = (course: any) => {
+    const boardId = createBoard(course.title || "Yangi doska");
+    useBoardStore.getState().setActiveBoard(boardId);
+    useBoardStore.getState().addWidget('course', { courseId: course.id });
+    navigate(`/learning/board/${boardId}`);
+  };
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["ielts-courses"],
