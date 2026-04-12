@@ -14,6 +14,7 @@ import {
   FileEdit,
   Presentation,
   Flame,
+  BookMarked,
 } from "lucide-react";
 import {
   Sidebar,
@@ -61,6 +62,7 @@ export function AppSidebar() {
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: Target },
     { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: FileEdit },
     { title: "Doska", url: "/learning/board", icon: Presentation },
+    { title: "Lug'at", url: "/learning/vocabulary", icon: BookMarked },
   ];
 
   const prepareItems = [
