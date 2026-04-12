@@ -241,6 +241,12 @@ function LessonsList({
       return keywords.some((kw) => title.includes(kw));
     }
 
+    if (examType === "ielts") {
+      // Show all IELTS courses matching section name keywords
+      const sectionLower = categoryName.toLowerCase();
+      return title.includes(sectionLower) || title.includes("ielts");
+    }
+
     // SAT logic
     const keywords = sectionKeywords[categoryName];
     if (!keywords) return false;
