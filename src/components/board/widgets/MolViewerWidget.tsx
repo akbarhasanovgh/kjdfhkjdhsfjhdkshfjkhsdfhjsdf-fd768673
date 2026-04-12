@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { Hexagon, Search, RotateCcw, Maximize2, X } from 'lucide-react';
+
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ArrowCounterClockwise, ArrowsOut, Hexagon, MagnifyingGlass, X } from "@phosphor-icons/react";
 
 // Popular molecules with PDB IDs
 const PRESET_MOLECULES = [
@@ -167,7 +168,7 @@ export function MolViewerWidget({ widgetId }: { widgetId: string }) {
           <button onClick={() => {
             if (viewerInstance.current) { viewerInstance.current.zoomTo(); viewerInstance.current.render(); }
           }} className="p-1 hover:bg-accent rounded transition-colors">
-            <Maximize2 className="h-3 w-3" />
+            <ArrowsOut className="h-3 w-3" />
           </button>
           <button onClick={clearMol} className="p-1 hover:bg-accent rounded transition-colors text-destructive">
             <X className="h-3 w-3" />
@@ -191,7 +192,7 @@ export function MolViewerWidget({ widgetId }: { widgetId: string }) {
 
       <div className="px-3 pb-1.5 shrink-0">
         <div className="relative">
-          <Search className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <MagnifyingGlass className="h-3 w-3 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Molekula qidiring..."
             className="w-full h-7 pl-7 pr-2 text-xs bg-accent/20 border border-foreground/10 rounded-md focus:outline-none focus:border-primary" />
         </div>

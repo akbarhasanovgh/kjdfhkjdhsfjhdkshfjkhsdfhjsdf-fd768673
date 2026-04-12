@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
-import { PenLine, Sparkles, Loader2, RotateCcw, Copy, Check } from 'lucide-react';
+
 import { toast } from 'sonner';
+import { ArrowCounterClockwise, Check, Copy, PenNib, Sparkle, SpinnerGap } from "@phosphor-icons/react";
 
 export function EssayWidget({ widgetId }: { widgetId: string }) {
   const widget = useBoardStore(s => s.widgets.find(w => w.id === widgetId));
@@ -121,7 +122,7 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
       {/* Header bar */}
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-border shrink-0 bg-secondary/30">
         <div className="flex items-center gap-1.5">
-          <PenLine className="h-3.5 w-3.5 text-primary" />
+          <PenNib className="h-3.5 w-3.5 text-primary" />
           <span className="text-xs font-bold text-foreground">Insho Tahlili</span>
         </div>
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
@@ -135,7 +136,7 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
         <div className="flex flex-col flex-1 overflow-hidden">
           <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-primary/5 shrink-0">
             <span className="text-xs font-bold text-primary flex items-center gap-1">
-              <Sparkles className="h-3 w-3" /> AI Tahlil
+              <Sparkle className="h-3 w-3" /> AI Tahlil
             </span>
             <div className="flex items-center gap-1">
               <button
@@ -150,14 +151,14 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
                 className="p-1 rounded hover:bg-secondary/80 text-muted-foreground"
                 title="Qayta yozish"
               >
-                <RotateCcw className="h-3 w-3" />
+                <ArrowCounterClockwise className="h-3 w-3" />
               </button>
             </div>
           </div>
           <div ref={analysisRef} className="flex-1 overflow-y-auto p-3 text-xs text-foreground leading-relaxed whitespace-pre-wrap font-mono">
             {analysis || (isAnalyzing && (
               <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Tahlil qilinmoqda...
+                <SpinnerGap className="h-4 w-4 animate-spin" /> Tahlil qilinmoqda...
               </div>
             ))}
           </div>
@@ -185,9 +186,9 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
               className="w-full flex items-center justify-center gap-2 py-2 rounded-md bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isAnalyzing ? (
-                <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Tahlil qilinmoqda...</>
+                <><SpinnerGap className="h-3.5 w-3.5 animate-spin" /> Tahlil qilinmoqda...</>
               ) : (
-                <><Sparkles className="h-3.5 w-3.5" /> AI Tahlil qilish</>
+                <><Sparkle className="h-3.5 w-3.5" /> AI Tahlil qilish</>
               )}
             </button>
           </div>

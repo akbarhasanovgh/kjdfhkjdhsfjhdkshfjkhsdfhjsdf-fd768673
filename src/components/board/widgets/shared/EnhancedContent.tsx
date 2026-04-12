@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Loader2, ImageIcon, Play, CheckCircle2, XCircle, ArrowRight, HelpCircle } from 'lucide-react';
+
 import ReactMarkdown from 'react-markdown';
 import { MathRenderer } from '@/components/learning/MathRenderer';
+import { ArrowRight, CheckCircle, Play, Question, SpinnerGap, XCircle } from "@phosphor-icons/react";
 
 // ── Types ──
 type WikiImage = {
@@ -181,7 +182,7 @@ function WikiVisualGallery({ term }: { term: string }) {
 
   if (loading) return (
     <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground py-1">
-      <Loader2 className="h-3 w-3 animate-spin" /> Loading visuals...
+      <SpinnerGap className="h-3 w-3 animate-spin" /> Loading visuals...
     </div>
   );
   if (images.length === 0) return null;
@@ -289,7 +290,7 @@ function QuizBlock({ quiz }: { quiz: QuizData }) {
   return (
     <div className="my-3 p-3 rounded-xl border-2 border-primary/20 bg-primary/5">
       <div className="flex items-center gap-1.5 mb-2">
-        <HelpCircle className="h-3.5 w-3.5 text-primary" />
+        <Question className="h-3.5 w-3.5 text-primary" />
         <span className="text-[11px] font-bold text-primary">Quick Quiz!</span>
       </div>
       <p className="text-xs font-medium text-foreground mb-2">{quiz.question}</p>
@@ -316,7 +317,7 @@ function QuizBlock({ quiz }: { quiz: QuizData }) {
       </div>
       {isAnswered && (
         <div className={`mt-2 flex items-start gap-1.5 px-2 py-1.5 rounded-lg text-[10px] ${isCorrect ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-red-700 dark:text-red-400'}`}>
-          {isCorrect ? <CheckCircle2 className="h-3 w-3 shrink-0 mt-0.5" /> : <XCircle className="h-3 w-3 shrink-0 mt-0.5" />}
+          {isCorrect ? <CheckCircle className="h-3 w-3 shrink-0 mt-0.5" /> : <XCircle className="h-3 w-3 shrink-0 mt-0.5" />}
           <span>{isCorrect ? 'Correct! ' : 'Not quite. '}{quiz.explanation}</span>
         </div>
       )}

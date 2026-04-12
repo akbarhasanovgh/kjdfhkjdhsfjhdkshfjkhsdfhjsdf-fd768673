@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, Crown, ArrowUpRight } from "lucide-react";
+
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { ArrowSquareOut, ArrowSquareUpRight, Calendar, Crown, CurrencyDollar, Heart, MagnifyingGlass, MapPin, Robot, Trophy } from "@phosphor-icons/react";
 
 interface Scholarship {
   id: string;
@@ -101,7 +102,7 @@ QOIDALAR:
         <div className="p-4 sm:p-6 max-w-7xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input placeholder={t("scholarships.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-12 h-12 text-base" />
             </div>
             <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
@@ -128,7 +129,7 @@ QOIDALAR:
         {isLoading ? (
           <div className="text-center py-20">
             <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4 animate-pulse">
-              <Award className="h-8 w-8 opacity-50" />
+              <Trophy className="h-8 w-8 opacity-50" />
             </div>
             <p className="text-muted-foreground">{t("common.loading")}</p>
           </div>
@@ -153,7 +154,7 @@ QOIDALAR:
                     <CardContent className="space-y-4 p-5">
                       <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{scholarship.description}</p>
                       <div className="flex flex-wrap gap-2">
-                        {scholarship.amount_text && <Badge className="bg-green-brand text-white gap-1"><DollarSign className="h-3 w-3" />{scholarship.amount_text}</Badge>}
+                        {scholarship.amount_text && <Badge className="bg-green-brand text-white gap-1"><CurrencyDollar className="h-3 w-3" />{scholarship.amount_text}</Badge>}
                         {scholarship.deadline && <Badge variant="outline" className="gap-1"><Calendar className="h-3 w-3" />{format(new Date(scholarship.deadline), "MMM d, yyyy")}</Badge>}
                         {scholarship.is_recurring && <Badge className="bg-accent text-white">To'liq moliyalashtirish</Badge>}
                       </div>
@@ -171,13 +172,13 @@ QOIDALAR:
                         {scholarship.link && (
                           <Button variant="outline" size="sm" className="w-full group/btn" asChild>
                             <a href={scholarship.link} target="_blank" rel="noopener noreferrer">
-                              {t("scholarships.apply")}<ExternalLink className="h-3.5 w-3.5 ml-auto" />
+                              {t("scholarships.apply")}<ArrowSquareOut className="h-3.5 w-3.5 ml-auto" />
                             </a>
                           </Button>
                         )}
                         <Button size="sm" className="w-full group/btn" onClick={() => handleGetAIAdvice(scholarship as Scholarship)}>
-                            <Bot className="h-4 w-4 mr-2" />MASLAHAT OLISH
-                            <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                            <Robot className="h-4 w-4 mr-2" />MASLAHAT OLISH
+                            <ArrowSquareUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                           </Button>
                       </div>
                     </CardContent>
@@ -189,7 +190,7 @@ QOIDALAR:
         ) : (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
             <div className="w-20 h-20 bg-secondary flex items-center justify-center mx-auto mb-6">
-              <Award className="h-10 w-10 opacity-50" />
+              <Trophy className="h-10 w-10 opacity-50" />
             </div>
             <p className="font-bold uppercase tracking-tight text-lg mb-2">Grantlar topilmadi</p>
             <p className="text-muted-foreground">{t("scholarships.noScholarships")}</p>

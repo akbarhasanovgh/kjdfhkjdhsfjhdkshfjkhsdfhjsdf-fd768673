@@ -9,13 +9,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import {
-  Languages, GraduationCap, School, Award,
-  BookOpen, ArrowLeft, ChevronRight, Lock,
-  CheckCircle2, Circle, Play, FileText, Clock,
-  Target, Pencil, LayoutDashboard
-} from "lucide-react";
+
 import { useState, useMemo } from "react";
+import { ArrowLeft, BookOpen, CaretRight, CheckCircle, Circle, Clock, FileText, GraduationCap, Lock, Pencil, Play, SquaresFour, Student, Target, Translate, Trophy } from "@phosphor-icons/react";
 
 const examNames: Record<string, string> = {
   ielts: "IELTS",
@@ -25,10 +21,10 @@ const examNames: Record<string, string> = {
 };
 
 const examIcons: Record<string, React.ElementType> = {
-  ielts: Languages,
+  ielts: Translate,
   sat: GraduationCap,
-  dtm: School,
-  ap: Award,
+  dtm: Student,
+  ap: Trophy,
 };
 
 export default function ExamPrepPage() {
@@ -122,7 +118,7 @@ export default function ExamPrepPage() {
                         )}
                       >
                         <span className="text-sm font-bold">{sub.name}</span>
-                        <ChevronRight className="w-4 h-4 ml-auto opacity-50" />
+                        <CaretRight className="w-4 h-4 ml-auto opacity-50" />
                       </button>
                     ))}
                   </div>
@@ -278,7 +274,7 @@ function LessonsList({
             onClick={() => openInDoska(selectedCourse)}
             className="gap-2 text-xs font-bold uppercase tracking-wide"
           >
-            <LayoutDashboard className="w-3.5 h-3.5" />
+            <SquaresFour className="w-3.5 h-3.5" />
             Doskada ochish
           </Button>
         </div>
@@ -402,7 +398,7 @@ function LessonsList({
                 >
                   <div className="shrink-0">
                     {isCompleted ? (
-                      <CheckCircle2 className="w-5 h-5 text-accent" />
+                      <CheckCircle className="w-5 h-5 text-accent" />
                     ) : !lesson.is_free ? (
                       <Lock className="w-5 h-5 text-muted-foreground" />
                     ) : (
@@ -442,7 +438,7 @@ function LessonsList({
                       )}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity" />
+                  <CaretRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity" />
                 </Link>
               </motion.div>
             );
@@ -496,7 +492,7 @@ function LessonsList({
                       <p className="text-[10px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
                     )}
                   </div>
-                  <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                  <CaretRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
                 </button>
               </motion.div>
             ))}

@@ -4,13 +4,13 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { useUniversities } from "@/hooks/useUniversities";
 import { useScholarships } from "@/hooks/useScholarships";
 
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Swords } from "lucide-react";
+
 import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen, Buildings, MagnifyingGlass, PlayCircle, Trophy } from "@phosphor-icons/react";
 
 type ResultType = "university" | "scholarship" | "course" | "studyhub";
 
@@ -49,9 +49,6 @@ export default function SearchPage() {
       }
     });
 
-
-
-
     return results.slice(0, 20);
   };
 
@@ -59,8 +56,8 @@ export default function SearchPage() {
 
   const getIcon = (type: ResultType) => {
     switch (type) {
-      case "university": return Building2;
-      case "scholarship": return Award;
+      case "university": return Buildings;
+      case "scholarship": return Trophy;
       case "course": return BookOpen;
       case "studyhub": return PlayCircle;
     }
@@ -81,7 +78,7 @@ export default function SearchPage() {
         </div>
 
         <div className="relative mb-8">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -135,7 +132,7 @@ export default function SearchPage() {
                 </>
               ) : (
                 <div className="text-center py-12 text-muted-foreground">
-                  <Search className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <MagnifyingGlass className="h-12 w-12 mx-auto mb-4 opacity-50" />
                   <p>"{query}" {t("search.noResultsFor")}</p>
                 </div>
               )}
@@ -151,7 +148,7 @@ export default function SearchPage() {
               <Link to="/explore/universities">
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
-                    <Building2 className="h-5 w-5 text-primary" />
+                    <Buildings className="h-5 w-5 text-primary" />
                     <span>{t("search.browseUniversities")}</span>
                   </CardContent>
                 </Card>
@@ -159,7 +156,7 @@ export default function SearchPage() {
               <Link to="/explore/scholarships">
                 <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
                   <CardContent className="p-4 flex items-center gap-3">
-                    <Award className="h-5 w-5 text-primary" />
+                    <Trophy className="h-5 w-5 text-primary" />
                     <span>{t("search.findScholarships")}</span>
                   </CardContent>
                 </Card>

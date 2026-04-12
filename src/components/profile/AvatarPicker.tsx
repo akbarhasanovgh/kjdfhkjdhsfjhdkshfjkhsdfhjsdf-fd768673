@@ -1,9 +1,10 @@
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
-import { Check, Loader2, Lock, Crown } from "lucide-react";
+
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { Check, Crown, Lock, SpinnerGap } from "@phosphor-icons/react";
 
 interface AvatarPickerProps {
   value: string | null | undefined;
@@ -32,7 +33,7 @@ export function AvatarPicker({ value, onChange }: AvatarPickerProps) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-4">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <SpinnerGap className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }

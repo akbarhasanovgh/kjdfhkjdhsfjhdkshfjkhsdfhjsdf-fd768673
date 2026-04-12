@@ -14,14 +14,10 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
-import { 
-  Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
-  Crown, Sparkles, Zap, PlayCircle, Clock, BookOpen, TrendingUp, Globe, ChevronRight, Presentation, Play
-} from "lucide-react";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
-import * as Icons from "lucide-react";
-import { LucideIcon } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
@@ -29,6 +25,7 @@ import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ReferralSection } from "@/components/profile/ReferralSection";
+import { BookOpen, CaretRight, Check, Clock, Crown, FileText, FloppyDisk, Globe, GraduationCap, Lightning, MapPin, Pencil, Play, PlayCircle, ProjectorScreen, Sparkle, SpinnerGap, Target, TrendUp, Trophy, User } from "@phosphor-icons/react";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -113,7 +110,7 @@ export default function Profile() {
 
   const getIcon = (iconName: string): LucideIcon => {
     const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
-    return IconComponent || Award;
+    return IconComponent || Trophy;
   };
 
   useEffect(() => {
@@ -161,7 +158,7 @@ export default function Profile() {
     return (
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-10 h-10 animate-spin" />
+          <SpinnerGap className="w-10 h-10 animate-spin" />
         </div>
       </Layout>
     );
@@ -197,7 +194,7 @@ export default function Profile() {
 
   const tierColor = tier === "elite" ? "bg-coral" : tier === "premium" ? "bg-blue-brand" : "bg-secondary";
   const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Bepul";
-  const TierIcon = tier === "elite" ? Sparkles : tier === "premium" ? Crown : Zap;
+  const TierIcon = tier === "elite" ? Sparkle : tier === "premium" ? Crown : Lightning;
 
   const circumference = 2 * Math.PI * 42;
 
@@ -272,7 +269,7 @@ export default function Profile() {
                   <div className="flex items-center gap-2 mt-3">
                     <Link to="/learning/board">
                       <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
-                        <Presentation className="h-3 w-3" /> Doska
+                        <ProjectorScreen className="h-3 w-3" /> Doska
                       </Button>
                     </Link>
                     <Link to="/learning/courses">
@@ -390,14 +387,14 @@ export default function Profile() {
                       {/* EC */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-pink-brand border border-foreground flex items-center justify-center"><Award className="h-3 w-3 text-foreground" /></div>
+                          <div className="w-6 h-6 bg-pink-brand border border-foreground flex items-center justify-center"><Trophy className="h-3 w-3 text-foreground" /></div>
                           <h3 className="font-black uppercase text-sm tracking-tight">Qo'shimcha faoliyat</h3>
                         </div>
                         <Textarea placeholder="Har bir faoliyatni yangi qatorda yozing" value={formData.extracurriculars} onChange={e => setFormData(p => ({ ...p, extracurriculars: e.target.value }))} className="min-h-[100px] resize-none border-2 border-foreground text-sm" />
                       </div>
-                      {/* Save */}
+                      {/* FloppyDisk */}
                       <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full h-12 font-black uppercase tracking-wide bg-foreground text-background border-2 border-foreground shadow-brutal-sm hover:shadow-brutal">
-                        {updateProfile.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                        {updateProfile.isPending ? <SpinnerGap className="w-4 h-4 mr-2 animate-spin" /> : <FloppyDisk className="w-4 h-4 mr-2" />}
                         Saqlash
                       </Button>
                     </div>
@@ -447,7 +444,7 @@ export default function Profile() {
                   </p>
                   <Link to="/learning/mock-tests" className="w-full">
                     <Button size="sm" className="w-full h-9 text-xs font-bold uppercase bg-foreground text-background border-2 border-foreground">
-                      <TrendingUp className="h-3 w-3 mr-1.5" /> Test topshirish
+                      <TrendUp className="h-3 w-3 mr-1.5" /> Test topshirish
                     </Button>
                   </Link>
                 </div>
@@ -530,7 +527,7 @@ export default function Profile() {
                   
                   <div className="space-y-3">
                     {[
-                      { label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkles },
+                      { label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral", icon: Sparkle },
                       { label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand", icon: FileText },
                     ].map(item => (
                       <div key={item.label}>
@@ -549,7 +546,7 @@ export default function Profile() {
                     <Link to="/pricing" className="block mt-4">
                       <Button className="w-full h-9 text-xs font-bold uppercase bg-foreground text-background border-2 border-foreground group">
                         <Crown className="h-3 w-3 mr-1.5" /> Obunani yangilash
-                        <ChevronRight className="h-3 w-3 ml-auto group-hover:translate-x-0.5 transition-transform" />
+                        <CaretRight className="h-3 w-3 ml-auto group-hover:translate-x-0.5 transition-transform" />
                       </Button>
                     </Link>
                   )}

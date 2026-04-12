@@ -1,7 +1,8 @@
 import { useState, useCallback } from "react";
-import { Copy, Check } from "lucide-react";
+
 import { Button, type ButtonProps } from "./button";
 import { cn } from "@/lib/utils";
+import { Check, Copy } from "@phosphor-icons/react";
 
 interface CopyButtonProps extends Omit<ButtonProps, "onClick"> {
   value: string;

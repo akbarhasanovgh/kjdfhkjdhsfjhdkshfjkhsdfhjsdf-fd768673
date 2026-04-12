@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
-import { Plus, Trash2, Layout as LayoutIcon, Lock } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Layout } from '@/components/Layout';
@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
 import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
+import { Lock, Plus, Trash } from "@phosphor-icons/react";
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
@@ -171,7 +172,7 @@ function BoardCard({ board, onDelete }: { board: { id: string; title: string; up
           onClick={e => { e.stopPropagation(); onDelete(board.id); }}
           className="h-6 w-6 flex items-center justify-center text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all shrink-0"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash className="h-3.5 w-3.5" />
         </button>
       </div>
     </button>

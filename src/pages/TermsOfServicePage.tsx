@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Scale } from "lucide-react";
+
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useSEO } from "@/hooks/useSEO";
 import edupathLogo from "@/assets/edupath-logo.png";
+import { ArrowLeft, Scales } from "@phosphor-icons/react";
 
 export default function TermsOfServicePage() {
   useSEO({

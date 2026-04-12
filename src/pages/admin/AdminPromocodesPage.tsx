@@ -35,9 +35,10 @@ import {
   useDeletePromocode,
   Promocode,
 } from "@/hooks/usePromocodes";
-import { Plus, Pencil, Trash2, Copy, Check, Ticket, Users } from "lucide-react";
+
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { Check, Copy, Pencil, Plus, Ticket, Trash, Users } from "@phosphor-icons/react";
 
 export default function AdminPromocodesPage() {
   const { data: promocodes, isLoading } = usePromocodes();
@@ -291,7 +292,7 @@ export default function AdminPromocodesPage() {
                             size="icon"
                             onClick={() => handleDelete(promocode.id)}
                           >
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                            <Trash className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
                       </TableCell>

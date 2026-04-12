@@ -6,10 +6,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Trash2 } from "lucide-react";
+
 import { allTests } from "@/data/mockTestQuestions";
 import { useAllExamPassagesAdmin } from "@/hooks/useExamPassages";
 import { toast } from "sonner";
+import { FileSearch, Sparkle, Trash, TrendUp, Trophy, Users } from "@phosphor-icons/react";
 
 interface MockTestResult {
   id: string;
@@ -64,7 +65,6 @@ export default function AdminMockTestsPage() {
     return `${mins}m ${secs}s`;
   };
 
-
   const handleDeletePassage = async (id: string) => {
     const { error } = await supabase.from("exam_passages").delete().eq("id", id);
     if (error) {
@@ -106,7 +106,7 @@ export default function AdminMockTestsPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Attempts</CardTitle>
-              <FileQuestion className="h-4 w-4 text-muted-foreground" />
+              <FileSearch className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent><div className="text-2xl font-bold">{totalAttempts}</div></CardContent>
           </Card>
@@ -120,7 +120,7 @@ export default function AdminMockTestsPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Avg Score</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <TrendUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent><div className="text-2xl font-bold">{avgScore}%</div></CardContent>
           </Card>
@@ -134,7 +134,7 @@ export default function AdminMockTestsPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">AI Passages</CardTitle>
-              <Sparkles className="h-4 w-4 text-muted-foreground" />
+              <Sparkle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent><div className="text-2xl font-bold">{examPassageCount}</div></CardContent>
           </Card>
@@ -187,7 +187,7 @@ export default function AdminMockTestsPage() {
                           size="icon"
                           onClick={() => handleDeletePassage(p.id)}
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <Trash className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
                     </TableRow>

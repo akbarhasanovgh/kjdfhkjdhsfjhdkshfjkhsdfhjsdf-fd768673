@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { LineChart, Calculator, Shapes, Box, Layers, ExternalLink } from 'lucide-react';
+
 import { ComponentType } from 'react';
+import { ArrowSquareOut, Calculator, ChartLine, Stack } from "@phosphor-icons/react";
 
 interface GeoGebraApp {
   id: string;
@@ -12,11 +13,11 @@ interface GeoGebraApp {
 }
 
 const APPS: GeoGebraApp[] = [
-  { id: 'graphing', label: 'Grafik', url: 'https://www.geogebra.org/graphing', icon: LineChart, desc: 'Funksiyalar va grafik chizish' },
+  { id: 'graphing', label: 'Grafik', url: 'https://www.geogebra.org/graphing', icon: ChartLine, desc: 'Funksiyalar va grafik chizish' },
   { id: 'calculator', label: 'Kalkulyator', url: 'https://www.geogebra.org/calculator', icon: Calculator, desc: 'CAS va hisoblash' },
   { id: 'geometry', label: 'Geometriya', url: 'https://www.geogebra.org/geometry', icon: Shapes, desc: 'Shakllar va konstruksiya' },
   { id: '3d', label: '3D', url: 'https://www.geogebra.org/3d', icon: Box, desc: '3D grafik va jismlar' },
-  { id: 'classic', label: 'Classic', url: 'https://www.geogebra.org/classic', icon: Layers, desc: 'To\'liq asboblar to\'plami' },
+  { id: 'classic', label: 'Classic', url: 'https://www.geogebra.org/classic', icon: Stack, desc: 'To\'liq asboblar to\'plami' },
 ];
 
 export function GeoGebraWidget({ widgetId }: { widgetId: string }) {
@@ -97,7 +98,7 @@ export function GeoGebraWidget({ widgetId }: { widgetId: string }) {
           className="p-1 hover:bg-secondary transition-colors"
           title="Yangi tabda ochish"
         >
-          <ExternalLink className="h-3 w-3 text-muted-foreground" />
+          <ArrowSquareOut className="h-3 w-3 text-muted-foreground" />
         </a>
       </div>
       <div className="flex-1 min-h-0">

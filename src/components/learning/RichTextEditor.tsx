@@ -3,19 +3,7 @@ import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import {
-  Bold,
-  Italic,
-  Underline,
-  Heading1,
-  Heading2,
-  List,
-  Quote,
-  ChevronDown,
-  Palette,
-  Type,
-  ToggleLeft,
-} from "lucide-react";
+import { CaretDown, Palette, TextT } from "@phosphor-icons/react";
 
 interface RichTextEditorProps {
   value: string;
@@ -262,7 +250,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
               title="Text Color"
             >
               <Palette className="h-4 w-4" />
-              <ChevronDown className="h-3 w-3" />
+              <CaretDown className="h-3 w-3" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-2" align="start">
@@ -289,7 +277,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('removeFormat')}
           title="Formatlashni tozalash"
         >
-          <Type className="h-4 w-4" />
+          <TextT className="h-4 w-4" />
         </Button>
       </div>
 

@@ -3,17 +3,15 @@ import { Layout } from "@/components/Layout";
 import { useRootCategories } from "@/hooks/usePrep";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import {
-  Languages, GraduationCap, School, Award,
-  ChevronRight, BookOpen, ArrowRight
-} from "lucide-react";
+
 import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowRight, BookOpen, CaretRight, GraduationCap, Student, Translate, Trophy } from "@phosphor-icons/react";
 
 const examIcons: Record<string, React.ElementType> = {
-  ielts: Languages,
+  ielts: Translate,
   sat: GraduationCap,
-  dtm: School,
-  ap: Award,
+  dtm: Student,
+  ap: Trophy,
 };
 
 const examColors: Record<string, string> = {

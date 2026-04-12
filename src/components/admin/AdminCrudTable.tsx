@@ -11,8 +11,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Edit, Trash2, Loader2 } from "lucide-react";
+
 import { format } from "date-fns";
+import { MagnifyingGlass, PencilSimple, Plus, SpinnerGap, Trash } from "@phosphor-icons/react";
 
 export interface FieldConfig {
   name: string;
@@ -211,9 +212,9 @@ export function AdminCrudTable<T extends { id: string }>({
       {/* Header */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search..."
+            placeholder="MagnifyingGlass..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -230,7 +231,7 @@ export function AdminCrudTable<T extends { id: string }>({
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <SpinnerGap className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : filteredItems && filteredItems.length > 0 ? (
             <Table>
@@ -259,7 +260,7 @@ export function AdminCrudTable<T extends { id: string }>({
                           size="icon"
                           onClick={() => handleOpenForm(item)}
                         >
-                          <Edit className="h-4 w-4" />
+                          <PencilSimple className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -267,7 +268,7 @@ export function AdminCrudTable<T extends { id: string }>({
                           className="text-destructive hover:text-destructive"
                           onClick={() => setDeleteId(item.id)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </div>
                     </TableCell>
@@ -287,7 +288,7 @@ export function AdminCrudTable<T extends { id: string }>({
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingItem ? `Edit ${title}` : `Add ${title}`}</DialogTitle>
+            <DialogTitle>{editingItem ? `PencilSimple ${title}` : `Add ${title}`}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             {fields.map((field) => (
@@ -305,7 +306,7 @@ export function AdminCrudTable<T extends { id: string }>({
               Cancel
             </Button>
             <Button onClick={handleSubmit} disabled={isCreating || isUpdating}>
-              {(isCreating || isUpdating) && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {(isCreating || isUpdating) && <SpinnerGap className="h-4 w-4 mr-2 animate-spin" />}
               {editingItem ? "Save Changes" : "Create"}
             </Button>
           </DialogFooter>
@@ -330,7 +331,7 @@ export function AdminCrudTable<T extends { id: string }>({
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {isDeleting && <SpinnerGap className="h-4 w-4 mr-2 animate-spin" />}
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
