@@ -1,5 +1,4 @@
-
-import { Globe } from "@phosphor-icons/react";
+import { Globe } from 'lucide-react';
 
 export function AISearchWidget({ widgetId }: { widgetId: string }) {
   return (

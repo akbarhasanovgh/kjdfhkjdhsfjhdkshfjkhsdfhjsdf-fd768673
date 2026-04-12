@@ -3,15 +3,17 @@ import { Layout } from "@/components/Layout";
 import { useRootCategories } from "@/hooks/usePrep";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-
+import {
+  Languages, GraduationCap, School, Award,
+  ChevronRight, BookOpen, ArrowRight
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowRight, BookOpen, CaretRight, GraduationCap, Layout, Student, Translate, Trophy } from "@phosphor-icons/react";
 
 const examIcons: Record<string, React.ElementType> = {
-  ielts: Translate,
+  ielts: Languages,
   sat: GraduationCap,
-  dtm: Student,
-  ap: Trophy,
+  dtm: School,
+  ap: Award,
 };
 
 const examColors: Record<string, string> = {
@@ -69,7 +71,7 @@ export default function PreparePage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {categories?.map((cat, i) => {
-                const Icon = examicons[cat.exam_type] || BookOpen;
+                const Icon = examIcons[cat.exam_type] || BookOpen;
                 return (
                   <motion.div
                     key={cat.id}

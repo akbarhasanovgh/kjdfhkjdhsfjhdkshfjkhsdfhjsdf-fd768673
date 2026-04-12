@@ -4,8 +4,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { BookOpen, CaretRight, ClipboardText, Fire, GraduationCap, Notebook, PlayCircle, ProjectorScreen, Sparkle } from "@phosphor-icons/react";
-
+import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles, BookOpen, Presentation, Play, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +22,7 @@ export default function LearnPage() {
     {
       title: pt("courses", "Kurslar"),
       description: "YouTube playlistlardan tuzilgan video darslar",
-      icon: PlayCircle,
+      icon: Play,
       to: "/learning/courses",
       color: "bg-blue-brand",
       accent: "border-blue-brand",
@@ -31,7 +30,7 @@ export default function LearnPage() {
     {
       title: pt("tests", "Testlar"),
       description: "SAT, IELTS va boshqa testlarga tayyorlaning",
-      icon: ClipboardText,
+      icon: ClipboardCheck,
       to: "/learning/mock-tests",
       color: "bg-coral",
       accent: "border-coral",
@@ -47,7 +46,7 @@ export default function LearnPage() {
     {
       title: "Doska",
       description: "Interaktiv o'quv doskangizni yarating",
-      icon: ProjectorScreen,
+      icon: Presentation,
       to: "/learning/board",
       color: "bg-yellow-brand",
       accent: "border-yellow-brand",
@@ -55,7 +54,7 @@ export default function LearnPage() {
     {
       title: "Tayyorgarlik",
       description: "IELTS, SAT, DTM, AP darslari va mashqlar",
-      icon: Fire,
+      icon: Flame,
       to: "/prepare",
       color: "bg-pink-brand",
       accent: "border-pink-brand",
@@ -92,7 +91,7 @@ export default function LearnPage() {
         <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
           <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
             <div className="w-7 h-7 sm:w-8 sm:h-8 bg-yellow-brand flex items-center justify-center shrink-0">
-              <Sparkle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" weight="bold" />
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
             </div>
             <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">
               O'quv vositalari
@@ -128,7 +127,7 @@ export default function LearnPage() {
                       </p>
                       <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
                         Boshlash
-                        <CaretRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" weight="bold" />
+                        <ChevronRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </CardContent>
                   </Card>

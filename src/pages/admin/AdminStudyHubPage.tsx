@@ -11,10 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-
+import { Video, BookOpen, ArrowLeft, Link, Loader2, CheckCircle, Youtube } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, BookOpen, CheckCircle, Link, SpinnerGap, VideoCamera, YoutubeLogo } from "@phosphor-icons/react";
 
 interface LearningCourse {
   id: string;
@@ -111,23 +110,23 @@ const courseFields: FieldConfig[] = [
   { name: "has_ai_helper", label: "Enable AI Helper", type: "switch" },
   { 
     name: "video_max_height_vh", 
-    label: "VideoCamera Size (Standard)", 
+    label: "Video Size (Standard)", 
     type: "slider",
     min: 20,
     max: 80,
     step: 5,
     defaultValue: 50,
-    description: "VideoCamera height % for courses without tools"
+    description: "Video height % for courses without tools"
   },
   { 
     name: "video_max_height_with_tools_vh", 
-    label: "VideoCamera Size (With Tools)", 
+    label: "Video Size (With Tools)", 
     type: "slider",
     min: 20,
     max: 60,
     step: 5,
     defaultValue: 35,
-    description: "VideoCamera height % when AI Helper or Code Compiler is enabled"
+    description: "Video height % when AI Helper or Code Compiler is enabled"
   },
 ];
 
@@ -174,9 +173,9 @@ export default function AdminStudyHubPage() {
   ];
 
   const videoFields: FieldConfig[] = [
-    { name: "title", label: "VideoCamera Title", type: "text", required: true, placeholder: "Lesson 1: Introduction" },
-    { name: "description", label: "Description", type: "textarea", placeholder: "VideoCamera description..." },
-    { name: "youtube_video_id", label: "YouTube VideoCamera ID", type: "text", required: true, placeholder: "dQw4w9WgXcQ" },
+    { name: "title", label: "Video Title", type: "text", required: true, placeholder: "Lesson 1: Introduction" },
+    { name: "description", label: "Description", type: "textarea", placeholder: "Video description..." },
+    { name: "youtube_video_id", label: "YouTube Video ID", type: "text", required: true, placeholder: "dQw4w9WgXcQ" },
     { name: "duration", label: "Duration", type: "text", placeholder: "15:30" },
     { name: "order_index", label: "Order", type: "number", placeholder: "1" },
   ];
@@ -292,7 +291,7 @@ export default function AdminStudyHubPage() {
           </div>
 
           <AdminCrudTable
-            title="VideoCamera"
+            title="Video"
             items={courseVideos.sort((a, b) => a.order_index - b.order_index)}
             isLoading={allVideos.isLoading}
             columns={videoColumns}
@@ -325,14 +324,14 @@ export default function AdminStudyHubPage() {
               }}>
                 <DialogTrigger asChild>
                   <Button className="gap-2">
-                    <YoutubeLogo className="h-4 w-4" />
+                    <Youtube className="h-4 w-4" />
                     Import from YouTube
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                      <YoutubeLogo className="h-5 w-5 text-red-500" />
+                      <Youtube className="h-5 w-5 text-red-500" />
                       Import YouTube Playlist
                     </DialogTitle>
                     <DialogDescription>
@@ -355,7 +354,7 @@ export default function AdminStudyHubPage() {
                       <div className="flex items-end">
                         <Button onClick={handleFetchPlaylist} disabled={isLoadingPlaylist || !playlistUrl.trim()}>
                           {isLoadingPlaylist ? (
-                            <SpinnerGap className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <Link className="h-4 w-4" />
                           )}
@@ -379,7 +378,7 @@ export default function AdminStudyHubPage() {
                             <p className="text-sm text-muted-foreground">by {playlistData.channelTitle}</p>
                             <div className="flex items-center gap-2 mt-1">
                               <Badge variant="secondary">
-                                <VideoCamera className="h-3 w-3 mr-1" />
+                                <Video className="h-3 w-3 mr-1" />
                                 {playlistData.itemCount} videos
                               </Badge>
                               <CheckCircle className="h-4 w-4 text-green-500" />
@@ -449,7 +448,7 @@ export default function AdminStudyHubPage() {
                     >
                       {isImporting ? (
                         <>
-                          <SpinnerGap className="h-4 w-4 animate-spin mr-2" />
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
                           Importing...
                         </>
                       ) : (
@@ -486,7 +485,7 @@ export default function AdminStudyHubPage() {
                       setSelectedCourse(item);
                     }}
                   >
-                    <VideoCamera className="h-3 w-3 mr-1" />
+                    <Video className="h-3 w-3 mr-1" />
                     {count} videos
                   </Button>
                 );

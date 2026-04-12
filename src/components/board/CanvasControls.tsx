@@ -1,9 +1,8 @@
-
+import { Plus, Minus, Locate } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useBoardStore } from '@/stores/boardStore';
 import { useEffect, useState } from 'react';
-import { Crosshair, Minus, Plus } from "@phosphor-icons/react";
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);
@@ -63,7 +62,7 @@ export function CanvasControls({ zoom, onZoomIn, onZoomOut, onFitToCenter, class
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className={`${btnSize} hover:bg-accent/50`} onClick={onFitToCenter}>
-              <Crosshair className={iconSize} />
+              <Locate className={iconSize} />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" className="text-xs">Markazga</TooltipContent>

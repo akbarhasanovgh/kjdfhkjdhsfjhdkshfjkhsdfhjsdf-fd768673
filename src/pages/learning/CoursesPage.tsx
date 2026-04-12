@@ -10,9 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { BookOpen, Play, ArrowLeft, Search, Clock, User, ChevronRight, Sparkles, Layout } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, BookOpen, CaretRight, Clock, Layout, MagnifyingGlass, Play, Sparkle, User } from "@phosphor-icons/react";
 
 interface LearningCourse {
   id: string;
@@ -262,9 +261,9 @@ export default function CoursesPage() {
 
         {/* Content */}
         <div className="p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto">
-          {/* MagnifyingGlass */}
+          {/* Search */}
           <div className="relative mb-4">
-            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Kurs qidirish..."
               value={searchQuery}
@@ -354,7 +353,7 @@ export default function CoursesPage() {
                         )}
                         <div className="flex items-center text-xs font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors mt-3">
                           Ko'rish
-                          <CaretRight className="h-3.5 w-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
+                          <ChevronRight className="h-3.5 w-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
                         </div>
                       </CardContent>
                     </Card>

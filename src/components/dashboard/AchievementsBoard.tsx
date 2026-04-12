@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Lock, Trophy } from "@phosphor-icons/react";
+import { Trophy, Lock } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
   profile: "from-blue-brand/20 to-blue-brand/5 border-blue-brand/40",

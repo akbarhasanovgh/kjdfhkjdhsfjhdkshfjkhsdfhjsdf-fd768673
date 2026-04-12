@@ -3,9 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useBoardStore } from '@/stores/boardStore';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
+import { BookOpen, Play, ArrowLeft, Clock, User, Search, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, BookOpen, CaretRight, Clock, MagnifyingGlass, Play, User } from "@phosphor-icons/react";
 
 interface Course {
   id: string;
@@ -98,7 +97,7 @@ export function CourseWidget({ widgetId }: { widgetId: string }) {
         </div>
         <div className="px-3 py-2">
           <div className="relative">
-            <MagnifyingGlass className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}

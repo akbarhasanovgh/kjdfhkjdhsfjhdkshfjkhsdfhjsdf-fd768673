@@ -1,8 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-
+import { Plus, Trash2, ChevronLeft, ChevronRight, Shuffle, RotateCcw, Edit3, Check, X, Layers } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, List, PencilSimple, Plus, Shuffle, Stack, Trash, X } from "@phosphor-icons/react";
 
 interface Flashcard {
   id: string;
@@ -165,7 +164,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
       <div className="flex flex-col h-full bg-background text-foreground">
         <div className="p-3 border-b border-border">
           <h3 className="font-bold text-sm flex items-center gap-2">
-            <Stack className="h-4 w-4" /> Flashcard Decks
+            <Layers className="h-4 w-4" /> Flashcard Decks
           </h3>
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -194,7 +193,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
                 onClick={e => { e.stopPropagation(); deleteDeck(deck.id); }}
                 className="opacity-0 group-hover:opacity-100 p-1 hover:bg-destructive/20 transition-all"
               >
-                <Trash className="h-3.5 w-3.5 text-destructive" />
+                <Trash2 className="h-3.5 w-3.5 text-destructive" />
               </button>
             </div>
           ))}
@@ -225,7 +224,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
         <div className="p-3 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button onClick={() => setView('decks')} className="text-muted-foreground hover:text-foreground">
-              <CaretLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
             <h3 className="font-bold text-sm truncate">{activeDeck?.name} — Tahrirlash</h3>
           </div>
@@ -280,10 +279,10 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                     <button onClick={() => setEditingCardId(card.id)} className="p-1 hover:bg-secondary">
-                      <PencilSimple className="h-3 w-3" />
+                      <Edit3 className="h-3 w-3" />
                     </button>
                     <button onClick={() => deleteCard(card.id)} className="p-1 hover:bg-destructive/20">
-                      <Trash className="h-3 w-3 text-destructive" />
+                      <Trash2 className="h-3 w-3 text-destructive" />
                     </button>
                   </div>
                 </div>
@@ -307,19 +306,19 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
       <div className="p-3 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button onClick={() => setView('decks')} className="text-muted-foreground hover:text-foreground">
-            <Stack className="h-4 w-4" />
+            <Layers className="h-4 w-4" />
           </button>
           <h3 className="font-bold text-sm truncate">{activeDeck?.name}</h3>
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => setView('edit')} className="p-1.5 hover:bg-secondary transition-colors" title="Tahrirlash">
-            <PencilSimple className="h-3.5 w-3.5" />
+            <Edit3 className="h-3.5 w-3.5" />
           </button>
           <button onClick={shuffleCards} className="p-1.5 hover:bg-secondary transition-colors" title="Aralashtirish">
             <Shuffle className="h-3.5 w-3.5" />
           </button>
           <button onClick={resetProgress} className="p-1.5 hover:bg-secondary transition-colors" title="Qayta boshlash">
-            <ArrowCounterClockwise className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -407,7 +406,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
               onClick={() => navigate(-1)}
               className="p-2 hover:bg-secondary transition-colors"
             >
-              <CaretLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-xs text-muted-foreground font-bold">
               {currentIndex + 1} / {studyCards.length}
@@ -416,7 +415,7 @@ export function FlashcardWidget({ widgetId }: { widgetId: string }) {
               onClick={() => navigate(1)}
               className="p-2 hover:bg-secondary transition-colors"
             >
-              <CaretRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           {currentCard && (

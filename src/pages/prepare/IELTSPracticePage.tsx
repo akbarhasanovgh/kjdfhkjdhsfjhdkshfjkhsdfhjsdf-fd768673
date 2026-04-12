@@ -8,10 +8,13 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import {
+  ArrowLeft, BookOpen, Headphones, PenLine, Mic,
+  ChevronRight, Monitor, FileText, GraduationCap,
+  Play, Target, Sparkles, Clock, Trophy, LayoutDashboard
+} from "lucide-react";
 import { useBoardStore } from "@/stores/boardStore";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, BookOpen, CaretRight, Clock, FileText, GraduationCap, Headphones, Layout, List, Microphone, Monitor, PenNib, Play, Sparkle, SquaresFour, Target, Trophy } from "@phosphor-icons/react";
 
 type TabMode = "practice" | "learn";
 
@@ -31,13 +34,13 @@ const practiceSections = [
   {
     key: "writing",
     title: "Writing",
-    icon: PenNib,
+    icon: PenLine,
     description: "Task 1 va Task 2 yozish mashqlari",
   },
   {
     key: "speaking",
     title: "Speaking",
-    icon: Microphone,
+    icon: Mic,
     description: "Part 1-3 gaplashish mashqlari",
   },
 ];
@@ -60,14 +63,14 @@ const learnSections = [
   {
     key: "writing",
     title: "Writing Mastery",
-    icon: PenNib,
+    icon: PenLine,
     description: "Yozish mahoratini oshirish",
     keywords: ["writing", "task 1", "task 2"],
   },
   {
     key: "speaking",
     title: "Speaking Confidence",
-    icon: Microphone,
+    icon: Mic,
     description: "Og'zaki nutqni rivojlantirish",
     keywords: ["speaking"],
   },
@@ -126,7 +129,7 @@ export default function IELTSPracticePage() {
                 <span>Real vaqt limiti</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Sparkle className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5" />
                 <span>AI baholash</span>
               </div>
             </div>
@@ -190,7 +193,7 @@ export default function IELTSPracticePage() {
                       >
                         <Icon className="w-4 h-4 shrink-0" />
                         <span className="text-sm font-bold">{section.title}</span>
-                        <CaretRight className="w-4 h-4 ml-auto opacity-50" />
+                        <ChevronRight className="w-4 h-4 ml-auto opacity-50" />
                       </button>
                     );
                   })}
@@ -333,7 +336,7 @@ function PracticeContent({
                         )}
                       </div>
                     </div>
-                    <CaretRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                    <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
                   </Link>
                 </motion.div>
               );
@@ -420,7 +423,7 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
             onClick={() => openInDoska(selectedCourse)}
             className="gap-2 text-xs font-bold uppercase tracking-wide"
           >
-            <SquaresFour className="w-3.5 h-3.5" />
+            <LayoutDashboard className="w-3.5 h-3.5" />
             Doskada ochish
           </Button>
         </div>
@@ -561,7 +564,7 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
                     </p>
                   )}
                 </div>
-                <CaretRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
               </button>
             </motion.div>
           ))}

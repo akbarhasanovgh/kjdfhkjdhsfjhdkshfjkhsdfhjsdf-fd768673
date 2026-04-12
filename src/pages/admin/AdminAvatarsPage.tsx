@@ -13,9 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
+import { Loader2, Plus, Trash2, Upload, Eye, EyeOff, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Crown, Eye, EyeSlash, Plus, SpinnerGap, Trash, UploadSimple } from "@phosphor-icons/react";
 
 const TIER_OPTIONS = [
   { value: "free", label: "Bepul", color: "bg-green-brand" },
@@ -130,9 +129,9 @@ export default function AdminAvatarsPage() {
                   className="w-full border-2 border-foreground font-bold"
                 >
                   {isUploading ? (
-                    <SpinnerGap className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   ) : (
-                    <UploadSimple className="h-4 w-4 mr-2" />
+                    <Upload className="h-4 w-4 mr-2" />
                   )}
                   {previewUrl ? "O'zgartirish" : "Yuklash"}
                 </Button>
@@ -167,7 +166,7 @@ export default function AdminAvatarsPage() {
         {/* Existing avatars grouped by tier */}
         {avatars.isLoading ? (
           <div className="flex justify-center py-8">
-            <SpinnerGap className="h-6 w-6 animate-spin" />
+            <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         ) : !avatars.data?.length ? (
           <Card className="border-2 border-foreground">
@@ -243,7 +242,7 @@ export default function AdminAvatarsPage() {
                           }
                         >
                           {avatar.is_active ? (
-                            <EyeSlash className="h-3 w-3" />
+                            <EyeOff className="h-3 w-3" />
                           ) : (
                             <Eye className="h-3 w-3" />
                           )}
@@ -254,7 +253,7 @@ export default function AdminAvatarsPage() {
                           className="h-6 w-6"
                           onClick={() => deleteAvatar.mutate(avatar.id)}
                         >
-                          <Trash className="h-3 w-3" />
+                          <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
                     </div>

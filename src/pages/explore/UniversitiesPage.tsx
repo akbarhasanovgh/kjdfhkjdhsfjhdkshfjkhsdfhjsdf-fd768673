@@ -11,13 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-
+import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 import { useRef, useEffect } from "react";
-import { ArrowSquareOut, ArrowSquareUpRight, Buildings, Crown, GraduationCap, MagnifyingGlass, MapPin, Sparkle } from "@phosphor-icons/react";
 
 // ============================================
 // MEMOIZED UNIVERSITY CARD
@@ -99,9 +98,9 @@ const UniversityCard = memo(function UniversityCard({
               size="sm"
               className="w-full group/btn"
               onClick={() => onGetRoadmap(uni.name)}>
-                <Sparkle className="h-4 w-4 mr-2" />
+                <Sparkles className="h-4 w-4 mr-2" />
                 Roadmap olish
-                <ArrowSquareUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </Button>
             {uni.website &&
             <Button
@@ -112,7 +111,7 @@ const UniversityCard = memo(function UniversityCard({
 
                 <a href={uni.website} target="_blank" rel="noopener noreferrer">
                   {t("universities.visitWebsite")} 
-                  <ArrowSquareOut className="h-3.5 w-3.5 ml-1.5" />
+                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
                 </a>
               </Button>
             }
@@ -232,7 +231,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
 
               <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <Buildings className="h-6 w-6 sm:h-7 sm:w-7 text-blue-brand" />
+                  <Building2 className="h-6 w-6 sm:h-7 sm:w-7 text-blue-brand" />
                 </div>
               </div>
               <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
@@ -254,9 +253,9 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
               transition={{ duration: 0.4, delay: 0.1 }}
               className="flex flex-col gap-3">
 
-              {/* MagnifyingGlass - Full width on mobile */}
+              {/* Search - Full width on mobile */}
               <div className="relative">
-                <MagnifyingGlass className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
+                <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                 <Input
                   placeholder={t("universities.searchPlaceholder")}
                   value={search}
@@ -341,7 +340,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
             className="text-center py-12 sm:py-20">
 
               <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                <Buildings className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
+                <Building2 className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
               </div>
               <p className="font-bold uppercase tracking-tight text-base sm:text-lg mb-2">No Universities Found</p>
               <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>

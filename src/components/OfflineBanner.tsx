@@ -1,5 +1,5 @@
 import { useOnlineStatus } from '@/hooks/useOffline';
-
+import { WifiOff, Wifi } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export function OfflineBanner() {
@@ -32,12 +32,12 @@ export function OfflineBanner() {
     >
       {isOnline ? (
         <>
-          <WifiHigh className="h-4 w-4" />
+          <Wifi className="h-4 w-4" />
           <span>Internet qayta ulandi</span>
         </>
       ) : (
         <>
-          <WifiSlash className="h-4 w-4" />
+          <WifiOff className="h-4 w-4" />
           <span>Oflayn rejim — ma'lumotlar mahalliy saqlanmoqda</span>
         </>
       )}

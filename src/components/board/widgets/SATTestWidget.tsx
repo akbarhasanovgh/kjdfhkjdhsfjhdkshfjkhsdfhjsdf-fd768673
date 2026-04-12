@@ -4,12 +4,22 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  XCircle,
+  RotateCcw,
+  Loader2,
+  GraduationCap,
+  ArrowLeft,
+  Filter,
+} from "lucide-react";
 import { useCBLookup, useCBQuestionsWithProgress, type CBDomain } from "@/hooks/useCollegeBoard";
 import type { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { cn } from "@/lib/utils";
-import { ArrowCounterClockwise, ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, Funnel, GraduationCap, SpinnerGap, XCircle } from "@phosphor-icons/react";
 
 type Phase = "select" | "loading" | "test" | "results";
 type DifficultyFilter = "E" | "M" | "H" | null;
@@ -62,7 +72,7 @@ function MiniQuestionRunner({
       <div className="flex flex-col h-full p-3">
         <div className="text-center mb-4">
           <div className="w-12 h-12 mx-auto border-2 border-foreground flex items-center justify-center mb-2">
-            {pct >= 70 ? <CheckCircle className="h-7 w-7 text-green-brand" /> : <ArrowCounterClockwise className="h-7 w-7 text-yellow-brand" />}
+            {pct >= 70 ? <CheckCircle2 className="h-7 w-7 text-green-brand" /> : <RotateCcw className="h-7 w-7 text-yellow-brand" />}
           </div>
           <p className="font-black text-lg">{pct}%</p>
           <p className="text-xs text-muted-foreground">{correct}/{total} to'g'ri</p>
@@ -74,7 +84,7 @@ function MiniQuestionRunner({
               return (
                 <div key={q.id} className={cn("p-2 border text-xs", isCorrect ? "border-green-brand/50 bg-green-brand/5" : "border-destructive/50 bg-destructive/5")}>
                   <div className="flex items-start gap-1.5">
-                    {isCorrect ? <CheckCircle className="h-3.5 w-3.5 text-green-brand mt-0.5 shrink-0" /> : <XCircle className="h-3.5 w-3.5 text-destructive mt-0.5 shrink-0" />}
+                    {isCorrect ? <CheckCircle2 className="h-3.5 w-3.5 text-green-brand mt-0.5 shrink-0" /> : <XCircle className="h-3.5 w-3.5 text-destructive mt-0.5 shrink-0" />}
                     <div className="min-w-0">
                       <p className="font-bold line-clamp-1"><MathRenderer text={q.question_text} /></p>
                       <p className="text-green-brand">✓ <MathRenderer text={q.options[q.correct_answer]} /></p>
@@ -104,7 +114,7 @@ function MiniQuestionRunner({
         </Button>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={() => idx > 0 && goTo(idx - 1)} disabled={idx === 0} className="h-6 w-6 p-0">
-            <CaretLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
           <button
             onClick={() => setShowGrid(!showGrid)}
@@ -113,7 +123,7 @@ function MiniQuestionRunner({
             {idx + 1}<span className="text-background/50">/{total}</span>
           </button>
           <Button variant="ghost" size="sm" onClick={() => idx < total - 1 && goTo(idx + 1)} disabled={idx === total - 1} className="h-6 w-6 p-0">
-            <CaretRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>
         {current?.difficulty && (
@@ -217,7 +227,7 @@ function MiniQuestionRunner({
           </Button>
         ) : idx < total - 1 ? (
           <Button onClick={() => goTo(idx + 1)} size="sm" className="flex-1 bg-foreground text-background font-bold text-xs h-8">
-            Keyingi <CaretRight className="h-3 w-3 ml-1" />
+            Keyingi <ChevronRight className="h-3 w-3 ml-1" />
           </Button>
         ) : (
           <Button onClick={() => setDone(true)} size="sm" className="flex-1 bg-green-brand text-white font-bold text-xs h-8">
@@ -282,7 +292,7 @@ export function SATTestWidget({ widgetId }: { widgetId: string }) {
   if (phase === "loading" && isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-3 p-4">
-        <SpinnerGap className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-xs font-bold uppercase text-muted-foreground">
           {progress.phase === "listing" ? "Savollar qidirilmoqda..." : `Yuklanmoqda ${progress.loaded}/${progress.total}`}
         </p>
@@ -326,7 +336,7 @@ export function SATTestWidget({ widgetId }: { widgetId: string }) {
 
       {/* Difficulty filter */}
       <div className="flex items-center gap-1 px-3 py-2 border-b border-foreground/5 shrink-0">
-        <Funnel className="h-3 w-3 text-muted-foreground" />
+        <Filter className="h-3 w-3 text-muted-foreground" />
         {diffOptions.map((opt) => (
           <button
             key={opt.label}
@@ -346,7 +356,7 @@ export function SATTestWidget({ widgetId }: { widgetId: string }) {
         <div className="p-3 space-y-1.5">
           {lookupLoading ? (
             <div className="flex items-center justify-center py-8">
-              <SpinnerGap className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : (
             (testSection === "rw" ? rwDomains : mathDomains).map((domain) => (
@@ -359,7 +369,7 @@ export function SATTestWidget({ widgetId }: { widgetId: string }) {
                   <p className="text-xs font-bold truncate">{domain.text}</p>
                   <p className="text-[10px] text-muted-foreground">{domain.skill?.length || 0} skills</p>
                 </div>
-                <CaretRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
               </button>
             ))
           )}

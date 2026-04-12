@@ -4,7 +4,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-
+import {
+  ChevronLeft,
+  ChevronRight,
+  Bookmark,
+  CheckCircle2,
+  XCircle,
+  RotateCcw,
+  Clock,
+  ArrowLeft,
+  Bot,
+  Send,
+  X,
+  Sparkles,
+  MessageCircle,
+  Loader2,
+} from "lucide-react";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
@@ -15,7 +30,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowCounterClockwise, ArrowLeft, BookmarkSimple, CaretLeft, CaretRight, ChatCircleDots, CheckCircle, Clock, PaperPlaneRight, Robot, Sparkle, SpinnerGap, X, XCircle } from "@phosphor-icons/react";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
@@ -281,9 +295,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               <CardHeader className="text-center bg-secondary border-b-2 border-foreground">
                 <div className="mx-auto w-16 h-16 border-2 border-foreground flex items-center justify-center mb-4">
                   {results.percentage >= 70 ? (
-                    <CheckCircle className="h-10 w-10 text-green-brand" />
+                    <CheckCircle2 className="h-10 w-10 text-green-brand" />
                   ) : (
-                    <ArrowCounterClockwise className="h-10 w-10 text-yellow-brand" />
+                    <RotateCcw className="h-10 w-10 text-yellow-brand" />
                   )}
                 </div>
                 <CardTitle className="text-xl font-black uppercase tracking-tight">Test tugadi</CardTitle>
@@ -333,7 +347,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   >
                     <div className="flex items-start gap-3">
                       {isCorrect ? (
-                        <CheckCircle className="h-5 w-5 text-green-brand mt-0.5 shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-green-brand mt-0.5 shrink-0" />
                       ) : (
                         <XCircle className="h-5 w-5 text-coral-brand mt-0.5 shrink-0" />
                       )}
@@ -395,7 +409,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 disabled={currentIndex === 0}
                 className="h-7 w-7 p-0"
               >
-                <CaretLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" />
               </Button>
               <button
                 onClick={() => setShowGrid(!showGrid)}
@@ -412,7 +426,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 disabled={currentIndex === totalQuestions - 1}
                 className="h-7 w-7 p-0"
               >
-                <CaretRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
 
@@ -433,7 +447,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 )}
                 title="Ko'rib chiqish uchun belgilash"
               >
-                <BookmarkSimple className="h-3.5 w-3.5" />
+                <Bookmark className="h-3.5 w-3.5" />
               </Button>
               <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground">
                 <Clock className="h-3 w-3" />
@@ -576,7 +590,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                                 "w-7 h-7 border-2 flex items-center justify-center font-black text-xs shrink-0 transition-all",
                                 boxClass
                               )}>
-                                {isChecked && isCorrect ? <CheckCircle className="h-3.5 w-3.5" /> :
+                                {isChecked && isCorrect ? <CheckCircle2 className="h-3.5 w-3.5" /> :
                                   isChecked && isSelected && !isCorrect ? <XCircle className="h-3.5 w-3.5" /> :
                                     String.fromCharCode(65 + idx)}
                               </div>
@@ -592,7 +606,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           onClick={handleCheck}
                           className="mt-4 w-full bg-blue-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
                         >
-                          <CheckCircle className="h-4 w-4 mr-2" />
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
                           Javobni tekshirish
                         </Button>
                       )}
@@ -617,7 +631,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           variant="outline"
                           className="mt-3 w-full border-2 border-accent/30 text-accent hover:bg-accent/5 font-bold text-xs uppercase gap-2"
                         >
-                          <Sparkle className="h-3.5 w-3.5" />
+                          <Sparkles className="h-3.5 w-3.5" />
                           Explain with AI Tutor
                         </Button>
                       )}
@@ -643,7 +657,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               <div className="flex items-center justify-between px-4 py-3 border-b-2 border-foreground bg-accent/5 shrink-0">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 bg-accent text-white flex items-center justify-center">
-                    <Robot className="h-4 w-4" />
+                    <Bot className="h-4 w-4" />
                   </div>
                   <div>
                     <p className="text-sm font-black uppercase">AI Tutor</p>
@@ -660,7 +674,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     className="h-7 w-7 p-0 text-muted-foreground"
                     title="Chatni tozalash"
                   >
-                    <ArrowCounterClockwise className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-3.5 w-3.5" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -678,7 +692,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 {aiMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full py-8 text-center">
                     <div className="w-12 h-12 bg-accent/10 border-2 border-accent/20 flex items-center justify-center mb-3">
-                      <Sparkle className="h-6 w-6 text-accent" />
+                      <Sparkles className="h-6 w-6 text-accent" />
                     </div>
                     <p className="text-sm font-bold mb-1">AI Tutor</p>
                     <p className="text-xs text-muted-foreground mb-4">Ask about the question or use a quick action below</p>
@@ -726,7 +740,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     ))}
                     {aiLoading && (
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <SpinnerGap className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3 animate-spin" />
                         AI Tutor is typing...
                       </div>
                     )}
@@ -752,7 +766,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     disabled={!aiInput.trim() || aiLoading}
                     className="bg-accent text-white border-2 border-foreground h-[38px] w-[38px] p-0"
                   >
-                    <PaperPlaneRight className="h-3.5 w-3.5" />
+                    <Send className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </form>
@@ -773,7 +787,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 disabled={currentIndex === 0}
                 className="font-bold uppercase border-2 border-foreground h-8 text-xs"
               >
-                <CaretLeft className="h-3.5 w-3.5 mr-1" />
+                <ChevronLeft className="h-3.5 w-3.5 mr-1" />
                 Oldingi
               </Button>
               {/* AI toggle button (mobile-friendly) */}
@@ -793,7 +807,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     : "border-foreground/30 text-accent"
                 )}
               >
-                <Robot className="h-3.5 w-3.5" />
+                <Bot className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">AI Tutor</span>
               </Button>
             </div>
@@ -815,7 +829,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 className="bg-foreground text-background font-bold uppercase border-2 border-foreground h-8 text-xs"
               >
                 Keyingi
-                <CaretRight className="h-3.5 w-3.5 ml-1" />
+                <ChevronRight className="h-3.5 w-3.5 ml-1" />
               </Button>
             )}
           </div>

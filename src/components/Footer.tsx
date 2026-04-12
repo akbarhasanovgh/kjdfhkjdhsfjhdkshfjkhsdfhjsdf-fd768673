@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
-
+import { ArrowUpRight } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { usePT } from "@/hooks/usePlatformTexts";
-import { ArrowSquareUpRight } from "@phosphor-icons/react";
 
 export function Footer() {
   const pt = usePT("footer");
@@ -49,7 +48,7 @@ export function Footer() {
                   )}
                 >
                   {link.label}
-                  <ArrowSquareUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
               ))}
             </div>

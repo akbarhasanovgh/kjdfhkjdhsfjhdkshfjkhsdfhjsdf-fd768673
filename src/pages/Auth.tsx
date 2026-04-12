@@ -9,11 +9,10 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "sonner";
-
+import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { isAllowedEmailDomain } from "@/lib/emailAllowlist";
 import edupathLogo from "@/assets/edupath-logo.png";
-import { ArrowLeft, Envelope, Lock, ShieldCheck, SpinnerGap, User } from "@phosphor-icons/react";
 
 export default function AuthPage() {
   const { t } = useTranslation();
@@ -78,7 +77,7 @@ export default function AuthPage() {
         }
 
         if (!isAllowedEmailDomain(email)) {
-          toast.error("Faqat mashhur email provayderlar qabul qilinadi (Gmail, Outlook, Yahoo, Envelope.ru, Yandex va boshqalar). Iltimos, shaxsiy email manzilingizni kiriting.", {
+          toast.error("Faqat mashhur email provayderlar qabul qilinadi (Gmail, Outlook, Yahoo, Mail.ru, Yandex va boshqalar). Iltimos, shaxsiy email manzilingizni kiriting.", {
             duration: 6000,
           });
           setLoading(false);
@@ -303,7 +302,7 @@ export default function AuthPage() {
                     disabled={loading || otpCode.length !== 6}
                     onClick={handleVerifyOtp}
                   >
-                    {loading && <SpinnerGap className="w-5 h-5 mr-2 animate-spin" />}
+                    {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
                     {t("auth.verifyAndCreate")}
                   </Button>
                 </motion.div>
@@ -363,7 +362,7 @@ export default function AuthPage() {
                     {t("auth.email")}
                   </Label>
                   <div className="relative">
-                    <Envelope className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       id="email"
                       type="email"
@@ -422,7 +421,7 @@ export default function AuthPage() {
                     className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-black uppercase tracking-wide"
                     disabled={loading || (isSignUp && !agreedToTerms)}
                   >
-                    {loading && <SpinnerGap className="w-5 h-5 mr-2 animate-spin" />}
+                    {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
                     {isSignUp ? t("auth.signUp") : t("auth.signIn")}
                   </Button>
                 </motion.div>

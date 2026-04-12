@@ -24,7 +24,7 @@ const fields: FieldConfig[] = [
     label: "Full Article Content", 
     type: "richtext", 
     required: true, 
-    placeholder: "Write your full blog post here. You can use markdown formatting:\n\n# Heading 1\n## Heading 2\n### Heading 3\n\n**TextBolder text** and *italic text*\n\n- Bullet point 1\n- Bullet point 2\n\n1. Numbered list\n2. Second item\n\n[Link text](https://example.com)" 
+    placeholder: "Write your full blog post here. You can use markdown formatting:\n\n# Heading 1\n## Heading 2\n### Heading 3\n\n**Bold text** and *italic text*\n\n- Bullet point 1\n- Bullet point 2\n\n1. Numbered list\n2. Second item\n\n[Link text](https://example.com)" 
   },
   { 
     name: "category", 

@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
-
+import { 
+  Plus, Trash2, Save, Loader2, Sparkles, Crown, PenTool, ArrowLeft, X
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Crown, FloppyDisk, PenNib, Plus, Sparkle, SpinnerGap, Trash, X } from "@phosphor-icons/react";
 
 export default function NotebookPage() {
   const { id } = useParams<{ id: string }>();
@@ -213,7 +214,7 @@ export default function NotebookPage() {
       <SidebarLayout>
         <div className="p-6 text-center py-20">
           <div className="w-20 h-20 bg-yellow-brand border-2 border-foreground mx-auto mb-6 flex items-center justify-center">
-            <PenNib className="h-10 w-10 text-foreground" />
+            <PenTool className="h-10 w-10 text-foreground" />
           </div>
           <h2 className="text-2xl font-black uppercase tracking-tight mb-2">Insho yozish uchun tizimga kiring</h2>
           <p className="text-muted-foreground font-medium">Insholaringizni yozing va AI bilan tahlil qiling</p>
@@ -242,7 +243,7 @@ export default function NotebookPage() {
               disabled={creating}
               className="gap-2 bg-foreground text-background font-bold uppercase tracking-wide border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
             >
-              {creating ? <SpinnerGap className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Yangi insho
             </Button>
           </div>
@@ -256,7 +257,7 @@ export default function NotebookPage() {
               className="text-center py-16"
             >
               <div className="w-16 h-16 bg-secondary border-2 border-foreground/10 mx-auto mb-6 flex items-center justify-center">
-                <PenNib className="h-8 w-8 text-muted-foreground" />
+                <PenTool className="h-8 w-8 text-muted-foreground" />
               </div>
               <p className="text-lg font-black uppercase tracking-tight mb-2">Hali insho yo'q</p>
               <p className="text-sm text-muted-foreground mb-6 font-medium">Birinchi inshongizni yozing!</p>
@@ -292,7 +293,7 @@ export default function NotebookPage() {
                       handleDelete(note.id);
                     }}
                   >
-                    <Trash className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
@@ -334,9 +335,9 @@ export default function NotebookPage() {
                 disabled={isAnalyzing}
               >
                 {isAnalyzing ? (
-                  <SpinnerGap className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Sparkle className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4" />
                 )}
                 <span className="hidden sm:inline">{isAnalyzing ? "Tahlil qilmoqda..." : "AI Tahlil"}</span>
                 <span className="sm:hidden">{isAnalyzing ? "..." : "Tahlil"}</span>
@@ -348,7 +349,7 @@ export default function NotebookPage() {
               className="h-10 w-10 sm:h-9 sm:w-9 border-2 border-coral-brand"
               onClick={() => handleDelete(id)}
             >
-              <Trash className="h-5 w-5 sm:h-4 sm:w-4 text-coral-brand" />
+              <Trash2 className="h-5 w-5 sm:h-4 sm:w-4 text-coral-brand" />
             </Button>
 
             <Button
@@ -356,7 +357,7 @@ export default function NotebookPage() {
               disabled={!hasChanges || updating}
               className="gap-2 h-10 sm:h-9 px-3 sm:px-4 bg-accent text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
             >
-              {updating ? <SpinnerGap className="h-4 w-4 animate-spin" /> : <FloppyDisk className="h-4 w-4" />}
+              {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               <span className="hidden sm:inline">Saqlash</span>
             </Button>
           </div>
@@ -391,7 +392,7 @@ export default function NotebookPage() {
                 <div className="border-b-2 border-foreground p-3 sm:p-4 flex items-center justify-between bg-pink-brand/5 shrink-0">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 bg-pink-brand/20 border-2 border-pink-brand flex items-center justify-center">
-                      <Sparkle className="h-4 w-4 text-pink-brand" />
+                      <Sparkles className="h-4 w-4 text-pink-brand" />
                     </div>
                     <div>
                       <h3 className="font-black text-sm uppercase tracking-tight">AI Tahlil</h3>
@@ -418,7 +419,7 @@ export default function NotebookPage() {
                   {isAnalyzing && !analysisText && (
                     <div className="flex flex-col items-center justify-center py-12 gap-3">
                       <div className="w-12 h-12 border-2 border-pink-brand bg-pink-brand/10 flex items-center justify-center">
-                        <SpinnerGap className="h-6 w-6 animate-spin text-pink-brand" />
+                        <Loader2 className="h-6 w-6 animate-spin text-pink-brand" />
                       </div>
                       <p className="text-sm font-bold text-muted-foreground uppercase tracking-tight">
                         Inshongiz tahlil qilinmoqda...

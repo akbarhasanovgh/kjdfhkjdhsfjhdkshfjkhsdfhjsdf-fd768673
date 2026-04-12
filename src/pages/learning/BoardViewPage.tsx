@@ -4,11 +4,10 @@ import { useBoardStore } from '@/stores/boardStore';
 import { WindowManager } from '@/components/board/WindowManager';
 import { AddWidgetModal } from '@/components/board/AddWidgetModal';
 import { Button } from '@/components/ui/button';
-
+import { Plus, ArrowLeft, Maximize, Minimize, Monitor, ChevronLeft, ChevronRight, FilePlus, Download, Archive, Loader2 } from 'lucide-react';
 import { useExportBoard } from '@/components/board/ExportBoardModal';
 import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
-import { Archive, ArrowLeft, ArrowsIn, ArrowsOut, CaretLeft, CaretRight, DownloadSimple, FilePlus, Monitor, Plus, SpinnerGap } from "@phosphor-icons/react";
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false);
@@ -168,7 +167,7 @@ export default function BoardViewPage() {
               className={`flex items-center justify-center border-2 border-foreground/20 hover:border-foreground hover:bg-secondary/50 transition-all ${isLargeScreen ? 'h-11 w-11' : 'h-8 w-8'}`}
               title="Fokus rejim (F11)"
             >
-              <ArrowsOut className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
+              <Maximize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
             </button>
             <button
               onClick={handleExport}
@@ -179,8 +178,8 @@ export default function BoardViewPage() {
               title="Joriy sahifani eksport qilish"
             >
               {exporting
-                ? <SpinnerGap className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
-                : <DownloadSimple className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
+                ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
+                : <Download className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
               PNG
             </button>
             {(board.pages?.length || 0) > 1 && (
@@ -193,7 +192,7 @@ export default function BoardViewPage() {
                 title="Barcha sahifalarni ZIP sifatida eksport qilish"
               >
                 {exporting
-                  ? <SpinnerGap className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
+                  ? <Loader2 className={`${isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} animate-spin`} />
                   : <Archive className={isLargeScreen ? 'h-5 w-5' : 'h-3.5 w-3.5'} />}
                 ZIP
               </button>
@@ -213,7 +212,7 @@ export default function BoardViewPage() {
           className={`fixed top-3 right-3 z-[100] flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm ${isLargeScreen ? 'h-12 w-12' : 'h-8 w-8'}`}
           title="Fokus rejimdan chiqish (Esc)"
         >
-          <ArrowsIn className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
+          <Minimize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
         </button>
       )}
 
@@ -264,7 +263,7 @@ export default function BoardViewPage() {
             } ${currentPageIndex <= 0 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Oldingi sahifa"
           >
-            <CaretLeft className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronLeft className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
           
           <span className={`font-bold text-foreground select-none min-w-[40px] text-center ${
@@ -281,7 +280,7 @@ export default function BoardViewPage() {
             } ${currentPageIndex >= totalPages - 1 ? 'opacity-30 pointer-events-none' : 'hover:bg-accent'}`}
             title="Keyingi sahifa"
           >
-            <CaretRight className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
+            <ChevronRight className={lgNav ? 'h-6 w-6' : 'h-4 w-4'} />
           </button>
 
           <div className={`bg-foreground/10 ${lgNav ? 'w-px h-8' : 'w-px h-5'}`} />

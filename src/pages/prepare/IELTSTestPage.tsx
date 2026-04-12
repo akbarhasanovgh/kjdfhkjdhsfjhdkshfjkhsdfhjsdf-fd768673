@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-
+import {
+  ArrowLeft, BookOpen, Headphones, PenLine, Mic,
+  ChevronLeft, ChevronRight, Clock, Check, AlertCircle,
+  Eye, EyeOff, Send
+} from "lucide-react";
 import React from "react";
-import { ArrowLeft, BookOpen, CaretLeft, CaretRight, Check, Clock, Eye, EyeSlash, Headphones, Layout, Microphone, PaperPlaneRight, PenNib, WarningCircle } from "@phosphor-icons/react";
 
 /** Render basic markdown: **bold**, *italic*, and preserve line breaks */
 function RenderMarkdown({ text, className }: { text: string; className?: string }) {
@@ -34,8 +37,8 @@ type Section = "reading" | "writing" | "listening" | "speaking";
 const sectionTabs: { key: Section; label: string; icon: React.ElementType }[] = [
   { key: "reading", label: "Reading", icon: BookOpen },
   { key: "listening", label: "Listening", icon: Headphones },
-  { key: "writing", label: "Writing", icon: PenNib },
-  { key: "speaking", label: "Speaking", icon: Microphone },
+  { key: "writing", label: "Writing", icon: PenLine },
+  { key: "speaking", label: "Speaking", icon: Mic },
 ];
 
 export default function IELTSTestPage() {
@@ -133,7 +136,7 @@ export default function IELTSTestPage() {
     return (
       <Layout>
         <div className="container mx-auto px-4 py-12 text-center">
-          <WarningCircle className="w-12 h-12 mx-auto mb-4 opacity-30" />
+          <AlertCircle className="w-12 h-12 mx-auto mb-4 opacity-30" />
           <h2 className="text-xl font-black uppercase mb-2">Test topilmadi</h2>
           <Link to="/prepare/ielts" className="text-primary underline text-sm">
             Ortga qaytish
@@ -177,7 +180,7 @@ export default function IELTSTestPage() {
                   onClick={handleSubmit}
                   className="rounded-none text-xs font-bold uppercase h-7 bg-background text-foreground hover:bg-background/80"
                 >
-                  <PaperPlaneRight className="w-3 h-3 mr-1" /> Topshirish
+                  <Send className="w-3 h-3 mr-1" /> Topshirish
                 </Button>
               )}
             </div>
@@ -508,7 +511,7 @@ function QuestionCard({
           {isCorrect ? (
             <Check className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
           ) : (
-            <WarningCircle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+            <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
           )}
           <div className="text-[10px]">
             {!isCorrect && (
@@ -566,7 +569,7 @@ function ListeningSection({
             onClick={() => setShowTranscript(!showTranscript)}
             className="text-[10px] flex items-center gap-1 opacity-70 hover:opacity-100"
           >
-            {showTranscript ? <EyeSlash className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+            {showTranscript ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
             Transkript
           </button>
         </div>

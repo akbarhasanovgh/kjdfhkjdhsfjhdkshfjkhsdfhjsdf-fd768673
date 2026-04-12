@@ -4,20 +4,19 @@ import { useAdminCrud } from "@/hooks/useAdminCrud";
 import { useAdminAvatarOptions } from "@/hooks/useAvatarOptions";
 import { useIELTSTests } from "@/hooks/useIELTSTests";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
+import { Users, Building2, BookOpen, FileText, Award, Video, PlayCircle, ClipboardList, UserCircle, Languages } from "lucide-react";
 import { Link } from "react-router-dom";
-import { BookOpen, Buildings, ClipboardText, FileText, PlayCircle, Translate, Trophy, UserCircle, Users, VideoCamera } from "@phosphor-icons/react";
 
 const stats = [
   { title: "Users", icon: Users, url: "/admin/users", key: "profiles" },
-  { title: "Universities", icon: Buildings, url: "/admin/universities", key: "universities" },
+  { title: "Universities", icon: Building2, url: "/admin/universities", key: "universities" },
   { title: "Courses", icon: BookOpen, url: "/admin/courses", key: "courses" },
   { title: "Study Hub", icon: PlayCircle, url: "/admin/study-hub", key: "learning_courses" },
-  { title: "IELTS Tests", icon: Translate, url: "/admin/ielts", key: "ielts_practice_tests" },
-  { title: "Mock Tests", icon: ClipboardText, url: "/admin/mock-tests", key: "mock_test_results" },
+  { title: "IELTS Tests", icon: Languages, url: "/admin/ielts", key: "ielts_practice_tests" },
+  { title: "Mock Tests", icon: ClipboardList, url: "/admin/mock-tests", key: "mock_test_results" },
   { title: "Blog Posts", icon: FileText, url: "/admin/blog", key: "blog_posts" },
-  { title: "Videos", icon: VideoCamera, url: "/admin/videos", key: "videos" },
-  { title: "Badges", icon: Trophy, url: "/admin/badges", key: "badges" },
+  { title: "Videos", icon: Video, url: "/admin/videos", key: "videos" },
+  { title: "Badges", icon: Award, url: "/admin/badges", key: "badges" },
   { title: "Avatars", icon: UserCircle, url: "/admin/avatars", key: "avatar_options" },
 ];
 

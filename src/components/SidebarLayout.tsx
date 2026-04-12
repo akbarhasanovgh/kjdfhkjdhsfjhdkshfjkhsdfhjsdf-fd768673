@@ -4,11 +4,11 @@ import { AppSidebar } from "./AppSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
+import { LogOut, Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { List, SignOut } from "@phosphor-icons/react";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -38,7 +38,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
             "bg-background/95 backdrop-blur-xl",
             "safe-area-top"
           )}>
-            {/* Left - List trigger */}
+            {/* Left - Menu trigger */}
             <SidebarTrigger className={cn(
               "h-10 w-10",
               "hover:bg-secondary active:scale-95",
@@ -47,7 +47,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
               "text-muted-foreground hover:text-foreground",
               "border-2 border-transparent hover:border-foreground/20"
             )}>
-              <List className="h-5 w-5" />
+              <Menu className="h-5 w-5" />
             </SidebarTrigger>
             
             {/* Right - Actions */}
@@ -67,7 +67,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
                         "text-muted-foreground"
                       )}
                     >
-                      <SignOut className="h-5 w-5" />
+                      <LogOut className="h-5 w-5" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">Chiqish</TooltipContent>

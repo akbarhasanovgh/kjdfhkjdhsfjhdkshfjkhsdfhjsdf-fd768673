@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { streamFromEdgeFunction } from '@/lib/streamChat';
-
+import { Send, Loader2, Sparkles, GraduationCap, User, Lock, ScanLine, Maximize2, ChevronDown } from 'lucide-react';
 import { EnhancedMessageContent } from '@/components/board/widgets/shared/EnhancedContent';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Link } from 'react-router-dom';
@@ -10,7 +10,6 @@ import { captureBoardAsImage, ScanRegion } from '@/lib/boardCapture';
 import { ScanSelectionOverlay } from '@/components/board/ScanSelectionOverlay';
 import { useBoardStore } from '@/stores/boardStore';
 import { toast } from 'sonner';
-import { ArrowsOut, CaretDown, GraduationCap, Lock, PaperPlaneRight, Scan, Sparkle, SpinnerGap, User } from "@phosphor-icons/react";
 
 type Message = { role: 'user' | 'assistant'; content: string; image?: string };
 
@@ -193,7 +192,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   disabled={!hasQuota || isScanning}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all text-[11px] font-medium text-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Scan className="h-3.5 w-3.5" />
+                  <ScanLine className="h-3.5 w-3.5" />
                   {isScanning ? 'Scanning...' : 'Scan All'}
                 </button>
                 <button
@@ -201,7 +200,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   disabled={!hasQuota || isScanning}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-accent/50 border border-border hover:bg-accent transition-all text-[11px] font-medium text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <ArrowsOut className="h-3.5 w-3.5" />
+                  <Maximize2 className="h-3.5 w-3.5" />
                   Select Area
                 </button>
               </div>
@@ -234,7 +233,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
               ) : (
                 <div className="flex items-start gap-2">
                   <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkle className="h-3 w-3 text-primary" />
+                    <Sparkles className="h-3 w-3 text-primary" />
                   </div>
                   <div className="bg-muted/30 rounded-xl rounded-tl-sm px-3 py-2 max-w-[85%]">
                     <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:text-sm prose-headings:font-bold prose-p:text-xs prose-li:text-xs prose-p:text-muted-foreground prose-li:text-muted-foreground prose-img:rounded-lg">
@@ -248,7 +247,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
 
           {isLoading && messages[messages.length - 1]?.role === 'user' && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <SpinnerGap className="h-3 w-3 animate-spin text-primary" />
+              <Loader2 className="h-3 w-3 animate-spin text-primary" />
               <span>Analyzing...</span>
             </div>
           )}
@@ -264,14 +263,14 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                 title="Scan entire board"
                 className="h-8 w-7 flex items-center justify-center rounded-l-lg border border-r-0 border-primary/30 bg-primary/5 text-primary hover:bg-primary/15 transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isScanning ? <SpinnerGap className="h-3 w-3 animate-spin" /> : <Scan className="h-3 w-3" />}
+                {isScanning ? <Loader2 className="h-3 w-3 animate-spin" /> : <ScanLine className="h-3 w-3" />}
               </button>
               <button
                 onClick={() => setShowScanMenu(v => !v)}
                 disabled={isLoading || !hasQuota || isScanning}
                 className="h-8 w-5 flex items-center justify-center rounded-r-lg border border-primary/30 bg-primary/5 text-primary hover:bg-primary/15 transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <CaretDown className="h-2.5 w-2.5" />
+                <ChevronDown className="h-2.5 w-2.5" />
               </button>
             </div>
 
@@ -282,7 +281,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   onClick={handleScanAll}
                   className="w-full flex items-center gap-2 px-3 py-2 text-[11px] text-foreground hover:bg-accent transition-colors"
                 >
-                  <Scan className="h-3.5 w-3.5 text-primary" />
+                  <ScanLine className="h-3.5 w-3.5 text-primary" />
                   <div className="text-left">
                     <div className="font-medium">Scan Entire Board</div>
                     <div className="text-[9px] text-muted-foreground">Capture all content</div>
@@ -292,7 +291,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
                   onClick={handleScanRegion}
                   className="w-full flex items-center gap-2 px-3 py-2 text-[11px] text-foreground hover:bg-accent transition-colors"
                 >
-                  <ArrowsOut className="h-3.5 w-3.5 text-primary" />
+                  <Maximize2 className="h-3.5 w-3.5 text-primary" />
                   <div className="text-left">
                     <div className="font-medium">Select Area</div>
                     <div className="text-[9px] text-muted-foreground">Drag to select region</div>
@@ -315,7 +314,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
             disabled={isLoading || !hasQuota}
             className="h-8 w-8 flex items-center justify-center rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shrink-0 disabled:opacity-50"
           >
-            <PaperPlaneRight className="h-3.5 w-3.5" />
+            <Send className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

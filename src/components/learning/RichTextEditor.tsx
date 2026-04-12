@@ -3,7 +3,19 @@ import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { CaretDown, List, Palette, Quotes, TextBolder, TextHOne, TextHTwo, TextItalic, TextT, TextUnderline, ToggleLeft } from "@phosphor-icons/react";
+import {
+  Bold,
+  Italic,
+  Underline,
+  Heading1,
+  Heading2,
+  List,
+  Quote,
+  ChevronDown,
+  Palette,
+  Type,
+  ToggleLeft,
+} from "lucide-react";
 
 interface RichTextEditorProps {
   value: string;
@@ -167,7 +179,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('bold')}
           title="Bold (Ctrl+B)"
         >
-          <TextBolder className="h-4 w-4" />
+          <Bold className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -176,7 +188,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('italic')}
           title="Italic (Ctrl+I)"
         >
-          <TextItalic className="h-4 w-4" />
+          <Italic className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -185,7 +197,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('underline')}
           title="Underline (Ctrl+U)"
         >
-          <TextUnderline className="h-4 w-4" />
+          <Underline className="h-4 w-4" />
         </Button>
 
         <Separator orientation="vertical" className="h-6 mx-1" />
@@ -197,7 +209,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => handleHeading(1)}
           title="Heading 1"
         >
-          <TextHOne className="h-4 w-4" />
+          <Heading1 className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -206,7 +218,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => handleHeading(2)}
           title="Heading 2"
         >
-          <TextHTwo className="h-4 w-4" />
+          <Heading2 className="h-4 w-4" />
         </Button>
 
         <Separator orientation="vertical" className="h-6 mx-1" />
@@ -227,7 +239,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={handleQuote}
           title="Quote"
         >
-          <Quotes className="h-4 w-4" />
+          <Quote className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -250,7 +262,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
               title="Text Color"
             >
               <Palette className="h-4 w-4" />
-              <CaretDown className="h-3 w-3" />
+              <ChevronDown className="h-3 w-3" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-2" align="start">
@@ -277,7 +289,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('removeFormat')}
           title="Formatlashni tozalash"
         >
-          <TextT className="h-4 w-4" />
+          <Type className="h-4 w-4" />
         </Button>
       </div>
 

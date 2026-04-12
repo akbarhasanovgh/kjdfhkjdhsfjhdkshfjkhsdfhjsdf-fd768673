@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-
+import { LineChart, Calculator, Shapes, Maximize2, ExternalLink } from 'lucide-react';
 import { ComponentType } from 'react';
-import { ArrowSquareOut, ArrowsOut, Calculator, ChartLine, Polygon } from "@phosphor-icons/react";
 
 interface DesmosMode {
   id: string;
@@ -13,10 +12,10 @@ interface DesmosMode {
 }
 
 const MODES: DesmosMode[] = [
-  { id: 'graphing', label: 'Graphing', url: 'https://www.desmos.com/calculator', icon: ChartLine, desc: 'Funksiyalar grafigi' },
+  { id: 'graphing', label: 'Graphing', url: 'https://www.desmos.com/calculator', icon: LineChart, desc: 'Funksiyalar grafigi' },
   { id: 'scientific', label: 'Scientific', url: 'https://www.desmos.com/scientific', icon: Calculator, desc: 'Ilmiy kalkulyator' },
   { id: 'fourfunction', label: 'Basic', url: 'https://www.desmos.com/fourfunction', icon: Calculator, desc: 'Oddiy kalkulyator' },
-  { id: 'geometry', label: 'Geometry', url: 'https://www.desmos.com/geometry', icon: Polygon, desc: 'Geometriya chizish' },
+  { id: 'geometry', label: 'Geometry', url: 'https://www.desmos.com/geometry', icon: Shapes, desc: 'Geometriya chizish' },
 ];
 
 export function DesmosWidget({ widgetId }: { widgetId: string }) {
@@ -39,7 +38,7 @@ export function DesmosWidget({ widgetId }: { widgetId: string }) {
       <div className="flex flex-col h-full bg-background text-foreground">
         <div className="flex-1 flex flex-col items-center justify-center p-6">
           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-            <ChartLine className="h-6 w-6 text-primary" />
+            <LineChart className="h-6 w-6 text-primary" />
           </div>
           <h3 className="font-black text-base mb-1">Desmos</h3>
           <p className="text-[11px] text-muted-foreground mb-6 text-center">
@@ -98,7 +97,7 @@ export function DesmosWidget({ widgetId }: { widgetId: string }) {
           className="p-1 hover:bg-secondary transition-colors"
           title="Yangi tabda ochish"
         >
-          <ArrowSquareOut className="h-3 w-3 text-muted-foreground" />
+          <ExternalLink className="h-3 w-3 text-muted-foreground" />
         </a>
       </div>
 

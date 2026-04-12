@@ -10,12 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-
+import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight, Play } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
-import { ArrowSquareOut, ArrowSquareUpRight, Buildings, Crown, GraduationCap, MagnifyingGlass, MapPin, Play, Sparkle } from "@phosphor-icons/react";
 
 const UniversityCard = memo(function UniversityCard({
   uni, index, onGetRoadmap, t
@@ -80,15 +79,15 @@ const UniversityCard = memo(function UniversityCard({
           </div>
           <div className="flex flex-col gap-2 pt-2">
               <Button size="sm" className="w-full group/btn" onClick={() => onGetRoadmap(uni.name)}>
-                <Sparkle className="h-4 w-4 mr-2" />
+                <Sparkles className="h-4 w-4 mr-2" />
                 Roadmap olish
-                <ArrowSquareUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </Button>
             {uni.website && (
               <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground" asChild>
                 <a href={uni.website} target="_blank" rel="noopener noreferrer">
                   {t("universities.visitWebsite")}
-                  <ArrowSquareOut className="h-3.5 w-3.5 ml-1.5" />
+                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
                 </a>
               </Button>
             )}
@@ -178,7 +177,7 @@ Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yorda
         <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col gap-3">
             <div className="relative">
-              <MagnifyingGlass className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
+              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
               <Input placeholder={t("universities.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base border-foreground/20 focus:border-foreground focus:shadow-sm transition-all" />
             </div>
             <div className="flex gap-2 sm:gap-3">
@@ -232,7 +231,7 @@ Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yorda
         ) : (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12 sm:py-20">
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Buildings className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
+              <Building2 className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
             </div>
             <p className="font-bold uppercase tracking-tight text-base sm:text-lg mb-2">Universitetlar topilmadi</p>
             <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>

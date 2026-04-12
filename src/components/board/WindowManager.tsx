@@ -8,9 +8,8 @@ import { CanvasToolbar, CanvasTool, PenSettings, ShapeSettings, TextSettings } f
 import { DrawingLayer } from './DrawingLayer';
 import { LazyWidgetWrapper } from './LazyWidgets';
 import { WidgetType, ShapeType, CanvasShape, DrawingStroke } from '@/types/board';
-
+import { Pen, X } from 'lucide-react';
 import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
-import { Pen, X } from "@phosphor-icons/react";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 

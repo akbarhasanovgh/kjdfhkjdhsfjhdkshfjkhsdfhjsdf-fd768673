@@ -12,10 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { Plus, Trash2, CheckCircle2, Circle, ListTodo, Target, Flame, X } from "lucide-react";
 import { format, startOfWeek, addDays, isToday } from "date-fns";
 import { Link } from "react-router-dom";
-import { CheckCircle, Circle, Fire, ListChecks, Plus, Target, Trash, X } from "@phosphor-icons/react";
 
 function TodoList({ t }: { t: (key: string) => string }) {
   const { data: todos } = useTodos();
@@ -95,7 +94,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
                 className="h-8 w-8 text-muted-foreground hover:text-destructive"
                 onClick={() => deleteTodo.mutate(todo.id)}
               >
-                <Trash className="h-4 w-4" />
+                <Trash2 className="h-4 w-4" />
               </Button>
             </motion.div>
           ))}
@@ -103,7 +102,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
 
         {(!todos || todos.length === 0) && (
           <div className="text-center py-8 text-muted-foreground">
-            <ListChecks className="h-10 w-10 mx-auto mb-2 opacity-50" />
+            <ListTodo className="h-10 w-10 mx-auto mb-2 opacity-50" />
             <p>{t("productivity.noTasks")}</p>
           </div>
         )}
@@ -183,7 +182,7 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                       className="flex items-center justify-center"
                     >
                       {completed ? (
-                        <CheckCircle className="h-6 w-6 text-primary" />
+                        <CheckCircle2 className="h-6 w-6 text-primary" />
                       ) : (
                         <Circle className="h-6 w-6 text-muted-foreground/30 hover:text-muted-foreground" />
                       )}
@@ -220,7 +219,7 @@ export default function ProductivityPage() {
     return (
       <SidebarLayout>
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
-          <ListChecks className="h-12 w-12 text-muted-foreground mb-4" />
+          <ListTodo className="h-12 w-12 text-muted-foreground mb-4" />
           <h2 className="text-xl font-semibold mb-2">{t("productivity.signInRequired")}</h2>
           <p className="text-muted-foreground mb-4">{t("productivity.subtitle")}</p>
           <Button asChild>
@@ -242,11 +241,11 @@ export default function ProductivityPage() {
         <Tabs defaultValue="todos" className="w-full">
           <TabsList className="mb-6">
             <TabsTrigger value="todos" className="gap-2">
-              <ListChecks className="h-4 w-4" />
+              <ListTodo className="h-4 w-4" />
               {t("productivity.todoList")}
             </TabsTrigger>
             <TabsTrigger value="habits" className="gap-2">
-              <Fire className="h-4 w-4" />
+              <Flame className="h-4 w-4" />
               {t("productivity.habitTracker")}
             </TabsTrigger>
           </TabsList>

@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
-
+import { Bot, Lightbulb, Clock, TrendingUp, Loader2, Sparkles, GraduationCap, Building2, Lock, Crown, ArrowUpRight } from "lucide-react";
+import * as Icons from "lucide-react";
+import { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { ArrowSquareUpRight, Buildings, Clock, Crown, GraduationCap, Lightbulb, Lock, Robot, Sparkle, SpinnerGap, TrendUp } from "@phosphor-icons/react";
 
 interface AIAnalysisResult {
   analysis: string;
@@ -84,9 +85,9 @@ USLUB: Ishchan lekin amaliy bo'l. Aniq misollar ishlat.`;
     navigate("/advisor", { state: { initialMessage: userVisibleMessage, hiddenContext: hiddenSystemContext } });
   };
 
-  const getIcon = (iconName: string | null): React.ElementType => {
+  const getIcon = (iconName: string | null): LucideIcon => {
     if (!iconName) return Lightbulb;
-    const IconComponent = (Icons as unknown as Record<string, React.ElementType>)[iconName];
+    const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
     return IconComponent || Lightbulb;
   };
 
@@ -197,7 +198,7 @@ Quyidagilarni taqdim et:
       <Tabs defaultValue="analyze" className="w-full">
         <TabsList className="mb-6 sm:mb-8 w-full sm:w-auto grid grid-cols-2 sm:flex bg-transparent border-2 border-foreground p-1">
           <TabsTrigger value="analyze" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
-            <Robot className="h-4 w-4" />{t("extracurriculars.aiAnalysis")}
+            <Bot className="h-4 w-4" />{t("extracurriculars.aiAnalysis")}
           </TabsTrigger>
           <TabsTrigger value="ideas" className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
             <Lightbulb className="h-4 w-4" />{t("extracurriculars.activityIdeas")}
@@ -212,7 +213,7 @@ Quyidagilarni taqdim et:
                 <CardContent className="py-4 px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 flex items-center justify-center bg-blue-brand">
-                      <Sparkle className="h-6 w-6 text-white" />
+                      <Sparkles className="h-6 w-6 text-white" />
                     </div>
                     <div>
                       <p className="font-bold uppercase tracking-tight">{limits.ai_requests.used}/{limits.ai_requests.max} AI so'rov ishlatildi</p>
@@ -240,9 +241,9 @@ Quyidagilarni taqdim et:
                 <CardContent className="p-4 sm:p-6 space-y-4">
                   <Textarea placeholder={t("extracurriculars.placeholder")} value={userActivities} onChange={(e) => setUserActivities(e.target.value)} className="min-h-[220px] text-sm" />
                   <Button onClick={analyzeActivities} disabled={isAnalyzing || !canAnalyze} className="w-full gap-2" size="lg">
-                    {isAnalyzing ? (<><SpinnerGap className="h-4 w-4 animate-spin" />{t("extracurriculars.analyzing")}</>) :
+                    {isAnalyzing ? (<><Loader2 className="h-4 w-4 animate-spin" />{t("extracurriculars.analyzing")}</>) :
                       !canAnalyze ? (<><Lock className="h-4 w-4" /> Cheklov tugadi</>) :
-                        (<><Sparkle className="h-4 w-4" />{t("extracurriculars.analyzeButton")}</>)}
+                        (<><Sparkles className="h-4 w-4" />{t("extracurriculars.analyzeButton")}</>)}
                   </Button>
                 </CardContent>
               </Card>
@@ -253,7 +254,7 @@ Quyidagilarni taqdim et:
               <Card className="h-full">
                 <CardHeader className="border-b-2 border-foreground bg-secondary">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-coral flex items-center justify-center"><Buildings className="h-5 w-5 text-white" /></div>
+                    <div className="w-10 h-10 bg-coral flex items-center justify-center"><Building2 className="h-5 w-5 text-white" /></div>
                     <CardTitle className="text-lg font-bold uppercase tracking-tight">{t("extracurriculars.aiResults")}</CardTitle>
                   </div>
                 </CardHeader>
@@ -264,7 +265,7 @@ Quyidagilarni taqdim et:
                     </motion.div>
                   ) : (
                     <div className="text-center text-muted-foreground py-16">
-                      <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4"><Buildings className="h-8 w-8 opacity-50" /></div>
+                      <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4"><Building2 className="h-8 w-8 opacity-50" /></div>
                       <p className="font-bold uppercase tracking-tight mb-1">{t("extracurriculars.enterActivitiesPrompt")}</p>
                       <p className="text-sm">{t("extracurriculars.getRecommendations")}</p>
                     </div>
@@ -307,15 +308,15 @@ Quyidagilarni taqdim et:
                           <p className="text-sm text-muted-foreground leading-relaxed">{idea.description}</p>
                           <div className="flex flex-wrap gap-2">
                             {idea.difficulty && <Badge className={getDifficultyStyles(idea.difficulty)}>{t(`extracurriculars.${idea.difficulty}`)}</Badge>}
-                            {idea.impact_level && <Badge className={getImpactStyles(idea.impact_level)}><TrendUp className="h-3 w-3 mr-1" />{t(`extracurriculars.${idea.impact_level}`)} ta'sir</Badge>}
+                            {idea.impact_level && <Badge className={getImpactStyles(idea.impact_level)}><TrendingUp className="h-3 w-3 mr-1" />{t(`extracurriculars.${idea.impact_level}`)} ta'sir</Badge>}
                           </div>
                           {idea.time_commitment && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{idea.time_commitment}</div>}
                           {idea.resources && idea.resources.length > 0 && (
                             <div className="text-xs"><span className="text-muted-foreground font-medium">{t("extracurriculars.resources")}: </span>{idea.resources.join(", ")}</div>
                           )}
                           <Button variant="outline" size="sm" className="w-full gap-2 group" onClick={() => handleGetAIAdvice(idea.name, idea.description, idea.difficulty, idea.impact_level, idea.time_commitment)}>
-                              <Robot className="h-4 w-4" /> Maslahat olish
-                              <ArrowSquareUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              <Bot className="h-4 w-4" /> Maslahat olish
+                              <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                             </Button>
                         </CardContent>
                       </Card>

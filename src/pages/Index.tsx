@@ -9,9 +9,18 @@ import { ProductDemo } from "@/components/landing/ProductDemo";
 
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
-
+import {
+  ArrowRight,
+  GraduationCap,
+  Target,
+  Users,
+  Brain,
+  Zap,
+  Shield,
+  TrendingUp,
+  ArrowUpRight } from
+"lucide-react";
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowSquareUpRight, Brain, GraduationCap, Layout, Lightning, Shield, Target, TextUnderline, TrendUp, Users } from "@phosphor-icons/react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 50 },
@@ -33,6 +42,8 @@ export default function Index() {
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
   const [ctaHovered, setCtaHovered] = useState(false);
+
+
 
   const features = [
   {
@@ -59,6 +70,7 @@ export default function Index() {
     description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
     color: "bg-pink-brand"
   }];
+
 
   return (
     <Layout>
@@ -149,7 +161,7 @@ export default function Index() {
               </span>
               <span className="block text-primary relative">
                 TA'LIM PLATFORMASI
-                {/* TextUnderline scribble under TA'LIM PLATFORMASI */}
+                {/* Underline scribble under TA'LIM PLATFORMASI */}
                 <motion.svg
                   initial={{ opacity: 0 }}
                   animate={ctaHovered ? { opacity: 1 } : { opacity: 0 }}
@@ -409,7 +421,7 @@ export default function Index() {
 
                     <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
                       <span>{tx.feature_learn_more || "Batafsil"}</span>
-                      <ArrowSquareUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                      <ArrowUpRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                     </div>
                   </div>
                 </motion.div>
@@ -453,9 +465,9 @@ export default function Index() {
 
               <div className="space-y-3 sm:space-y-4">
                 {[
-                { icon: Lightning, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-accent" },
+                { icon: Zap, title: tx.benefit1_title || "Tezkor tavsiyalar", description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling", color: "bg-accent" },
                 { icon: Shield, title: tx.benefit2_title || "Ma'lumot xavfsizligi", description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan", color: "bg-blue-brand" },
-                { icon: TrendUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-green-brand" }].
+                { icon: TrendingUp, title: tx.benefit3_title || "Natijalarni kuzatish", description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating", color: "bg-green-brand" }].
                 map((benefit, i) =>
                 <motion.div
                   key={benefit.title}

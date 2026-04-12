@@ -3,12 +3,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
+import { Ticket, Loader2, Check, Sparkles } from "lucide-react";
 import { useActivatePromocode } from "@/hooks/usePromocodes";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Sparkle, SpinnerGap, Ticket } from "@phosphor-icons/react";
 
 export function PromocodeInput() {
   const [code, setCode] = useState("");
@@ -111,10 +110,10 @@ export function PromocodeInput() {
                   )}
                 >
                   {activatePromocode.isPending ? (
-                    <SpinnerGap className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      <Sparkle className="h-4 w-4 mr-2" />
+                      <Sparkles className="h-4 w-4 mr-2" />
                       Faollashtirish
                     </>
                   )}

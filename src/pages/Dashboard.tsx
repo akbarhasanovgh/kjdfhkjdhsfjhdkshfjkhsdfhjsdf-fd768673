@@ -13,7 +13,23 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { useAutoAwardBadges } from "@/hooks/useAutoAwardBadges";
-import { ArrowRight, ArrowSquareUpRight, BookOpen, ChatCircle, Code, Crown, GraduationCap, Layout, Lightning, NotePencil, PlayCircle, Sparkle, SpinnerGap, SquaresFour, Target, TrendUp } from "@phosphor-icons/react";
+import { 
+  GraduationCap, 
+  Target, 
+  PlayCircle, 
+  BookOpen, 
+  Crown, 
+  Sparkles, 
+  Code, 
+  MessageSquare, 
+  NotebookPen,
+  ArrowRight,
+  ArrowUpRight,
+  TrendingUp,
+  Zap,
+  LayoutDashboard,
+  Loader2
+} from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +68,7 @@ export default function Dashboard() {
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="flex flex-col items-center gap-4">
-            <SpinnerGap className="w-10 h-10 animate-spin" />
+            <Loader2 className="w-10 h-10 animate-spin" />
             <span className="text-muted-foreground text-sm uppercase tracking-wide font-bold">Yuklanmoqda...</span>
           </div>
         </div>
@@ -71,7 +87,7 @@ export default function Dashboard() {
   const getTierBadge = () => {
     if (tier === "elite") return (
       <Badge className="bg-coral text-white font-bold uppercase border-2 border-foreground">
-        <Sparkle className="w-3 h-3 mr-1" /> Elite
+        <Sparkles className="w-3 h-3 mr-1" /> Elite
       </Badge>
     );
     if (tier === "premium") return (
@@ -81,16 +97,16 @@ export default function Dashboard() {
     );
     return (
       <Badge className="bg-secondary font-bold uppercase border-2 border-foreground">
-        <Lightning className="w-3 h-3 mr-1" /> Free
+        <Zap className="w-3 h-3 mr-1" /> Free
       </Badge>
     );
   };
 
   const quickActions = [
-    { to: "/advisor", icon: ChatCircle, label: "AI Ustoz", color: "bg-coral" },
+    { to: "/advisor", icon: MessageSquare, label: "AI Ustoz", color: "bg-coral" },
     { to: "/explore/universities", icon: GraduationCap, label: "Universitetlar", color: "bg-blue-brand" },
     { to: "/learning", icon: BookOpen, label: "Kurslar", color: "bg-green-brand" },
-    { to: "/explore/scholarships", icon: Lightning, label: "Grantlar", color: "bg-yellow-brand" },
+    { to: "/explore/scholarships", icon: Zap, label: "Grantlar", color: "bg-yellow-brand" },
   ];
 
   return (
@@ -107,7 +123,7 @@ export default function Dashboard() {
             >
               <div className="flex items-start gap-3 sm:gap-4 md:gap-6">
                 <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <SquaresFour className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
+                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
@@ -149,7 +165,7 @@ export default function Dashboard() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs sm:text-sm uppercase tracking-wide truncate">{action.label}</span>
-                        <ArrowSquareUpRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1" />
+                        <ArrowUpRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1" />
                       </div>
                     </div>
                   </Link>
@@ -189,8 +205,8 @@ export default function Dashboard() {
                   {/* Usage Items */}
                   <div className="space-y-4">
                     {[
-                      { icon: ChatCircle, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
-                      { icon: NotePencil, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
+                      { icon: MessageSquare, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
+                      { icon: NotebookPen, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
                     ].map((item) => (
                       <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">

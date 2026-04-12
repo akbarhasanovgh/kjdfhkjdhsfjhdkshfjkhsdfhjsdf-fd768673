@@ -5,9 +5,8 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-
+import { Check, X, Clock, Users, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Check, Clock, SpinnerGap, Users, X } from "@phosphor-icons/react";
 
 interface ReferralRow {
   id: string;
@@ -142,7 +141,7 @@ export default function AdminReferralsPage() {
         {/* Table */}
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <SpinnerGap className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : referrals.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">

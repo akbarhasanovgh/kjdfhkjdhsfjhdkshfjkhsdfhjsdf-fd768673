@@ -1,4 +1,4 @@
-
+import { MousePointer2, Hand, StickyNote, Type, Pen, Eraser, Square, Circle, MoveRight, Minus, Undo2, Redo2, Trash2, Diamond, Triangle, Star, Hexagon, Pointer, Minimize2, Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -6,7 +6,6 @@ import { Slider } from '@/components/ui/slider';
 import { ShapeType } from '@/types/board';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { ArrowRight, ArrowUTurnLeft, ArrowUTurnRight, ArrowsIn, ArrowsOut, Circle, Cursor, Diamond, Eraser, Hand, Hexagon, Minus, Note, Pen, Square, Star, TextT, Trash, Triangle } from "@phosphor-icons/react";
 
 // Detect large screens (e-boards, interactive displays)
 function useIsLargeScreen() {
@@ -45,7 +44,7 @@ const SHAPE_TYPES: { id: ShapeType; icon: typeof Square; label: string }[] = [
   { id: 'triangle', icon: Triangle, label: 'Uchburchak' },
   { id: 'star', icon: Star, label: 'Yulduz' },
   { id: 'hexagon', icon: Hexagon, label: 'Oltiburchak' },
-  { id: 'arrow', icon: ArrowRight, label: 'Strelka' },
+  { id: 'arrow', icon: MoveRight, label: 'Strelka' },
   { id: 'line', icon: Minus, label: 'Chiziq' },
 ];
 
@@ -158,13 +157,13 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
           style={{ boxShadow: '0 8px 32px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05)' }}>
           
           {/* Undo / Redo */}
-          <ToolButton active={false} label="Orqaga (Ctrl+Z)" icon={ArrowUTurnLeft} onClick={onUndo} disabled={!canUndo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
-          <ToolButton active={false} label="Oldinga (Ctrl+Y)" icon={ArrowUTurnRight} onClick={onRedo} disabled={!canRedo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={false} label="Orqaga (Ctrl+Z)" icon={Undo2} onClick={onUndo} disabled={!canUndo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={false} label="Oldinga (Ctrl+Y)" icon={Redo2} onClick={onRedo} disabled={!canRedo} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           <Divider cm={cm} />
 
           {/* Core tools */}
-          <ToolButton active={activeTool === 'select'} label="Tanlash (V)" icon={Cursor} onClick={() => onToolChange('select')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={activeTool === 'select'} label="Tanlash (V)" icon={MousePointer2} onClick={() => onToolChange('select')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
           <ToolButton active={activeTool === 'hand'} label="Qo'l (H / Bo'sh joy)" icon={Hand} onClick={() => onToolChange('hand')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           <Divider cm={cm} />
@@ -205,7 +204,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                     </div>
                     {onClearDrawings && (
                       <Button variant="outline" size="sm" className="w-full text-xs h-8 rounded-lg gap-1.5" onClick={onClearDrawings}>
-                        <Trash className="h-3 w-3" />
+                        <Trash2 className="h-3 w-3" />
                         Hammasini o'chirish
                       </Button>
                     )}
@@ -272,23 +271,23 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
           )}
 
           <ToolButton active={activeTool === 'eraser'} label="O'chirg'ich (E)" icon={Eraser} onClick={() => onToolChange('eraser')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
-          <ToolButton active={activeTool === 'laser'} label="Lazer (L)" icon={Cursor} onClick={() => onToolChange('laser')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={activeTool === 'laser'} label="Lazer (L)" icon={Pointer} onClick={() => onToolChange('laser')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           <Divider cm={cm} />
 
           {/* Placement tools */}
-          <ToolButton active={activeTool === 'sticky-note'} label="Stiker (S)" icon={Note} onClick={() => onToolChange('sticky-note')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+          <ToolButton active={activeTool === 'sticky-note'} label="Stiker (S)" icon={StickyNote} onClick={() => onToolChange('sticky-note')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
 
           {/* Text with settings — simplified in classroom mode */}
           {cm ? (
-            <ToolButton active={activeTool === 'text'} label="Matn (T)" icon={TextT} onClick={() => onToolChange('text')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
+            <ToolButton active={activeTool === 'text'} label="Matn (T)" icon={Type} onClick={() => onToolChange('text')} cm={cm} btnClass={btnClass} iconClass={iconClass} />
           ) : (
             <Tooltip>
               <Popover>
                 <TooltipTrigger asChild>
                   <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon" className={`${btnClass} relative transition-all ${activeTool === 'text' ? 'bg-accent text-accent-foreground shadow-sm' : 'hover:bg-accent/50'}`} onClick={() => onToolChange('text')}>
-                      <TextT className={iconClass} />
+                      <Type className={iconClass} />
                       {textSettings.color && <span className={`absolute bottom-0.5 right-0.5 ${colorDotSize} rounded-full border-2 border-background shadow-sm`} style={{ background: textSettings.color }} />}
                     </Button>
                   </PopoverTrigger>
@@ -361,7 +360,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
                     onPointerUp={handleClearUp}
                     onPointerLeave={handleClearUp}
                   >
-                    <Trash className={`${iconClass} text-destructive`} />
+                    <Trash2 className={`${iconClass} text-destructive`} />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs font-medium">
@@ -378,7 +377,7 @@ export function CanvasToolbar({ activeTool, onToolChange, penSettings, onPenSett
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className={`${btnClass} transition-all hover:bg-accent/50`} onClick={toggleCompactUI}>
-                    {compact ? <ArrowsOut className={iconClass} /> : <ArrowsIn className={iconClass} />}
+                    {compact ? <Maximize2 className={iconClass} /> : <Minimize2 className={iconClass} />}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className={`font-medium ${isCompact ? 'text-xs' : 'text-sm'}`}>
@@ -398,7 +397,7 @@ function Divider({ cm = false }: { cm?: boolean }) {
 }
 
 function ToolButton({ active, label, icon: Icon, onClick, disabled, cm = false, btnClass, iconClass, dotColor, dotSize }: { 
-  active: boolean; label: string; icon: typeof Cursor; onClick?: () => void; disabled?: boolean;
+  active: boolean; label: string; icon: typeof MousePointer2; onClick?: () => void; disabled?: boolean;
   cm?: boolean; btnClass: string; iconClass: string; dotColor?: string; dotSize?: string;
 }) {
   return (

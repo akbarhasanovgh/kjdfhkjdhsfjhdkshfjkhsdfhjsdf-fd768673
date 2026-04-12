@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { ArrowCounterClockwise, ArrowRight, BookOpen, MagnifyingGlass, SpeakerHigh, SpinnerGap } from "@phosphor-icons/react";
+import { Search, Volume2, BookOpen, ArrowRight, Loader2, RotateCcw } from 'lucide-react';
 
 interface Phonetic {
   text?: string;
@@ -67,10 +67,10 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
 
   return (
     <div className="flex flex-col h-full bg-background text-foreground text-xs overflow-hidden">
-      {/* MagnifyingGlass */}
+      {/* Search */}
       <div className="p-2 border-b border-border flex gap-1.5">
         <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -87,7 +87,7 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
       <div className="flex-1 overflow-y-auto p-2 space-y-3">
         {loading && (
           <div className="flex items-center justify-center py-8">
-            <SpinnerGap className="h-5 w-5 animate-spin text-primary" />
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>
         )}
 
@@ -108,7 +108,7 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
             {history.length > 0 && (
               <div>
                 <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-1">
-                  <ArrowCounterClockwise className="h-3 w-3" /> Oxirgi qidiruvlar
+                  <RotateCcw className="h-3 w-3" /> Oxirgi qidiruvlar
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {history.map(w => (
@@ -132,7 +132,7 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
               {audioUrl && (
                 <button onClick={() => playAudio(audioUrl)}
                   className="p-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary">
-                  <SpeakerHigh className="h-4 w-4" />
+                  <Volume2 className="h-4 w-4" />
                 </button>
               )}
             </div>

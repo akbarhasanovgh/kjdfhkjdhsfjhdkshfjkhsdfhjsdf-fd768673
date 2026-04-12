@@ -10,13 +10,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowsClockwise, BookOpen, CheckCircle, FloppyDisk, Headphones, List, Microphone, PenNib, PencilSimple, Plus, Sparkle, SpinnerGap, Trash, X, XCircle } from "@phosphor-icons/react";
+import {
+  BookOpen, Headphones, PenLine, Mic, Loader2, Plus,
+  Trash2, CheckCircle, XCircle, RefreshCw, Edit2, Save, X,
+  Sparkles
+} from "lucide-react";
 
 const sectionIcons: Record<string, React.ElementType> = {
   reading: BookOpen,
   listening: Headphones,
-  writing: PenNib,
-  speaking: Microphone,
+  writing: PenLine,
+  speaking: Mic,
 };
 
 const sectionLabels: Record<string, string> = {
@@ -136,7 +140,7 @@ export default function AdminIELTSPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Sparkle className="w-5 h-5" />
+              <Sparkles className="w-5 h-5" />
               AI bilan yangi test yaratish
             </CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -146,7 +150,7 @@ export default function AdminIELTSPage() {
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {["reading", "listening", "writing", "speaking"].map((sec) => {
-                const Icon = sectionicons[sec];
+                const Icon = sectionIcons[sec];
                 const isGen = generatingSection === sec;
                 return (
                   <Button
@@ -157,7 +161,7 @@ export default function AdminIELTSPage() {
                     className="flex flex-col items-center gap-2 h-auto py-4"
                   >
                     {isGen ? (
-                      <SpinnerGap className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-5 h-5 animate-spin" />
                     ) : (
                       <Icon className="w-5 h-5" />
                     )}
@@ -172,7 +176,7 @@ export default function AdminIELTSPage() {
               className="w-full"
             >
               {generatingSection === "full" ? (
-                <><SpinnerGap className="w-4 h-4 animate-spin mr-2" /> Yaratilmoqda...</>
+                <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Yaratilmoqda...</>
               ) : (
                 <><Plus className="w-4 h-4 mr-2" /> To'liq IELTS Test (4 seksiya)</>
               )}
@@ -195,7 +199,7 @@ export default function AdminIELTSPage() {
                   ))}
                   {generatingSection && (
                     <div className="flex items-center gap-2 text-primary">
-                      <SpinnerGap className="w-3 h-3 animate-spin" />
+                      <Loader2 className="w-3 h-3 animate-spin" />
                       <span>Generatsiya davom etmoqda... (30-60 soniya)</span>
                     </div>
                   )}
@@ -215,7 +219,7 @@ export default function AdminIELTSPage() {
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => refetch()}>
-              <ArrowsClockwise className={cn("w-4 h-4", loadingAll && "animate-spin")} />
+              <RefreshCw className={cn("w-4 h-4", loadingAll && "animate-spin")} />
             </Button>
           </CardHeader>
           <CardContent>
@@ -245,7 +249,7 @@ export default function AdminIELTSPage() {
                             onKeyDown={(e) => e.key === "Enter" && handleRename(test.id)}
                           />
                           <Button size="sm" variant="ghost" onClick={() => handleRename(test.id)}>
-                            <FloppyDisk className="w-3.5 h-3.5" />
+                            <Save className="w-3.5 h-3.5" />
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
                             <X className="w-3.5 h-3.5" />
@@ -260,12 +264,12 @@ export default function AdminIELTSPage() {
                               className="text-[10px]"
                             >
                               {test.status === "ready" && <CheckCircle className="w-3 h-3 mr-1" />}
-                              {test.status === "generating" && <SpinnerGap className="w-3 h-3 mr-1 animate-spin" />}
+                              {test.status === "generating" && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                               {test.status === "failed" && <XCircle className="w-3 h-3 mr-1" />}
                               {test.status}
                             </Badge>
                             {test.sections?.map((s: string) => {
-                              const SIcon = sectionicons[s];
+                              const SIcon = sectionIcons[s];
                               return (
                                 <Badge key={s} variant="outline" className="text-[10px] gap-1">
                                   {SIcon && <SIcon className="w-3 h-3" />}
@@ -290,7 +294,7 @@ export default function AdminIELTSPage() {
                         }}
                         title="Nomini o'zgartirish"
                       >
-                        <PencilSimple className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -313,9 +317,9 @@ export default function AdminIELTSPage() {
                         title="O'chirish"
                       >
                         {deletingId === test.id ? (
-                          <SpinnerGap className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
-                          <Trash className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         )}
                       </Button>
                     </div>

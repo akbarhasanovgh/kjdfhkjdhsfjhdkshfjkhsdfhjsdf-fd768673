@@ -5,15 +5,16 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  Robot,
-  ArrowSquareUpRight,
-  MagnifyingGlass,
-  PlayCircle,
+  Bot,
+  Gamepad2,
+  ArrowUpRight,
+  Search,
+  Play,
   Target,
-  NotePencil,
-  ProjectorScreen,
-  Fire,
-} from "@phosphor-icons/react";
+  FileEdit,
+  Presentation,
+  Flame,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -52,18 +53,18 @@ export function AppSidebar() {
   ];
 
   const toolsItems = [
-    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Robot },
+    { title: pt("advisor", t("nav.aiCoach")), url: "/advisor", icon: Bot },
   ];
 
   const learningItems = [
-    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: PlayCircle },
+    { title: pt("courses", "Kurslar"), url: "/learning/courses", icon: Play },
     { title: pt("tests", t("nav.tests")), url: "/learning/mock-tests", icon: Target },
-    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: NotePencil },
-    { title: "Doska", url: "/learning/board", icon: ProjectorScreen },
+    { title: pt("notebook", "Insho"), url: "/learning/notebook", icon: FileEdit },
+    { title: "Doska", url: "/learning/board", icon: Presentation },
   ];
 
   const prepareItems = [
-    { title: "Tayyorgarlik", url: "/prepare", icon: Fire },
+    { title: "Tayyorgarlik", url: "/prepare", icon: Flame },
   ];
 
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
@@ -104,7 +105,7 @@ export function AppSidebar() {
                 active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
                 "border border-foreground/10"
               )}>
-                <item.icon className="h-4 w-4 shrink-0" weight="bold" />
+                <item.icon className="h-4 w-4 shrink-0" />
               </div>
               
               {!collapsed && (
@@ -190,7 +191,7 @@ export function AppSidebar() {
                 )}
               >
                 <div className="w-6 h-6 bg-accent/20 flex items-center justify-center group-hover:bg-accent transition-colors">
-                  <MagnifyingGlass className="h-3.5 w-3.5" />
+                  <Search className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-sm font-bold">{t("common.search")}...</span>
                 <kbd className={cn(
@@ -256,7 +257,7 @@ export function AppSidebar() {
                   <div className="absolute inset-0 bg-accent translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
                   <span className="relative z-10 flex items-center">
                     {t("nav.login")}
-                    <ArrowSquareUpRight className="w-4 h-4 ml-2" />
+                    <ArrowUpRight className="w-4 h-4 ml-2" />
                   </span>
                 </Button>
               </Link>

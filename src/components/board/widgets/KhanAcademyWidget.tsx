@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-
+import { Calculator, FlaskConical, Code2, TrendingUp, GraduationCap, ExternalLink, Link, School } from 'lucide-react';
 import { ComponentType, CSSProperties } from 'react';
-import { ArrowSquareOut, Calculator, CodeBlock, Flask, GraduationCap, Link, Student, TrendUp } from "@phosphor-icons/react";
 
 interface KhanSection {
   id: string;
@@ -15,9 +14,9 @@ interface KhanSection {
 
 const SECTIONS: KhanSection[] = [
   { id: 'math', label: 'Matematika', url: 'https://www.khanacademy.org/math', icon: Calculator, desc: 'Algebra, geometriya, statistika', color: 'hsl(210 80% 55%)' },
-  { id: 'science', label: 'Fan', url: 'https://www.khanacademy.org/science', icon: Flask, desc: 'Fizika, kimyo, biologiya', color: 'hsl(150 60% 45%)' },
-  { id: 'computing', label: 'Kompyuter', url: 'https://www.khanacademy.org/computing', icon: CodeBlock, desc: 'Dasturlash, algoritmlar', color: 'hsl(270 60% 55%)' },
-  { id: 'economics', label: 'Iqtisod', url: 'https://www.khanacademy.org/economics-finance-domain', icon: TrendUp, desc: 'Mikro/makro iqtisod, moliya', color: 'hsl(45 90% 50%)' },
+  { id: 'science', label: 'Fan', url: 'https://www.khanacademy.org/science', icon: FlaskConical, desc: 'Fizika, kimyo, biologiya', color: 'hsl(150 60% 45%)' },
+  { id: 'computing', label: 'Kompyuter', url: 'https://www.khanacademy.org/computing', icon: Code2, desc: 'Dasturlash, algoritmlar', color: 'hsl(270 60% 55%)' },
+  { id: 'economics', label: 'Iqtisod', url: 'https://www.khanacademy.org/economics-finance-domain', icon: TrendingUp, desc: 'Mikro/makro iqtisod, moliya', color: 'hsl(45 90% 50%)' },
   { id: 'sat', label: 'SAT Prep', url: 'https://www.khanacademy.org/digital-sat', icon: GraduationCap, desc: 'Digital SAT tayyorgarlik', color: 'hsl(340 75% 55%)' },
 ];
 
@@ -59,7 +58,7 @@ export function KhanAcademyWidget({ widgetId }: { widgetId: string }) {
       <div className="flex flex-col h-full bg-background text-foreground">
         <div className="flex-1 flex flex-col items-center justify-center p-6">
           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-            <Student className="h-6 w-6 text-primary" />
+            <School className="h-6 w-6 text-primary" />
           </div>
           <h3 className="font-black text-base mb-1">Khan Academy</h3>
           <p className="text-[11px] text-muted-foreground mb-6 text-center">
@@ -153,7 +152,7 @@ export function KhanAcademyWidget({ widgetId }: { widgetId: string }) {
           className="p-1 hover:bg-secondary transition-colors"
           title="Yangi tabda ochish"
         >
-          <ArrowSquareOut className="h-3 w-3 text-muted-foreground" />
+          <ExternalLink className="h-3 w-3 text-muted-foreground" />
         </a>
       </div>
 

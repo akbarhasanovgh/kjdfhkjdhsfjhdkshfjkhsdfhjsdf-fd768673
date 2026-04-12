@@ -4,9 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-
+import { Copy, Check, Users, Gift, Sparkles, Trophy, Crown, AlertTriangle, Share2, Zap, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Check, Copy, Crown, Gift, GridFour, Lightning, ShareNetwork, Sparkle, Trophy, Users, Warning } from "@phosphor-icons/react";
 
 const MILESTONES = [
   { count: 5, label: "5 do'st", icon: "🎨", description: "\"Referralist\" maxsus avatar" },
@@ -62,11 +61,11 @@ export function ReferralSection() {
           <div className="text-xs leading-relaxed">
             <span className="font-black text-foreground">Har bir taklif uchun:</span>{" "}
             <span className="inline-flex items-center gap-1 font-bold text-coral">
-              <Lightning className="h-3 w-3" /> +1 AI so'rov
+              <Zap className="h-3 w-3" /> +1 AI so'rov
             </span>
             {" va "}
             <span className="inline-flex items-center gap-1 font-bold text-blue-brand">
-              <GridFour className="h-3 w-3" /> +1 doska limiti
+              <LayoutGrid className="h-3 w-3" /> +1 doska limiti
             </span>
           </div>
         </div>
@@ -82,7 +81,7 @@ export function ReferralSection() {
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             </Button>
             <Button size="sm" onClick={shareLink} className="h-8 px-3 bg-coral text-white border-2 border-foreground font-bold text-xs shrink-0">
-              <ShareNetwork className="h-3.5 w-3.5" />
+              <Share2 className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
@@ -144,7 +143,7 @@ export function ReferralSection() {
 
         {/* Disclaimer */}
         <div className="flex items-start gap-2 p-3 bg-yellow-brand/10 border-2 border-yellow-brand/30">
-          <Warning className="h-4 w-4 text-yellow-brand shrink-0 mt-0.5" />
+          <AlertTriangle className="h-4 w-4 text-yellow-brand shrink-0 mt-0.5" />
           <p className="text-[10px] text-muted-foreground leading-relaxed">
             <strong className="text-foreground">Ogohlantirish:</strong> Faqat haqiqiy foydalanuvchilarni taklif qiling. 
             Bot yoki soxta akkauntlar aniqlansa, barcha mukofotlaringiz bekor qilinadi va hisobingiz cheklanishi mumkin.

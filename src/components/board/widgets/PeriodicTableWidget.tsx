@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { ArrowLeft, MagnifyingGlass } from "@phosphor-icons/react";
+import { ArrowLeft, Search } from 'lucide-react';
 
 interface Element {
   z: number; // atomic number
@@ -258,10 +258,10 @@ export function PeriodicTableWidget({ widgetId }: { widgetId: string }) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* MagnifyingGlass */}
+      {/* Search */}
       <div className="p-2 border-b border-border shrink-0">
         <div className="relative">
-          <MagnifyingGlass className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}

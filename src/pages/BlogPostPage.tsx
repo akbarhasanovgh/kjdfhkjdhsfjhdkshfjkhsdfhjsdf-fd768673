@@ -7,12 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion } from "framer-motion";
-
+import { ArrowLeft, BookOpen, Calendar, GraduationCap, Globe, User, Share2, Link2, Check } from "lucide-react";
 import { format } from "date-fns";
 import DOMPurify from "dompurify";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, BookOpen, Calendar, Check, Globe, GraduationCap, LinkSimple, ShareNetwork, TextBolder, User } from "@phosphor-icons/react";
 
 // Update document meta tags for social sharing
 const updateMetaTags = (title: string, description: string, image: string, url: string) => {
@@ -137,7 +136,7 @@ export default function BlogPostPage() {
       .replace(/^### (.*$)/gm, '<h3 class="text-xl font-semibold mt-6 mb-3">$1</h3>')
       .replace(/^## (.*$)/gm, '<h2 class="text-2xl font-semibold mt-8 mb-4">$1</h2>')
       .replace(/^# (.*$)/gm, '<h1 class="text-3xl font-bold mt-8 mb-4">$1</h1>')
-      // TextBolder and italic
+      // Bold and italic
       .replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
@@ -261,7 +260,7 @@ export default function BlogPostPage() {
           {/* Share Buttons */}
           <div className="flex items-center gap-1">
             <span className="text-sm text-muted-foreground mr-2 flex items-center gap-1">
-              <ShareNetwork className="h-4 w-4" />
+              <Share2 className="h-4 w-4" />
               Share
             </span>
             <Tooltip>
@@ -324,7 +323,7 @@ export default function BlogPostPage() {
                   className="h-9 w-9"
                   onClick={handleCopyLink}
                 >
-                  {copied ? <Check className="h-4 w-4 text-green-500" /> : <LinkSimple className="h-4 w-4" />}
+                  {copied ? <Check className="h-4 w-4 text-green-500" /> : <Link2 className="h-4 w-4" />}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{copied ? "Copied!" : "Copy link"}</TooltipContent>

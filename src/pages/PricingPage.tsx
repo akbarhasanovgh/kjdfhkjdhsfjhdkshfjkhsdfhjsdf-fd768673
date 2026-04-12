@@ -4,11 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-
+import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, ArrowUpRight, DollarSign } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { PromocodeInput } from "@/components/pricing/PromocodeInput";
-import { ArrowSquareOut, ArrowSquareUpRight, ChatCircleDots, Check, Crown, CurrencyDollar, Layout, Lightning, Sparkle } from "@phosphor-icons/react";
 
 const TELEGRAM_LINK = "https://t.me/akbariouz";
 
@@ -20,7 +19,7 @@ const plans = [
   currency: "SO'M",
   period: "/abadiy",
   badge: null,
-  icon: Lightning,
+  icon: Zap,
   color: "bg-secondary",
   iconColor: "text-foreground",
   accentColor: "border-foreground",
@@ -46,7 +45,7 @@ const plans = [
   period: "/oy",
   badge: "50% CHEGIRMA",
   badgeColor: "bg-green-brand",
-  icon: Sparkle,
+  icon: Sparkles,
   color: "bg-blue-brand",
   iconColor: "text-white",
   accentColor: "border-blue-brand",
@@ -124,7 +123,7 @@ export default function PricingPage() {
               className="flex flex-col md:flex-row md:items-center gap-6">
 
               <div className="w-20 h-20 md:w-24 md:h-24 bg-foreground dark:bg-yellow-brand/20 border-2 border-foreground dark:border-yellow-brand/40 flex items-center justify-center shrink-0">
-                <CurrencyDollar className="h-10 w-10 md:h-12 md:w-12 text-yellow-brand dark:text-yellow-brand" />
+                <DollarSign className="h-10 w-10 md:h-12 md:w-12 text-yellow-brand dark:text-yellow-brand" />
               </div>
               <div>
                 <Badge className="mb-3 bg-foreground dark:bg-yellow-brand/20 text-background dark:text-yellow-brand font-bold uppercase border-0">
@@ -252,7 +251,7 @@ export default function PricingPage() {
 
                           <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                             {plan.name} olish
-                            <ArrowSquareUpRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            <ArrowUpRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </a>
                         </Button>
                     }
@@ -299,7 +298,7 @@ export default function PricingPage() {
               <div className="h-3 bg-coral" />
               <CardContent className="py-10 px-8 text-center">
                 <div className="w-20 h-20 bg-foreground dark:bg-coral/20 border-2 border-foreground dark:border-coral/40 flex items-center justify-center mx-auto mb-6">
-                  <ChatCircleDots className="h-10 w-10 text-coral dark:text-coral" />
+                  <MessageCircle className="h-10 w-10 text-coral dark:text-coral" />
                 </div>
                 <h3 className="text-2xl font-black uppercase tracking-tight mb-2">TAYYORMISIZ?</h3>
                 <p className="text-sm text-muted-foreground mb-8 max-w-sm mx-auto font-medium">
@@ -311,9 +310,9 @@ export default function PricingPage() {
                   className="gap-2 group font-bold uppercase tracking-wide bg-coral text-white border-2 border-foreground dark:border-coral/50 shadow-brutal-sm hover:shadow-brutal dark:shadow-lg hover:bg-coral/90">
 
                   <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
-                    <ChatCircleDots className="h-4 w-4" />
+                    <MessageCircle className="h-4 w-4" />
                     @akbariouz ga yozish
-                    <ArrowSquareOut className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </Button>
               </CardContent>

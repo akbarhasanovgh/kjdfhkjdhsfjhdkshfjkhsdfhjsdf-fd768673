@@ -14,12 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { motion } from "framer-motion";
-
+import { Bot, Lightbulb, Clock, TrendingUp, Loader2, Sparkles, GraduationCap, Building2, Lock, Crown, ArrowUpRight } from "lucide-react";
+import * as Icons from "lucide-react";
+import { LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { ArrowSquareUpRight, Buildings, Clock, Crown, GraduationCap, Lightbulb, Lock, Robot, Sparkle, SpinnerGap, TrendUp } from "@phosphor-icons/react";
 
 interface AIAnalysisResult {
   analysis: string;
@@ -116,9 +117,9 @@ TONE: Be enthusiastic but practical. Use specific examples. Make them feel capab
     });
   };
 
-  const getIcon = (iconName: string | null): React.ElementType => {
+  const getIcon = (iconName: string | null): LucideIcon => {
     if (!iconName) return Lightbulb;
-    const IconComponent = (Icons as unknown as Record<string, React.ElementType>)[iconName];
+    const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
     return IconComponent || Lightbulb;
   };
 
@@ -276,7 +277,7 @@ Format the university recommendations clearly with the university name, match re
             >
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-white flex items-center justify-center">
-                  <Sparkle className="w-7 h-7 text-coral" />
+                  <Sparkles className="w-7 h-7 text-coral" />
                 </div>
               </div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
@@ -297,7 +298,7 @@ Format the university recommendations clearly with the university name, match re
                 value="analyze" 
                 className="gap-2 text-sm font-bold uppercase data-[state=active]:bg-foreground data-[state=active]:text-background"
               >
-                <Robot className="h-4 w-4" />
+                <Bot className="h-4 w-4" />
                 {t("extracurriculars.aiAnalysis")}
               </TabsTrigger>
               <TabsTrigger 
@@ -391,7 +392,7 @@ Format the university recommendations clearly with the university name, match re
                       >
                         {isAnalyzing ? (
                           <>
-                            <SpinnerGap className="h-4 w-4 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                             {t("extracurriculars.analyzing")}
                           </>
                         ) : !canAnalyze ? (
@@ -401,7 +402,7 @@ Format the university recommendations clearly with the university name, match re
                           </>
                         ) : (
                           <>
-                            <Sparkle className="h-4 w-4" />
+                            <Sparkles className="h-4 w-4" />
                             {t("extracurriculars.analyzeButton")}
                           </>
                         )}
@@ -416,7 +417,7 @@ Format the university recommendations clearly with the university name, match re
                     <CardHeader className="border-b-2 border-foreground bg-secondary">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-coral flex items-center justify-center">
-                          <Buildings className="h-5 w-5 text-white" />
+                          <Building2 className="h-5 w-5 text-white" />
                         </div>
                         <CardTitle className="text-lg font-bold uppercase tracking-tight">
                           {t("extracurriculars.aiResults")}
@@ -437,7 +438,7 @@ Format the university recommendations clearly with the university name, match re
                       ) : (
                         <div className="text-center text-muted-foreground py-16">
                           <div className="w-16 h-16 bg-secondary flex items-center justify-center mx-auto mb-4">
-                            <Buildings className="h-8 w-8 opacity-50" />
+                            <Building2 className="h-8 w-8 opacity-50" />
                           </div>
                           <p className="font-bold uppercase tracking-tight mb-1">
                             {t("extracurriculars.enterActivitiesPrompt")}
@@ -515,7 +516,7 @@ Format the university recommendations clearly with the university name, match re
                                 )}
                                 {idea.impact_level && (
                                   <Badge className={getImpactStyles(idea.impact_level)}>
-                                    <TrendUp className="h-3 w-3 mr-1" />
+                                    <TrendingUp className="h-3 w-3 mr-1" />
                                     {t(`extracurriculars.${idea.impact_level}`)} ta'sir
                                   </Badge>
                                 )}
@@ -550,9 +551,9 @@ Format the university recommendations clearly with the university name, match re
                                     idea.time_commitment
                                   )}
                                 >
-                                  <Robot className="h-4 w-4" />
+                                  <Bot className="h-4 w-4" />
                                    AI maslahat olish
-                                   <ArrowSquareUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                   <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                 </Button>
                               ) : (
                                 <Button

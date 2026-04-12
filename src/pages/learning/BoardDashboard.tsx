@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
-
+import { Plus, Trash2, Layout as LayoutIcon, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Layout } from '@/components/Layout';
@@ -11,7 +11,6 @@ import { useAuth } from '@/lib/auth';
 import { toast } from 'sonner';
 import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
-import { Layout, Lock, Plus, Trash } from "@phosphor-icons/react";
 
 export default function BoardDashboard() {
   const boards = useBoardStore(s => s.boards);
@@ -114,7 +113,7 @@ export default function BoardDashboard() {
         {boards.length === 0 ? (
           <div className="text-center py-20">
             <div className="h-16 w-16 mx-auto mb-4 bg-accent/20 border-2 border-foreground flex items-center justify-center">
-              <Layout className="h-8 w-8 text-foreground" />
+              <LayoutIcon className="h-8 w-8 text-foreground" />
             </div>
             <h2 className="text-lg font-black uppercase mb-2">Hali doskalar yo'q</h2>
             <p className="text-sm text-muted-foreground">Yuqoridagi tugmadan yangi doska yarating</p>
@@ -172,7 +171,7 @@ function BoardCard({ board, onDelete }: { board: { id: string; title: string; up
           onClick={e => { e.stopPropagation(); onDelete(board.id); }}
           className="h-6 w-6 flex items-center justify-center text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all shrink-0"
         >
-          <Trash className="h-3.5 w-3.5" />
+          <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
     </button>

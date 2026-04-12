@@ -2,9 +2,8 @@ import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-
+import { Home, ArrowLeft } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
-import { ArrowLeft, House } from "@phosphor-icons/react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -51,7 +50,7 @@ const NotFound = () => {
         >
           <Button asChild size="lg">
             <Link to="/explore">
-              <House className="w-5 h-5 mr-2" />
+              <Home className="w-5 h-5 mr-2" />
               Bosh sahifa
             </Link>
           </Button>

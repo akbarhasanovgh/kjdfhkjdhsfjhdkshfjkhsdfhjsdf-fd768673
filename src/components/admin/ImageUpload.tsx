@@ -3,10 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
+import { Upload, X, Image as ImageIcon, Loader2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { CheckCircle, ImageSquare, SpinnerGap, UploadSimple, X } from "@phosphor-icons/react";
 
 interface ImageUploadProps {
   value?: string;
@@ -155,7 +154,7 @@ export function ImageUpload({ value, onChange, label, placeholder }: ImageUpload
           <div className="flex flex-col items-center justify-center gap-2 text-center">
             {isUploading ? (
               <>
-                <SpinnerGap className="h-6 w-6 animate-spin text-primary" />
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 <p className="text-sm font-medium">Uploading... {uploadProgress}%</p>
                 <div className="w-full max-w-xs bg-muted rounded-full h-2 overflow-hidden">
                   <div 
@@ -166,7 +165,7 @@ export function ImageUpload({ value, onChange, label, placeholder }: ImageUpload
               </>
             ) : (
               <>
-                <ImageSquare className="h-6 w-6 text-muted-foreground" />
+                <ImageIcon className="h-6 w-6 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-sm">
                     Drop image or <span className="text-primary">browse</span>

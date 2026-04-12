@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-
+import { Search, Loader2, ImageIcon, ChevronDown, ChevronUp, Globe2, X, ChevronLeft, ChevronRight, BookOpen, List } from 'lucide-react';
 import { MathRenderer } from '@/components/learning/MathRenderer';
-import { BookOpen, CaretDown, CaretLeft, CaretRight, CaretUp, Globe, ImageSquare, List, MagnifyingGlass, SpinnerGap, X } from "@phosphor-icons/react";
 
 type WikiPage = {
   title: string;
@@ -248,7 +247,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* MagnifyingGlass bar */}
+      {/* Search bar */}
       <div className="flex gap-1.5 mb-2 shrink-0">
         {/* Language toggle */}
         <div className="flex h-8 rounded-lg border border-border overflow-hidden shrink-0">
@@ -266,12 +265,12 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           </button>
         </div>
         <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSearch(query)}
-            placeholder={lang === 'uz' ? "Vikipediyada qidirish..." : "MagnifyingGlass Wikipedia..."}
+            placeholder={lang === 'uz' ? "Vikipediyada qidirish..." : "Search Wikipedia..."}
             className="w-full h-8 pl-8 pr-3 text-xs bg-muted/30 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 placeholder:text-muted-foreground/50"
           />
         </div>
@@ -280,7 +279,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           disabled={loading}
           className="h-8 px-3 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
-          {loading ? <SpinnerGap className="h-3.5 w-3.5 animate-spin" /> : (lang === 'uz' ? 'Qidirish' : 'MagnifyingGlass')}
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (lang === 'uz' ? 'Qidirish' : 'Search')}
         </button>
       </div>
 
@@ -290,12 +289,12 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
         {!page && !loading && suggestions.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-4 py-6">
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Globe className="h-6 w-6 text-primary" />
+              <Globe2 className="h-6 w-6 text-primary" />
             </div>
             <div className="text-center">
               <p className="text-sm font-bold text-foreground mb-1">Wikipedia</p>
               <p className="text-xs text-muted-foreground max-w-[220px]">
-                MagnifyingGlass any topic to explore with images and full articles 📚🌍
+                Search any topic to explore with images and full articles 📚🌍
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5 justify-center max-w-[300px]">
@@ -309,7 +308,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
           </div>
         )}
 
-        {/* MagnifyingGlass suggestions */}
+        {/* Search suggestions */}
         {suggestions.length > 0 && !page && (
           <div className="space-y-1">
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Did you mean:</p>
@@ -325,7 +324,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <SpinnerGap className="h-6 w-6 animate-spin text-primary" />
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         )}
 
@@ -369,7 +368,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                     <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Contents</span>
                     <span className="text-[9px] text-muted-foreground">({sections.length})</span>
                   </div>
-                  {showToc ? <CaretUp className="h-3 w-3 text-muted-foreground" /> : <CaretDown className="h-3 w-3 text-muted-foreground" />}
+                  {showToc ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
                 </button>
                 {showToc && (
                   <div className="px-2 pb-2 max-h-[200px] overflow-auto">
@@ -395,9 +394,9 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
             {(images.length > 0 || imagesLoading) && (
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <ImageSquare className="h-3 w-3 text-primary" />
+                  <ImageIcon className="h-3 w-3 text-primary" />
                   <span className="text-[10px] font-bold text-foreground uppercase tracking-wider">Images</span>
-                  {imagesLoading && <SpinnerGap className="h-3 w-3 animate-spin text-muted-foreground" />}
+                  {imagesLoading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {images.map((img, i) => (
@@ -423,7 +422,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                       className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/30 transition-colors"
                     >
                       <span className={`text-xs font-bold text-foreground ${sec.level > 2 ? 'pl-3' : ''}`}>{sec.title}</span>
-                      {expandedSections.has(i) ? <CaretUp className="h-3 w-3 text-muted-foreground" /> : <CaretDown className="h-3 w-3 text-muted-foreground" />}
+                      {expandedSections.has(i) ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
                     </button>
                     {expandedSections.has(i) && (
                       <div className="px-3 pb-2 text-[11px] text-muted-foreground leading-relaxed">
@@ -443,7 +442,7 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs font-bold text-foreground"
               >
                 {loadingMore ? (
-                  <><SpinnerGap className="h-3.5 w-3.5 animate-spin" /> Loading full article...</>
+                  <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading full article...</>
                 ) : (
                   <><BookOpen className="h-3.5 w-3.5 text-primary" /> Read full article ({allSectionsMeta.length - 8} more sections)</>
                 )}
@@ -471,11 +470,11 @@ export function WikipediaWidget({ widgetId }: { widgetId: string }) {
                 <>
                   <button onClick={() => { const prev = (lightboxIdx - 1 + images.length) % images.length; setLightboxIdx(prev); setLightboxImg(images[prev]); }}
                     className="absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 border border-border flex items-center justify-center hover:bg-background">
-                    <CaretLeft className="h-4 w-4 text-foreground" />
+                    <ChevronLeft className="h-4 w-4 text-foreground" />
                   </button>
                   <button onClick={() => { const next = (lightboxIdx + 1) % images.length; setLightboxIdx(next); setLightboxImg(images[next]); }}
                     className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background/80 border border-border flex items-center justify-center hover:bg-background">
-                    <CaretRight className="h-4 w-4 text-foreground" />
+                    <ChevronRight className="h-4 w-4 text-foreground" />
                   </button>
                 </>
               )}

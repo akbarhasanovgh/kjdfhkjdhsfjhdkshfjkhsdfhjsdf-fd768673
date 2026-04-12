@@ -1,22 +1,21 @@
 import { Rnd } from 'react-rnd';
 import { useBoardStore } from '@/stores/boardStore';
 import { WidgetInstance } from '@/types/board';
-
+import { X, Youtube, FileText, CheckSquare, StickyNote, Type, Timer, FileType, Search, BookOpen, Globe2 } from 'lucide-react';
 import { ReactNode, useState, memo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, CheckSquare, FileText, Globe, MagnifyingGlass, Note, TextT, Timer, X, YoutubeLogo } from "@phosphor-icons/react";
 
-const ICONS: Record<string, typeof YoutubeLogo> = {
-  'youtube': YoutubeLogo,
+const ICONS: Record<string, typeof Youtube> = {
+  'youtube': Youtube,
   'notes': FileText,
   'tasks': CheckSquare,
-  'sticky-note': Note,
-  'text': TextT,
+  'sticky-note': StickyNote,
+  'text': Type,
   'pomodoro': Timer,
-  'pdf': FileText,
-  'ai-search': MagnifyingGlass,
+  'pdf': FileType,
+  'ai-search': Search,
   'ai-tutor': BookOpen,
-  'wikipedia': Globe,
+  'wikipedia': Globe2,
 };
 
 const TITLES: Record<string, string> = {

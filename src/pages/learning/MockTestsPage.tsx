@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
-
+import { BookOpen, FileText, ChevronRight, ArrowLeft, Loader2, GraduationCap, Filter, Lock, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 import { useSubscription } from "@/hooks/useSubscription";
@@ -15,7 +15,6 @@ import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, BookOpen, CaretRight, FileText, Funnel, GraduationCap, House, Lock, Sparkle, SpinnerGap } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,
@@ -35,7 +34,7 @@ function DifficultyFilterBar({ value, onChange }: { value: DifficultyFilter; onC
   ];
   return (
     <div className="flex items-center gap-2 mb-4">
-      <Funnel className="h-4 w-4 text-muted-foreground shrink-0" />
+      <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
       {options.map((opt) => (
         <button
           key={opt.label}
@@ -113,7 +112,7 @@ export default function MockTestsPage() {
             onClick={() => { setShowPremiumDialog(false); navigate("/pricing"); }}
             className="bg-coral text-white border-2 border-foreground font-bold uppercase shadow-brutal-sm hover:shadow-brutal"
           >
-            <Sparkle className="h-4 w-4 mr-2" />
+            <Sparkles className="h-4 w-4 mr-2" />
             OBUNA BO'LISH
           </Button>
           <Button variant="ghost" onClick={() => setShowPremiumDialog(false)} className="font-bold uppercase text-muted-foreground">
@@ -151,7 +150,7 @@ export default function MockTestsPage() {
       <SidebarLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center w-full max-w-sm px-6">
-            <SpinnerGap className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-coral" : "text-accent")} />
+            <Loader2 className={cn("h-12 w-12 animate-spin mx-auto mb-5", cbTest === "math" ? "text-coral" : "text-accent")} />
             <p className="font-black uppercase tracking-tight text-lg mb-1">
               {cbProgress.phase === "listing" ? "Savollar ro'yxati yuklanmoqda..." : "Savollar yuklanmoqda..."}
             </p>
@@ -242,7 +241,7 @@ export default function MockTestsPage() {
             <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
             {cbLookupLoading ? (
               <div className="flex items-center justify-center py-10">
-                <SpinnerGap className="h-6 w-6 animate-spin mr-2" />
+                <Loader2 className="h-6 w-6 animate-spin mr-2" />
                 <span className="font-bold">Yuklanmoqda...</span>
               </div>
             ) : (
@@ -259,7 +258,7 @@ export default function MockTestsPage() {
                         className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
                       >
                         <span className="text-sm text-left">{skill.text}</span>
-                        <CaretRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                       </button>
                     ))}
                     <button
@@ -267,7 +266,7 @@ export default function MockTestsPage() {
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
                       <span className="font-bold text-sm text-accent">Hammasi</span>
-                      <CaretRight className="h-4 w-4 text-accent shrink-0" />
+                      <ChevronRight className="h-4 w-4 text-accent shrink-0" />
                     </button>
                   </CardContent>
                 </Card>
@@ -303,7 +302,7 @@ export default function MockTestsPage() {
             <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
             {cbLookupLoading ? (
               <div className="flex items-center justify-center py-10">
-                <SpinnerGap className="h-6 w-6 animate-spin mr-2" />
+                <Loader2 className="h-6 w-6 animate-spin mr-2" />
                 <span className="font-bold">Yuklanmoqda...</span>
               </div>
             ) : (
@@ -320,7 +319,7 @@ export default function MockTestsPage() {
                         className="w-full flex items-center justify-between py-3 px-4 border-b border-foreground/10 hover:bg-secondary/80 transition-colors last:border-b-0"
                       >
                         <span className="text-sm text-left">{skill.text}</span>
-                        <CaretRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                       </button>
                     ))}
                     <button
@@ -328,7 +327,7 @@ export default function MockTestsPage() {
                       className="w-full flex items-center justify-between py-3 px-4 hover:bg-secondary/80 transition-colors"
                     >
                       <span className="font-bold text-sm text-coral">Hammasi</span>
-                      <CaretRight className="h-4 w-4 text-coral shrink-0" />
+                      <ChevronRight className="h-4 w-4 text-coral shrink-0" />
                     </button>
                   </CardContent>
                 </Card>
@@ -340,7 +339,8 @@ export default function MockTestsPage() {
     );
   }
 
-  // House view — only CB cards + IELTS
+
+  // Home view — only CB cards + IELTS
   return (
     <SidebarLayout>
       {premiumDialog}
@@ -396,7 +396,7 @@ export default function MockTestsPage() {
                     ))}
                   </div>
                   <div className="flex items-center justify-end text-sm font-bold text-coral group-hover:translate-x-1 transition-transform">
-                    Ochish <CaretRight className="h-4 w-4 ml-1" />
+                    Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
               </Card>
@@ -428,7 +428,7 @@ export default function MockTestsPage() {
                     ))}
                   </div>
                   <div className="flex items-center justify-end text-sm font-bold text-coral group-hover:translate-x-1 transition-transform">
-                    Ochish <CaretRight className="h-4 w-4 ml-1" />
+                    Ochish <ChevronRight className="h-4 w-4 ml-1" />
                   </div>
                 </CardContent>
               </Card>

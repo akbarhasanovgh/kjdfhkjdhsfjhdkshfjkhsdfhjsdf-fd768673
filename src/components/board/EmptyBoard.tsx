@@ -1,7 +1,6 @@
 import { useBoardStore } from '@/stores/boardStore';
-
+import { Youtube, FileText, Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Compass, FileText, YoutubeLogo } from "@phosphor-icons/react";
 
 export function EmptyBoard() {
   const addWidget = useBoardStore(s => s.addWidget);
@@ -18,7 +17,7 @@ export function EmptyBoard() {
         </p>
         <div className="flex gap-3 justify-center">
           <Button variant="outline" size="sm" onClick={() => addWidget('youtube')} className="border-2 border-foreground font-bold uppercase text-xs">
-            <YoutubeLogo className="h-4 w-4 mr-2" />
+            <Youtube className="h-4 w-4 mr-2" />
             YouTube
           </Button>
           <Button variant="outline" size="sm" onClick={() => addWidget('notes')} className="border-2 border-foreground font-bold uppercase text-xs">
