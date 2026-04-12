@@ -37,23 +37,17 @@ export default function PreparePage() {
     <Layout>
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <div className="bg-foreground text-background border-b-2 border-foreground">
+        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
           <div className="container mx-auto px-4 py-8 sm:py-12">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="flex items-center gap-3 mb-3">
-                <BookOpen className="w-6 h-6" />
-                <span className="text-xs font-black uppercase tracking-[0.2em] opacity-70">
-                  Tayyorgarlik
-                </span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-2">
-                Imtihonga Tayyorlanish
+              <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-2 sm:mb-3">
+                Tayyorgarlik
               </h1>
-              <p className="text-sm sm:text-base opacity-80 max-w-xl">
+              <p className="text-white/80 max-w-xl text-base sm:text-lg lg:text-xl">
                 IELTS, SAT, DTM va AP imtihonlariga noldan boshlab professional darajagacha tayyorlaning
               </p>
             </motion.div>
