@@ -169,6 +169,17 @@ function LessonsList({
   const { data: lessons, isLoading } = usePrepLessons(categoryId);
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const createBoard = useBoardStore(s => s.createBoard);
+  const addWidget = useBoardStore(s => s.addWidget);
+
+  const openInDoska = (course: any) => {
+    const boardId = createBoard(course.title || "Yangi doska");
+    // Need to set active board first, then add widget
+    useBoardStore.getState().setActiveBoard(boardId);
+    useBoardStore.getState().addWidget('course', { courseId: course.id });
+    navigate(`/learning/board/${boardId}`);
+  };
 
   // Fetch courses for this section (SAT or AP)
   const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : null;
