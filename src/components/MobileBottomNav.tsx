@@ -2,9 +2,9 @@ import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
   Compass, 
-  Bot, 
-  Play, 
-} from "lucide-react";
+  Robot, 
+  PlayCircle, 
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";

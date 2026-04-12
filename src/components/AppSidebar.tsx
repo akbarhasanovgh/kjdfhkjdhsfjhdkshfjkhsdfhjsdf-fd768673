@@ -5,16 +5,15 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  Bot,
-  Gamepad2,
-  ArrowUpRight,
-  Search,
-  Play,
+  Robot,
+  ArrowSquareUpRight,
+  MagnifyingGlass,
+  PlayCircle,
   Target,
-  FileEdit,
-  Presentation,
-  Flame,
-} from "lucide-react";
+  NotePencil,
+  ProjectorScreen,
+  Fire,
+} from "@phosphor-icons/react";
 import {
   Sidebar,
   SidebarContent,
