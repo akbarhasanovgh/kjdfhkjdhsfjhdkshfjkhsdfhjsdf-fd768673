@@ -12,7 +12,7 @@ import {
   Languages, GraduationCap, School, Award,
   BookOpen, ArrowLeft, ChevronRight, Lock,
   CheckCircle2, Circle, Play, FileText, Clock,
-  Target, Pencil
+  Target, Pencil, LayoutDashboard
 } from "lucide-react";
 import { useState, useMemo } from "react";
 
