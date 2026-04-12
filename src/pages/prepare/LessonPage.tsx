@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import ReactMarkdown from "react-markdown";
 import { useMemo } from "react";
-import { ArrowLeft, CaretLeft, CaretRight, CheckCircle, Clock, FileText, Play } from "@phosphor-icons/react";
+import { ArrowLeft, CaretLeft, CaretRight, CheckCircle, Clock, FileText, Layout, Play } from "@phosphor-icons/react";
 
 export default function LessonPage() {
   const { examType, lessonId } = useParams<{ examType: string; lessonId: string }>();

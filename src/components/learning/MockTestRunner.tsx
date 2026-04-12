@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { MockTest } from "@/data/mockTestQuestions";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
+import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, Flag, Warning, XCircle } from "@phosphor-icons/react";
 import {
-import { ArrowCounterClockwise, CaretLeft, CaretRight, CheckCircle, Warning, XCircle } from "@phosphor-icons/react";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,

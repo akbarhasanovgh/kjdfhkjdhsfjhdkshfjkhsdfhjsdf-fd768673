@@ -32,12 +32,12 @@ export function OfflineBanner() {
     >
       {isOnline ? (
         <>
-          <Wifi className="h-4 w-4" />
+          <WifiHigh className="h-4 w-4" />
           <span>Internet qayta ulandi</span>
         </>
       ) : (
         <>
-          <WifiOff className="h-4 w-4" />
+          <WifiSlash className="h-4 w-4" />
           <span>Oflayn rejim — ma'lumotlar mahalliy saqlanmoqda</span>
         </>
       )}

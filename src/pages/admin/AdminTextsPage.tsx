@@ -21,7 +21,7 @@ import {
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { ArrowCounterClockwise, CheckCircle, FileText, FloppyDisk, MagnifyingGlass, Plus, SpinnerGap, Translate, Trash } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, FileText, FloppyDisk, List, MagnifyingGlass, Plus, SpinnerGap, Translate, Trash } from "@phosphor-icons/react";
 
 export default function AdminTextsPage() {
   const { data: allTexts, isLoading } = usePlatformTexts();

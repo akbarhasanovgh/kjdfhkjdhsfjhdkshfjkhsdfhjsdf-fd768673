@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowRight, BookOpen, CaretRight, GraduationCap, Student, Translate, Trophy } from "@phosphor-icons/react";
+import { ArrowRight, BookOpen, CaretRight, GraduationCap, Layout, Student, Translate, Trophy } from "@phosphor-icons/react";
 
 const examIcons: Record<string, React.ElementType> = {
   ielts: Translate,
@@ -69,7 +69,7 @@ export default function PreparePage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {categories?.map((cat, i) => {
-                const Icon = examIcons[cat.exam_type] || BookOpen;
+                const Icon = examicons[cat.exam_type] || BookOpen;
                 return (
                   <motion.div
                     key={cat.id}

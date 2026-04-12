@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
 import { useNavigate } from "react-router-dom";
-import { Lock, Robot } from "@phosphor-icons/react";
+import { Layout, Lock, Robot } from "@phosphor-icons/react";
 
 export default function Universities() {
   const { data: universities, isLoading } = useUniversities();

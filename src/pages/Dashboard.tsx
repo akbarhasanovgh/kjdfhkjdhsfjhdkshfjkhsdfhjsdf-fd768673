@@ -13,23 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { useAutoAwardBadges } from "@/hooks/useAutoAwardBadges";
-import { 
-  GraduationCap, 
-  Target, 
-  PlayCircle, 
-  BookOpen, 
-  Crown, 
-  Sparkle, 
-  Code, 
-  ChatCircle, 
-  NotePencil,
-  ArrowRight,
-  ArrowSquareUpRight,
-  TrendUp,
-  Lightning,
-  SquaresFour,
-  SpinnerGap
-} from "@phosphor-icons/react";
+import { ArrowRight, ArrowSquareUpRight, BookOpen, ChatCircle, Code, Crown, GraduationCap, Layout, Lightning, NotePencil, PlayCircle, Sparkle, SpinnerGap, SquaresFour, Target, TrendUp } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 

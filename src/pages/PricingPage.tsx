@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { PromocodeInput } from "@/components/pricing/PromocodeInput";
-import { ArrowSquareOut, ArrowSquareUpRight, ChatCircleDots, Check, Crown, CurrencyDollar, Lightning, Sparkle } from "@phosphor-icons/react";
+import { ArrowSquareOut, ArrowSquareUpRight, ChatCircleDots, Check, Crown, CurrencyDollar, Layout, Lightning, Sparkle } from "@phosphor-icons/react";
 
 const TELEGRAM_LINK = "https://t.me/akbariouz";
 

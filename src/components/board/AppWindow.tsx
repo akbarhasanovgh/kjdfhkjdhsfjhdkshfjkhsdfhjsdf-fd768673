@@ -4,7 +4,7 @@ import { WidgetInstance } from '@/types/board';
 
 import { ReactNode, useState, memo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, FileText, Globe, MagnifyingGlass, Note, TextT, Timer, X, YoutubeLogo } from "@phosphor-icons/react";
+import { BookOpen, CheckSquare, FileText, Globe, MagnifyingGlass, Note, TextT, Timer, X, YoutubeLogo } from "@phosphor-icons/react";
 
 const ICONS: Record<string, typeof YoutubeLogo> = {
   'youtube': YoutubeLogo,

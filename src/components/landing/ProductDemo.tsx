@@ -1,7 +1,7 @@
 import { motion, AnimatePresence, useInView, PanInfo } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { BookOpen, CaretLeft, CaretRight, ChartBar, Clock, FileText, Globe, GraduationCap, MagnifyingGlass, Note, Notebook, Pause, Pen, Play, Trophy, YoutubeLogo } from "@phosphor-icons/react";
+import { BookOpen, Brain, CaretLeft, CaretRight, ChartBar, Clock, FileText, Globe, GraduationCap, Layout, MagnifyingGlass, Note, Notebook, Pause, Pen, Play, Trophy, YoutubeLogo } from "@phosphor-icons/react";
 
 const scenes = [
   { id: "dashboard", icon: ChartBar, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },

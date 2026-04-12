@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { ArrowLeft, ArrowSquareOut, Atom, MagnifyingGlass } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowSquareOut, Atom, MagnifyingGlass, Polygon } from "@phosphor-icons/react";
 
 interface PhETSim {
   name: string;
@@ -25,7 +25,7 @@ const PHET_SIMS: PhETSim[] = [
   { name: 'Molarity', id: 'molarity', category: 'Kimyo' },
   { name: 'Molecule Polarity', id: 'molecule-polarity', category: 'Kimyo' },
   { name: 'Molecule Shapes', id: 'molecule-shapes', category: 'Kimyo' },
-  { name: 'Molecule Shapes: Basics', id: 'molecule-shapes-basics', category: 'Kimyo' },
+  { name: 'Molecule Polygon: Basics', id: 'molecule-shapes-basics', category: 'Kimyo' },
   { name: 'Molecules and Light', id: 'molecules-and-light', category: 'Kimyo' },
   { name: 'pH Scale', id: 'ph-scale', category: 'Kimyo' },
   { name: 'pH Scale: Basics', id: 'ph-scale-basics', category: 'Kimyo' },

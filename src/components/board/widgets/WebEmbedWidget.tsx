@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
-import { ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowSquareOut, Globe, ShieldCheck } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowSquareOut, Globe, ShieldCheck, ShieldSlash } from "@phosphor-icons/react";
 
 const ALLOWED_DOMAINS: { domain: string; label: string; placeholder: string }[] = [
   { domain: 'docs.google.com', label: 'Google Docs', placeholder: 'https://docs.google.com/document/d/...' },
@@ -203,7 +203,7 @@ export function WebEmbedWidget({ widgetId }: { widgetId: string }) {
         />
         {error && (
           <div className="flex items-start gap-1.5">
-            <ShieldX className="h-3.5 w-3.5 text-destructive shrink-0 mt-0.5" />
+            <ShieldSlash className="h-3.5 w-3.5 text-destructive shrink-0 mt-0.5" />
             <p className="text-[11px] text-destructive">{error}</p>
           </div>
         )}

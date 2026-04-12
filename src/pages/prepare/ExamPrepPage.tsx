@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 
 import { useState, useMemo } from "react";
-import { ArrowLeft, BookOpen, CaretRight, CheckCircle, Circle, Clock, FileText, GraduationCap, Lock, Pencil, Play, SquaresFour, Student, Target, Translate, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, BookOpen, CaretRight, CheckCircle, Circle, Clock, FileText, GraduationCap, Layout, List, Lock, Pencil, Play, SquaresFour, Student, Target, Translate, Trophy } from "@phosphor-icons/react";
 
 const examNames: Record<string, string> = {
   ielts: "IELTS",
@@ -40,7 +40,7 @@ export default function ExamPrepPage() {
     ? categories?.find((c) => c.id === selectedCategoryId)
     : subCategories[0];
 
-  const Icon = examIcons[examType || ""] || BookOpen;
+  const Icon = examicons[examType || ""] || BookOpen;
   const examName = examNames[examType || ""] || examType?.toUpperCase();
 
   const completedLessonIds = useMemo(

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 
 import { useMockTestResults } from "@/hooks/useMockTests";
 import { format } from "date-fns";
-import { ArrowLeft, Calendar, Clock, Target, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, Calendar, Clock, List, Target, Trophy } from "@phosphor-icons/react";
 
 interface MockTestResultsProps {
   onBack: () => void;

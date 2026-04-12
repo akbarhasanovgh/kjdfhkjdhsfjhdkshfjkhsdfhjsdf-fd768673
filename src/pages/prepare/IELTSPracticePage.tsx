@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useBoardStore } from "@/stores/boardStore";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, BookOpen, CaretRight, Clock, FileText, GraduationCap, Monitor, PenNib, Play, Sparkle, SquaresFour, Target, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, BookOpen, CaretRight, Clock, FileText, GraduationCap, Headphones, Layout, List, Microphone, Monitor, PenNib, Play, Sparkle, SquaresFour, Target, Trophy } from "@phosphor-icons/react";
 
 type TabMode = "practice" | "learn";
 
@@ -37,7 +37,7 @@ const practiceSections = [
   {
     key: "speaking",
     title: "Speaking",
-    icon: Mic,
+    icon: Microphone,
     description: "Part 1-3 gaplashish mashqlari",
   },
 ];
@@ -67,7 +67,7 @@ const learnSections = [
   {
     key: "speaking",
     title: "Speaking Confidence",
-    icon: Mic,
+    icon: Microphone,
     description: "Og'zaki nutqni rivojlantirish",
     keywords: ["speaking"],
   },

@@ -15,8 +15,8 @@ import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { ArrowLeft, BookOpen, CaretRight, FileText, Funnel, GraduationCap, House, Lock, Sparkle, SpinnerGap } from "@phosphor-icons/react";
 import {
-import { ArrowLeft, BookOpen, CaretRight, FileText, Funnel, GraduationCap, Lock, Sparkle, SpinnerGap } from "@phosphor-icons/react";
   Dialog,
   DialogContent,
   DialogHeader,
@@ -340,7 +340,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // Home view — only CB cards + IELTS
+  // House view — only CB cards + IELTS
   return (
     <SidebarLayout>
       {premiumDialog}

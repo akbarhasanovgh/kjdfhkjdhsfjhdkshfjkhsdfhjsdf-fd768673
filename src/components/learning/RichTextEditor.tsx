@@ -3,7 +3,7 @@ import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { CaretDown, Palette, TextT } from "@phosphor-icons/react";
+import { CaretDown, List, Palette, Quotes, TextBolder, TextHOne, TextHTwo, TextItalic, TextT, TextUnderline, ToggleLeft } from "@phosphor-icons/react";
 
 interface RichTextEditorProps {
   value: string;
@@ -167,7 +167,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('bold')}
           title="Bold (Ctrl+B)"
         >
-          <Bold className="h-4 w-4" />
+          <TextBolder className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -176,7 +176,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('italic')}
           title="Italic (Ctrl+I)"
         >
-          <Italic className="h-4 w-4" />
+          <TextItalic className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -185,7 +185,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => execCommand('underline')}
           title="Underline (Ctrl+U)"
         >
-          <Underline className="h-4 w-4" />
+          <TextUnderline className="h-4 w-4" />
         </Button>
 
         <Separator orientation="vertical" className="h-6 mx-1" />
@@ -197,7 +197,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => handleHeading(1)}
           title="Heading 1"
         >
-          <Heading1 className="h-4 w-4" />
+          <TextHOne className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
@@ -206,7 +206,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => handleHeading(2)}
           title="Heading 2"
         >
-          <Heading2 className="h-4 w-4" />
+          <TextHTwo className="h-4 w-4" />
         </Button>
 
         <Separator orientation="vertical" className="h-6 mx-1" />
@@ -227,7 +227,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={handleQuote}
           title="Quote"
         >
-          <Quote className="h-4 w-4" />
+          <Quotes className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"

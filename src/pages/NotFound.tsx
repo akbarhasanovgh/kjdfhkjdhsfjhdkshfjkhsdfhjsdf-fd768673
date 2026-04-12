@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 import edupathLogo from "@/assets/edupath-logo.png";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft, House } from "@phosphor-icons/react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -51,7 +51,7 @@ const NotFound = () => {
         >
           <Button asChild size="lg">
             <Link to="/explore">
-              <Home className="w-5 h-5 mr-2" />
+              <House className="w-5 h-5 mr-2" />
               Bosh sahifa
             </Link>
           </Button>

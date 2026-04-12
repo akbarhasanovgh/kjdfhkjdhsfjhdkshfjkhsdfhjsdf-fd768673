@@ -84,9 +84,9 @@ USLUB: Ishchan lekin amaliy bo'l. Aniq misollar ishlat.`;
     navigate("/advisor", { state: { initialMessage: userVisibleMessage, hiddenContext: hiddenSystemContext } });
   };
 
-  const getIcon = (iconName: string | null): LucideIcon => {
+  const getIcon = (iconName: string | null): React.ElementType => {
     if (!iconName) return Lightbulb;
-    const IconComponent = (Icons as unknown as Record<string, LucideIcon>)[iconName];
+    const IconComponent = (Icons as unknown as Record<string, React.ElementType>)[iconName];
     return IconComponent || Lightbulb;
   };
 

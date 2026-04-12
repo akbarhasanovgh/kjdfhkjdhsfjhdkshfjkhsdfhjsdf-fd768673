@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 
 import { ComponentType } from 'react';
-import { ArrowSquareOut, ArrowsOut, Calculator, ChartLine } from "@phosphor-icons/react";
+import { ArrowSquareOut, ArrowsOut, Calculator, ChartLine, Polygon } from "@phosphor-icons/react";
 
 interface DesmosMode {
   id: string;
@@ -16,7 +16,7 @@ const MODES: DesmosMode[] = [
   { id: 'graphing', label: 'Graphing', url: 'https://www.desmos.com/calculator', icon: ChartLine, desc: 'Funksiyalar grafigi' },
   { id: 'scientific', label: 'Scientific', url: 'https://www.desmos.com/scientific', icon: Calculator, desc: 'Ilmiy kalkulyator' },
   { id: 'fourfunction', label: 'Basic', url: 'https://www.desmos.com/fourfunction', icon: Calculator, desc: 'Oddiy kalkulyator' },
-  { id: 'geometry', label: 'Geometry', url: 'https://www.desmos.com/geometry', icon: Shapes, desc: 'Geometriya chizish' },
+  { id: 'geometry', label: 'Geometry', url: 'https://www.desmos.com/geometry', icon: Polygon, desc: 'Geometriya chizish' },
 ];
 
 export function DesmosWidget({ widgetId }: { widgetId: string }) {

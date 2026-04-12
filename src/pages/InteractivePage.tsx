@@ -5,13 +5,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { CaretRight, GameController, Lightning, Trophy, Users } from "@phosphor-icons/react";
+import { CaretRight, GameController, Lightning, Sword, Trophy, Users } from "@phosphor-icons/react";
 
 const activities = [
   {
     title: "SAT Bellashuv",
     description: "1v1 yoki yakka mashq — SAT bilimingizni sinab ko'ring",
-    icon: Swords,
+    icon: Sword,
     to: "/interactive/battle",
   },
 ];
