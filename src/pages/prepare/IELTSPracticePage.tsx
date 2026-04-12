@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { useIELTSTests, useIELTSTestAttempts } from "@/hooks/useIELTSTests";
 import { useQuery } from "@tanstack/react-query";
@@ -11,8 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft, BookOpen, Headphones, PenLine, Mic,
   ChevronRight, Monitor, FileText, GraduationCap,
-  Play, Target, Sparkles, Clock, Trophy
+  Play, Target, Sparkles, Clock, Trophy, LayoutDashboard
 } from "lucide-react";
+import { useBoardStore } from "@/stores/boardStore";
+import { Button } from "@/components/ui/button";
 
 type TabMode = "practice" | "learn";
 
