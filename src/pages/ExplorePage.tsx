@@ -5,7 +5,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Building2, Award, Lightbulb, Compass } from "lucide-react";
+import { Buildings, Trophy, Lightbulb, Compass } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 // Lazy-load tab content to keep bundle efficient
@@ -17,8 +17,8 @@ const ExtracurricularsTab = lazy(() => import("@/components/explore/Extracurricu
 type ExploreTab = "universities" | "scholarships" | "extracurriculars";
 
 const tabConfig = [
-  { id: "universities" as const, label: "Universitetlar", icon: Building2 },
-  { id: "scholarships" as const, label: "Grantlar", icon: Award },
+  { id: "universities" as const, label: "Universitetlar", icon: Buildings },
+  { id: "scholarships" as const, label: "Grantlar", icon: Trophy },
   { id: "extracurriculars" as const, label: "Faoliyatlar", icon: Lightbulb },
 ];
 

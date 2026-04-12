@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { LogOut, Sun, Moon } from "lucide-react";
+import { SignOut, Sun, Moon } from "@phosphor-icons/react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import edupathLogo from "@/assets/edupath-logo.png";
@@ -78,7 +78,7 @@ export function Header() {
                 onClick={signOut} 
                 className="h-10 w-10 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
               >
-                <LogOut className="w-5 h-5" />
+                <SignOut className="w-5 h-5" />
               </Button>
             </>
           ) : (
@@ -129,7 +129,7 @@ export function Header() {
               onClick={signOut} 
               className="h-9 w-9 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
             >
-              <LogOut className="w-4.5 h-4.5" />
+              <SignOut className="w-4.5 h-4.5" />
             </Button>
           ) : (
             <Link to="/auth?mode=signup">

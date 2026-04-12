@@ -19,17 +19,17 @@ import {
   PlayCircle, 
   BookOpen, 
   Crown, 
-  Sparkles, 
+  Sparkle, 
   Code, 
-  MessageSquare, 
-  NotebookPen,
+  ChatCircle, 
+  NotePencil,
   ArrowRight,
-  ArrowUpRight,
-  TrendingUp,
-  Zap,
-  LayoutDashboard,
-  Loader2
-} from "lucide-react";
+  ArrowSquareUpRight,
+  TrendUp,
+  Lightning,
+  SquaresFour,
+  SpinnerGap
+} from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ export default function Dashboard() {
       <Layout>
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 animate-spin" />
+            <SpinnerGap className="w-10 h-10 animate-spin" />
             <span className="text-muted-foreground text-sm uppercase tracking-wide font-bold">Yuklanmoqda...</span>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function Dashboard() {
   const getTierBadge = () => {
     if (tier === "elite") return (
       <Badge className="bg-coral text-white font-bold uppercase border-2 border-foreground">
-        <Sparkles className="w-3 h-3 mr-1" /> Elite
+        <Sparkle className="w-3 h-3 mr-1" /> Elite
       </Badge>
     );
     if (tier === "premium") return (
@@ -97,7 +97,7 @@ export default function Dashboard() {
     );
     return (
       <Badge className="bg-secondary font-bold uppercase border-2 border-foreground">
-        <Zap className="w-3 h-3 mr-1" /> Free
+        <Lightning className="w-3 h-3 mr-1" /> Free
       </Badge>
     );
   };
@@ -123,7 +123,7 @@ export default function Dashboard() {
             >
               <div className="flex items-start gap-3 sm:gap-4 md:gap-6">
                 <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-foreground border-2 border-foreground flex items-center justify-center shrink-0">
-                  <LayoutDashboard className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
+                  <SquaresFour className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 text-blue-brand" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
@@ -165,7 +165,7 @@ export default function Dashboard() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs sm:text-sm uppercase tracking-wide truncate">{action.label}</span>
-                        <ArrowUpRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1" />
+                        <ArrowSquareUpRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 ml-1" />
                       </div>
                     </div>
                   </Link>
