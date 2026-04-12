@@ -182,7 +182,7 @@ function LessonsList({
   };
 
   // Fetch courses for this section (SAT or AP)
-  const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : null;
+  const courseCategory = examType === "sat" ? "SAT Prep" : examType === "ap" ? "AP Prep" : examType === "ielts" ? "IELTS Prep" : null;
   const { data: courses } = useQuery({
     queryKey: ["prep-section-courses", courseCategory, categoryName],
     queryFn: async () => {
@@ -445,7 +445,7 @@ function LessonsList({
       )}
 
       {/* SAT Courses for this section */}
-      {(examType === "sat" || examType === "ap") && filteredCourses && filteredCourses.length > 0 && (
+      {filteredCourses && filteredCourses.length > 0 && (
         <div>
           <div className="border-2 border-foreground p-4 mb-4">
             <div className="flex items-center gap-3">
