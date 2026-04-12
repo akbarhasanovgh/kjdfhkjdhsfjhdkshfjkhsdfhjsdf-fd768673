@@ -1,5 +1,6 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { useBoardStore } from "@/stores/boardStore";
 import { useExamCategories, usePrepLessons, useUserPrepProgress } from "@/hooks/usePrep";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
