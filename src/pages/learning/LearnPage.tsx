@@ -4,7 +4,8 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles, BookOpen, Presentation, Play, Flame } from "lucide-react";
+import { GraduationCap, CaretRight, Sparkle, BookOpen, ProjectorScreen, PlayCircle, Fire } from "@phosphor-icons/react";
+import { ClipboardCheck, Notebook } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
