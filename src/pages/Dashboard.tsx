@@ -205,8 +205,8 @@ export default function Dashboard() {
                   {/* Usage Items */}
                   <div className="space-y-4">
                     {[
-                      { icon: MessageSquare, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
-                      { icon: NotebookPen, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
+                      { icon: ChatCircle, label: "AI So'rovlar", used: limits.ai_requests.used, max: limits.ai_requests.max, color: "bg-coral" },
+                      { icon: NotePencil, label: "Eslatmalar", used: limits.notes_created.used, max: limits.notes_created.max, color: "bg-blue-brand" },
                     ].map((item) => (
                       <div key={item.label} className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
