@@ -244,15 +244,10 @@ export default function CoursesPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
-                </div>
-              </div>
-              <h1 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
+              <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-2 sm:mb-3">
                 Kurslar
               </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base">
+              <p className="text-white/80 max-w-xl text-base sm:text-lg lg:text-xl">
                 YouTube playlistlardan tuzilgan bepul video darslar
               </p>
             </motion.div>
