@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
 import { useIELTSTests, useIELTSTestAttempts } from "@/hooks/useIELTSTests";
 import { useQuery } from "@tanstack/react-query";
@@ -11,8 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft, BookOpen, Headphones, PenLine, Mic,
   ChevronRight, Monitor, FileText, GraduationCap,
-  Play, Target, Sparkles, Clock, Trophy
+  Play, Target, Sparkles, Clock, Trophy, LayoutDashboard
 } from "lucide-react";
+import { useBoardStore } from "@/stores/boardStore";
+import { Button } from "@/components/ui/button";
 
 type TabMode = "practice" | "learn";
 
@@ -350,6 +352,15 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
   const Icon = section.icon;
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const createBoard = useBoardStore(s => s.createBoard);
+
+  const openInDoska = (course: any) => {
+    const boardId = createBoard(course.title || "Yangi doska");
+    useBoardStore.getState().setActiveBoard(boardId);
+    useBoardStore.getState().addWidget('course', { courseId: course.id });
+    navigate(`/learning/board/${boardId}`);
+  };
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["ielts-courses"],
@@ -399,13 +410,23 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <button
-          onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
-          className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground mb-4 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Orqaga
-        </button>
+        <div className="flex items-center justify-between mb-4">
+          <button
+            onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Orqaga
+          </button>
+          <Button
+            size="sm"
+            onClick={() => openInDoska(selectedCourse)}
+            className="gap-2 text-xs font-bold uppercase tracking-wide"
+          >
+            <LayoutDashboard className="w-3.5 h-3.5" />
+            Doskada ochish
+          </Button>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Video Player */}
