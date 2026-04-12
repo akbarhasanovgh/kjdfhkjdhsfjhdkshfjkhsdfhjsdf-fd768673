@@ -96,30 +96,23 @@ export default function IELTSPracticePage() {
     <Layout>
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <div className="bg-foreground text-background">
+        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
           <div className="container mx-auto px-4 py-6 sm:py-8">
             <Link
               to="/prepare"
-              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide opacity-70 hover:opacity-100 mb-4 transition-opacity"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-white/70 hover:text-white mb-4 transition-opacity"
             >
               <ArrowLeft className="w-4 h-4" />
               Barcha imtihonlar
             </Link>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-background/20 border border-background/30 flex items-center justify-center">
-                <Monitor className="w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-                  IELTS Tayyorgarlik
-                </h1>
-                <p className="text-sm opacity-70">
-                  Cambridge uslubida mashq qiling va strategiyalarni o'rganing
-                </p>
-              </div>
-            </div>
+            <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-2">
+              IELTS Tayyorgarlik
+            </h1>
+            <p className="text-white/80 text-base sm:text-lg lg:text-xl max-w-xl">
+              Cambridge uslubida mashq qiling va strategiyalarni o'rganing
+            </p>
 
-            <div className="flex flex-wrap gap-4 mt-5 text-xs font-bold opacity-60">
+            <div className="flex flex-wrap gap-4 mt-5 text-xs font-bold text-white/60">
               <div className="flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" />
                 <span>Cambridge uslubida</span>
