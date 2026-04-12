@@ -104,7 +104,7 @@ export function AppSidebar() {
                 active ? "bg-background/20" : "bg-secondary group-hover/item:bg-foreground/5",
                 "border border-foreground/10"
               )}>
-                <item.icon className="h-4 w-4 shrink-0" />
+                <item.icon className="h-4 w-4 shrink-0" weight="bold" />
               </div>
               
               {!collapsed && (
