@@ -222,7 +222,7 @@ export default function Advisor() {
             >
               <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-white flex items-center justify-center shrink-0">
-                  <Bot className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-accent" />
+                  <Robot className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-accent" />
                 </div>
                 <div className="min-w-0">
                   <h1 className="text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight truncate">
@@ -246,7 +246,7 @@ export default function Advisor() {
                 className="text-center py-10 sm:py-16 md:py-24 px-2"
               >
                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                  <Bot className="w-8 h-8 sm:w-10 sm:h-10 opacity-50" />
+                  <Robot className="w-8 h-8 sm:w-10 sm:h-10 opacity-50" />
                 </div>
                 <h2 className="text-base sm:text-xl font-bold uppercase tracking-tight mb-2">
                   {t("advisor.emptyState")}
@@ -271,7 +271,7 @@ export default function Advisor() {
                       }}
                       className="text-xs justify-start sm:justify-center"
                     >
-                      <Sparkles className="h-3 w-3 mr-1 shrink-0" />
+                      <Sparkle className="h-3 w-3 mr-1 shrink-0" />
                       <span className="truncate">{t(`advisor.quickPrompts.${key}`, fallback)}</span>
                     </Button>
                   ))}
@@ -312,7 +312,7 @@ export default function Advisor() {
                     >
                       {savedMessages.has(i) ? (
                         <div className="flex items-center gap-1 text-[10px] sm:text-xs bg-accent text-accent-foreground px-2 sm:px-3 py-1 sm:py-1.5 font-bold uppercase tracking-wide">
-                          <Bookmark className="h-3 w-3 fill-current" />
+                          <BookmarkSimple className="h-3 w-3 fill-current" />
                           Saqlandi
                         </div>
                       ) : (
@@ -324,7 +324,7 @@ export default function Advisor() {
                           disabled={createNotebook.isPending}
                         >
                           {!isPremium && <Lock className="h-3 w-3" />}
-                          <Bookmark className="h-3 w-3" />
+                          <BookmarkSimple className="h-3 w-3" />
                           {isPremium ? "Saqlash" : "Premium"}
                         </Button>
                       )}
@@ -336,7 +336,7 @@ export default function Advisor() {
             
             {isLoading && messages[messages.length - 1]?.role === "user" && (
               <div className="flex items-center gap-3 p-3 sm:p-4 bg-secondary border-2 border-foreground/20 mr-4 sm:mr-8 md:mr-16">
-                <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin shrink-0" /> 
+                <SpinnerGap className="w-4 h-4 sm:w-5 sm:h-5 animate-spin shrink-0" /> 
                 <span className="text-sm font-medium">{t("advisor.thinking")}</span>
               </div>
             )}
@@ -358,7 +358,7 @@ export default function Advisor() {
                   <Button asChild size="sm">
                     <Link to="/pricing">
                       {t("advisor.upgradeForMore")}
-                      <ArrowUpRight className="h-4 w-4 ml-2" />
+                      <ArrowSquareUpRight className="h-4 w-4 ml-2" />
                     </Link>
                   </Button>
                 </CardContent>
@@ -378,7 +378,7 @@ export default function Advisor() {
                   size="icon" 
                   className="h-11 w-11 sm:h-12 sm:w-12 shrink-0"
                 >
-                  <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <PaperPlaneRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Button>
               </form>
             )}

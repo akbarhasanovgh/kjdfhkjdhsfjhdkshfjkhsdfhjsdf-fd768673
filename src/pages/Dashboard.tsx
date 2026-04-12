@@ -25,7 +25,7 @@ import {
   NotePencil,
   ArrowRight,
   ArrowSquareUpRight,
-  TrendingUp,
+  TrendUp,
   Lightning,
   SquaresFour,
   SpinnerGap
