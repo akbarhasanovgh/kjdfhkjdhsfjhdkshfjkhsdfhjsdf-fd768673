@@ -1,0 +1,305 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
+
+export interface VocabSet {
+  id: string;
+  name: string;
+  exam_type: string;
+  category: string;
+  description: string | null;
+  word_count: number;
+  is_active: boolean;
+  order_index: number;
+}
+
+export interface VocabWord {
+  id: string;
+  set_id: string;
+  word: string;
+  definition: string;
+  uzbek_translation: string | null;
+  example_sentence: string | null;
+  part_of_speech: string | null;
+  pronunciation: string | null;
+  difficulty: string;
+  order_index: number;
+}
+
+export interface UserVocabWord {
+  id: string;
+  user_id: string;
+  word: string;
+  definition: string | null;
+  uzbek_translation: string | null;
+  example_sentence: string | null;
+  part_of_speech: string | null;
+  pronunciation: string | null;
+  audio_url: string | null;
+  source: string;
+  source_context: string | null;
+  exam_type: string | null;
+  difficulty: string | null;
+  is_learned: boolean;
+  created_at: string;
+}
+
+export interface UserVocabProgress {
+  id: string;
+  user_id: string;
+  user_vocab_word_id: string | null;
+  vocab_word_id: string | null;
+  ease_factor: number;
+  interval_days: number;
+  repetitions: number;
+  next_review_at: string;
+  times_reviewed: number;
+  times_correct: number;
+  last_reviewed_at: string | null;
+}
+
+// Fetch vocab sets
+export function useVocabSets(examType?: string) {
+  return useQuery({
+    queryKey: ["vocab-sets", examType],
+    queryFn: async () => {
+      let query = supabase
+        .from("vocab_sets")
+        .select("*")
+        .eq("is_active", true)
+        .order("order_index");
+
+      if (examType) {
+        query = query.eq("exam_type", examType);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data as VocabSet[];
+    },
+  });
+}
+
+// Fetch words in a set
+export function useVocabWords(setId?: string) {
+  return useQuery({
+    queryKey: ["vocab-words", setId],
+    queryFn: async () => {
+      if (!setId) return [];
+      const { data, error } = await supabase
+        .from("vocab_words")
+        .select("*")
+        .eq("set_id", setId)
+        .order("order_index");
+
+      if (error) throw error;
+      return data as VocabWord[];
+    },
+    enabled: !!setId,
+  });
+}
+
+// Fetch user's saved words
+export function useUserVocabWords() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["user-vocab-words", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase
+        .from("user_vocab_words")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as UserVocabWord[];
+    },
+    enabled: !!user,
+  });
+}
+
+// Save a word (from test or manual)
+export function useSaveVocabWord() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (word: {
+      word: string;
+      definition?: string;
+      uzbek_translation?: string;
+      example_sentence?: string;
+      part_of_speech?: string;
+      pronunciation?: string;
+      audio_url?: string;
+      source?: string;
+      source_context?: string;
+      exam_type?: string;
+      difficulty?: string;
+    }) => {
+      if (!user) throw new Error("Not authenticated");
+
+      // Check if word already exists
+      const { data: existing } = await supabase
+        .from("user_vocab_words")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("word", word.word.toLowerCase().trim())
+        .maybeSingle();
+
+      if (existing) {
+        throw new Error("Bu so'z allaqachon saqlangan");
+      }
+
+      const { data, error } = await supabase
+        .from("user_vocab_words")
+        .insert({
+          user_id: user.id,
+          word: word.word.toLowerCase().trim(),
+          definition: word.definition || null,
+          uzbek_translation: word.uzbek_translation || null,
+          example_sentence: word.example_sentence || null,
+          part_of_speech: word.part_of_speech || null,
+          pronunciation: word.pronunciation || null,
+          audio_url: word.audio_url || null,
+          source: word.source || "manual",
+          source_context: word.source_context || null,
+          exam_type: word.exam_type || null,
+          difficulty: word.difficulty || "medium",
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      toast.success("So'z saqlandi!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+}
+
+// Delete a saved word
+export function useDeleteVocabWord() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (wordId: string) => {
+      const { error } = await supabase
+        .from("user_vocab_words")
+        .delete()
+        .eq("id", wordId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      toast.success("So'z o'chirildi");
+    },
+  });
+}
+
+// Toggle learned status
+export function useToggleLearnedWord() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ wordId, isLearned }: { wordId: string; isLearned: boolean }) => {
+      const { error } = await supabase
+        .from("user_vocab_words")
+        .update({ is_learned: isLearned })
+        .eq("id", wordId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+    },
+  });
+}
+
+// Dictionary API lookup
+export async function lookupWord(word: string): Promise<{
+  definition: string;
+  part_of_speech: string;
+  example: string;
+  pronunciation: string;
+  audio_url: string;
+} | null> {
+  try {
+    const res = await fetch(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.trim().toLowerCase())}`
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const entry = data[0];
+    if (!entry) return null;
+
+    const meaning = entry.meanings?.[0];
+    const def = meaning?.definitions?.[0];
+    const phonetic = entry.phonetics?.find((p: any) => p.text)?.text || "";
+    const audio = entry.phonetics?.find((p: any) => p.audio)?.audio || "";
+
+    return {
+      definition: def?.definition || "",
+      part_of_speech: meaning?.partOfSpeech || "",
+      example: def?.example || "",
+      pronunciation: phonetic,
+      audio_url: audio,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Simple translation via MyMemory API (free, no key needed)
+export async function translateToUzbek(word: string): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|uz`
+    );
+    if (!res.ok) return "";
+    const data = await res.json();
+    return data?.responseData?.translatedText || "";
+  } catch {
+    return "";
+  }
+}
+
+// SRS algorithm (SM-2 based)
+export function calculateSRS(
+  quality: number, // 0-5 rating
+  currentEase: number,
+  currentInterval: number,
+  currentReps: number
+) {
+  let ease = currentEase;
+  let interval = currentInterval;
+  let reps = currentReps;
+
+  if (quality >= 3) {
+    // Correct
+    if (reps === 0) interval = 1;
+    else if (reps === 1) interval = 6;
+    else interval = Math.round(currentInterval * ease);
+    reps += 1;
+  } else {
+    // Incorrect - reset
+    reps = 0;
+    interval = 1;
+  }
+
+  // Update ease factor (minimum 1.3)
+  ease = Math.max(1.3, ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+
+  const nextReview = new Date();
+  nextReview.setDate(nextReview.getDate() + interval);
+
+  return { ease, interval, reps, nextReview };
+}
