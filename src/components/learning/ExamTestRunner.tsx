@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,10 @@ import {
   XCircle,
   RotateCcw,
   BookOpen,
+  Highlighter,
 } from "lucide-react";
+import { WordSavePopup } from "./WordSavePopup";
+import { TextHighlighter } from "./TextHighlighter";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
@@ -43,7 +46,8 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
-
+  const [highlightMode, setHighlightMode] = useState(false);
+  const passageRef = useRef<HTMLDivElement>(null);
   const { mutate: saveResult, isPending } = useSaveMockTestResult();
 
   const currentQuestion = questions[currentIndex];
@@ -220,6 +224,22 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               </Badge>
               <span className="text-sm font-medium hidden sm:block truncate">{passage.title}</span>
             </div>
+            <div className="flex items-center gap-1">
+              {passage.exam_type !== "ielts_writing" && (
+                <Button
+                  variant={highlightMode ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setHighlightMode(!highlightMode)}
+                  title="Highlight text"
+                  className="gap-1.5"
+                >
+                  <Highlighter className="h-4 w-4" />
+                  <span className="hidden sm:inline text-xs">
+                    {highlightMode ? "ON" : "Highlight"}
+                  </span>
+                </Button>
+              )}
+            </div>
           </div>
           <Progress value={((currentIndex + 1) / totalQuestions) * 100} className="mt-2 h-1" />
         </div>
@@ -242,10 +262,21 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
                   <Badge variant="secondary">{passage.vocabulary_level}</Badge>
                 </div>
               </CardHeader>
-              <CardContent className="flex-1">
+              <CardContent className="flex-1 relative">
                 <ScrollArea className="h-[300px] lg:h-[500px]">
-                  <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                    {passage.passage_text}
+                  <div className="relative pr-4">
+                    <TextHighlighter
+                      text={passage.passage_text}
+                      enabled={highlightMode}
+                      className="text-sm leading-relaxed"
+                      passageRef={passageRef}
+                    />
+                    <WordSavePopup
+                      containerRef={passageRef}
+                      source="sat_test"
+                      sourceContext={passage.title}
+                      examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
+                    />
                   </div>
                 </ScrollArea>
               </CardContent>
