@@ -224,6 +224,22 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               </Badge>
               <span className="text-sm font-medium hidden sm:block truncate">{passage.title}</span>
             </div>
+            <div className="flex items-center gap-1">
+              {passage.exam_type !== "ielts_writing" && (
+                <Button
+                  variant={highlightMode ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setHighlightMode(!highlightMode)}
+                  title="Highlight text"
+                  className="gap-1.5"
+                >
+                  <Highlighter className="h-4 w-4" />
+                  <span className="hidden sm:inline text-xs">
+                    {highlightMode ? "ON" : "Highlight"}
+                  </span>
+                </Button>
+              )}
+            </div>
           </div>
           <Progress value={((currentIndex + 1) / totalQuestions) * 100} className="mt-2 h-1" />
         </div>
