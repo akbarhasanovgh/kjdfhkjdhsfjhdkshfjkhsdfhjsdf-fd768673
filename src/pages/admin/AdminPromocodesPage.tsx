@@ -225,7 +225,7 @@ export default function AdminPromocodesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Code</TableHead>
-                    <TableHead>Tier</TableHead>
+                    <TableHead>Type</TableHead>
                     <TableHead>Activations</TableHead>
                     <TableHead>Duration</TableHead>
                     <TableHead>Expires</TableHead>
