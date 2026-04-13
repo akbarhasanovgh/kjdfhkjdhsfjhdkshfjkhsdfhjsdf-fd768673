@@ -262,10 +262,21 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
                   <Badge variant="secondary">{passage.vocabulary_level}</Badge>
                 </div>
               </CardHeader>
-              <CardContent className="flex-1">
+              <CardContent className="flex-1 relative">
                 <ScrollArea className="h-[300px] lg:h-[500px]">
-                  <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
-                    {passage.passage_text}
+                  <div className="relative pr-4">
+                    <TextHighlighter
+                      text={passage.passage_text}
+                      enabled={highlightMode}
+                      className="text-sm leading-relaxed"
+                      passageRef={passageRef}
+                    />
+                    <WordSavePopup
+                      containerRef={passageRef}
+                      source="sat_test"
+                      sourceContext={passage.title}
+                      examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
+                    />
                   </div>
                 </ScrollArea>
               </CardContent>
