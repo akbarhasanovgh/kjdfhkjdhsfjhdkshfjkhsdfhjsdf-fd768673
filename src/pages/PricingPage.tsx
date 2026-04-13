@@ -25,16 +25,16 @@ function useUserPromoDiscount() {
       // Check if user has activated any promocode
       const { data: activations } = await supabase
         .from("promocode_activations")
-        .select("promocode_id, promocodes(code, tier)")
+        .select("promocode_id, promocodes(code, tier, discount_percent)")
         .eq("user_id", user.id);
       
       if (!activations || activations.length === 0) return null;
       
-      // Check if any activated promo gives a discount (like EDU50 = 50%)
+      // Check if any activated promo has a discount_percent
       for (const activation of activations) {
         const promo = activation.promocodes as any;
-        if (promo?.code === "EDU50") {
-          return { discount: 50, code: "EDU50" };
+        if (promo && promo.discount_percent > 0) {
+          return { discount: promo.discount_percent, code: promo.code };
         }
       }
       

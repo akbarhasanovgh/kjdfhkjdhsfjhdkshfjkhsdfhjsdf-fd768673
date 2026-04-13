@@ -23,7 +23,11 @@ export function PromocodeInput() {
     const result = await activatePromocode.mutateAsync(code);
     if (result.success) {
       setShowSuccess(true);
-      setActivatedTier(result.tier || null);
+      if (result.type === 'discount') {
+        setActivatedTier(`${result.discount_percent}% chegirma`);
+      } else {
+        setActivatedTier(result.tier || null);
+      }
       setCode("");
       setTimeout(() => {
         setShowSuccess(false);
@@ -77,10 +81,10 @@ export function PromocodeInput() {
                   <Check className="h-8 w-8 text-white" />
                 </div>
                 <p className="font-bold text-lg uppercase mb-2">
-                  {activatedTier?.toUpperCase()} faollashtirildi!
+                  {activatedTier} faollashtirildi!
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Obunangiz muvaffaqiyatli yangilandi
+                  Promokod muvaffaqiyatli qo'llanildi
                 </p>
               </motion.div>
             ) : (

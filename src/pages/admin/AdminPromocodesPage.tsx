@@ -52,6 +52,8 @@ export default function AdminPromocodesPage() {
   const [formData, setFormData] = useState({
     code: "",
     tier: "premium" as "premium" | "elite",
+    promo_type: "discount" as "discount" | "subscription",
+    discount_percent: "50",
     max_activations: "",
     duration_days: "30",
     is_active: true,
@@ -62,6 +64,8 @@ export default function AdminPromocodesPage() {
     setFormData({
       code: "",
       tier: "premium",
+      promo_type: "discount",
+      discount_percent: "50",
       max_activations: "",
       duration_days: "30",
       is_active: true,
@@ -80,6 +84,8 @@ export default function AdminPromocodesPage() {
     setFormData({
       code: promocode.code,
       tier: promocode.tier,
+      promo_type: (promocode as any).discount_percent > 0 ? "discount" : "subscription",
+      discount_percent: ((promocode as any).discount_percent || 0).toString(),
       max_activations: promocode.max_activations?.toString() || "",
       duration_days: promocode.duration_days.toString(),
       is_active: promocode.is_active,
@@ -91,9 +97,10 @@ export default function AdminPromocodesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data = {
+    const data: any = {
       code: formData.code,
       tier: formData.tier,
+      discount_percent: formData.promo_type === "discount" ? parseInt(formData.discount_percent) : 0,
       max_activations: formData.max_activations ? parseInt(formData.max_activations) : null,
       duration_days: parseInt(formData.duration_days),
       is_active: formData.is_active,
@@ -218,7 +225,7 @@ export default function AdminPromocodesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Code</TableHead>
-                    <TableHead>Tier</TableHead>
+                    <TableHead>Type</TableHead>
                     <TableHead>Activations</TableHead>
                     <TableHead>Duration</TableHead>
                     <TableHead>Expires</TableHead>
@@ -249,16 +256,22 @@ export default function AdminPromocodesPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={promocode.tier === "elite" ? "default" : "secondary"}
-                          className={
-                            promocode.tier === "elite"
-                              ? "bg-coral text-white"
-                              : "bg-blue-brand text-white"
-                          }
-                        >
-                          {promocode.tier.toUpperCase()}
-                        </Badge>
+                        {(promocode as any).discount_percent > 0 ? (
+                          <Badge className="bg-green-brand text-white">
+                            {(promocode as any).discount_percent}% CHEGIRMA
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant={promocode.tier === "elite" ? "default" : "secondary"}
+                            className={
+                              promocode.tier === "elite"
+                                ? "bg-coral text-white"
+                                : "bg-blue-brand text-white"
+                            }
+                          >
+                            {promocode.tier.toUpperCase()}
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell>
                         <span className="font-medium">{promocode.current_activations}</span>
@@ -333,22 +346,58 @@ export default function AdminPromocodesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="tier">Subscription Tier</Label>
+              <Label>Promocode Type</Label>
               <Select
-                value={formData.tier}
-                onValueChange={(value: "premium" | "elite") =>
-                  setFormData((prev) => ({ ...prev, tier: value }))
+                value={formData.promo_type}
+                onValueChange={(value: "discount" | "subscription") =>
+                  setFormData((prev) => ({ ...prev, promo_type: value }))
                 }
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="premium">Premium</SelectItem>
-                  <SelectItem value="elite">Elite</SelectItem>
+                  <SelectItem value="discount">Discount (% off pricing)</SelectItem>
+                  <SelectItem value="subscription">Subscription (grant tier)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+
+            {formData.promo_type === "discount" ? (
+              <div className="space-y-2">
+                <Label htmlFor="discount_percent">Discount Percent</Label>
+                <Input
+                  id="discount_percent"
+                  type="number"
+                  value={formData.discount_percent}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, discount_percent: e.target.value }))
+                  }
+                  required
+                  min="1"
+                  max="100"
+                  placeholder="50"
+                />
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label htmlFor="tier">Subscription Tier</Label>
+                <Select
+                  value={formData.tier}
+                  onValueChange={(value: "premium" | "elite") =>
+                    setFormData((prev) => ({ ...prev, tier: value }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="premium">Premium</SelectItem>
+                    <SelectItem value="elite">Elite</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
