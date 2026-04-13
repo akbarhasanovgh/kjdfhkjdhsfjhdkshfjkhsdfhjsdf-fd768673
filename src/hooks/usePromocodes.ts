@@ -34,12 +34,17 @@ export function useActivatePromocode() {
       });
       
       if (error) throw error;
-      return data as { success: boolean; error?: string; tier?: string; expires_at?: string };
+      return data as { success: boolean; error?: string; type?: string; tier?: string; discount_percent?: number; expires_at?: string };
     },
     onSuccess: (data) => {
       if (data.success) {
-        toast.success(`Successfully activated ${data.tier?.toUpperCase()} subscription!`);
+        if (data.type === 'discount') {
+          toast.success(`${data.discount_percent}% chegirma faollashtirildi!`);
+        } else {
+          toast.success(`${data.tier?.toUpperCase()} obuna faollashtirildi!`);
+        }
         queryClient.invalidateQueries({ queryKey: ["subscription"] });
+        queryClient.invalidateQueries({ queryKey: ["user-promo-discount"] });
       } else {
         toast.error(data.error || "Failed to activate promocode");
       }
