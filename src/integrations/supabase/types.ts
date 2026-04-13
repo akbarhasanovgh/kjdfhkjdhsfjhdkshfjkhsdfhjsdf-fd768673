@@ -1555,6 +1555,7 @@ export type Database = {
           code: string
           created_at: string
           current_activations: number | null
+          discount_percent: number | null
           duration_days: number | null
           expires_at: string | null
           id: string
@@ -1567,6 +1568,7 @@ export type Database = {
           code: string
           created_at?: string
           current_activations?: number | null
+          discount_percent?: number | null
           duration_days?: number | null
           expires_at?: string | null
           id?: string
@@ -1579,6 +1581,7 @@ export type Database = {
           code?: string
           created_at?: string
           current_activations?: number | null
+          discount_percent?: number | null
           duration_days?: number | null
           expires_at?: string | null
           id?: string
