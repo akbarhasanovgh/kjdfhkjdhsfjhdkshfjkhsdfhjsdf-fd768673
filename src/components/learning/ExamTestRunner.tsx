@@ -46,7 +46,8 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
-
+  const [highlightMode, setHighlightMode] = useState(false);
+  const passageRef = useRef<HTMLDivElement>(null);
   const { mutate: saveResult, isPending } = useSaveMockTestResult();
 
   const currentQuestion = questions[currentIndex];
