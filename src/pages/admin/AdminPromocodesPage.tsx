@@ -52,6 +52,8 @@ export default function AdminPromocodesPage() {
   const [formData, setFormData] = useState({
     code: "",
     tier: "premium" as "premium" | "elite",
+    promo_type: "discount" as "discount" | "subscription",
+    discount_percent: "50",
     max_activations: "",
     duration_days: "30",
     is_active: true,
@@ -62,6 +64,8 @@ export default function AdminPromocodesPage() {
     setFormData({
       code: "",
       tier: "premium",
+      promo_type: "discount",
+      discount_percent: "50",
       max_activations: "",
       duration_days: "30",
       is_active: true,
@@ -80,6 +84,8 @@ export default function AdminPromocodesPage() {
     setFormData({
       code: promocode.code,
       tier: promocode.tier,
+      promo_type: (promocode as any).discount_percent > 0 ? "discount" : "subscription",
+      discount_percent: ((promocode as any).discount_percent || 0).toString(),
       max_activations: promocode.max_activations?.toString() || "",
       duration_days: promocode.duration_days.toString(),
       is_active: promocode.is_active,
@@ -91,9 +97,10 @@ export default function AdminPromocodesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data = {
+    const data: any = {
       code: formData.code,
       tier: formData.tier,
+      discount_percent: formData.promo_type === "discount" ? parseInt(formData.discount_percent) : 0,
       max_activations: formData.max_activations ? parseInt(formData.max_activations) : null,
       duration_days: parseInt(formData.duration_days),
       is_active: formData.is_active,
