@@ -19,6 +19,7 @@ import {
   Sparkles,
   MessageCircle,
   Loader2,
+  Highlighter,
 } from "lucide-react";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
@@ -29,6 +30,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
+import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
 import { supabase } from "@/integrations/supabase/client";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
