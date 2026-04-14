@@ -266,10 +266,10 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
                 <ScrollArea className="h-[300px] lg:h-[500px]">
                   <div className="relative pr-4">
                     <TextHighlighter
+                      ref={passageRef}
                       text={passage.passage_text}
                       enabled={highlightMode}
                       className="text-sm leading-relaxed"
-                      passageRef={passageRef}
                     />
                     <WordSavePopup
                       containerRef={passageRef}
