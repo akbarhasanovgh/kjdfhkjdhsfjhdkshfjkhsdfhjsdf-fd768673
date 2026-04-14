@@ -19,6 +19,7 @@ import {
   Sparkles,
   MessageCircle,
   Loader2,
+  Highlighter,
 } from "lucide-react";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
@@ -29,6 +30,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
+import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
 import { supabase } from "@/integrations/supabase/client";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
@@ -115,6 +117,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [showAI, setShowAI] = useState(false);
   const [aiInput, setAiInput] = useState("");
   const [showGrid, setShowGrid] = useState(false);
+  const [highlightMode, setHighlightMode] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const aiChatEndRef = useRef<HTMLDivElement>(null);
 
@@ -438,6 +441,19 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 </Badge>
               )}
               <Button
+                variant={highlightMode ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setHighlightMode((prev) => !prev)}
+                className={cn(
+                  "h-7 px-2 text-[10px] font-bold uppercase gap-1",
+                  highlightMode && "bg-accent text-accent-foreground hover:bg-accent/90"
+                )}
+                title="Highlight"
+              >
+                <Highlighter className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Highlight</span>
+              </Button>
+              <Button
                 variant={marked.has(currentIndex) ? "default" : "ghost"}
                 size="sm"
                 onClick={toggleMark}
@@ -518,13 +534,20 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
-                      <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
+                      <SelectableTextSurface
+                        highlightEnabled={highlightMode}
+                        source={examType === "sat-math" ? "sat_math_test" : "sat_test"}
+                        sourceContext={`${domain} — ${skill}`}
+                        examType="sat"
+                        resetKey={`${current.id}-${currentIndex}`}
+                        className="text-sm leading-relaxed whitespace-pre-wrap pr-4"
+                      >
                         <PassageWithUnderline
                           passage={current.passage_text}
                           question={current.question_text || ""}
                           options={current.options || []}
                         />
-                      </div>
+                      </SelectableTextSurface>
                     </ScrollArea>
                   </CardContent>
                 </Card>

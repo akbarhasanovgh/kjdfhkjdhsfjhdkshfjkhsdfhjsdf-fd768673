@@ -19,6 +19,7 @@ import {
 import { useCBLookup, useCBQuestionsWithProgress, type CBDomain } from "@/hooks/useCollegeBoard";
 import type { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
+import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { cn } from "@/lib/utils";
 
 type Phase = "select" | "loading" | "test" | "results";
@@ -279,11 +280,12 @@ export function SATTestWidget({ widgetId }: { widgetId: string }) {
   // Test runner
   if (phase === "test" && questions.length > 0) {
     return (
-      <MiniQuestionRunner
+      <SkillQuestionRunner
         questions={questions}
         onExit={exitTest}
         domain={domainName}
-        examType={testSection === "math" ? "sat-math" : "sat-rw"}
+        skill={domainName}
+        examType={testSection === "math" ? "sat-math" : "sat"}
       />
     );
   }
