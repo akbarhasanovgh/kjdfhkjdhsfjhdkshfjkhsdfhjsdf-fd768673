@@ -534,13 +534,20 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
-                      <div className="text-sm leading-relaxed whitespace-pre-wrap pr-4">
+                      <SelectableTextSurface
+                        highlightEnabled={highlightMode}
+                        source={examType === "sat-math" ? "sat_math_test" : "sat_test"}
+                        sourceContext={`${domain} — ${skill}`}
+                        examType="sat"
+                        resetKey={`${current.id}-${currentIndex}`}
+                        className="text-sm leading-relaxed whitespace-pre-wrap pr-4"
+                      >
                         <PassageWithUnderline
                           passage={current.passage_text}
                           question={current.question_text || ""}
                           options={current.options || []}
                         />
-                      </div>
+                      </SelectableTextSurface>
                     </ScrollArea>
                   </CardContent>
                 </Card>
