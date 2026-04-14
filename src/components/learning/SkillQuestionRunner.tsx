@@ -441,6 +441,19 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 </Badge>
               )}
               <Button
+                variant={highlightMode ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setHighlightMode((prev) => !prev)}
+                className={cn(
+                  "h-7 px-2 text-[10px] font-bold uppercase gap-1",
+                  highlightMode && "bg-accent text-accent-foreground hover:bg-accent/90"
+                )}
+                title="Highlight"
+              >
+                <Highlighter className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Highlight</span>
+              </Button>
+              <Button
                 variant={marked.has(currentIndex) ? "default" : "ghost"}
                 size="sm"
                 onClick={toggleMark}
