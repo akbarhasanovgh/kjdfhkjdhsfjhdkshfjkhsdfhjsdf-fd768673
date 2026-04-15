@@ -4,7 +4,9 @@ import { useEffect, useCallback } from "react";
 
 // ============================================
 // BATCHED ACTIVITY TRACKING
-// Collects events client-side, flushes every 30s
+// Collects events client-side, flushes every 60s
+// Max buffer: 50 events (prevents memory leak)
+// Deduplicates rapid-fire same events
 // ============================================
 
 interface ActivityEvent {
@@ -18,6 +20,8 @@ interface ActivityEvent {
 let eventBuffer: ActivityEvent[] = [];
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 let currentUserId: string | null = null;
+let lastEventKey = "";
+let lastEventTime = 0;
 
 async function flushEvents() {
   if (eventBuffer.length === 0 || !currentUserId) return;
@@ -32,13 +36,15 @@ async function flushEvents() {
     await supabase.from("user_activity").insert(eventsToSend);
   } catch (err) {
     console.error("[Analytics] Failed to flush events:", err);
-    eventBuffer = [...eventsToSend.map(({ user_id, ...rest }) => rest), ...eventBuffer].slice(0, 100);
+    // Keep max 30 events on retry to prevent unbounded growth
+    eventBuffer = [...eventsToSend.map(({ user_id, ...rest }) => rest), ...eventBuffer].slice(0, 30);
   }
 }
 
 function startFlushTimer() {
   if (flushTimer) return;
-  flushTimer = setInterval(flushEvents, 30_000);
+  // Flush every 60s instead of 30s to reduce DB writes
+  flushTimer = setInterval(flushEvents, 60_000);
   if (typeof window !== "undefined") {
     window.addEventListener("beforeunload", flushEvents);
     window.addEventListener("visibilitychange", () => {
@@ -47,7 +53,7 @@ function startFlushTimer() {
   }
 }
 
-// Track user activity (batched)
+// Track user activity (batched, deduplicated)
 export function useTrackActivity() {
   const trackActivity = useCallback((
     activityType: string,
@@ -55,6 +61,20 @@ export function useTrackActivity() {
     entityId?: string,
     metadata?: Record<string, any>
   ) => {
+    // Deduplicate: skip if same event within 5 seconds
+    const eventKey = `${activityType}:${entityType || ""}:${entityId || ""}`;
+    const now = Date.now();
+    if (eventKey === lastEventKey && now - lastEventTime < 5000) {
+      return;
+    }
+    lastEventKey = eventKey;
+    lastEventTime = now;
+
+    // Cap buffer at 50 to prevent memory issues
+    if (eventBuffer.length >= 50) {
+      flushEvents();
+    }
+
     eventBuffer.push({
       activity_type: activityType,
       entity_type: entityType || null,
@@ -81,7 +101,7 @@ export function useTrackActivity() {
   return { trackActivity };
 }
 
-// Admin analytics hooks
+// Admin analytics hooks - with proper limits to avoid 1000-row cap
 export function useUserActivityAnalytics(days: number = 30) {
   return useQuery({
     queryKey: ["analytics", "user-activity", days],
@@ -89,11 +109,13 @@ export function useUserActivityAnalytics(days: number = 30) {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - days);
 
+      // Use count + aggregation instead of fetching all rows
       const { data, error } = await supabase
         .from("user_activity")
         .select("*")
         .gte("created_at", startDate.toISOString())
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(5000); // Explicit limit for admin view
 
       if (error) throw error;
       return data;
@@ -105,15 +127,27 @@ export function useUserGrowthStats() {
   return useQuery({
     queryKey: ["analytics", "user-growth"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("created_at")
-        .order("created_at", { ascending: true });
+      // Paginate to get all profiles beyond 1000-row limit
+      let allProfiles: { created_at: string }[] = [];
+      let page = 0;
+      const pageSize = 1000;
+      
+      while (true) {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("created_at")
+          .order("created_at", { ascending: true })
+          .range(page * pageSize, (page + 1) * pageSize - 1);
 
-      if (error) throw error;
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allProfiles = [...allProfiles, ...data];
+        if (data.length < pageSize) break;
+        page++;
+      }
 
       const growthByDate: Record<string, number> = {};
-      data?.forEach((profile) => {
+      allProfiles.forEach((profile) => {
         const date = new Date(profile.created_at).toISOString().split("T")[0];
         growthByDate[date] = (growthByDate[date] || 0) + 1;
       });

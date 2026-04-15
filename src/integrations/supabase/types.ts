@@ -2312,6 +2312,10 @@ export type Database = {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
       }
+      cleanup_old_activity_logs: {
+        Args: { retention_days?: number }
+        Returns: number
+      }
       cleanup_old_board_documents: { Args: never; Returns: number }
       get_referral_count: { Args: { target_user_id: string }; Returns: number }
       get_user_tier: {
