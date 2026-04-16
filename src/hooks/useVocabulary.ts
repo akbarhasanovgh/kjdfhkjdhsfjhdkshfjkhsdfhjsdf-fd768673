@@ -100,21 +100,23 @@ export function useVocabWords(setId?: string) {
   });
 }
 
-// Fetch user's saved words
+// Fetch user's saved words — paginated to defeat Supabase's 1000-row default cap
 export function useUserVocabWords() {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["user-vocab-words", user?.id],
     queryFn: async () => {
       if (!user) return [];
-      const { data, error } = await supabase
-        .from("user_vocab_words")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data as UserVocabWord[];
+      const { fetchAllPages } = await import("@/lib/supabaseQuery");
+      const data = await fetchAllPages<UserVocabWord>((from, to) =>
+        supabase
+          .from("user_vocab_words")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .range(from, to)
+      );
+      return data;
     },
     enabled: !!user,
   });
