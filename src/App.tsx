@@ -51,7 +51,6 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
-const AdminAnalyticsPage = lazy(() => import("./pages/admin/AdminAnalyticsPage"));
 const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
 const AdminUniversitiesPage = lazy(() => import("./pages/admin/AdminUniversitiesPage"));
 
@@ -170,7 +169,7 @@ const AppRoutes = memo(function AppRoutes() {
       
       {/* Admin Routes */}
       <Route path="/admin" element={<ProtectedRoute><SuspenseWrapper><AdminDashboard /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/analytics" element={<ProtectedRoute><SuspenseWrapper><AdminAnalyticsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/analytics" element={<Navigate to="/admin" replace />} />
       <Route path="/admin/users" element={<ProtectedRoute><SuspenseWrapper><AdminUsersPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/admin/universities" element={<ProtectedRoute><SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper></ProtectedRoute>} />
       

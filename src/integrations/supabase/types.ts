@@ -1893,36 +1893,6 @@ export type Database = {
           },
         ]
       }
-      user_activity: {
-        Row: {
-          activity_type: string
-          created_at: string
-          entity_id: string | null
-          entity_type: string | null
-          id: string
-          metadata: Json | null
-          user_id: string
-        }
-        Insert: {
-          activity_type: string
-          created_at?: string
-          entity_id?: string | null
-          entity_type?: string | null
-          id?: string
-          metadata?: Json | null
-          user_id: string
-        }
-        Update: {
-          activity_type?: string
-          created_at?: string
-          entity_id?: string | null
-          entity_type?: string | null
-          id?: string
-          metadata?: Json | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       user_badges: {
         Row: {
           badge_id: string
@@ -2311,10 +2281,6 @@ export type Database = {
       check_usage_limit: {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
-      }
-      cleanup_old_activity_logs: {
-        Args: { retention_days?: number }
-        Returns: number
       }
       cleanup_old_board_documents: { Args: never; Returns: number }
       get_referral_count: { Args: { target_user_id: string }; Returns: number }
