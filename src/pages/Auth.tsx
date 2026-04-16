@@ -84,18 +84,41 @@ export default function AuthPage() {
           return;
         }
 
-        const checkRes = await supabase.functions.invoke("send-verification-email", {
-          body: { action: "check-email", email },
+        // Email verification temporarily disabled — sign up directly.
+        // Allowlist filter above still applies.
+        const { error, data: signUpData } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/`,
+            data: { full_name: fullName },
+          },
         });
-        if (checkRes.data?.exists) {
-          toast.error(t("auth.alreadyRegistered"));
+
+        if (error) {
+          if (error.message.includes("already registered") || error.message.toLowerCase().includes("already")) {
+            toast.error(t("auth.alreadyRegistered"));
+          } else {
+            toast.error(error.message);
+          }
           setLoading(false);
           return;
         }
 
-        await sendVerificationCode(email);
-        toast.success(t("auth.codeSentSuccess"));
-        setOtpStep(true);
+        // Process referral if code exists
+        if (referralCode && signUpData?.user?.id) {
+          try {
+            await supabase.rpc("process_referral", {
+              referral_code_input: referralCode,
+              new_user_id: signUpData.user.id,
+            });
+          } catch {
+            // Referral processing failure shouldn't block signup
+          }
+        }
+
+        toast.success(t("auth.accountCreated"));
+        navigate("/onboarding");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
