@@ -51,7 +51,6 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
-const AdminAnalyticsPage = lazy(() => import("./pages/admin/AdminAnalyticsPage"));
 const AdminUsersPage = lazy(() => import("./pages/admin/AdminUsersPage"));
 const AdminUniversitiesPage = lazy(() => import("./pages/admin/AdminUniversitiesPage"));
 
