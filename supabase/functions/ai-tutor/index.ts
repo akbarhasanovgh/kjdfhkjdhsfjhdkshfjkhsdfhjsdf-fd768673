@@ -23,24 +23,23 @@ function checkRateLimit(userId: string): boolean {
 
 /**
  * Smart model selection based on query complexity and content type.
- * - Image/scan requests → gpt-5-mini (best multimodal)
- * - Complex/multi-step text (>150 chars) → gpt-5-mini
- * - Medium text (50-150 chars) → gemini-2.5-flash
- * - Short/simple text (<50 chars) → gemini-2.5-flash-lite
+ * Cost-optimized: 100% Gemini family — significantly cheaper than GPT-5
+ * while delivering comparable quality for educational tasks.
+ * - Image/scan requests → gemini-2.5-pro (top-tier multimodal, vision + reasoning)
+ * - Complex/multi-step text (>150 chars) → gemini-2.5-flash (balanced reasoning)
+ * - Short/simple text (<150 chars) → gemini-2.5-flash-lite (fastest + cheapest)
  */
 function selectModel(hasImage: boolean, lastUserMessage: string): string {
-  
   const len = lastUserMessage.length;
-  
-  // Complex indicators: multi-step, deep reasoning keywords
+
   const complexIndicators = [
     "step by step", "explain why", "prove", "compare and contrast",
     "analyze", "evaluate", "what's the difference", "how does",
     "derive", "integrate", "differentiate", "solve the system",
   ];
   const isComplex = complexIndicators.some(ind => lastUserMessage.toLowerCase().includes(ind));
-  
-  if (hasImage) return "openai/gpt-5-mini";
+
+  if (hasImage) return "google/gemini-2.5-pro";
   if (isComplex || len > 150) return "google/gemini-2.5-flash";
   return "google/gemini-2.5-flash-lite";
 }

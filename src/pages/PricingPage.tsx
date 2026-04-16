@@ -59,6 +59,7 @@ const basePlans = [
     features: [
       "3 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
       "3 ta doska/oy (cloud sinxronizatsiya)",
+      "5 ta lug'at so'zi/oy (SAT/IELTS)",
       "IELTS/SAT/DTM/AP — bepul darslar",
       "SAT/IELTS mock testlar (cheklangan)",
       "1 ta qo'shimcha faoliyat tahlili/oy",
@@ -82,6 +83,7 @@ const basePlans = [
     features: [
       "50 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
       "10 ta doska/oy (cloud sinxronizatsiya)",
+      "50 ta lug'at so'zi/oy (SAT/IELTS)",
       "IELTS/SAT/DTM/AP — barcha darslar",
       "SAT/IELTS mock testlarga to'liq kirish",
       "3 ta qo'shimcha faoliyat tahlili/oy",
@@ -106,6 +108,7 @@ const basePlans = [
     features: [
       "100 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
       "30 ta doska/oy (cloud sinxronizatsiya)",
+      "100 ta lug'at so'zi/oy (SAT/IELTS)",
       "IELTS/SAT/DTM/AP — barcha + eksklyuziv materiallar",
       "SAT/IELTS mock testlarga to'liq kirish",
       "10 ta qo'shimcha faoliyat tahlili/oy",
