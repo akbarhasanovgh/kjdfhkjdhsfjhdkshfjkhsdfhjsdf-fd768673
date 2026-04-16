@@ -100,27 +100,29 @@ export function useVocabWords(setId?: string) {
   });
 }
 
-// Fetch user's saved words
+// Fetch user's saved words — paginated to defeat Supabase's 1000-row default cap
 export function useUserVocabWords() {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["user-vocab-words", user?.id],
     queryFn: async () => {
       if (!user) return [];
-      const { data, error } = await supabase
-        .from("user_vocab_words")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data as UserVocabWord[];
+      const { fetchAllPages } = await import("@/lib/supabaseQuery");
+      const data = await fetchAllPages<UserVocabWord>((from, to) =>
+        supabase
+          .from("user_vocab_words")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .range(from, to)
+      );
+      return data;
     },
     enabled: !!user,
   });
 }
 
-// Save a word (from test or manual)
+// Save a word (from test or manual) — enforces tier-based monthly limit
 export function useSaveVocabWord() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -140,6 +142,18 @@ export function useSaveVocabWord() {
       difficulty?: string;
     }) => {
       if (!user) throw new Error("Not authenticated");
+
+      // Enforce monthly vocab save limit (Free: 5, Premium: 50, Elite: 100)
+      const { data: canSave, error: limitErr } = await supabase.rpc("check_usage_limit", {
+        target_user_id: user.id,
+        limit_type: "vocab_word_save",
+      });
+      if (limitErr) throw limitErr;
+      if (canSave === false) {
+        throw new Error(
+          "Lug'at saqlash limiti tugadi. Obunangizni yangilang yoki keyingi oyda qayta urinib ko'ring!"
+        );
+      }
 
       // Check if word already exists
       const { data: existing } = await supabase
@@ -173,10 +187,18 @@ export function useSaveVocabWord() {
         .single();
 
       if (error) throw error;
+
+      // Increment usage counter (don't fail save if this fails)
+      await supabase.rpc("increment_usage", {
+        target_user_id: user.id,
+        limit_type: "vocab_word_save",
+      });
+
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      queryClient.invalidateQueries({ queryKey: ["usage"] });
       toast.success("So'z saqlandi!");
     },
     onError: (error: Error) => {
