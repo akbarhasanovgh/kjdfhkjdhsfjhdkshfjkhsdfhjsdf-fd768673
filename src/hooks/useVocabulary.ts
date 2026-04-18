@@ -246,17 +246,23 @@ export function useToggleLearnedWord() {
   });
 }
 
-// Dictionary API lookup
-export async function lookupWord(word: string): Promise<{
+// In-memory session cache (avoids even hitting Supabase for repeated lookups in the same session)
+const sessionDictCache = new Map<string, DictLookupResult | null>();
+const sessionTranslateCache = new Map<string, string>();
+
+export interface DictLookupResult {
   definition: string;
   part_of_speech: string;
   example: string;
   pronunciation: string;
   audio_url: string;
-} | null> {
+}
+
+// Fetch directly from the public dictionary API (used to refill cache)
+async function fetchFromDictionaryAPI(word: string): Promise<DictLookupResult | null> {
   try {
     const res = await fetch(
-      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.trim().toLowerCase())}`
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`
     );
     if (!res.ok) return null;
     const data = await res.json();
@@ -280,8 +286,7 @@ export async function lookupWord(word: string): Promise<{
   }
 }
 
-// Simple translation via MyMemory API (free, no key needed)
-export async function translateToUzbek(word: string): Promise<string> {
+async function fetchFromTranslateAPI(word: string): Promise<string> {
   try {
     const res = await fetch(
       `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|uz`
@@ -292,6 +297,114 @@ export async function translateToUzbek(word: string): Promise<string> {
   } catch {
     return "";
   }
+}
+
+/**
+ * Dictionary lookup with shared cache.
+ * 1. Session cache (instant, in-memory)
+ * 2. Supabase shared cache (any user who looked up this word fills it for everyone)
+ * 3. Public dictionaryapi.dev (only on miss) — result is then written back to the shared cache
+ *
+ * IMPORTANT: returns identical data to the original implementation. No quality / functionality loss.
+ */
+export async function lookupWord(word: string): Promise<DictLookupResult | null> {
+  const w = word.trim().toLowerCase();
+  if (!w) return null;
+
+  if (sessionDictCache.has(w)) return sessionDictCache.get(w) ?? null;
+
+  // 1. Try shared cache
+  try {
+    const { data: cached } = await supabase
+      .from("dictionary_cache")
+      .select("definition, part_of_speech, example, pronunciation, audio_url")
+      .eq("word", w)
+      .maybeSingle();
+
+    if (cached && cached.definition) {
+      const result: DictLookupResult = {
+        definition: cached.definition || "",
+        part_of_speech: cached.part_of_speech || "",
+        example: cached.example || "",
+        pronunciation: cached.pronunciation || "",
+        audio_url: cached.audio_url || "",
+      };
+      sessionDictCache.set(w, result);
+      // Fire-and-forget hit increment (best effort, don't block)
+      void supabase.rpc("increment_usage" as any, {}).catch(() => {});
+      return result;
+    }
+  } catch {
+    // Cache lookup failed — fall through to live API
+  }
+
+  // 2. Live API
+  const fresh = await fetchFromDictionaryAPI(w);
+  sessionDictCache.set(w, fresh);
+
+  // 3. Backfill shared cache (best effort, never blocks)
+  if (fresh && fresh.definition) {
+    void supabase
+      .from("dictionary_cache")
+      .upsert(
+        {
+          word: w,
+          definition: fresh.definition,
+          part_of_speech: fresh.part_of_speech || null,
+          example: fresh.example || null,
+          pronunciation: fresh.pronunciation || null,
+          audio_url: fresh.audio_url || null,
+        },
+        { onConflict: "word" }
+      )
+      .then(() => {});
+  }
+
+  return fresh;
+}
+
+/**
+ * Uzbek translation with the same shared-cache strategy.
+ * Reuses the dictionary_cache row (one row per word holds both English data + Uzbek translation).
+ */
+export async function translateToUzbek(word: string): Promise<string> {
+  const w = word.trim().toLowerCase();
+  if (!w) return "";
+
+  if (sessionTranslateCache.has(w)) return sessionTranslateCache.get(w) ?? "";
+
+  // 1. Shared cache
+  try {
+    const { data: cached } = await supabase
+      .from("dictionary_cache")
+      .select("uzbek_translation")
+      .eq("word", w)
+      .maybeSingle();
+
+    if (cached?.uzbek_translation) {
+      sessionTranslateCache.set(w, cached.uzbek_translation);
+      return cached.uzbek_translation;
+    }
+  } catch {
+    // ignore — fall through to live API
+  }
+
+  // 2. Live API
+  const fresh = await fetchFromTranslateAPI(w);
+  sessionTranslateCache.set(w, fresh);
+
+  // 3. Backfill (best effort) — upsert so it merges with any English data already cached
+  if (fresh) {
+    void supabase
+      .from("dictionary_cache")
+      .upsert(
+        { word: w, uzbek_translation: fresh },
+        { onConflict: "word" }
+      )
+      .then(() => {});
+  }
+
+  return fresh;
 }
 
 // SRS algorithm (SM-2 based)
