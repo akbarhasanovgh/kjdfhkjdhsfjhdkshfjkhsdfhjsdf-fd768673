@@ -60,6 +60,9 @@ export default function CoursesPage() {
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["learning_courses"],
+    staleTime: 30 * 60 * 1000, // 30min — courses rarely change
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("learning_courses")

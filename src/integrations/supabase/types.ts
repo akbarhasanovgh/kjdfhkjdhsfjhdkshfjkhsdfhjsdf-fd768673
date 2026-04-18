@@ -275,6 +275,48 @@ export type Database = {
         }
         Relationships: []
       }
+      dictionary_cache: {
+        Row: {
+          audio_url: string | null
+          created_at: string
+          definition: string | null
+          example: string | null
+          hits: number
+          id: string
+          part_of_speech: string | null
+          pronunciation: string | null
+          updated_at: string
+          uzbek_translation: string | null
+          word: string
+        }
+        Insert: {
+          audio_url?: string | null
+          created_at?: string
+          definition?: string | null
+          example?: string | null
+          hits?: number
+          id?: string
+          part_of_speech?: string | null
+          pronunciation?: string | null
+          updated_at?: string
+          uzbek_translation?: string | null
+          word: string
+        }
+        Update: {
+          audio_url?: string | null
+          created_at?: string
+          definition?: string | null
+          example?: string | null
+          hits?: number
+          id?: string
+          part_of_speech?: string | null
+          pronunciation?: string | null
+          updated_at?: string
+          uzbek_translation?: string | null
+          word?: string
+        }
+        Relationships: []
+      }
       email_verifications: {
         Row: {
           code: string

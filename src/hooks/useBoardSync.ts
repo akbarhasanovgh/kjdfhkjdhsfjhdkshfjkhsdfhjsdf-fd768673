@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
-import { toast } from 'sonner';
+import { encodeBoardPayload, decodeBoardPayload, quickHash } from '@/lib/boardCompression';
 
 interface BoardCloudPayload {
   board: {
@@ -36,6 +36,7 @@ export function useBoardSync() {
   const { user } = useAuth();
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSyncedRef = useRef<Record<string, string>>({}); // boardId -> updatedAt
+  const lastHashRef = useRef<Record<string, string>>({}); // boardId -> payload hash (skip identical syncs)
   const isSyncingRef = useRef(false);
   const initialLoadDoneRef = useRef(false);
 
@@ -72,7 +73,17 @@ export function useBoardSync() {
     const payload = collectBoardData(boardId);
     if (!payload) return;
 
+    // Skip identical payloads — saves a write + bandwidth on no-op syncs
+    const hash = quickHash(payload);
+    if (lastHashRef.current[boardId] === hash) {
+      lastSyncedRef.current[boardId] = payload.board.updatedAt;
+      return;
+    }
+
     try {
+      // Try gzip; falls back to raw JSON automatically on unsupported browsers
+      const encoded = await encodeBoardPayload(payload);
+
       const { error } = await supabase
         .from('board_cloud_data')
         .upsert(
@@ -80,7 +91,7 @@ export function useBoardSync() {
             user_id: user.id,
             board_id: boardId,
             title: payload.board.title,
-            data: payload as any,
+            data: encoded as any,
             version: Date.now(),
           },
           { onConflict: 'user_id,board_id' }
@@ -90,6 +101,7 @@ export function useBoardSync() {
         console.error('[BoardSync] Cloud save error:', error.message);
       } else {
         lastSyncedRef.current[boardId] = payload.board.updatedAt;
+        lastHashRef.current[boardId] = hash;
       }
     } catch (err) {
       console.error('[BoardSync] Network error:', err);
@@ -146,7 +158,7 @@ export function useBoardSync() {
       let hasChanges = false;
 
       for (const cloud of cloudBoards) {
-        const payload = cloud.data as unknown as BoardCloudPayload;
+        const payload = await decodeBoardPayload<BoardCloudPayload>(cloud.data);
         if (!payload?.board) continue;
 
         const localBoard = state.boards.find(b => b.id === cloud.board_id);
@@ -204,7 +216,7 @@ export function useBoardSync() {
     }
     syncTimeoutRef.current = setTimeout(() => {
       syncDirtyBoards();
-    }, 5000); // 5 seconds idle
+    }, 15000); // 15s idle (was 5s) — bandwidth savings; immediate sync still happens on tab hide / unload
   }, [syncDirtyBoards]);
 
   // Subscribe to store changes

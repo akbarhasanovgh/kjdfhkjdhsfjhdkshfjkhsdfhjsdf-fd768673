@@ -26,6 +26,8 @@ export function useScholarships(filters?: {
     queryKey: ["scholarships", filters],
     staleTime: 24 * 60 * 60 * 1000, // Scholarships rarely change - 24h
     gcTime: 48 * 60 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       let query = supabase.from("scholarships").select("*").order("deadline", { ascending: true });
 
