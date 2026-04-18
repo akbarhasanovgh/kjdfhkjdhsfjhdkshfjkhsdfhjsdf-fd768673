@@ -6,6 +6,21 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// In-memory throttle: 1 essay analysis per 15s per user (matches ai-tutor pattern)
+const rateLimitMap = new Map<string, number>();
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const last = rateLimitMap.get(userId);
+  if (last && now - last < 15_000) return false;
+  rateLimitMap.set(userId, now);
+  if (rateLimitMap.size > 1000) {
+    for (const [k, t] of rateLimitMap) {
+      if (now - t > 60_000) rateLimitMap.delete(k);
+    }
+  }
+  return true;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -36,6 +51,13 @@ serve(async (req) => {
     }
 
     const userId = claimsData.claims.sub as string;
+
+    if (!checkRateLimit(userId)) {
+      return new Response(
+        JSON.stringify({ error: "Iltimos, 15 soniyadan so'ng qayta urinib ko'ring." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",

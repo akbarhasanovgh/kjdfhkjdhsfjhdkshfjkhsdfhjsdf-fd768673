@@ -2355,6 +2355,10 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_allowed_email_domain: {
+        Args: { email_input: string }
+        Returns: boolean
+      }
       process_referral: {
         Args: { new_user_id: string; referral_code_input: string }
         Returns: Json
