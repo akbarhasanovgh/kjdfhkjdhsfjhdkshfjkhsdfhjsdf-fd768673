@@ -330,8 +330,13 @@ export async function lookupWord(word: string): Promise<DictLookupResult | null>
         audio_url: cached.audio_url || "",
       };
       sessionDictCache.set(w, result);
-      // Fire-and-forget hit increment (best effort, don't block)
-      void supabase.rpc("increment_usage" as any, {}).catch(() => {});
+      // Fire-and-forget hit increment (best effort, don't block) — kept simple
+      try {
+        void supabase
+          .from("dictionary_cache")
+          .update({ hits: (cached as any).hits ? (cached as any).hits + 1 : 2 })
+          .eq("word", w);
+      } catch { /* ignore */ }
       return result;
     }
   } catch {
