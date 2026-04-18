@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { useBoardStore } from '@/stores/boardStore';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
-import { toast } from 'sonner';
+import { encodeBoardPayload, decodeBoardPayload, quickHash } from '@/lib/boardCompression';
 
 interface BoardCloudPayload {
   board: {
@@ -36,6 +36,7 @@ export function useBoardSync() {
   const { user } = useAuth();
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSyncedRef = useRef<Record<string, string>>({}); // boardId -> updatedAt
+  const lastHashRef = useRef<Record<string, string>>({}); // boardId -> payload hash (skip identical syncs)
   const isSyncingRef = useRef(false);
   const initialLoadDoneRef = useRef(false);
 
