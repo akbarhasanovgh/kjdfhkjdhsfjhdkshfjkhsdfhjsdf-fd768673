@@ -13,6 +13,7 @@ import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react"
 import { z } from "zod";
 import { isAllowedEmailDomain } from "@/lib/emailAllowlist";
 import edupathLogo from "@/assets/edupath-logo.png";
+import { TelegramLoginButton } from "@/components/auth/TelegramLoginButton";
 
 export default function AuthPage() {
   const { t } = useTranslation();
@@ -450,7 +451,19 @@ export default function AuthPage() {
                 </motion.div>
               </form>
 
-              <div className="mt-10 pt-6 border-t-2 border-border">
+              {/* Telegram login — works for both Sign In and Sign Up */}
+              <div className="mt-6 pt-6 border-t-2 border-border">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex-1 h-px bg-border" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t("common.or") || "yoki"}
+                  </span>
+                  <div className="flex-1 h-px bg-border" />
+                </div>
+                <TelegramLoginButton referralCode={referralCode || undefined} />
+              </div>
+
+              <div className="mt-8 pt-6 border-t-2 border-border">
                 <p className="text-center text-sm text-muted-foreground">
                   {isSignUp ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
                   <button
