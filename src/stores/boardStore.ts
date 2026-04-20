@@ -13,7 +13,6 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'pomodoro': { w: 280, h: 400 },
   'sat-test': { w: 480, h: 550 },
   'pdf': { w: 500, h: 600 },
-  'ai-search': { w: 420, h: 500 },
   'ai-tutor': { w: 420, h: 520 },
   'wikipedia': { w: 460, h: 550 },
   'phet': { w: 560, h: 500 },

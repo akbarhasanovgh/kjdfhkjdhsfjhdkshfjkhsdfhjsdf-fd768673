@@ -11,7 +11,7 @@ const LazyTextLabel = lazy(() => import('@/components/board/widgets/TextLabelWid
 const LazyPomodoro = lazy(() => import('@/components/board/widgets/PomodoroWidget').then(m => ({ default: m.PomodoroWidget })));
 const LazySATTest = lazy(() => import('@/components/board/widgets/SATTestWidget').then(m => ({ default: m.SATTestWidget })));
 const LazyPdfViewer = lazy(() => import('@/components/board/widgets/PdfViewerWidget').then(m => ({ default: m.PdfViewerWidget })));
-const LazyAISearch = lazy(() => import('@/components/board/widgets/AISearchWidget').then(m => ({ default: m.AISearchWidget })));
+
 const LazyAITutor = lazy(() => import('@/components/board/widgets/AITutorWidget').then(m => ({ default: m.AITutorWidget })));
 const LazyWikipedia = lazy(() => import('@/components/board/widgets/WikipediaWidget').then(m => ({ default: m.WikipediaWidget })));
 const LazyPhET = lazy(() => import('@/components/board/widgets/PhETWidget').then(m => ({ default: m.PhETWidget })));
@@ -37,7 +37,6 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'pomodoro': LazyPomodoro,
   'sat-test': LazySATTest,
   'pdf': LazyPdfViewer,
-  'ai-search': LazyAISearch,
   'ai-tutor': LazyAITutor,
   'wikipedia': LazyWikipedia,
   'phet': LazyPhET,
