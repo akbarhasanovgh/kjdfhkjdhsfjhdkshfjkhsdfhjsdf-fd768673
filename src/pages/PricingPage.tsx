@@ -73,7 +73,7 @@ const basePlans = [
   {
     name: "Premium",
     description: "Ambitsiyali talabalar uchun",
-    basePrice: 40000,
+    basePrice: 50000,
     currency: "SO'M",
     period: "/oy",
     icon: Sparkles,
@@ -98,7 +98,7 @@ const basePlans = [
   {
     name: "Elite",
     description: "Maksimal imkoniyat",
-    basePrice: 80000,
+    basePrice: 85000,
     currency: "SO'M",
     period: "/oy",
     icon: Crown,
