@@ -20,7 +20,6 @@ const LazyDictionary = lazy(() => import('@/components/board/widgets/DictionaryW
 const LazyFlashcard = lazy(() => import('@/components/board/widgets/FlashcardWidget').then(m => ({ default: m.FlashcardWidget })));
 const LazyGeoGebra = lazy(() => import('@/components/board/widgets/GeoGebraWidget').then(m => ({ default: m.GeoGebraWidget })));
 const LazyDesmos = lazy(() => import('@/components/board/widgets/DesmosWidget').then(m => ({ default: m.DesmosWidget })));
-const LazyKhanAcademy = lazy(() => import('@/components/board/widgets/KhanAcademyWidget').then(m => ({ default: m.KhanAcademyWidget })));
 const LazyWebEmbed = lazy(() => import('@/components/board/widgets/WebEmbedWidget').then(m => ({ default: m.WebEmbedWidget })));
 const LazyEssay = lazy(() => import('@/components/board/widgets/EssayWidget').then(m => ({ default: m.EssayWidget })));
 const LazySymbolab = lazy(() => import('@/components/board/widgets/SymbolabWidget').then(m => ({ default: m.SymbolabWidget })));
@@ -47,7 +46,6 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'flashcards': LazyFlashcard,
   'geogebra': LazyGeoGebra,
   'desmos': LazyDesmos,
-  'khan-academy': LazyKhanAcademy,
   'web-embed': LazyWebEmbed,
   'essay': LazyEssay,
   'symbolab': LazySymbolab,

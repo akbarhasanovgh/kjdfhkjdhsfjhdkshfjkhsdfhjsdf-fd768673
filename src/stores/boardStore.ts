@@ -22,7 +22,6 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'flashcards': { w: 380, h: 500 },
   'geogebra': { w: 600, h: 500 },
   'desmos': { w: 560, h: 480 },
-  'khan-academy': { w: 600, h: 550 },
   'web-embed': { w: 560, h: 480 },
   'essay': { w: 460, h: 550 },
   'symbolab': { w: 560, h: 500 },

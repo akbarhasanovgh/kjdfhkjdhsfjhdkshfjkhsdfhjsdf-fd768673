@@ -26,7 +26,7 @@ const TITLES: Record<string, string> = {
   'text': 'Matn',
   'pomodoro': 'Pomodoro',
   'pdf': 'PDF',
-  'ai-search': 'AI Qidiruv',
+  'ai-search': 'DuckDuckGo AI',
   'ai-tutor': 'AI Tutor',
   'wikipedia': 'Wikipedia',
 };
