@@ -213,25 +213,35 @@ export function PortfolioEditor() {
 
         {/* PROJECTS */}
         <TabsContent value="projects" className="mt-6">
-          <ProjectsSection portfolioId={portfolio!.id} isPremium={isPremium} />
+          {portfolio?.id ? <ProjectsSection portfolioId={portfolio.id} isPremium={isPremium} /> : <EmptyHint />}
         </TabsContent>
 
         {/* ACHIEVEMENTS */}
         <TabsContent value="achievements" className="mt-6">
-          <AchievementsSection portfolioId={portfolio!.id} />
+          {portfolio?.id ? <AchievementsSection portfolioId={portfolio.id} /> : <EmptyHint />}
         </TabsContent>
 
         {/* EDUCATION */}
         <TabsContent value="education" className="mt-6">
-          <EducationSection portfolioId={portfolio!.id} />
+          {portfolio?.id ? <EducationSection portfolioId={portfolio.id} /> : <EmptyHint />}
         </TabsContent>
 
         {/* SKILLS */}
         <TabsContent value="skills" className="mt-6">
-          <SkillsSection portfolioId={portfolio!.id} />
+          {portfolio?.id ? <SkillsSection portfolioId={portfolio.id} /> : <EmptyHint />}
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function EmptyHint() {
+  return (
+    <Card className="border-2 border-dashed border-foreground/40">
+      <CardContent className="p-8 text-center text-sm text-muted-foreground">
+        Avval "Asosiy" bo'limini to'ldiring va saqlang. Shundan keyin bu bo'lim ochiladi.
+      </CardContent>
+    </Card>
   );
 }
 
