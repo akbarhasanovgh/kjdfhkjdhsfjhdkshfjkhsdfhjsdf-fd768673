@@ -1344,6 +1344,290 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolio_achievements: {
+        Row: {
+          certificate_url: string | null
+          created_at: string
+          date_received: string | null
+          description: string | null
+          id: string
+          order_index: number
+          organization: string | null
+          portfolio_id: string
+          title: string
+        }
+        Insert: {
+          certificate_url?: string | null
+          created_at?: string
+          date_received?: string | null
+          description?: string | null
+          id?: string
+          order_index?: number
+          organization?: string | null
+          portfolio_id: string
+          title: string
+        }
+        Update: {
+          certificate_url?: string | null
+          created_at?: string
+          date_received?: string | null
+          description?: string | null
+          id?: string
+          order_index?: number
+          organization?: string | null
+          portfolio_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_achievements_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portfolio_education: {
+        Row: {
+          achievements: string | null
+          created_at: string
+          degree: string | null
+          end_year: number | null
+          field: string | null
+          gpa: string | null
+          id: string
+          is_current: boolean | null
+          order_index: number
+          portfolio_id: string
+          school_name: string
+          start_year: number | null
+        }
+        Insert: {
+          achievements?: string | null
+          created_at?: string
+          degree?: string | null
+          end_year?: number | null
+          field?: string | null
+          gpa?: string | null
+          id?: string
+          is_current?: boolean | null
+          order_index?: number
+          portfolio_id: string
+          school_name: string
+          start_year?: number | null
+        }
+        Update: {
+          achievements?: string | null
+          created_at?: string
+          degree?: string | null
+          end_year?: number | null
+          field?: string | null
+          gpa?: string | null
+          id?: string
+          is_current?: boolean | null
+          order_index?: number
+          portfolio_id?: string
+          school_name?: string
+          start_year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_education_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portfolio_projects: {
+        Row: {
+          created_at: string
+          description: string | null
+          end_date: string | null
+          github_url: string | null
+          id: string
+          image_url: string | null
+          impact_metrics: string | null
+          is_ongoing: boolean | null
+          order_index: number
+          portfolio_id: string
+          project_url: string | null
+          role: string | null
+          start_date: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          github_url?: string | null
+          id?: string
+          image_url?: string | null
+          impact_metrics?: string | null
+          is_ongoing?: boolean | null
+          order_index?: number
+          portfolio_id: string
+          project_url?: string | null
+          role?: string | null
+          start_date?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          github_url?: string | null
+          id?: string
+          image_url?: string | null
+          impact_metrics?: string | null
+          is_ongoing?: boolean | null
+          order_index?: number
+          portfolio_id?: string
+          project_url?: string | null
+          role?: string | null
+          start_date?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_projects_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portfolio_skills: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          name: string
+          order_index: number
+          portfolio_id: string
+          proficiency: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          name: string
+          order_index?: number
+          portfolio_id: string
+          proficiency?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          name?: string
+          order_index?: number
+          portfolio_id?: string
+          proficiency?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_skills_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portfolios: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          cover_image_url: string | null
+          created_at: string
+          display_name: string
+          email_public: string | null
+          github_url: string | null
+          graduation_year: number | null
+          headline: string | null
+          id: string
+          ielts_score: number | null
+          intended_major: string | null
+          is_published: boolean
+          linkedin_url: string | null
+          location: string | null
+          sat_score: number | null
+          target_universities: string[] | null
+          telegram_url: string | null
+          theme_color: string | null
+          toefl_score: number | null
+          updated_at: string
+          user_id: string
+          username: string
+          view_count: number
+          website_url: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          display_name?: string
+          email_public?: string | null
+          github_url?: string | null
+          graduation_year?: number | null
+          headline?: string | null
+          id?: string
+          ielts_score?: number | null
+          intended_major?: string | null
+          is_published?: boolean
+          linkedin_url?: string | null
+          location?: string | null
+          sat_score?: number | null
+          target_universities?: string[] | null
+          telegram_url?: string | null
+          theme_color?: string | null
+          toefl_score?: number | null
+          updated_at?: string
+          user_id: string
+          username: string
+          view_count?: number
+          website_url?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          display_name?: string
+          email_public?: string | null
+          github_url?: string | null
+          graduation_year?: number | null
+          headline?: string | null
+          id?: string
+          ielts_score?: number | null
+          intended_major?: string | null
+          is_published?: boolean
+          linkedin_url?: string | null
+          location?: string | null
+          sat_score?: number | null
+          target_universities?: string[] | null
+          telegram_url?: string | null
+          theme_color?: string | null
+          toefl_score?: number | null
+          updated_at?: string
+          user_id?: string
+          username?: string
+          view_count?: number
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       prep_categories: {
         Row: {
           created_at: string
@@ -2349,6 +2633,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_portfolio_view: {
+        Args: { portfolio_username: string }
+        Returns: undefined
       }
       increment_usage: {
         Args: { limit_type: string; target_user_id: string }
