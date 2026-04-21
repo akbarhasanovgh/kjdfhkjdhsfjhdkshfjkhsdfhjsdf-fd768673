@@ -280,6 +280,11 @@ export default function Profile() {
                         <Play className="h-3 w-3" /> Kurslar
                       </Button>
                     </Link>
+                    <Link to="/portfolio">
+                      <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
+                        <FileText className="h-3 w-3" /> Portfolio
+                      </Button>
+                    </Link>
                     <Link to="/pricing">
                       <Button size="sm" variant="ghost" className="h-7 px-2.5 text-[11px] font-bold uppercase text-background/70 hover:text-background hover:bg-background/10 gap-1.5">
                         <Crown className="h-3 w-3" /> Obuna

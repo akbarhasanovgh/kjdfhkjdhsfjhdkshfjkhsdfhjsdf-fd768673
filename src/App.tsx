@@ -83,6 +83,10 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 // Interactive pages
 const InteractivePage = lazy(() => import("./pages/InteractivePage"));
 
+// Portfolio
+const PortfolioBuilderPage = lazy(() => import("./pages/PortfolioBuilderPage"));
+const PublicPortfolioPage = lazy(() => import("./pages/PublicPortfolioPage"));
+
 
 // Memoized protected route to prevent re-renders
 const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -166,6 +170,10 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
       <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+
+      {/* Portfolio */}
+      <Route path="/portfolio" element={<ProtectedRoute><SuspenseWrapper><PortfolioBuilderPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/p/:username" element={<SuspenseWrapper><PublicPortfolioPage /></SuspenseWrapper>} />
       
       {/* Admin Routes */}
       <Route path="/admin" element={<ProtectedRoute><SuspenseWrapper><AdminDashboard /></SuspenseWrapper></ProtectedRoute>} />
