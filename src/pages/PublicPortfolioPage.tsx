@@ -49,17 +49,14 @@ export default function PublicPortfolioPage() {
     certificate: skills.filter(s => s.category === "certificate"),
   };
 
+  useSEO({
+    title: `${portfolio.display_name} — Portfolio`,
+    description: portfolio.headline || portfolio.bio?.slice(0, 160) || `${portfolio.display_name} portfolio`,
+    canonical: `${window.location.origin}/p/${portfolio.username}`,
+  });
+
   return (
     <div className="min-h-screen bg-background" style={{ fontFamily: "DM Sans, sans-serif" }}>
-      <Helmet>
-        <title>{portfolio.display_name} — Portfolio | EduPath</title>
-        <meta name="description" content={portfolio.headline || portfolio.bio?.slice(0, 160) || `${portfolio.display_name} portfolio`} />
-        <meta property="og:title" content={`${portfolio.display_name} — Portfolio`} />
-        <meta property="og:description" content={portfolio.headline || ""} />
-        {portfolio.avatar_url && <meta property="og:image" content={portfolio.avatar_url} />}
-        <meta property="og:type" content="profile" />
-        <link rel="canonical" href={`${window.location.origin}/p/${portfolio.username}`} />
-      </Helmet>
 
       {/* Top nav */}
       <div className="border-b border-border/50 sticky top-0 z-50 bg-background/80 backdrop-blur-xl">
