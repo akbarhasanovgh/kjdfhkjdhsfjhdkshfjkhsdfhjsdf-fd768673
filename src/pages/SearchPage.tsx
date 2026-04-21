@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Swords } from "lucide-react";
+import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Swords, Timer, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 
 type ResultType = "university" | "scholarship" | "course" | "studyhub";
@@ -161,6 +161,22 @@ export default function SearchPage() {
                   <CardContent className="p-4 flex items-center gap-3">
                     <Award className="h-5 w-5 text-primary" />
                     <span>{t("search.findScholarships")}</span>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link to="/learning/productivity">
+                <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <Timer className="h-5 w-5 text-primary" />
+                    <span>Mahsuldorlik</span>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link to="/portfolio">
+                <Card className="hover:shadow-md transition-all hover:border-primary/50 cursor-pointer">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <FileText className="h-5 w-5 text-primary" />
+                    <span>Portfolio Builder</span>
                   </CardContent>
                 </Card>
               </Link>
