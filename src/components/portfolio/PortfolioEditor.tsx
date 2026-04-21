@@ -235,6 +235,16 @@ export function PortfolioEditor() {
   );
 }
 
+function EmptyHint() {
+  return (
+    <Card className="border-2 border-dashed border-foreground/40">
+      <CardContent className="p-8 text-center text-sm text-muted-foreground">
+        Avval "Asosiy" bo'limini to'ldiring va saqlang. Shundan keyin bu bo'lim ochiladi.
+      </CardContent>
+    </Card>
+  );
+}
+
 function countOwnUploads(form: Partial<Portfolio>): number {
   let n = 0;
   if (form.avatar_url?.includes("portfolio-media")) n++;
