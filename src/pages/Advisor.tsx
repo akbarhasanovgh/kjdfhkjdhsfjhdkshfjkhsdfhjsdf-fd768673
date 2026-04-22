@@ -1,16 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
-import { UsageBadge } from "@/components/subscription/SubscriptionGuard";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight } from "lucide-react";
+import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight, GraduationCap, Lightbulb, Target } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
@@ -18,38 +15,33 @@ import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 function formatAIResponse(content: string): string {
-  let formatted = content
+  return content
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/```[\s\S]*?```/g, (match) => match.replace(/```\w*\n?/g, '').trim());
-  
-  return formatted;
 }
 
 function convertToNotebookHTML(content: string): string {
   let html = content;
-  
   html = html.replace(/^### (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
   html = html.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
   html = html.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold my-2">$1</h1>');
-  
   html = html.replace(/^(\d+)\.\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
   html = html.replace(/^(\d+)\)\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
-  
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-  
+
   const lines = html.split('\n');
   let inList = false;
-  let result: string[] = [];
-  
+  const result: string[] = [];
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const isBullet = /^[-•*]\s+/.test(line.trim());
     const isNumberedItem = /^\d+\.\s+[a-z]/.test(line.trim());
-    
+
     if (isBullet || isNumberedItem) {
       if (!inList) {
         result.push('<ul style="list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0;">');
@@ -62,7 +54,6 @@ function convertToNotebookHTML(content: string): string {
         result.push('</ul>');
         inList = false;
       }
-      
       if (line.trim() && !line.includes('<h1') && !line.includes('<h2')) {
         result.push(`<p style="margin: 0.5rem 0;">${line}</p>`);
       } else if (line.includes('<h1') || line.includes('<h2')) {
@@ -72,17 +63,12 @@ function convertToNotebookHTML(content: string): string {
       }
     }
   }
-  
-  if (inList) {
-    result.push('</ul>');
-  }
-  
-  html = result.join('\n')
+  if (inList) result.push('</ul>');
+
+  return result.join('\n')
     .replace(/(<br\/>){3,}/g, '<br/><br/>')
     .replace(/<p style="[^"]*"><\/p>/g, '')
     .replace(/<p style="[^"]*"><br\/><\/p>/g, '');
-  
-  return html;
 }
 
 function extractUniversityName(content: string): string | null {
@@ -97,9 +83,7 @@ function extractUniversityName(content: string): string | null {
     if (match) {
       let name = match[1] || match[0];
       name = name.trim().replace(/\s+/g, ' ');
-      if (name.length > 50) {
-        name = name.substring(0, 50).trim();
-      }
+      if (name.length > 50) name = name.substring(0, 50).trim();
       return name;
     }
   }
@@ -126,26 +110,27 @@ export default function Advisor() {
   const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
 
   const createNotebook = useCreateNotebook();
+  const limits = getLimits();
 
   useEffect(() => {
-    const state = location.state as { 
-      initialPrompt?: string; 
-      displayMessage?: string; 
+    const state = location.state as {
+      initialPrompt?: string;
+      displayMessage?: string;
       universityName?: string;
       initialMessage?: string;
       hiddenContext?: string;
     } | null;
-    
+
     if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
-      
+
       if (state.initialMessage && state.hiddenContext) {
         sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext);
       } else if (state.initialPrompt) {
         const displayText = state.displayMessage || state.initialPrompt;
         sendMessage(state.initialPrompt, displayText);
       }
-      
+
       window.history.replaceState({}, document.title);
     }
   }, [location.state, sendMessage, isLoading, messages.length]);
@@ -157,13 +142,12 @@ export default function Advisor() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
-    
+
     if (user && !canPerformAction("ai_requests")) {
-      const limits = getLimits();
       toast.error(`Siz bu oy ${limits.ai_requests.max} ta AI so'rovdan foydalandingiz. Ko'proq olish uchun obunani yangilang!`);
       return;
     }
-    
+
     sendMessage(input);
     setInput("");
   };
@@ -175,216 +159,262 @@ export default function Advisor() {
     }
 
     const universityName = extractUniversityName(content);
-    const title = universityName 
-      ? `${universityName} Roadmap` 
-      : `Roadmap - ${new Date().toLocaleDateString()}`;
-
+    const title = universityName ? `${universityName} Roadmap` : `Roadmap - ${new Date().toLocaleDateString()}`;
     const htmlContent = convertToNotebookHTML(content);
 
     createNotebook.mutate(
-      { 
-        title, 
-        content: htmlContent, 
-        folder: "Saved" 
-      },
+      { title, content: htmlContent, folder: "Saved" },
       {
         onSuccess: () => {
           setSavedMessages(prev => new Set(prev).add(messageIndex));
           toast.success(
             <div className="flex flex-col gap-1">
               <span>Roadmap saqlandi!</span>
-              <button 
-                onClick={() => navigate('/learning/notebook')}
-                className="text-xs underline text-left"
-              >
+              <button onClick={() => navigate('/learning/notebook')} className="text-xs underline text-left">
                 Inshoda ko'rish →
               </button>
             </div>
           );
         },
-        onError: () => {
-          toast.error("Roadmapni saqlashda xatolik. Qayta urinib ko'ring.");
-        },
+        onError: () => toast.error("Roadmapni saqlashda xatolik. Qayta urinib ko'ring."),
       }
     );
   };
 
+  const quickPrompts = [
+    { key: "chooseUni", fallback: "Universitet tanlashda yordam bering", icon: GraduationCap },
+    { key: "reviewExtras", fallback: "Faoliyatlarimni ko'rib chiqing", icon: Target },
+    { key: "satTips", fallback: "SAT tayyorgarlik maslahatlari", icon: Lightbulb },
+  ];
+
   return (
-    <Layout showFooter={false}>
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col">
-        {/* Header */}
-        <div className="border-b-2 border-foreground bg-accent text-accent-foreground">
-          <div className="container max-w-4xl py-4 sm:py-6 md:py-8 px-3 sm:px-4">
+    <SidebarLayout>
+      <div className="min-h-screen flex flex-col bg-background">
+        {/* Hero header — soft, layered */}
+        <div className="relative overflow-hidden shrink-0">
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/40 via-background to-background" />
+          <div className="absolute -top-20 -right-10 w-[400px] h-[400px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+          <div className="absolute -top-10 -left-20 w-[300px] h-[300px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+
+          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-10 pb-5">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-between gap-3"
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center justify-between gap-4 flex-wrap"
             >
-              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-white flex items-center justify-center shrink-0">
-                  <Bot className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-accent" />
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="relative shrink-0">
+                  <div className="absolute inset-0 rounded-2xl bg-foreground/10 blur-xl" />
+                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-foreground text-background flex items-center justify-center">
+                    <Bot className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.2} />
+                  </div>
                 </div>
                 <div className="min-w-0">
-                  <h1 className="text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight truncate">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-foreground/5 backdrop-blur-xl border border-border/40 mb-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                    <span className="text-[10px] font-medium tracking-tight text-muted-foreground">AI Maslahatchi</span>
+                  </div>
+                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground truncate">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-xs sm:text-sm text-white/70 truncate">{t("advisor.subtitle")}</p>
+                  <p className="text-sm text-muted-foreground truncate mt-0.5">{t("advisor.subtitle")}</p>
                 </div>
               </div>
-              {user && <UsageBadge usageType="ai_requests" />}
+
+              {user && (
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card/70 backdrop-blur-xl border border-border/50">
+                  <Sparkles className="h-3.5 w-3.5 text-accent" strokeWidth={2.4} />
+                  <span className="text-xs font-medium tracking-tight">
+                    <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
+                    <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
+                  </span>
+                </div>
+              )}
             </motion.div>
           </div>
         </div>
 
-        {/* Chat Area */}
-        <div className="flex-1 container max-w-4xl py-3 sm:py-4 md:py-6 px-3 sm:px-4 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 mb-3 sm:mb-4">
+        {/* Chat area */}
+        <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pb-4">
+          <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-1 -mr-1">
             {messages.length === 0 && (
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center py-10 sm:py-16 md:py-24 px-2"
+                transition={{ duration: 0.5 }}
+                className="text-center py-12 sm:py-20"
               >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-                  <Bot className="w-8 h-8 sm:w-10 sm:h-10 opacity-50" />
+                <div className="relative w-20 h-20 mx-auto mb-6">
+                  <div className="absolute inset-0 rounded-3xl bg-accent/10 blur-2xl" />
+                  <div className="relative w-full h-full rounded-3xl bg-card border border-border/50 flex items-center justify-center">
+                    <Bot className="w-10 h-10 text-foreground/70" strokeWidth={1.8} />
+                  </div>
                 </div>
-                <h2 className="text-base sm:text-xl font-bold uppercase tracking-tight mb-2">
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-2 text-foreground">
                   {t("advisor.emptyState")}
                 </h2>
-                <p className="text-muted-foreground max-w-md mx-auto text-sm">
+                <p className="text-muted-foreground max-w-md mx-auto text-sm leading-relaxed">
                   {t("advisor.trySuggestion")}
                 </p>
-                
-                {/* Quick prompts — vertical stack on mobile */}
-                <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 max-w-lg mx-auto">
-                  {[
-                    { key: "chooseUni", fallback: "Universitet tanlashda yordam bering" },
-                    { key: "reviewExtras", fallback: "Faoliyatlarimni ko'rib chiqing" },
-                    { key: "satTips", fallback: "SAT tayyorgarlik maslahatlari" },
-                  ].map(({ key, fallback }) => (
-                    <Button
+
+                <div className="mt-8 grid sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
+                  {quickPrompts.map(({ key, fallback, icon: Icon }, i) => (
+                    <motion.button
                       key={key}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setInput(t(`advisor.quickPrompts.${key}`, fallback));
-                      }}
-                      className="text-xs justify-start sm:justify-center"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 + i * 0.05 }}
+                      onClick={() => setInput(t(`advisor.quickPrompts.${key}`, fallback))}
+                      className="group text-left p-4 rounded-2xl bg-card border border-border/50 hover:border-border hover:shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.12)] transition-all duration-300 hover:-translate-y-0.5"
                     >
-                      <Sparkles className="h-3 w-3 mr-1 shrink-0" />
-                      <span className="truncate">{t(`advisor.quickPrompts.${key}`, fallback)}</span>
-                    </Button>
+                      <div className="w-9 h-9 rounded-xl bg-secondary/60 flex items-center justify-center mb-3 group-hover:bg-foreground group-hover:text-background transition-colors">
+                        <Icon className="h-4 w-4" strokeWidth={2.2} />
+                      </div>
+                      <p className="text-sm font-medium tracking-tight text-foreground leading-snug">
+                        {t(`advisor.quickPrompts.${key}`, fallback)}
+                      </p>
+                    </motion.button>
                   ))}
                 </div>
               </motion.div>
             )}
-            
+
             {messages.map((msg, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
-                  "relative group",
-                  msg.role === "user" ? "ml-4 sm:ml-8 md:ml-16" : "mr-4 sm:mr-8 md:mr-16"
+                  "relative group flex",
+                  msg.role === "user" ? "justify-end" : "justify-start"
                 )}
               >
-                <Card className={cn(
-                  "border-2",
-                  msg.role === "user" 
-                    ? "bg-foreground text-background border-foreground" 
-                    : "bg-secondary border-foreground/20"
-                )}>
-                  <CardContent className="p-3 sm:p-4 md:p-5">
-                    <div className="whitespace-pre-wrap text-sm leading-relaxed break-words">
+                <div className={cn("max-w-[85%] sm:max-w-[80%]", msg.role === "user" ? "ml-8" : "mr-8")}>
+                  {/* Sender chip for assistant */}
+                  {msg.role === "assistant" && (
+                    <div className="flex items-center gap-2 mb-1.5 px-1">
+                      <div className="w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center">
+                        <Bot className="w-3 h-3" strokeWidth={2.4} />
+                      </div>
+                      <span className="text-xs font-medium text-muted-foreground tracking-tight">AI Ustoz</span>
+                    </div>
+                  )}
+
+                  <div
+                    className={cn(
+                      "rounded-3xl px-4 py-3 sm:px-5 sm:py-4 border transition-all",
+                      msg.role === "user"
+                        ? "bg-foreground text-background border-foreground rounded-tr-md"
+                        : "bg-card border-border/50 rounded-tl-md"
+                    )}
+                  >
+                    <div className={cn(
+                      "whitespace-pre-wrap text-sm leading-relaxed break-words",
+                      msg.role === "user" ? "text-background" : "text-foreground"
+                    )}>
                       {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
                     </div>
-                  </CardContent>
-                </Card>
-                
-                {/* Save button for assistant messages */}
-                {msg.role === "assistant" && user && msg.content.length > 200 && (
-                  <AnimatePresence>
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="absolute -bottom-3 right-2 sm:right-4"
-                    >
-                      {savedMessages.has(i) ? (
-                        <div className="flex items-center gap-1 text-[10px] sm:text-xs bg-accent text-accent-foreground px-2 sm:px-3 py-1 sm:py-1.5 font-bold uppercase tracking-wide">
-                          <Bookmark className="h-3 w-3 fill-current" />
-                          Saqlandi
-                        </div>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 sm:h-8 text-[10px] sm:text-xs gap-1 bg-background font-bold uppercase"
-                          onClick={() => handleSaveRoadmap(msg.content, i)}
-                          disabled={createNotebook.isPending}
-                        >
-                          {!isPremium && <Lock className="h-3 w-3" />}
-                          <Bookmark className="h-3 w-3" />
-                          {isPremium ? "Saqlash" : "Premium"}
-                        </Button>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                )}
+                  </div>
+
+                  {msg.role === "assistant" && user && msg.content.length > 200 && (
+                    <AnimatePresence>
+                      <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex justify-end">
+                        {savedMessages.has(i) ? (
+                          <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-accent/15 text-accent font-medium">
+                            <Bookmark className="h-3 w-3 fill-current" strokeWidth={2.2} />
+                            Saqlandi
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => handleSaveRoadmap(msg.content, i)}
+                            disabled={createNotebook.isPending}
+                            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-card border border-border/50 hover:border-border hover:bg-secondary/60 font-medium tracking-tight text-foreground transition-colors disabled:opacity-50"
+                          >
+                            {!isPremium && <Lock className="h-3 w-3" strokeWidth={2.4} />}
+                            <Bookmark className="h-3 w-3" strokeWidth={2.2} />
+                            {isPremium ? "Saqlash" : "Premium"}
+                          </button>
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
+                  )}
+                </div>
               </motion.div>
             ))}
-            
+
             {isLoading && messages[messages.length - 1]?.role === "user" && (
-              <div className="flex items-center gap-3 p-3 sm:p-4 bg-secondary border-2 border-foreground/20 mr-4 sm:mr-8 md:mr-16">
-                <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin shrink-0" /> 
-                <span className="text-sm font-medium">{t("advisor.thinking")}</span>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex justify-start"
+              >
+                <div className="max-w-[85%] mr-8">
+                  <div className="flex items-center gap-2 mb-1.5 px-1">
+                    <div className="w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center">
+                      <Bot className="w-3 h-3" strokeWidth={2.4} />
+                    </div>
+                    <span className="text-xs font-medium text-muted-foreground tracking-tight">AI Ustoz</span>
+                  </div>
+                  <div className="rounded-3xl rounded-tl-md px-5 py-4 bg-card border border-border/50 flex items-center gap-2.5">
+                    <div className="flex gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "300ms" }} />
+                    </div>
+                    <span className="text-sm font-medium text-muted-foreground">{t("advisor.thinking")}</span>
+                  </div>
+                </div>
+              </motion.div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Area — sticky at bottom with safe area padding */}
+          {/* Input area — pill-shaped, glassmorphic */}
           <div className="pb-safe">
             {user && !canPerformAction("ai_requests") ? (
-              <Card className="border-2 border-accent bg-accent/10">
-                <CardContent className="py-4 sm:py-6 text-center px-3 sm:px-6">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-accent flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                    <Lock className="h-5 w-5 sm:h-6 sm:w-6 text-accent-foreground" />
-                  </div>
-                  <p className="font-bold uppercase tracking-tight mb-1 text-sm">{t("advisor.monthlyLimitReached")}</p>
-                  <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
-                    {t("advisor.usedAllRequests")}
-                  </p>
-                  <Button asChild size="sm">
-                    <Link to="/pricing">
-                      {t("advisor.upgradeForMore")}
-                      <ArrowUpRight className="h-4 w-4 ml-2" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex gap-2 sm:gap-3">
-                <Input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={t("advisor.placeholder")}
-                  disabled={isLoading}
-                  className="h-11 sm:h-12 text-sm sm:text-base min-w-0"
-                />
-                <Button 
-                  type="submit" 
-                  disabled={isLoading || !input.trim()} 
-                  size="icon" 
-                  className="h-11 w-11 sm:h-12 sm:w-12 shrink-0"
+              <div className="rounded-3xl bg-gradient-to-br from-accent/10 via-card to-card border border-accent/20 p-5 sm:p-6 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-accent/15 flex items-center justify-center mx-auto mb-3">
+                  <Lock className="h-6 w-6 text-accent" strokeWidth={2.2} />
+                </div>
+                <p className="font-semibold tracking-tight mb-1 text-foreground">{t("advisor.monthlyLimitReached")}</p>
+                <p className="text-sm text-muted-foreground mb-4">{t("advisor.usedAllRequests")}</p>
+                <Link
+                  to="/pricing"
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-                </Button>
+                  {t("advisor.upgradeForMore")}
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="relative">
+                <div className="flex items-center gap-2 p-1.5 rounded-full bg-card/70 backdrop-blur-2xl border border-border/50 shadow-[0_4px_20px_-4px_hsl(var(--foreground)/0.08)] focus-within:border-border focus-within:shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.15)] transition-all">
+                  <Input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder={t("advisor.placeholder")}
+                    disabled={isLoading}
+                    className="flex-1 h-11 border-0 bg-transparent px-4 text-sm font-medium placeholder:text-muted-foreground/70 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isLoading || !input.trim()}
+                    className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  >
+                    {isLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
+                    ) : (
+                      <Send className="w-4 h-4" strokeWidth={2.2} />
+                    )}
+                  </button>
+                </div>
               </form>
             )}
           </div>
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
