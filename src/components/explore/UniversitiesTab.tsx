@@ -1,99 +1,119 @@
 import { useState, useMemo, useCallback, memo, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useUniversities, University } from "@/hooks/useUniversities";
-import { useSubscription } from "@/hooks/useSubscription";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, GraduationCap, Building2, Crown, Sparkles, ArrowUpRight, Play } from "lucide-react";
+import { Search, ExternalLink, MapPin, Building2, Sparkles, ArrowUpRight, Trophy } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
-import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
 
 const UniversityCard = memo(function UniversityCard({
-  uni, index, onGetRoadmap, t
+  uni, index, onGetRoadmap, t,
 }: { uni: University; index: number; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.02, 0.2), duration: 0.3 }}
-      whileHover={{ y: -6 }}
+      transition={{ delay: Math.min(index * 0.025, 0.25), duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -4 }}
+      className="group"
     >
-      <Card className="h-full group hover:shadow-brutal transition-all duration-300">
-        <CardHeader className="pb-3 p-5 border-b-2 border-foreground/10">
-          <div className="flex items-start justify-between gap-3">
+      <div className="relative h-full rounded-3xl bg-card border border-border/50 overflow-hidden transition-all duration-300 hover:border-border hover:shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.12)]">
+        {/* Subtle gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-secondary/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+        <div className="relative p-5 sm:p-6 flex flex-col h-full">
+          {/* Header */}
+          <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0 flex-1">
-              <CardTitle className="text-base font-bold uppercase tracking-tight leading-snug line-clamp-2">
+              <h3 className="text-lg font-semibold tracking-tight leading-snug line-clamp-2 text-foreground">
                 {uni.name}
-              </CardTitle>
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
+              </h3>
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                 <span className="truncate">{uni.city}, {uni.country}</span>
               </div>
             </div>
             {uni.ranking && (
-              <Badge className="shrink-0 bg-foreground text-background font-black">
+              <div className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full bg-foreground text-background text-xs font-semibold">
+                <Trophy className="h-3 w-3" strokeWidth={2.4} />
                 #{uni.ranking}
-              </Badge>
+              </div>
             )}
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4 p-5">
-          <div className="flex flex-wrap gap-1.5">
-            {uni.popular_fields?.slice(0, 3).map((f) => (
-              <Badge key={f} variant="secondary" className="text-xs">{f}</Badge>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-3 text-sm">
+
+          {/* Tags */}
+          {uni.popular_fields && uni.popular_fields.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {uni.popular_fields.slice(0, 3).map((f) => (
+                <span
+                  key={f}
+                  className="text-xs font-medium px-2.5 py-1 rounded-full bg-secondary text-secondary-foreground"
+                >
+                  {f}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Stats grid */}
+          <div className="grid grid-cols-2 gap-2 mb-5">
             {uni.sat_min && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">SAT Min</p>
-                <p className="font-black text-lg">{uni.sat_min}+</p>
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">SAT min</p>
+                <p className="font-semibold text-base mt-0.5 text-foreground">{uni.sat_min}+</p>
               </div>
             )}
             {uni.ielts_min && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">IELTS</p>
-                <p className="font-black text-lg">{uni.ielts_min}+</p>
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">IELTS</p>
+                <p className="font-semibold text-base mt-0.5 text-foreground">{uni.ielts_min}+</p>
               </div>
             )}
             {uni.acceptance_rate && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">QABUL</p>
-                <p className="font-black text-lg">{uni.acceptance_rate}%</p>
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">Qabul</p>
+                <p className="font-semibold text-base mt-0.5 text-foreground">{uni.acceptance_rate}%</p>
               </div>
             )}
             {uni.tuition_usd && (
-              <div className="bg-secondary p-3 border-2 border-foreground/10">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">TO'LOV</p>
-                <p className="font-black text-lg">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">To'lov</p>
+                <p className="font-semibold text-base mt-0.5 text-foreground">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
               </div>
             )}
           </div>
-          <div className="flex flex-col gap-2 pt-2">
-              <Button size="sm" className="w-full group/btn" onClick={() => onGetRoadmap(uni.name)}>
-                <Sparkles className="h-4 w-4 mr-2" />
-                Roadmap olish
-                <ArrowUpRight className="h-3 w-3 ml-auto transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-              </Button>
+
+          {/* Actions */}
+          <div className="mt-auto flex flex-col gap-2">
+            <button
+              onClick={() => onGetRoadmap(uni.name)}
+              className="group/btn inline-flex items-center justify-center gap-2 h-10 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Sparkles className="h-4 w-4" strokeWidth={2.2} />
+              <span>Roadmap olish</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" strokeWidth={2.2} />
+            </button>
             {uni.website && (
-              <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground" asChild>
-                <a href={uni.website} target="_blank" rel="noopener noreferrer">
-                  {t("universities.visitWebsite")}
-                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
-                </a>
-              </Button>
+              <a
+                href={uni.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 h-9 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+              >
+                {t("universities.visitWebsite")}
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </a>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   );
 });
@@ -108,7 +128,7 @@ export default function UniversitiesTab() {
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
-  
+
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const handleGetRoadmap = useCallback((universityName: string) => {
@@ -171,73 +191,79 @@ Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yorda
   const countries = useMemo(() => [...new Set(universities?.map((u) => u.country))].sort(), [universities]);
 
   return (
-    <div>
-      {/* Filters */}
-      <div className="border-b-2 border-foreground bg-secondary">
-        <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="flex flex-col gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
-              <Input placeholder={t("universities.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base border-foreground/20 focus:border-foreground focus:shadow-sm transition-all" />
-            </div>
-            <div className="flex gap-2 sm:gap-3">
-              <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
-                <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
-                  <SelectValue placeholder={t("universities.allCountries")} />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-popover max-h-[50vh]">
-                  <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
-                  {countries.filter(Boolean).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="flex-1 h-11 sm:h-12 text-sm">
-                  <SelectValue placeholder={t("universities.ranking")} />
-                </SelectTrigger>
-                <SelectContent className="z-50 bg-popover">
-                  <SelectItem value="ranking">{t("universities.ranking")}</SelectItem>
-                  <SelectItem value="tuition">{t("universities.tuition")}</SelectItem>
-                  <SelectItem value="acceptance">{t("universities.acceptanceRate")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </motion.div>
+    <div className="px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto pb-16">
+      {/* Filter card — soft, glassmorphic */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/50 p-3 sm:p-4 mb-6 shadow-sm"
+      >
+        <div className="flex flex-col lg:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" strokeWidth={2.2} />
+            <Input
+              placeholder={t("universities.searchPlaceholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-11 h-11 rounded-2xl border-border/50 bg-background/70 text-sm font-medium placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-foreground/20"
+            />
+          </div>
+          <div className="flex gap-2.5">
+            <Select value={country} onValueChange={(v) => setCountry(v === "all" ? "" : v)}>
+              <SelectTrigger className="flex-1 lg:w-[180px] h-11 rounded-2xl border-border/50 bg-background/70 text-sm font-medium">
+                <SelectValue placeholder={t("universities.allCountries")} />
+              </SelectTrigger>
+              <SelectContent className="z-50 bg-popover/95 backdrop-blur-xl border-border/50 rounded-2xl max-h-[50vh]">
+                <SelectItem value="all" className="rounded-xl">{t("universities.allCountries")}</SelectItem>
+                {countries.filter(Boolean).map((c) => <SelectItem key={c} value={c} className="rounded-xl">{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="flex-1 lg:w-[160px] h-11 rounded-2xl border-border/50 bg-background/70 text-sm font-medium">
+                <SelectValue placeholder={t("universities.ranking")} />
+              </SelectTrigger>
+              <SelectContent className="z-50 bg-popover/95 backdrop-blur-xl border-border/50 rounded-2xl">
+                <SelectItem value="ranking" className="rounded-xl">{t("universities.ranking")}</SelectItem>
+                <SelectItem value="tuition" className="rounded-xl">{t("universities.tuition")}</SelectItem>
+                <SelectItem value="acceptance" className="rounded-xl">{t("universities.acceptanceRate")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Content */}
-      <div className="p-3 sm:p-4 lg:p-6 xl:p-10 max-w-7xl mx-auto">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="flex items-center justify-between mb-4 sm:mb-6">
-          <p className="text-xs sm:text-sm text-muted-foreground font-bold uppercase tracking-wide">
-            {filteredUniversities?.length || 0} Universitetlar
-          </p>
+      {/* Result counter */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="mb-5 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground font-medium">
+          <span className="text-foreground font-semibold">{filteredUniversities?.length || 0}</span> universitet topildi
+        </p>
+      </motion.div>
+
+      {isLoading ? (
+        <LogoLoader />
+      ) : visibleUniversities.length > 0 ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visibleUniversities.map((uni, i) => (
+              <UniversityCard key={uni.id} uni={uni} index={i} onGetRoadmap={handleGetRoadmap} t={t} />
+            ))}
+          </div>
+          {hasMore && (
+            <div ref={loadMoreRef} className="flex items-center justify-center py-8">
+              <div className="w-6 h-6 border-2 border-foreground/20 border-t-foreground rounded-full animate-spin" />
+            </div>
+          )}
+        </>
+      ) : (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
+          <div className="w-20 h-20 rounded-3xl bg-secondary/60 flex items-center justify-center mx-auto mb-5">
+            <Building2 className="h-10 w-10 text-muted-foreground/60" strokeWidth={1.8} />
+          </div>
+          <p className="font-semibold tracking-tight text-lg mb-1.5 text-foreground">Universitetlar topilmadi</p>
+          <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>
         </motion.div>
-
-        {isLoading ? (
-          <LogoLoader />
-        ) : visibleUniversities.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-              {visibleUniversities.map((uni, i) => (
-                <UniversityCard key={uni.id} uni={uni} index={i} onGetRoadmap={handleGetRoadmap} t={t} />
-              ))}
-            </div>
-            {hasMore && (
-              <div ref={loadMoreRef} className="flex items-center justify-center py-6 sm:py-8">
-                <div className="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-              </div>
-            )}
-          </>
-        ) : (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12 sm:py-20">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <Building2 className="h-8 w-8 sm:h-10 sm:w-10 opacity-50" />
-            </div>
-            <p className="font-bold uppercase tracking-tight text-base sm:text-lg mb-2">Universitetlar topilmadi</p>
-            <p className="text-muted-foreground text-sm">{t("universities.noUniversities")}</p>
-          </motion.div>
-        )}
-      </div>
+      )}
     </div>
   );
 }
