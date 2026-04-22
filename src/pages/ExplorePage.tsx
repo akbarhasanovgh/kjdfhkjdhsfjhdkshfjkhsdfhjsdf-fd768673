@@ -1,15 +1,12 @@
-import { useState } from "react";
+import { useState, Suspense, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { Building2, Award, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Lazy-load tab content to keep bundle efficient
-import { Suspense, lazy } from "react";
 const UniversitiesTab = lazy(() => import("@/components/explore/UniversitiesTab"));
 const ScholarshipsTab = lazy(() => import("@/components/explore/ScholarshipsTab"));
 const ExtracurricularsTab = lazy(() => import("@/components/explore/ExtracurricularsTab"));
@@ -29,78 +26,85 @@ export default function ExplorePage() {
 
   useSEO({
     title: "Universitetlar, grantlar va faoliyatlar",
-    description: "Xorijiy universitetlar, stipendiyalar va darsdan tashqari faoliyatlarni kashf eting. O'zingizga mos universitetni toping.",
-    keywords: "universitetlar, stipendiya, grant, scholarship, xorijda o'qish, extracurricular, faoliyat",
+    description: "Xorijiy universitetlar, stipendiyalar va darsdan tashqari faoliyatlarni kashf eting.",
+    keywords: "universitetlar, stipendiya, grant, scholarship, xorijda o'qish, extracurricular",
   });
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen">
-        {/* Consistent orange header — same as all other pages */}
-        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
+      <div className="min-h-screen bg-background">
+        {/* Hero header — soft, layered, Apple-style */}
+        <div className="relative overflow-hidden">
+          {/* Ambient background */}
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/40 via-background to-background" />
+          <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+          <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+
+          <div className="relative px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-6 max-w-7xl mx-auto">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-2 sm:mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 backdrop-blur-xl border border-border/40 mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                <span className="text-xs font-medium tracking-tight text-muted-foreground">Kashf etish markazi</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight mb-3 text-foreground">
                 {pt("title", "Kashf etish")}
               </h1>
-              <p className="text-white/80 max-w-xl text-base sm:text-lg lg:text-xl">
-                {pt("subtitle", "Universitetlar, grantlar va faoliyatlarni kashf eting")}
+              <p className="text-muted-foreground max-w-xl text-base sm:text-lg leading-relaxed">
+                {pt("subtitle", "Universitetlar, grantlar va darsdan tashqari faoliyatlarni bir joyda toping.")}
               </p>
             </motion.div>
           </div>
-        </div>
 
-        {/* Unified tab navigation — consistent style for all tabs */}
-        <div className="border-b-2 border-foreground bg-secondary">
-          <div className="p-3 sm:p-4 lg:p-6 max-w-7xl mx-auto">
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1">
+          {/* Pill tab navigation — sticky, glassmorphic */}
+          <div className="sticky top-0 z-30 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto pb-4">
+            <div className="inline-flex items-center gap-1 p-1.5 rounded-full bg-background/70 backdrop-blur-2xl border border-border/40 shadow-sm">
               {tabConfig.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
-                  <Button
+                  <button
                     key={tab.id}
-                    variant={isActive ? "default" : "outline"}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "gap-1 sm:gap-2 font-bold uppercase tracking-tight shrink-0 h-9 sm:h-11 px-2.5 sm:px-4 relative",
-                      isActive && "shadow-brutal-sm"
+                      "relative inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-medium tracking-tight transition-colors duration-200",
+                      isActive ? "text-background" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    <tab.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-sm">{tab.label}</span>
-                    {/* Active underline indicator */}
                     {isActive && (
                       <motion.div
-                        layoutId="exploreTabIndicator"
-                        className="absolute -bottom-[3px] left-0 right-0 h-[3px] bg-accent"
-                        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                        layoutId="exploreTabPill"
+                        className="absolute inset-0 rounded-full bg-foreground"
+                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
                       />
                     )}
-                  </Button>
+                    <tab.icon className="relative h-4 w-4" strokeWidth={2.2} />
+                    <span className="relative">{tab.label}</span>
+                  </button>
                 );
               })}
             </div>
           </div>
         </div>
 
-        {/* Content with fade transition */}
+        {/* Content */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Suspense fallback={
-              <div className="flex items-center justify-center py-20">
-                <div className="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
-              </div>
-            }>
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center py-24">
+                  <div className="w-6 h-6 border-2 border-foreground/20 border-t-foreground rounded-full animate-spin" />
+                </div>
+              }
+            >
               {activeTab === "universities" && <UniversitiesTab />}
               {activeTab === "scholarships" && <ScholarshipsTab />}
               {activeTab === "extracurriculars" && <ExtracurricularsTab />}
