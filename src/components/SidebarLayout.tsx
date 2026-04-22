@@ -30,44 +30,43 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
         <SidebarInset className="flex-1 flex flex-col min-w-0 max-h-screen overflow-hidden">
-          {/* Header - Compact on mobile */}
+          {/* Header - Apple style refined */}
           <header className={cn(
-            "h-14 border-b-2 border-foreground/10",
+            "h-14 border-b border-border/40",
             "flex items-center justify-between px-3 sm:px-4 md:px-6",
             "sticky top-0 z-40",
-            "bg-background/95 backdrop-blur-xl",
+            "bg-background/80 backdrop-blur-2xl",
             "safe-area-top"
           )}>
             {/* Left - Menu trigger */}
             <SidebarTrigger className={cn(
-              "h-10 w-10",
-              "hover:bg-secondary active:scale-95",
-              "transition-all duration-150",
+              "h-9 w-9 rounded-xl",
+              "hover:bg-foreground/[0.06] active:scale-95",
+              "transition-all duration-200",
               "flex items-center justify-center",
               "text-muted-foreground hover:text-foreground",
-              "border-2 border-transparent hover:border-foreground/20"
+              "border-0"
             )}>
-              <Menu className="h-5 w-5" />
+              <Menu className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </SidebarTrigger>
-            
+
             {/* Right - Actions */}
             {user && (
               <div className="flex items-center gap-1">
-                {/* Sign out - hidden on mobile, shown in bottom nav */}
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={handleSignOut}
                       className={cn(
-                        "h-10 w-10 hidden sm:flex",
+                        "h-9 w-9 rounded-xl hidden sm:flex",
                         "hover:bg-destructive/10 hover:text-destructive active:scale-95",
-                        "transition-all duration-150",
+                        "transition-all duration-200",
                         "text-muted-foreground"
                       )}
                     >
-                      <LogOut className="h-5 w-5" />
+                      <LogOut className="h-[18px] w-[18px]" strokeWidth={2.2} />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">Chiqish</TooltipContent>
