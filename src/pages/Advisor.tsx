@@ -190,46 +190,54 @@ export default function Advisor() {
   return (
     <SidebarLayout>
       <div className="min-h-screen flex flex-col bg-background">
-        {/* Hero header — soft, layered */}
+        {/* Hero header — soft, layered with ambient gradients */}
         <div className="relative overflow-hidden shrink-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/40 via-background to-background" />
-          <div className="absolute -top-20 -right-10 w-[400px] h-[400px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
-          <div className="absolute -top-10 -left-20 w-[300px] h-[300px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 via-background to-background" />
+          <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[120px] pointer-events-none" />
+          <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
 
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-10 pb-5">
+          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-6">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center justify-between gap-4 flex-wrap"
             >
-              <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex items-center gap-4 min-w-0">
                 <div className="relative shrink-0">
-                  <div className="absolute inset-0 rounded-2xl bg-foreground/10 blur-xl" />
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-foreground text-background flex items-center justify-center">
-                    <Bot className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.2} />
+                  <div className="absolute inset-0 rounded-3xl bg-foreground/15 blur-2xl scale-110" />
+                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-3xl bg-gradient-to-br from-foreground to-foreground/85 text-background flex items-center justify-center shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.4)]">
+                    <Bot className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-foreground/5 backdrop-blur-xl border border-border/40 mb-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card/70 backdrop-blur-xl border border-border/40 mb-2">
+                    <span className="relative flex w-1.5 h-1.5">
+                      <span className="absolute inline-flex w-full h-full rounded-full bg-accent opacity-60 animate-ping" />
+                      <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-accent" />
+                    </span>
                     <span className="text-[10px] font-medium tracking-tight text-muted-foreground">AI Maslahatchi</span>
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground truncate">
+                  <h1 className="text-2xl sm:text-3xl lg:text-[2rem] font-semibold tracking-tight text-foreground truncate leading-none">
                     {t("advisor.title")}
                   </h1>
-                  <p className="text-sm text-muted-foreground truncate mt-0.5">{t("advisor.subtitle")}</p>
+                  <p className="text-sm text-muted-foreground truncate mt-1.5">{t("advisor.subtitle")}</p>
                 </div>
               </div>
 
               {user && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card/70 backdrop-blur-xl border border-border/50">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2 }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/80 backdrop-blur-xl border border-border/50 shadow-[0_4px_20px_-8px_hsl(var(--foreground)/0.12)]"
+                >
                   <Sparkles className="h-3.5 w-3.5 text-accent" strokeWidth={2.4} />
                   <span className="text-xs font-medium tracking-tight">
-                    <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
-                    <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
+                    <span className="text-foreground font-semibold tabular-nums">{limits.ai_requests.used}</span>
+                    <span className="text-muted-foreground tabular-nums">/{limits.ai_requests.max}</span>
                   </span>
-                </div>
+                </motion.div>
               )}
             </motion.div>
           </div>
