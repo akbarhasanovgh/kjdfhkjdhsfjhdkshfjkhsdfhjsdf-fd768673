@@ -399,26 +399,29 @@ export default function Advisor() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="relative">
-                <div className="flex items-center gap-2 p-1.5 rounded-full bg-card/70 backdrop-blur-2xl border border-border/50 shadow-[0_4px_20px_-4px_hsl(var(--foreground)/0.08)] focus-within:border-border focus-within:shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.15)] transition-all">
+                <div className="flex items-center gap-2 p-1.5 rounded-full bg-card/80 backdrop-blur-2xl border border-border/50 shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.12)] focus-within:border-foreground/30 focus-within:shadow-[0_12px_40px_-12px_hsl(var(--foreground)/0.2)] transition-all duration-300">
                   <Input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder={t("advisor.placeholder")}
                     disabled={isLoading}
-                    className="flex-1 h-11 border-0 bg-transparent px-4 text-sm font-medium placeholder:text-muted-foreground/70 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                    className="flex-1 h-11 border-0 bg-transparent px-4 text-sm font-medium placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                   />
                   <button
                     type="submit"
                     disabled={isLoading || !input.trim()}
-                    className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-[0_4px_14px_-4px_hsl(var(--foreground)/0.3)]"
                   >
                     {isLoading ? (
                       <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
                     ) : (
-                      <Send className="w-4 h-4" strokeWidth={2.2} />
+                      <Send className="w-4 h-4 -ml-0.5" strokeWidth={2.2} />
                     )}
                   </button>
                 </div>
+                <p className="text-[10px] text-muted-foreground/60 text-center mt-2.5 font-medium tracking-tight">
+                  AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
+                </p>
               </form>
             )}
           </div>
