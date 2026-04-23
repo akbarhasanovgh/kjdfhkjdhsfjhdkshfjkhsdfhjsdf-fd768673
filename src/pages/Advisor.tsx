@@ -251,12 +251,13 @@ export default function Advisor() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="text-center py-12 sm:py-20"
+                className="text-center py-10 sm:py-16"
               >
-                <div className="relative w-20 h-20 mx-auto mb-6">
-                  <div className="absolute inset-0 rounded-3xl bg-accent/10 blur-2xl" />
-                  <div className="relative w-full h-full rounded-3xl bg-card border border-border/50 flex items-center justify-center">
-                    <Bot className="w-10 h-10 text-foreground/70" strokeWidth={1.8} />
+                <div className="relative w-24 h-24 mx-auto mb-7">
+                  <div className="absolute inset-0 rounded-[2rem] bg-accent/15 blur-2xl scale-110" />
+                  <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-card to-secondary/30 border border-border/50 shadow-[0_8px_30px_-10px_hsl(var(--foreground)/0.15)]" />
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    <Bot className="w-11 h-11 text-foreground/80" strokeWidth={1.7} />
                   </div>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-2 text-foreground">
@@ -266,17 +267,17 @@ export default function Advisor() {
                   {t("advisor.trySuggestion")}
                 </p>
 
-                <div className="mt-8 grid sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
+                <div className="mt-9 grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
                   {quickPrompts.map(({ key, fallback, icon: Icon }, i) => (
                     <motion.button
                       key={key}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 + i * 0.05 }}
+                      transition={{ delay: 0.25 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setInput(t(`advisor.quickPrompts.${key}`, fallback))}
-                      className="group text-left p-4 rounded-2xl bg-card border border-border/50 hover:border-border hover:shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.12)] transition-all duration-300 hover:-translate-y-0.5"
+                      className="group text-left p-4 rounded-2xl bg-card/80 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_12px_30px_-12px_hsl(var(--foreground)/0.18)] transition-all duration-300 hover:-translate-y-1"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-secondary/60 flex items-center justify-center mb-3 group-hover:bg-foreground group-hover:text-background transition-colors">
+                      <div className="w-10 h-10 rounded-xl bg-secondary/70 flex items-center justify-center mb-3 group-hover:bg-foreground group-hover:text-background transition-all duration-300 group-hover:scale-105">
                         <Icon className="h-4 w-4" strokeWidth={2.2} />
                       </div>
                       <p className="text-sm font-medium tracking-tight text-foreground leading-snug">
