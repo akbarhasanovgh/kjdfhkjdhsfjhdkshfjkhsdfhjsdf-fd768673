@@ -1,8 +1,6 @@
-import { useState, useCallback, useEffect, useRef, useMemo } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ChevronLeft,
@@ -17,9 +15,9 @@ import {
   Send,
   X,
   Sparkles,
-  MessageCircle,
   Loader2,
   Highlighter,
+  LayoutGrid,
 } from "lucide-react";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
@@ -31,7 +29,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
-import { supabase } from "@/integrations/supabase/client";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
@@ -89,7 +86,7 @@ function PassageWithUnderline({ passage, question, options }: { passage: string;
   return (
     <>
       {before}
-      <span className="underline decoration-2 decoration-foreground/70 underline-offset-2 font-medium bg-yellow-brand/10 px-0.5">
+      <span className="underline decoration-2 decoration-amber-500/70 underline-offset-[3px] font-medium bg-amber-400/15 px-0.5 rounded">
         {bestMatch}
       </span>
       {after}
@@ -154,6 +151,12 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
+  const isMath = examType === "sat-math";
+
+  // Subject-specific accent (rose for math, sky for english)
+  const accent = isMath
+    ? { text: "text-rose-500", bg: "bg-rose-500/10", ring: "ring-rose-500/20", solid: "bg-rose-500", glow: "bg-rose-500/30" }
+    : { text: "text-sky-500", bg: "bg-sky-500/10", ring: "ring-sky-500/20", solid: "bg-sky-500", glow: "bg-sky-500/30" };
 
   const handleSelectOption = (idx: number) => {
     if (checkedQuestions.has(currentIndex)) return;
@@ -220,7 +223,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     );
   };
 
-  // AI Tutor: explain current question (shares ai_requests quota)
   const handleAskAI = async (customPrompt?: string) => {
     if (!current) return;
     if (!user) {
@@ -228,7 +230,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       return;
     }
 
-    // Check usage limit before sending
     if (!canPerformAction('ai_requests')) {
       const limits = getLimits();
       toast.error(`AI so'rovlar limiti tugadi (${limits.ai_requests.used}/${limits.ai_requests.max}). Obunangizni yangilang.`);
@@ -237,7 +238,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
     const questionContext = `
 QUESTION CONTEXT (use this to explain, don't show raw data to the user):
-Test type: ${examType === "sat-math" ? "SAT Math" : "SAT English"}
+Test type: ${isMath ? "SAT Math" : "SAT English"}
 Domain: ${domain}
 Difficulty: ${current.difficulty}
 ${current.passage_text ? `Passage: ${current.passage_text.substring(0, 500)}...` : ""}
@@ -249,7 +250,6 @@ ${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's ans
 IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
     const prompt = customPrompt || "Explain this question to me step by step";
-
     aiSend(prompt, prompt, questionContext);
   };
 
@@ -260,121 +260,172 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
     setAiInput("");
   };
 
-  const getDifficultyColor = (diff: string) => {
+  const getDifficultyChip = (diff?: string) => {
     switch (diff?.toLowerCase()) {
-      case "easy": return "bg-green-brand/20 text-green-brand border-green-brand/30";
-      case "medium": return "bg-yellow-brand/20 text-foreground border-yellow-brand/30";
-      case "hard": return "bg-coral/20 text-coral-brand border-coral/30";
-      default: return "bg-secondary text-foreground border-foreground/10";
+      case "easy":
+        return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30";
+      case "medium":
+        return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
+      case "hard":
+        return "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
+      default:
+        return "bg-secondary/70 text-muted-foreground ring-1 ring-border/60";
     }
   };
 
-  const getGridColor = (idx: number) => {
+  const getGridCell = (idx: number) => {
     const q = questions[idx];
     if (testComplete) {
-      if (answers[idx] === q.correct_answer) return "bg-green-brand text-white border-green-brand";
-      if (answers[idx] !== undefined) return "bg-coral text-white border-coral";
-      return "bg-secondary border-foreground/20";
+      if (answers[idx] === q.correct_answer)
+        return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30";
+      if (answers[idx] !== undefined)
+        return "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
+      return "bg-secondary/60 text-muted-foreground";
     }
-    if (marked.has(idx)) return "bg-yellow-brand text-foreground border-yellow-brand";
-    if (answers[idx] !== undefined) return "bg-blue-brand text-white border-blue-brand";
-    if (idx === currentIndex) return "bg-foreground text-background border-foreground";
-    switch (q?.difficulty?.toLowerCase()) {
-      case "easy": return "bg-green-brand/15 text-green-brand border-green-brand/50";
-      case "medium": return "bg-yellow-brand/15 text-foreground border-yellow-brand/50";
-      case "hard": return "bg-coral/15 text-coral-brand border-coral/50";
-      default: return "bg-secondary border-foreground/20";
-    }
+    if (idx === currentIndex)
+      return "bg-foreground text-background";
+    if (marked.has(idx))
+      return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
+    if (answers[idx] !== undefined)
+      return "bg-sky-500/15 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/30";
+    return "bg-secondary/60 text-muted-foreground hover:bg-secondary";
   };
 
   // ── Results screen ──
   if (testComplete) {
     const results = calculateResults();
+    const passed = results.percentage >= 70;
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-4xl mx-auto p-4 sm:p-6">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Card className="border-2 border-foreground mb-6">
-              <CardHeader className="text-center bg-secondary border-b-2 border-foreground">
-                <div className="mx-auto w-16 h-16 border-2 border-foreground flex items-center justify-center mb-4">
-                  {results.percentage >= 70 ? (
-                    <CheckCircle2 className="h-10 w-10 text-green-brand" />
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            {/* Hero result card */}
+            <div className="relative rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden mb-6">
+              <div
+                className={cn(
+                  "absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-50",
+                  passed ? "bg-emerald-500/40" : "bg-amber-500/40"
+                )}
+              />
+              <div className="relative p-8 text-center">
+                <div
+                  className={cn(
+                    "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-5 ring-1",
+                    passed
+                      ? "bg-emerald-500/15 ring-emerald-500/30"
+                      : "bg-amber-500/15 ring-amber-500/30"
+                  )}
+                >
+                  {passed ? (
+                    <CheckCircle2 className="h-8 w-8 text-emerald-500" />
                   ) : (
-                    <RotateCcw className="h-10 w-10 text-yellow-brand" />
+                    <RotateCcw className="h-8 w-8 text-amber-500" />
                   )}
                 </div>
-                <CardTitle className="text-xl font-black uppercase tracking-tight">Test tugadi</CardTitle>
-                <p className="text-sm text-muted-foreground font-medium">{domain}</p>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  <div className="text-center p-4 border-2 border-foreground">
-                    <p className="text-3xl font-black text-blue-brand">{results.percentage}%</p>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">Ball</p>
-                  </div>
-                  <div className="text-center p-4 border-2 border-foreground">
-                    <p className="text-3xl font-black text-green-brand">{results.correct}</p>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">To'g'ri</p>
-                  </div>
-                  <div className="text-center p-4 border-2 border-foreground">
-                    <p className="text-3xl font-black text-coral-brand">{results.total - results.correct}</p>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">Noto'g'ri</p>
-                  </div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground mb-1">
+                  {domain}
+                </p>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-6">
+                  Test tugadi
+                </h1>
+
+                <div className="grid grid-cols-3 gap-3 mb-6 max-w-md mx-auto">
+                  {[
+                    { label: "Ball", value: `${results.percentage}%`, tint: "text-sky-500" },
+                    { label: "To'g'ri", value: results.correct, tint: "text-emerald-500" },
+                    { label: "Noto'g'ri", value: results.total - results.correct, tint: "text-rose-500" },
+                  ].map((s) => (
+                    <div
+                      key={s.label}
+                      className="rounded-2xl border border-border/60 bg-background/60 backdrop-blur-sm py-4"
+                    >
+                      <p className={cn("text-3xl font-semibold tracking-tight tabular-nums", s.tint)}>
+                        {s.value}
+                      </p>
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-1">
+                        {s.label}
+                      </p>
+                    </div>
+                  ))}
                 </div>
+
                 <Button
                   onClick={onExit}
-                  className="w-full bg-foreground text-background font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                  className="rounded-full h-11 px-6 bg-foreground text-background hover:bg-foreground/90 font-medium"
                 >
                   Testlarga qaytish
                 </Button>
-              </CardContent>
-            </Card>
-          </motion.div>
+              </div>
+            </div>
 
-          {/* Answer review */}
-          <Card className="border-2 border-foreground">
-            <CardHeader className="border-b-2 border-foreground">
-              <CardTitle className="font-black uppercase tracking-tight">Javoblar tahlili</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              {questions.map((q, idx) => {
-                const userAnswer = answers[idx];
-                const isCorrect = userAnswer === q.correct_answer;
-                return (
-                  <div
-                    key={q.id}
-                    className={cn(
-                      "p-4 border-2",
-                      isCorrect ? "border-green-brand bg-green-brand/5" : "border-coral bg-coral/5"
-                    )}
-                  >
-                    <div className="flex items-start gap-3">
-                      {isCorrect ? (
-                        <CheckCircle2 className="h-5 w-5 text-green-brand mt-0.5 shrink-0" />
-                      ) : (
-                        <XCircle className="h-5 w-5 text-coral-brand mt-0.5 shrink-0" />
+            {/* Answer review */}
+            <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-border/60 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-violet-500/10 ring-1 ring-violet-500/20 flex items-center justify-center">
+                  <LayoutGrid className="h-4 w-4 text-violet-500" />
+                </div>
+                <h2 className="text-base font-semibold tracking-tight">Javoblar tahlili</h2>
+              </div>
+              <div className="p-4 sm:p-5 space-y-3">
+                {questions.map((q, idx) => {
+                  const userAnswer = answers[idx];
+                  const isCorrect = userAnswer === q.correct_answer;
+                  return (
+                    <div
+                      key={q.id}
+                      className={cn(
+                        "rounded-2xl border p-4",
+                        isCorrect
+                          ? "border-emerald-500/30 bg-emerald-500/5"
+                          : "border-rose-500/30 bg-rose-500/5"
                       )}
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm mb-1">Q{idx + 1}: <MathRenderer text={q.question_text} /></p>
-                        <p className="text-xs text-green-brand font-bold">
-                          To'g'ri: <MathRenderer text={q.options[q.correct_answer]} />
-                        </p>
-                        {userAnswer !== undefined && userAnswer !== q.correct_answer && (
-                          <p className="text-xs text-coral-brand">Sizning javob: <MathRenderer text={q.options[userAnswer]} /></p>
-                        )}
-                        {userAnswer === undefined && (
-                          <p className="text-xs text-yellow-brand font-bold">Javob berilmagan</p>
-                        )}
-                        <p className="text-xs text-muted-foreground mt-2 p-2 bg-secondary border border-foreground/10">
-                          <MathRenderer text={q.explanation} />
-                        </p>
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={cn(
+                            "w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ring-1",
+                            isCorrect
+                              ? "bg-emerald-500/15 ring-emerald-500/30"
+                              : "bg-rose-500/15 ring-rose-500/30"
+                          )}
+                        >
+                          {isCorrect ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          ) : (
+                            <XCircle className="h-4 w-4 text-rose-500" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <p className="font-medium text-sm leading-relaxed">
+                            <span className="text-muted-foreground mr-1.5">Q{idx + 1}.</span>
+                            <MathRenderer text={q.question_text} />
+                          </p>
+                          <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                            To'g'ri: <MathRenderer text={q.options[q.correct_answer]} />
+                          </p>
+                          {userAnswer !== undefined && userAnswer !== q.correct_answer && (
+                            <p className="text-xs text-rose-600 dark:text-rose-400">
+                              Sizning javob: <MathRenderer text={q.options[userAnswer]} />
+                            </p>
+                          )}
+                          {userAnswer === undefined && (
+                            <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                              Javob berilmagan
+                            </p>
+                          )}
+                          {q.explanation && (
+                            <div className="mt-2 rounded-xl bg-secondary/60 border border-border/40 p-3 text-xs leading-relaxed text-muted-foreground">
+                              <MathRenderer text={q.explanation} />
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     );
@@ -383,92 +434,123 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
   // ── Main test interface ──
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* ── Compact top bar ── */}
-      <div className="border-b-2 border-foreground bg-card sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            {/* Left: back + info */}
-            <div className="flex items-center gap-2 min-w-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onExit}
-                className="font-bold text-xs uppercase px-2 py-1 h-7 shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-                Orqaga
-              </Button>
-              <Badge variant="outline" className="font-bold text-[10px] uppercase hidden sm:inline-flex">
-                {examType === "sat-math" ? "SAT Math" : "SAT English"}
-              </Badge>
-            </div>
-
-            {/* Center: question counter */}
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => currentIndex > 0 && setCurrentIndex(i => i - 1)}
-                disabled={currentIndex === 0}
-                className="h-7 w-7 p-0"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <button
-                onClick={() => setShowGrid(!showGrid)}
-                className="flex items-center gap-1.5 px-3 py-1 bg-foreground text-background font-black text-sm hover:bg-foreground/90 transition-colors"
-              >
-                <span>{currentIndex + 1}</span>
-                <span className="text-background/60">/</span>
-                <span className="text-background/60">{totalQuestions}</span>
-              </button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => currentIndex < totalQuestions - 1 && setCurrentIndex(i => i + 1)}
-                disabled={currentIndex === totalQuestions - 1}
-                className="h-7 w-7 p-0"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-
-            {/* Right: actions */}
-            <div className="flex items-center gap-1.5">
-              {current?.difficulty && (
-                <Badge className={cn("font-bold text-[10px] border", getDifficultyColor(current.difficulty))}>
-                  {current.difficulty}
-                </Badge>
+      {/* ── Top bar (glassmorphic) ── */}
+      <div className="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur-2xl">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+          {/* Left: back + meta */}
+          <div className="flex items-center gap-2 min-w-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onExit}
+              className="rounded-full h-9 px-3 text-xs font-medium gap-1.5"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Orqaga</span>
+            </Button>
+            <div
+              className={cn(
+                "hidden sm:flex items-center gap-2 h-8 pl-1 pr-3 rounded-full bg-secondary/60 border border-border/60"
               )}
-              <Button
-                variant={highlightMode ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setHighlightMode((prev) => !prev)}
+            >
+              <div
                 className={cn(
-                  "h-7 px-2 text-[10px] font-bold uppercase gap-1",
-                  highlightMode && "bg-accent text-accent-foreground hover:bg-accent/90"
+                  "w-6 h-6 rounded-full flex items-center justify-center ring-1",
+                  accent.bg,
+                  accent.ring
                 )}
-                title="Highlight"
               >
-                <Highlighter className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Highlight</span>
-              </Button>
-              <Button
-                variant={marked.has(currentIndex) ? "default" : "ghost"}
-                size="sm"
-                onClick={toggleMark}
-                className={cn(
-                  "h-7 w-7 p-0",
-                  marked.has(currentIndex) && "bg-yellow-brand text-foreground hover:bg-yellow-brand/80"
-                )}
-                title="Ko'rib chiqish uchun belgilash"
-              >
-                <Bookmark className="h-3.5 w-3.5" />
-              </Button>
-              <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground">
-                <Clock className="h-3 w-3" />
-                {formatTime(questionElapsed)}
+                <span className={cn("text-[10px] font-bold", accent.text)}>
+                  {isMath ? "M" : "E"}
+                </span>
               </div>
+              <span className="text-xs font-medium text-foreground/80">
+                {isMath ? "SAT Math" : "SAT English"}
+              </span>
+            </div>
+          </div>
+
+          {/* Center: question counter */}
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
+              disabled={currentIndex === 0}
+              className="rounded-full h-8 w-8"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <button
+              onClick={() => setShowGrid(!showGrid)}
+              className={cn(
+                "h-8 px-3.5 rounded-full text-sm font-semibold tabular-nums transition-colors flex items-center gap-1.5",
+                showGrid
+                  ? "bg-foreground text-background"
+                  : "bg-secondary/70 text-foreground hover:bg-secondary border border-border/60"
+              )}
+            >
+              <LayoutGrid className="h-3.5 w-3.5 opacity-70" />
+              {currentIndex + 1}
+              <span className="opacity-50">/</span>
+              <span className="opacity-70">{totalQuestions}</span>
+            </button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => currentIndex < totalQuestions - 1 && setCurrentIndex((i) => i + 1)}
+              disabled={currentIndex === totalQuestions - 1}
+              className="rounded-full h-8 w-8"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Right: actions */}
+          <div className="flex items-center gap-1">
+            {current?.difficulty && (
+              <span
+                className={cn(
+                  "hidden sm:inline-flex h-7 items-center px-2.5 rounded-full text-[10px] font-semibold uppercase tracking-wider",
+                  getDifficultyChip(current.difficulty)
+                )}
+              >
+                {current.difficulty}
+              </span>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setHighlightMode((p) => !p)}
+              className={cn(
+                "rounded-full h-8 w-8",
+                highlightMode && "bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+              )}
+              title="Highlight"
+            >
+              <Highlighter className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleMark}
+              className={cn(
+                "rounded-full h-8 w-8",
+                marked.has(currentIndex) &&
+                  "bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+              )}
+              title="Belgilash"
+            >
+              <Bookmark
+                className={cn(
+                  "h-3.5 w-3.5",
+                  marked.has(currentIndex) && "fill-current"
+                )}
+              />
+            </Button>
+            <div className="hidden sm:flex items-center gap-1.5 h-8 px-3 rounded-full bg-secondary/60 border border-border/60 text-[11px] font-medium text-muted-foreground tabular-nums">
+              <Clock className="h-3 w-3" />
+              {formatTime(questionElapsed)}
             </div>
           </div>
         </div>
@@ -482,25 +564,33 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="border-b-2 border-foreground bg-card overflow-hidden sticky top-[49px] z-10"
+            className="border-b border-border/60 bg-card/90 backdrop-blur-xl overflow-hidden sticky top-14 z-10"
           >
-            <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-bold uppercase text-muted-foreground">Savollar</p>
-                <div className="flex items-center gap-3 text-[10px]">
-                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-blue-brand border border-blue-brand inline-block" /> Javob berilgan</span>
-                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 bg-yellow-brand border border-yellow-brand inline-block" /> Belgilangan</span>
+            <div className="max-w-7xl mx-auto px-4 sm:px-5 py-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Savollar
+                </p>
+                <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-sky-500" /> Javob
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Belgilangan
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-foreground" /> Joriy
+                  </span>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
                 {questions.map((_, idx) => (
                   <button
                     key={idx}
                     onClick={() => jumpTo(idx)}
                     className={cn(
-                      "w-7 h-7 text-[10px] font-bold border transition-all",
-                      getGridColor(idx),
-                      idx === currentIndex && "ring-2 ring-foreground ring-offset-1"
+                      "h-9 rounded-xl text-[11px] font-semibold tabular-nums transition-all",
+                      getGridCell(idx)
                     )}
                   >
                     {idx + 1}
@@ -514,33 +604,46 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
       {/* ── Main content area ── */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Main content: passage + question */}
         <div className={cn("flex-1 overflow-y-auto", showAI ? "hidden lg:block" : "")}>
-          <div className="max-w-5xl mx-auto w-full px-3 sm:px-4 py-4">
-            {/* Domain info */}
-            <div className="mb-3">
-              <p className="text-xs font-bold uppercase text-muted-foreground tracking-wide">{domain}</p>
+          <div className="max-w-6xl mx-auto w-full px-4 sm:px-5 py-5">
+            {/* Domain breadcrumb */}
+            <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <span>{isMath ? "SAT Math" : "SAT English"}</span>
+              <ChevronRight className="h-3 w-3" />
+              <span className="text-foreground/80 normal-case tracking-normal text-xs font-medium">
+                {domain}
+              </span>
             </div>
 
             <div className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
               {/* Passage panel */}
               {current?.passage_text ? (
-                <Card className="border-2 border-foreground flex flex-col">
-                  <CardContent className="p-4 flex-1">
-                    <ScrollArea className="h-[300px] lg:h-[calc(100vh-220px)]">
+                <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl flex flex-col overflow-hidden">
+                  <div className="px-5 pt-4 pb-2 flex items-center justify-between border-b border-border/40">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      Passage
+                    </p>
+                    {highlightMode && (
+                      <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30 text-[10px] font-semibold uppercase">
+                        <Highlighter className="h-3 w-3" /> Highlight
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-5 flex-1">
+                    <ScrollArea className="h-[320px] lg:h-[calc(100vh-260px)]">
                       {current?.svg_content && (
                         <div
-                          className="mb-4 p-3 bg-card border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                          className="mb-4 p-4 rounded-2xl bg-secondary/40 border border-border/40 overflow-x-auto flex justify-center"
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
                       <SelectableTextSurface
                         highlightEnabled={highlightMode}
-                        source={examType === "sat-math" ? "sat_math_test" : "sat_test"}
+                        source={isMath ? "sat_math_test" : "sat_test"}
                         sourceContext={`${domain} — ${skill}`}
                         examType="sat"
                         resetKey={`${current.id}-${currentIndex}`}
-                        className="text-sm leading-relaxed whitespace-pre-wrap pr-4"
+                        className="text-[15px] leading-[1.7] whitespace-pre-wrap pr-3 text-foreground/90"
                       >
                         <PassageWithUnderline
                           passage={current.passage_text}
@@ -549,8 +652,8 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                         />
                       </SelectableTextSurface>
                     </ScrollArea>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ) : null}
 
               {/* Question panel */}
@@ -560,42 +663,55 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.18 }}
                   className="flex flex-col"
                 >
-                  <Card className="border-2 border-foreground flex-1 flex flex-col">
-                    <CardContent className="p-4 flex-1 flex flex-col">
-                      {/* SVG for math (no passage) */}
+                  <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl flex-1 flex flex-col overflow-hidden">
+                    <div className="px-5 pt-4 pb-2 flex items-center justify-between border-b border-border/40">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Question {currentIndex + 1}
+                      </p>
+                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                        {formatTime(questionElapsed)}
+                      </span>
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col">
                       {current?.svg_content && !current?.passage_text && (
                         <div
-                          className="mb-4 p-3 bg-card border-2 border-foreground/10 overflow-x-auto flex justify-center"
+                          className="mb-5 p-4 rounded-2xl bg-secondary/40 border border-border/40 overflow-x-auto flex justify-center"
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
-                      <p className="text-base font-bold mb-4 leading-relaxed">
+                      <p className="text-[15px] sm:text-base font-medium mb-5 leading-relaxed text-foreground">
                         <MathBlock text={current?.question_text || ""} />
                       </p>
+
                       <div className="space-y-2 flex-1">
                         {current?.options.map((option, idx) => {
                           const isChecked = checkedQuestions.has(currentIndex);
                           const isSelected = selectedOption === idx;
                           const isCorrect = idx === current.correct_answer;
 
-                          let borderClass = "border-foreground/15 hover:border-foreground/40 hover:bg-secondary/50";
-                          if (isChecked) {
-                            if (isCorrect) borderClass = "border-green-brand bg-green-brand/10";
-                            else if (isSelected) borderClass = "border-coral bg-coral/10";
-                            else borderClass = "border-foreground/10";
-                          } else if (isSelected) {
-                            borderClass = "border-blue-brand bg-blue-brand/5";
-                          }
+                          let surface =
+                            "border-border/60 bg-background/60 hover:border-foreground/30 hover:bg-secondary/40";
+                          let badge = "border-border bg-background text-foreground/70";
 
-                          let boxClass = "border-foreground/20 bg-background";
                           if (isChecked) {
-                            if (isCorrect) boxClass = "border-green-brand bg-green-brand text-white";
-                            else if (isSelected) boxClass = "border-coral bg-coral text-white";
+                            if (isCorrect) {
+                              surface = "border-emerald-500/40 bg-emerald-500/8";
+                              badge = "border-emerald-500/40 bg-emerald-500 text-white";
+                            } else if (isSelected) {
+                              surface = "border-rose-500/40 bg-rose-500/8";
+                              badge = "border-rose-500/40 bg-rose-500 text-white";
+                            } else {
+                              surface = "border-border/40 opacity-60";
+                            }
                           } else if (isSelected) {
-                            boxClass = "border-blue-brand bg-blue-brand text-white";
+                            surface = cn("border-transparent ring-2", isMath ? "ring-rose-500/50 bg-rose-500/5" : "ring-sky-500/50 bg-sky-500/5");
+                            badge = cn(
+                              "border-transparent text-white",
+                              isMath ? "bg-rose-500" : "bg-sky-500"
+                            );
                           }
 
                           return (
@@ -604,20 +720,28 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                               onClick={() => handleSelectOption(idx)}
                               disabled={isChecked}
                               className={cn(
-                                "w-full text-left p-3 border-2 transition-all min-h-[44px] flex items-center gap-3 group",
-                                borderClass,
+                                "w-full text-left p-3.5 rounded-2xl border transition-all duration-200 min-h-[52px] flex items-center gap-3 group",
+                                surface,
                                 isChecked && "cursor-default"
                               )}
                             >
-                              <div className={cn(
-                                "w-7 h-7 border-2 flex items-center justify-center font-black text-xs shrink-0 transition-all",
-                                boxClass
-                              )}>
-                                {isChecked && isCorrect ? <CheckCircle2 className="h-3.5 w-3.5" /> :
-                                  isChecked && isSelected && !isCorrect ? <XCircle className="h-3.5 w-3.5" /> :
-                                    String.fromCharCode(65 + idx)}
+                              <div
+                                className={cn(
+                                  "w-7 h-7 rounded-full border flex items-center justify-center font-semibold text-xs shrink-0 transition-all",
+                                  badge
+                                )}
+                              >
+                                {isChecked && isCorrect ? (
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                ) : isChecked && isSelected && !isCorrect ? (
+                                  <XCircle className="h-3.5 w-3.5" />
+                                ) : (
+                                  String.fromCharCode(65 + idx)
+                                )}
                               </div>
-                              <span className="text-sm"><MathRenderer text={option} /></span>
+                              <span className="text-sm text-foreground/90 leading-relaxed">
+                                <MathRenderer text={option} />
+                              </span>
                             </button>
                           );
                         })}
@@ -627,22 +751,30 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                       {selectedOption !== null && !checkedQuestions.has(currentIndex) && (
                         <Button
                           onClick={handleCheck}
-                          className="mt-4 w-full bg-blue-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal"
+                          className={cn(
+                            "mt-5 w-full rounded-full h-11 text-sm font-medium",
+                            accent.solid,
+                            "text-white hover:opacity-90"
+                          )}
                         >
                           <CheckCircle2 className="h-4 w-4 mr-2" />
                           Javobni tekshirish
                         </Button>
                       )}
 
-                      {/* Explanation after check */}
+                      {/* Explanation */}
                       {checkedQuestions.has(currentIndex) && current?.explanation && (
-                        <div className="mt-4 p-3 border-2 border-foreground/15 bg-secondary/50 text-sm">
-                          <p className="font-bold text-xs uppercase text-muted-foreground mb-1">Tushuntirish</p>
-                          <p className="leading-relaxed"><MathRenderer text={current.explanation} /></p>
+                        <div className="mt-5 p-4 rounded-2xl border border-border/60 bg-secondary/40 text-sm">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">
+                            Tushuntirish
+                          </p>
+                          <p className="leading-relaxed text-foreground/90">
+                            <MathRenderer text={current.explanation} />
+                          </p>
                         </div>
                       )}
 
-                      {/* AI Ustoz quick action after checking */}
+                      {/* AI Tutor quick action */}
                       {checkedQuestions.has(currentIndex) && (
                         <Button
                           onClick={() => {
@@ -652,14 +784,14 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             }
                           }}
                           variant="outline"
-                          className="mt-3 w-full border-2 border-accent/30 text-accent hover:bg-accent/5 font-bold text-xs uppercase gap-2"
+                          className="mt-3 w-full rounded-full h-10 border-border/60 bg-card/60 hover:bg-card text-sm font-medium gap-2"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Explain with AI Tutor
+                          <Sparkles className="h-3.5 w-3.5 text-violet-500" />
+                          AI Tutor bilan tushuntir
                         </Button>
                       )}
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -673,71 +805,78 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: "100%", opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="lg:max-w-[400px] lg:w-[400px] w-full border-l-0 lg:border-l-2 border-foreground bg-card flex flex-col h-[calc(100vh-120px)] max-h-[calc(100vh-120px)]"
+              transition={{ duration: 0.22 }}
+              className="lg:max-w-[420px] lg:w-[420px] w-full border-l-0 lg:border-l border-border/60 bg-card/80 backdrop-blur-xl flex flex-col h-[calc(100vh-3.5rem-3.5rem)] max-h-[calc(100vh-3.5rem-3.5rem)]"
             >
               {/* AI Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b-2 border-foreground bg-accent/5 shrink-0">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 bg-accent text-white flex items-center justify-center">
-                    <Bot className="h-4 w-4" />
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative w-9 h-9">
+                    <div className="absolute inset-0 rounded-2xl bg-violet-500/30 blur-md opacity-60" />
+                    <div className="relative w-full h-full rounded-2xl bg-violet-500/15 ring-1 ring-violet-500/30 flex items-center justify-center">
+                      <Bot className="h-4 w-4 text-violet-500" />
+                    </div>
                   </div>
                   <div>
-                    <p className="text-sm font-black uppercase">AI Tutor</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {(() => { const l = getLimits(); return `${l.ai_requests.used}/${l.ai_requests.max}`; })()}
+                    <p className="text-sm font-semibold tracking-tight">AI Tutor</p>
+                    <p className="text-[10px] text-muted-foreground tabular-nums">
+                      {(() => {
+                        const l = getLimits();
+                        return `${l.ai_requests.used}/${l.ai_requests.max} so'rov`;
+                      })()}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
                     variant="ghost"
-                    size="sm"
-                    onClick={() => { aiClear(); }}
-                    className="h-7 w-7 p-0 text-muted-foreground"
+                    size="icon"
+                    onClick={() => aiClear()}
+                    className="rounded-full h-8 w-8 text-muted-foreground"
                     title="Chatni tozalash"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </Button>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     onClick={() => setShowAI(false)}
-                    className="h-7 w-7 p-0"
+                    className="rounded-full h-8 w-8"
                   >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
 
-              {/* AI Messages - self-contained scroll */}
+              {/* AI Messages */}
               <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3">
                 {aiMessages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full py-8 text-center">
-                    <div className="w-12 h-12 bg-accent/10 border-2 border-accent/20 flex items-center justify-center mb-3">
-                      <Sparkles className="h-6 w-6 text-accent" />
+                  <div className="flex flex-col items-center justify-center h-full py-6 text-center">
+                    <div className="relative w-14 h-14 mb-4">
+                      <div className="absolute inset-0 rounded-3xl bg-violet-500/30 blur-xl opacity-50" />
+                      <div className="relative w-full h-full rounded-2xl bg-violet-500/15 ring-1 ring-violet-500/30 flex items-center justify-center">
+                        <Sparkles className="h-6 w-6 text-violet-500" />
+                      </div>
                     </div>
-                    <p className="text-sm font-bold mb-1">AI Tutor</p>
-                    <p className="text-xs text-muted-foreground mb-4">Ask about the question or use a quick action below</p>
+                    <p className="text-sm font-semibold mb-1 tracking-tight">AI Tutor</p>
+                    <p className="text-xs text-muted-foreground mb-5 max-w-[240px] leading-relaxed">
+                      Savol bering yoki quyidagi tezkor amallardan birini tanlang
+                    </p>
                     <div className="space-y-2 w-full">
-                      <button
-                        onClick={() => handleAskAI("Explain this question to me step by step")}
-                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-accent/30 hover:bg-accent/5 transition-all"
-                      >
-                        📖 Explain the question
-                      </button>
-                      <button
-                        onClick={() => handleAskAI("Analyze each answer choice and explain why the correct answer is right")}
-                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-accent/30 hover:bg-accent/5 transition-all"
-                      >
-                        🔍 Analyze answer choices
-                      </button>
-                      <button
-                        onClick={() => handleAskAI("Teach me the general strategy and approach for solving this type of question")}
-                        className="w-full text-left text-xs p-2.5 border-2 border-foreground/10 hover:border-accent/30 hover:bg-accent/5 transition-all"
-                      >
-                        💡 Teach me the strategy
-                      </button>
+                      {[
+                        { emoji: "📖", text: "Explain the question", prompt: "Explain this question to me step by step" },
+                        { emoji: "🔍", text: "Analyze answer choices", prompt: "Analyze each answer choice and explain why the correct answer is right" },
+                        { emoji: "💡", text: "Teach me the strategy", prompt: "Teach me the general strategy and approach for solving this type of question" },
+                      ].map((q) => (
+                        <button
+                          key={q.text}
+                          onClick={() => handleAskAI(q.prompt)}
+                          className="w-full text-left text-xs p-3 rounded-2xl border border-border/60 bg-background/60 hover:bg-secondary/60 hover:border-border transition-all flex items-center gap-2.5"
+                        >
+                          <span className="text-base">{q.emoji}</span>
+                          <span className="font-medium">{q.text}</span>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 ) : (
@@ -745,26 +884,23 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     {aiMessages.map((msg, idx) => (
                       <div
                         key={idx}
-                        className={cn(
-                          "text-sm",
-                          msg.role === "user" ? "flex justify-end" : ""
-                        )}
+                        className={cn("text-sm", msg.role === "user" ? "flex justify-end" : "")}
                       >
                         {msg.role === "user" ? (
-                          <div className="bg-foreground text-background px-3 py-2 max-w-[85%] text-xs">
+                          <div className="bg-foreground text-background px-3.5 py-2.5 rounded-2xl rounded-br-md max-w-[85%] text-xs">
                             {msg.content}
                           </div>
                         ) : (
-                          <div className="bg-secondary/70 border border-foreground/10 px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap">
+                          <div className="bg-secondary/70 border border-border/40 px-3.5 py-2.5 rounded-2xl rounded-bl-md text-xs leading-relaxed whitespace-pre-wrap">
                             {msg.content}
                           </div>
                         )}
                       </div>
                     ))}
                     {aiLoading && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        AI Tutor is typing...
+                        AI Tutor yozmoqda...
                       </div>
                     )}
                     <div ref={aiChatEndRef} />
@@ -773,21 +909,24 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               </div>
 
               {/* AI Input */}
-              <form onSubmit={handleAISubmit} className="border-t-2 border-foreground p-3 shrink-0">
-                <div className="flex gap-2">
+              <form
+                onSubmit={handleAISubmit}
+                className="border-t border-border/60 p-3 shrink-0"
+              >
+                <div className="flex items-center gap-2 h-11 px-2 pr-1 rounded-full bg-secondary/60 border border-border/60 focus-within:border-violet-500/50 focus-within:bg-background transition-colors">
                   <input
                     type="text"
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
-                    placeholder="Ask a question..."
-                    className="flex-1 text-sm px-3 py-2 border-2 border-foreground/20 bg-background focus:border-accent focus:outline-none transition-colors"
+                    placeholder="Savol bering..."
+                    className="flex-1 text-sm px-2 bg-transparent focus:outline-none placeholder:text-muted-foreground"
                     disabled={aiLoading}
                   />
                   <Button
                     type="submit"
-                    size="sm"
+                    size="icon"
                     disabled={!aiInput.trim() || aiLoading}
-                    className="bg-accent text-white border-2 border-foreground h-[38px] w-[38px] p-0"
+                    className="rounded-full h-9 w-9 bg-violet-500 hover:bg-violet-600 text-white"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </Button>
@@ -799,63 +938,62 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
       </div>
 
       {/* ── Footer nav ── */}
-      <div className="border-t-2 border-foreground bg-card sticky bottom-0 z-10">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
-                disabled={currentIndex === 0}
-                className="font-bold uppercase border-2 border-foreground h-8 text-xs"
-              >
-                <ChevronLeft className="h-3.5 w-3.5 mr-1" />
-                Oldingi
-              </Button>
-              {/* AI toggle button (mobile-friendly) */}
-              <Button
-                variant={showAI ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  setShowAI(!showAI);
-                  if (!showAI && aiMessages.length === 0 && checkedQuestions.has(currentIndex)) {
-                    handleAskAI();
-                  }
-                }}
-                className={cn(
-                  "h-8 text-xs font-bold uppercase border-2 gap-1",
-                  showAI
-                    ? "bg-accent text-white border-accent"
-                    : "border-foreground/30 text-accent"
-                )}
-              >
-                <Bot className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">AI Tutor</span>
-              </Button>
-            </div>
-            <span className="text-[10px] font-bold text-muted-foreground">
+      <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background/85 backdrop-blur-2xl">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
+            disabled={currentIndex === 0}
+            className="rounded-full h-9 px-4 text-xs font-medium border-border/60 bg-card/60"
+          >
+            <ChevronLeft className="h-3.5 w-3.5 mr-1" />
+            Oldingi
+          </Button>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant={showAI ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setShowAI(!showAI);
+                if (!showAI && aiMessages.length === 0 && checkedQuestions.has(currentIndex)) {
+                  handleAskAI();
+                }
+              }}
+              className={cn(
+                "rounded-full h-9 px-4 text-xs font-medium gap-1.5",
+                showAI
+                  ? "bg-violet-500 hover:bg-violet-600 text-white border-transparent"
+                  : "border-border/60 bg-card/60 text-violet-500 dark:text-violet-400"
+              )}
+            >
+              <Bot className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">AI Tutor</span>
+            </Button>
+            <span className="hidden xs:inline text-[11px] font-medium text-muted-foreground tabular-nums">
               {Object.keys(answers).length}/{totalQuestions}
             </span>
-            {currentIndex === totalQuestions - 1 ? (
-              <Button
-                onClick={handleSubmit}
-                size="sm"
-                className="bg-green-brand text-white font-bold uppercase border-2 border-foreground shadow-brutal-sm hover:shadow-brutal h-8 text-xs"
-              >
-                Topshirish
-              </Button>
-            ) : (
-              <Button
-                onClick={() => setCurrentIndex((i) => i + 1)}
-                size="sm"
-                className="bg-foreground text-background font-bold uppercase border-2 border-foreground h-8 text-xs"
-              >
-                Keyingi
-                <ChevronRight className="h-3.5 w-3.5 ml-1" />
-              </Button>
-            )}
           </div>
+
+          {currentIndex === totalQuestions - 1 ? (
+            <Button
+              onClick={handleSubmit}
+              size="sm"
+              className="rounded-full h-9 px-4 text-xs font-medium bg-emerald-500 hover:bg-emerald-600 text-white"
+            >
+              Topshirish
+            </Button>
+          ) : (
+            <Button
+              onClick={() => setCurrentIndex((i) => i + 1)}
+              size="sm"
+              className="rounded-full h-9 px-4 text-xs font-medium bg-foreground text-background hover:bg-foreground/90"
+            >
+              Keyingi
+              <ChevronRight className="h-3.5 w-3.5 ml-1" />
+            </Button>
+          )}
         </div>
       </div>
     </div>
