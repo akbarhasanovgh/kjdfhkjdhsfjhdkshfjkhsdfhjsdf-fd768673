@@ -154,7 +154,9 @@ async function fetchFromBackend(
         definition: ctx.definition,
         example: ctx.example,
         partOfSpeech: ctx.partOfSpeech,
-        allowAiGeneration: ctx.allowAiGeneration === true,
+        // Server verifies this id against the admin-only vocab_words table.
+        // Omitted/null → AI generation is denied (cache + Wikipedia only).
+        vocabWordId: ctx.vocabWordId ?? null,
       },
     });
     if (error) {
