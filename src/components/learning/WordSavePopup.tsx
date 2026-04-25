@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { BookPlus, Loader2, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
