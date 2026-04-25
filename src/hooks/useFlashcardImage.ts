@@ -342,6 +342,12 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
   const term = (ctx.term ?? "").trim();
   if (!term) return null;
 
+  // Safe-image policy: bail out before any network work if the flashcard
+  // itself is about a banned topic (religion, politics, real people,
+  // weapons, NSFW, drugs, gore, hate). Per-page checks below provide
+  // additional defense in depth on every candidate.
+  if (violatesSafePolicy(ctx)) return null;
+
   const definition = (ctx.definition ?? "").trim();
   const concept = definition ? conceptPhraseFromDefinition(definition) : null;
   const defWords = new Set(
