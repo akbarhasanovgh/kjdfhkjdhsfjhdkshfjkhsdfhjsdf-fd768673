@@ -1,11 +1,9 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   BookOpen,
   Plus,
@@ -21,6 +19,8 @@ import {
   ArrowRight,
   X,
   Star,
+  Zap,
+  Target,
 } from "lucide-react";
 import {
   useUserVocabWords,
@@ -31,7 +31,6 @@ import {
   useVocabWords,
   lookupWord,
   translateToUzbek,
-  calculateSRS,
   type UserVocabWord,
   type VocabWord,
 } from "@/hooks/useVocabulary";
@@ -44,7 +43,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// === Add Word Modal ===
+/* ===================== Add Word Modal ===================== */
 function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [word, setWord] = useState("");
   const [loading, setLoading] = useState(false);
@@ -112,86 +111,107 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-md border-2 border-foreground">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-black uppercase tracking-wide">
-            Yangi so'z qo'shish
-          </DialogTitle>
+      <DialogContent className="max-w-md p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
+          <div className="absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
+        </div>
+        <DialogHeader className="px-6 pt-6 pb-2">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+              <BookPlus />
+            </div>
+            <div>
+              <DialogTitle className="text-base font-semibold tracking-tight">Yangi so'z</DialogTitle>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Inglizcha so'z qo'shing va tarjima oling</p>
+            </div>
+          </div>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="px-6 pb-6 space-y-4">
           <div className="flex gap-2">
             <Input
+              autoFocus
               value={word}
               onChange={(e) => setWord(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleLookup()}
-              placeholder="Inglizcha so'z kiriting..."
-              className="border-2 border-foreground font-bold"
+              placeholder="Inglizcha so'z..."
+              className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
             />
             <Button
               onClick={handleLookup}
               disabled={loading || !word.trim()}
-              className="bg-foreground text-background font-black border-2 border-foreground hover:bg-accent hover:border-accent shrink-0"
+              className="h-11 px-4 rounded-xl bg-card/60 hover:bg-accent/40 border border-border/60 text-foreground shrink-0"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
             </Button>
           </div>
 
-          {looked && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-3 p-4 bg-secondary/50 border-2 border-foreground/10"
-            >
-              <div className="flex items-center gap-2">
-                <span className="text-2xl font-black">{word}</span>
-                {looked.pronunciation && (
-                  <span className="text-muted-foreground">{looked.pronunciation}</span>
-                )}
-                {looked.audio_url && (
-                  <button onClick={() => playAudio(looked.audio_url)} className="p-1 hover:bg-accent/20 rounded">
-                    <Volume2 className="h-4 w-4 text-accent" />
-                  </button>
-                )}
-              </div>
-
-              {looked.part_of_speech && (
-                <Badge variant="outline" className="border-foreground/30 text-xs font-bold">
-                  {looked.part_of_speech}
-                </Badge>
-              )}
-
-              {looked.uzbek && (
-                <div className="text-lg font-bold text-accent">{looked.uzbek}</div>
-              )}
-
-              {looked.definition && (
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                    Ta'rif
-                  </span>
-                  <p className="text-sm">{looked.definition}</p>
+          <AnimatePresence>
+            {looked && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                className="rounded-2xl bg-card/60 border border-border/60 p-4 space-y-3"
+              >
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xl font-bold text-foreground">{word}</span>
+                  {looked.pronunciation && (
+                    <span className="text-sm text-muted-foreground">{looked.pronunciation}</span>
+                  )}
+                  {looked.audio_url && (
+                    <button
+                      onClick={() => playAudio(looked.audio_url)}
+                      className="h-7 w-7 rounded-lg bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
+                    >
+                      <Volume2 className="h-3.5 w-3.5 text-emerald-500" />
+                    </button>
+                  )}
+                  {looked.part_of_speech && (
+                    <span className="px-2 py-0.5 rounded-full bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {looked.part_of_speech}
+                    </span>
+                  )}
                 </div>
-              )}
 
-              {looked.example && (
-                <div>
-                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                    Misol
-                  </span>
-                  <p className="text-sm italic text-muted-foreground">"{looked.example}"</p>
-                </div>
-              )}
-            </motion.div>
-          )}
+                {looked.uzbek && (
+                  <div className="text-base font-semibold text-emerald-500">{looked.uzbek}</div>
+                )}
+
+                {looked.definition && (
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                      Ta'rif
+                    </span>
+                    <p className="text-sm text-foreground mt-0.5">{looked.definition}</p>
+                  </div>
+                )}
+
+                {looked.example && (
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                      Misol
+                    </span>
+                    <p className="text-sm italic text-muted-foreground mt-0.5 pl-3 border-l-2 border-emerald-500/30">
+                      "{looked.example}"
+                    </p>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <Button
             onClick={handleSave}
             disabled={!word.trim() || saveWord.isPending}
-            className="w-full bg-accent text-accent-foreground font-black uppercase border-2 border-accent hover:bg-accent/90"
+            className="w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
           >
-            {saveWord.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
-            Saqlash
+            {saveWord.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <Plus className="h-4 w-4 mr-2" />
+            )}
+            Lug'atga saqlash
           </Button>
         </div>
       </DialogContent>
@@ -199,7 +219,12 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
-// === Flashcard Review Mode ===
+// Tiny icon to avoid extra import
+function BookPlus() {
+  return <BookMarked className="h-4 w-4 text-emerald-500" strokeWidth={2.2} />;
+}
+
+/* ===================== Flashcard Review ===================== */
 function FlashcardReview({
   words,
   onClose,
@@ -214,10 +239,12 @@ function FlashcardReview({
 
   if (words.length === 0) {
     return (
-      <div className="text-center py-12">
-        <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-40" />
-        <p className="font-bold">Ko'rib chiqish uchun so'zlar yo'q</p>
-        <Button onClick={onClose} className="mt-4" variant="outline">
+      <div className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-12 text-center">
+        <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+          <BookOpen className="h-6 w-6 text-emerald-500" />
+        </div>
+        <p className="font-semibold text-foreground mb-4">Ko'rib chiqish uchun so'zlar yo'q</p>
+        <Button onClick={onClose} variant="outline" className="rounded-xl">
           Orqaga
         </Button>
       </div>
@@ -229,25 +256,46 @@ function FlashcardReview({
     const pct = Math.round((results.correct / total) * 100);
     return (
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="text-center py-12 space-y-6"
+        className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-10 text-center overflow-hidden"
       >
-        <div className="w-24 h-24 mx-auto bg-accent flex items-center justify-center">
-          <span className="text-3xl font-black text-accent-foreground">{pct}%</span>
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-12 left-1/3 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
         </div>
-        <h2 className="text-2xl font-black uppercase">Natija</h2>
-        <div className="flex justify-center gap-8">
-          <div>
-            <span className="text-3xl font-black text-green-600">{results.correct}</span>
-            <p className="text-xs text-muted-foreground font-bold uppercase">To'g'ri</p>
-          </div>
-          <div>
-            <span className="text-3xl font-black text-destructive">{results.wrong}</span>
-            <p className="text-xs text-muted-foreground font-bold uppercase">Noto'g'ri</p>
+        <div className="relative h-24 w-24 mx-auto mb-5">
+          <svg className="h-24 w-24 -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
+            <circle
+              cx="18" cy="18" r="15" fill="none"
+              stroke="hsl(160 84% 39%)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-2xl font-bold text-foreground tabular-nums">{pct}%</span>
           </div>
         </div>
-        <Button onClick={onClose} className="bg-foreground text-background font-black uppercase">
+        <h2 className="text-xl font-bold text-foreground mb-1">Sessiya tugadi</h2>
+        <p className="text-sm text-muted-foreground mb-6">{total} ta so'zdan {results.correct} tasi to'g'ri</p>
+
+        <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto mb-6">
+          <div className="rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 p-4">
+            <span className="text-2xl font-bold text-emerald-500 tabular-nums">{results.correct}</span>
+            <p className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider mt-1">To'g'ri</p>
+          </div>
+          <div className="rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 p-4">
+            <span className="text-2xl font-bold text-rose-500 tabular-nums">{results.wrong}</span>
+            <p className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider mt-1">Noto'g'ri</p>
+          </div>
+        </div>
+
+        <Button
+          onClick={onClose}
+          className="h-11 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+        >
           Tugatish
         </Button>
       </motion.div>
@@ -258,6 +306,7 @@ function FlashcardReview({
   const wordText = currentWord.word;
   const definition = currentWord.definition || "";
   const example = "example_sentence" in currentWord ? currentWord.example_sentence : null;
+  const uzbek = "uzbek_translation" in currentWord ? currentWord.uzbek_translation : null;
 
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
@@ -272,76 +321,118 @@ function FlashcardReview({
     }
   };
 
+  const progress = ((index + 1) / words.length) * 100;
+
   return (
-    <div className="space-y-6">
-      {/* Progress */}
-      <div className="flex items-center justify-between">
-        <Button onClick={onClose} variant="outline" size="sm" className="border-2 border-foreground font-bold">
-          <X className="h-4 w-4 mr-1" /> Chiqish
+    <div className="space-y-4">
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          onClick={onClose}
+          variant="ghost"
+          className="h-9 px-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60"
+        >
+          <X className="h-4 w-4 mr-1.5" /> Chiqish
         </Button>
-        <span className="text-sm font-black">
+        <div className="flex-1 max-w-xs">
+          <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+            <motion.div
+              className="h-full bg-emerald-500"
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.3 }}
+            />
+          </div>
+        </div>
+        <span className="text-xs font-semibold text-muted-foreground tabular-nums shrink-0">
           {index + 1} / {words.length}
         </span>
       </div>
 
       {/* Card */}
-      <div
+      <button
         onClick={() => setFlipped(!flipped)}
-        className="cursor-pointer"
+        className="w-full text-left"
       >
-        <motion.div
-          className={cn(
-            "min-h-[280px] border-2 border-foreground p-8 flex flex-col items-center justify-center text-center",
-            "transition-colors duration-200",
-            flipped ? "bg-accent/5" : "bg-background"
-          )}
-          animate={{ rotateY: flipped ? 180 : 0 }}
-          transition={{ duration: 0.3 }}
-          style={{ transformStyle: "preserve-3d" }}
-        >
-          <div style={{ backfaceVisibility: "hidden", transform: flipped ? "rotateY(180deg)" : "none" }}>
-            {!flipped ? (
-              <div>
-                <span className="text-4xl font-black">{wordText}</span>
-                <p className="text-sm text-muted-foreground mt-4">Kartani bosing ↓</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-lg font-bold">{definition}</p>
-                {example && (
-                  <p className="text-sm italic text-muted-foreground">"{example}"</p>
-                )}
-              </div>
-            )}
+        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-10 min-h-[320px] flex flex-col items-center justify-center text-center overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 -z-10">
+            <div className={cn(
+              "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
+              flipped ? "bg-violet-500/10" : "bg-emerald-500/10"
+            )} />
           </div>
-        </motion.div>
-      </div>
 
-      {flipped && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex gap-3"
-        >
-          <Button
-            onClick={() => handleAnswer(false)}
-            className="flex-1 bg-destructive text-destructive-foreground font-black uppercase border-2 border-destructive"
+          <AnimatePresence mode="wait">
+            {!flipped ? (
+              <motion.div
+                key="front"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+              >
+                <div className="px-3 py-1 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 inline-flex items-center gap-1.5 mb-4">
+                  <Sparkles className="h-3 w-3 text-emerald-500" />
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">So'z</span>
+                </div>
+                <div className="text-4xl sm:text-5xl font-bold text-foreground tracking-tight mb-3">
+                  {wordText}
+                </div>
+                <p className="text-xs text-muted-foreground">Javobni ko'rish uchun bosing</p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="back"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="space-y-3 max-w-md"
+              >
+                {uzbek && (
+                  <div className="text-2xl font-bold text-emerald-500 mb-2">{uzbek}</div>
+                )}
+                {definition && (
+                  <p className="text-base text-foreground leading-relaxed">{definition}</p>
+                )}
+                {example && (
+                  <p className="text-sm italic text-muted-foreground pl-3 border-l-2 border-emerald-500/40">
+                    "{example}"
+                  </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </button>
+
+      <AnimatePresence>
+        {flipped && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="grid grid-cols-2 gap-3"
           >
-            <RotateCcw className="h-4 w-4 mr-2" /> Bilmadim
-          </Button>
-          <Button
-            onClick={() => handleAnswer(true)}
-            className="flex-1 bg-green-600 text-white font-black uppercase border-2 border-green-600"
-          >
-            <CheckCircle2 className="h-4 w-4 mr-2" /> Bildim
-          </Button>
-        </motion.div>
-      )}
+            <Button
+              onClick={() => handleAnswer(false)}
+              className="h-12 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 ring-1 ring-inset ring-rose-500/30 text-rose-500 font-semibold"
+            >
+              <RotateCcw className="h-4 w-4 mr-2" /> Bilmadim
+            </Button>
+            <Button
+              onClick={() => handleAnswer(true)}
+              className="h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+            >
+              <CheckCircle2 className="h-4 w-4 mr-2" /> Bildim
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-// === Word Card ===
+/* ===================== Word Card ===================== */
 function WordCard({
   word,
   isUserWord,
@@ -365,55 +456,75 @@ function WordCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "border-2 border-foreground/10 p-4 space-y-2",
-        "hover:border-foreground/30 transition-colors",
-        isLearned && "opacity-60 bg-green-50 dark:bg-green-950/20"
+        "group relative rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-border hover:shadow-md p-4 transition-all",
+        isLearned && "opacity-70"
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-lg font-black">{word.word}</span>
+      {isLearned && (
+        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/30 flex items-center gap-1">
+          <CheckCircle2 className="h-2.5 w-2.5 text-emerald-500" />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-500">O'rganildi</span>
+        </div>
+      )}
+
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <span className="text-lg font-bold text-foreground">{word.word}</span>
           {word.pronunciation && (
-            <span className="text-sm text-muted-foreground">{word.pronunciation}</span>
+            <span className="text-xs text-muted-foreground">{word.pronunciation}</span>
           )}
           {audioUrl && (
-            <button onClick={() => playAudio(audioUrl)} className="p-1 hover:bg-accent/20 rounded">
-              <Volume2 className="h-3.5 w-3.5 text-accent" />
+            <button
+              onClick={() => playAudio(audioUrl)}
+              className="h-6 w-6 rounded-lg bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
+            >
+              <Volume2 className="h-3 w-3 text-emerald-500" />
             </button>
           )}
           {word.part_of_speech && (
-            <Badge variant="outline" className="text-[10px] font-bold border-foreground/20">
+            <span className="px-2 py-0.5 rounded-full bg-muted text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
               {word.part_of_speech}
-            </Badge>
+            </span>
           )}
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          {isUserWord && onToggleLearned && (
-            <button
-              onClick={onToggleLearned}
-              className={cn(
-                "p-1.5 rounded transition-colors",
-                isLearned ? "text-green-600 hover:bg-green-100" : "text-muted-foreground hover:bg-secondary"
-              )}
-            >
-              <CheckCircle2 className="h-4 w-4" />
-            </button>
-          )}
-          {isUserWord && onDelete && (
-            <button onClick={onDelete} className="p-1.5 text-muted-foreground hover:text-destructive rounded hover:bg-destructive/10 transition-colors">
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        {!isLearned && (
+          <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+            {isUserWord && onToggleLearned && (
+              <button
+                onClick={onToggleLearned}
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                title="O'rganildi deb belgilash"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {isUserWord && onDelete && (
+              <button
+                onClick={onDelete}
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+        {isLearned && isUserWord && onToggleLearned && (
+          <button
+            onClick={onToggleLearned}
+            className="h-7 px-2 rounded-lg text-[10px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors shrink-0 opacity-0 group-hover:opacity-100"
+          >
+            Qaytar
+          </button>
+        )}
       </div>
 
-      {uzbek && <p className="text-base font-bold text-accent">{uzbek}</p>}
-      {word.definition && <p className="text-sm">{word.definition}</p>}
+      {uzbek && <p className="text-base font-semibold text-emerald-500 mb-1">{uzbek}</p>}
+      {word.definition && <p className="text-sm text-foreground/90 leading-relaxed">{word.definition}</p>}
       {example && (
-        <p className="text-sm italic text-muted-foreground pl-3 border-l-2 border-accent/30">
+        <p className="text-xs italic text-muted-foreground mt-2 pl-3 border-l-2 border-emerald-500/30">
           "{example}"
         </p>
       )}
@@ -421,14 +532,37 @@ function WordCard({
   );
 }
 
-// === Main Page ===
+/* ===================== Tab pill ===================== */
+function TabPill({ active, onClick, children, count }: { active: boolean; onClick: () => void; children: React.ReactNode; count?: number }) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "h-9 px-4 rounded-xl text-sm font-semibold transition-all flex items-center gap-2",
+        active
+          ? "bg-emerald-500/10 text-emerald-500 ring-1 ring-inset ring-emerald-500/30"
+          : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+      )}
+    >
+      {children}
+      {typeof count === "number" && (
+        <span className={cn(
+          "min-w-5 h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums",
+          active ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground"
+        )}>{count}</span>
+      )}
+    </button>
+  );
+}
+
+/* ===================== Main Page ===================== */
 export default function VocabularyPage() {
-  const [tab, setTab] = useState("my-words");
+  const [tab, setTab] = useState<"my-words" | "word-sets" | "flashcards">("my-words");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewMode, setReviewMode] = useState(false);
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
-  const [reviewWords, setReviewWords] = useState<any[]>([]);
+  const [reviewWords, setReviewWords] = useState<(UserVocabWord | VocabWord)[]>([]);
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
@@ -445,9 +579,10 @@ export default function VocabularyPage() {
 
   const learnedCount = userWords.filter((w) => w.is_learned).length;
   const notLearnedWords = userWords.filter((w) => !w.is_learned);
+  const totalCount = userWords.length;
+  const masteryPct = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0;
 
-  const startReview = (words: any[]) => {
-    // Shuffle words
+  const startReview = (words: (UserVocabWord | VocabWord)[]) => {
     const shuffled = [...words].sort(() => Math.random() - 0.5).slice(0, 20);
     setReviewWords(shuffled);
     setReviewMode(true);
@@ -465,246 +600,351 @@ export default function VocabularyPage() {
 
   return (
     <Layout>
-      <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-accent flex items-center justify-center">
-              <BookMarked className="h-6 w-6 text-accent-foreground" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black uppercase tracking-tight">Lug'at</h1>
-              <p className="text-sm text-muted-foreground">So'z boyligingizni oshiring</p>
-            </div>
-          </div>
-
-          {/* Stats */}
-          <div className="flex gap-4 mt-4">
-            <div className="border-2 border-foreground/10 px-4 py-2">
-              <span className="text-2xl font-black">{userWords.length}</span>
-              <p className="text-[10px] uppercase text-muted-foreground font-bold">Jami so'zlar</p>
-            </div>
-            <div className="border-2 border-foreground/10 px-4 py-2">
-              <span className="text-2xl font-black text-green-600">{learnedCount}</span>
-              <p className="text-[10px] uppercase text-muted-foreground font-bold">O'rganilgan</p>
-            </div>
-            <div className="border-2 border-foreground/10 px-4 py-2">
-              <span className="text-2xl font-black text-accent">{notLearnedWords.length}</span>
-              <p className="text-[10px] uppercase text-muted-foreground font-bold">O'rganish kerak</p>
-            </div>
-          </div>
+      <div className="relative min-h-screen overflow-hidden">
+        {/* Ambient glow */}
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-emerald-500/10 blur-3xl" />
+          <div className="absolute -top-20 right-1/4 h-[400px] w-[400px] rounded-full bg-teal-500/10 blur-3xl" />
         </div>
 
-        <Tabs value={tab} onValueChange={setTab}>
-          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
-            <TabsList className="bg-secondary border-2 border-foreground/10">
-              <TabsTrigger value="my-words" className="font-bold text-xs uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
+        <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
+          {/* Hero */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="mb-6"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 mb-4">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
+              <span className="text-[11px] font-semibold text-emerald-500 uppercase tracking-wider">Lug'at boyligi</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-2">
+              Lug'at
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-xl">
+              SAT/IELTS uchun so'z boyligingizni kontekst, talaffuz va kartochkalar bilan oshiring.
+            </p>
+          </motion.div>
+
+          {/* Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+            className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"
+          >
+            <StatTile icon={BookMarked} tone="emerald" value={totalCount} label="Jami so'zlar" />
+            <StatTile icon={CheckCircle2} tone="teal" value={learnedCount} label="O'rganilgan" />
+            <StatTile icon={Target} tone="amber" value={notLearnedWords.length} label="Takrorlash kerak" />
+            <StatTile icon={Zap} tone="violet" value={`${masteryPct}%`} label="Mahorat" />
+          </motion.div>
+
+          {/* Tabs + Add button */}
+          <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
+            <div className="flex items-center gap-1 p-1 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60">
+              <TabPill active={tab === "my-words"} onClick={() => setTab("my-words")} count={userWords.length}>
                 Mening so'zlarim
-              </TabsTrigger>
-              <TabsTrigger value="word-sets" className="font-bold text-xs uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
-                So'z to'plamlari
-              </TabsTrigger>
-              <TabsTrigger value="flashcards" className="font-bold text-xs uppercase data-[state=active]:bg-foreground data-[state=active]:text-background">
+              </TabPill>
+              <TabPill active={tab === "word-sets"} onClick={() => setTab("word-sets")} count={vocabSets.length}>
+                To'plamlar
+              </TabPill>
+              <TabPill active={tab === "flashcards"} onClick={() => setTab("flashcards")}>
                 Kartochkalar
-              </TabsTrigger>
-            </TabsList>
+              </TabPill>
+            </div>
 
             <Button
               onClick={() => setAddModalOpen(true)}
-              className="bg-accent text-accent-foreground font-black uppercase text-xs border-2 border-accent hover:bg-accent/90"
+              className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
             >
-              <Plus className="h-4 w-4 mr-1" /> So'z qo'shish
+              <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
             </Button>
           </div>
 
-          {/* MY WORDS TAB */}
-          <TabsContent value="my-words" className="space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="So'z qidirish..."
-                className="pl-10 border-2 border-foreground/10 font-bold"
-              />
-            </div>
+          {/* MY WORDS */}
+          {tab === "my-words" && (
+            <div className="space-y-4">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="So'z, ta'rif yoki tarjima bo'yicha qidiring..."
+                  className="h-11 pl-11 rounded-2xl bg-card/60 backdrop-blur-xl border-border/60 focus-visible:ring-emerald-500/30"
+                />
+              </div>
 
-            {userWordsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-accent" />
-              </div>
-            ) : filteredUserWords.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-foreground/10">
-                <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-30" />
-                <p className="font-bold text-lg">Hali so'z qo'shilmagan</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  "So'z qo'shish" tugmasini bosing yoki testlardagi so'zlarni saqlang
-                </p>
-                <Button
-                  onClick={() => setAddModalOpen(true)}
-                  className="mt-4 bg-accent text-accent-foreground font-black uppercase"
-                >
-                  <Plus className="h-4 w-4 mr-1" /> Birinchi so'zni qo'shish
-                </Button>
-              </div>
-            ) : (
-              <div className="grid gap-2">
-                {filteredUserWords.map((w) => (
-                  <WordCard
-                    key={w.id}
-                    word={w}
-                    isUserWord
-                    onDelete={() => deleteWord.mutate(w.id)}
-                    onToggleLearned={() => toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })}
-                  />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          {/* WORD SETS TAB */}
-          <TabsContent value="word-sets" className="space-y-4">
-            {!selectedSetId ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {vocabSets.map((s) => (
-                  <motion.button
-                    key={s.id}
-                    onClick={() => setSelectedSetId(s.id)}
-                    className={cn(
-                      "border-2 border-foreground/10 p-5 text-left",
-                      "hover:border-foreground/30 transition-all",
-                      "group"
-                    )}
-                    whileHover={{ y: -2 }}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-bold uppercase mb-2 border-accent text-accent"
-                        >
-                          {s.exam_type}
-                        </Badge>
-                        <h3 className="text-lg font-black">{s.name}</h3>
-                        {s.description && (
-                          <p className="text-sm text-muted-foreground mt-1">{s.description}</p>
-                        )}
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="text-2xl font-black">{s.word_count}</span>
-                        <p className="text-[10px] text-muted-foreground font-bold uppercase">so'z</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 mt-3 text-xs font-bold text-accent opacity-0 group-hover:opacity-100 transition-opacity">
-                      Ko'rish <ArrowRight className="h-3 w-3" />
-                    </div>
-                  </motion.button>
-                ))}
-
-                {vocabSets.length === 0 && (
-                  <div className="col-span-2 text-center py-12 text-muted-foreground">
-                    <GraduationCap className="h-12 w-12 mx-auto mb-4 opacity-30" />
-                    <p className="font-bold">So'z to'plamlari tez orada qo'shiladi</p>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Button
-                    variant="outline"
-                    onClick={() => setSelectedSetId(null)}
-                    className="border-2 border-foreground font-bold"
-                  >
-                    ← Orqaga
-                  </Button>
-                  <Button
-                    onClick={() => startReview(setWords)}
-                    disabled={setWords.length === 0}
-                    className="bg-accent text-accent-foreground font-black uppercase border-2 border-accent"
-                  >
-                    <Sparkles className="h-4 w-4 mr-1" /> Kartochkalar
-                  </Button>
+              {userWordsLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <Loader2 className="h-6 w-6 animate-spin text-emerald-500" />
                 </div>
-
-                <div className="grid gap-2">
-                  {setWords.map((w) => (
-                    <WordCard key={w.id} word={w} />
+              ) : filteredUserWords.length === 0 ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-16 text-center"
+                >
+                  <div className="h-16 w-16 mx-auto mb-5 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+                    <BookOpen className="h-7 w-7 text-emerald-500" strokeWidth={2} />
+                  </div>
+                  <h2 className="text-lg font-bold text-foreground mb-1.5">
+                    {searchQuery ? "Hech narsa topilmadi" : "Hali so'z qo'shilmagan"}
+                  </h2>
+                  <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-5">
+                    {searchQuery
+                      ? "Boshqa so'z bilan urinib ko'ring"
+                      : "Birinchi so'zingizni qo'shing yoki SAT testlarida so'zlarni belgilab saqlang"}
+                  </p>
+                  {!searchQuery && (
+                    <Button
+                      onClick={() => setAddModalOpen(true)}
+                      className="h-10 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+                    >
+                      <Plus className="h-4 w-4 mr-1.5" /> Birinchi so'z
+                    </Button>
+                  )}
+                </motion.div>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {filteredUserWords.map((w) => (
+                    <WordCard
+                      key={w.id}
+                      word={w}
+                      isUserWord
+                      onDelete={() => deleteWord.mutate(w.id)}
+                      onToggleLearned={() => toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })}
+                    />
                   ))}
                 </div>
-              </div>
-            )}
-          </TabsContent>
+              )}
+            </div>
+          )}
 
-          {/* FLASHCARDS TAB */}
-          <TabsContent value="flashcards" className="space-y-4">
+          {/* WORD SETS */}
+          {tab === "word-sets" && (
+            <div className="space-y-4">
+              {!selectedSetId ? (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {vocabSets.map((s, i) => {
+                    const tones = TONES;
+                    const tone = tones[i % tones.length];
+                    return (
+                      <motion.button
+                        key={s.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.04 }}
+                        onClick={() => setSelectedSetId(s.id)}
+                        className="group relative rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-border hover:shadow-lg p-5 text-left overflow-hidden transition-all"
+                      >
+                        <div className={`absolute -top-12 -right-12 h-32 w-32 rounded-full ${tone.bg} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity`} />
+                        <div className="relative flex items-start justify-between mb-3">
+                          <div className={`h-10 w-10 rounded-xl ${tone.bg} ring-1 ring-inset ${tone.ring} flex items-center justify-center`}>
+                            <BookMarked className={`h-4 w-4 ${tone.icon}`} strokeWidth={2.2} />
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full ${tone.bg} text-[10px] font-semibold uppercase tracking-wider ${tone.icon}`}>
+                            {s.exam_type}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-semibold text-foreground mb-1">{s.name}</h3>
+                        {s.description && (
+                          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
+                            {s.description}
+                          </p>
+                        )}
+                        <div className="flex items-center justify-between pt-3 border-t border-border/40">
+                          <span className="text-xs text-muted-foreground">
+                            <span className="font-bold text-foreground tabular-nums">{s.word_count}</span> ta so'z
+                          </span>
+                          <span className={`text-xs font-semibold ${tone.icon} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
+                            Ochish <ArrowRight className="h-3 w-3" />
+                          </span>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+
+                  {vocabSets.length === 0 && (
+                    <div className="col-span-full rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-16 text-center">
+                      <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+                        <GraduationCap className="h-6 w-6 text-emerald-500" />
+                      </div>
+                      <p className="font-semibold text-foreground">So'z to'plamlari tez orada qo'shiladi</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSelectedSetId(null)}
+                      className="h-9 px-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                    >
+                      ← Orqaga
+                    </Button>
+                    <Button
+                      onClick={() => startReview(setWords)}
+                      disabled={setWords.length === 0}
+                      className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+                    >
+                      <Sparkles className="h-4 w-4 mr-1.5" /> Kartochkalarda mashq
+                    </Button>
+                  </div>
+
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {setWords.map((w) => (
+                      <WordCard key={w.id} word={w} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* FLASHCARDS */}
+          {tab === "flashcards" && (
             <div className="grid gap-3 sm:grid-cols-2">
-              {/* Review user words */}
-              <motion.button
+              <FlashcardCTA
+                tone="emerald"
+                icon={RotateCcw}
+                title="O'rganilmaganlarni takrorlash"
+                desc="Hali bilmagan so'zlaringizni mashq qiling"
+                count={notLearnedWords.length}
                 onClick={() => startReview(notLearnedWords)}
                 disabled={notLearnedWords.length === 0}
-                className={cn(
-                  "border-2 border-accent p-6 text-left",
-                  "bg-accent/5 hover:bg-accent/10 transition-all",
-                  "disabled:opacity-40 disabled:cursor-not-allowed"
-                )}
-                whileHover={{ y: -2 }}
-              >
-                <div className="w-12 h-12 bg-accent flex items-center justify-center mb-3">
-                  <RotateCcw className="h-6 w-6 text-accent-foreground" />
-                </div>
-                <h3 className="text-lg font-black">O'rganilmaganlarni takrorlash</h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {notLearnedWords.length} ta so'z
-                </p>
-              </motion.button>
-
-              {/* Review all user words */}
-              <motion.button
+                primary
+              />
+              <FlashcardCTA
+                tone="violet"
+                icon={Star}
+                title="Barcha so'zlarni takrorlash"
+                desc="Lug'atingizdagi barcha so'zlardan random tanlov"
+                count={userWords.length}
                 onClick={() => startReview(userWords)}
                 disabled={userWords.length === 0}
-                className={cn(
-                  "border-2 border-foreground/10 p-6 text-left",
-                  "hover:border-foreground/30 transition-all",
-                  "disabled:opacity-40 disabled:cursor-not-allowed"
-                )}
-                whileHover={{ y: -2 }}
-              >
-                <div className="w-12 h-12 bg-foreground flex items-center justify-center mb-3">
-                  <Star className="h-6 w-6 text-background" />
-                </div>
-                <h3 className="text-lg font-black">Barcha so'zlarni takrorlash</h3>
-                <p className="text-sm text-muted-foreground mt-1">{userWords.length} ta so'z</p>
-              </motion.button>
-
-              {/* Review sets */}
-              {vocabSets.map((s) => (
-                <motion.button
-                  key={s.id}
-                  onClick={() => {
-                    setSelectedSetId(s.id);
-                    // We'll need to load the words first, then start review
-                    setTab("word-sets");
-                  }}
-                  className={cn(
-                    "border-2 border-foreground/10 p-6 text-left",
-                    "hover:border-foreground/30 transition-all"
-                  )}
-                  whileHover={{ y: -2 }}
-                >
-                  <div className="w-12 h-12 bg-secondary flex items-center justify-center mb-3">
-                    <BookMarked className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-black">{s.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{s.word_count} ta so'z</p>
-                </motion.button>
-              ))}
+              />
+              {vocabSets.map((s, i) => {
+                const tone = TONES[(i + 2) % TONES.length];
+                return (
+                  <FlashcardCTA
+                    key={s.id}
+                    tone={tone.key}
+                    icon={BookMarked}
+                    title={s.name}
+                    desc={`${s.exam_type} • To'plam`}
+                    count={s.word_count}
+                    onClick={() => {
+                      setSelectedSetId(s.id);
+                      setTab("word-sets");
+                    }}
+                  />
+                );
+              })}
             </div>
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </div>
 
       <AddWordModal open={addModalOpen} onClose={() => setAddModalOpen(false)} />
     </Layout>
   );
 }
+
+/* ===================== Helpers ===================== */
+const TONES = [
+  { key: "emerald" as const, bg: "bg-emerald-500/10", ring: "ring-emerald-500/20", icon: "text-emerald-500", solid: "bg-emerald-500" },
+  { key: "sky" as const, bg: "bg-sky-500/10", ring: "ring-sky-500/20", icon: "text-sky-500", solid: "bg-sky-500" },
+  { key: "violet" as const, bg: "bg-violet-500/10", ring: "ring-violet-500/20", icon: "text-violet-500", solid: "bg-violet-500" },
+  { key: "amber" as const, bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-500", solid: "bg-amber-500" },
+  { key: "rose" as const, bg: "bg-rose-500/10", ring: "ring-rose-500/20", icon: "text-rose-500", solid: "bg-rose-500" },
+  { key: "teal" as const, bg: "bg-teal-500/10", ring: "ring-teal-500/20", icon: "text-teal-500", solid: "bg-teal-500" },
+];
+
+const TONE_MAP: Record<string, typeof TONES[number]> = TONES.reduce((acc, t) => ({ ...acc, [t.key]: t }), {});
+
+function StatTile({
+  icon: Icon,
+  tone,
+  value,
+  label,
+}: {
+  icon: typeof BookOpen;
+  tone: string;
+  value: number | string;
+  label: string;
+}) {
+  const t = TONE_MAP[tone] ?? TONES[0];
+  return (
+    <div className="rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 p-4 flex items-center gap-3">
+      <div className={`h-10 w-10 shrink-0 rounded-xl ${t.bg} ring-1 ring-inset ${t.ring} flex items-center justify-center`}>
+        <Icon className={`h-4 w-4 ${t.icon}`} strokeWidth={2.2} />
+      </div>
+      <div className="min-w-0">
+        <div className={`text-xl font-bold ${t.icon} tabular-nums leading-none`}>{value}</div>
+        <p className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider mt-1.5">
+          {label}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FlashcardCTA({
+  icon: Icon,
+  tone,
+  title,
+  desc,
+  count,
+  onClick,
+  disabled,
+  primary,
+}: {
+  icon: typeof BookOpen;
+  tone: string;
+  title: string;
+  desc: string;
+  count: number;
+  onClick: () => void;
+  disabled?: boolean;
+  primary?: boolean;
+}) {
+  const t = TONE_MAP[tone] ?? TONES[0];
+  return (
+    <motion.button
+      onClick={onClick}
+      disabled={disabled}
+      whileHover={disabled ? undefined : { y: -2 }}
+      className={cn(
+        "group relative rounded-2xl backdrop-blur-xl border p-5 text-left overflow-hidden transition-all",
+        primary
+          ? `bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40`
+          : "bg-card/60 border-border/60 hover:border-border hover:shadow-lg",
+        disabled && "opacity-40 cursor-not-allowed"
+      )}
+    >
+      <div className={`absolute -top-12 -right-12 h-32 w-32 rounded-full ${t.bg} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity`} />
+      <div className="relative flex items-start gap-3 mb-3">
+        <div className={`h-11 w-11 rounded-xl ${t.bg} ring-1 ring-inset ${t.ring} flex items-center justify-center`}>
+          <Icon className={`h-5 w-5 ${t.icon}`} strokeWidth={2.2} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          <p className="text-xs text-muted-foreground leading-snug mt-0.5">{desc}</p>
+        </div>
+      </div>
+      <div className="relative flex items-center justify-between pt-3 border-t border-border/40">
+        <span className="text-xs text-muted-foreground">
+          <span className="font-bold text-foreground tabular-nums">{count}</span> ta so'z
+        </span>
+        <span className={`text-xs font-semibold ${t.icon} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
+          Boshlash <ArrowRight className="h-3 w-3" />
+        </span>
+      </div>
+    </motion.button>
+  );
+}
+
+// Suppress ScrollArea unused (we may add back later)
+void ScrollArea;
