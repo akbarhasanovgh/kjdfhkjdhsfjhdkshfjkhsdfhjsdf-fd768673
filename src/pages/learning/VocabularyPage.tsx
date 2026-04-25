@@ -411,7 +411,9 @@ function FlashcardReview({
                       <img
                         src={imageUrl}
                         alt={wordText}
-                        loading="lazy"
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
                         className="absolute inset-0 w-full h-full object-cover"
                         onError={(e) => {
                           // Hide broken images gracefully without blocking text content
@@ -428,9 +430,11 @@ function FlashcardReview({
                   <p className="text-base text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
-                  <p className="text-sm italic text-muted-foreground pl-3 border-l-2 border-emerald-500/40 self-stretch text-left">
-                    "{example}"
-                  </p>
+                  <div className="w-full flex justify-center pt-1">
+                    <p className="text-sm italic text-muted-foreground text-center max-w-sm px-4 py-2 rounded-xl bg-emerald-500/5 ring-1 ring-inset ring-emerald-500/15">
+                      "{example}"
+                    </p>
+                  </div>
                 )}
               </motion.div>
             )}
