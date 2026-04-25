@@ -84,10 +84,10 @@ export function useAdminCustomTests() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-custom-tests"] });
       queryClient.invalidateQueries({ queryKey: ["custom-tests"] });
-      toast.success("Test created successfully");
+      toast.success("Test yaratildi");
     },
     onError: (error) => {
-      toast.error("Failed to create test: " + error.message);
+      toast.error("Test yaratishda xatolik: " + error.message);
     },
   });
 
@@ -105,10 +105,10 @@ export function useAdminCustomTests() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-custom-tests"] });
       queryClient.invalidateQueries({ queryKey: ["custom-tests"] });
-      toast.success("Test updated successfully");
+      toast.success("Test yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update test: " + error.message);
+      toast.error("Testni yangilashda xatolik: " + error.message);
     },
   });
 
@@ -120,10 +120,10 @@ export function useAdminCustomTests() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-custom-tests"] });
       queryClient.invalidateQueries({ queryKey: ["custom-tests"] });
-      toast.success("Test deleted successfully");
+      toast.success("Test o'chirildi");
     },
     onError: (error) => {
-      toast.error("Failed to delete test: " + error.message);
+      toast.error("Testni o'chirishda xatolik: " + error.message);
     },
   });
 
@@ -169,10 +169,10 @@ export function useAdminTestQuestions(testId: string | undefined) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-test-questions", testId] });
       queryClient.invalidateQueries({ queryKey: ["custom-test-questions", testId] });
-      toast.success("Question added successfully");
+      toast.success("Savol qo'shildi");
     },
     onError: (error) => {
-      toast.error("Failed to add question: " + error.message);
+      toast.error("Savol qo'shishda xatolik: " + error.message);
     },
   });
 
@@ -198,10 +198,10 @@ export function useAdminTestQuestions(testId: string | undefined) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-test-questions", testId] });
       queryClient.invalidateQueries({ queryKey: ["custom-test-questions", testId] });
-      toast.success("Question updated successfully");
+      toast.success("Savol yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update question: " + error.message);
+      toast.error("Savolni yangilashda xatolik: " + error.message);
     },
   });
 
@@ -213,10 +213,10 @@ export function useAdminTestQuestions(testId: string | undefined) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-test-questions", testId] });
       queryClient.invalidateQueries({ queryKey: ["custom-test-questions", testId] });
-      toast.success("Question deleted successfully");
+      toast.success("Savol o'chirildi");
     },
     onError: (error) => {
-      toast.error("Failed to delete question: " + error.message);
+      toast.error("Savolni o'chirishda xatolik: " + error.message);
     },
   });
 

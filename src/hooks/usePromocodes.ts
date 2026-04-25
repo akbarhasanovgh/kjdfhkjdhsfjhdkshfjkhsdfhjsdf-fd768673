@@ -46,11 +46,11 @@ export function useActivatePromocode() {
         queryClient.invalidateQueries({ queryKey: ["subscription"] });
         queryClient.invalidateQueries({ queryKey: ["user-promo-discount"] });
       } else {
-        toast.error(data.error || "Failed to activate promocode");
+        toast.error(data.error || "Promokodni faollashtirishda xatolik");
       }
     },
     onError: (error: any) => {
-      toast.error(error.message || "Failed to activate promocode");
+      toast.error(error.message || "Promokodni faollashtirishda xatolik");
     },
   });
 }
@@ -118,10 +118,10 @@ export function useCreatePromocode() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["promocodes"] });
-      toast.success("Promocode created successfully");
+      toast.success("Promokod yaratildi");
     },
     onError: (error: any) => {
-      toast.error(error.message || "Failed to create promocode");
+      toast.error(error.message || "Promokod yaratishda xatolik");
     },
   });
 }
@@ -146,10 +146,10 @@ export function useUpdatePromocode() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["promocodes"] });
-      toast.success("Promocode updated successfully");
+      toast.success("Promokod yangilandi");
     },
     onError: (error: any) => {
-      toast.error(error.message || "Failed to update promocode");
+      toast.error(error.message || "Promokodni yangilashda xatolik");
     },
   });
 }
@@ -168,10 +168,10 @@ export function useDeletePromocode() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["promocodes"] });
-      toast.success("Promocode deleted successfully");
+      toast.success("Promokod o'chirildi");
     },
     onError: (error: any) => {
-      toast.error(error.message || "Failed to delete promocode");
+      toast.error(error.message || "Promokodni o'chirishda xatolik");
     },
   });
 }

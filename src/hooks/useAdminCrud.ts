@@ -35,10 +35,10 @@ export function useAdminCrud<T extends { id: string }>(tableName: TableName) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [tableName] });
-      toast.success("Created successfully");
+      toast.success("Muvaffaqiyatli yaratildi");
     },
     onError: (error) => {
-      toast.error("Failed to create: " + error.message);
+      toast.error("Yaratishda xatolik: " + error.message);
     },
   });
 
@@ -55,10 +55,10 @@ export function useAdminCrud<T extends { id: string }>(tableName: TableName) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [tableName] });
-      toast.success("Updated successfully");
+      toast.success("Muvaffaqiyatli yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update: " + error.message);
+      toast.error("Yangilashda xatolik: " + error.message);
     },
   });
 
@@ -69,10 +69,10 @@ export function useAdminCrud<T extends { id: string }>(tableName: TableName) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [tableName] });
-      toast.success("Deleted successfully");
+      toast.success("Muvaffaqiyatli o'chirildi");
     },
     onError: (error) => {
-      toast.error("Failed to delete: " + error.message);
+      toast.error("O'chirishda xatolik: " + error.message);
     },
   });
 

@@ -87,10 +87,10 @@ export const useUpdatePlatformText = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["platform-texts"] });
-      toast.success("Text updated successfully");
+      toast.success("Matn yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update text: " + error.message);
+      toast.error("Matnni yangilashda xatolik: " + error.message);
     },
   });
 };
@@ -119,10 +119,10 @@ export const useBatchUpdatePlatformTexts = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["platform-texts"] });
-      toast.success("All texts updated successfully");
+      toast.success("Barcha matnlar yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update texts: " + error.message);
+      toast.error("Matnlarni yangilashda xatolik: " + error.message);
     },
   });
 };
@@ -144,10 +144,10 @@ export const useAddPlatformText = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["platform-texts"] });
-      toast.success("Text added successfully");
+      toast.success("Matn qo'shildi");
     },
     onError: (error) => {
-      toast.error("Failed to add text: " + error.message);
+      toast.error("Matn qo'shishda xatolik: " + error.message);
     },
   });
 };
@@ -167,10 +167,10 @@ export const useDeletePlatformText = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["platform-texts"] });
-      toast.success("Text deleted successfully");
+      toast.success("Matn o'chirildi");
     },
     onError: (error) => {
-      toast.error("Failed to delete text: " + error.message);
+      toast.error("Matnni o'chirishda xatolik: " + error.message);
     },
   });
 };
