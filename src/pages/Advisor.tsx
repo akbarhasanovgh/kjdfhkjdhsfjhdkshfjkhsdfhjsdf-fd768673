@@ -383,6 +383,34 @@ export default function Advisor() {
                           </div>
                         )}
 
+                      {/* Per-message related image gallery (max 2) — for free-form questions */}
+                      {msg.role === "assistant" &&
+                        messageEnrichments[i]?.images?.length > 0 && (
+                          <div className="mb-3 grid grid-cols-2 gap-1.5">
+                            {messageEnrichments[i].images.slice(0, 2).map((src, idx) => (
+                              <div
+                                key={src}
+                                className={cn(
+                                  "relative overflow-hidden rounded-2xl border border-border/60 bg-secondary/40",
+                                  messageEnrichments[i].images.length === 1
+                                    ? "col-span-2 aspect-[16/9]"
+                                    : "aspect-square"
+                                )}
+                              >
+                                <img
+                                  src={src}
+                                  alt={`related ${idx + 1}`}
+                                  loading="lazy"
+                                  className="absolute inset-0 w-full h-full object-cover"
+                                  onError={(e) => {
+                                    (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                                  }}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
                       {/* Message bubble */}
                       <div
                         className={cn(
@@ -401,6 +429,23 @@ export default function Advisor() {
                           {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
                         </div>
                       </div>
+
+                      {/* Whiteboard handoff — when the topic benefits from an interactive workspace */}
+                      {msg.role === "assistant" &&
+                        messageEnrichments[i]?.whiteboard && (
+                          <button
+                            onClick={() =>
+                              navigate(
+                                `/learning/board?topic=${encodeURIComponent(messageEnrichments[i].whiteboard!.topic)}`
+                              )
+                            }
+                            className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card border border-border/60 hover:border-foreground/30 text-xs font-medium tracking-tight text-foreground transition-colors"
+                          >
+                            <PenSquare className="h-3.5 w-3.5" strokeWidth={2.2} />
+                            DOSKAga ochish
+                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          </button>
+                        )}
 
                       {/* Free-tier upgrade nudge under first assistant turn */}
                       {msg.role === "assistant" &&
