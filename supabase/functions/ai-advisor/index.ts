@@ -71,30 +71,30 @@ function buildTierBlock(tier: Tier, universityName?: string): string {
   if (tier === "free") {
     return `${uniLine}
 SIZ FREE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: 150-250 so'z. QISQA, lekin haqiqatan foydali.
-- TUZILMA: 4-5 ta eng muhim qadamni sanab o't, keyin to'xta.
-- CHUQURLIK: Yuqori darajadagi sharh — har bir qadamga 1-2 jumla.
-- TUGATISH: Javob oxirida ALBATTA quyidagi xabarni qo'sh (alohida paragrafda):
-  "Bu — qisqa versiya. Premium obunada batafsil oy-oylik reja, shaxsiy faoliyat strategiyasi va insho maslahatlari bilan to'liq yo'l xaritasini olasiz. Elite obunada eng aniq, ekspert darajasidagi maslahat va cheksiz savollar mavjud. Obuna bo'lish uchun /pricing sahifasiga o'ting."
+- JAVOB UZUNLIGI: Taxminan 120-180 so'z atrofida qisqa javob ber. To'liq fikrlarni tugat, jumlani yarmida to'xtatma.
+- TUZILMA: 4-5 ta eng muhim qadamni qisqacha sanab o't.
+- CHUQURLIK: Yuqori darajadagi sharh — har bir qadamga 1 jumla.
+- TUGATISH: Javob oxirida ALBATTA quyidagi xabarni alohida paragrafda qo'sh:
+  "Bu — qisqa versiya. Yanada batafsil, oy-oylik shaxsiy reja uchun Premium obunani ko'rib chiqing. Eng aniq, ekspert darajasidagi javoblar uchun esa Elite tarifga o'ting. Obuna: /pricing"
 - Hech qanday savol berma — faqat qisqa javob va yuqoridagi yangilash taklifi.`;
   }
 
   if (tier === "premium") {
     return `${uniLine}
 SIZ PREMIUM FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: 400-600 so'z. To'liq, lekin g'ovak emas.
-- TUZILMA: 5-7 ta bo'lim, har birida 2-4 jumla.
-- CHUQURLIK: Aniq vaqt jadvali, aniq resurslar, aniq nomlar bilan yoz.
+- JAVOB UZUNLIGI: Taxminan 250-350 so'z atrofida qisqacha javob ber. To'liq fikrlarni tugat, jumlani o'rtada uzma.
+- TUZILMA: 4-6 ta bo'lim, har birida 2-3 jumla.
+- CHUQURLIK: Aniq vaqt jadvali, aniq resurslar va aniq nomlar bilan yoz.
 - SHAXSIYLIK: Foydalanuvchi profiliga moslashtir.
-- TUGATISH: Oxirida 2 ta aniq, qiziqarli savol ber — javobni yanada shaxsiylashtirish uchun.
-- ESLATMA: Javob oxirida bir martta, yumshoq tarzda eslatib o't:
-  "Yanada qisqa, ekspert darajasidagi javoblar va cheksiz savollar uchun Elite obunani ko'rib chiqing."`;
+- TUGATISH: Oxirida 1-2 ta aniq, qiziqarli savol ber.
+- ESLATMA: Javob oxirida bir martta, yumshoq tarzda quyidagicha eslatib o't:
+  "Yanada qisqa va aniq, ekspert darajasidagi javoblar uchun Elite obunani ko'rib chiqing."`;
   }
 
   // elite
   return `${uniLine}
 SIZ ELITE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: 250-400 so'z. ENG QISQA, ENG ANIQ, ENG QIMMATLI.
+- JAVOB UZUNLIGI: Taxminan 150-220 so'z atrofida juda qisqa, lekin to'la fikrli javob ber. Jumlani o'rtada to'xtatma.
 - TUZILMA: Faqat eng muhim insightlar — har bir jumla qiymat tashisin.
 - CHUQURLIK: Ekspert darajasi — strategik, noyob, "insider" maslahatlar.
 - HECH QANDAY suv quyish, hech qanday umumiy gaplar.
