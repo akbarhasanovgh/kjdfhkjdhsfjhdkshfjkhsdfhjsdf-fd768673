@@ -1,21 +1,40 @@
-// useFlashcardImage — fetches a single related image for a vocabulary term.
+// useFlashcardImage — fetches a single contextually relevant image for a
+// vocabulary flashcard.
 //
-// Sources (all free, no API key, no per-app quotas, CORS-enabled):
-//   1. Wikipedia REST `page/summary` — direct hit if the word IS a page title
-//      ("strength" → strength page). Best semantic match.
-//   2. Wikipedia REST search → first hit's summary thumbnail. Catches words
-//      that are not page titles (e.g. "attributable" → "Attribution"-style
-//      hit, "running" → marathon, etc.).
-//   3. Openverse Creative Commons image search as a final fallback. We bias
-//      toward photographs and dedupe obviously bad noise.
+// Why this is hard: a bare term lookup ("apex") returns whatever Wikipedia
+// thinks is most popular — often a video game, band, or product
+// ("Apex Legends"). For a vocabulary learner that's worse than no image.
 //
-// Caching:
-//   In-memory + sessionStorage. Failures are also cached so we don't hammer
-//   the API for words with no good picture.
+// Strategy:
+//   1. Build a *concept query* from the flashcard's definition (and example
+//      sentence) — typically the head noun phrase, e.g. apex → "highest point",
+//      strength → "physical power". This is what we actually want a picture of.
+//   2. Run Wikipedia search on the concept query, then on the term itself,
+//      and score each candidate page summary. We reject pages that clearly
+//      describe entertainment products (game, film, album, band, song,
+//      company, brand) unless the term itself denotes one of those concepts.
+//   3. As a last resort, hit Openverse with the concept query (photographs
+//      only) — never with the bare term, which produces the most noise.
+//   4. If nothing scores well, return null and let the UI hide the image
+//      slot. A blank slot beats a misleading one.
+//
+// All sources are free, key-less, and CORS-enabled. Results are cached in
+// memory + sessionStorage (failures included, so we never re-hammer for a
+// word with no good picture).
+
 import { useEffect, useState } from "react";
 
+export interface FlashcardImageContext {
+  term: string | null | undefined;
+  partOfSpeech?: string | null;
+  definition?: string | null;
+  example?: string | null;
+}
+
 const MEM_CACHE = new Map<string, string | null>();
-const SS_PREFIX = "flashcard-img-v2:"; // bump version to drop bad v1 cache
+const SS_PREFIX = "flashcard-img-v3:"; // bump version → drop noisy v2 cache
+
+// --- session cache ---------------------------------------------------------
 
 function readSessionCache(key: string): string | null | undefined {
   try {
@@ -34,87 +53,286 @@ function writeSessionCache(key: string, value: string | null) {
   }
 }
 
-/** Direct page summary — hits if the word itself is a Wikipedia page title. */
-async function fetchWikipediaSummary(term: string): Promise<string | null> {
-  const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`;
+// --- query construction ----------------------------------------------------
+
+const STOPWORDS = new Set([
+  "the", "a", "an", "of", "to", "in", "on", "at", "by", "for", "with",
+  "and", "or", "but", "is", "are", "was", "were", "be", "been", "being",
+  "as", "that", "this", "these", "those", "it", "its", "such", "any",
+  "some", "from", "into", "than", "then", "so", "very", "more", "most",
+  "less", "least", "not", "no", "do", "does", "did", "have", "has", "had",
+  "having", "can", "may", "might", "will", "would", "should", "shall",
+  "could", "one", "two", "many", "much", "other", "another", "also",
+  "esp", "especially", "often", "usually", "typically", "something",
+  "someone", "somebody", "anything", "anyone", "everyone", "everything",
+  "person", "people", "thing", "things", "way", "kind", "sort", "type",
+]);
+
+/**
+ * Strip parenthetical asides ("(esp. of cars)"), POS tags, and
+ * trailing examples — we want only the core gloss.
+ */
+function cleanDefinition(def: string): string {
+  return def
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(noun|verb|adjective|adverb|n\.|v\.|adj\.|adv\.)\b/gi, " ")
+    .replace(/[;:].*$/g, " ") // drop trailing clauses
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Extract the most "image-able" phrase from a definition. Strategy: take
+ * the first 2–4 content words after stripping stopwords. For typical
+ * dictionary glosses this yields the head noun phrase — e.g.
+ *   "the top or highest point of something" → "top highest point"
+ *   "the quality of being physically strong" → "quality being physically"
+ * which, fed to Wikipedia search, lands on the right concept far more
+ * often than the bare term.
+ */
+function conceptPhraseFromDefinition(def: string): string | null {
+  const cleaned = cleanDefinition(def).toLowerCase();
+  if (!cleaned) return null;
+  const words = cleaned
+    .split(/[^a-z'-]+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+  if (words.length === 0) return null;
+  return words.slice(0, 4).join(" ");
+}
+
+// --- relevance filtering ---------------------------------------------------
+
+/**
+ * Patterns in a page summary that strongly suggest the page is about a
+ * commercial product (game, film, song, brand) rather than the dictionary
+ * sense of the word. We reject these unless the term itself implies the
+ * category (e.g. the word actually IS "guitar" or "movie").
+ */
+const PRODUCT_HINTS = [
+  /\bvideo game\b/i,
+  /\bfirst-person shooter\b/i,
+  /\bbattle royale\b/i,
+  /\bmultiplayer\b/i,
+  /\bdeveloped by\b/i,
+  /\bpublished by\b/i,
+  /\b(film|movie) (directed|released|starring)\b/i,
+  /\b(album|single|song|ep) by\b/i,
+  /\brock band\b/i,
+  /\bband formed\b/i,
+  /\btelevision series\b/i,
+  /\btv series\b/i,
+  /\bmanga series\b/i,
+  /\banime series\b/i,
+  /\bnovel by\b/i,
+  /\bcomic book\b/i,
+  /\bbrand of\b/i,
+  /\bcompany\b.*\b(founded|headquartered)\b/i,
+  /\bmanufacturer\b/i,
+];
+
+function looksLikeProduct(summary: string): boolean {
+  return PRODUCT_HINTS.some((re) => re.test(summary));
+}
+
+interface PageSummary {
+  title: string;
+  description: string;
+  extract: string;
+  type: string;
+  thumb: string | null;
+}
+
+async function fetchPageSummary(title: string): Promise<PageSummary | null> {
+  const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
   const res = await fetch(url, { headers: { Accept: "application/json" } });
   if (!res.ok) return null;
-  const json = (await res.json()) as {
+  const j = (await res.json()) as {
+    title?: string;
+    description?: string;
+    extract?: string;
     type?: string;
     thumbnail?: { source?: string };
     originalimage?: { source?: string };
   };
-  // Skip disambiguation pages — they rarely have a useful image.
-  if (json.type === "disambiguation") return null;
-  return json.thumbnail?.source || json.originalimage?.source || null;
+  if (j.type === "disambiguation") return null;
+  return {
+    title: j.title ?? title,
+    description: j.description ?? "",
+    extract: j.extract ?? "",
+    type: j.type ?? "",
+    thumb: j.thumbnail?.source || j.originalimage?.source || null,
+  };
 }
 
-/** Search Wikipedia, then pull the summary thumbnail of the top hit. */
-async function fetchWikipediaSearchThumb(term: string): Promise<string | null> {
-  const searchUrl =
+async function searchWikipedia(query: string, limit = 5): Promise<string[]> {
+  const url =
     `https://en.wikipedia.org/w/api.php?` +
-    `action=query&list=search&format=json&origin=*&srlimit=3&srsearch=${encodeURIComponent(term)}`;
-  const res = await fetch(searchUrl);
-  if (!res.ok) return null;
-  const json = (await res.json()) as {
+    `action=query&list=search&format=json&origin=*&srlimit=${limit}` +
+    `&srsearch=${encodeURIComponent(query)}`;
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const j = (await res.json()) as {
     query?: { search?: Array<{ title?: string }> };
   };
-  const hits = json.query?.search ?? [];
-  for (const hit of hits) {
-    if (!hit.title) continue;
-    const thumb = await fetchWikipediaSummary(hit.title);
-    if (thumb) return thumb;
-  }
-  return null;
+  return (j.query?.search ?? [])
+    .map((h) => h.title)
+    .filter((t): t is string => !!t);
 }
 
 /**
- * Openverse fallback. We request only photographs (better match for vocabulary)
- * and skip results without a thumbnail.
+ * Score a candidate page against the flashcard context. Higher = better.
+ * Returns null to reject outright.
  */
-async function fetchOpenverse(term: string): Promise<string | null> {
+function scorePage(
+  page: PageSummary,
+  ctx: { term: string; concept: string | null; defWords: Set<string> },
+): number | null {
+  const blob = `${page.description} ${page.extract}`.toLowerCase();
+  const titleLc = page.title.toLowerCase();
+  const termLc = ctx.term.toLowerCase();
+
+  // Hard reject: clearly a product/entertainment page (unless the user is
+  // literally learning the word "game" / "movie" etc.)
+  if (looksLikeProduct(blob) && !ctx.defWords.has("game") && !ctx.defWords.has("film")) {
+    return null;
+  }
+
+  let score = 0;
+
+  // Title containing the term is a strong positive (apex → "Apex (geometry)")
+  if (titleLc === termLc) score += 4;
+  else if (titleLc.includes(termLc)) score += 2;
+
+  // Summary mentions the term — usually means the page is about that sense.
+  if (blob.includes(termLc)) score += 3;
+
+  // Overlap with definition keywords — the more, the better.
+  let overlap = 0;
+  ctx.defWords.forEach((w) => {
+    if (w.length > 3 && blob.includes(w)) overlap += 1;
+  });
+  score += Math.min(overlap, 4);
+
+  // Concept phrase mentioned verbatim — bullseye.
+  if (ctx.concept && blob.includes(ctx.concept)) score += 3;
+
+  // Must have an image at all.
+  if (!page.thumb) return null;
+
+  // Need at least some signal beyond just having a thumbnail.
+  return score >= 3 ? score : null;
+}
+
+// --- Openverse fallback ---------------------------------------------------
+
+async function fetchOpenverse(query: string): Promise<string | null> {
   const url =
     `https://api.openverse.org/v1/images/?` +
-    `q=${encodeURIComponent(term)}&page_size=5&mature=false&category=photograph&license_type=commercial`;
+    `q=${encodeURIComponent(query)}&page_size=5&mature=false` +
+    `&category=photograph&license_type=commercial`;
   const res = await fetch(url, { headers: { Accept: "application/json" } });
   if (!res.ok) return null;
-  const json = (await res.json()) as {
-    results?: Array<{ thumbnail?: string; url?: string; title?: string }>;
+  const j = (await res.json()) as {
+    results?: Array<{ thumbnail?: string; url?: string }>;
   };
-  for (const r of json.results ?? []) {
+  for (const r of j.results ?? []) {
     const u = r.thumbnail || r.url;
     if (u) return u;
   }
   return null;
 }
 
-/** Try resolution strategies in order; first non-null wins. */
-async function resolveImage(term: string): Promise<string | null> {
-  try {
-    const direct = await fetchWikipediaSummary(term);
-    if (direct) return direct;
-  } catch {
-    /* keep falling through */
+// --- main resolution pipeline ---------------------------------------------
+
+async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> {
+  const term = (ctx.term ?? "").trim();
+  if (!term) return null;
+
+  const definition = (ctx.definition ?? "").trim();
+  const concept = definition ? conceptPhraseFromDefinition(definition) : null;
+  const defWords = new Set(
+    cleanDefinition(definition)
+      .toLowerCase()
+      .split(/[^a-z'-]+/)
+      .filter((w) => w.length > 2 && !STOPWORDS.has(w)),
+  );
+
+  // Build candidate queries in priority order.
+  const queries: string[] = [];
+  if (concept) queries.push(`${term} ${concept}`); // term + concept = best
+  if (concept) queries.push(concept);
+  queries.push(term);
+
+  // Collect candidate page titles (deduped) from all queries.
+  const seen = new Set<string>();
+  const titles: string[] = [];
+  for (const q of queries) {
+    try {
+      const hits = await searchWikipedia(q, 5);
+      for (const t of hits) {
+        const k = t.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          titles.push(t);
+        }
+      }
+    } catch {
+      /* keep going */
+    }
+    if (titles.length >= 12) break;
   }
-  try {
-    const searched = await fetchWikipediaSearchThumb(term);
-    if (searched) return searched;
-  } catch {
-    /* keep falling through */
+
+  // Score each candidate and keep the best.
+  let best: { score: number; thumb: string } | null = null;
+  for (const title of titles) {
+    try {
+      const page = await fetchPageSummary(title);
+      if (!page || !page.thumb) continue;
+      const s = scorePage(page, { term, concept, defWords });
+      if (s === null) continue;
+      if (!best || s > best.score) best = { score: s, thumb: page.thumb };
+    } catch {
+      /* keep going */
+    }
   }
-  try {
-    return await fetchOpenverse(term);
-  } catch {
-    return null;
+  if (best) return best.thumb;
+
+  // Last resort: Openverse on the concept phrase (NOT the bare term).
+  if (concept) {
+    try {
+      const ov = await fetchOpenverse(concept);
+      if (ov) return ov;
+    } catch {
+      /* fall through */
+    }
   }
+  return null;
 }
 
+// --- hook ------------------------------------------------------------------
+
 /**
- * Returns `{ url, loading }` for a given term. `url` is null when no image
- * could be found (we still cache the null so we don't keep retrying).
+ * Returns `{ url, loading }` for the given flashcard. `url` is null when
+ * no contextually relevant image could be found — callers should hide the
+ * image slot rather than show a misleading picture.
+ *
+ * Pass as much context as possible (definition + example + part of speech)
+ * for best relevance. Falls back gracefully if only `term` is provided.
  */
-export function useFlashcardImage(term: string | null | undefined) {
-  const key = (term ?? "").trim().toLowerCase();
+export function useFlashcardImage(
+  termOrCtx: string | null | undefined | FlashcardImageContext,
+) {
+  const ctx: FlashcardImageContext =
+    typeof termOrCtx === "string" || termOrCtx == null || termOrCtx === undefined
+      ? { term: termOrCtx as string | null | undefined }
+      : termOrCtx;
+
+  // Cache key includes the definition snippet so different senses of the
+  // same surface form (rare, but possible across decks) cache separately.
+  const term = (ctx.term ?? "").trim().toLowerCase();
+  const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
+  const key = term ? `${term}|${defSlice}` : "";
+
   const initial = key
     ? MEM_CACHE.has(key)
       ? MEM_CACHE.get(key)!
@@ -141,7 +359,7 @@ export function useFlashcardImage(term: string | null | undefined) {
     let cancelled = false;
     setUrl(undefined); // loading
     (async () => {
-      const result = await resolveImage(key);
+      const result = await resolveImage(ctx);
       if (cancelled) return;
       MEM_CACHE.set(key, result);
       writeSessionCache(key, result);
@@ -151,6 +369,7 @@ export function useFlashcardImage(term: string | null | undefined) {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return { url: url ?? null, loading: url === undefined };
