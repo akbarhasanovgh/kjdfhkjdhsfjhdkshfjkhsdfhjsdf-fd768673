@@ -1,10 +1,10 @@
 import { Layout } from "@/components/Layout";
 import { useSEO } from "@/hooks/useSEO";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, ArrowUpRight, DollarSign } from "lucide-react";
+import {
+  Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, ArrowUpRight
+} from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { PromocodeInput } from "@/components/pricing/PromocodeInput";
@@ -16,28 +16,21 @@ const TELEGRAM_LINK = "https://t.me/akbariouz";
 
 function useUserPromoDiscount() {
   const { user } = useAuth();
-  
   return useQuery({
     queryKey: ["user-promo-discount", user?.id],
     queryFn: async () => {
       if (!user) return null;
-      
-      // Check if user has activated any promocode
       const { data: activations } = await supabase
         .from("promocode_activations")
         .select("promocode_id, promocodes(code, tier, discount_percent)")
         .eq("user_id", user.id);
-      
       if (!activations || activations.length === 0) return null;
-      
-      // Check if any activated promo has a discount_percent
       for (const activation of activations) {
         const promo = activation.promocodes as any;
         if (promo && promo.discount_percent > 0) {
           return { discount: promo.discount_percent, code: promo.code };
         }
       }
-      
       return null;
     },
     enabled: !!user,
@@ -45,17 +38,51 @@ function useUserPromoDiscount() {
   });
 }
 
+type PlanTone = {
+  badge: string;
+  iconWrap: string;
+  iconColor: string;
+  ctaBtn: string;
+  ringHover: string;
+  priceText: string;
+};
+
+const TONES: Record<"free" | "premium" | "elite", PlanTone> = {
+  free: {
+    badge: "bg-muted text-foreground/70 ring-border/60",
+    iconWrap: "bg-muted ring-border/60",
+    iconColor: "text-foreground/70",
+    ctaBtn: "",
+    ringHover: "hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.15)]",
+    priceText: "text-foreground",
+  },
+  premium: {
+    badge: "bg-primary/10 text-primary ring-primary/20",
+    iconWrap: "bg-gradient-to-br from-primary/20 to-sky-500/10 ring-primary/20",
+    iconColor: "text-primary",
+    ctaBtn: "bg-foreground text-background hover:bg-foreground/90",
+    ringHover: "hover:shadow-[0_24px_70px_-20px_hsl(var(--primary)/0.35)]",
+    priceText: "text-foreground",
+  },
+  elite: {
+    badge: "bg-gradient-to-r from-amber-500/15 to-rose-400/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
+    iconWrap: "bg-gradient-to-br from-amber-500/20 to-rose-400/10 ring-amber-500/20",
+    iconColor: "text-amber-500",
+    ctaBtn: "bg-gradient-to-r from-amber-500 to-rose-500 text-white hover:opacity-90",
+    ringHover: "hover:shadow-[0_24px_70px_-20px_hsl(40_90%_55%/0.40)]",
+    priceText: "text-foreground",
+  },
+};
+
 const basePlans = [
   {
+    key: "free" as const,
     name: "Free",
     description: "Sayohatingizni boshlang",
     basePrice: 0,
     currency: "SO'M",
     period: "/abadiy",
     icon: Zap,
-    color: "bg-secondary",
-    iconColor: "text-foreground",
-    accentColor: "border-foreground",
     features: [
       "3 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
       "3 ta doska/oy (cloud sinxronizatsiya)",
@@ -68,18 +95,15 @@ const basePlans = [
       "Cheksiz insho yozish",
     ],
     highlighted: false,
-    current: "free" as const,
   },
   {
+    key: "premium" as const,
     name: "Premium",
     description: "Ambitsiyali talabalar uchun",
     basePrice: 50000,
     currency: "SO'M",
     period: "/oy",
     icon: Sparkles,
-    color: "bg-blue-brand",
-    iconColor: "text-white",
-    accentColor: "border-blue-brand",
     features: [
       "50 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
       "10 ta doska/oy (cloud sinxronizatsiya)",
@@ -93,18 +117,15 @@ const basePlans = [
       "Cheksiz insho yozish + 5 ta tahlil/oy",
     ],
     highlighted: true,
-    current: "premium" as const,
   },
   {
+    key: "elite" as const,
     name: "Elite",
     description: "Maksimal imkoniyat",
     basePrice: 85000,
     currency: "SO'M",
     period: "/oy",
     icon: Crown,
-    color: "bg-coral",
-    iconColor: "text-white",
-    accentColor: "border-coral",
     features: [
       "100 ta AI so'rov/oy (Maslahatchi, Tutor, Insho tahlili)",
       "30 ta doska/oy (cloud sinxronizatsiya)",
@@ -119,7 +140,6 @@ const basePlans = [
       "Ustuvor qo'llab-quvvatlash",
     ],
     highlighted: false,
-    current: "elite" as const,
   },
 ];
 
@@ -128,13 +148,9 @@ function formatPrice(price: number): string {
   return price.toLocaleString("uz-UZ").replace(/\s/g, ",");
 }
 
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.3 }
-  })
+const fadeIn = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
 };
 
 export default function PricingPage() {
@@ -151,207 +167,272 @@ export default function PricingPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen">
-        {/* Bauhaus Header */}
-        <div className="bg-yellow-brand dark:bg-yellow-brand/15 border-b-4 border-foreground dark:border-yellow-brand/30">
-          <div className="container py-12 sm:py-16 md:py-20 px-4 max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="flex flex-col md:flex-row md:items-center gap-6">
-
-              <div className="w-20 h-20 md:w-24 md:h-24 bg-foreground dark:bg-yellow-brand/20 border-2 border-foreground dark:border-yellow-brand/40 flex items-center justify-center shrink-0">
-                <DollarSign className="h-10 w-10 md:h-12 md:w-12 text-yellow-brand dark:text-yellow-brand" />
-              </div>
-              <div>
-                <Badge className="mb-3 bg-foreground dark:bg-yellow-brand/20 text-background dark:text-yellow-brand font-bold uppercase border-0">
-                  KELAJAK UCHUN SARMOYA!
-                </Badge>
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-foreground mb-2">
-                  OBUNALAR
-                </h1>
-                <p className="text-foreground/80 font-medium max-w-xl">
-                  O'zingizga mos rejani tanlang va orzu qilgan universitetingiz sari yo'l boshlang.
-                </p>
-              </div>
-            </motion.div>
-          </div>
+      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+        {/* Ambient background glows */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />
+          <div className="absolute top-80 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-amber-500/15 via-rose-400/10 to-transparent blur-3xl" />
+          <div className="absolute top-[600px] -left-24 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-3xl" />
         </div>
 
-        {/* Pricing Cards */}
-        <div className="container py-12 sm:py-16 px-4 max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+        {/* Subtle dot grid */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.025]"
+          style={{
+            backgroundImage: "radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+
+        <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 pt-12 sm:pt-20 pb-16">
+          {/* Header */}
+          <motion.div {...fadeIn} className="mb-12 sm:mb-16 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-5">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <span className="text-xs font-medium text-muted-foreground">Narxlar</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight mb-3">
+              O'zingizga mos rejani tanlang
+            </h1>
+            <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto">
+              Bepul boshlang, kerak bo'lganda Premium yoki Elite obunaga o'ting.
+              Istalgan vaqtda bekor qiling.
+            </p>
+          </motion.div>
+
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-14 sm:mb-16">
             {basePlans.map((plan, index) => {
+              const tone = TONES[plan.key];
               const hasDiscount = discountPercent > 0 && plan.basePrice > 0;
-              const discountedPrice = hasDiscount ? Math.round(plan.basePrice * (1 - discountPercent / 100)) : plan.basePrice;
+              const discountedPrice = hasDiscount
+                ? Math.round(plan.basePrice * (1 - discountPercent / 100))
+                : plan.basePrice;
               const displayPrice = formatPrice(discountedPrice);
+              const isCurrent = tier === plan.key;
+              const Icon = plan.icon;
 
               return (
                 <motion.div
                   key={plan.name}
-                  custom={index}
-                  initial="hidden"
-                  animate="visible"
-                  variants={fadeInUp}
-                  className="relative">
-
-                  {/* Discount Badge */}
-                  {hasDiscount && (
-                    <div className="absolute -top-3 left-4 z-10">
-                      <Badge className="px-3 py-1 font-black uppercase text-xs border-2 border-foreground dark:border-green-brand/50 bg-green-brand text-white">
-                        {discountPercent}% CHEGIRMA
-                      </Badge>
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className={cn(
+                    "relative",
+                    plan.highlighted && "md:-mt-4"
+                  )}
+                >
+                  {/* "Popular" floating badge for premium */}
+                  {plan.highlighted && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-sky-500 px-3 py-1 text-[11px] font-medium text-white shadow-lg shadow-primary/30">
+                        <Sparkles className="h-3 w-3" /> Eng mashhur
+                      </div>
                     </div>
                   )}
 
-                  <Card className={cn(
-                    "relative h-full flex flex-col border-2",
-                    "hover:shadow-brutal dark:hover:shadow-lg hover:-translate-y-1 transition-all duration-300",
-                    plan.highlighted ? "border-4 border-blue-brand" : "border-foreground dark:border-border",
-                    tier === plan.current && "bg-secondary"
-                  )}>
-                    {/* Color bar */}
-                    <div className={cn("h-3", plan.color)} />
-                    
-                    <CardContent className="pt-8 pb-8 px-6 flex-1 flex flex-col">
-                      {/* Plan Header */}
-                      <div className="mb-6">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className={cn(
-                            "w-14 h-14 flex items-center justify-center border-2 border-foreground dark:border-border",
-                            plan.color, "dark:opacity-90"
-                          )}>
-                            <plan.icon className={cn("h-7 w-7", plan.iconColor)} />
-                          </div>
+                  {/* Discount sticker */}
+                  {hasDiscount && (
+                    <div className="absolute -top-2 right-4 z-10">
+                      <div className="inline-flex items-center rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-medium text-white ring-2 ring-background">
+                        −{discountPercent}%
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    className={cn(
+                      "relative h-full flex flex-col rounded-[2rem] backdrop-blur-xl overflow-hidden transition-all duration-300",
+                      plan.highlighted
+                        ? "bg-card/85 border border-primary/30 shadow-[0_24px_70px_-20px_hsl(var(--primary)/0.30)] ring-1 ring-inset ring-primary/15"
+                        : "bg-card/70 border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)]",
+                      tone.ringHover,
+                      isCurrent && "ring-2 ring-primary/40"
+                    )}
+                  >
+                    {/* Top inner glow */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 opacity-70"
+                      style={{
+                        background: plan.highlighted
+                          ? "radial-gradient(ellipse 80% 50% at 50% 0%, hsl(var(--primary) / 0.12), transparent 70%)"
+                          : plan.key === "elite"
+                            ? "radial-gradient(ellipse 80% 50% at 50% 0%, hsl(40 90% 55% / 0.10), transparent 70%)"
+                            : "radial-gradient(ellipse 80% 50% at 50% 0%, hsl(var(--foreground) / 0.04), transparent 70%)",
+                      }}
+                    />
+
+                    <div className="relative p-7 sm:p-8 flex-1 flex flex-col">
+                      {/* Plan icon + name */}
+                      <div className="flex items-start justify-between mb-5">
+                        <div
+                          className={cn(
+                            "h-12 w-12 rounded-2xl flex items-center justify-center ring-1 ring-inset",
+                            tone.iconWrap
+                          )}
+                        >
+                          <Icon className={cn("h-5 w-5", tone.iconColor)} />
                         </div>
-                        <h3 className="text-2xl font-black uppercase tracking-tight">{plan.name}</h3>
-                        <p className="text-sm text-muted-foreground font-medium">{plan.description}</p>
+                        {isCurrent && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/20">
+                            <Check className="h-3 w-3" /> Joriy
+                          </span>
+                        )}
                       </div>
 
-                      {/* Price */}
-                      <div className={cn("mb-8 p-4 border-2 dark:border-border", plan.accentColor)}>
+                      <h3 className="text-2xl font-semibold tracking-tight">{plan.name}</h3>
+                      <p className="text-sm text-muted-foreground mt-1 mb-6">
+                        {plan.description}
+                      </p>
+
+                      {/* Price block */}
+                      <div className="mb-7">
                         {hasDiscount && (
-                          <div className="text-sm text-muted-foreground line-through mb-1 font-medium">
+                          <div className="text-sm text-muted-foreground/70 line-through mb-1">
                             {formatPrice(plan.basePrice)} {plan.currency}
                           </div>
                         )}
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-4xl font-black tracking-tight">{displayPrice}</span>
-                          <span className="text-base text-muted-foreground font-bold">{plan.currency}</span>
-                          <span className="text-sm text-muted-foreground font-medium">{plan.period}</span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className={cn("text-5xl font-semibold tracking-tight", tone.priceText)}>
+                            {displayPrice}
+                          </span>
+                          <div className="flex flex-col">
+                            <span className="text-xs font-medium text-muted-foreground">
+                              {plan.currency}
+                            </span>
+                            <span className="text-xs text-muted-foreground/70">
+                              {plan.period}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
                       {/* Features */}
-                      <ul className="space-y-3 flex-1 mb-8">
+                      <ul className="space-y-3 flex-1 mb-7">
                         {plan.features.map((feature, i) => (
-                          <li key={i} className="flex items-start gap-3 text-sm">
-                            <div className={cn(
-                              "w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 border",
-                              plan.highlighted ?
-                              "bg-blue-brand border-blue-brand" :
-                              "bg-foreground border-foreground dark:bg-muted-foreground dark:border-muted-foreground"
-                            )}>
-                              <Check className="h-3 w-3 text-white" />
+                          <li key={i} className="flex items-start gap-2.5 text-sm">
+                            <div
+                              className={cn(
+                                "h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ring-1 ring-inset",
+                                plan.highlighted
+                                  ? "bg-primary/15 ring-primary/30 text-primary"
+                                  : plan.key === "elite"
+                                    ? "bg-amber-500/15 ring-amber-500/30 text-amber-500"
+                                    : "bg-muted ring-border/60 text-foreground/60"
+                              )}
+                            >
+                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
                             </div>
-                            <span className="text-muted-foreground font-medium">{feature}</span>
+                            <span className="text-foreground/75 leading-snug">
+                              {feature}
+                            </span>
                           </li>
                         ))}
                       </ul>
 
-                      {/* CTA Button */}
+                      {/* CTA */}
                       <div className="mt-auto">
-                        {tier === plan.current ? (
+                        {isCurrent ? (
                           <Button
-                            className="w-full font-bold uppercase tracking-wide border-2 border-foreground dark:border-border"
-                            variant="outline"
-                            disabled>
+                            disabled
+                            className="w-full h-11 rounded-full text-sm font-medium bg-muted text-foreground/60"
+                          >
                             Joriy reja
                           </Button>
-                        ) : plan.name === "Free" ? (
+                        ) : plan.key === "free" ? (
                           <Button
-                            variant="outline"
-                            className="w-full font-bold uppercase tracking-wide border-2 border-foreground dark:border-border"
-                            disabled>
+                            disabled
+                            variant="ghost"
+                            className="w-full h-11 rounded-full text-sm font-medium bg-muted/50 text-foreground/60 hover:bg-muted/50"
+                          >
                             Standart reja
                           </Button>
                         ) : (
                           <Button
                             asChild
                             className={cn(
-                              "w-full group font-bold uppercase tracking-wide border-2 border-foreground dark:border-border",
-                              "shadow-brutal-sm hover:shadow-brutal dark:shadow-lg",
-                              plan.highlighted ?
-                              "bg-blue-brand hover:bg-blue-brand/90 text-white" :
-                              "bg-foreground text-background dark:bg-coral dark:text-white dark:border-coral/50"
-                            )}>
+                              "w-full h-11 rounded-full text-sm font-medium gap-1.5 group transition-all",
+                              tone.ctaBtn
+                            )}
+                          >
                             <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                               {plan.name} olish
-                              <ArrowUpRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                             </a>
                           </Button>
                         )}
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </motion.div>
               );
             })}
           </div>
 
-          {/* Promocode Section */}
-          <div className="max-w-lg mx-auto mb-12">
-            <PromocodeInput />
-          </div>
-
-          {/* Trust Builder */}
+          {/* Trust row */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="flex flex-wrap justify-center gap-6 text-sm mb-16">
+            {...fadeIn}
+            transition={{ delay: 0.25 }}
+            className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm mb-14"
+          >
             {[
               "Tezkor faollashtirish",
               "Istalgan vaqtda bekor qilish",
               "Telegram orqali xavfsiz to'lov",
             ].map((text) => (
-              <span key={text} className="flex items-center gap-2 font-medium">
-                <div className="w-6 h-6 bg-green-brand border-2 border-foreground dark:border-green-brand flex items-center justify-center">
-                  <Check className="h-3 w-3 text-white" />
+              <span
+                key={text}
+                className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3.5 py-1.5 text-xs font-medium text-foreground/75"
+              >
+                <div className="h-4 w-4 rounded-full bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/30 flex items-center justify-center">
+                  <Check className="h-2.5 w-2.5 text-emerald-500" strokeWidth={3} />
                 </div>
                 {text}
               </span>
             ))}
           </motion.div>
 
+          {/* Promocode Section */}
+          <motion.div {...fadeIn} transition={{ delay: 0.3 }} className="max-w-lg mx-auto mb-12">
+            <PromocodeInput />
+          </motion.div>
+
           {/* Contact Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}>
-            <Card className="max-w-lg mx-auto border-2 border-foreground dark:border-border hover:shadow-brutal dark:hover:shadow-lg transition-all duration-300">
-              <div className="h-3 bg-coral" />
-              <CardContent className="py-10 px-8 text-center">
-                <div className="w-20 h-20 bg-foreground dark:bg-coral/20 border-2 border-foreground dark:border-coral/40 flex items-center justify-center mx-auto mb-6">
-                  <MessageCircle className="h-10 w-10 text-coral dark:text-coral" />
+          <motion.div {...fadeIn} transition={{ delay: 0.35 }} className="max-w-lg mx-auto">
+            <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_20px_70px_-20px_hsl(var(--foreground)/0.18)] overflow-hidden">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-70"
+                style={{
+                  background: "radial-gradient(ellipse 80% 60% at 50% 0%, hsl(350 85% 60% / 0.10), transparent 70%)",
+                }}
+              />
+              <div className="relative py-10 px-8 text-center">
+                <div className="h-14 w-14 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-rose-400/20 to-rose-400/5 ring-1 ring-inset ring-rose-400/20 flex items-center justify-center">
+                  <MessageCircle className="h-7 w-7 text-rose-500" />
                 </div>
-                <h3 className="text-2xl font-black uppercase tracking-tight mb-2">TAYYORMISIZ?</h3>
-                <p className="text-sm text-muted-foreground mb-8 max-w-sm mx-auto font-medium">
+                <h3 className="text-2xl font-semibold tracking-tight mb-2">
+                  Tayyormisiz?
+                </h3>
+                <p className="text-sm text-muted-foreground mb-7 max-w-sm mx-auto">
                   Telegramda bizga yozing va obunangizni bir necha daqiqada faollashtiramiz.
                 </p>
                 <Button
                   asChild
                   size="lg"
-                  className="gap-2 group font-bold uppercase tracking-wide bg-coral text-white border-2 border-foreground dark:border-coral/50 shadow-brutal-sm hover:shadow-brutal dark:shadow-lg hover:bg-coral/90">
+                  className="rounded-full h-11 px-6 gap-2 group bg-foreground text-background hover:bg-foreground/90 text-sm font-medium"
+                >
                   <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" />
                     @akbariouz ga yozish
-                    <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
