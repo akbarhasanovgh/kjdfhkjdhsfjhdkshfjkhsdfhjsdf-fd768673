@@ -295,24 +295,10 @@ function scorePage(
   return score;
 }
 
-// --- Openverse fallback ---------------------------------------------------
+// (Openverse fallback removed — uncurated CC results were too noisy and
+// occasionally surfaced unrelated or risky imagery. Wikipedia-only is
+// safer; if it has no good match we now show no image at all.)
 
-async function fetchOpenverse(query: string): Promise<string | null> {
-  const url =
-    `https://api.openverse.org/v1/images/?` +
-    `q=${encodeURIComponent(query)}&page_size=5&mature=false` +
-    `&category=photograph&license_type=commercial`;
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!res.ok) return null;
-  const j = (await res.json()) as {
-    results?: Array<{ thumbnail?: string; url?: string }>;
-  };
-  for (const r of j.results ?? []) {
-    const u = r.thumbnail || r.url;
-    if (u) return u;
-  }
-  return null;
-}
 
 /** Kick off browser image decode/cache before React renders the <img>. */
 function prewarmImage(url: string) {
