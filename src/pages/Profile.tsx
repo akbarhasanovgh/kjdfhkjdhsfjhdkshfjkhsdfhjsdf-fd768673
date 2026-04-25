@@ -1,4 +1,4 @@
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useProfile } from "@/hooks/useProfile";
 import { useUserBadges } from "@/hooks/useBadges";
 
@@ -159,11 +159,11 @@ export default function Profile() {
 
   if (isLoading) {
     return (
-      <Layout>
+      <SidebarLayout>
         <div className="flex items-center justify-center min-h-[60vh]">
           <Loader2 className="w-10 h-10 animate-spin" />
         </div>
-      </Layout>
+      </SidebarLayout>
     );
   }
 
@@ -202,7 +202,7 @@ export default function Profile() {
   const circumference = 2 * Math.PI * 42;
 
   return (
-    <Layout showFooter={false}>
+    <SidebarLayout>
       <div className="min-h-[calc(100vh-64px)] bg-background">
         {/* ═══ Hero Banner ═══ */}
         <div className="relative overflow-hidden">
@@ -599,6 +599,6 @@ export default function Profile() {
           </motion.div>
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
