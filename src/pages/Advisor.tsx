@@ -219,42 +219,37 @@ export default function Advisor() {
     );
   };
 
-  // OnePrep "Preppy"-style quick prompts: bold action + dim continuation, colored icon tile
+  // EduPath-native quick prompts — speak to our actual platform features
   const quickPrompts = [
     {
-      key: "quizMe",
-      bold: "Imtihon qil",
-      rest: "SAT matematika strategiyalari bo'yicha",
-      icon: HelpCircle,
-      tint: "hsl(199 89% 48%)", // sky blue
+      key: "uniMatch",
+      label: "Profilimga mos universitetlarni tavsiya qil",
+      icon: GraduationCap,
+      tint: "hsl(199 89% 48%)", // sky
     },
     {
-      key: "explainReading",
-      bold: "Tushuntir",
-      rest: "o'qish matnlarini qanday yechish kerak",
-      icon: Lightbulb,
-      tint: "hsl(38 92% 50%)", // amber
-    },
-    {
-      key: "studyAP",
-      bold: "Tayyorgarlik",
-      rest: "AP imtihonlari bo'yicha maslahatlar",
-      icon: BookOpen,
-      tint: "hsl(258 90% 66%)", // indigo
-    },
-    {
-      key: "improveScore",
-      bold: "Strategiyalar",
-      rest: "ballimni oshirish uchun",
+      key: "roadmap",
+      label: "Top universitetga kirish uchun yo'l xaritasini tuz",
       icon: Target,
       tint: "hsl(160 84% 39%)", // emerald
     },
     {
-      key: "practiceQ",
-      bold: "Ko'rsat",
-      rest: "chiziqli tenglamalar bo'yicha amaliy savol",
-      icon: FileQuestion,
+      key: "scholarships",
+      label: "O'zbekistonliklar uchun stipendiyalarni topib ber",
+      icon: Award,
+      tint: "hsl(38 92% 50%)", // amber
+    },
+    {
+      key: "essay",
+      label: "Personal Statement inshom uchun g'oya ber",
+      icon: Lightbulb,
       tint: "hsl(280 87% 65%)", // violet
+    },
+    {
+      key: "extras",
+      label: "Faoliyatlarim ro'yxatini kuchaytirishga yordam ber",
+      icon: Activity,
+      tint: "hsl(258 90% 66%)", // indigo
     },
   ];
 
@@ -335,22 +330,7 @@ export default function Advisor() {
         </div>
 
         {/* ───────────────── Floating usage pill (top-right) ───────────────── */}
-        {user && !isEmpty && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-3 right-4 sm:top-4 sm:right-6 lg:right-10 z-20"
-          >
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/70 backdrop-blur-2xl border border-border/50 shadow-[0_4px_20px_-6px_hsl(var(--foreground)/0.15)]">
-              <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.6} />
-              <span className="text-[11px] font-medium tracking-tight tabular-nums">
-                <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
-                <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
-              </span>
-            </div>
-          </motion.div>
-        )}
+        {/* Usage pill removed in chat view for cleaner focus — visible only on Profile/Pricing */}
 
         {/* ───────────────── Main column ───────────────── */}
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-3 min-h-0">
@@ -412,13 +392,13 @@ export default function Advisor() {
 
                 {/* Quick prompt list */}
                 <div className="w-full mt-7 sm:mt-9 flex flex-col gap-1.5">
-                  {quickPrompts.map(({ key, bold, rest, icon: Icon, tint }, i) => (
+                  {quickPrompts.map(({ key, label, icon: Icon, tint }, i) => (
                     <motion.button
                       key={key}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.35 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={() => setInput(`${bold} ${rest}`)}
+                      onClick={() => setInput(label)}
                       className="group relative flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl border border-transparent hover:border-border/60 hover:bg-card/60 hover:backdrop-blur-xl transition-all duration-300 text-left overflow-hidden"
                     >
                       {/* Shimmer on hover */}
@@ -438,9 +418,8 @@ export default function Advisor() {
                       >
                         <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                       </div>
-                      <p className="relative flex-1 text-[13.5px] sm:text-sm leading-snug tracking-tight truncate">
-                        <span className="font-semibold text-foreground">{bold}</span>
-                        <span className="text-muted-foreground"> {rest}</span>
+                      <p className="relative flex-1 text-[13.5px] sm:text-sm font-medium leading-snug tracking-tight text-foreground truncate">
+                        {label}
                       </p>
                       <ChevronRight
                         className="relative h-4 w-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0"
