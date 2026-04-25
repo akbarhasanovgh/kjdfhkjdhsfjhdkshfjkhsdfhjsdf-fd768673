@@ -136,5 +136,25 @@ export function useAIAdvisor(profile: Profile | null) {
     setMessages([]);
   }, []);
 
-  return { messages, isLoading, sendMessage, clearMessages };
+  // Append a fully-formed user/assistant message pair WITHOUT calling the AI.
+  // Used for slash commands (e.g. /wiki) that resolve client-side via a
+  // dedicated edge function. Returns the index of the assistant placeholder
+  // so the UI can attach inline content (e.g. a WikiPanel) to it.
+  const appendCommandTurn = useCallback(
+    (userText: string, assistantPlaceholder: string): number => {
+      let assistantIndex = 0;
+      setMessages((prev) => {
+        assistantIndex = prev.length + 1;
+        return [
+          ...prev,
+          { role: "user", content: userText },
+          { role: "assistant", content: assistantPlaceholder },
+        ];
+      });
+      return assistantIndex;
+    },
+    [],
+  );
+
+  return { messages, isLoading, sendMessage, clearMessages, appendCommandTurn };
 }
