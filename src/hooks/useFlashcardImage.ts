@@ -166,10 +166,7 @@ export function useFlashcardImage(
       : termOrCtx;
 
   const policyBlocked = violatesSafePolicy(ctx);
-
-  const term = (ctx.term ?? "").trim().toLowerCase();
-  const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
-  const key = term && !policyBlocked ? `${term}|${defSlice}` : "";
+  const key = policyBlocked ? "" : buildCacheKey(ctx);
 
   const initial = key
     ? MEM_CACHE.has(key)
