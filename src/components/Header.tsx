@@ -28,11 +28,12 @@ export function Header() {
     >
       <div className="container mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
         {/* Logo */}
-        <Link to={user ? "/explore" : "/"} className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 flex items-center justify-center transition-transform group-hover:scale-105">
-            <img src={edupathLogo} alt="EduPath" className="w-5 h-5 sm:w-6 sm:h-6 object-contain dark:invert" />
-          </div>
-          <span className="font-extrabold tracking-tight text-base sm:text-lg hidden xs:inline">EduPath</span>
+        <Link to={user ? "/home" : "/"} className="flex items-center gap-2.5 group">
+          <img
+            src={edupathLogo}
+            alt="EduPath"
+            className="w-8 h-8 sm:w-9 sm:h-9 object-contain dark:invert transition-transform group-hover:scale-105"
+          />
         </Link>
 
         {/* Desktop Navigation */}
@@ -41,6 +42,7 @@ export function Header() {
             <>
               {[
                 { to: "/explore", label: pt("explore", "Kashf etish") },
+                { to: "/home", label: "Uy" },
               ].map((item) => (
                 <Link
                   key={item.to}
