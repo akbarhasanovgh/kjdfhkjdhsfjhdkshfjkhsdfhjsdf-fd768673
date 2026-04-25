@@ -697,7 +697,13 @@ export default function Advisor() {
                     setInput={setInput}
                     onSubmit={handleSubmit}
                     isLoading={isLoading}
-                    placeholder={t("advisor.placeholder")}
+                    language={language}
+                    setLanguage={setLanguage}
+                    placeholder={
+                      language === "en"
+                        ? "Reply… or type /wiki <topic>"
+                        : "Javob yozing… yoki /wiki <mavzu>"
+                    }
                   />
                 )}
               </div>
