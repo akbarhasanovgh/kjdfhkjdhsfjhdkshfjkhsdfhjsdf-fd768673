@@ -308,6 +308,9 @@ function FlashcardReview({
   const definition = currentWord.definition || "";
   const example = "example_sentence" in currentWord ? currentWord.example_sentence : null;
   const uzbek = "uzbek_translation" in currentWord ? currentWord.uzbek_translation : null;
+  // Free, no-key image lookup (Openverse → Wikipedia fallback). Cached
+  // per-session so flipping back & forth never re-fetches.
+  const { url: imageUrl, loading: imageLoading } = useFlashcardImage(wordText);
 
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
