@@ -23,6 +23,7 @@ const Advisor = lazy(() => import("./pages/Advisor"));
 
 // Explore page (merged)
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
+const HomePage = lazy(() => import("./pages/HomePage"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
@@ -118,6 +119,9 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/" element={<Index />} />
       <Route path="/auth" element={<Auth />} />
       
+      {/* Home (Uy) — personal dashboard */}
+      <Route path="/home" element={<ProtectedRoute><SuspenseWrapper><HomePage /></SuspenseWrapper></ProtectedRoute>} />
+
       {/* Explore */}
       <Route path="/explore" element={<SuspenseWrapper><ExplorePage /></SuspenseWrapper>} />
       <Route path="/explore/universities" element={<Navigate to="/explore" replace />} />

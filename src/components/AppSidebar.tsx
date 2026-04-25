@@ -12,6 +12,7 @@ import {
   Presentation,
   BookMarked,
   Flame,
+  Home,
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
@@ -75,6 +76,7 @@ export function AppSidebar() {
 
   /* Group definitions — matches OnePrep's PRACTICE / PROGRESS / COLLEGE pattern */
   const mainItems: NavItem[] = [
+    ...(user ? [{ title: "Uy", url: "/home", icon: Home, tone: "amber" as ToneKey }] : []),
     { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass, tone: "cyan" },
     { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,     tone: "purple" },
   ];
