@@ -424,17 +424,22 @@ export function useFlashcardImage(
       ? { term: termOrCtx as string | null | undefined }
       : termOrCtx;
 
+  // Safe-image policy short-circuit — applies even to cached entries from
+  // older sessions. If the flashcard is about a banned topic, never serve
+  // an image regardless of cache state.
+  const policyBlocked = violatesSafePolicy(ctx);
+
   // Cache key includes the definition snippet so different senses of the
   // same surface form (rare, but possible across decks) cache separately.
   const term = (ctx.term ?? "").trim().toLowerCase();
   const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
-  const key = term ? `${term}|${defSlice}` : "";
+  const key = term && !policyBlocked ? `${term}|${defSlice}` : "";
 
   const initial = key
     ? MEM_CACHE.has(key)
       ? MEM_CACHE.get(key)!
       : readSessionCache(key)
-    : undefined;
+    : null;
   const [url, setUrl] = useState<string | null | undefined>(initial);
 
   useEffect(() => {
