@@ -127,7 +127,7 @@ const LANGUAGE_LABEL: Record<"uz" | "en", string> = {
 export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
-  const { messages, isLoading, sendMessage } = useAIAdvisor(profile);
+  const { messages, isLoading, sendMessage, appendCommandTurn } = useAIAdvisor(profile);
 
   useSEO({
     title: "AI Ustoz – shaxsiy maslahatchi",
