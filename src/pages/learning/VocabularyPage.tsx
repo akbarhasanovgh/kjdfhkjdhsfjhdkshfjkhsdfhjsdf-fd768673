@@ -37,6 +37,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useFlashcardImage, prefetchFlashcardImage } from "@/hooks/useFlashcardImage";
+import { resolveFlashcardEmoji } from "@/lib/flashcardEmoji";
 import {
   Dialog,
   DialogContent,
