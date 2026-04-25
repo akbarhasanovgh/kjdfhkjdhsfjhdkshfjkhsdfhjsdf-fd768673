@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { getPublicUrl } from "@/lib/publicUrl";
 
 const FREE_UPLOAD_LIMIT = 3;
 
