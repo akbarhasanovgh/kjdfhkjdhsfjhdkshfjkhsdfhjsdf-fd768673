@@ -407,13 +407,13 @@ export default function Advisor() {
 
                 {/* Quick prompt list */}
                 <div className="w-full mt-7 sm:mt-9 flex flex-col gap-1.5">
-                  {quickPrompts.map(({ key, bold, rest, icon: Icon, tint }, i) => (
+                  {quickPrompts.map(({ key, label, icon: Icon, tint }, i) => (
                     <motion.button
                       key={key}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.35 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={() => setInput(`${bold} ${rest}`)}
+                      onClick={() => setInput(label)}
                       className="group relative flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl border border-transparent hover:border-border/60 hover:bg-card/60 hover:backdrop-blur-xl transition-all duration-300 text-left overflow-hidden"
                     >
                       {/* Shimmer on hover */}
@@ -433,9 +433,8 @@ export default function Advisor() {
                       >
                         <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                       </div>
-                      <p className="relative flex-1 text-[13.5px] sm:text-sm leading-snug tracking-tight truncate">
-                        <span className="font-semibold text-foreground">{bold}</span>
-                        <span className="text-muted-foreground"> {rest}</span>
+                      <p className="relative flex-1 text-[13.5px] sm:text-sm font-medium leading-snug tracking-tight text-foreground truncate">
+                        {label}
                       </p>
                       <ChevronRight
                         className="relative h-4 w-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0"
