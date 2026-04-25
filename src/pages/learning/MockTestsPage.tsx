@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePT } from "@/hooks/usePlatformTexts";
+
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
@@ -96,7 +96,6 @@ function DifficultyFilterBar({
 type ExamView = "home" | "cb-english" | "cb-math";
 
 export default function MockTestsPage() {
-  const pt = usePT("tests");
   const { user } = useAuth();
 
   useSEO({
@@ -512,13 +511,10 @@ export default function MockTestsPage() {
                 College Board · Official
               </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05] mb-3">
-                {pt("title", "Mock Testlar")}
+                Testlar
               </h1>
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
-                {pt(
-                  "subtitle",
-                  "Imtihon darajasidagi savollar bilan mashq qiling — tezroq, aniqroq, ishonchliroq."
-                )}
+                Natijalaringizni o'stirish uchun testlardan foydalaning!
               </p>
             </motion.div>
           </div>
