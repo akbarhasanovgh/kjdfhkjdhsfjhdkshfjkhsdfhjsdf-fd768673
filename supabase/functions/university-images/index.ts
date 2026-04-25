@@ -22,8 +22,8 @@ async function fetchWikiSearch(query: string): Promise<string | null> {
 }
 
 async function fetchWikiImages(title: string): Promise<string[]> {
-  // PageImages: ask for the largest representative image + media list
-  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=images&imlimit=20&titles=${encodeURIComponent(title)}`;
+  // PageImages: ask for the largest representative image + media list, follow redirects
+  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=20&titles=${encodeURIComponent(title)}`;
   const r = await fetch(url, { headers: { "User-Agent": "EduPath/1.0 (edupath.uz)" } });
   if (!r.ok) return [];
   const data = await r.json();
