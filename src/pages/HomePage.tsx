@@ -31,9 +31,8 @@ import { useHabits, useHabitLogs, useToggleHabitLog } from "@/hooks/useHabits";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
-  Target, Plus, X, ListTodo, Flame, Zap, Sparkles, Award,
-  GraduationCap, Play, FileEdit, Presentation, ArrowUpRight, Loader2,
-  Check, Search, BookMarked, MapPin,
+  Target, Plus, X, Flame, Zap, Sparkles, ArrowUpRight, Loader2,
+  Check, Search, MapPin,
 } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
