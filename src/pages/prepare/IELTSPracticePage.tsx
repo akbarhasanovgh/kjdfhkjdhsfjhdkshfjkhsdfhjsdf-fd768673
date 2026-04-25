@@ -6,11 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft, BookOpen, Headphones, PenLine, Mic,
-  ChevronRight, Monitor, FileText, GraduationCap,
+  ChevronRight, FileText, GraduationCap,
   Play, Target, Sparkles, Clock, Trophy, LayoutDashboard
 } from "lucide-react";
 import { useBoardStore } from "@/stores/boardStore";
@@ -18,69 +17,28 @@ import { Button } from "@/components/ui/button";
 
 type TabMode = "practice" | "learn";
 
+const ROSE = {
+  bg: "bg-rose-500/10",
+  ring: "ring-rose-500/20",
+  icon: "text-rose-500",
+  accent: "text-rose-500",
+  bar: "bg-rose-500",
+  glow: "from-rose-500/30 via-orange-500/20 to-transparent",
+};
+
 const practiceSections = [
-  {
-    key: "reading",
-    title: "Reading",
-    icon: BookOpen,
-    description: "Academic passage o'qish va savollarni yechish",
-  },
-  {
-    key: "listening",
-    title: "Listening",
-    icon: Headphones,
-    description: "Audio tinglash va savollarni yechish",
-  },
-  {
-    key: "writing",
-    title: "Writing",
-    icon: PenLine,
-    description: "Task 1 va Task 2 yozish mashqlari",
-  },
-  {
-    key: "speaking",
-    title: "Speaking",
-    icon: Mic,
-    description: "Part 1-3 gaplashish mashqlari",
-  },
+  { key: "reading", title: "Reading", icon: BookOpen, description: "Academic passage o'qish va savollarni yechish" },
+  { key: "listening", title: "Listening", icon: Headphones, description: "Audio tinglash va savollarni yechish" },
+  { key: "writing", title: "Writing", icon: PenLine, description: "Task 1 va Task 2 yozish mashqlari" },
+  { key: "speaking", title: "Speaking", icon: Mic, description: "Part 1-3 gaplashish mashqlari" },
 ];
 
 const learnSections = [
-  {
-    key: "reading",
-    title: "Reading Strategies",
-    icon: BookOpen,
-    description: "O'qish strategiyalari va texnikalari",
-    keywords: ["reading"],
-  },
-  {
-    key: "listening",
-    title: "Listening Skills",
-    icon: Headphones,
-    description: "Tinglash ko'nikmalari va usullari",
-    keywords: ["listening"],
-  },
-  {
-    key: "writing",
-    title: "Writing Mastery",
-    icon: PenLine,
-    description: "Yozish mahoratini oshirish",
-    keywords: ["writing", "task 1", "task 2"],
-  },
-  {
-    key: "speaking",
-    title: "Speaking Confidence",
-    icon: Mic,
-    description: "Og'zaki nutqni rivojlantirish",
-    keywords: ["speaking"],
-  },
-  {
-    key: "general",
-    title: "Umumiy tayyorgarlik",
-    icon: GraduationCap,
-    description: "IELTS uchun umumiy kurslar va qo'llanmalar",
-    keywords: [],
-  },
+  { key: "reading", title: "Reading Strategies", icon: BookOpen, description: "O'qish strategiyalari va texnikalari", keywords: ["reading"] },
+  { key: "listening", title: "Listening Skills", icon: Headphones, description: "Tinglash ko'nikmalari va usullari", keywords: ["listening"] },
+  { key: "writing", title: "Writing Mastery", icon: PenLine, description: "Yozish mahoratini oshirish", keywords: ["writing", "task 1", "task 2"] },
+  { key: "speaking", title: "Speaking Confidence", icon: Mic, description: "Og'zaki nutqni rivojlantirish", keywords: ["speaking"] },
+  { key: "general", title: "Umumiy tayyorgarlik", icon: GraduationCap, description: "IELTS uchun umumiy kurslar va qo'llanmalar", keywords: [] },
 ];
 
 export default function IELTSPracticePage() {
@@ -95,63 +53,71 @@ export default function IELTSPracticePage() {
   return (
     <Layout>
       <div className="min-h-screen bg-background">
-        {/* Header */}
-        <div className="bg-accent border-b-2 border-foreground text-accent-foreground">
-          <div className="container mx-auto px-4 py-6 sm:py-8">
+        {/* Hero */}
+        <div className="relative overflow-hidden">
+          <div className={cn("pointer-events-none absolute -top-32 left-1/4 h-[480px] w-[800px] rounded-full blur-3xl opacity-50 bg-gradient-to-br", ROSE.glow)} />
+
+          <div className="relative container mx-auto px-4 pt-8 pb-6 sm:pt-10 sm:pb-8">
             <Link
               to="/prepare"
-              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-white/70 hover:text-white mb-4 transition-opacity"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground mb-5 transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               Barcha imtihonlar
             </Link>
-            <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight mb-2">
-              IELTS Tayyorgarlik
-            </h1>
-            <p className="text-white/80 text-base sm:text-lg lg:text-xl max-w-xl">
-              Cambridge uslubida mashq qiling va strategiyalarni o'rganing
-            </p>
 
-            <div className="flex flex-wrap gap-4 mt-5 text-xs font-bold text-white/60">
-              <div className="flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5" />
-                <span>Cambridge uslubida</span>
+            <div className="flex items-start gap-4 sm:gap-5 max-w-3xl">
+              <div className={cn("shrink-0 h-14 w-14 sm:h-16 sm:w-16 rounded-2xl flex items-center justify-center ring-1 ring-inset", ROSE.bg, ROSE.ring)}>
+                <BookOpen className={cn("h-6 w-6 sm:h-7 sm:w-7", ROSE.icon)} strokeWidth={2.2} />
               </div>
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                <span>Real vaqt limiti</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>AI baholash</span>
+              <div className="min-w-0 flex-1">
+                <div className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset mb-2", ROSE.bg, ROSE.ring, ROSE.accent)}>
+                  <Sparkles className="h-3 w-3" />
+                  Tayyorgarlik
+                </div>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-2">
+                  IELTS
+                </h1>
+                <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
+                  Cambridge uslubida mashq qiling va strategiyalarni o'rganing
+                </p>
+
+                <div className="flex flex-wrap gap-2 mt-4">
+                  {[
+                    { icon: Target, label: "Cambridge uslubida" },
+                    { icon: Clock, label: "Real vaqt limiti" },
+                    { icon: Sparkles, label: "AI baholash" },
+                  ].map((item) => (
+                    <div key={item.label} className="inline-flex items-center gap-1.5 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-2.5 py-1">
+                      <item.icon className={cn("h-3 w-3", ROSE.icon)} />
+                      <span className="text-[11px] font-medium text-foreground/75">{item.label}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Tab Switcher */}
-        <div className="border-b-2 border-foreground/10">
-          <div className="container mx-auto px-4 flex gap-0">
+        <div className="container mx-auto px-4">
+          <div className="inline-flex rounded-full bg-card/60 backdrop-blur-xl border border-border/60 p-1">
             {[
               { key: "practice" as const, label: "Practice", icon: FileText },
               { key: "learn" as const, label: "O'rganish", icon: GraduationCap },
             ].map((tab) => {
               const Icon = tab.icon;
+              const active = activeTab === tab.key;
               return (
                 <button
                   key={tab.key}
-                  onClick={() => {
-                    setActiveTab(tab.key);
-                    setSelectedSection("reading");
-                  }}
+                  onClick={() => { setActiveTab(tab.key); setSelectedSection("reading"); }}
                   className={cn(
-                    "px-5 py-3.5 text-xs font-bold uppercase tracking-wide flex items-center gap-2 border-b-2 -mb-[2px] transition-colors",
-                    activeTab === tab.key
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                    "px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all",
+                    active ? cn("bg-foreground text-background") : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="h-3.5 w-3.5" />
                   {tab.label}
                 </button>
               );
@@ -160,33 +126,32 @@ export default function IELTSPracticePage() {
         </div>
 
         {/* Content */}
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex flex-col lg:flex-row gap-6">
+        <div className="container mx-auto px-4 py-5 pb-12">
+          <div className="flex flex-col lg:flex-row gap-5">
             {/* Sidebar */}
             <div className="lg:w-72 shrink-0">
-              <div className="border-2 border-foreground sticky top-20">
-                <div className="bg-foreground text-background px-4 py-3">
-                  <h3 className="text-xs font-black uppercase tracking-[0.15em]">
+              <div className="rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 sticky top-20 overflow-hidden">
+                <div className="px-4 py-3 border-b border-border/60">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Bo'limlar
                   </h3>
                 </div>
-                <div className="divide-y-2 divide-foreground/10">
+                <div className="p-1.5">
                   {sections.map((section) => {
                     const Icon = section.icon;
+                    const active = currentSection?.key === section.key;
                     return (
                       <button
                         key={section.key}
                         onClick={() => setSelectedSection(section.key)}
                         className={cn(
-                          "w-full text-left px-4 py-3 flex items-center gap-3 transition-colors duration-200",
-                          currentSection?.key === section.key
-                            ? "bg-foreground text-background font-black"
-                            : "hover:bg-secondary"
+                          "w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition-colors",
+                          active ? cn("bg-foreground/5", ROSE.accent, "font-semibold") : "text-foreground/80 hover:bg-foreground/5"
                         )}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
-                        <span className="text-sm font-bold">{section.title}</span>
-                        <ChevronRight className="w-4 h-4 ml-auto opacity-50" />
+                        <Icon className={cn("h-4 w-4 shrink-0", active ? ROSE.icon : "text-muted-foreground")} />
+                        <span className="text-sm">{section.title}</span>
+                        <ChevronRight className={cn("h-3.5 w-3.5 ml-auto transition-opacity", active ? "opacity-100" : "opacity-30")} />
                       </button>
                     );
                   })}
@@ -214,11 +179,36 @@ export default function IELTSPracticePage() {
   );
 }
 
+function SectionHeader({ icon: Icon, title, description }: { icon: any; title: string; description: string }) {
+  return (
+    <div className="rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 p-4 mb-5">
+      <div className="flex items-center gap-3">
+        <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center ring-1 ring-inset shrink-0", ROSE.bg, ROSE.ring)}>
+          <Icon className={cn("h-5 w-5", ROSE.icon)} strokeWidth={2.2} />
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+          <p className="text-[11px] text-muted-foreground">{description}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatTile({ icon: Icon, value, label }: { icon: any; value: string | number; label: string }) {
+  return (
+    <div className="rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 p-3 text-center">
+      <div className={cn("h-8 w-8 rounded-xl flex items-center justify-center ring-1 ring-inset mx-auto mb-1.5", ROSE.bg, ROSE.ring)}>
+        <Icon className={cn("h-4 w-4", ROSE.icon)} />
+      </div>
+      <p className="text-base font-bold tracking-tight">{value}</p>
+      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</p>
+    </div>
+  );
+}
+
 function PracticeContent({
-  section,
-  tests,
-  isLoading,
-  attempts,
+  section, tests, isLoading, attempts,
 }: {
   section: typeof practiceSections[0];
   tests: any[] | undefined;
@@ -229,107 +219,63 @@ function PracticeContent({
   const attemptedTestIds = new Set(attempts?.map((a) => a.test_id) || []);
 
   return (
-    <motion.div
-      key={section.key}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      {/* Section Header */}
-      <div className="border-2 border-foreground p-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center shrink-0">
-            <Icon className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-black uppercase tracking-wide">{section.title}</h2>
-            <p className="text-[11px] text-muted-foreground">{section.description}</p>
-          </div>
-        </div>
-      </div>
+    <motion.div key={section.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <SectionHeader icon={Icon} title={section.title} description={section.description} />
 
       {/* Stats */}
       {attempts && attempts.length > 0 && (
-        <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="border-2 border-foreground/10 p-3 text-center">
-            <Trophy className="w-5 h-5 mx-auto mb-1 text-primary" />
-            <p className="text-lg font-black">{attempts.length}</p>
-            <p className="text-[10px] text-muted-foreground uppercase">Urinishlar</p>
-          </div>
-          <div className="border-2 border-foreground/10 p-3 text-center">
-            <Target className="w-5 h-5 mx-auto mb-1 text-primary" />
-            <p className="text-lg font-black">
-              {attempts[0]?.reading_score || attempts[0]?.listening_score || "—"}
-            </p>
-            <p className="text-[10px] text-muted-foreground uppercase">Oxirgi Band</p>
-          </div>
-          <div className="border-2 border-foreground/10 p-3 text-center">
-            <Clock className="w-5 h-5 mx-auto mb-1 text-primary" />
-            <p className="text-lg font-black">
-              {attempts[0]?.time_taken_seconds
-                ? `${Math.round(attempts[0].time_taken_seconds / 60)}m`
-                : "—"}
-            </p>
-            <p className="text-[10px] text-muted-foreground uppercase">Oxirgi vaqt</p>
-          </div>
+        <div className="grid grid-cols-3 gap-2.5 mb-5">
+          <StatTile icon={Trophy} value={attempts.length} label="Urinishlar" />
+          <StatTile icon={Target} value={attempts[0]?.reading_score || attempts[0]?.listening_score || "—"} label="Oxirgi Band" />
+          <StatTile icon={Clock} value={attempts[0]?.time_taken_seconds ? `${Math.round(attempts[0].time_taken_seconds / 60)}m` : "—"} label="Oxirgi vaqt" />
         </div>
       )}
 
-      {/* Tests List - filtered by section */}
+      {/* Tests List */}
       {isLoading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-none" />)}
+        <div className="space-y-2">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}
         </div>
       ) : (() => {
         const filteredTests = (tests || []).filter((t: any) => t.sections?.includes(section.key));
         return !filteredTests.length ? (
-          <div className="border-2 border-dashed border-foreground/20 p-12 text-center">
-            <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
-            <h3 className="text-lg font-black uppercase mb-2">Hali testlar yo'q</h3>
-            <p className="text-sm text-muted-foreground">
-              {section.title} uchun testlar admin tomonidan yaratiladi va tez orada qo'shiladi
-            </p>
+          <div className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/60 p-12 text-center">
+            <FileText className="h-10 w-10 mx-auto mb-3 text-muted-foreground/40" />
+            <h3 className="text-base font-semibold tracking-tight mb-1">Hali testlar yo'q</h3>
+            <p className="text-sm text-muted-foreground">{section.title} uchun testlar tez orada qo'shiladi</p>
           </div>
         ) : (
           <div className="space-y-2">
             {filteredTests.map((test: any, i: number) => {
               const hasAttempted = attemptedTestIds.has(test.id);
               return (
-                <motion.div
-                  key={test.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                >
+                <motion.div key={test.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
                   <Link
                     to={`/prepare/ielts/test/${test.id}`}
-                    className={cn(
-                      "flex items-center gap-4 p-4 border-2 border-foreground/10",
-                      "hover:border-foreground hover:bg-secondary/50 transition-all group"
-                    )}
+                    className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-border hover:-translate-y-0.5 transition-all group"
                   >
-                    <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center font-black text-lg shrink-0">
+                    <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center font-bold text-base ring-1 ring-inset shrink-0", ROSE.bg, ROSE.ring, ROSE.accent)}>
                       {test.test_number}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                      <h3 className={cn("text-sm font-semibold truncate transition-colors group-hover:text-rose-500")}>
                         {test.title}
                       </h3>
-                      <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                      <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span className="inline-flex items-center rounded-full bg-foreground/5 px-2 py-0.5 text-[10px] font-medium text-foreground/70">
                           {test.test_type === "academic" ? "Academic" : "General"}
-                        </Badge>
-                        <Badge variant="outline" className="text-[10px] rounded-none px-1.5 py-0">
+                        </span>
+                        <span className="inline-flex items-center rounded-full bg-foreground/5 px-2 py-0.5 text-[10px] font-medium text-foreground/70">
                           {test.difficulty_level}
-                        </Badge>
+                        </span>
                         {hasAttempted && (
-                          <Badge className="text-[10px] rounded-none px-1.5 py-0 bg-accent/10 text-accent border-accent/30">
+                          <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/20">
                             ✓ Yechilgan
-                          </Badge>
+                          </span>
                         )}
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                   </Link>
                 </motion.div>
               );
@@ -382,11 +328,9 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
     enabled: !!selectedCourse,
   });
 
-  // Filter courses by section keywords
   const filteredCourses = courses?.filter((c) => {
     const title = c.title.toLowerCase();
     if (section.key === "general") {
-      // General = courses that don't match any specific section
       const specificKeywords = ["reading", "listening", "writing", "task 1", "task 2", "speaking"];
       return !specificKeywords.some((kw) => title.includes(kw));
     }
@@ -395,38 +339,28 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
 
   const activeVideo = videos?.find((v) => v.id === activeVideoId) || videos?.[0];
 
-  // Course player view
   if (selectedCourse && videos) {
     return (
-      <motion.div
-        key={`player-${selectedCourse.id}`}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <motion.div key={`player-${selectedCourse.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={() => { setSelectedCourse(null); setActiveVideoId(null); }}
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Orqaga
           </button>
-          <Button
-            size="sm"
-            onClick={() => openInDoska(selectedCourse)}
-            className="gap-2 text-xs font-bold uppercase tracking-wide"
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" />
+          <Button size="sm" onClick={() => openInDoska(selectedCourse)} className="gap-2 rounded-full text-xs font-semibold">
+            <LayoutDashboard className="h-3.5 w-3.5" />
             Doskada ochish
           </Button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Video Player */}
           <div className="lg:col-span-2">
             {activeVideo && (
               <div className="space-y-3">
-                <div className="aspect-video bg-foreground border-2 border-foreground overflow-hidden">
+                <div className="aspect-video rounded-2xl overflow-hidden bg-foreground border border-border/60">
                   <iframe
                     src={`https://www.youtube.com/embed/${activeVideo.youtube_video_id}`}
                     title={activeVideo.title}
@@ -435,47 +369,49 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
                     className="w-full h-full"
                   />
                 </div>
-                <h3 className="text-sm font-black uppercase tracking-tight">{activeVideo.title}</h3>
+                <h3 className="text-base font-semibold tracking-tight">{activeVideo.title}</h3>
               </div>
             )}
           </div>
 
-          {/* Playlist */}
           <div className="lg:col-span-1">
-            <div className="border-2 border-foreground bg-card">
-              <div className="p-3 border-b-2 border-foreground bg-secondary">
-                <h3 className="text-xs font-black uppercase tracking-tight">
+            <div className="rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 overflow-hidden">
+              <div className="px-4 py-3 border-b border-border/60">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Darslar ({videos.length})
                 </h3>
               </div>
-              <div className="max-h-[50vh] overflow-y-auto divide-y divide-border">
-                {videos.map((video, i) => (
-                  <button
-                    key={video.id}
-                    onClick={() => setActiveVideoId(video.id)}
-                    className={cn(
-                      "w-full text-left p-3 flex items-start gap-3 transition-colors hover:bg-secondary",
-                      activeVideo?.id === video.id && "bg-accent/10 border-l-4 border-accent"
-                    )}
-                  >
-                    <span className={cn(
-                      "w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5",
-                      activeVideo?.id === video.id ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground"
-                    )}>
-                      {activeVideo?.id === video.id ? <Play className="h-3 w-3" /> : i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className={cn("text-xs font-bold truncate", activeVideo?.id === video.id && "text-accent")}>
-                        {video.title}
-                      </p>
-                      {video.duration && (
-                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <Clock className="h-3 w-3" />{video.duration}
-                        </p>
+              <div className="max-h-[50vh] overflow-y-auto p-1.5">
+                {videos.map((video, i) => {
+                  const active = activeVideo?.id === video.id;
+                  return (
+                    <button
+                      key={video.id}
+                      onClick={() => setActiveVideoId(video.id)}
+                      className={cn(
+                        "w-full text-left p-2.5 rounded-xl flex items-start gap-3 transition-colors",
+                        active ? "bg-foreground/5" : "hover:bg-foreground/5"
                       )}
-                    </div>
-                  </button>
-                ))}
+                    >
+                      <span className={cn(
+                        "h-7 w-7 rounded-lg flex items-center justify-center text-[11px] font-semibold shrink-0 mt-0.5 ring-1 ring-inset",
+                        active ? cn(ROSE.bg, ROSE.ring, ROSE.icon) : "bg-foreground/5 ring-border text-muted-foreground"
+                      )}>
+                        {active ? <Play className="h-3 w-3" /> : i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className={cn("text-xs font-semibold truncate", active && ROSE.accent)}>
+                          {video.title}
+                        </p>
+                        {video.duration && (
+                          <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                            <Clock className="h-3 w-3" />{video.duration}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -485,79 +421,48 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
   }
 
   return (
-    <motion.div
-      key={section.key}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      {/* Section Header */}
-      <div className="border-2 border-foreground p-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-foreground text-background flex items-center justify-center shrink-0">
-            <Icon className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-black uppercase tracking-wide">{section.title}</h2>
-            <p className="text-[11px] text-muted-foreground">{section.description}</p>
-          </div>
-        </div>
-      </div>
+    <motion.div key={section.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+      <SectionHeader icon={Icon} title={section.title} description={section.description} />
 
-      {/* Courses */}
       {isLoading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-none" />)}
+        <div className="space-y-2">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}
         </div>
       ) : !filteredCourses?.length ? (
-        <div className="border-2 border-dashed border-foreground/20 p-8 text-center">
-          <GraduationCap className="w-8 h-8 mx-auto mb-3 opacity-30" />
-          <h3 className="text-sm font-black uppercase mb-1">Kurslar tez kunda</h3>
-          <p className="text-[11px] text-muted-foreground">
-            Bu bo'lim uchun video kurslar qo'shilmoqda
-          </p>
+        <div className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/60 p-10 text-center">
+          <GraduationCap className="h-10 w-10 mx-auto mb-3 text-muted-foreground/40" />
+          <h3 className="text-base font-semibold tracking-tight mb-1">Kurslar tez kunda</h3>
+          <p className="text-sm text-muted-foreground">Bu bo'lim uchun video kurslar qo'shilmoqda</p>
         </div>
       ) : (
         <div className="space-y-2">
           {filteredCourses.map((course, i) => (
-            <motion.div
-              key={course.id}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.04 }}
-            >
+            <motion.div key={course.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
               <button
                 onClick={() => { setSelectedCourse(course); setActiveVideoId(null); }}
-                className={cn(
-                  "w-full text-left flex items-center gap-4 p-4 border-2 border-foreground/10",
-                  "hover:border-foreground hover:bg-secondary/50 transition-all group"
-                )}
+                className="w-full text-left flex items-center gap-3.5 p-3 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-border hover:-translate-y-0.5 transition-all group"
               >
                 {course.thumbnail_url ? (
-                  <div className="w-16 h-12 shrink-0 overflow-hidden border border-foreground/10">
+                  <div className="w-20 h-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
                     <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
                   </div>
                 ) : (
-                  <div className="w-16 h-12 shrink-0 bg-secondary flex items-center justify-center border border-foreground/10">
-                    <Play className="w-5 h-5 text-muted-foreground" />
+                  <div className={cn("w-20 h-14 shrink-0 rounded-xl flex items-center justify-center ring-1 ring-inset", ROSE.bg, ROSE.ring)}>
+                    <Play className={cn("h-5 w-5", ROSE.icon)} />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-bold truncate group-hover:text-primary transition-colors">
+                  <h4 className="text-sm font-semibold truncate transition-colors group-hover:text-rose-500">
                     {course.title}
                   </h4>
                   {course.description && (
-                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
-                      {course.description}
-                    </p>
+                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">{course.description}</p>
                   )}
                   {course.instructor && (
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      {course.instructor}
-                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{course.instructor}</p>
                   )}
                 </div>
-                <ChevronRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
             </motion.div>
           ))}
