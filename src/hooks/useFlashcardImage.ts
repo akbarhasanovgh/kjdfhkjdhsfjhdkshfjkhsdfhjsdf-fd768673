@@ -21,7 +21,7 @@ export interface FlashcardImageContext {
 }
 
 const MEM_CACHE = new Map<string, string | null>();
-const SS_PREFIX = "flashcard-img-v6:"; // bump to drop pre-AI cache
+const SS_PREFIX = "flashcard-img-v7:"; // bump when normalization changes
 
 // --- session cache ---------------------------------------------------------
 
