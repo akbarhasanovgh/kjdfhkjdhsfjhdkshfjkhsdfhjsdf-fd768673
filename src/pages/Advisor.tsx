@@ -716,22 +716,97 @@ export default function Advisor() {
 }
 
 // ─────────── Composer (single source of truth) ───────────
+// Layout: [+ language menu] [pill input] [send]
+// The "+" button on the left opens a popover with the language picker,
+// which controls BOTH the AI reply language AND the Wikipedia (/wiki) language.
+// A subtle inline hint reminds users about /wiki when the input is empty.
 function Composer({
   input,
   setInput,
   onSubmit,
   isLoading,
+  language,
+  setLanguage,
   placeholder,
 }: {
   input: string;
   setInput: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   isLoading: boolean;
+  language: "uz" | "en";
+  setLanguage: (l: "uz" | "en") => void;
   placeholder: string;
 }) {
+  const isWikiMode = input.trimStart().toLowerCase().startsWith("/wiki");
   return (
     <form onSubmit={onSubmit} className="w-full">
-      <div className="flex items-center gap-2 p-1.5 rounded-full bg-card border border-border/70 focus-within:border-foreground/40 transition-colors">
+      <div
+        className={cn(
+          "flex items-center gap-1.5 p-1.5 rounded-full bg-card border transition-colors",
+          isWikiMode
+            ? "border-foreground/50 ring-1 ring-foreground/10"
+            : "border-border/70 focus-within:border-foreground/40"
+        )}
+      >
+        {/* Language / options menu */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label="Til tanlash"
+              className="shrink-0 h-11 w-11 rounded-full bg-secondary/60 hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Plus className="w-4 h-4" strokeWidth={2.4} />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="start"
+            className="w-64 p-2 rounded-2xl border border-border/70 bg-card"
+          >
+            <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              {language === "en" ? "Language" : "Til"}
+            </div>
+            {(["uz", "en"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLanguage(code)}
+                className={cn(
+                  "w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm hover:bg-secondary/60 transition-colors",
+                  language === code ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                <span className="flex items-center gap-2.5 tracking-tight">
+                  <span className="text-base">{code === "uz" ? "🇺🇿" : "🇬🇧"}</span>
+                  <span>{LANGUAGE_LABEL[code]}</span>
+                </span>
+                {language === code && (
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+                )}
+              </button>
+            ))}
+            <div className="border-t border-border/60 my-1.5" />
+            <button
+              type="button"
+              onClick={() => setInput("/wiki ")}
+              className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-secondary/60 transition-colors text-left"
+            >
+              <BookOpen className="h-3.5 w-3.5 mt-0.5 text-foreground" strokeWidth={2.4} />
+              <div>
+                <div className="text-sm font-medium tracking-tight text-foreground">
+                  {language === "en" ? "Search Wikipedia" : "Wikipedia’dan qidirish"}
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                  {language === "en"
+                    ? "Type /wiki <topic> to read articles in-app"
+                    : "/wiki <mavzu> deb yozing va maqolani shu yerda o'qing"}
+                </div>
+              </div>
+            </button>
+          </PopoverContent>
+        </Popover>
+
         <input
           type="text"
           value={input}
@@ -739,12 +814,18 @@ function Composer({
           placeholder={placeholder}
           disabled={isLoading}
           autoComplete="off"
-          className="flex-1 h-11 bg-transparent border-0 outline-none px-4 text-[15px] font-normal text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
+          className="flex-1 h-11 bg-transparent border-0 outline-none px-2 text-[15px] font-normal text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
         />
+
+        {/* Compact lang badge so the active language is always visible */}
+        <span className="hidden sm:inline-flex shrink-0 items-center px-2 h-6 rounded-full bg-secondary/70 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+          {language}
+        </span>
+
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          aria-label="Yuborish"
+          aria-label={language === "en" ? "Send" : "Yuborish"}
           className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed"
         >
           {isLoading ? (
