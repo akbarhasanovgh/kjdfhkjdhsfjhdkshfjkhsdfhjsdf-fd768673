@@ -219,42 +219,37 @@ export default function Advisor() {
     );
   };
 
-  // OnePrep "Preppy"-style quick prompts: bold action + dim continuation, colored icon tile
+  // EduPath-native quick prompts — speak to our actual platform features
   const quickPrompts = [
     {
-      key: "quizMe",
-      bold: "Imtihon qil",
-      rest: "SAT matematika strategiyalari bo'yicha",
-      icon: HelpCircle,
-      tint: "hsl(199 89% 48%)", // sky blue
+      key: "uniMatch",
+      label: "Profilimga mos universitetlarni tavsiya qil",
+      icon: GraduationCap,
+      tint: "hsl(199 89% 48%)", // sky
     },
     {
-      key: "explainReading",
-      bold: "Tushuntir",
-      rest: "o'qish matnlarini qanday yechish kerak",
-      icon: Lightbulb,
-      tint: "hsl(38 92% 50%)", // amber
-    },
-    {
-      key: "studyAP",
-      bold: "Tayyorgarlik",
-      rest: "AP imtihonlari bo'yicha maslahatlar",
-      icon: BookOpen,
-      tint: "hsl(258 90% 66%)", // indigo
-    },
-    {
-      key: "improveScore",
-      bold: "Strategiyalar",
-      rest: "ballimni oshirish uchun",
+      key: "roadmap",
+      label: "Top universitetga kirish uchun yo'l xaritasini tuz",
       icon: Target,
       tint: "hsl(160 84% 39%)", // emerald
     },
     {
-      key: "practiceQ",
-      bold: "Ko'rsat",
-      rest: "chiziqli tenglamalar bo'yicha amaliy savol",
-      icon: FileQuestion,
+      key: "scholarships",
+      label: "O'zbekistonliklar uchun stipendiyalarni topib ber",
+      icon: Award,
+      tint: "hsl(38 92% 50%)", // amber
+    },
+    {
+      key: "essay",
+      label: "Personal Statement inshom uchun g'oya ber",
+      icon: Lightbulb,
       tint: "hsl(280 87% 65%)", // violet
+    },
+    {
+      key: "extras",
+      label: "Faoliyatlarim ro'yxatini kuchaytirishga yordam ber",
+      icon: Activity,
+      tint: "hsl(258 90% 66%)", // indigo
     },
   ];
 
