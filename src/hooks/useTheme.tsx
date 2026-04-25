@@ -9,17 +9,39 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const THEME_KEY = "edupath-theme";
+const EXPLICIT_KEY = "edupath-theme-explicit";
+
+/**
+ * Always default to "light" for first-time visitors.
+ * Only return "dark" if the user has *explicitly* toggled it before
+ * (tracked via a separate flag so OS preference is never used).
+ */
 function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
-  const stored = localStorage.getItem("edupath-theme");
-  if (stored === "dark" || stored === "light") return stored;
-  // Default to light mode for newcomers (ignore OS dark mode preference)
-  return "light";
+  try {
+    const explicit = localStorage.getItem(EXPLICIT_KEY) === "1";
+    if (!explicit) return "light";
+    const stored = localStorage.getItem(THEME_KEY);
+    return stored === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [hasToggled, setHasToggled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem(EXPLICIT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
 
+  // Apply class to <html>. Only persist the chosen theme once the user has
+  // explicitly toggled — otherwise first-time visitors keep getting "light".
   useEffect(() => {
     const root = document.documentElement;
     if (theme === "dark") {
@@ -27,10 +49,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } else {
       root.classList.remove("dark");
     }
-    localStorage.setItem("edupath-theme", theme);
-  }, [theme]);
+    if (hasToggled) {
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+        localStorage.setItem(EXPLICIT_KEY, "1");
+      } catch {
+        // ignore storage failures (private mode, quota, etc.)
+      }
+    }
+  }, [theme, hasToggled]);
 
   const toggleTheme = useCallback(() => {
+    setHasToggled(true);
     setTheme(prev => (prev === "dark" ? "light" : "dark"));
   }, []);
 
