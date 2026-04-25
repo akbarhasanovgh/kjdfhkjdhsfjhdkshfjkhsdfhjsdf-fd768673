@@ -438,52 +438,6 @@ function ProductivityPanel() {
   );
 }
 
-// ─── Quick links grid ────────────────────────────────────────────────────────
-const QUICK_LINKS = [
-  { to: "/learning/courses",   label: "Kurslar",       icon: Play,         tone: "rose" },
-  { to: "/learning/mock-tests",label: "Mock Testlar",  icon: Target,       tone: "emerald" },
-  { to: "/learning/notebook",  label: "Insho",         icon: FileEdit,     tone: "amber" },
-  { to: "/learning/board",     label: "Doska",         icon: Presentation, tone: "indigo" },
-  { to: "/learning/vocabulary",label: "Lug'at",        icon: BookMarked,   tone: "pink" },
-  { to: "/advisor",            label: "AI Ustoz",      icon: Sparkles,     tone: "violet" },
-] as const;
-
-const LINK_TONES: Record<string, { bg: string; icon: string }> = {
-  rose:    { bg: "bg-rose-500/10",    icon: "text-rose-500" },
-  emerald: { bg: "bg-emerald-500/10", icon: "text-emerald-500" },
-  amber:   { bg: "bg-amber-500/10",   icon: "text-amber-500" },
-  indigo:  { bg: "bg-indigo-500/10",  icon: "text-indigo-500" },
-  pink:    { bg: "bg-pink-500/10",    icon: "text-pink-500" },
-  violet:  { bg: "bg-violet-500/10",  icon: "text-violet-500" },
-};
-
-function QuickLinks() {
-  return (
-    <div>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground mb-3 px-1">
-        Tezkor o'tish
-      </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {QUICK_LINKS.map((l) => {
-          const tone = LINK_TONES[l.tone];
-          return (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="group flex items-center gap-3 rounded-2xl bg-card border border-border/60 hover:border-foreground/40 p-3 transition-colors"
-            >
-              <span className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", tone.bg)}>
-                <l.icon className={cn("w-4 h-4", tone.icon)} strokeWidth={2.2} />
-              </span>
-              <span className="text-sm font-medium tracking-tight text-foreground/90 group-hover:text-foreground">{l.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function HomePage() {
   useSEO({
