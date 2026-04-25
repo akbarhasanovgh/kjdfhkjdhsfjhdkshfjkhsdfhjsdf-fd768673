@@ -389,3 +389,26 @@ export function useFlashcardImage(
 
   return { url: url ?? null, loading: url === undefined };
 }
+
+/**
+ * Background prefetch — call for upcoming flashcards so the image is in
+ * cache by the time the user flips. Safe to call repeatedly; cached
+ * lookups short-circuit immediately.
+ */
+export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
+  const term = (ctx.term ?? "").trim().toLowerCase();
+  if (!term) return;
+  const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
+  const key = `${term}|${defSlice}`;
+  if (MEM_CACHE.has(key)) return;
+  const cached = readSessionCache(key);
+  if (cached !== undefined) {
+    MEM_CACHE.set(key, cached);
+    return;
+  }
+  // Fire-and-forget; resolveImage prewarms the <img> cache on success.
+  void resolveImage(ctx).then((result) => {
+    MEM_CACHE.set(key, result);
+    writeSessionCache(key, result);
+  });
+}
