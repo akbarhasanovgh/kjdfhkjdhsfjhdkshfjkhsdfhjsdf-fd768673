@@ -308,9 +308,17 @@ function FlashcardReview({
   const definition = currentWord.definition || "";
   const example = "example_sentence" in currentWord ? currentWord.example_sentence : null;
   const uzbek = "uzbek_translation" in currentWord ? currentWord.uzbek_translation : null;
-  // Free, no-key image lookup (Openverse → Wikipedia fallback). Cached
-  // per-session so flipping back & forth never re-fetches.
-  const { url: imageUrl, loading: imageLoading } = useFlashcardImage(wordText);
+  // Context-aware image lookup: feed POS, definition and example so the
+  // resolver can pick the right *sense* of the word (e.g. apex = highest
+  // point, NOT the video game). Cached per-session.
+  const partOfSpeech =
+    "part_of_speech" in currentWord ? (currentWord.part_of_speech as string) : null;
+  const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
+    term: wordText,
+    partOfSpeech,
+    definition,
+    example,
+  });
 
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
