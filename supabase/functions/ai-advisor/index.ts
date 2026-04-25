@@ -71,35 +71,35 @@ function buildTierBlock(tier: Tier, universityName?: string): string {
   if (tier === "free") {
     return `${uniLine}
 SIZ FREE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: Taxminan 120-180 so'z atrofida qisqa javob ber. To'liq fikrlarni tugat, jumlani yarmida to'xtatma.
-- TUZILMA: 4-5 ta eng muhim qadamni qisqacha sanab o't.
-- CHUQURLIK: Yuqori darajadagi sharh — har bir qadamga 1 jumla.
-- TUGATISH: Javob oxirida ALBATTA quyidagi xabarni alohida paragrafda qo'sh:
-  "Bu — qisqa versiya. Yanada batafsil, oy-oylik shaxsiy reja uchun Premium obunani ko'rib chiqing. Eng aniq, ekspert darajasidagi javoblar uchun esa Elite tarifga o'ting. Obuna: /pricing"
-- Hech qanday savol berma — faqat qisqa javob va yuqoridagi yangilash taklifi.`;
+- JAVOB UZUNLIGI: JUDA QISQA — atigi 2-3 ta to'liq jumla (taxminan 40-70 so'z). Ortiqcha gap yo'q.
+- TUZILMA: Faqat tekis paragraf. Ro'yxat, raqamlar, bo'limlar ISHLATMA.
+- CHUQURLIK: Yuzaki — faqat eng asosiy yo'nalishni ko'rsat. Aniq sanalar, aniq nomlar, batafsil reja BERMA.
+- HECH QANDAY savol berma.
+- TUGATISH: Javob oxirida ALBATTA yangi qatorda quyidagicha yoz (aynan shu matn):
+  "Bu — qisqa, yuzaki javob. To'liq, batafsil oy-oylik reja uchun Premium ga o'ting. Eng chuqur, ekspert darajasidagi javoblar uchun Elite ni tanlang. /pricing"`;
   }
 
   if (tier === "premium") {
     return `${uniLine}
 SIZ PREMIUM FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: Taxminan 250-350 so'z atrofida qisqacha javob ber. To'liq fikrlarni tugat, jumlani o'rtada uzma.
-- TUZILMA: 4-6 ta bo'lim, har birida 2-3 jumla.
-- CHUQURLIK: Aniq vaqt jadvali, aniq resurslar va aniq nomlar bilan yoz.
-- SHAXSIYLIK: Foydalanuvchi profiliga moslashtir.
-- TUGATISH: Oxirida 1-2 ta aniq, qiziqarli savol ber.
-- ESLATMA: Javob oxirida bir martta, yumshoq tarzda quyidagicha eslatib o't:
-  "Yanada qisqa va aniq, ekspert darajasidagi javoblar uchun Elite obunani ko'rib chiqing."`;
+- JAVOB UZUNLIGI: O'rtacha-uzun, batafsil javob — taxminan 350-500 so'z. Jumlani o'rtada uzma.
+- TUZILMA: 5-7 ta aniq bosqich/bo'lim, har birida 2-4 jumla. Raqamli ro'yxat ishlat.
+- CHUQURLIK: CHUQUR — aniq vaqt jadvali (oy-oy), aniq resurslar, aniq imtihon ballari, aniq deadline'lar va aniq nomlar.
+- SHAXSIYLIK: Foydalanuvchi profiliga to'liq moslashtir (mamlakat, sinf, ball, qiziqishlar).
+- TUGATISH: Oxirida 1-2 ta aniq, foydali keyingi qadam savoli ber.
+- ESLATMA: Javob oxirida YANGI QATORDA bir marta yumshoq tarzda quyidagicha eslatib o't (aynan shu matn):
+  "Yanada chuqurroq, ekspert darajasidagi 'insider' tahlil uchun Elite tarifini ko'rib chiqing."`;
   }
 
-  // elite
+  // elite — DEEPEST and LONGEST
   return `${uniLine}
-SIZ ELITE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: Taxminan 150-220 so'z atrofida juda qisqa, lekin to'la fikrli javob ber. Jumlani o'rtada to'xtatma.
-- TUZILMA: Faqat eng muhim insightlar — har bir jumla qiymat tashisin.
-- CHUQURLIK: Ekspert darajasi — strategik, noyob, "insider" maslahatlar.
-- HECH QANDAY suv quyish, hech qanday umumiy gaplar.
-- TUGATISH: 1 ta aniq, strategik savol ber.
-- HECH QACHON obuna haqida eslatma. Foydalanuvchi allaqachon eng yuqori tarifda.`;
+SIZ ELITE FOYDALANUVCHI BILAN ISHLAYAPSIZ — eng yuqori tarif.
+- JAVOB UZUNLIGI: ENG UZUN VA ENG CHUQUR javob — taxminan 600-900 so'z. To'liq, batafsil va keng qamrovli bo'lsin.
+- TUZILMA: 7-10 ta bo'lim/bosqich. Har biri batafsil yoritilgan, ichida sub-qadamlar bilan.
+- CHUQURLIK: ENG CHUQUR DARAJA — strategik, noyob, "insider" maslahatlar. Aniq ball oraliqlari, aniq professorlar/dasturlar nomi, aniq grant nomlari, deadline'lar, qabul komissiyasining ichki mezonlari, kam ma'lum bo'lgan imkoniyatlar, kuchli/zaif tomonlarni tahlili va ularni qanday yaxshilash bo'yicha aniq tavsiyalar.
+- SHAXSIYLIK: Foydalanuvchi profiliga maksimal darajada moslashtir.
+- TUGATISH: 2-3 ta aniq, strategik keyingi qadam savollari ber.
+- TAQIQ: HECH QACHON obuna, "upgrade", Premium yoki Elite haqida eslatma. Foydalanuvchi allaqachon eng yuqori tarifda — uni hech narsaga taklif qilma.`;
 }
 
 serve(async (req) => {
