@@ -116,20 +116,32 @@ serve(async (req) => {
   }
 
   try {
-    const { universityName } = await req.json();
-    if (!universityName || typeof universityName !== "string") {
-      return new Response(JSON.stringify({ error: "universityName required" }), {
+    const body = await req.json();
+    // Backward-compatible: accept either { universityName } or { topicName, topicType }
+    const topicName: string | undefined = body.topicName ?? body.universityName;
+    const topicType: "university" | "scholarship" | "activity" =
+      body.topicType ?? "university";
+
+    if (!topicName || typeof topicName !== "string") {
+      return new Response(JSON.stringify({ error: "topicName required", images: [] }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // 1) Resolve canonical Wikipedia title
-    let summary = await fetchWikiSummary(universityName);
-    let title = universityName;
+    // 1) Resolve canonical Wikipedia title — optional. If we can't find anything,
+    //    just return empty images and the client will hide the gallery.
+    let summary = await fetchWikiSummary(topicName);
+    let title = topicName;
 
     if (!summary || summary.type === "disambiguation") {
-      const found = await fetchWikiSearch(`${universityName} university`);
+      const searchHint =
+        topicType === "university"
+          ? `${topicName} university`
+          : topicType === "scholarship"
+          ? `${topicName} scholarship`
+          : topicName;
+      const found = await fetchWikiSearch(searchHint);
       if (found) {
         title = found;
         summary = await fetchWikiSummary(found);
@@ -138,39 +150,68 @@ serve(async (req) => {
       title = summary.titles.canonical.replace(/_/g, " ");
     }
 
-    const uniTokens = tokenize(title);
+    const tokens = tokenize(title);
 
-    // 2) Hero shot — page lead image (almost always the campus)
+    // 2) Hero shot — page lead image (works well for universities; for scholarships/
+    //    activities it's hit-or-miss, so we filter it through the same blocklist)
     const pageImage = await fetchPageImage(title);
     const heroFromSummary = summary?.originalimage?.source || summary?.thumbnail?.source || null;
-    const hero = pageImage || heroFromSummary;
+    const heroCandidate = pageImage || heroFromSummary;
+    const hero = heroCandidate && !isUnwantedImage(heroCandidate) ? heroCandidate : null;
 
-    // 3) Targeted Commons searches — campus / architecture only
-    const queries = [
-      `${title} campus aerial`,
-      `${title} main building`,
-      `${title} campus`,
-      `${title} library building`,
-      `${title} quadrangle`,
-      `${title} architecture`,
-    ];
+    // 3) Type-specific Commons queries
+    let queries: string[];
+    if (topicType === "university") {
+      queries = [
+        `${title} campus aerial`,
+        `${title} main building`,
+        `${title} campus`,
+        `${title} library building`,
+        `${title} quadrangle`,
+        `${title} architecture`,
+      ];
+    } else if (topicType === "scholarship") {
+      queries = [
+        `${title} ceremony`,
+        `${title} logo`,
+        `${title} students`,
+        `${title}`,
+      ];
+    } else {
+      // activity — search the activity name directly
+      queries = [
+        `${topicName}`,
+        `${topicName} students`,
+        `${topicName} school`,
+        `${topicName} club`,
+      ];
+    }
 
     const collected: string[] = [];
     for (const q of queries) {
       const results = await searchCommons(q, 12);
       for (const u of results) {
         if (isUnwantedImage(u)) continue;
-        if (!looksLikeCampus(u, uniTokens)) continue;
+        // Universities require a strong campus-keyword OR university-name match.
+        // Other topics just need to mention one of the topic tokens in the filename.
+        if (topicType === "university") {
+          if (!looksLikeCampus(u, tokens)) continue;
+        } else {
+          const lower = u.toLowerCase().replace(/%20|_/g, " ");
+          const topicTokens = tokenize(topicName);
+          const hasToken = topicTokens.some((t) => t.length >= 4 && lower.includes(t));
+          if (!hasToken) continue;
+        }
         if (!collected.includes(u)) collected.push(u);
         if (collected.length >= 12) break;
       }
       if (collected.length >= 8) break;
     }
 
-    // 4) Assemble — hero first, then de-duped campus shots, target 4 total
+    // 4) Assemble — hero first, then de-duped shots, target 4 total
     const seen = new Set<string>();
     const images: string[] = [];
-    if (hero && !isUnwantedImage(hero)) {
+    if (hero) {
       images.push(hero);
       seen.add(hero);
     }
@@ -183,7 +224,8 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        universityName,
+        topicName,
+        topicType,
         resolvedTitle: title,
         description: summary?.extract ?? null,
         wikiUrl: summary?.content_urls?.desktop?.page ?? null,
