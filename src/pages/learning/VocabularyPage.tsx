@@ -435,9 +435,13 @@ function FlashcardReview({
                 transition={{ duration: 0.18 }}
                 className="space-y-3 max-w-md w-full flex flex-col items-center"
               >
-                {/* Related image — fixed aspect, centered, never overflows the card.
-                    Slot collapses entirely when the backend returns null (no image found). */}
-                {(imageUrl || imageLoading) && (
+                {/* Visual slot — three states:
+                    1. Loading → shimmer skeleton.
+                    2. Image found → photo / illustration.
+                    3. No image but a relevant emoji exists → minimal emoji tile.
+                    4. No image AND no relevant emoji → slot collapses entirely
+                       so the layout still feels intentional with text only. */}
+                {imageUrl || imageLoading ? (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -468,7 +472,19 @@ function FlashcardReview({
                       />
                     ) : null}
                   </motion.div>
-                )}
+                ) : fallbackEmoji ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.275] }}
+                    className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-emerald-500/5 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center mb-1"
+                    aria-hidden="true"
+                  >
+                    <span className="text-4xl leading-none select-none" role="img">
+                      {fallbackEmoji}
+                    </span>
+                  </motion.div>
+                ) : null}
                 {uzbek && (
                   <div className="text-2xl font-bold text-emerald-500">{uzbek}</div>
                 )}
