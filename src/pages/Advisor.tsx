@@ -155,7 +155,9 @@ export default function Advisor() {
       // Resolve topic for image fetch — supports university (legacy), scholarship, activity
       const topicName = state.topicName ?? state.universityName;
       const topicType = state.topicType ?? (state.universityName ? "university" : undefined);
-      if (topicName && topicType) {
+      // Skip images for scholarships entirely (per product decision —
+      // generic scholarship photos are rarely meaningful).
+      if (topicName && topicType && topicType !== "scholarship") {
         fetchTopicImages(topicName, topicType);
       }
 

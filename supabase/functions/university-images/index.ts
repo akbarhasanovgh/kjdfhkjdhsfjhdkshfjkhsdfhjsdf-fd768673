@@ -113,40 +113,125 @@ function tokenize(name: string): string[] {
 }
 
 // ----- Uzbek → English search-term mapping (for activities & generic terms) -----
-// Maps common Uzbek activity/topic words to broad English photo search keywords.
+// Maps Uzbek activity names to tightly-focused English Commons search keywords.
+// Order matters: more specific patterns MUST come before generic fallbacks.
 const UZ_TO_EN: Array<[RegExp, string]> = [
-  [/debat\s*jamoasi|munozara\s*jamoasi|bahs\s*jamoasi/i, "debate team students"],
+  // ===== Music =====
+  [/jazz\s*ansambl/i, "jazz ensemble"],
+  [/a\s*kapella|a\s*cappella/i, "a cappella choir"],
+  [/marsh\s*orkestr/i, "marching band"],
+  [/musiqa\s*ishlab\s*chiqarish/i, "music production studio"],
+  [/musiqa\s*terapiyasi/i, "music therapy"],
+  [/qo'?shiq\s*yozish/i, "songwriting workshop"],
+  [/orkestr|ansambl/i, "orchestra ensemble"],
+  [/xor|qo'?shiq/i, "choir singing"],
+  [/musiqa/i, "music school students"],
+  [/raqs/i, "dance performance"],
+
+  // ===== Theater & arts =====
+  [/improvizatsiya\s*komediya/i, "improv comedy"],
+  [/teatr\s*texnik/i, "theater stage crew"],
+  [/teatr\s*sahnalashtirish|teatr|drama/i, "theater performance"],
+  [/film\s*studiya|hujjatli\s*film/i, "film production"],
+  [/animatsiya/i, "animation studio"],
+  [/fotograf/i, "photographer camera"],
+  [/grafik\s*dizayn/i, "graphic design"],
+  [/moda\s*dizayn/i, "fashion design"],
+  [/kulolchilik|haykaltarosh/i, "pottery sculpture"],
+  [/ko'?cha\s*san'ati/i, "street art mural"],
+  [/rassom|chizish|tasviriy|san'at\s*portfel/i, "art painting"],
+
+  // ===== Debate, speech, model =====
+  [/notiqlik\s*va\s*debat|kongress\s*debati|notiqlik|ted-?ed/i, "debate public speaking"],
+  [/debat\s*jamoasi|munozara\s*jamoasi|bahs\s*jamoasi|debat\s*klub/i, "debate team students"],
   [/debat|munozara|bahs/i, "debate students"],
-  [/shaxmat/i, "chess tournament students"],
-  [/futbol/i, "football students school"],
-  [/basketbol/i, "basketball students school"],
+  [/sud\s*simulyatsiyasi|mock\s*trial/i, "mock trial"],
+  [/model\s*birlashgan\s*millatlar|model\s*bmt|\bmun\b/i, "model united nations"],
+  [/model\s*kongress/i, "model congress"],
+  [/model\s*arab\s*ligasi/i, "model arab league"],
+
+  // ===== STEM =====
+  [/robototexnika|robot/i, "robotics competition"],
+  [/ai\/?ml|sun'?iy\s*intellekt/i, "machine learning research"],
+  [/biotexnologiya|biomeditsina/i, "biotechnology laboratory"],
+  [/kiberxavfsizlik/i, "cybersecurity"],
+  [/dasturlash\s*klub|kodlash|ilova\s*ishlab/i, "coding programming"],
+  [/3d\s*bosib|3d\s*print/i, "3d printing lab"],
+  [/astronomiya/i, "astronomy telescope"],
+  [/kimyo/i, "chemistry laboratory"],
+  [/fizika/i, "physics laboratory"],
+  [/biologiya/i, "biology laboratory"],
+  [/matematika\s*olimpiad|matematika\s*to'?garagi/i, "math olympiad"],
+  [/fan\s*ko'?rgazma|science\s*fair/i, "science fair"],
+  [/fan\s*va\s*muhandislik\s*olimpiad|olimpiada/i, "science olympiad"],
+  [/asalari/i, "beekeeping"],
+
+  // ===== Sports =====
+  [/futbol/i, "football students"],
+  [/basketbol/i, "basketball students"],
   [/voleybol/i, "volleyball students"],
-  [/tennis/i, "tennis school"],
-  [/olimpiada/i, "academic olympiad students"],
-  [/matematika\s*olimpiadasi|matematika\s*to'?garagi/i, "math olympiad students"],
-  [/fizika\s*to'?garagi|fizika\s*olimpiadasi/i, "physics students laboratory"],
-  [/kimyo\s*to'?garagi|kimyo\s*olimpiadasi/i, "chemistry students lab"],
-  [/biologiya\s*to'?garagi|biologiya\s*olimpiadasi/i, "biology students lab"],
-  [/robototexnika|robot/i, "robotics students competition"],
-  [/dasturlash|kodlash/i, "students coding programming"],
-  [/it\s*to'?garagi|kompyuter\s*to'?garagi/i, "computer science students"],
-  [/model\s*birlashgan\s*millatlar|mun\b/i, "model united nations students"],
-  [/ko'?ngilli|volont(er|yor)/i, "students volunteering community"],
-  [/xayriya/i, "charity work students"],
-  [/teatr|drama/i, "school theater students performance"],
-  [/musiqa|orkestr/i, "school orchestra students"],
-  [/xor|qo'?shiq/i, "school choir students singing"],
-  [/raqs/i, "students dance performance"],
-  [/rassom|chizish|tasviriy/i, "students art class painting"],
-  [/jurnalist|gazeta|nashr/i, "school newspaper students journalism"],
-  [/ilmiy\s*ish|tadqiqot/i, "student science research"],
-  [/biznes\s*to'?garagi|tadbirkorlik/i, "student business club"],
-  [/maktab\s*kengashi|talabalar\s*kengashi/i, "student council meeting"],
-  [/ekologiya|atrof.muhit/i, "students environmental project"],
-  [/sport/i, "school sports students"],
-  [/to'?garak/i, "students club school"],
-  [/jamoasi/i, "students team school"],
-  [/loyiha/i, "students project school"],
+  [/tennis/i, "tennis"],
+  [/shaxmat/i, "chess tournament"],
+  [/marafon/i, "marathon running"],
+  [/jang\s*san'?ati|martial/i, "martial arts"],
+  [/kibersport|esports/i, "esports gaming"],
+  [/sport\s*statistik/i, "sports analytics"],
+  [/moslashtirilgan\s*sport/i, "adaptive sports"],
+  [/sport/i, "school sports"],
+
+  // ===== Service & volunteering =====
+  [/oziq-?ovqat\s*bank/i, "food bank volunteers"],
+  [/kasalxona\s*ko'?ngilli/i, "hospital volunteer"],
+  [/hayvonlar\s*boshpana/i, "animal shelter"],
+  [/uy-?joy\s*qurish/i, "habitat for humanity"],
+  [/uysizlarga|inqiroz\s*telefon/i, "homeless shelter volunteers"],
+  [/qochqin/i, "refugee support"],
+  [/keksalarga/i, "elderly care volunteer"],
+  [/maxsus\s*olimpiada/i, "special olympics"],
+  [/repetitor|savodxonlik\s*repetitorlik|tarjima\s*xizmat/i, "tutoring students"],
+  [/atrof-?muhit\s*tozalash/i, "community cleanup"],
+  [/ko'?ngilli|volont(er|yor)|xayriya/i, "volunteering community service"],
+
+  // ===== Environment =====
+  [/iqlim|qayta\s*tiklanadigan\s*energiya|nol\s*chiqindi|plastiksiz/i, "climate action"],
+  [/maktab\s*bog'|shahar\s*bog'dorchilik/i, "community garden"],
+  [/yovvoyi\s*tabiat|kampus\s*barqarorlik|ekologiya|atrof.muhit/i, "environmental conservation"],
+
+  // ===== Business / leadership =====
+  [/deca\s*musobaqasi|deca/i, "DECA business competition"],
+  [/onlayn\s*do'?kon/i, "ecommerce business"],
+  [/kelajak\s*biznes\s*yetakchilari|fbla/i, "FBLA business leaders"],
+  [/startap|startup/i, "startup pitch"],
+  [/investitsiya/i, "stock investing"],
+  [/iqtisodiyot/i, "economics class"],
+  [/biznes|tadbirkorlik|ijtimoiy\s*korxona|onlayn\s*do'?kon|repetitorlik\s*biznes|yoshlar\s*konsalt/i, "student entrepreneurship"],
+  [/maktab\s*kengashi|talabalar\s*kengashi|o'?quvchilar\s*kengashi|yoshlar\s*shahar\s*kengash|jamoa\s*sardori|sport\s*jamoasi\s*sardori|orientatsiya\s*rahbari/i, "student council leadership"],
+  [/tengdosh\s*mentor|tutoring\s*mentor|mentorlik|murabbiy/i, "peer mentoring"],
+  [/milliy\s*sharaf\s*jamiyati|honor\s*society/i, "national honor society"],
+
+  // ===== Writing / journalism / media =====
+  [/maktab\s*gazetasi|jurnalist|gazeta|nashr|talabalar\s*yangiliklar/i, "school newspaper"],
+  [/yilnoma/i, "yearbook committee"],
+  [/adabiy\s*jurnal|ijodiy\s*yozuv|qo'?shiq\s*yozish/i, "creative writing"],
+  [/podkast|podcast/i, "podcast recording"],
+  [/blog|vlog/i, "blogging students"],
+  [/ijtimoiy\s*tarmoq\s*menejer/i, "social media management"],
+  [/tedx/i, "TEDx talk"],
+
+  // ===== Cultural / civic =====
+  [/madaniy\s*festival|madaniy\s*meros|meros\s*hujjat/i, "cultural festival"],
+  [/xalqaro\s*talabalar|til\s*almashinuv/i, "international students cultural"],
+  [/falsafa/i, "philosophy seminar"],
+  [/tarix\s*viktorina/i, "history quiz bowl"],
+  [/bilim\s*viktorina|akademik\s*dekathlon|fan\s*viktorina/i, "academic decathlon"],
+  [/fuqarolik\s*fani|civics/i, "civics project"],
+  [/tadbirlar\s*tashkil/i, "event planning students"],
+
+  // ===== Generic fallbacks (LAST) =====
+  [/klub|to'?garak|to'?garagi/i, "student club"],
+  [/jamoasi/i, "student team"],
+  [/loyiha/i, "student project"],
+  [/dastur/i, "student program"],
 ];
 
 function uzbekToEnglishSearch(input: string): string {
