@@ -1601,43 +1601,94 @@ export default function VocabularyPage() {
 
           {/* FLASHCARDS */}
           {tab === "flashcards" && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FlashcardCTA
-                tone="emerald"
-                icon={RotateCcw}
-                title="O'rganilmaganlarni takrorlash"
-                desc="Hali bilmagan so'zlaringizni mashq qiling"
-                count={notLearnedWords.length}
-                onClick={() => startReview(notLearnedWords)}
-                disabled={notLearnedWords.length === 0}
-                primary
-              />
-              <FlashcardCTA
-                tone="violet"
-                icon={Star}
-                title="Barcha so'zlarni takrorlash"
-                desc="Lug'atingizdagi barcha so'zlardan random tanlov"
-                count={userWords.length}
-                onClick={() => startReview(userWords)}
-                disabled={userWords.length === 0}
-              />
-              {vocabSets.map((s, i) => {
-                const tone = TONES[(i + 2) % TONES.length];
-                return (
-                  <FlashcardCTA
-                    key={s.id}
-                    tone={tone.key}
-                    icon={BookMarked}
-                    title={s.name}
-                    desc={`${s.exam_type} • To'plam`}
-                    count={s.word_count}
-                    onClick={() => {
-                      setSelectedSetId(s.id);
-                      setTab("word-sets");
-                    }}
-                  />
-                );
-              })}
+            <div className="space-y-6">
+              {/* General review CTAs */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FlashcardCTA
+                  tone="emerald"
+                  icon={RotateCcw}
+                  title="O'rganilmaganlarni takrorlash"
+                  desc="Hali bilmagan so'zlaringizni mashq qiling"
+                  count={notLearnedWords.length}
+                  onClick={() => startReview(notLearnedWords)}
+                  disabled={notLearnedWords.length === 0}
+                  primary
+                />
+                <FlashcardCTA
+                  tone="violet"
+                  icon={Star}
+                  title="Barcha so'zlarni takrorlash"
+                  desc="Lug'atingizdagi barcha so'zlardan random tanlov"
+                  count={userWords.length}
+                  onClick={() => startReview(userWords)}
+                  disabled={userWords.length === 0}
+                />
+              </div>
+
+              {/* Per-folder review CTAs — only render when the user has folders */}
+              {folders.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <FolderOpen className="h-4 w-4 text-emerald-500" />
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                      Jildlar bo'yicha mashq
+                    </h2>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {folders.map((f, i) => {
+                      const tone = TONES[i % TONES.length];
+                      const folderWords = wordsByFolderId.get(f.id) ?? [];
+                      return (
+                        <FlashcardCTA
+                          key={f.id}
+                          tone={tone.key}
+                          icon={Folder}
+                          title={f.name}
+                          desc={
+                            folderWords.length === 0
+                              ? "Bu jildda hali so'z yo'q"
+                              : "Shu jilddagi so'zlardan random tanlov"
+                          }
+                          count={folderWords.length}
+                          onClick={() => startReview(folderWords)}
+                          disabled={folderWords.length === 0}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* To'plam-based review CTAs */}
+              {vocabSets.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <BookMarked className="h-4 w-4 text-emerald-500" />
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                      To'plamlar
+                    </h2>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {vocabSets.map((s, i) => {
+                      const tone = TONES[(i + 2) % TONES.length];
+                      return (
+                        <FlashcardCTA
+                          key={s.id}
+                          tone={tone.key}
+                          icon={BookMarked}
+                          title={s.name}
+                          desc={`${s.exam_type} • To'plam`}
+                          count={s.word_count}
+                          onClick={() => {
+                            setSelectedSetId(s.id);
+                            setTab("word-sets");
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
