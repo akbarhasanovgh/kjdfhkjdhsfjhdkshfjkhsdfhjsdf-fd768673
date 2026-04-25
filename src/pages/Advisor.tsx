@@ -5,7 +5,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
-import { Input } from "@/components/ui/input";
+
 import { useState, useRef, useEffect } from "react";
 import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
