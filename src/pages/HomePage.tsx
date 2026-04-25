@@ -29,6 +29,7 @@ import { useUniversities, type University } from "@/hooks/useUniversities";
 import { useTodos, useCreateTodo, useUpdateTodo } from "@/hooks/useTodos";
 import { useHabits, useHabitLogs, useToggleHabitLog } from "@/hooks/useHabits";
 import { supabase } from "@/integrations/supabase/client";
+import { CountdownCard } from "@/components/home/CountdownCard";
 import { cn } from "@/lib/utils";
 import {
   Target, Plus, X, Flame, Zap, Sparkles, ArrowUpRight, Loader2,
