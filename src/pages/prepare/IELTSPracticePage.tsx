@@ -71,10 +71,6 @@ export default function IELTSPracticePage() {
                 <BookOpen className={cn("h-6 w-6 sm:h-7 sm:w-7", ROSE.icon)} strokeWidth={2.2} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset mb-2", ROSE.bg, ROSE.ring, ROSE.accent)}>
-                  <Sparkles className="h-3 w-3" />
-                  Tayyorgarlik
-                </div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-2">
                   IELTS
                 </h1>
