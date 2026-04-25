@@ -294,24 +294,56 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
 
   const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), []);
 
-  const handleWheel = useCallback((e: React.WheelEvent) => {
+  // Wheel/trackpad zoom + pan. Attached as a non-passive native listener (see useEffect below)
+  // so preventDefault() actually blocks the browser's pinch-zoom on touchpads.
+  const handleWheel = useCallback((e: WheelEvent) => {
+    // Touchpad pinch fires wheel events with ctrlKey=true (synthesized by the OS), even when no
+    // real Ctrl key is pressed. We need to block the page from zooming and zoom the canvas instead.
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
-      const delta = -e.deltaY * ZOOM_SCROLL_FACTOR;
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect) return;
+      const delta = -e.deltaY * ZOOM_SCROLL_FACTOR;
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
       setZoom(prev => {
         const next = clampZoom(prev + delta * prev);
+        if (next === prev) return prev;
         const scale = next / prev;
         setPan(p => ({ x: mouseX - (mouseX - p.x) * scale, y: mouseY - (mouseY - p.y) * scale }));
         return next;
       });
     } else {
+      // Two-finger scroll → pan. Prevent the page from scrolling underneath the board.
+      e.preventDefault();
       setPan(p => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }));
     }
   }, [clampZoom]);
+
+  // Attach wheel as a NON-passive native listener so preventDefault() works (React's onWheel is passive).
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const listener = (e: WheelEvent) => handleWheel(e);
+    el.addEventListener('wheel', listener, { passive: false });
+    return () => el.removeEventListener('wheel', listener);
+  }, [handleWheel]);
+
+  // Block Safari's pinch-gesture events on the board (otherwise it zooms the whole page).
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const prevent = (e: Event) => e.preventDefault();
+    el.addEventListener('gesturestart', prevent as EventListener, { passive: false });
+    el.addEventListener('gesturechange', prevent as EventListener, { passive: false });
+    el.addEventListener('gestureend', prevent as EventListener, { passive: false });
+    return () => {
+      el.removeEventListener('gesturestart', prevent as EventListener);
+      el.removeEventListener('gesturechange', prevent as EventListener);
+      el.removeEventListener('gestureend', prevent as EventListener);
+    };
+  }, []);
+
 
   // Use refs for stable screenToCanvas (avoids recreating all callbacks on pan/zoom change)
   const screenToCanvas = useCallback((clientX: number, clientY: number) => {
@@ -1074,7 +1106,6 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       data-board-canvas
       className="flex-1 relative overflow-hidden bg-secondary/30"
       style={{ cursor: cursorStyle, touchAction: 'none' }}
-      onWheel={handleWheel}
       onPointerDown={(e) => {
         // Auto pen mode detection (skip in classroom mode — stylus is default there)
         if (!classroomMode && e.pointerType === 'pen' && !penMode) {
