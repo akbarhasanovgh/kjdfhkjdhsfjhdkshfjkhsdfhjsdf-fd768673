@@ -549,7 +549,23 @@ export default function Advisor() {
                         </div>
                       </div>
 
-                      {/* Whiteboard handoff — when the topic benefits from an interactive workspace */}
+                      {/* Inline Wikipedia panel for /wiki commands */}
+                      {msg.role === "assistant" && wikiTargets[i] && (
+                        <div className="mt-3">
+                          <WikiPanel
+                            target={wikiTargets[i]}
+                            lang={language}
+                            onClose={() =>
+                              setWikiTargets((prev) => {
+                                const next = { ...prev };
+                                delete next[i];
+                                return next;
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+
                       {msg.role === "assistant" &&
                         messageEnrichments[i]?.whiteboard && (
                           <button
