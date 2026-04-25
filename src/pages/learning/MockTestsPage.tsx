@@ -96,7 +96,6 @@ function DifficultyFilterBar({
 type ExamView = "home" | "cb-english" | "cb-math";
 
 export default function MockTestsPage() {
-  const pt = usePT("tests");
   const { user } = useAuth();
 
   useSEO({
