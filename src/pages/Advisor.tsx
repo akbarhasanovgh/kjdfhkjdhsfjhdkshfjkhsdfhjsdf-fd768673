@@ -100,22 +100,30 @@ function extractUniversityName(content: string): string | null {
 }
 
 // ─── Starter prompt templates (empty state) ──────────────────────────────────
-// Five high-leverage opening questions per language. Tapping one fills the
-// composer so the student can edit before sending.
-const STARTER_TEMPLATES: Record<"uz" | "en", string[]> = {
+// Four high-leverage opening questions per language, each paired with an icon
+// and accent color so the empty state reads as a quick visual menu rather than
+// a wall of pills. Tapping a card fills the composer so the student can edit
+// before sending.
+type StarterTemplate = {
+  text: string;
+  icon: typeof GraduationCap;
+  /** Tailwind class fragments for icon foreground + soft tinted bg. */
+  color: string;
+  bg: string;
+};
+
+const STARTER_TEMPLATES: Record<"uz" | "en", StarterTemplate[]> = {
   uz: [
-    "MITga topshirish uchun batafsil yo'l xaritasini tuzib ber",
-    "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",
-    "10-sinf o'quvchisiman, qaysi xalqaro grantlarga arzaman?",
-    "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati",
-    "Common App essay mavzusi tanlashda yordam berasanmi?",
+    { text: "MITga topshirish uchun batafsil yo'l xaritasini tuzib ber", icon: GraduationCap, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { text: "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",   icon: Award,         color: "text-amber-500", bg: "bg-amber-500/10" },
+    { text: "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati", icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { text: "Common App essay mavzusi tanlashda yordam berasanmi?",     icon: PenSquare,     color: "text-rose-500", bg: "bg-rose-500/10" },
   ],
   en: [
-    "Build me a step-by-step roadmap to get into MIT",
-    "3-month plan to score 1500+ on the SAT",
-    "I'm in 10th grade — which international scholarships fit me?",
-    "Strong extracurricular ideas for a Computer Science applicant",
-    "Help me pick a Common App essay topic",
+    { text: "Build me a step-by-step roadmap to get into MIT",          icon: GraduationCap, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { text: "3-month plan to score 1500+ on the SAT",                   icon: Award,         color: "text-amber-500", bg: "bg-amber-500/10" },
+    { text: "Strong extracurricular ideas for a Computer Science applicant", icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { text: "Help me pick a Common App essay topic",                    icon: PenSquare,     color: "text-rose-500", bg: "bg-rose-500/10" },
   ],
 };
 
@@ -380,18 +388,26 @@ export default function Advisor() {
                       : "SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz"}
                   </p>
 
-                  {/* Starter templates — tap to fill the composer */}
-                  <div className="mt-7 flex flex-wrap justify-center gap-1.5 max-w-2xl">
-                    {STARTER_TEMPLATES[language].map((tpl) => (
-                      <button
-                        key={tpl}
-                        type="button"
-                        onClick={() => setInput(tpl)}
-                        className="text-[12px] px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/40 hover:bg-secondary/60 text-foreground/80 hover:text-foreground tracking-tight transition-colors"
-                      >
-                        {tpl}
-                      </button>
-                    ))}
+                  {/* Starter templates — horizontal cards with icon + accent */}
+                  <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl">
+                    {STARTER_TEMPLATES[language].map((tpl) => {
+                      const Icon = tpl.icon;
+                      return (
+                        <button
+                          key={tpl.text}
+                          type="button"
+                          onClick={() => setInput(tpl.text)}
+                          className="group flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-foreground/40 hover:bg-secondary/50 text-left transition-colors"
+                        >
+                          <span className={cn("shrink-0 w-9 h-9 rounded-xl flex items-center justify-center", tpl.bg)}>
+                            <Icon className={cn("w-4 h-4", tpl.color)} strokeWidth={2.2} />
+                          </span>
+                          <span className="text-[13px] leading-snug text-foreground/85 group-hover:text-foreground tracking-tight">
+                            {tpl.text}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -410,8 +426,8 @@ export default function Advisor() {
                     setLanguage={setLanguage}
                     placeholder={
                       language === "en"
-                        ? "Ask anything… or type /wiki <topic>"
-                        : "Bir narsa so'rang… yoki /wiki <mavzu>"
+                        ? "Ask anything…"
+                        : "Bir narsa so'rang…"
                     }
                   />
                 )}
@@ -701,8 +717,8 @@ export default function Advisor() {
                     setLanguage={setLanguage}
                     placeholder={
                       language === "en"
-                        ? "Reply… or type /wiki <topic>"
-                        : "Javob yozing… yoki /wiki <mavzu>"
+                        ? "Reply…"
+                        : "Javob yozing…"
                     }
                   />
                 )}
