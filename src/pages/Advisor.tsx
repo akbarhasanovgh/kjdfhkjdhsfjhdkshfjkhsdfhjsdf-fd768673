@@ -275,36 +275,36 @@ export default function Advisor() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="text-center py-10 sm:py-16"
+                className="text-center py-4 sm:py-6"
               >
-                <div className="relative w-24 h-24 mx-auto mb-7">
-                  <div className="absolute inset-0 rounded-[2rem] bg-accent/15 blur-2xl scale-110" />
-                  <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-card to-secondary/30 border border-border/50 shadow-[0_8px_30px_-10px_hsl(var(--foreground)/0.15)]" />
+                <div className="relative w-16 h-16 mx-auto mb-4">
+                  <div className="absolute inset-0 rounded-3xl bg-accent/15 blur-2xl scale-110" />
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-card to-secondary/30 border border-border/50 shadow-[0_8px_30px_-10px_hsl(var(--foreground)/0.15)]" />
                   <div className="relative w-full h-full flex items-center justify-center">
-                    <Bot className="w-11 h-11 text-foreground/80" strokeWidth={1.7} />
+                    <Bot className="w-7 h-7 text-foreground/80" strokeWidth={1.8} />
                   </div>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-2 text-foreground">
+                <h2 className="text-lg sm:text-xl font-semibold tracking-tight mb-1.5 text-foreground">
                   {t("advisor.emptyState")}
                 </h2>
-                <p className="text-muted-foreground max-w-md mx-auto text-sm leading-relaxed">
+                <p className="text-muted-foreground max-w-md mx-auto text-[13px] leading-relaxed">
                   {t("advisor.trySuggestion")}
                 </p>
 
-                <div className="mt-9 grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
                   {quickPrompts.map(({ key, fallback, icon: Icon }, i) => (
                     <motion.button
                       key={key}
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.25 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ delay: 0.2 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setInput(t(`advisor.quickPrompts.${key}`, fallback))}
-                      className="group text-left p-4 rounded-2xl bg-card/80 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_12px_30px_-12px_hsl(var(--foreground)/0.18)] transition-all duration-300 hover:-translate-y-1"
+                      className="group flex sm:flex-col items-center sm:items-start text-left gap-2.5 sm:gap-2 px-3 py-2.5 sm:p-3 rounded-2xl bg-card/80 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_12px_30px_-12px_hsl(var(--foreground)/0.18)] transition-all duration-300 hover:-translate-y-0.5"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-secondary/70 flex items-center justify-center mb-3 group-hover:bg-foreground group-hover:text-background transition-all duration-300 group-hover:scale-105">
-                        <Icon className="h-4 w-4" strokeWidth={2.2} />
+                      <div className="w-8 h-8 shrink-0 rounded-xl bg-secondary/70 flex items-center justify-center group-hover:bg-foreground group-hover:text-background transition-all duration-300 group-hover:scale-105">
+                        <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
                       </div>
-                      <p className="text-sm font-medium tracking-tight text-foreground leading-snug">
+                      <p className="text-[13px] font-medium tracking-tight text-foreground leading-snug">
                         {t(`advisor.quickPrompts.${key}`, fallback)}
                       </p>
                     </motion.button>
