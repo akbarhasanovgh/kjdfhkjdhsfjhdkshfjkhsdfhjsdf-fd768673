@@ -268,12 +268,6 @@ export const Achievements = makeCRUD<PortfolioAchievement>("portfolio_achievemen
 export const Education = makeCRUD<PortfolioEducation>("portfolio_education", "portfolio-education");
 export const Skills = makeCRUD<PortfolioSkill>("portfolio_skills", "portfolio-skills");
 
-// Increment view count (public)
-export async function trackPortfolioView(username: string) {
-  try {
-    await supabase.rpc("increment_portfolio_view", { portfolio_username: username });
-  } catch {}
-}
 
 // Upload image
 export async function uploadPortfolioImage(userId: string, file: File): Promise<string> {
