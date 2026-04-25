@@ -80,7 +80,14 @@ QOIDALAR:
 - Maslahatdan so'ng, yanada shaxsiylashtirish uchun 2-3 ta aniq savol ber`;
 
     const userMessage = `${scholarship.name} granti haqida ma'lumot bering va qanday muvaffaqiyatli ariza berish mumkin?`;
-    navigate("/advisor", { state: { initialMessage: userMessage, hiddenContext } });
+    navigate("/advisor", {
+      state: {
+        initialMessage: userMessage,
+        hiddenContext,
+        topicName: scholarship.name,
+        topicType: "scholarship",
+      },
+    });
   };
 
   const countries = useMemo(() =>
