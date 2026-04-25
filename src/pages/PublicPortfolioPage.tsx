@@ -78,7 +78,7 @@ export default function PublicPortfolioPage() {
   useSEO({
     title: `${portfolio.display_name} — Portfolio`,
     description: portfolio.headline || portfolio.bio?.slice(0, 160) || `${portfolio.display_name} portfolio`,
-    canonical: `${window.location.origin}/p/${portfolio.username}`,
+    canonical: shareUrl,
   });
 
   return (
@@ -90,8 +90,9 @@ export default function PublicPortfolioPage() {
           <Link to="/" className="text-sm font-bold flex items-center gap-2 hover:text-primary transition-colors" style={{ fontFamily: "Space Grotesk" }}>
             <ArrowLeft className="w-4 h-4" /> EduPath
           </Link>
-          <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(window.location.href); }}>
-            <ExternalLink className="w-3.5 h-3.5 mr-2" /> Ulashish
+          <Button size="sm" variant="outline" onClick={handleShare} className="gap-2">
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            Ulashish
           </Button>
         </div>
       </div>
