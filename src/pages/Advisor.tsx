@@ -150,22 +150,31 @@ export default function Advisor() {
     }
   };
 
-  // Enrich a free-form question: classify visual intent + fetch up to 2 images
-  // and detect whether a whiteboard handoff would help. Runs in parallel with
-  // the chat stream so it never blocks the response. The result is attached to
-  // the assistant message that follows the user's question.
+  // Enrich a free-form question: classify visual intent + fetch up to 2 visuals
+  // (images first, falling back to Wikipedia link cards so we never render
+  // empty slots) and detect whether a whiteboard handoff would help. Runs in
+  // parallel with the chat stream so it never blocks the response.
   const enrichQuestion = async (question: string, assistantIndex: number) => {
     try {
       const { data, error } = await supabase.functions.invoke("chat-enrich", {
         body: { question },
       });
       if (error) return;
-      const images: string[] = Array.isArray(data?.images) ? data.images.slice(0, 2) : [];
+      // New shape: data.items = [{kind:'image'|'link', ...}]
+      // Legacy fallback: data.images = string[]
+      let items: EnrichItem[] = [];
+      if (Array.isArray(data?.items)) {
+        items = data.items
+          .filter((it: any) => it && (it.kind === "image" || it.kind === "link"))
+          .slice(0, 2);
+      } else if (Array.isArray(data?.images)) {
+        items = data.images.slice(0, 2).map((url: string) => ({ kind: "image" as const, url }));
+      }
       const whiteboard = data?.whiteboard?.topic ? { topic: String(data.whiteboard.topic) } : null;
-      if (images.length === 0 && !whiteboard) return;
+      if (items.length === 0 && !whiteboard) return;
       setMessageEnrichments((prev) => ({
         ...prev,
-        [assistantIndex]: { images, whiteboard },
+        [assistantIndex]: { items, whiteboard },
       }));
     } catch (e) {
       console.warn("chat-enrich failed", e);
