@@ -1052,7 +1052,7 @@ export default function HomePage() {
           <section className="mb-6">
             <div className="flex items-center justify-between mb-3 px-1">
               <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                Maqsadli universitet{goals.length > 1 ? "lar" : ""}
+                Maqsadimdagi universitet{goals.length > 1 ? "lar" : ""}
               </div>
               {goals.length > 0 && (
                 <button
