@@ -3,7 +3,7 @@
 // supporting deadlines are listed beneath. Empty state invites the user to
 // add their first deadline.
 import { useState } from "react";
-import { useDeadlines, useCreateDeadline, useDeleteDeadline, daysUntil, type DeadlineKind } from "@/hooks/useDeadlines";
+import { useDeadlines, useCreateDeadline, useDeleteDeadline, daysUntil, useDailyTick, type DeadlineKind } from "@/hooks/useDeadlines";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -113,14 +113,17 @@ export function CountdownCard() {
   const { data: deadlines = [], isLoading } = useDeadlines();
   const del = useDeleteDeadline();
   const [open, setOpen] = useState(false);
+  // Re-renders at every local midnight so the countdown ticks down
+  // automatically (e.g. "5 kun" -> "4 kun" without a refresh).
+  const now = useDailyTick();
 
   const upcoming = deadlines
-    .map((d) => ({ ...d, days: daysUntil(d.deadline_date) }))
+    .map((d) => ({ ...d, days: daysUntil(d.deadline_date, now) }))
     .filter((d) => d.days >= 0)
     .sort((a, b) => a.days - b.days);
 
   const past = deadlines
-    .map((d) => ({ ...d, days: daysUntil(d.deadline_date) }))
+    .map((d) => ({ ...d, days: daysUntil(d.deadline_date, now) }))
     .filter((d) => d.days < 0);
 
   const primary = upcoming[0];
