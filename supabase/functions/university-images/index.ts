@@ -244,11 +244,26 @@ function uzbekToEnglishSearch(input: string): string {
 // ----- Wikimedia Commons generic search (for activities & scholarships) -----
 // Strict: rejects portraits, logos, documents; requires landscape & decent size.
 // Also requires the filename/title to mention at least one of the topic keywords.
+// Score an image URL/title by how well it matches the requested tokens.
+// Higher score = more relevant. Used to pick the top-N best images.
+function scoreRelevance(url: string, requiredTokens: string[]): number {
+  const haystack = (url).toLowerCase().replace(/%20|_/g, " ");
+  let score = 0;
+  for (const t of requiredTokens) {
+    if (t.length < 3) continue;
+    // Whole-word match weighted higher than substring match
+    const wordRe = new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    if (wordRe.test(haystack)) score += 3;
+    else if (haystack.includes(t)) score += 1;
+  }
+  return score;
+}
+
 async function searchCommonsRelevant(
   query: string,
   requiredTokens: string[],
   limit = 20,
-): Promise<string[]> {
+): Promise<Array<{ url: string; score: number }>> {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(
     query + " filetype:bitmap",
   )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1200`;
@@ -256,7 +271,7 @@ async function searchCommonsRelevant(
   if (!r.ok) return [];
   const data = await r.json();
   const pages = data?.query?.pages ?? {};
-  const urls: string[] = [];
+  const out: Array<{ url: string; score: number }> = [];
   for (const p of Object.values(pages) as any[]) {
     const info = p?.imageinfo?.[0];
     const fileTitle: string = (p?.title ?? "").toLowerCase();
@@ -270,13 +285,13 @@ async function searchCommonsRelevant(
     if (!u) continue;
     if (isUnwantedImage(u, false)) continue;
     if (isUnwantedImage(fileTitle, false)) continue;
-    // Must mention at least one required token in filename or title
-    const haystack = (u + " " + fileTitle).toLowerCase().replace(/%20|_/g, " ");
-    const matches = requiredTokens.some((t) => t.length >= 3 && haystack.includes(t));
+    const haystackKey = (u + " " + fileTitle).toLowerCase().replace(/%20|_/g, " ");
+    const matches = requiredTokens.some((t) => t.length >= 3 && haystackKey.includes(t));
     if (!matches) continue;
-    urls.push(u);
+    const score = scoreRelevance(u + " " + fileTitle, requiredTokens);
+    out.push({ url: u, score });
   }
-  return urls;
+  return out;
 }
 
 serve(async (req) => {
