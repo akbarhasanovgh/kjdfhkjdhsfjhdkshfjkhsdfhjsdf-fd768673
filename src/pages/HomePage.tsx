@@ -104,7 +104,7 @@ function GoalHero({
         </div>
         <div className="text-center px-6">
           <div className="text-base font-semibold tracking-tight text-foreground">
-            Maqsadli universitetingizni tanlang
+            Maqsadimdagi universitetingizni tanlang
           </div>
           <div className="text-xs text-muted-foreground mt-1 max-w-sm">
             1–{MAX_GOALS} ta orzudagi universitetni qadang — biz ularning rasmlarini va minimal SAT/IELTS ballarini ko'rsatamiz.
