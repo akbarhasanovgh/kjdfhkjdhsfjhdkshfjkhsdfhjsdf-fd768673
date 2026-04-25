@@ -110,6 +110,76 @@ function tokenize(name: string): string[] {
     .filter((t) => t.length >= 4 && !["university", "college", "institute", "school", "the", "and", "of"].includes(t));
 }
 
+// ----- Uzbek → English search-term mapping (for activities & generic terms) -----
+// Maps common Uzbek activity/topic words to broad English photo search keywords.
+const UZ_TO_EN: Array<[RegExp, string]> = [
+  [/debat\s*jamoasi|munozara\s*jamoasi|bahs\s*jamoasi/i, "debate team students"],
+  [/debat|munozara|bahs/i, "debate students"],
+  [/shaxmat/i, "chess tournament students"],
+  [/futbol/i, "football students school"],
+  [/basketbol/i, "basketball students school"],
+  [/voleybol/i, "volleyball students"],
+  [/tennis/i, "tennis school"],
+  [/olimpiada/i, "academic olympiad students"],
+  [/matematika\s*olimpiadasi|matematika\s*to'?garagi/i, "math olympiad students"],
+  [/fizika\s*to'?garagi|fizika\s*olimpiadasi/i, "physics students laboratory"],
+  [/kimyo\s*to'?garagi|kimyo\s*olimpiadasi/i, "chemistry students lab"],
+  [/biologiya\s*to'?garagi|biologiya\s*olimpiadasi/i, "biology students lab"],
+  [/robototexnika|robot/i, "robotics students competition"],
+  [/dasturlash|kodlash/i, "students coding programming"],
+  [/it\s*to'?garagi|kompyuter\s*to'?garagi/i, "computer science students"],
+  [/model\s*birlashgan\s*millatlar|mun\b/i, "model united nations students"],
+  [/ko'?ngilli|volont(er|yor)/i, "students volunteering community"],
+  [/xayriya/i, "charity work students"],
+  [/teatr|drama/i, "school theater students performance"],
+  [/musiqa|orkestr/i, "school orchestra students"],
+  [/xor|qo'?shiq/i, "school choir students singing"],
+  [/raqs/i, "students dance performance"],
+  [/rassom|chizish|tasviriy/i, "students art class painting"],
+  [/jurnalist|gazeta|nashr/i, "school newspaper students journalism"],
+  [/ilmiy\s*ish|tadqiqot/i, "student science research"],
+  [/biznes\s*to'?garagi|tadbirkorlik/i, "student business club"],
+  [/maktab\s*kengashi|talabalar\s*kengashi/i, "student council meeting"],
+  [/ekologiya|atrof.muhit/i, "students environmental project"],
+  [/sport/i, "school sports students"],
+  [/to'?garak/i, "students club school"],
+  [/jamoasi/i, "students team school"],
+  [/loyiha/i, "students project school"],
+];
+
+function uzbekToEnglishSearch(input: string): string {
+  for (const [re, en] of UZ_TO_EN) {
+    if (re.test(input)) return en;
+  }
+  return input; // fall back to the original (may already be English)
+}
+
+// ----- Openverse: free CC photo search (no API key) -----
+// Used for scholarships and activities where Wikipedia rarely has good photos.
+async function searchOpenverse(query: string, limit = 10): Promise<string[]> {
+  try {
+    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
+      query
+    )}&page_size=${limit}&extension=jpg,png&aspect_ratio=wide&mature=false`;
+    const r = await fetch(url, { headers: UA });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const results = data?.results ?? [];
+    const urls: string[] = [];
+    for (const item of results) {
+      const w = item?.width ?? 0;
+      const h = item?.height ?? 0;
+      if (w && h && (w < 800 || h > w * 1.1)) continue; // skip portraits / tiny
+      const u: string = item?.url;
+      if (u && /^https?:\/\//.test(u)) urls.push(u);
+    }
+    return urls;
+  } catch (e) {
+    console.warn("Openverse search failed", e);
+    return [];
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
