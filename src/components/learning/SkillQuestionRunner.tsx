@@ -18,7 +18,9 @@ import {
   Loader2,
   Highlighter,
   LayoutGrid,
+  FunctionSquare,
 } from "lucide-react";
+import { DesmosCalculator } from "./DesmosCalculator";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
@@ -115,6 +117,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [aiInput, setAiInput] = useState("");
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
+  const [desmosOpen, setDesmosOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const aiChatEndRef = useRef<HTMLDivElement>(null);
 
@@ -530,6 +533,20 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             >
               <Highlighter className="h-3.5 w-3.5" />
             </Button>
+            {isMath && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setDesmosOpen((p) => !p)}
+                className={cn(
+                  "rounded-full h-8 w-8",
+                  desmosOpen && "bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20"
+                )}
+                title="Desmos kalkulyator"
+              >
+                <FunctionSquare className="h-3.5 w-3.5" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -996,6 +1013,11 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
           )}
         </div>
       </div>
+
+      {/* Desmos Graphing Calculator (SAT Math) */}
+      {isMath && (
+        <DesmosCalculator open={desmosOpen} onClose={() => setDesmosOpen(false)} />
+      )}
     </div>
   );
 }
