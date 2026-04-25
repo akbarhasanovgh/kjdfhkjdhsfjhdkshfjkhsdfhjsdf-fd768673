@@ -117,6 +117,12 @@ export default function Advisor() {
     description: string | null;
   } | null>(null);
 
+  // Per-assistant-message enrichment: related images (up to 2) + whiteboard handoff.
+  // Keyed by the index of the assistant message in `messages`.
+  const [messageEnrichments, setMessageEnrichments] = useState<
+    Record<number, { images: string[]; whiteboard: { topic: string } | null }>
+  >({});
+
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
 
@@ -136,6 +142,28 @@ export default function Advisor() {
       }
     } catch (e) {
       console.warn("topic-images failed", e);
+    }
+  };
+
+  // Enrich a free-form question: classify visual intent + fetch up to 2 images
+  // and detect whether a whiteboard handoff would help. Runs in parallel with
+  // the chat stream so it never blocks the response. The result is attached to
+  // the assistant message that follows the user's question.
+  const enrichQuestion = async (question: string, assistantIndex: number) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("chat-enrich", {
+        body: { question },
+      });
+      if (error) return;
+      const images: string[] = Array.isArray(data?.images) ? data.images.slice(0, 2) : [];
+      const whiteboard = data?.whiteboard?.topic ? { topic: String(data.whiteboard.topic) } : null;
+      if (images.length === 0 && !whiteboard) return;
+      setMessageEnrichments((prev) => ({
+        ...prev,
+        [assistantIndex]: { images, whiteboard },
+      }));
+    } catch (e) {
+      console.warn("chat-enrich failed", e);
     }
   };
 
