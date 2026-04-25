@@ -724,81 +724,29 @@
 .scroll-reveal:nth-child(6) { transition-delay: 0.40s; }
 
 /* ============================================
-   Sonner Toast - Bauhaus Override
+   Sonner Toast — Apple / OnePrep refined card
+   Defers all variant styling to React toastOptions.
+   Only fixes alignment + always-visible close button.
    ============================================ */
 [data-sonner-toaster] [data-sonner-toast] {
-  --normal-bg: hsl(var(--foreground)) !important;
-  --normal-text: hsl(var(--background)) !important;
-  --normal-border: hsl(var(--foreground)) !important;
-  background: hsl(var(--foreground)) !important;
-  color: hsl(var(--background)) !important;
-  border: 2px solid hsl(var(--foreground)) !important;
-  border-radius: 0 !important;
-  box-shadow: 4px 4px 0 rgba(0,0,0,0.3) !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-  font-size: 0.875rem !important;
-}
-
-[data-sonner-toaster] [data-sonner-toast] [data-description] {
-  font-weight: 400 !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-  opacity: 0.7;
-}
-
-[data-sonner-toaster] [data-sonner-toast][data-type="error"] {
-  --error-bg: hsl(var(--destructive)) !important;
-  --error-text: hsl(var(--destructive-foreground)) !important;
-  --error-border: hsl(var(--destructive)) !important;
-  background: hsl(var(--destructive)) !important;
-  color: hsl(var(--destructive-foreground)) !important;
-  border-color: hsl(var(--destructive)) !important;
-  box-shadow: 4px 4px 0 hsl(var(--destructive) / 0.3) !important;
-}
-
-[data-sonner-toaster] [data-sonner-toast][data-type="success"] {
-  --success-bg: hsl(var(--foreground)) !important;
-  --success-text: hsl(var(--background)) !important;
-  --success-border: hsl(var(--foreground)) !important;
-  background: hsl(var(--foreground)) !important;
-  color: hsl(var(--background)) !important;
-  border-color: hsl(var(--foreground)) !important;
-}
-
-[data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
-  background: hsl(var(--yellow)) !important;
-  color: hsl(var(--foreground)) !important;
-  border-color: hsl(var(--yellow)) !important;
-  box-shadow: 4px 4px 0 hsl(var(--yellow) / 0.3) !important;
-}
-
-[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
-  border-radius: 0 !important;
-  border: 1px solid currentColor !important;
-  background: transparent !important;
-  width: 14px !important;
-  height: 14px !important;
-  padding: 0 !important;
-  display: flex !important;
   align-items: center !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-icon] {
+  margin: 0 !important;
+  align-self: center !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-content] {
+  display: flex !important;
+  flex-direction: column !important;
   justify-content: center !important;
-  top: 50% !important;
-  right: 8px !important;
-  transform: translateY(-50%) !important;
-  position: absolute !important;
-  left: auto !important;
-  opacity: 0.6;
-  transition: opacity 0.15s !important;
+  gap: 2px !important;
 }
 
-[data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
-  opacity: 1;
-  transform: translateY(-50%) !important;
+/* Always-visible close button, no hover-only fade */
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  opacity: 1 !important;
+  transition: background-color 0.15s, color 0.15s !important;
 }
 
-[data-sonner-toaster] [data-sonner-toast] [data-close-button] svg {
-  width: 8px !important;
-  height: 8px !important;
-}
