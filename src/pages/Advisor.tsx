@@ -330,22 +330,7 @@ export default function Advisor() {
         </div>
 
         {/* ───────────────── Floating usage pill (top-right) ───────────────── */}
-        {user && !isEmpty && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-3 right-4 sm:top-4 sm:right-6 lg:right-10 z-20"
-          >
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/70 backdrop-blur-2xl border border-border/50 shadow-[0_4px_20px_-6px_hsl(var(--foreground)/0.15)]">
-              <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.6} />
-              <span className="text-[11px] font-medium tracking-tight tabular-nums">
-                <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
-                <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
-              </span>
-            </div>
-          </motion.div>
-        )}
+        {/* Usage pill removed in chat view for cleaner focus — visible only on Profile/Pricing */}
 
         {/* ───────────────── Main column ───────────────── */}
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-3 min-h-0">
