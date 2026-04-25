@@ -223,142 +223,87 @@ export default function Advisor() {
 
   return (
     <SidebarLayout>
-      <div className="h-[100dvh] flex flex-col bg-background relative overflow-hidden">
-        {/* ───────────────── Magical aurora backdrop ───────────────── */}
+      <div className="h-full flex flex-col bg-background relative overflow-hidden">
+        {/* ───────────────── Subtle aurora backdrop (Grok-style) ───────────────── */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {/* Soft dotted noise — adds depth without distraction */}
-          <div
-            className="absolute inset-0 opacity-[0.025]"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 1px 1px, hsl(var(--foreground)) 1px, transparent 0)",
-              backgroundSize: "28px 28px",
-            }}
-          />
-          {/* Aurora orb — top-left */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1.5 }}
-            className="absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full blur-[120px]"
+            className="absolute -top-40 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full blur-[140px]"
             style={{
               background:
-                "radial-gradient(circle, hsl(var(--accent) / 0.18), transparent 70%)",
-              animation: "advisor-float-1 18s ease-in-out infinite",
+                "radial-gradient(circle, hsl(var(--accent) / 0.10), transparent 70%)",
+              animation: "advisor-float-1 20s ease-in-out infinite",
             }}
           />
-          {/* Aurora orb — bottom-right */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1.5, delay: 0.3 }}
-            className="absolute -bottom-32 -right-24 w-[36rem] h-[36rem] rounded-full blur-[120px]"
+            className="absolute -bottom-40 right-0 w-[36rem] h-[36rem] rounded-full blur-[140px]"
             style={{
               background:
-                "radial-gradient(circle, hsl(199 89% 48% / 0.14), transparent 70%)",
-              animation: "advisor-float-2 22s ease-in-out infinite",
-            }}
-          />
-          {/* Aurora orb — center violet */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.5, delay: 0.6 }}
-            className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[28rem] h-[28rem] rounded-full blur-[120px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(280 87% 65% / 0.10), transparent 70%)",
-              animation: "advisor-float-3 26s ease-in-out infinite",
+                "radial-gradient(circle, hsl(199 89% 48% / 0.08), transparent 70%)",
+              animation: "advisor-float-2 24s ease-in-out infinite",
             }}
           />
           <style>{`
             @keyframes advisor-float-1 {
-              0%, 100% { transform: translate(0, 0) scale(1); }
-              50% { transform: translate(40px, 30px) scale(1.08); }
+              0%, 100% { transform: translate(-50%, 0) scale(1); }
+              50% { transform: translate(-50%, 30px) scale(1.05); }
             }
             @keyframes advisor-float-2 {
               0%, 100% { transform: translate(0, 0) scale(1); }
-              50% { transform: translate(-50px, -20px) scale(1.1); }
-            }
-            @keyframes advisor-float-3 {
-              0%, 100% { transform: translate(-50%, 0) scale(1); }
-              50% { transform: translate(-50%, 40px) scale(0.95); }
-            }
-            @keyframes advisor-pulse-ring {
-              0%, 100% { transform: scale(1); opacity: 0.4; }
-              50% { transform: scale(1.15); opacity: 0.7; }
-            }
-            @keyframes advisor-shimmer {
-              0% { transform: translateX(-100%); }
-              100% { transform: translateX(100%); }
+              50% { transform: translate(-30px, -20px) scale(1.06); }
             }
           `}</style>
         </div>
 
-        {/* ───────────────── Floating usage pill (top-right) ───────────────── */}
-        {/* Usage pill removed in chat view for cleaner focus — visible only on Profile/Pricing */}
-
         {/* ───────────────── Main column ───────────────── */}
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-3 min-h-0">
           {isEmpty ? (
-            // ═══════════════ EMPTY STATE — magical hero ═══════════════
+            // ═══════════════ EMPTY STATE — Grok-style minimal hero ═══════════════
             <div className="flex-1 flex flex-col items-center justify-center min-h-0">
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full max-w-xl flex flex-col items-center"
               >
-                {/* Mascot with breathing aurora ring */}
-                <div className="relative mb-5 sm:mb-6">
-                  {/* Outer pulse ring */}
-                  <div
-                    className="absolute inset-0 rounded-full bg-gradient-to-br from-accent/30 via-accent/10 to-transparent blur-2xl"
-                    style={{ animation: "advisor-pulse-ring 4s ease-in-out infinite" }}
-                  />
-                  {/* Inner halo */}
-                  <div className="absolute inset-0 rounded-full bg-accent/20 blur-xl scale-110" />
-                  {/* Logo */}
+                {/* Logo with subtle halo */}
+                <div className="relative mb-6 sm:mb-7">
+                  <div className="absolute inset-0 rounded-full bg-accent/15 blur-2xl scale-125" />
                   <motion.img
-                    initial={{ scale: 0.85, opacity: 0 }}
+                    initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 0.8, ease: [0.175, 0.885, 0.32, 1.275] }}
                     src={edupathLogo}
                     alt="AI Ustoz"
-                    className="relative w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_12px_32px_hsl(var(--foreground)/0.3)]"
+                    className="relative w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
                   />
-                  {/* Orbital sparkle */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.6, duration: 0.5, ease: "backOut" }}
-                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-gradient-to-br from-accent to-accent/60 flex items-center justify-center shadow-[0_4px_14px_-2px_hsl(var(--accent)/0.6)]"
-                  >
-                    <Sparkles className="w-2.5 h-2.5 text-accent-foreground" strokeWidth={2.6} />
-                  </motion.div>
                 </div>
 
-                {/* Headline + tagline */}
+                {/* Headline */}
                 <motion.h1
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-2xl sm:text-[28px] font-semibold tracking-[-0.02em] text-foreground text-center leading-tight"
+                  className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] text-foreground text-center leading-tight"
                 >
                   Bugun nimani o'rganamiz?
                 </motion.h1>
                 <motion.p
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className="mt-2 text-[13px] sm:text-sm text-muted-foreground tracking-tight text-center max-w-md"
                 >
                   SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz
                 </motion.p>
-
-                {/* Quick prompt list */}
-                <div className="w-full mt-7 sm:mt-9 flex flex-col gap-1.5">
-                  {quickPrompts.map(({ key, label, icon: Icon, tint }, i) => (
+              </motion.div>
+            </div>
+          ) : (
                     <motion.button
                       key={key}
                       initial={{ opacity: 0, y: 8 }}
