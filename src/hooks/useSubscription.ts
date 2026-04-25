@@ -102,6 +102,7 @@ export function useSubscription() {
 
   const tier: SubscriptionTier = subscription?.tier || "free";
   const { referralCount } = useReferrals();
+  const { isAdmin } = useIsAdmin();
   
   const getLimits = (): SubscriptionLimits => {
     const tierLimits = TIER_LIMITS[tier];
@@ -115,7 +116,8 @@ export function useSubscription() {
     };
 
     const aiUsed = getUsageForType("ai_requests");
-    const aiMax = tierLimits.ai_requests + referralCount;
+    // Admins get a flat 200 AI requests regardless of tier (matches DB check_usage_limit)
+    const aiMax = isAdmin ? 200 : tierLimits.ai_requests + referralCount;
 
     return {
       ai_requests: { used: aiUsed, max: aiMax },
