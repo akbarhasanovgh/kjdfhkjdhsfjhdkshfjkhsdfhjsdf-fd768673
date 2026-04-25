@@ -7,7 +7,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight, GraduationCap, Lightbulb, Target, Crown, Award, Activity, HelpCircle, BookOpen, FileQuestion, ChevronRight } from "lucide-react";
+import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
