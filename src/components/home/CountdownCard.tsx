@@ -122,10 +122,6 @@ export function CountdownCard() {
     .filter((d) => d.days >= 0)
     .sort((a, b) => a.days - b.days);
 
-  const past = deadlines
-    .map((d) => ({ ...d, days: daysUntil(d.deadline_date, now) }))
-    .filter((d) => d.days < 0);
-
   const primary = upcoming[0];
   const rest = upcoming.slice(1);
 
