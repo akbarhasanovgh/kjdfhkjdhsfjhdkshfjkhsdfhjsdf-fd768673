@@ -294,31 +294,82 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
 
   const clampZoom = useCallback((z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)), []);
 
-  // Wheel/trackpad zoom + pan. Attached as a non-passive native listener (see useEffect below)
-  // so preventDefault() actually blocks the browser's pinch-zoom on touchpads.
+  // ── Smooth zoom engine ─────────────────────────────────────────────────────
+  // All zoom inputs (wheel, touchpad pinch, touch pinch) accumulate into a pending
+  // zoom-factor + focal-point and are applied once per animation frame. This removes
+  // jitter, decouples render rate from input rate, and keeps zoom-to-cursor stable.
+  const zoomAccumRef = useRef({
+    factor: 1,        // multiplicative scale to apply
+    focalX: 0,        // focal point in container-local coords
+    focalY: 0,
+    panDx: 0,         // pending pan offsets (for trackpad two-finger scroll)
+    panDy: 0,
+    rafId: 0 as number,
+  });
+
+  const flushZoomFrame = useCallback(() => {
+    const acc = zoomAccumRef.current;
+    acc.rafId = 0;
+    const { factor, focalX, focalY, panDx, panDy } = acc;
+    acc.factor = 1;
+    acc.panDx = 0;
+    acc.panDy = 0;
+
+    if (panDx !== 0 || panDy !== 0) {
+      setPan(p => ({ x: p.x + panDx, y: p.y + panDy }));
+    }
+
+    if (factor !== 1) {
+      setZoom(prev => {
+        const next = clampZoom(prev * factor);
+        if (next === prev) return prev;
+        const scale = next / prev;
+        setPan(p => ({
+          x: focalX - (focalX - p.x) * scale,
+          y: focalY - (focalY - p.y) * scale,
+        }));
+        return next;
+      });
+    }
+  }, [clampZoom]);
+
+  const scheduleZoomFrame = useCallback(() => {
+    const acc = zoomAccumRef.current;
+    if (acc.rafId !== 0) return;
+    acc.rafId = requestAnimationFrame(flushZoomFrame);
+  }, [flushZoomFrame]);
+
+  const queueZoom = useCallback((factor: number, focalX: number, focalY: number) => {
+    const acc = zoomAccumRef.current;
+    acc.factor *= factor;
+    acc.focalX = focalX;
+    acc.focalY = focalY;
+    scheduleZoomFrame();
+  }, [scheduleZoomFrame]);
+
+  const queuePan = useCallback((dx: number, dy: number) => {
+    const acc = zoomAccumRef.current;
+    acc.panDx += dx;
+    acc.panDy += dy;
+    scheduleZoomFrame();
+  }, [scheduleZoomFrame]);
+
+  // ── Wheel / touchpad ──────────────────────────────────────────────────────
   const handleWheel = useCallback((e: WheelEvent) => {
-    // Touchpad pinch fires wheel events with ctrlKey=true (synthesized by the OS), even when no
-    // real Ctrl key is pressed. We need to block the page from zooming and zoom the canvas instead.
+    // Touchpad pinch-zoom is delivered as wheel events with synthetic ctrlKey=true.
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const delta = -e.deltaY * ZOOM_SCROLL_FACTOR;
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-      setZoom(prev => {
-        const next = clampZoom(prev + delta * prev);
-        if (next === prev) return prev;
-        const scale = next / prev;
-        setPan(p => ({ x: mouseX - (mouseX - p.x) * scale, y: mouseY - (mouseY - p.y) * scale }));
-        return next;
-      });
+      // Exponential mapping → identical perceived speed in both directions, jitter-free.
+      const factor = Math.exp(-e.deltaY * 0.01);
+      queueZoom(factor, e.clientX - rect.left, e.clientY - rect.top);
     } else {
       // Two-finger scroll → pan. Prevent the page from scrolling underneath the board.
       e.preventDefault();
-      setPan(p => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }));
+      queuePan(-e.deltaX, -e.deltaY);
     }
-  }, [clampZoom]);
+  }, [queueZoom, queuePan]);
 
   // Attach wheel as a NON-passive native listener so preventDefault() works (React's onWheel is passive).
   useEffect(() => {
@@ -329,18 +380,130 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
     return () => el.removeEventListener('wheel', listener);
   }, [handleWheel]);
 
-  // Block Safari's pinch-gesture events on the board (otherwise it zooms the whole page).
+  // ── iOS / Safari pinch (gesture events) ───────────────────────────────────
+  // Safari fires non-standard `gesturestart/change/end` events for pinch on trackpads
+  // and on iPad/iPhone Safari. `event.scale` is the cumulative pinch ratio since the
+  // gesture began (1.0 at start). We diff it per frame for incremental zoom.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const prevent = (e: Event) => e.preventDefault();
-    el.addEventListener('gesturestart', prevent as EventListener, { passive: false });
-    el.addEventListener('gesturechange', prevent as EventListener, { passive: false });
-    el.addEventListener('gestureend', prevent as EventListener, { passive: false });
+
+    let lastScale = 1;
+    let focalX = 0;
+    let focalY = 0;
+
+    const onStart = (e: any) => {
+      e.preventDefault();
+      lastScale = e.scale || 1;
+      const rect = el.getBoundingClientRect();
+      focalX = (e.clientX ?? rect.left + rect.width / 2) - rect.left;
+      focalY = (e.clientY ?? rect.top + rect.height / 2) - rect.top;
+    };
+    const onChange = (e: any) => {
+      e.preventDefault();
+      const scale = e.scale || 1;
+      if (scale <= 0 || lastScale <= 0) return;
+      const factor = scale / lastScale;
+      lastScale = scale;
+      queueZoom(factor, focalX, focalY);
+    };
+    const onEnd = (e: any) => {
+      e.preventDefault();
+      lastScale = 1;
+    };
+
+    el.addEventListener('gesturestart', onStart as EventListener, { passive: false });
+    el.addEventListener('gesturechange', onChange as EventListener, { passive: false });
+    el.addEventListener('gestureend', onEnd as EventListener, { passive: false });
     return () => {
-      el.removeEventListener('gesturestart', prevent as EventListener);
-      el.removeEventListener('gesturechange', prevent as EventListener);
-      el.removeEventListener('gestureend', prevent as EventListener);
+      el.removeEventListener('gesturestart', onStart as EventListener);
+      el.removeEventListener('gesturechange', onChange as EventListener);
+      el.removeEventListener('gestureend', onEnd as EventListener);
+    };
+  }, [queueZoom]);
+
+  // ── Android / standards-based touch pinch ─────────────────────────────────
+  // For touchscreens that don't fire Safari gesture events (iPad in Chrome, Android, etc.),
+  // we listen to raw touch events. When 2+ fingers are down, we compute pinch distance and
+  // mid-point and feed the same rAF-batched zoom queue.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let pinching = false;
+    let lastDist = 0;
+    let lastMidX = 0;
+    let lastMidY = 0;
+
+    const distance = (a: Touch, b: Touch) => {
+      const dx = a.clientX - b.clientX;
+      const dy = a.clientY - b.clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length >= 2) {
+        e.preventDefault();
+        pinching = true;
+        const [t1, t2] = [e.touches[0], e.touches[1]];
+        lastDist = distance(t1, t2);
+        const rect = el.getBoundingClientRect();
+        lastMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
+        lastMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinching || e.touches.length < 2) return;
+      e.preventDefault();
+      const [t1, t2] = [e.touches[0], e.touches[1]];
+      const dist = distance(t1, t2);
+      if (lastDist <= 0 || dist <= 0) return;
+
+      const rect = el.getBoundingClientRect();
+      const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+
+      const factor = dist / lastDist;
+      // Two-finger drag also pans the canvas for natural feel.
+      const panDx = midX - lastMidX;
+      const panDy = midY - lastMidY;
+
+      lastDist = dist;
+      lastMidX = midX;
+      lastMidY = midY;
+
+      if (panDx !== 0 || panDy !== 0) queuePan(panDx, panDy);
+      if (factor !== 1) queueZoom(factor, midX, midY);
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinching = false;
+        lastDist = 0;
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: false });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: false });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [queuePan, queueZoom]);
+
+  // Cancel any pending zoom rAF on unmount.
+  useEffect(() => {
+    return () => {
+      const acc = zoomAccumRef.current;
+      if (acc.rafId !== 0) {
+        cancelAnimationFrame(acc.rafId);
+        acc.rafId = 0;
+      }
     };
   }, []);
 
