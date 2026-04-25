@@ -197,6 +197,31 @@ function thumbUrlLooksRisky(url: string): boolean {
   );
 }
 
+/**
+ * Safe-image policy gate. Runs BEFORE any network call. If the flashcard
+ * itself is about a banned category — e.g. the term is "rifle" or the
+ * definition mentions "the Quran" — we refuse to look up an image at all.
+ * This is the strongest layer of the policy: no matter how relevant a
+ * Wikipedia hit might be, we never surface religion / politics / real
+ * people / weapons / NSFW / drugs / gore imagery.
+ *
+ * Defense in depth: per-page `isSensitive` still runs on each candidate,
+ * and `thumbUrlLooksRisky` runs on each thumbnail URL — so even if a
+ * banned topic slips past this gate, we have two more chances to reject.
+ */
+function violatesSafePolicy(ctx: FlashcardImageContext): boolean {
+  const haystack = [
+    ctx.term ?? "",
+    ctx.definition ?? "",
+    ctx.example ?? "",
+    ctx.partOfSpeech ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+  if (!haystack.trim()) return false;
+  return SENSITIVE_BLOCKLIST.some((re) => re.test(haystack));
+}
+
 interface PageSummary {
   title: string;
   description: string;
