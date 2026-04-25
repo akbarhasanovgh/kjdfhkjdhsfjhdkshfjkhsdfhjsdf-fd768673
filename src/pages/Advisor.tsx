@@ -334,6 +334,47 @@ export default function Advisor() {
                     </div>
                   )}
 
+                  {/* University image gallery — shown above the FIRST assistant message */}
+                  {msg.role === "assistant" &&
+                    universityImages &&
+                    i === messages.findIndex((m) => m.role === "assistant") && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        className="mb-3 rounded-3xl overflow-hidden border border-border/50 bg-card"
+                      >
+                        <div className="grid grid-cols-2 gap-1 sm:gap-1.5 p-1.5">
+                          {universityImages.images.slice(0, 4).map((src, idx) => (
+                            <div
+                              key={src}
+                              className={cn(
+                                "relative overflow-hidden rounded-2xl bg-secondary/50",
+                                idx === 0 && universityImages.images.length >= 3 ? "col-span-2 aspect-[16/9]" : "aspect-square"
+                              )}
+                            >
+                              <img
+                                src={src}
+                                alt={`${universityImages.name} ${idx === 0 ? "campus" : "photo"}`}
+                                loading="lazy"
+                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                                onError={(e) => {
+                                  (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                                }}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <div className="px-4 py-2.5 border-t border-border/40 flex items-center gap-2">
+                          <GraduationCap className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={2.2} />
+                          <span className="text-xs font-medium text-foreground tracking-tight truncate">
+                            {universityImages.name}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground ml-auto shrink-0">campus</span>
+                        </div>
+                      </motion.div>
+                    )}
+
                   <div
                     className={cn(
                       "rounded-3xl px-4 py-3 sm:px-5 sm:py-4 border transition-all",
@@ -349,6 +390,38 @@ export default function Advisor() {
                       {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
                     </div>
                   </div>
+
+                  {/* Upgrade CTA below first assistant message for free users */}
+                  {msg.role === "assistant" &&
+                    tier === "free" &&
+                    !isLoading &&
+                    msg.content.length > 100 &&
+                    i === messages.findIndex((m) => m.role === "assistant") && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="mt-3"
+                      >
+                        <Link
+                          to="/pricing"
+                          className="group flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-br from-accent/10 via-card to-card border border-accent/20 hover:border-accent/40 hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.4)] transition-all"
+                        >
+                          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-accent/70 text-accent-foreground flex items-center justify-center shrink-0">
+                            <Crown className="h-4 w-4" strokeWidth={2.4} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-semibold text-foreground tracking-tight">
+                              To'liq yo'l xaritasini oching
+                            </div>
+                            <div className="text-xs text-muted-foreground leading-snug mt-0.5">
+                              Premium — batafsil oy-oylik reja. Elite — eng aniq, ekspert maslahat.
+                            </div>
+                          </div>
+                          <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" strokeWidth={2.2} />
+                        </Link>
+                      </motion.div>
+                    )}
 
                   {msg.role === "assistant" && user && msg.content.length > 200 && (
                     <AnimatePresence>
