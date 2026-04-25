@@ -242,7 +242,7 @@ function UniversityPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-6 pt-5 pb-3 border-b border-border/60">
-          <DialogTitle className="tracking-tight">Maqsadli universitetlar</DialogTitle>
+          <DialogTitle className="tracking-tight">Maqsadimdagi universitetlar</DialogTitle>
           <p className="text-xs text-muted-foreground mt-1">
             {picked.length} / {MAX_GOALS} tanlandi — uy sahifangizda hero rasmi sifatida ko'rinadi
           </p>
