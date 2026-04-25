@@ -1,534 +1,362 @@
-import { motion, AnimatePresence, useInView, PanInfo } from "framer-motion";
-import { useRef, useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import {
-  BarChart3, Brain, BookOpen, Globe,
-  Award, Notebook, GraduationCap, Layout,
-  Clock, Search, Play, Pause,
-  ChevronLeft, ChevronRight, Pen, Youtube, StickyNote, FileText
+  Check, ArrowRight, ArrowLeft, Sparkles, GraduationCap,
+  Target, Calendar, BookOpen, Brain, Trophy, RotateCcw,
+  User, ChevronRight,
 } from "lucide-react";
 
-const scenes = [
-  { id: "dashboard", icon: BarChart3, label: "Dashboard", color: "bg-accent", description: "Statistikalar va tayyorlik darajangiz" },
-  { id: "courses", icon: GraduationCap, label: "Kurslar", color: "bg-accent", description: "YouTube playlistlardan bepul video darslar" },
-  { id: "doska", icon: Layout, label: "Doska", color: "bg-blue-brand", description: "Interaktiv o'quv doskasi — chizing, widget qo'shing" },
-  { id: "ai-tutor", icon: Brain, label: "AI Ustoz", color: "bg-pink-brand", description: "Sun'iy intellekt maslahatchi" },
-  { id: "mock-test", icon: BookOpen, label: "Testlar", color: "bg-blue-brand", description: "SAT, IELTS mashq testlari" },
-  { id: "universities", icon: Globe, label: "Universitetlar", color: "bg-green-brand", description: "500+ universitetlar bazasi" },
-  { id: "scholarships", icon: Award, label: "Grantlar", color: "bg-yellow-brand", description: "Sizga mos grantlar" },
-  { id: "notebook", icon: Notebook, label: "Insho", color: "bg-accent", description: "Insho yozish va AI tahlil" },
-];
+/* ─────────────  DATA  ───────────── */
 
-const SCENE_DURATION = 4000;
+const TESTS = [
+  { id: "sat",    label: "SAT",    desc: "AQSh universitetlari uchun",       icon: "📘", tone: "from-sky-500/15 to-sky-500/5", ring: "ring-sky-500/30" },
+  { id: "ielts",  label: "IELTS",  desc: "Ingliz tili sertifikati",          icon: "🌍", tone: "from-violet-500/15 to-violet-500/5", ring: "ring-violet-500/30" },
+  { id: "ap",     label: "AP",     desc: "Advanced Placement fanlari",       icon: "🎓", tone: "from-amber-500/15 to-amber-500/5", ring: "ring-amber-500/30" },
+  { id: "dtm",    label: "DTM",    desc: "O'zbekiston davlat imtihoni",      icon: "🏛️", tone: "from-emerald-500/15 to-emerald-500/5", ring: "ring-emerald-500/30" },
+] as const;
 
-/* ── Scene Components ── */
+const GRADES = ["9-sinf", "10-sinf", "11-sinf", "Bitiruvchi"] as const;
+const GOALS  = ["AQSh", "Yevropa", "Osiyo", "O'zbekiston"] as const;
 
-function DashboardScene() {
+type TestId = typeof TESTS[number]["id"];
+
+/* ─────────────  COMPONENT  ───────────── */
+
+export const ProductDemo = () => {
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const [grade, setGrade] = useState<string | null>(null);
+  const [goal, setGoal]   = useState<string | null>(null);
+  const [tests, setTests] = useState<TestId[]>([]);
+
+  const canNext = useMemo(() => {
+    if (step === 0) return !!grade && !!goal;
+    if (step === 1) return tests.length > 0;
+    return true;
+  }, [step, grade, goal, tests]);
+
+  const reset = () => {
+    setStep(0); setGrade(null); setGoal(null); setTests([]);
+  };
+
+  const toggleTest = (id: TestId) =>
+    setTests(prev => prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]);
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4">
-        <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0">
-          <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-            <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="2.5" />
-            <motion.circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--accent))" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="94.25" initial={{ strokeDashoffset: 94.25 }} animate={{ strokeDashoffset: 94.25 * 0.18 }} transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }} />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <motion.span className="text-base sm:text-lg font-black" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>82%</motion.span>
-          </div>
-        </div>
-        <div>
-          <p className="text-xs sm:text-sm font-bold uppercase tracking-wide">Readiness Score</p>
-          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">Universitetga tayyorlik</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        {[{ label: "SAT", value: "1420" }, { label: "IELTS", value: "7.5" }, { label: "Testlar", value: "24" }].map((s, i) => (
-          <motion.div key={s.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.1 }} className="border-2 border-foreground p-2 sm:p-3 text-center">
-            <span className="text-lg sm:text-xl font-black block">{s.value}</span>
-            <span className="text-[9px] sm:text-[10px] text-muted-foreground font-bold uppercase">{s.label}</span>
-          </motion.div>
-        ))}
-      </div>
-      {[{ label: "Yillik maqsad", pct: 78, color: "bg-accent" }, { label: "Mashqlar", pct: 65, color: "bg-foreground" }].map((bar, i) => (
-        <div key={bar.label}>
-          <div className="flex justify-between text-[10px] sm:text-xs font-bold uppercase mb-1">
-            <span>{bar.label}</span><span className="text-muted-foreground">{bar.pct}%</span>
-          </div>
-          <div className="h-1.5 sm:h-2 bg-secondary">
-            <motion.div className={cn("h-full", bar.color)} initial={{ width: 0 }} animate={{ width: `${bar.pct}%` }} transition={{ delay: 0.8 + i * 0.2, duration: 1, ease: [0.22, 1, 0.36, 1] }} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function AITutorScene() {
-  const msgs = [
-    { role: "user", text: "SAT 1400 va IELTS 7.0 bilan qayerga murojaat qilsam bo'ladi?" },
-    { role: "ai", text: "50+ universitetga murojaat qilishingiz mumkin. Top: UMass Amherst, ASU, U of Minnesota." },
-    { role: "ai", text: "Stipendiya uchun ham ariza bering — profilingiz mos keladi. 💡" },
-  ];
-  return (
-    <div className="space-y-2.5">
-      {msgs.map((m, i) => (
-        <motion.div key={i} initial={{ opacity: 0, x: m.role === "user" ? 20 : -20, scale: 0.9 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ delay: 0.2 + i * 0.4, duration: 0.5 }} className={cn("px-3 py-2.5 text-xs sm:text-sm leading-relaxed", m.role === "user" ? "ml-auto max-w-[85%] bg-foreground text-background" : "max-w-[90%] bg-secondary border-2 border-foreground/10")}>
-          {m.text}
-        </motion.div>
-      ))}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.8 }} className="flex items-center gap-2 px-3">
-        <div className="flex gap-1">{[0, 1, 2].map(i => (<motion.div key={i} className="w-1.5 h-1.5 bg-pink-brand rounded-full" animate={{ scale: [1, 1.5, 1], opacity: [0.4, 1, 0.4] }} transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.2 }} />))}</div>
-        <span className="text-[10px] text-muted-foreground">yozmoqda...</span>
-      </motion.div>
-    </div>
-  );
-}
-
-function MockTestScene() {
-  const [selected, setSelected] = useState(-1);
-  const [showCorrect, setShowCorrect] = useState(false);
-  useEffect(() => {
-    const t1 = setTimeout(() => setSelected(1), 1000);
-    const t2 = setTimeout(() => setShowCorrect(true), 1800);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
-  const opts = ["describe a historical event", "argue for a new interpretation", "compare two theories", "summarize recent research"];
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase">SAT Reading</span>
-        <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-muted-foreground"><Clock className="w-3 h-3" /><span>32:15</span></div>
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="flex-1 h-1.5 bg-secondary"><motion.div className="h-full bg-blue-brand" initial={{ width: 0 }} animate={{ width: "35%" }} transition={{ duration: 0.8 }} /></div>
-        <span className="text-[10px] font-bold text-muted-foreground">7/20</span>
-      </div>
-      <p className="text-xs sm:text-sm leading-relaxed">The author's primary purpose in the passage is to...</p>
-      <div className="space-y-1.5">
-        {opts.map((opt, i) => (
-          <motion.div key={opt} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.08 }} className={cn("flex items-center gap-2.5 p-2 sm:p-2.5 border-2 transition-all text-xs sm:text-sm", selected === i && showCorrect && i === 1 ? "border-green-brand bg-green-brand/10" : selected === i ? "border-foreground bg-foreground/5" : "border-foreground/10")}>
-            <div className={cn("w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] font-black shrink-0", selected === i && showCorrect && i === 1 ? "bg-green-brand text-white" : selected === i ? "bg-foreground text-background" : "bg-secondary")}>{selected === i && showCorrect ? "✓" : String.fromCharCode(65 + i)}</div>
-            <span className={cn(selected === i && "font-bold")}>{opt}</span>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function UniversitiesScene() {
-  const unis = [
-    { name: "MIT", location: "Massachusetts, USA", rank: 1, match: 92 },
-    { name: "Stanford", location: "California, USA", rank: 3, match: 87 },
-    { name: "UCL", location: "London, UK", rank: 8, match: 95 },
-  ];
-  return (
-    <div className="space-y-3">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 px-3 py-2.5 border-2 border-foreground/20 bg-secondary/50">
-        <Search className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="text-xs sm:text-sm text-muted-foreground">Computer Science, USA...</span>
-      </motion.div>
-      {unis.map((u, i) => (
-        <motion.div key={u.name} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + i * 0.15 }} className="flex items-center gap-3 p-2.5 border-2 border-foreground/10">
-          <div className="w-8 h-8 bg-foreground/5 flex items-center justify-center text-xs font-black shrink-0">#{u.rank}</div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs sm:text-sm font-bold truncate">{u.name}</p>
-            <p className="text-[10px] text-muted-foreground">{u.location}</p>
-          </div>
-          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1 + i * 0.1, type: "spring" }} className={cn("text-[10px] sm:text-xs font-black px-1.5 py-0.5", u.match >= 90 ? "bg-green-brand/15 text-green-brand" : "bg-foreground/5")}>{u.match}%</motion.div>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-function BattleScene() {
-  const [s1, setS1] = useState(0);
-  const [s2, setS2] = useState(0);
-  useEffect(() => {
-    const t = [setTimeout(() => setS1(1), 600), setTimeout(() => setS2(1), 1000), setTimeout(() => setS1(2), 1600), setTimeout(() => setS1(3), 2200), setTimeout(() => setS2(2), 2600)];
-    return () => t.forEach(clearTimeout);
-  }, []);
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between px-2 sm:px-6 py-4">
-        <motion.div className="text-center" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[hsl(280,70%,60%)] flex items-center justify-center mx-auto mb-1.5"><span className="text-white font-black text-xs sm:text-sm">SEN</span></div>
-          <motion.span key={s1} className="text-xl sm:text-2xl font-black block" initial={{ scale: 1.5 }} animate={{ scale: 1 }}>{s1}</motion.span>
-        </motion.div>
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3, type: "spring" }} className="text-lg sm:text-xl font-black text-muted-foreground">VS</motion.div>
-        <motion.div className="text-center" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-foreground/10 flex items-center justify-center mx-auto mb-1.5"><span className="font-black text-xs sm:text-sm">OPP</span></div>
-          <motion.span key={s2} className="text-xl sm:text-2xl font-black block" initial={{ scale: 1.5 }} animate={{ scale: 1 }}>{s2}</motion.span>
-        </motion.div>
-      </div>
-      <div>
-        <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground mb-1"><span>Savol 4/10</span><span>⏱ 8s</span></div>
-        <div className="h-1.5 bg-secondary"><motion.div className="h-full bg-[hsl(280,70%,60%)]" animate={{ width: ["100%", "0%"] }} transition={{ duration: 8, ease: "linear", repeat: Infinity }} /></div>
-      </div>
-    </div>
-  );
-}
-
-function ScholarshipsScene() {
-  const items = [
-    { name: "Fulbright Program", amount: "$40,000", deadline: "Oct 2026", match: true },
-    { name: "Chevening", amount: "To'liq grant", deadline: "Nov 2026", match: true },
-    { name: "DAAD", amount: "€10,332/yil", deadline: "Dec 2026", match: false },
-  ];
-  return (
-    <div className="space-y-2.5">
-      {items.map((s, i) => (
-        <motion.div key={s.name} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.15 }} className={cn("p-3 border-2", s.match ? "border-yellow-brand/40 bg-yellow-brand/5" : "border-foreground/10")}>
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold truncate">{s.name}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{s.deadline}</p>
+    <div className="relative w-full max-w-5xl mx-auto">
+      {/* Glass shell */}
+      <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_20px_70px_-20px_hsl(var(--foreground)/0.15)] overflow-hidden">
+        {/* Top chrome */}
+        <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-border/50 bg-background/40">
+          <div className="flex items-center gap-2">
+            <div className="flex gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-400/70" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/70" />
             </div>
-            <div className="text-right shrink-0">
-              <span className="text-xs sm:text-sm font-black">{s.amount}</span>
-              {s.match && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 + i * 0.1 }} className="text-[10px] text-yellow-brand font-bold mt-0.5">✦ Mos</motion.div>}
-            </div>
+            <span className="ml-3 text-xs text-muted-foreground font-medium tracking-wide">edupath.uz / onboarding</span>
           </div>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
 
-function NotebookScene() {
-  const essays = [
-    { title: "Why I want to study CS at MIT", preview: "Technology has always been my passion...", date: "Mar 5" },
-    { title: "Leadership experience essay", preview: "As the president of our debate club...", date: "Mar 2" },
-  ];
-  return (
-    <div className="space-y-3">
-      {essays.map((e, i) => (
-        <motion.div key={e.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.12 }} className="p-2.5 border-2 border-foreground/10">
-          <div className="flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-bold truncate">{e.title}</span>
-            <span className="text-[10px] text-muted-foreground shrink-0">{e.date}</span>
-          </div>
-          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 truncate">{e.preview}</p>
-        </motion.div>
-      ))}
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="flex justify-center">
-        <div className="px-3 py-1.5 bg-pink-brand/10 border-2 border-pink-brand text-pink-brand text-xs font-bold uppercase flex items-center gap-1.5">
-          ✨ AI Tahlil
-        </div>
-      </motion.div>
-    </div>
-  );
-}
+          <Stepper step={step} />
 
-function CoursesScene() {
-  const courses = [
-    { title: "SAT Math — Algebra", progress: 100, lessons: 12 },
-    { title: "SAT Reading — Evidence", progress: 60, lessons: 8 },
-    { title: "IELTS Writing — Task 2", progress: 25, lessons: 10 },
-  ];
-  return (
-    <div className="space-y-3">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative bg-foreground aspect-video flex items-center justify-center">
-        <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ delay: 0.4, duration: 0.4 }} className="w-10 h-10 sm:w-12 sm:h-12 bg-accent/80 backdrop-blur-sm flex items-center justify-center">
-          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-white border-b-[6px] border-b-transparent ml-0.5" />
-        </motion.div>
-        <div className="absolute bottom-1.5 left-2 right-2">
-          <div className="h-1 bg-background/20"><motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: "45%" }} transition={{ delay: 0.6, duration: 1 }} /></div>
-        </div>
-      </motion.div>
-      {courses.map((c, i) => (
-        <motion.div key={c.title} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 + i * 0.12 }} className="flex items-center gap-2.5">
-          <div className={cn("w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center shrink-0 text-[10px] font-black", c.progress === 100 ? "bg-accent text-white" : "bg-secondary")}>{c.progress === 100 ? "✓" : i + 1}</div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] sm:text-sm font-bold truncate">{c.title}</p>
-              <span className="text-[9px] text-muted-foreground shrink-0 ml-1">{c.lessons} dars</span>
-            </div>
-            <div className="h-1 sm:h-1.5 bg-secondary mt-1"><motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${c.progress}%` }} transition={{ delay: 0.7 + i * 0.12, duration: 0.6 }} /></div>
-          </div>
-          <span className="text-[10px] text-muted-foreground font-bold shrink-0">{c.progress}%</span>
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-function DoskaScene() {
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    const timers = [
-      setTimeout(() => setStep(1), 400),
-      setTimeout(() => setStep(2), 1200),
-      setTimeout(() => setStep(3), 2000),
-      setTimeout(() => setStep(4), 2800),
-    ];
-    return () => timers.forEach(clearTimeout);
-  }, []);
-
-  // Animated drawing path
-  const drawPath = "M 20 60 Q 40 20 60 50 Q 80 80 100 40 Q 120 10 140 45 Q 160 70 180 30";
-
-  return (
-    <div className="space-y-3">
-      {/* Canvas area */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="relative bg-secondary/30 border-2 border-foreground/10 rounded-sm overflow-hidden"
-        style={{ height: 140 }}
-      >
-        {/* Grid dots */}
-        <svg className="absolute inset-0 w-full h-full opacity-20">
-          {Array.from({ length: 8 }).map((_, row) =>
-            Array.from({ length: 12 }).map((_, col) => (
-              <circle key={`${row}-${col}`} cx={col * 20 + 10} cy={row * 20 + 10} r="1" fill="currentColor" />
-            ))
-          )}
-        </svg>
-
-        {/* Animated drawing stroke */}
-        {step >= 1 && (
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 200 100" preserveAspectRatio="none">
-            <motion.path
-              d={drawPath}
-              fill="none"
-              stroke="hsl(var(--accent))"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </svg>
-        )}
-
-        {/* Pen cursor */}
-        {step >= 1 && step < 2 && (
-          <motion.div
-            className="absolute"
-            initial={{ left: "10%", top: "60%" }}
-            animate={{ left: "85%", top: "30%" }}
-            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          <button
+            onClick={reset}
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            <Pen className="w-4 h-4 text-accent -rotate-45" />
-          </motion.div>
-        )}
+            <RotateCcw className="w-3.5 h-3.5" />
+            Boshidan
+          </button>
+        </div>
 
-        {/* YouTube widget */}
-        {step >= 2 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", damping: 15 }}
-            className="absolute top-2 right-2 w-24 sm:w-28 bg-card border-2 border-foreground/20 shadow-sm"
-          >
-            <div className="bg-foreground aspect-video flex items-center justify-center">
-              <Youtube className="w-4 h-4 text-background" />
-            </div>
-            <div className="px-1.5 py-1">
-              <div className="text-[8px] font-bold truncate">SAT Math Tips</div>
-            </div>
-          </motion.div>
-        )}
+        {/* Body */}
+        <div className="relative min-h-[440px] sm:min-h-[480px] p-6 sm:p-10">
+          {/* ambient orb */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              background: "radial-gradient(ellipse 60% 50% at 50% 0%, hsl(var(--primary) / 0.10), transparent 70%)",
+            }}
+          />
 
-        {/* Sticky note */}
-        {step >= 3 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            transition={{ type: "spring", damping: 12 }}
-            className="absolute bottom-2 left-2 w-20 sm:w-24 bg-yellow-brand/20 border-2 border-yellow-brand/40 p-1.5"
-          >
-            <div className="text-[8px] font-bold text-foreground">📝 Formulalar</div>
-            <div className="text-[7px] text-muted-foreground mt-0.5">a² + b² = c²</div>
-          </motion.div>
-        )}
-      </motion.div>
-
-      {/* Toolbar */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="flex items-center gap-1.5"
-      >
-        {[
-          { icon: Pen, label: "Chizish", active: step >= 1 },
-          { icon: Youtube, label: "YouTube", active: step >= 2 },
-          { icon: StickyNote, label: "Stiker", active: step >= 3 },
-          { icon: FileText, label: "Eslatma", active: false },
-        ].map((tool, i) => (
-          <motion.div
-            key={tool.label}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 + i * 0.08 }}
-            className={cn(
-              "flex items-center gap-1.5 px-2 py-1.5 border-2 text-[10px] font-bold transition-colors",
-              tool.active ? "border-foreground bg-foreground text-background" : "border-foreground/10"
+          <AnimatePresence mode="wait">
+            {step === 0 && (
+              <StepFrame key="profile" title="Profilingizni tanlang" subtitle="Sizga moslashtirilgan reja yaratish uchun.">
+                <div className="grid sm:grid-cols-2 gap-6">
+                  <SelectGroup label="Sinf" options={GRADES as readonly string[]} value={grade} onChange={setGrade} />
+                  <SelectGroup label="Maqsadli mintaqa" options={GOALS as readonly string[]} value={goal} onChange={setGoal} />
+                </div>
+              </StepFrame>
             )}
-          >
-            <tool.icon className="w-3 h-3" />
-            <span className="hidden sm:inline">{tool.label}</span>
-          </motion.div>
-        ))}
-      </motion.div>
 
-      {/* Pages */}
-      {step >= 4 && (
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-2"
-        >
-          <span className="text-[10px] font-bold uppercase text-muted-foreground">Sahifalar:</span>
-          {[1, 2, 3].map((p, i) => (
-            <motion.div
-              key={p}
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: i * 0.1, type: "spring", damping: 12 }}
-              className={cn(
-                "w-6 h-6 flex items-center justify-center text-[10px] font-black border-2",
-                p === 1 ? "border-blue-brand bg-blue-brand text-white" : "border-foreground/10"
-              )}
+            {step === 1 && (
+              <StepFrame key="tests" title="Qaysi imtihonlarga tayyorlanasiz?" subtitle="Bittadan ko'pini tanlashingiz mumkin.">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  {TESTS.map(t => {
+                    const active = tests.includes(t.id);
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => toggleTest(t.id)}
+                        className={cn(
+                          "group relative text-left rounded-2xl border p-4 sm:p-5 transition-all bg-gradient-to-br",
+                          t.tone,
+                          active
+                            ? `border-transparent ring-2 ${t.ring} shadow-lg`
+                            : "border-border/60 hover:border-foreground/20"
+                        )}
+                      >
+                        <div className="flex items-start justify-between">
+                          <span className="text-2xl">{t.icon}</span>
+                          <span
+                            className={cn(
+                              "w-5 h-5 rounded-full flex items-center justify-center transition-all",
+                              active ? "bg-foreground text-background scale-100" : "bg-foreground/5 scale-90"
+                            )}
+                          >
+                            {active && <Check className="w-3 h-3" strokeWidth={3} />}
+                          </span>
+                        </div>
+                        <div className="mt-3 font-semibold text-foreground">{t.label}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{t.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </StepFrame>
+            )}
+
+            {step === 2 && (
+              <StepFrame key="loading" title="Tahlil qilinmoqda" subtitle="AI sizga mos kontentni tanlab bermoqda...">
+                <LoadingPanel />
+              </StepFrame>
+            )}
+
+            {step === 3 && (
+              <StepFrame key="result" title="Sizga mos reja tayyor" subtitle={`${grade} · ${goal} · ${tests.length} ta imtihon`}>
+                <ResultPanel tests={tests} />
+              </StepFrame>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Footer / nav */}
+        {step !== 2 && (
+          <div className="flex items-center justify-between gap-3 px-6 sm:px-10 py-5 border-t border-border/50 bg-background/40">
+            <button
+              onClick={() => setStep(s => (s > 0 ? ((s - 1) as 0 | 1 | 2 | 3) : s))}
+              disabled={step === 0}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:hover:text-muted-foreground transition-colors"
             >
-              {p}
-            </motion.div>
-          ))}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-[10px] text-muted-foreground"
-          >
-            + yangi sahifa
-          </motion.div>
-        </motion.div>
-      )}
+              <ArrowLeft className="w-4 h-4" />
+              Orqaga
+            </button>
+
+            {step < 2 ? (
+              <button
+                onClick={() => {
+                  if (!canNext) return;
+                  if (step === 1) {
+                    setStep(2);
+                    setTimeout(() => setStep(3), 1800);
+                  } else {
+                    setStep((step + 1) as 0 | 1 | 2 | 3);
+                  }
+                }}
+                disabled={!canNext}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all",
+                  canNext
+                    ? "bg-foreground text-background hover:opacity-90 shadow-md"
+                    : "bg-foreground/10 text-muted-foreground cursor-not-allowed"
+                )}
+              >
+                {step === 1 ? "Tavsiyalarni olish" : "Davom etish"}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                onClick={reset}
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium bg-foreground text-background hover:opacity-90 shadow-md transition-all"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Qayta sinash
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
-}
-
-const sceneComponents: Record<string, () => JSX.Element> = {
-  "dashboard": DashboardScene, "courses": CoursesScene, "doska": DoskaScene, "ai-tutor": AITutorScene, "mock-test": MockTestScene,
-  "universities": UniversitiesScene, "scholarships": ScholarshipsScene,
-  "notebook": NotebookScene,
 };
 
-/* ══════════════════════════════════════════════
-   PRODUCT DEMO — Bauhaus style, embeddable
-   ══════════════════════════════════════════════ */
-export function ProductDemo() {
-  const containerRef = useRef(null);
-  const isInView = useInView(containerRef, { once: true, margin: "-40px" });
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [progress, setProgress] = useState(0);
+export default ProductDemo;
 
-  const goTo = useCallback((index: number) => { setActiveIndex(index); setProgress(0); }, []);
-  const goNext = useCallback(() => { setActiveIndex(prev => (prev + 1) % scenes.length); setProgress(0); }, []);
-  const goPrev = useCallback(() => { setActiveIndex(prev => (prev - 1 + scenes.length) % scenes.length); setProgress(0); }, []);
+/* ─────────────  SUBCOMPONENTS  ───────────── */
 
-  useEffect(() => {
-    if (!isPlaying || !isInView) return;
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) { goNext(); return 0; }
-        return prev + (100 / (SCENE_DURATION / 50));
-      });
-    }, 50);
-    return () => clearInterval(interval);
-  }, [isPlaying, isInView, goNext]);
+function Stepper({ step }: { step: number }) {
+  const labels = ["Profil", "Imtihonlar", "Reja"];
+  const current = step === 3 ? 2 : step;
+  return (
+    <div className="hidden sm:flex items-center gap-2">
+      {labels.map((l, i) => (
+        <div key={l} className="flex items-center gap-2">
+          <div
+            className={cn(
+              "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+              i === current
+                ? "bg-foreground text-background"
+                : i < current
+                ? "bg-foreground/10 text-foreground"
+                : "text-muted-foreground"
+            )}
+          >
+            <span
+              className={cn(
+                "w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px]",
+                i < current ? "bg-foreground/20" : i === current ? "bg-background/20" : "bg-foreground/5"
+              )}
+            >
+              {i < current ? <Check className="w-2.5 h-2.5" strokeWidth={3} /> : i + 1}
+            </span>
+            {l}
+          </div>
+          {i < labels.length - 1 && <ChevronRight className="w-3 h-3 text-muted-foreground/50" />}
+        </div>
+      ))}
+    </div>
+  );
+}
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
-    if (info.offset.x < -50) goNext();
-    else if (info.offset.x > 50) goPrev();
-  }, [goNext, goPrev]);
+function StepFrame({
+  title, subtitle, children,
+}: { title: string; subtitle: string; children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="relative"
+    >
+      <div className="mb-6 sm:mb-8">
+        <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">{title}</h3>
+        <p className="mt-1.5 text-sm sm:text-base text-muted-foreground">{subtitle}</p>
+      </div>
+      {children}
+    </motion.div>
+  );
+}
 
-  const activeScene = scenes[activeIndex];
-  const SceneComponent = sceneComponents[activeScene.id];
+function SelectGroup({
+  label, options, value, onChange,
+}: { label: string; options: readonly string[]; value: string | null; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2.5">{label}</div>
+      <div className="flex flex-wrap gap-2">
+        {options.map(opt => {
+          const active = value === opt;
+          return (
+            <button
+              key={opt}
+              onClick={() => onChange(opt)}
+              className={cn(
+                "rounded-full px-4 py-2 text-sm font-medium transition-all border",
+                active
+                  ? "bg-foreground text-background border-foreground shadow-md"
+                  : "bg-background/50 text-foreground border-border/60 hover:border-foreground/30"
+              )}
+            >
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function LoadingPanel() {
+  const tasks = [
+    { icon: User,  label: "Profil tahlil qilinmoqda" },
+    { icon: Brain, label: "AI tavsiyalar tayyorlanmoqda" },
+    { icon: Calendar, label: "Reja tuzilmoqda" },
+  ];
+  return (
+    <div className="flex flex-col items-center justify-center py-8 gap-6">
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+        className="w-14 h-14 rounded-full border-2 border-border border-t-foreground"
+      />
+      <div className="space-y-2.5 w-full max-w-sm">
+        {tasks.map((t, i) => (
+          <motion.div
+            key={t.label}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: i * 0.4 }}
+            className="flex items-center gap-3 rounded-xl bg-background/60 border border-border/50 px-4 py-2.5"
+          >
+            <t.icon className="w-4 h-4 text-primary" />
+            <span className="text-sm text-foreground">{t.label}</span>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: i * 0.4 + 0.5 }}
+              className="ml-auto"
+            >
+              <Check className="w-4 h-4 text-emerald-500" strokeWidth={3} />
+            </motion.div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ResultPanel({ tests }: { tests: TestId[] }) {
+  const recs = useMemo(() => {
+    const map: Record<TestId, { title: string; items: string[]; icon: any; tone: string; iconColor: string }> = {
+      sat:   { title: "SAT tayyorgarlik",   items: ["Math: Algebra & Functions", "Reading: Evidence-based", "2 ta mock test/hafta"], icon: Target, tone: "bg-sky-500/10 ring-sky-500/20", iconColor: "text-sky-500" },
+      ielts: { title: "IELTS tayyorgarlik", items: ["Speaking partner sessiyalari", "Writing Task 1 & 2 mashqlari", "Cambridge 14–18 testlari"], icon: BookOpen, tone: "bg-violet-500/10 ring-violet-500/20", iconColor: "text-violet-500" },
+      ap:    { title: "AP fanlari",         items: ["Tanlangan fanlar bo'yicha rejasi", "AP Classroom integratsiya", "FRQ va MCQ amaliyot"], icon: GraduationCap, tone: "bg-amber-500/10 ring-amber-500/20", iconColor: "text-amber-500" },
+      dtm:   { title: "DTM tayyorgarlik",   items: ["Blok testlari va variantlar", "Fanlar bo'yicha tahlil", "Vaqt boshqaruvi mashqlari"], icon: Trophy, tone: "bg-emerald-500/10 ring-emerald-500/20", iconColor: "text-emerald-500" },
+    };
+    return tests.map(t => map[t]);
+  }, [tests]);
 
   return (
-    <div ref={containerRef} className="w-full">
-      <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.97 }}
-        animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-        transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="border-2 border-foreground bg-card overflow-hidden shadow-brutal">
-          {/* Top bar */}
-          <div className="flex items-center justify-between px-3 sm:px-5 py-2.5 sm:py-3 border-b-2 border-foreground bg-secondary/50">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className={cn("w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center transition-colors duration-300", activeScene.color)}>
-                <activeScene.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-              </div>
-              <span className="font-bold text-xs sm:text-sm uppercase tracking-wide">{activeScene.label}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <button onClick={goPrev} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors touch-target">
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button onClick={() => setIsPlaying(!isPlaying)} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors touch-target">
-                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              </button>
-              <button onClick={goNext} className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors touch-target">
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+    <div className="space-y-3">
+      {recs.map((r, i) => (
+        <motion.div
+          key={r.title}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.08 }}
+          className="rounded-2xl border border-border/60 bg-background/50 backdrop-blur p-4 sm:p-5 flex items-start gap-4"
+        >
+          <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center ring-1 ring-inset shrink-0", r.tone)}>
+            <r.icon className={cn("w-5 h-5", r.iconColor)} />
           </div>
-
-          {/* Multi-segment progress */}
-          <div className="flex h-1 bg-secondary">
-            {scenes.map((s, i) => (
-              <div key={s.id} className="flex-1 relative">
-                <div className={cn(
-                  "absolute inset-0 transition-all duration-150",
-                  i < activeIndex ? s.color : i === activeIndex ? s.color : "bg-transparent"
-                )} style={i === activeIndex ? { width: `${progress}%` } : i < activeIndex ? { width: '100%' } : { width: '0%' }} />
-                {i < scenes.length - 1 && <div className="absolute right-0 top-0 bottom-0 w-px bg-background/30 z-10" />}
-              </div>
-            ))}
-          </div>
-
-          {/* Scene content */}
-          <motion.div
-            className="p-4 sm:p-6 md:p-8 min-h-[280px] sm:min-h-[340px] md:min-h-[380px] flex flex-col overflow-hidden touch-pan-y"
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.15}
-            onDragEnd={handleDragEnd}
-          >
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={activeScene.id + "-desc"}
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: 0.25 }}
-                className="text-[10px] sm:text-xs text-muted-foreground mb-3 sm:mb-4 uppercase tracking-wide font-bold"
-              >
-                {activeScene.description}
-              </motion.p>
-            </AnimatePresence>
-            <div className="flex-1">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeScene.id}
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -30 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <SceneComponent />
-                </motion.div>
-              </AnimatePresence>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h4 className="font-semibold text-foreground">{r.title}</h4>
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-primary bg-primary/10 ring-1 ring-primary/20 rounded-full px-2 py-0.5">
+                <Sparkles className="w-2.5 h-2.5" /> AI
+              </span>
             </div>
-          </motion.div>
-        </div>
-      </motion.div>
-
+            <ul className="mt-2 space-y-1">
+              {r.items.map(it => (
+                <li key={it} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" strokeWidth={3} />
+                  {it}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </motion.div>
+      ))}
     </div>
   );
 }
