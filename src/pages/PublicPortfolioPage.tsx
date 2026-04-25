@@ -8,8 +8,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { ExternalLink, Github, Linkedin, Send, Globe, Mail, MapPin, GraduationCap, Award, Briefcase, Sparkles, Loader2, ArrowLeft } from "lucide-react";
+import { ExternalLink, Github, Linkedin, Send, Globe, Mail, MapPin, GraduationCap, Award, Briefcase, Sparkles, Loader2, ArrowLeft, Copy, Check } from "lucide-react";
 import { motion } from "framer-motion";
+import { useState } from "react";
+import { toast } from "sonner";
+import { getPublicUrl } from "@/lib/publicUrl";
 
 export default function PublicPortfolioPage() {
   const { username } = useParams<{ username: string }>();
