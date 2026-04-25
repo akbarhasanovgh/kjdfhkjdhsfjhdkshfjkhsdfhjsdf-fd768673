@@ -203,8 +203,7 @@ serve(async (req) => {
     const structure = pick(STRUCTURE_VARIANTS);
     const tierBlock = buildTierBlock(tier, universityName);
 
-    // Tier-aware token budget
-    const maxTokens = tier === "free" ? 600 : tier === "premium" ? 2000 : 1400;
+    // No max token cap — let model finish complete sentences. Length is enforced via prompt only.
 
     const systemPrompt = `Sen EduPath AI Maslahatchi — universitetga kirish, grant topish va faoliyatlar bo'yicha yuqori darajali mutaxassissan.
 
@@ -232,7 +231,6 @@ ${profileContext}`;
           ...truncatedMessages,
         ],
         stream: true,
-        max_completion_tokens: maxTokens,
       }),
     });
 
