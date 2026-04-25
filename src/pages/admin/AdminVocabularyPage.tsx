@@ -627,19 +627,18 @@ function WordDialog({
     order_index: initial?.order_index ?? 0,
   }));
 
-  useMemo(() => {
-    if (open) {
-      setForm({
-        word: initial?.word ?? "",
-        definition: initial?.definition ?? "",
-        uzbek_translation: initial?.uzbek_translation ?? "",
-        example_sentence: initial?.example_sentence ?? "",
-        part_of_speech: initial?.part_of_speech ?? "",
-        pronunciation: initial?.pronunciation ?? "",
-        difficulty: initial?.difficulty ?? "medium",
-        order_index: initial?.order_index ?? 0,
-      });
-    }
+  useEffect(() => {
+    if (!open) return;
+    setForm({
+      word: initial?.word ?? "",
+      definition: initial?.definition ?? "",
+      uzbek_translation: initial?.uzbek_translation ?? "",
+      example_sentence: initial?.example_sentence ?? "",
+      part_of_speech: initial?.part_of_speech ?? "",
+      pronunciation: initial?.pronunciation ?? "",
+      difficulty: initial?.difficulty ?? "medium",
+      order_index: initial?.order_index ?? 0,
+    });
   }, [open, initial]);
 
   return (
