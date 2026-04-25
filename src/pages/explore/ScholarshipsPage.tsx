@@ -99,7 +99,9 @@ ENGAGEMENT RULES:
     navigate("/advisor", { 
       state: { 
         initialMessage: userMessage,
-        hiddenContext 
+        hiddenContext,
+        topicName: scholarship.name,
+        topicType: "scholarship",
       } 
     });
   };
