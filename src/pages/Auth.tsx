@@ -430,7 +430,11 @@ export default function AuthPage() {
 
                 {/* Telegram login */}
                 <div className="flex justify-center">
-                  <TelegramLoginButton referralCode={referralCode || undefined} />
+                  <TelegramLoginButton
+                    referralCode={referralCode || undefined}
+                    disabled={isSignUp && !agreedToTerms}
+                    disabledReason={t("auth.agreeRequired")}
+                  />
                 </div>
 
                 {/* Mode toggle */}

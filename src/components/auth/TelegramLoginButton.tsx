@@ -24,15 +24,29 @@ const BOT_USERNAME = "edupath_authbot";
 
 interface Props {
   referralCode?: string;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
-export function TelegramLoginButton({ referralCode }: Props) {
+export function TelegramLoginButton({ referralCode, disabled = false, disabledReason }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [verifying, setVerifying] = useState(false);
 
+  // Keep latest disabled flag accessible inside the auth callback without re-injecting the widget
+  const disabledRef = useRef(disabled);
+  const disabledReasonRef = useRef(disabledReason);
+  useEffect(() => {
+    disabledRef.current = disabled;
+    disabledReasonRef.current = disabledReason;
+  }, [disabled, disabledReason]);
+
   useEffect(() => {
     window.onTelegramAuth = async (user: TelegramUser) => {
+      if (disabledRef.current) {
+        toast.error(disabledReasonRef.current || "Davom etish uchun shartlarga rozilik bering");
+        return;
+      }
       setVerifying(true);
       try {
         const { data, error } = await supabase.functions.invoke("telegram-auth", {
@@ -101,7 +115,27 @@ export function TelegramLoginButton({ referralCode }: Props) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div ref={containerRef} className="flex justify-center min-h-[40px]" />
+      <div
+        className="relative"
+        onClickCapture={(e) => {
+          if (disabled) {
+            e.preventDefault();
+            e.stopPropagation();
+            toast.error(disabledReason || "Davom etish uchun shartlarga rozilik bering");
+          }
+        }}
+      >
+        <div
+          ref={containerRef}
+          className={`flex justify-center min-h-[40px] transition-opacity ${
+            disabled ? "opacity-50 pointer-events-none select-none" : ""
+          }`}
+          aria-disabled={disabled}
+        />
+        {disabled && (
+          <div className="absolute inset-0 cursor-not-allowed" aria-hidden="true" />
+        )}
+      </div>
       {verifying && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
