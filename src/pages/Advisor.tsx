@@ -118,12 +118,14 @@ const STARTER_TEMPLATES: Record<"uz" | "en", StarterTemplate[]> = {
     { text: "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",   icon: Award,         color: "text-amber-500", bg: "bg-amber-500/10" },
     { text: "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati", icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
     { text: "Common App essay mavzusi tanlashda yordam berasanmi?",     icon: PenSquare,     color: "text-rose-500", bg: "bg-rose-500/10" },
+    { text: "/wiki Qora tuynuk",                                         icon: BookOpen,      color: "text-violet-500", bg: "bg-violet-500/10" },
   ],
   en: [
     { text: "Build me a step-by-step roadmap to get into MIT",          icon: GraduationCap, color: "text-blue-500", bg: "bg-blue-500/10" },
     { text: "3-month plan to score 1500+ on the SAT",                   icon: Award,         color: "text-amber-500", bg: "bg-amber-500/10" },
     { text: "Strong extracurricular ideas for a Computer Science applicant", icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
     { text: "Help me pick a Common App essay topic",                    icon: PenSquare,     color: "text-rose-500", bg: "bg-rose-500/10" },
+    { text: "/wiki Black hole",                                          icon: BookOpen,      color: "text-violet-500", bg: "bg-violet-500/10" },
   ],
 };
 
