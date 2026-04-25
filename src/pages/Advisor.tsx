@@ -223,193 +223,160 @@ export default function Advisor() {
 
   return (
     <SidebarLayout>
-      <div className="h-full flex flex-col bg-background relative overflow-hidden">
-        {/* ───────────────── Subtle aurora backdrop (Grok-style) ───────────────── */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.5 }}
-            className="absolute -top-40 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] rounded-full blur-[140px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(var(--accent) / 0.10), transparent 70%)",
-              animation: "advisor-float-1 20s ease-in-out infinite",
-            }}
-          />
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.5, delay: 0.3 }}
-            className="absolute -bottom-40 right-0 w-[36rem] h-[36rem] rounded-full blur-[140px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(199 89% 48% / 0.08), transparent 70%)",
-              animation: "advisor-float-2 24s ease-in-out infinite",
-            }}
-          />
-          <style>{`
-            @keyframes advisor-float-1 {
-              0%, 100% { transform: translate(-50%, 0) scale(1); }
-              50% { transform: translate(-50%, 30px) scale(1.05); }
-            }
-            @keyframes advisor-float-2 {
-              0%, 100% { transform: translate(0, 0) scale(1); }
-              50% { transform: translate(-30px, -20px) scale(1.06); }
-            }
-          `}</style>
-        </div>
-
-        {/* ───────────────── Main column ───────────────── */}
-        <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-3 min-h-0">
+      {/*
+        Layout philosophy:
+        - The page itself NEVER scrolls. Height is locked to the parent.
+        - Only the chat transcript scrolls — internally — once a conversation exists.
+        - Empty state: composer is part of the centered hero (logo · question · input).
+        - Active state: composer is pinned to the bottom; transcript fills above it.
+        - No decorative motion. One quiet entrance fade. Nothing else moves.
+      */}
+      <div className="h-full flex flex-col bg-background overflow-hidden">
+        <div className="flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
-            // ═══════════════ EMPTY STATE — Grok-style minimal hero ═══════════════
-            <div className="flex-1 flex flex-col items-center justify-center min-h-0">
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full max-w-xl flex flex-col items-center"
-              >
-                {/* Logo with subtle halo */}
-                <div className="relative mb-6 sm:mb-7">
-                  <div className="absolute inset-0 rounded-full bg-accent/15 blur-2xl scale-125" />
-                  <motion.img
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.8, ease: [0.175, 0.885, 0.32, 1.275] }}
-                    src={edupathLogo}
-                    alt="AI Ustoz"
-                    className="relative w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
-                  />
-                </div>
+            // ═══════════════ EMPTY STATE — calm, centered ═══════════════
+            <div className="flex-1 flex flex-col items-center justify-center min-h-0 pb-8">
+              <div className="w-full max-w-2xl flex flex-col items-center animate-fade-in">
+                {/* Wordmark */}
+                <img
+                  src={edupathLogo}
+                  alt="EduPath"
+                  className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95"
+                />
 
-                {/* Headline */}
-                <motion.h1
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] text-foreground text-center leading-tight"
-                >
+                {/* The single question */}
+                <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-foreground text-center leading-[1.1]">
                   Bugun nimani o'rganamiz?
-                </motion.h1>
-                <motion.p
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.25, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-2 text-[13px] sm:text-sm text-muted-foreground tracking-tight text-center max-w-md"
-                >
+                </h1>
+                <p className="mt-3 text-sm text-muted-foreground tracking-tight text-center max-w-md">
                   SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz
-                </motion.p>
-              </motion.div>
+                </p>
+
+                {/* Composer — sits with the hero */}
+                <div className="w-full mt-9 sm:mt-10">
+                  {user && !canPerformAction("ai_requests") ? (
+                    <LockedComposer t={t} />
+                  ) : (
+                    <Composer
+                      input={input}
+                      setInput={setInput}
+                      onSubmit={handleSubmit}
+                      isLoading={isLoading}
+                      placeholder="Bir narsa so'rang…"
+                    />
+                  )}
+                  <p className="text-[11px] text-muted-foreground/70 text-center mt-3 tracking-tight">
+                    AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
+                  </p>
+                </div>
+              </div>
             </div>
           ) : (
-            // ═══════════════ CHAT TRANSCRIPT ═══════════════
-            <div className="flex-1 overflow-y-auto scrollbar-thin space-y-4 mb-3 pr-2 -mr-2 min-h-0">
-              {messages.map((msg, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn(
-                    "relative group flex",
-                    msg.role === "user" ? "justify-end" : "justify-start"
-                  )}
-                >
-                  <div className={cn("max-w-[85%] sm:max-w-[80%]", msg.role === "user" ? "ml-8" : "mr-8")}>
-                    {/* Sender chip for assistant */}
-                    {msg.role === "assistant" && (
-                      <div className="flex items-center gap-2 mb-1.5 px-1">
-                        <div className="w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center">
-                          <Bot className="w-3 h-3" strokeWidth={2.4} />
-                        </div>
-                        <span className="text-xs font-medium text-muted-foreground tracking-tight">AI Ustoz</span>
-                      </div>
+            // ═══════════════ ACTIVE STATE — transcript + pinned composer ═══════════════
+            <>
+              {/* Transcript — the only scroll surface on this page */}
+              <div className="flex-1 overflow-y-auto scrollbar-thin space-y-5 pt-6 pb-4 -mx-1 px-1 min-h-0">
+                {messages.map((msg, i) => (
+                  <div
+                    key={i}
+                    className={cn(
+                      "flex animate-fade-in",
+                      msg.role === "user" ? "justify-end" : "justify-start"
                     )}
+                  >
+                    <div className={cn("max-w-[85%] sm:max-w-[78%]", msg.role === "user" ? "ml-10" : "mr-10")}>
+                      {/* Sender label for assistant */}
+                      {msg.role === "assistant" && (
+                        <div className="flex items-center gap-2 mb-2 px-1">
+                          <div className="w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center">
+                            <Bot className="w-3 h-3" strokeWidth={2.4} />
+                          </div>
+                          <span className="text-xs font-medium text-muted-foreground tracking-tight">
+                            AI Ustoz
+                          </span>
+                        </div>
+                      )}
 
-                    {/* Related image gallery — shown above the FIRST assistant message */}
-                    {msg.role === "assistant" &&
-                      topicImages &&
-                      i === messages.findIndex((m) => m.role === "assistant") && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                          className="mb-3 rounded-3xl overflow-hidden border border-border/50 bg-card"
+                      {/* Optional related-topic gallery above first assistant turn */}
+                      {msg.role === "assistant" &&
+                        topicImages &&
+                        i === messages.findIndex((m) => m.role === "assistant") && (
+                          <div className="mb-3 rounded-2xl overflow-hidden border border-border/60 bg-card">
+                            <div className="grid grid-cols-2 gap-1 p-1">
+                              {topicImages.images.slice(0, 4).map((src, idx) => (
+                                <div
+                                  key={src}
+                                  className={cn(
+                                    "relative overflow-hidden rounded-xl bg-secondary/50",
+                                    idx === 0 && topicImages.images.length >= 3
+                                      ? "col-span-2 aspect-[16/9]"
+                                      : "aspect-square"
+                                  )}
+                                >
+                                  <img
+                                    src={src}
+                                    alt={`${topicImages.name} ${idx === 0 ? "main" : "photo"}`}
+                                    loading="lazy"
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                    onError={(e) => {
+                                      (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                                    }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                            <div className="px-4 py-2.5 border-t border-border/50 flex items-center gap-2">
+                              {(() => {
+                                const Icon =
+                                  topicImages.type === "university"
+                                    ? GraduationCap
+                                    : topicImages.type === "scholarship"
+                                    ? Award
+                                    : Activity;
+                                return (
+                                  <Icon
+                                    className="h-3.5 w-3.5 text-muted-foreground shrink-0"
+                                    strokeWidth={2.2}
+                                  />
+                                );
+                              })()}
+                              <span className="text-xs font-medium text-foreground tracking-tight truncate">
+                                {topicImages.name}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                      {/* Message bubble */}
+                      <div
+                        className={cn(
+                          "rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 border",
+                          msg.role === "user"
+                            ? "bg-foreground text-background border-foreground"
+                            : "bg-card text-foreground border-border/60"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "whitespace-pre-wrap text-sm leading-relaxed break-words",
+                            msg.role === "user" ? "text-background" : "text-foreground"
+                          )}
                         >
-                          <div className="grid grid-cols-2 gap-1 sm:gap-1.5 p-1.5">
-                            {topicImages.images.slice(0, 4).map((src, idx) => (
-                              <div
-                                key={src}
-                                className={cn(
-                                  "relative overflow-hidden rounded-2xl bg-secondary/50",
-                                  idx === 0 && topicImages.images.length >= 3 ? "col-span-2 aspect-[16/9]" : "aspect-square"
-                                )}
-                              >
-                                <img
-                                  src={src}
-                                  alt={`${topicImages.name} ${idx === 0 ? "main" : "photo"}`}
-                                  loading="lazy"
-                                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                                  onError={(e) => {
-                                    (e.currentTarget.parentElement as HTMLElement).style.display = "none";
-                                  }}
-                                />
-                              </div>
-                            ))}
-                          </div>
-                          <div className="px-4 py-2.5 border-t border-border/40 flex items-center gap-2">
-                            {(() => {
-                              const Icon =
-                                topicImages.type === "university" ? GraduationCap :
-                                topicImages.type === "scholarship" ? Award : Activity;
-                              return <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={2.2} />;
-                            })()}
-                            <span className="text-xs font-medium text-foreground tracking-tight truncate">
-                              {topicImages.name}
-                            </span>
-                            <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
-                              {topicImages.type === "university" ? "campus" :
-                               topicImages.type === "scholarship" ? "grant" : "faoliyat"}
-                            </span>
-                          </div>
-                        </motion.div>
-                      )}
-
-                    <div
-                      className={cn(
-                        "rounded-3xl px-4 py-3 sm:px-5 sm:py-4 border transition-all",
-                        msg.role === "user"
-                          ? "bg-foreground text-background border-foreground rounded-tr-md shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.35)]"
-                          : "bg-card/80 backdrop-blur-xl border-border/50 rounded-tl-md shadow-[0_4px_20px_-8px_hsl(var(--foreground)/0.08)]"
-                      )}
-                    >
-                      <div className={cn(
-                        "whitespace-pre-wrap text-sm leading-relaxed break-words",
-                        msg.role === "user" ? "text-background" : "text-foreground"
-                      )}>
-                        {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+                          {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Upgrade CTA below first assistant message for free users */}
-                    {msg.role === "assistant" &&
-                      tier === "free" &&
-                      !isLoading &&
-                      msg.content.length > 100 &&
-                      i === messages.findIndex((m) => m.role === "assistant") && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.2 }}
-                          className="mt-3"
-                        >
+                      {/* Free-tier upgrade nudge under first assistant turn */}
+                      {msg.role === "assistant" &&
+                        tier === "free" &&
+                        !isLoading &&
+                        msg.content.length > 100 &&
+                        i === messages.findIndex((m) => m.role === "assistant") && (
                           <Link
                             to="/pricing"
-                            className="group flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-br from-accent/10 via-card to-card border border-accent/20 hover:border-accent/40 hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.4)] transition-all"
+                            className="mt-3 flex items-center gap-3 p-3.5 rounded-2xl bg-card border border-border/60 hover:border-foreground/30 transition-colors"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-accent/70 text-accent-foreground flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-foreground text-background flex items-center justify-center shrink-0">
                               <Crown className="h-4 w-4" strokeWidth={2.4} />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -420,16 +387,18 @@ export default function Advisor() {
                                 Premium — batafsil oy-oylik reja. Elite — eng aniq, ekspert maslahat.
                               </div>
                             </div>
-                            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" strokeWidth={2.2} />
+                            <ArrowUpRight
+                              className="h-4 w-4 text-muted-foreground shrink-0"
+                              strokeWidth={2.2}
+                            />
                           </Link>
-                        </motion.div>
-                      )}
+                        )}
 
-                    {msg.role === "assistant" && user && msg.content.length > 200 && (
-                      <AnimatePresence>
-                        <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex justify-end">
+                      {/* Save action for long assistant responses */}
+                      {msg.role === "assistant" && user && msg.content.length > 200 && (
+                        <div className="mt-2 flex justify-end">
                           {savedMessages.has(i) ? (
-                            <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-accent/15 text-accent font-medium">
+                            <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-secondary text-foreground font-medium">
                               <Bookmark className="h-3 w-3 fill-current" strokeWidth={2.2} />
                               Saqlandi
                             </div>
@@ -437,102 +406,128 @@ export default function Advisor() {
                             <button
                               onClick={() => handleSaveRoadmap(msg.content, i)}
                               disabled={createNotebook.isPending}
-                              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-card border border-border/50 hover:border-border hover:bg-secondary/60 font-medium tracking-tight text-foreground transition-colors disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/30 font-medium tracking-tight text-foreground transition-colors disabled:opacity-50"
                             >
                               {!isPremium && <Lock className="h-3 w-3" strokeWidth={2.4} />}
                               <Bookmark className="h-3 w-3" strokeWidth={2.2} />
                               {isPremium ? "Saqlash" : "Premium"}
                             </button>
                           )}
-                        </motion.div>
-                      </AnimatePresence>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
-
-              {isLoading && messages[messages.length - 1]?.role === "user" && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex justify-start"
-                >
-                  <div className="max-w-[85%] mr-8">
-                    <div className="flex items-center gap-2 mb-1.5 px-1">
-                      <div className="w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center">
-                        <Bot className="w-3 h-3" strokeWidth={2.4} />
-                      </div>
-                      <span className="text-xs font-medium text-muted-foreground tracking-tight">AI Ustoz</span>
-                    </div>
-                    <div className="rounded-3xl rounded-tl-md px-5 py-4 bg-card/80 backdrop-blur-xl border border-border/50 flex items-center gap-2.5">
-                      <div className="flex gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "0ms" }} />
-                        <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "150ms" }} />
-                        <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "300ms" }} />
-                      </div>
-                      <span className="text-sm font-medium text-muted-foreground">{t("advisor.thinking")}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </motion.div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-          )}
+                ))}
 
-          {/* ───────────────── Composer — perfectly centered ───────────────── */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: isEmpty ? 0.5 : 0, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-2xl mx-auto pb-safe"
-          >
-            {user && !canPerformAction("ai_requests") ? (
-              <div className="rounded-3xl bg-gradient-to-br from-accent/10 via-card/80 to-card/80 backdrop-blur-xl border border-accent/20 p-5 sm:p-6 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-accent/15 flex items-center justify-center mx-auto mb-3">
-                  <Lock className="h-6 w-6 text-accent" strokeWidth={2.2} />
-                </div>
-                <p className="font-semibold tracking-tight mb-1 text-foreground">{t("advisor.monthlyLimitReached")}</p>
-                <p className="text-sm text-muted-foreground mb-4">{t("advisor.usedAllRequests")}</p>
-                <Link
-                  to="/pricing"
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  {t("advisor.upgradeForMore")}
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
-                </Link>
+                {/* Thinking indicator */}
+                {isLoading && messages[messages.length - 1]?.role === "user" && (
+                  <div className="flex justify-start animate-fade-in">
+                    <div className="max-w-[85%] mr-10">
+                      <div className="flex items-center gap-2 mb-2 px-1">
+                        <div className="w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center">
+                          <Bot className="w-3 h-3" strokeWidth={2.4} />
+                        </div>
+                        <span className="text-xs font-medium text-muted-foreground tracking-tight">
+                          AI Ustoz
+                        </span>
+                      </div>
+                      <div className="rounded-2xl px-5 py-3.5 bg-card border border-border/60 inline-flex items-center gap-2.5">
+                        <div className="flex gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                          <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                          <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-bounce" style={{ animationDelay: "300ms" }} />
+                        </div>
+                        <span className="text-sm font-medium text-muted-foreground">
+                          {t("advisor.thinking")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="relative">
-                {/* Soft glow behind input */}
-                <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-accent/20 via-transparent to-accent/10 blur-2xl opacity-60 pointer-events-none" />
-                <div className="relative flex items-center gap-2 p-1.5 rounded-full bg-card/85 backdrop-blur-2xl border border-border/60 shadow-[0_10px_40px_-12px_hsl(var(--foreground)/0.18)] focus-within:border-foreground/30 focus-within:shadow-[0_16px_50px_-12px_hsl(var(--foreground)/0.28)] transition-all duration-300">
-                  <Input
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={isEmpty ? "Bir narsa so'rang..." : t("advisor.placeholder")}
-                    disabled={isLoading}
-                    className="flex-1 h-11 !border-0 !bg-transparent px-4 text-sm font-medium placeholder:text-muted-foreground/50 !shadow-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!outline-none focus-visible:!shadow-none focus-visible:!border-0 hover:!border-0"
+
+              {/* Pinned composer */}
+              <div className="w-full pb-4 pt-2">
+                {user && !canPerformAction("ai_requests") ? (
+                  <LockedComposer t={t} />
+                ) : (
+                  <Composer
+                    input={input}
+                    setInput={setInput}
+                    onSubmit={handleSubmit}
+                    isLoading={isLoading}
+                    placeholder={t("advisor.placeholder")}
                   />
-                  <button
-                    type="submit"
-                    disabled={isLoading || !input.trim()}
-                    className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-[0_6px_18px_-4px_hsl(var(--foreground)/0.4)]"
-                  >
-                    {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
-                    ) : (
-                      <Send className="w-4 h-4 -ml-0.5" strokeWidth={2.2} />
-                    )}
-                  </button>
-                </div>
-                <p className="text-[10px] text-muted-foreground/60 text-center mt-2.5 font-medium tracking-tight">
-                  AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
-                </p>
-              </form>
-            )}
-          </motion.div>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </SidebarLayout>
+  );
+}
+
+// ─────────── Composer (single source of truth) ───────────
+function Composer({
+  input,
+  setInput,
+  onSubmit,
+  isLoading,
+  placeholder,
+}: {
+  input: string;
+  setInput: (v: string) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  isLoading: boolean;
+  placeholder: string;
+}) {
+  return (
+    <form onSubmit={onSubmit} className="w-full">
+      <div className="flex items-center gap-2 p-1.5 rounded-full bg-card border border-border/70 focus-within:border-foreground/40 transition-colors">
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={placeholder}
+          disabled={isLoading}
+          className="flex-1 h-11 !border-0 !bg-transparent px-4 text-[15px] font-normal placeholder:text-muted-foreground/60 !shadow-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!outline-none focus-visible:!shadow-none focus-visible:!border-0"
+        />
+        <button
+          type="submit"
+          disabled={isLoading || !input.trim()}
+          aria-label="Yuborish"
+          className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed transition-opacity"
+        >
+          {isLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
+          ) : (
+            <Send className="w-4 h-4 -ml-0.5" strokeWidth={2.2} />
+          )}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ─────────── Locked composer (limit reached) ───────────
+function LockedComposer({ t }: { t: (k: string) => string }) {
+  return (
+    <div className="rounded-2xl bg-card border border-border/70 p-5 sm:p-6 text-center">
+      <div className="w-11 h-11 rounded-full bg-secondary flex items-center justify-center mx-auto mb-3">
+        <Lock className="h-5 w-5 text-foreground" strokeWidth={2.2} />
+      </div>
+      <p className="font-semibold tracking-tight mb-1 text-foreground">
+        {t("advisor.monthlyLimitReached")}
+      </p>
+      <p className="text-sm text-muted-foreground mb-4">{t("advisor.usedAllRequests")}</p>
+      <Link
+        to="/pricing"
+        className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-foreground text-background text-sm font-medium tracking-tight"
+      >
+        {t("advisor.upgradeForMore")}
+        <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
+      </Link>
+    </div>
   );
 }
