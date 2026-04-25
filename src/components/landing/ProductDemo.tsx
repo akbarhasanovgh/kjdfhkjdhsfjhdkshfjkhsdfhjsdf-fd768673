@@ -94,7 +94,7 @@ export const ProductDemo = () => {
       toefl_score: Number.isFinite(toefl) && toefl >= 0 && toefl <= 120 ? toefl : null,
       extracurriculars: ecs,
     });
-    navigate("/auth?signup=1");
+    navigate("/auth?mode=signup");
   };
 
   const handleNext = () => {
