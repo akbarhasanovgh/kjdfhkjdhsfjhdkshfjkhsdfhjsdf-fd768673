@@ -485,18 +485,17 @@ function SetDialog({
     order_index: initial?.order_index ?? 0,
   }));
 
-  // Reset form when dialog opens with different initial
-  useMemo(() => {
-    if (open) {
-      setForm({
-        name: initial?.name ?? "",
-        description: initial?.description ?? "",
-        category: initial?.category ?? "general",
-        exam_type: initial?.exam_type ?? "general",
-        is_active: initial?.is_active ?? true,
-        order_index: initial?.order_index ?? 0,
-      });
-    }
+  // Reset form when the dialog opens or the row being edited changes.
+  useEffect(() => {
+    if (!open) return;
+    setForm({
+      name: initial?.name ?? "",
+      description: initial?.description ?? "",
+      category: initial?.category ?? "general",
+      exam_type: initial?.exam_type ?? "general",
+      is_active: initial?.is_active ?? true,
+      order_index: initial?.order_index ?? 0,
+    });
   }, [open, initial]);
 
   return (
