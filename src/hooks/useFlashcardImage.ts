@@ -242,6 +242,17 @@ async function fetchOpenverse(query: string): Promise<string | null> {
   return null;
 }
 
+/** Kick off browser image decode/cache before React renders the <img>. */
+function prewarmImage(url: string) {
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  } catch {
+    /* ignore */
+  }
+}
+
 // --- main resolution pipeline ---------------------------------------------
 
 async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> {
