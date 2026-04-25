@@ -1750,6 +1750,81 @@ export default function VocabularyPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Custom delete-folder confirmation — explains exactly what's
+          removed (only the folder + its links) and what's kept (the
+          words themselves remain in "Mening so'zlarim"). */}
+      <AlertDialog
+        open={!!deleteFolder}
+        onOpenChange={(v) => !v && setDeleteFolder(null)}
+      >
+        <AlertDialogContent className="rounded-3xl border-border/60 bg-background/95 backdrop-blur-2xl">
+          <AlertDialogHeader>
+            <div className="h-11 w-11 rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 flex items-center justify-center mb-2">
+              <Trash2 className="h-5 w-5 text-rose-500" />
+            </div>
+            <AlertDialogTitle className="text-lg">
+              "{deleteFolder?.name}" jildini o'chirishni tasdiqlang
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <p>Quyidagilar amalga oshiriladi:</p>
+                <ul className="space-y-1.5">
+                  <li className="flex items-start gap-2">
+                    <X className="h-3.5 w-3.5 mt-0.5 text-rose-500 shrink-0" />
+                    <span>
+                      <span className="font-semibold text-foreground">Jild</span> ro'yxatdan o'chiriladi
+                      {deleteFolder &&
+                        (countsByFolder.get(deleteFolder.id) ?? 0) > 0 && (
+                          <>
+                            {" "}
+                            <span className="font-semibold text-foreground">
+                              ({countsByFolder.get(deleteFolder.id)} ta so'z bilan bog'langan)
+                            </span>
+                          </>
+                        )}
+                      .
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
+                    <span>
+                      So'zlarning o'zi{" "}
+                      <span className="font-semibold text-foreground">"Mening so'zlarim"</span>
+                      da saqlanib qoladi — faqat jildga bog'lanish uziladi.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
+                    <span>O'rganilgan/o'qilgan holatingiz va kartochkalardagi tarix saqlanadi.</span>
+                  </li>
+                </ul>
+                <p className="text-[11px] text-muted-foreground/80 pt-1">
+                  Bu amalni qaytarib bo'lmaydi.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl">Bekor qilish</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteFolder}
+              disabled={deleteFolderMut.isPending}
+              className="rounded-xl bg-rose-500 hover:bg-rose-500/90 text-white"
+            >
+              {deleteFolderMut.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> O'chirilmoqda
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 mr-2" /> O'chirish
+                </>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 }
