@@ -207,15 +207,21 @@ export default function Advisor() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    const question = input.trim();
+    if (!question || isLoading) return;
 
     if (user && !canPerformAction("ai_requests")) {
       toast.error(`Siz bu oy ${limits.ai_requests.max} ta AI so'rovdan foydalandingiz. Ko'proq olish uchun obunani yangilang!`);
       return;
     }
 
-    sendMessage(input);
+    // Capture the index the assistant message will land at
+    // (user msg lands at messages.length, assistant at messages.length + 1)
+    const assistantIndex = messages.length + 1;
+    sendMessage(question);
     setInput("");
+    // Fire enrichment in parallel — never blocks the chat
+    enrichQuestion(question, assistantIndex);
   };
 
   const handleSaveRoadmap = (content: string, messageIndex: number) => {
