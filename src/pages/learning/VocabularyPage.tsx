@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ import {
 } from "@/hooks/useVocabulary";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useFlashcardImage } from "@/hooks/useFlashcardImage";
+import { useFlashcardImage, prefetchFlashcardImage } from "@/hooks/useFlashcardImage";
 import {
   Dialog,
   DialogContent,
@@ -320,6 +320,22 @@ function FlashcardReview({
     example,
   });
 
+  // Prefetch the next 2 cards' images in the background so they're already
+  // cached by the time the user advances. Idempotent and cache-aware.
+  useEffect(() => {
+    for (let i = 1; i <= 2; i++) {
+      const next = words[index + i];
+      if (!next) break;
+      prefetchFlashcardImage({
+        term: next.word,
+        partOfSpeech:
+          "part_of_speech" in next ? (next.part_of_speech as string) : null,
+        definition: next.definition || "",
+        example: "example_sentence" in next ? next.example_sentence : null,
+      });
+    }
+  }, [index, words]);
+
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
       correct: prev.correct + (correct ? 1 : 0),
@@ -411,7 +427,9 @@ function FlashcardReview({
                       <img
                         src={imageUrl}
                         alt={wordText}
-                        loading="lazy"
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
                         className="absolute inset-0 w-full h-full object-cover"
                         onError={(e) => {
                           // Hide broken images gracefully without blocking text content
@@ -428,9 +446,11 @@ function FlashcardReview({
                   <p className="text-base text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
-                  <p className="text-sm italic text-muted-foreground pl-3 border-l-2 border-emerald-500/40 self-stretch text-left">
-                    "{example}"
-                  </p>
+                  <div className="w-full flex justify-center pt-1">
+                    <p className="text-sm italic text-muted-foreground text-center max-w-sm px-4 py-2 rounded-xl bg-emerald-500/5 ring-1 ring-inset ring-emerald-500/15">
+                      "{example}"
+                    </p>
+                  </div>
                 )}
               </motion.div>
             )}

@@ -242,6 +242,17 @@ async function fetchOpenverse(query: string): Promise<string | null> {
   return null;
 }
 
+/** Kick off browser image decode/cache before React renders the <img>. */
+function prewarmImage(url: string) {
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  } catch {
+    /* ignore */
+  }
+}
+
 // --- main resolution pipeline ---------------------------------------------
 
 async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> {
@@ -263,45 +274,49 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
   if (concept) queries.push(concept);
   queries.push(term);
 
-  // Collect candidate page titles (deduped) from all queries.
+  // Run all Wikipedia searches in parallel — they're independent.
+  const searchResults = await Promise.all(
+    queries.map((q) => searchWikipedia(q, 4).catch(() => [] as string[])),
+  );
   const seen = new Set<string>();
   const titles: string[] = [];
-  for (const q of queries) {
-    try {
-      const hits = await searchWikipedia(q, 5);
-      for (const t of hits) {
-        const k = t.toLowerCase();
-        if (!seen.has(k)) {
-          seen.add(k);
-          titles.push(t);
-        }
+  for (const hits of searchResults) {
+    for (const t of hits) {
+      const k = t.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        titles.push(t);
       }
-    } catch {
-      /* keep going */
     }
-    if (titles.length >= 12) break;
   }
+  // Cap candidates so we don't waste roundtrips.
+  const top = titles.slice(0, 8);
 
-  // Score each candidate and keep the best.
+  // Fetch all page summaries in parallel and score them together.
+  const pages = await Promise.all(
+    top.map((t) => fetchPageSummary(t).catch(() => null)),
+  );
   let best: { score: number; thumb: string } | null = null;
-  for (const title of titles) {
-    try {
-      const page = await fetchPageSummary(title);
-      if (!page || !page.thumb) continue;
-      const s = scorePage(page, { term, concept, defWords });
-      if (s === null) continue;
-      if (!best || s > best.score) best = { score: s, thumb: page.thumb };
-    } catch {
-      /* keep going */
-    }
+  for (const page of pages) {
+    if (!page || !page.thumb) continue;
+    const s = scorePage(page, { term, concept, defWords });
+    if (s === null) continue;
+    if (!best || s > best.score) best = { score: s, thumb: page.thumb };
   }
-  if (best) return best.thumb;
+  if (best) {
+    // Warm the browser cache so <img> renders instantly when we return.
+    prewarmImage(best.thumb);
+    return best.thumb;
+  }
 
   // Last resort: Openverse on the concept phrase (NOT the bare term).
   if (concept) {
     try {
       const ov = await fetchOpenverse(concept);
-      if (ov) return ov;
+      if (ov) {
+        prewarmImage(ov);
+        return ov;
+      }
     } catch {
       /* fall through */
     }
@@ -373,4 +388,27 @@ export function useFlashcardImage(
   }, [key]);
 
   return { url: url ?? null, loading: url === undefined };
+}
+
+/**
+ * Background prefetch — call for upcoming flashcards so the image is in
+ * cache by the time the user flips. Safe to call repeatedly; cached
+ * lookups short-circuit immediately.
+ */
+export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
+  const term = (ctx.term ?? "").trim().toLowerCase();
+  if (!term) return;
+  const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
+  const key = `${term}|${defSlice}`;
+  if (MEM_CACHE.has(key)) return;
+  const cached = readSessionCache(key);
+  if (cached !== undefined) {
+    MEM_CACHE.set(key, cached);
+    return;
+  }
+  // Fire-and-forget; resolveImage prewarms the <img> cache on success.
+  void resolveImage(ctx).then((result) => {
+    MEM_CACHE.set(key, result);
+    writeSessionCache(key, result);
+  });
 }
