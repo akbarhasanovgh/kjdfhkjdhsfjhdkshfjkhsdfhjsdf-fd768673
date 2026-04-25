@@ -252,14 +252,32 @@ function BookPlus() {
 function FlashcardReview({
   words,
   onClose,
+  folders,
+  savedWordIdsByText,
+  folderIdsByUserWordId,
+  onQuickSaveAndAddToFolder,
 }: {
   words: (UserVocabWord | VocabWord)[];
   onClose: () => void;
+  /** All folders owned by the current user, used for quick-add chips. */
+  folders?: VocabFolder[];
+  /** Map from lowercased word text → user_vocab_words.id (if already saved). */
+  savedWordIdsByText?: Map<string, string>;
+  /** Map from user_vocab_words.id → set of folder ids it belongs to. */
+  folderIdsByUserWordId?: Map<string, Set<string>>;
+  /** Save the current card's word to "Mening so'zlarim" (if needed) and
+   *  optionally toggle it in/out of a folder. Pass `null` for folderId to just save. */
+  onQuickSaveAndAddToFolder?: (
+    word: UserVocabWord | VocabWord,
+    folderId: string | null
+  ) => Promise<void>;
 }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [results, setResults] = useState<{ correct: number; wrong: number }>({ correct: 0, wrong: 0 });
   const [done, setDone] = useState(false);
+  const [savePopoverOpen, setSavePopoverOpen] = useState(false);
+  const [quickSaving, setQuickSaving] = useState(false);
 
   if (words.length === 0) {
     return (
