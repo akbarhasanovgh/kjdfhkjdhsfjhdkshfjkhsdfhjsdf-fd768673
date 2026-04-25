@@ -1347,9 +1347,23 @@ export default function VocabularyPage() {
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-2">
-                    {setWords.map((w) => (
-                      <WordCard key={w.id} word={w} />
-                    ))}
+                    {setWords.map((w) => {
+                      // Resolve user-saved counterpart for the folder chips & toggle state.
+                      const userId = userWordIdByWord.get(w.word.toLowerCase());
+                      return (
+                        <WordCard
+                          key={w.id}
+                          word={w}
+                          isUserWord={!!userId}
+                          folders={folders}
+                          folderIdsForWord={
+                            userId ? folderIdsByWordId.get(userId) ?? new Set() : new Set()
+                          }
+                          onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                          onCreateFolder={() => setCreateFolderOpen(true)}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}
