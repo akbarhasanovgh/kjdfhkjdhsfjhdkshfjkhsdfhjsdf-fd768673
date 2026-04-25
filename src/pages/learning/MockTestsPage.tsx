@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePT } from "@/hooks/usePlatformTexts";
+
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
