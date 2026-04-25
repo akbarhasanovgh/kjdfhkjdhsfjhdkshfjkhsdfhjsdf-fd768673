@@ -51,7 +51,8 @@
 
     --radius: 0.5rem;
 
-    --font-display: 'Inter', sans-serif;
+    --font-display: 'Geist', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
 
     --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.04);
     --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.06);
