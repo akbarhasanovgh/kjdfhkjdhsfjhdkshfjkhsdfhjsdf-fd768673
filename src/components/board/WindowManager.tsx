@@ -476,6 +476,12 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   }, [screenToCanvas, paintLiveStrokeIncremental]);
 
   const handleDrawingPointerUp = useCallback(() => {
+    // Cancel any pending live paint frame so we don't repaint after clearing
+    if (livePaintRafId.current !== null) {
+      cancelAnimationFrame(livePaintRafId.current);
+      livePaintRafId.current = null;
+    }
+    livePaintScheduled.current = false;
     // Clear the live canvas
     const canvas = liveCanvasRef.current;
     if (canvas) {
