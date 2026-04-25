@@ -32,8 +32,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
 import { cn } from "@/lib/utils";
 import {
-  Target, Plus, X, Flame, Zap, Sparkles, ArrowUpRight, Loader2,
-  Check, Search, MapPin,
+  Target, Plus, X, Flame, Sparkles, ArrowUpRight, Loader2,
+  Check, Search, MapPin, ListTodo, CheckCircle2, TrendingUp,
 } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
