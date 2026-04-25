@@ -219,40 +219,6 @@ export default function Advisor() {
     );
   };
 
-  // EduPath-native quick prompts — speak to our actual platform features
-  const quickPrompts = [
-    {
-      key: "uniMatch",
-      label: "Profilimga mos universitetlarni tavsiya qil",
-      icon: GraduationCap,
-      tint: "hsl(199 89% 48%)", // sky
-    },
-    {
-      key: "roadmap",
-      label: "Top universitetga kirish uchun yo'l xaritasini tuz",
-      icon: Target,
-      tint: "hsl(160 84% 39%)", // emerald
-    },
-    {
-      key: "scholarships",
-      label: "O'zbekistonliklar uchun stipendiyalarni topib ber",
-      icon: Award,
-      tint: "hsl(38 92% 50%)", // amber
-    },
-    {
-      key: "essay",
-      label: "Personal Statement inshom uchun g'oya ber",
-      icon: Lightbulb,
-      tint: "hsl(280 87% 65%)", // violet
-    },
-    {
-      key: "extras",
-      label: "Faoliyatlarim ro'yxatini kuchaytirishga yordam ber",
-      icon: Activity,
-      tint: "hsl(258 90% 66%)", // indigo
-    },
-  ];
-
   const isEmpty = messages.length === 0;
 
   return (
