@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
   Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, CreditCard,
-  Languages
+  Languages, Library
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
