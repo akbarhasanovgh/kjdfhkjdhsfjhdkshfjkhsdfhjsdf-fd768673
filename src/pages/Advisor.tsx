@@ -219,10 +219,43 @@ export default function Advisor() {
     );
   };
 
+  // OnePrep "Preppy"-style quick prompts: bold action + dim continuation, colored icon tile
   const quickPrompts = [
-    { key: "chooseUni", fallback: "Universitet tanlashda yordam bering", icon: GraduationCap },
-    { key: "reviewExtras", fallback: "Faoliyatlarimni ko'rib chiqing", icon: Target },
-    { key: "satTips", fallback: "SAT tayyorgarlik maslahatlari", icon: Lightbulb },
+    {
+      key: "quizMe",
+      bold: "Imtihon qil",
+      rest: "SAT matematika strategiyalari bo'yicha",
+      icon: HelpCircle,
+      tint: "hsl(199 89% 48%)", // sky blue
+    },
+    {
+      key: "explainReading",
+      bold: "Tushuntir",
+      rest: "o'qish matnlarini qanday yechish kerak",
+      icon: Lightbulb,
+      tint: "hsl(38 92% 50%)", // amber
+    },
+    {
+      key: "studyAP",
+      bold: "Tayyorgarlik",
+      rest: "AP imtihonlari bo'yicha maslahatlar",
+      icon: BookOpen,
+      tint: "hsl(258 90% 66%)", // indigo
+    },
+    {
+      key: "improveScore",
+      bold: "Strategiyalar",
+      rest: "ballimni oshirish uchun",
+      icon: Target,
+      tint: "hsl(160 84% 39%)", // emerald
+    },
+    {
+      key: "practiceQ",
+      bold: "Ko'rsat",
+      rest: "chiziqli tenglamalar bo'yicha amaliy savol",
+      icon: FileQuestion,
+      tint: "hsl(280 87% 65%)", // violet
+    },
   ];
 
   return (
