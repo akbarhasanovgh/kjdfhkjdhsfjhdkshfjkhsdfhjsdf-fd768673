@@ -223,29 +223,29 @@ export default function BoardViewPage() {
       {focusMode && !classroomMode && (
         <button
           onClick={() => setFocusMode(false)}
-          className={`fixed top-3 right-3 z-[100] flex items-center justify-center bg-background/80 backdrop-blur border border-foreground/20 hover:border-foreground hover:bg-background transition-all rounded-sm ${isLargeScreen ? 'h-12 w-12' : 'h-8 w-8'}`}
+          className={`fixed top-3 right-3 z-[100] flex items-center justify-center rounded-xl bg-background/85 backdrop-blur-2xl border border-border/60 hover:bg-accent/60 transition-all shadow-lg ${isLargeScreen ? 'h-12 w-12' : 'h-9 w-9'}`}
           title="Fokus rejimdan chiqish (Esc)"
         >
-          <Minimize className={isLargeScreen ? 'h-5 w-5 text-foreground' : 'h-3.5 w-3.5 text-foreground'} />
+          <Minimize className={isLargeScreen ? 'h-5 w-5' : 'h-4 w-4'} />
         </button>
       )}
 
       {/* Classroom mode top controls (minimal) */}
       {classroomMode && (
-        <div className={`fixed top-3 right-3 z-[100] flex items-center ${compactUI ? 'gap-1' : 'gap-2'}`}>
+        <div className={`fixed top-3 right-3 z-[100] flex items-center ${compactUI ? 'gap-1.5' : 'gap-2'}`}>
           <button
             onClick={() => setWidgetModalOpen(true)}
-            className={`flex items-center justify-center bg-background/90 backdrop-blur-xl border-2 border-foreground/20 hover:border-foreground hover:bg-background transition-all shadow-lg ${
-              compactUI ? 'h-8 w-8 rounded-lg' : 'h-12 w-12 rounded-xl'
+            className={`flex items-center justify-center rounded-2xl bg-background/85 backdrop-blur-2xl border border-border/60 hover:bg-accent/60 transition-all shadow-lg ${
+              compactUI ? 'h-9 w-9' : 'h-12 w-12'
             }`}
             title="Widget qo'shish"
           >
-            <Plus className={compactUI ? 'h-4 w-4 text-foreground' : 'h-6 w-6 text-foreground'} />
+            <Plus className={compactUI ? 'h-4 w-4' : 'h-6 w-6'} />
           </button>
           <button
             onClick={() => { toggleClassroomMode(); setFocusMode(false); }}
-            className={`flex items-center gap-2 bg-background/90 backdrop-blur-xl border-2 border-primary hover:bg-background transition-all shadow-lg font-bold text-primary ${
-              compactUI ? 'h-8 px-3 rounded-lg text-xs' : 'h-12 px-4 rounded-xl text-sm'
+            className={`flex items-center gap-2 rounded-2xl bg-violet-500/10 backdrop-blur-2xl ring-1 ring-inset ring-violet-500/30 hover:bg-violet-500/20 transition-all shadow-lg font-semibold text-violet-500 ${
+              compactUI ? 'h-9 px-3 text-xs' : 'h-12 px-4 text-sm'
             }`}
             title="Sinf rejimdan chiqish"
           >
