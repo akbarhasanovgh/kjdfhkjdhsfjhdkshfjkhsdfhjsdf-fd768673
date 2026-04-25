@@ -309,38 +309,52 @@ export default function Advisor() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="text-center py-4 sm:py-6"
+                className="max-w-2xl mx-auto py-6 sm:py-10"
               >
-                <div className="relative w-16 h-16 mx-auto mb-4">
-                  <div className="absolute inset-0 rounded-3xl bg-accent/15 blur-2xl scale-110" />
-                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-card to-secondary/30 border border-border/50 shadow-[0_8px_30px_-10px_hsl(var(--foreground)/0.15)]" />
-                  <div className="relative w-full h-full flex items-center justify-center">
-                    <Bot className="w-7 h-7 text-foreground/80" strokeWidth={1.8} />
+                {/* Centered mascot + tagline */}
+                <div className="flex flex-col items-center text-center mb-7 sm:mb-9">
+                  <div className="relative mb-4">
+                    <div className="absolute inset-0 rounded-full bg-accent/25 blur-2xl scale-125" />
+                    <img
+                      src={edupathLogo}
+                      alt="AI Ustoz"
+                      className="relative w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
+                    />
                   </div>
+                  <p className="text-sm sm:text-[15px] text-muted-foreground tracking-tight">
+                    SAT®, AP® va universitetga topshirish bo'yicha so'rang
+                  </p>
                 </div>
-                <h2 className="text-lg sm:text-xl font-semibold tracking-tight mb-1.5 text-foreground">
-                  {t("advisor.emptyState")}
-                </h2>
-                <p className="text-muted-foreground max-w-md mx-auto text-[13px] leading-relaxed">
-                  {t("advisor.trySuggestion")}
-                </p>
 
-                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
-                  {quickPrompts.map(({ key, fallback, icon: Icon }, i) => (
+                {/* Vertical list of quick prompts */}
+                <div className="flex flex-col gap-2">
+                  {quickPrompts.map(({ key, bold, rest, icon: Icon, tint }, i) => (
                     <motion.button
                       key={key}
-                      initial={{ opacity: 0, y: 12 }}
+                      initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={() => setInput(t(`advisor.quickPrompts.${key}`, fallback))}
-                      className="group flex sm:flex-col items-center sm:items-start text-left gap-2.5 sm:gap-2 px-3 py-2.5 sm:p-3 rounded-2xl bg-card/80 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_12px_30px_-12px_hsl(var(--foreground)/0.18)] transition-all duration-300 hover:-translate-y-0.5"
+                      transition={{ delay: 0.15 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={() => setInput(`${bold} ${rest}`)}
+                      className="group flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl hover:bg-card/70 hover:backdrop-blur-sm border border-transparent hover:border-border/60 transition-all duration-200 text-left"
                     >
-                      <div className="w-8 h-8 shrink-0 rounded-xl bg-secondary/70 flex items-center justify-center group-hover:bg-foreground group-hover:text-background transition-all duration-300 group-hover:scale-105">
-                        <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+                      <div
+                        className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                        style={{
+                          backgroundColor: `color-mix(in hsl, ${tint} 18%, transparent)`,
+                          color: tint,
+                          boxShadow: `inset 0 0 0 1px color-mix(in hsl, ${tint} 28%, transparent)`,
+                        }}
+                      >
+                        <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
                       </div>
-                      <p className="text-[13px] font-medium tracking-tight text-foreground leading-snug">
-                        {t(`advisor.quickPrompts.${key}`, fallback)}
+                      <p className="flex-1 text-[13.5px] sm:text-sm leading-snug tracking-tight truncate">
+                        <span className="font-semibold text-foreground">{bold}</span>
+                        <span className="text-muted-foreground"> {rest}</span>
                       </p>
+                      <ChevronRight
+                        className="h-4 w-4 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0"
+                        strokeWidth={2.2}
+                      />
                     </motion.button>
                   ))}
                 </div>
