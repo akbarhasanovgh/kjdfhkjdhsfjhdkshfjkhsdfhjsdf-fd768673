@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
   Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, CreditCard,
-  Languages
+  Languages, Library
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -25,6 +25,7 @@ const adminNavItems = [
   { title: "Mock Tests", url: "/admin/mock-tests", icon: FileText },
   { title: "Custom Tests", url: "/admin/custom-tests", icon: FileText },
   { title: "IELTS Tests", url: "/admin/ielts", icon: Languages },
+  { title: "Vocabulary", url: "/admin/vocabulary", icon: Library },
   { title: "Videos", url: "/admin/videos", icon: Video },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
