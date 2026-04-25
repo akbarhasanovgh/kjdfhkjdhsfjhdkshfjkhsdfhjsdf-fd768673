@@ -150,12 +150,12 @@ export const AppWindow = memo(function AppWindow({ widget, children, zoom = 1, f
           className={`h-full relative transition-all ${
             isText
               ? 'overflow-visible'
-              : 'overflow-hidden shadow-sm border border-transparent hover:border-foreground/20'
+              : 'overflow-hidden rounded-2xl shadow-sm border border-transparent hover:border-border/60 hover:shadow-md'
           }`}
           onMouseDown={handleFocus}
         >
           {showBigHandles && !isText && <ResizeCorners compact={compactUI} />}
-          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-5 w-5 flex items-center justify-center bg-background border border-foreground/30 text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-sm`}>
+          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-6 w-6 flex items-center justify-center bg-background border border-border text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-md`}>
             <X className="h-3 w-3" />
           </button>
           {isText ? (
