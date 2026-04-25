@@ -67,8 +67,7 @@ export function AppSidebar() {
   const pt = usePT("nav");
   const { state } = useSidebar();
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const collapsed = state === "collapsed";
 
   const isActive = (path: string) =>
