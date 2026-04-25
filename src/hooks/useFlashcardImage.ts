@@ -77,6 +77,46 @@ function violatesSafePolicy(ctx: FlashcardImageContext): boolean {
 
 // --- prewarm ---------------------------------------------------------------
 
+// --- per-sense cache key (mirrors server-side definitionFingerprint) ------
+// Both client and server normalize the definition the same way so the
+// MEM/session cache key matches the row in `vocabulary_images`.
+const STOPWORDS = new Set([
+  "the","a","an","of","to","in","on","at","by","for","with","and","or","but",
+  "is","are","was","were","be","been","being","as","that","this","these",
+  "those","it","its","such","any","some","from","into","than","then","so",
+  "very","more","most","less","least","not","no","do","does","did","have",
+  "has","had","having","can","may","might","will","would","should","shall",
+  "could","one","two","many","much","other","another","also","esp",
+  "especially","often","usually","typically","something","someone","somebody",
+  "anything","anyone","everyone","everything","person","people","thing",
+  "things","way","kind","sort","type",
+]);
+
+function normalizeDefinition(def: string | null | undefined): string {
+  if (!def) return "";
+  const cleaned = def
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b(noun|verb|adjective|adverb|n\.|v\.|adj\.|adv\.)\b/gi, " ")
+    .replace(/[;:].*$/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  const tokens = cleaned
+    .split(/[^a-z'-]+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+  if (tokens.length === 0) return "";
+  return Array.from(new Set(tokens)).sort().slice(0, 8).join(" ").slice(0, 80);
+}
+
+function buildCacheKey(ctx: FlashcardImageContext): string {
+  const term = (ctx.term ?? "").trim().toLowerCase();
+  if (!term) return "";
+  const sense = normalizeDefinition(ctx.definition);
+  return `${term}|${sense}`;
+}
+
+// --- prewarm ---------------------------------------------------------------
+
 function prewarmImage(url: string) {
   try {
     const img = new Image();
