@@ -98,10 +98,6 @@ export default function PublicPortfolioPage() {
             EduPath
           </Link>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums">
-              <Eye className="w-3 h-3" />
-              {portfolio.view_count.toLocaleString()}
-            </span>
             <button
               onClick={handleShare}
               className="inline-flex items-center gap-1.5 px-3 h-7 rounded-full bg-foreground text-background text-[12px] font-medium hover:bg-foreground/85 transition-colors"
