@@ -85,10 +85,10 @@ export function useCreateHabit() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["habits"] });
-      toast.success("Habit created");
+      toast.success("Odat yaratildi");
     },
     onError: (error) => {
-      toast.error("Failed to create habit: " + error.message);
+      toast.error("Odat yaratishda xatolik: " + error.message);
     },
   });
 }
