@@ -37,6 +37,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useFlashcardImage, prefetchFlashcardImage } from "@/hooks/useFlashcardImage";
+import { resolveFlashcardEmoji } from "@/lib/flashcardEmoji";
 import {
   Dialog,
   DialogContent,
@@ -313,15 +314,32 @@ function FlashcardReview({
   // point, NOT the video game). Cached per-session.
   const partOfSpeech =
     "part_of_speech" in currentWord ? (currentWord.part_of_speech as string) : null;
+
+  // AI image generation is gated by source:
+  //   - Admin-curated sets (`VocabWord` — has `set_id`)  → allow generation.
+  //   - User-added words   (`UserVocabWord` — has `user_id`) → cache & wiki
+  //     only. Cached AI images created by an admin set ARE still served (free).
+  const isAdminSetWord = "set_id" in currentWord;
+
   const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
     term: wordText,
     partOfSpeech,
     definition,
     example,
+    allowAiGeneration: isAdminSetWord,
   });
+
+  // Emoji fallback — only used when the image slot is empty AND the backend
+  // is done resolving. We never show an emoji for clearly unrelated words;
+  // if no keyword matches, the slot stays text-only.
+  const fallbackEmoji = !imageUrl && !imageLoading
+    ? resolveFlashcardEmoji({ term: wordText, definition, example, partOfSpeech })
+    : null;
 
   // Prefetch the next 2 cards' images in the background so they're already
   // cached by the time the user advances. Idempotent and cache-aware.
+  // Carries the same allowAiGeneration flag so admin-set prefetches can
+  // generate, but user-word prefetches stay cache/wiki-only.
   useEffect(() => {
     for (let i = 1; i <= 2; i++) {
       const next = words[index + i];
@@ -332,6 +350,7 @@ function FlashcardReview({
           "part_of_speech" in next ? (next.part_of_speech as string) : null,
         definition: next.definition || "",
         example: "example_sentence" in next ? next.example_sentence : null,
+        allowAiGeneration: "set_id" in next,
       });
     }
   }, [index, words]);
@@ -416,9 +435,13 @@ function FlashcardReview({
                 transition={{ duration: 0.18 }}
                 className="space-y-3 max-w-md w-full flex flex-col items-center"
               >
-                {/* Related image — fixed aspect, centered, never overflows the card.
-                    Slot collapses entirely when the backend returns null (no image found). */}
-                {(imageUrl || imageLoading) && (
+                {/* Visual slot — three states:
+                    1. Loading → shimmer skeleton.
+                    2. Image found → photo / illustration.
+                    3. No image but a relevant emoji exists → minimal emoji tile.
+                    4. No image AND no relevant emoji → slot collapses entirely
+                       so the layout still feels intentional with text only. */}
+                {imageUrl || imageLoading ? (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -449,7 +472,19 @@ function FlashcardReview({
                       />
                     ) : null}
                   </motion.div>
-                )}
+                ) : fallbackEmoji ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.275] }}
+                    className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-emerald-500/5 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center mb-1"
+                    aria-hidden="true"
+                  >
+                    <span className="text-4xl leading-none select-none" role="img">
+                      {fallbackEmoji}
+                    </span>
+                  </motion.div>
+                ) : null}
                 {uzbek && (
                   <div className="text-2xl font-bold text-emerald-500">{uzbek}</div>
                 )}

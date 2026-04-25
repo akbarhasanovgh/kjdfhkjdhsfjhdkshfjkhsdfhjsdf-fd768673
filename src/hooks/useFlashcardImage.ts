@@ -18,6 +18,15 @@ export interface FlashcardImageContext {
   partOfSpeech?: string | null;
   definition?: string | null;
   example?: string | null;
+  /**
+   * Whether this card is allowed to trigger NEW AI image generation on the
+   * server (paid). Default `false`. Cache hits and Wikipedia fallbacks are
+   * always free and always returned regardless of this flag.
+   *
+   * Pass `true` only for admin-curated word sets ("To'plamlar"). User-added
+   * words ("Mening so'zlarim") must NOT request generation.
+   */
+  allowAiGeneration?: boolean;
 }
 
 const MEM_CACHE = new Map<string, string | null>();
@@ -142,6 +151,7 @@ async function fetchFromBackend(
         definition: ctx.definition,
         example: ctx.example,
         partOfSpeech: ctx.partOfSpeech,
+        allowAiGeneration: ctx.allowAiGeneration === true,
       },
     });
     if (error) {
