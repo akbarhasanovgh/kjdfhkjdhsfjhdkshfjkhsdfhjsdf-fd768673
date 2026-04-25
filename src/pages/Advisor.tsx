@@ -192,9 +192,12 @@ export default function Advisor() {
 
       if (state.initialMessage && state.hiddenContext) {
         sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext, state.universityName);
+        // Skip enrich — these flows already have curated topic images
       } else if (state.initialPrompt) {
         const displayText = state.displayMessage || state.initialPrompt;
         sendMessage(state.initialPrompt, displayText, undefined, state.universityName);
+        // Enrich for free-form initial prompts (assistant lands at index 1)
+        if (!state.universityName) enrichQuestion(displayText, 1);
       }
 
       window.history.replaceState({}, document.title);
