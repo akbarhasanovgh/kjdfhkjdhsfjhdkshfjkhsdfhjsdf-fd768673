@@ -133,9 +133,9 @@ async function getPage(title: string, lang: Lang) {
     html: cleanHtml,
     sections:
       Array.isArray(pData?.parse?.sections)
-        ? pData.parse.sections.map((s: any) => ({
+        ? pData.parse.sections.slice(0, 60).map((s: any) => ({
             level: Number(s.toclevel) || 1,
-            line: String(s.line || "").replace(/<[^>]+>/g, ""),
+            line: String(s.line || "").replace(/<[^>]+>/g, "").slice(0, 200),
             anchor: s.anchor,
           }))
         : [],
