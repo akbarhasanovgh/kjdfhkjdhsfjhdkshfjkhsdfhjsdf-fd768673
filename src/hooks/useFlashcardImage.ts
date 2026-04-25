@@ -313,7 +313,10 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
   if (concept) {
     try {
       const ov = await fetchOpenverse(concept);
-      if (ov) return ov;
+      if (ov) {
+        prewarmImage(ov);
+        return ov;
+      }
     } catch {
       /* fall through */
     }
