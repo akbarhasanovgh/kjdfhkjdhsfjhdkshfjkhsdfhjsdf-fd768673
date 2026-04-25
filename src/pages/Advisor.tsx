@@ -287,27 +287,28 @@ export default function Advisor() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const question = input.trim();
-    if (!question || isLoading) return;
+    const raw = input.trim();
+    if (!raw || isLoading) return;
 
-    // ─── /wiki slash command — bypass the AI entirely ──────────────────────
-    // Syntax: "/wiki <query>"  (or just "/wiki" → opens search field empty)
-    // We render a WikiPanel inline as the assistant's "reply" using the
-    // current language. This costs zero AI requests and works for guests too.
-    const wikiMatch = question.match(/^\/wiki\b\s*(.*)$/i);
-    if (wikiMatch) {
-      const query = wikiMatch[1].trim();
+    // ─── Wikipedia routing ────────────────────────────────────────────────
+    // Triggered by either: (a) explicit `wikiMode` toggle, or (b) `/wiki ...`
+    // slash command. Both bypass the AI entirely and render a WikiPanel inline.
+    const slashMatch = raw.match(/^\/wiki\b\s*(.*)$/i);
+    const isWikiSend = wikiMode || !!slashMatch;
+    if (isWikiSend) {
+      const query = (slashMatch ? slashMatch[1] : raw).trim();
       if (!query) {
         toast.error(language === "en"
-          ? "Type something after /wiki — e.g. /wiki black hole"
-          : "/wiki dan keyin so'z yozing — masalan /wiki qora tuynuk");
+          ? "Type a topic to search on Wikipedia"
+          : "Wikipedia’dan qidirish uchun mavzu yozing");
         return;
       }
+      const displayText = slashMatch ? raw : `/wiki ${query}`;
       const ackText =
         language === "en"
           ? `Wikipedia results for "${query}":`
           : `"${query}" bo'yicha Wikipedia natijalari:`;
-      const assistantIndex = appendCommandTurn(question, ackText);
+      const assistantIndex = appendCommandTurn(displayText, ackText);
       setWikiTargets((prev) => ({
         ...prev,
         [assistantIndex]: { kind: "search", query },
