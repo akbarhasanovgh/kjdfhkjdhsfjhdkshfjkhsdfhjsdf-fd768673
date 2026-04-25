@@ -288,16 +288,16 @@ export default function Advisor() {
                 className="w-full max-w-2xl mx-auto"
               >
                 {/* Centered mascot + tagline */}
-                <div className="flex flex-col items-center text-center mb-5 sm:mb-7">
-                  <div className="relative mb-3">
+                <div className="flex flex-col items-center text-center mb-4 sm:mb-5">
+                  <div className="relative mb-2.5">
                     <div className="absolute inset-0 rounded-full bg-accent/25 blur-2xl scale-125" />
                     <img
                       src={edupathLogo}
                       alt="AI Ustoz"
-                      className="relative w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
+                      className="relative w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
                     />
                   </div>
-                  <p className="text-sm sm:text-[15px] text-muted-foreground tracking-tight">
+                  <p className="text-[13px] sm:text-sm text-muted-foreground tracking-tight">
                     SAT®, AP® va universitetga topshirish bo'yicha so'rang
                   </p>
                 </div>
