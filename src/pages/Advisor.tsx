@@ -7,7 +7,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight, GraduationCap, Lightbulb, Target, Crown } from "lucide-react";
+import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight, GraduationCap, Lightbulb, Target, Crown, Award, Activity } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
@@ -109,23 +109,32 @@ export default function Advisor() {
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
   const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
-  const [universityImages, setUniversityImages] = useState<{ name: string; images: string[]; description: string | null } | null>(null);
+  const [topicImages, setTopicImages] = useState<{
+    name: string;
+    type: "university" | "scholarship" | "activity";
+    images: string[];
+    description: string | null;
+  } | null>(null);
 
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
 
-  // Fetch university images via edge function (no key needed)
-  const fetchUniversityImages = async (name: string) => {
+  // Fetch related images via edge function (universities, scholarships, activities)
+  const fetchTopicImages = async (
+    name: string,
+    type: "university" | "scholarship" | "activity"
+  ) => {
     try {
       const { data, error } = await supabase.functions.invoke("university-images", {
-        body: { universityName: name },
+        body: { topicName: name, topicType: type },
       });
       if (error) throw error;
+      // Only show if we actually got related images back
       if (data?.images?.length) {
-        setUniversityImages({ name, images: data.images, description: data.description ?? null });
+        setTopicImages({ name, type, images: data.images, description: data.description ?? null });
       }
     } catch (e) {
-      console.warn("university-images failed", e);
+      console.warn("topic-images failed", e);
     }
   };
 
@@ -134,6 +143,8 @@ export default function Advisor() {
       initialPrompt?: string;
       displayMessage?: string;
       universityName?: string;
+      topicName?: string;
+      topicType?: "university" | "scholarship" | "activity";
       initialMessage?: string;
       hiddenContext?: string;
     } | null;
@@ -141,9 +152,11 @@ export default function Advisor() {
     if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
 
-      // Kick off image fetch in parallel for university roadmaps
-      if (state.universityName) {
-        fetchUniversityImages(state.universityName);
+      // Resolve topic for image fetch — supports university (legacy), scholarship, activity
+      const topicName = state.topicName ?? state.universityName;
+      const topicType = state.topicType ?? (state.universityName ? "university" : undefined);
+      if (topicName && topicType) {
+        fetchTopicImages(topicName, topicType);
       }
 
       if (state.initialMessage && state.hiddenContext) {
@@ -333,9 +346,9 @@ export default function Advisor() {
                     </div>
                   )}
 
-                  {/* University image gallery — shown above the FIRST assistant message */}
+                  {/* Related image gallery — shown above the FIRST assistant message */}
                   {msg.role === "assistant" &&
-                    universityImages &&
+                    topicImages &&
                     i === messages.findIndex((m) => m.role === "assistant") && (
                       <motion.div
                         initial={{ opacity: 0, y: 8 }}
@@ -344,17 +357,17 @@ export default function Advisor() {
                         className="mb-3 rounded-3xl overflow-hidden border border-border/50 bg-card"
                       >
                         <div className="grid grid-cols-2 gap-1 sm:gap-1.5 p-1.5">
-                          {universityImages.images.slice(0, 4).map((src, idx) => (
+                          {topicImages.images.slice(0, 4).map((src, idx) => (
                             <div
                               key={src}
                               className={cn(
                                 "relative overflow-hidden rounded-2xl bg-secondary/50",
-                                idx === 0 && universityImages.images.length >= 3 ? "col-span-2 aspect-[16/9]" : "aspect-square"
+                                idx === 0 && topicImages.images.length >= 3 ? "col-span-2 aspect-[16/9]" : "aspect-square"
                               )}
                             >
                               <img
                                 src={src}
-                                alt={`${universityImages.name} ${idx === 0 ? "campus" : "photo"}`}
+                                alt={`${topicImages.name} ${idx === 0 ? "main" : "photo"}`}
                                 loading="lazy"
                                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                                 onError={(e) => {
@@ -365,11 +378,19 @@ export default function Advisor() {
                           ))}
                         </div>
                         <div className="px-4 py-2.5 border-t border-border/40 flex items-center gap-2">
-                          <GraduationCap className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={2.2} />
+                          {(() => {
+                            const Icon =
+                              topicImages.type === "university" ? GraduationCap :
+                              topicImages.type === "scholarship" ? Award : Activity;
+                            return <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={2.2} />;
+                          })()}
                           <span className="text-xs font-medium text-foreground tracking-tight truncate">
-                            {universityImages.name}
+                            {topicImages.name}
                           </span>
-                          <span className="text-[10px] text-muted-foreground ml-auto shrink-0">campus</span>
+                          <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+                            {topicImages.type === "university" ? "campus" :
+                             topicImages.type === "scholarship" ? "grant" : "faoliyat"}
+                          </span>
                         </div>
                       </motion.div>
                     )}
