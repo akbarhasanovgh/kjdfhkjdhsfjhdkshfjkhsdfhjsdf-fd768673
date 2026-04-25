@@ -158,11 +158,13 @@ serve(async (req) => {
       );
     }
 
-    const { messages, profile, universityName } = await req.json() as {
+    const { messages, profile, universityName, language } = await req.json() as {
       messages: any[];
       profile?: UserProfile;
       universityName?: string;
+      language?: "uz" | "en";
     };
+    const lang: "uz" | "en" = language === "en" ? "en" : "uz";
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
@@ -205,10 +207,15 @@ serve(async (req) => {
 
     // No max token cap — let model finish complete sentences. Length is enforced via prompt only.
 
+    const langDirective =
+      lang === "en"
+        ? "1. LANGUAGE: ALWAYS reply in clear, natural ENGLISH regardless of the language the user used."
+        : "1. TIL: DOIMO O'ZBEK TILIDA javob ber. Foydalanuvchi qaysi tilda yozmasin, sen O'ZBEK TILIDA javob berishing SHART.";
+
     const systemPrompt = `Sen EduPath AI Maslahatchi — universitetga kirish, grant topish va faoliyatlar bo'yicha yuqori darajali mutaxassissan.
 
 ASOSIY QOIDALAR:
-1. TIL: DOIMO O'ZBEK TILIDA javob ber. Foydalanuvchi qaysi tilda yozmasin, sen O'ZBEK TILIDA javob berishing SHART.
+${langDirective}
 2. FORMAT: Faqat oddiy matn ishlat. Hech qachon **, ##, ###, yoki markdown ishlatma.
 3. USLUB: ${tone}
 4. TUZILMA: ${structure}

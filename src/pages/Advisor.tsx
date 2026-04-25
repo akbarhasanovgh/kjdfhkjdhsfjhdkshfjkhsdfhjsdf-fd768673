@@ -7,7 +7,10 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity, PenSquare } from "lucide-react";
+import {
+  Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown,
+  Award, Activity, PenSquare, Plus, Check, BookOpen,
+} from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 import { toast } from "sonner";
@@ -15,6 +18,10 @@ import { useAuth } from "@/lib/auth";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { WikiPanel, type WikiTarget } from "@/components/advisor/WikiPanel";
+import {
+  Popover, PopoverContent, PopoverTrigger,
+} from "@/components/ui/popover";
 
 function formatAIResponse(content: string): string {
   return content
@@ -92,10 +99,35 @@ function extractUniversityName(content: string): string | null {
   return null;
 }
 
+// ─── Starter prompt templates (empty state) ──────────────────────────────────
+// Five high-leverage opening questions per language. Tapping one fills the
+// composer so the student can edit before sending.
+const STARTER_TEMPLATES: Record<"uz" | "en", string[]> = {
+  uz: [
+    "MITga topshirish uchun batafsil yo'l xaritasini tuzib ber",
+    "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",
+    "10-sinf o'quvchisiman, qaysi xalqaro grantlarga arzaman?",
+    "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati",
+    "Common App essay mavzusi tanlashda yordam berasanmi?",
+  ],
+  en: [
+    "Build me a step-by-step roadmap to get into MIT",
+    "3-month plan to score 1500+ on the SAT",
+    "I'm in 10th grade — which international scholarships fit me?",
+    "Strong extracurricular ideas for a Computer Science applicant",
+    "Help me pick a Common App essay topic",
+  ],
+};
+
+const LANGUAGE_LABEL: Record<"uz" | "en", string> = {
+  uz: "O'zbekcha",
+  en: "English",
+};
+
 export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
-  const { messages, isLoading, sendMessage } = useAIAdvisor(profile);
+  const { messages, isLoading, sendMessage, appendCommandTurn } = useAIAdvisor(profile);
 
   useSEO({
     title: "AI Ustoz – shaxsiy maslahatchi",
@@ -127,6 +159,25 @@ export default function Advisor() {
   const [messageEnrichments, setMessageEnrichments] = useState<
     Record<number, { items: EnrichItem[]; whiteboard: { topic: string } | null }>
   >({});
+
+  // Active conversation language. Drives the AI reply language AND the
+  // Wikipedia language for /wiki lookups + the WikiPanel reader. Persisted
+  // across sessions so users don't reselect on every visit.
+  const [language, setLanguage] = useState<"uz" | "en">(() => {
+    if (typeof window === "undefined") return "uz";
+    const saved = window.localStorage.getItem("advisor:lang");
+    return saved === "en" ? "en" : "uz";
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("advisor:lang", language);
+    }
+  }, [language]);
+
+  // Per-message Wikipedia attachments. When the user sends `/wiki <query>`
+  // we render an inline WikiPanel under the matching assistant message
+  // instead of (or alongside) an AI reply.
+  const [wikiTargets, setWikiTargets] = useState<Record<number, WikiTarget>>({});
 
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
@@ -227,6 +278,32 @@ export default function Advisor() {
     const question = input.trim();
     if (!question || isLoading) return;
 
+    // ─── /wiki slash command — bypass the AI entirely ──────────────────────
+    // Syntax: "/wiki <query>"  (or just "/wiki" → opens search field empty)
+    // We render a WikiPanel inline as the assistant's "reply" using the
+    // current language. This costs zero AI requests and works for guests too.
+    const wikiMatch = question.match(/^\/wiki\b\s*(.*)$/i);
+    if (wikiMatch) {
+      const query = wikiMatch[1].trim();
+      if (!query) {
+        toast.error(language === "en"
+          ? "Type something after /wiki — e.g. /wiki black hole"
+          : "/wiki dan keyin so'z yozing — masalan /wiki qora tuynuk");
+        return;
+      }
+      const ackText =
+        language === "en"
+          ? `Wikipedia results for "${query}":`
+          : `"${query}" bo'yicha Wikipedia natijalari:`;
+      const assistantIndex = appendCommandTurn(question, ackText);
+      setWikiTargets((prev) => ({
+        ...prev,
+        [assistantIndex]: { kind: "search", query },
+      }));
+      setInput("");
+      return;
+    }
+
     if (user && !canPerformAction("ai_requests")) {
       toast.error(`Siz bu oy ${limits.ai_requests.max} ta AI so'rovdan foydalandingiz. Ko'proq olish uchun obunani yangilang!`);
       return;
@@ -235,7 +312,7 @@ export default function Advisor() {
     // Capture the index the assistant message will land at
     // (user msg lands at messages.length, assistant at messages.length + 1)
     const assistantIndex = messages.length + 1;
-    sendMessage(question);
+    sendMessage(question, undefined, undefined, undefined, language);
     setInput("");
     // Fire enrichment in parallel — never blocks the chat
     enrichQuestion(question, assistantIndex);
@@ -288,18 +365,34 @@ export default function Advisor() {
             // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
             <>
               <div className="flex-1 flex flex-col items-center justify-center min-h-0">
-                <div className="flex flex-col items-center animate-fade-in">
+                <div className="flex flex-col items-center animate-fade-in w-full">
                   <img
                     src={edupathLogo}
                     alt="EduPath"
                     className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95"
                   />
                   <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-foreground text-center leading-[1.1]">
-                    Bugun nimani o'rganamiz?
+                    {language === "en" ? "What shall we learn today?" : "Bugun nimani o'rganamiz?"}
                   </h1>
                   <p className="mt-3 text-sm text-muted-foreground tracking-tight text-center max-w-md">
-                    SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz
+                    {language === "en"
+                      ? "Your personal mentor for SAT®, AP®, and university admissions"
+                      : "SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz"}
                   </p>
+
+                  {/* Starter templates — tap to fill the composer */}
+                  <div className="mt-7 flex flex-wrap justify-center gap-1.5 max-w-2xl">
+                    {STARTER_TEMPLATES[language].map((tpl) => (
+                      <button
+                        key={tpl}
+                        type="button"
+                        onClick={() => setInput(tpl)}
+                        className="text-[12px] px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/40 hover:bg-secondary/60 text-foreground/80 hover:text-foreground tracking-tight transition-colors"
+                      >
+                        {tpl}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -313,11 +406,19 @@ export default function Advisor() {
                     setInput={setInput}
                     onSubmit={handleSubmit}
                     isLoading={isLoading}
-                    placeholder="Bir narsa so'rang…"
+                    language={language}
+                    setLanguage={setLanguage}
+                    placeholder={
+                      language === "en"
+                        ? "Ask anything… or type /wiki <topic>"
+                        : "Bir narsa so'rang… yoki /wiki <mavzu>"
+                    }
                   />
                 )}
                 <p className="text-[11px] text-muted-foreground/70 text-center mt-2 tracking-tight">
-                  AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
+                  {language === "en"
+                    ? "AI may be inaccurate. Verify important decisions."
+                    : "AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring."}
                 </p>
               </div>
             </>
@@ -472,7 +573,23 @@ export default function Advisor() {
                         </div>
                       </div>
 
-                      {/* Whiteboard handoff — when the topic benefits from an interactive workspace */}
+                      {/* Inline Wikipedia panel for /wiki commands */}
+                      {msg.role === "assistant" && wikiTargets[i] && (
+                        <div className="mt-3">
+                          <WikiPanel
+                            target={wikiTargets[i]}
+                            lang={language}
+                            onClose={() =>
+                              setWikiTargets((prev) => {
+                                const next = { ...prev };
+                                delete next[i];
+                                return next;
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+
                       {msg.role === "assistant" &&
                         messageEnrichments[i]?.whiteboard && (
                           <button
@@ -580,7 +697,13 @@ export default function Advisor() {
                     setInput={setInput}
                     onSubmit={handleSubmit}
                     isLoading={isLoading}
-                    placeholder={t("advisor.placeholder")}
+                    language={language}
+                    setLanguage={setLanguage}
+                    placeholder={
+                      language === "en"
+                        ? "Reply… or type /wiki <topic>"
+                        : "Javob yozing… yoki /wiki <mavzu>"
+                    }
                   />
                 )}
               </div>
@@ -593,22 +716,97 @@ export default function Advisor() {
 }
 
 // ─────────── Composer (single source of truth) ───────────
+// Layout: [+ language menu] [pill input] [send]
+// The "+" button on the left opens a popover with the language picker,
+// which controls BOTH the AI reply language AND the Wikipedia (/wiki) language.
+// A subtle inline hint reminds users about /wiki when the input is empty.
 function Composer({
   input,
   setInput,
   onSubmit,
   isLoading,
+  language,
+  setLanguage,
   placeholder,
 }: {
   input: string;
   setInput: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   isLoading: boolean;
+  language: "uz" | "en";
+  setLanguage: (l: "uz" | "en") => void;
   placeholder: string;
 }) {
+  const isWikiMode = input.trimStart().toLowerCase().startsWith("/wiki");
   return (
     <form onSubmit={onSubmit} className="w-full">
-      <div className="flex items-center gap-2 p-1.5 rounded-full bg-card border border-border/70 focus-within:border-foreground/40 transition-colors">
+      <div
+        className={cn(
+          "flex items-center gap-1.5 p-1.5 rounded-full bg-card border transition-colors",
+          isWikiMode
+            ? "border-foreground/50 ring-1 ring-foreground/10"
+            : "border-border/70 focus-within:border-foreground/40"
+        )}
+      >
+        {/* Language / options menu */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label="Til tanlash"
+              className="shrink-0 h-11 w-11 rounded-full bg-secondary/60 hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Plus className="w-4 h-4" strokeWidth={2.4} />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="start"
+            className="w-64 p-2 rounded-2xl border border-border/70 bg-card"
+          >
+            <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              {language === "en" ? "Language" : "Til"}
+            </div>
+            {(["uz", "en"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLanguage(code)}
+                className={cn(
+                  "w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm hover:bg-secondary/60 transition-colors",
+                  language === code ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                <span className="flex items-center gap-2.5 tracking-tight">
+                  <span className="text-base">{code === "uz" ? "🇺🇿" : "🇬🇧"}</span>
+                  <span>{LANGUAGE_LABEL[code]}</span>
+                </span>
+                {language === code && (
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+                )}
+              </button>
+            ))}
+            <div className="border-t border-border/60 my-1.5" />
+            <button
+              type="button"
+              onClick={() => setInput("/wiki ")}
+              className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-secondary/60 transition-colors text-left"
+            >
+              <BookOpen className="h-3.5 w-3.5 mt-0.5 text-foreground" strokeWidth={2.4} />
+              <div>
+                <div className="text-sm font-medium tracking-tight text-foreground">
+                  {language === "en" ? "Search Wikipedia" : "Wikipedia’dan qidirish"}
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                  {language === "en"
+                    ? "Type /wiki <topic> to read articles in-app"
+                    : "/wiki <mavzu> deb yozing va maqolani shu yerda o'qing"}
+                </div>
+              </div>
+            </button>
+          </PopoverContent>
+        </Popover>
+
         <input
           type="text"
           value={input}
@@ -616,12 +814,18 @@ function Composer({
           placeholder={placeholder}
           disabled={isLoading}
           autoComplete="off"
-          className="flex-1 h-11 bg-transparent border-0 outline-none px-4 text-[15px] font-normal text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
+          className="flex-1 h-11 bg-transparent border-0 outline-none px-2 text-[15px] font-normal text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
         />
+
+        {/* Compact lang badge so the active language is always visible */}
+        <span className="hidden sm:inline-flex shrink-0 items-center px-2 h-6 rounded-full bg-secondary/70 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+          {language}
+        </span>
+
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          aria-label="Yuborish"
+          aria-label={language === "en" ? "Send" : "Yuborish"}
           className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed"
         >
           {isLoading ? (

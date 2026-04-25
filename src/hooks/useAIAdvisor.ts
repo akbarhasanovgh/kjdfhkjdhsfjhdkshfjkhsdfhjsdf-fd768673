@@ -16,7 +16,7 @@ export function useAIAdvisor(profile: Profile | null) {
   // displayMessage allows showing a different message to the user than what's sent to the AI
   // hiddenContext is prepended to the message for the AI but not shown to the user
   // universityName is forwarded to the edge function so it can tailor the roadmap
-  const sendMessage = useCallback(async (input: string, displayMessage?: string, hiddenContext?: string, universityName?: string) => {
+  const sendMessage = useCallback(async (input: string, displayMessage?: string, hiddenContext?: string, universityName?: string, language?: "uz" | "en") => {
     const userMsg: Message = { role: "user", content: displayMessage || input };
     // If hiddenContext is provided, prepend it to the input for the AI
     const aiContent = hiddenContext ? `${hiddenContext}\n\nUSER MESSAGE: ${input}` : input;
@@ -57,6 +57,7 @@ export function useAIAdvisor(profile: Profile | null) {
         body: JSON.stringify({ 
           messages: [...recentMessages.map(m => ({ role: m.role, content: m.content })), aiMsg],
           universityName,
+          language,
           // Only send profile on first message to save tokens
           profile: messages.length === 0 && profile ? {
             full_name: profile.full_name,
@@ -135,5 +136,25 @@ export function useAIAdvisor(profile: Profile | null) {
     setMessages([]);
   }, []);
 
-  return { messages, isLoading, sendMessage, clearMessages };
+  // Append a fully-formed user/assistant message pair WITHOUT calling the AI.
+  // Used for slash commands (e.g. /wiki) that resolve client-side via a
+  // dedicated edge function. Returns the index of the assistant placeholder
+  // so the UI can attach inline content (e.g. a WikiPanel) to it.
+  const appendCommandTurn = useCallback(
+    (userText: string, assistantPlaceholder: string): number => {
+      let assistantIndex = 0;
+      setMessages((prev) => {
+        assistantIndex = prev.length + 1;
+        return [
+          ...prev,
+          { role: "user", content: userText },
+          { role: "assistant", content: assistantPlaceholder },
+        ];
+      });
+      return assistantIndex;
+    },
+    [],
+  );
+
+  return { messages, isLoading, sendMessage, clearMessages, appendCommandTurn };
 }
