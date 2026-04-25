@@ -36,7 +36,7 @@ import {
 } from "@/hooks/useVocabulary";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useFlashcardImage } from "@/hooks/useFlashcardImage";
+import { useFlashcardImage, prefetchFlashcardImage } from "@/hooks/useFlashcardImage";
 import {
   Dialog,
   DialogContent,
