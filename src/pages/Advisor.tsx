@@ -429,10 +429,12 @@ export default function Advisor() {
                     isLoading={isLoading}
                     language={language}
                     setLanguage={setLanguage}
+                    wikiMode={wikiMode}
+                    setWikiMode={setWikiMode}
                     placeholder={
-                      language === "en"
-                        ? "Ask anything…"
-                        : "Bir narsa so'rang…"
+                      wikiMode
+                        ? (language === "en" ? "Search Wikipedia…" : "Wikipedia’dan qidiring…")
+                        : (language === "en" ? "Ask anything…" : "Bir narsa so'rang…")
                     }
                   />
                 )}
