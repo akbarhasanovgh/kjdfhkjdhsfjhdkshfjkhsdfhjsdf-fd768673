@@ -335,9 +335,6 @@ export default function MockTestsPage() {
                   <Icon className={cn("h-6 w-6", accentIcon)} strokeWidth={2.2} />
                 </div>
                 <div className="flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground mb-1">
-                    College Board · Official
-                  </p>
                   <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
                     {isMath ? "SAT Math" : "SAT English"}
                   </h1>
