@@ -22,7 +22,7 @@ async function fetchWikiSearch(query: string): Promise<string | null> {
   return data?.query?.search?.[0]?.title ?? null;
 }
 
-// Get the page's official "lead" image via PageImages — this is the campus hero shot
+// Get the page's official "lead" image via PageImages — usually the campus hero shot
 async function fetchPageImage(title: string): Promise<string | null> {
   const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=original&titles=${encodeURIComponent(title)}`;
   const r = await fetch(url, { headers: UA });
@@ -34,11 +34,10 @@ async function fetchPageImage(title: string): Promise<string | null> {
 }
 
 // Search Wikimedia Commons for images of the actual campus/buildings.
-// This returns curated photo files (not portraits of alumni).
-async function searchCommons(query: string, limit = 12): Promise<string[]> {
+async function searchCommons(query: string, limit = 15): Promise<string[]> {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(
     query
-  )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1000`;
+  )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1200`;
   const r = await fetch(url, { headers: UA });
   if (!r.ok) return [];
   const data = await r.json();
@@ -48,23 +47,67 @@ async function searchCommons(query: string, limit = 12): Promise<string[]> {
     const info = p?.imageinfo?.[0];
     if (!info) continue;
     if (info.mime && !/^image\/(jpe?g|png|webp)$/i.test(info.mime)) continue;
-    // Prefer landscape-ish, large images
-    if (info.width && info.height && info.width < 600) continue;
+    const w = info.width ?? 0;
+    const h = info.height ?? 0;
+    // Require decent size and prefer landscape (campuses are usually wide shots)
+    if (w < 900 || h < 500) continue;
+    if (h > w * 1.2) continue; // skip portraits/tall images (often people)
     const u: string = info.thumburl || info.url;
     if (u) urls.push(u);
   }
   return urls;
 }
 
-// Reject portraits, logos, seals, maps, document scans, signatures, protests, etc.
+// Reject portraits, faces, people, logos, protests, ceremonies, maps, documents, etc.
+const BLOCK_PATTERNS: RegExp[] = [
+  /\.svg(\?|$)/i,
+  // logos, seals, flags, symbols
+  /(seal|coat[_%-]?of[_%-]?arms|logo|icon|flag|symbol|emblem|crest|signature|stamp|coin|medal|plaque)/i,
+  // documents, maps, diagrams
+  /(map|diagram|document|chart|graph|infographic|table|schedule|timeline)/i,
+  // art (often portraits)
+  /(painting|drawing|sketch|illustration|engraving|lithograph|mural|sculpture[_%-]?of)/i,
+  // people / faces (very strict)
+  /(portrait|headshot|bust|face|selfie|cropped|alumn|alumna|alumnus|student[_%-]?photo|professor|faculty[_%-]?member|chancellor|president[_%-]?of|dean[_%-]?of|founder|biograph|graduate[_%-]?of)/i,
+  // events with people
+  /(rally|protest|demonstrat|riot|march|sit[_%-]?in|strike|occupy|forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|award|reunion|gathering|crowd|audience|panel|debate|lecture[_%-]?hall[_%-]?with)/i,
+  // sports action with people
+  /(team[_%-]?photo|squad|roster|cheerleader|marching[_%-]?band|game[_%-]?action|player|athlete[_%-]?of)/i,
+  // historical people
+  /(in[_%-]?\d{4}|vintage|historical[_%-]?photo|black[_%-]?and[_%-]?white|circa[_%-]?\d)/i,
+];
+
 function isUnwantedImage(u: string): boolean {
   const lower = u.toLowerCase();
-  return (
-    /\.svg(\?|$)/i.test(lower) ||
-    /(seal|coat[_%-]of[_%-]arms|logo|icon|flag|symbol|signature|map|diagram|document|chart|graph|painting|drawing|sketch|portrait|cropped|headshot|bust|plaque|coin|stamp|rally|protest|demonstrat|members[_%-]of|forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|award)/i.test(
-      lower
-    )
+  return BLOCK_PATTERNS.some((re) => re.test(lower));
+}
+
+// Strong positive signal — filename should mention the campus / buildings / architecture.
+const CAMPUS_KEYWORDS = [
+  "campus", "building", "hall", "library", "tower", "quad", "quadrangle",
+  "courtyard", "gate", "arch", "chapel", "auditorium", "stadium", "dormitory",
+  "dorm", "residence", "lawn", "green", "plaza", "square", "fountain",
+  "architecture", "facade", "exterior", "aerial", "view", "skyline",
+  "university", "college", "institute", "school", "academy",
+  "main_building", "old_main", "rotunda", "cupola",
+];
+
+function looksLikeCampus(u: string, universityTokens: string[]): boolean {
+  const lower = u.toLowerCase().replace(/%20|_/g, " ");
+  const hasCampusWord = CAMPUS_KEYWORDS.some((kw) =>
+    lower.includes(kw.replace(/_/g, " "))
   );
+  const hasUniToken = universityTokens.some((t) => t.length >= 4 && lower.includes(t));
+  // Must mention either the university OR a campus keyword (preferably both)
+  return hasCampusWord || hasUniToken;
+}
+
+function tokenize(name: string): string[] {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t.length >= 4 && !["university", "college", "institute", "school", "the", "and", "of"].includes(t));
 }
 
 serve(async (req) => {
@@ -76,11 +119,12 @@ serve(async (req) => {
     const { universityName } = await req.json();
     if (!universityName || typeof universityName !== "string") {
       return new Response(JSON.stringify({ error: "universityName required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // 1) Resolve the canonical Wikipedia title (handles "MIT" → "Massachusetts Institute of Technology")
+    // 1) Resolve canonical Wikipedia title
     let summary = await fetchWikiSummary(universityName);
     let title = universityName;
 
@@ -94,29 +138,36 @@ serve(async (req) => {
       title = summary.titles.canonical.replace(/_/g, " ");
     }
 
-    // 2) Hero shot = the page's representative "pageimage"
+    const uniTokens = tokenize(title);
+
+    // 2) Hero shot — page lead image (almost always the campus)
     const pageImage = await fetchPageImage(title);
     const heroFromSummary = summary?.originalimage?.source || summary?.thumbnail?.source || null;
     const hero = pageImage || heroFromSummary;
 
-    // 3) Campus photos — search Commons specifically for "{title} campus" + buildings
+    // 3) Targeted Commons searches — campus / architecture only
     const queries = [
+      `${title} campus aerial`,
+      `${title} main building`,
       `${title} campus`,
-      `${title} building`,
-      `${title}`,
+      `${title} library building`,
+      `${title} quadrangle`,
+      `${title} architecture`,
     ];
+
     const collected: string[] = [];
     for (const q of queries) {
-      const results = await searchCommons(q, 10);
+      const results = await searchCommons(q, 12);
       for (const u of results) {
         if (isUnwantedImage(u)) continue;
+        if (!looksLikeCampus(u, uniTokens)) continue;
         if (!collected.includes(u)) collected.push(u);
         if (collected.length >= 12) break;
       }
       if (collected.length >= 8) break;
     }
 
-    // De-dupe; hero first
+    // 4) Assemble — hero first, then de-duped campus shots, target 4 total
     const seen = new Set<string>();
     const images: string[] = [];
     if (hero && !isUnwantedImage(hero)) {
