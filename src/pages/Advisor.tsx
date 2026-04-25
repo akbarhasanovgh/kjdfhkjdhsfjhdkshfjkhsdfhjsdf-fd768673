@@ -7,7 +7,10 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity, PenSquare } from "lucide-react";
+import {
+  Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown,
+  Award, Activity, PenSquare, Plus, Check, BookOpen,
+} from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 import { toast } from "sonner";
@@ -15,6 +18,10 @@ import { useAuth } from "@/lib/auth";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { WikiPanel, type WikiTarget } from "@/components/advisor/WikiPanel";
+import {
+  Popover, PopoverContent, PopoverTrigger,
+} from "@/components/ui/popover";
 
 function formatAIResponse(content: string): string {
   return content
