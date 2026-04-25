@@ -515,6 +515,11 @@ export default function HomePage() {
             />
           </section>
 
+          {/* Countdown to next deadline */}
+          <section className="mb-6">
+            <CountdownCard />
+          </section>
+
           {/* Productivity */}
           <div>
             <ProductivityPanel />
