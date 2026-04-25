@@ -32,7 +32,7 @@ export interface FlashcardImageContext {
 }
 
 const MEM_CACHE = new Map<string, string | null>();
-const SS_PREFIX = "flashcard-img-v3:"; // bump version → drop noisy v2 cache
+const SS_PREFIX = "flashcard-img-v4:"; // bump version → drop noisy v3 cache
 
 // --- session cache ---------------------------------------------------------
 
