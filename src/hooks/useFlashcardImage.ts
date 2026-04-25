@@ -340,11 +340,16 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
       .filter((w) => w.length > 2 && !STOPWORDS.has(w)),
   );
 
-  // Build candidate queries in priority order.
-  const queries: string[] = [];
-  if (concept) queries.push(`${term} ${concept}`); // term + concept = best
-  if (concept) queries.push(concept);
-  queries.push(term);
+  // Build candidate queries. We deliberately do NOT search for the bare
+  // term — that's the #1 source of unrelated hits (e.g. "apex" → games).
+  // Without a definition we have no context, so we return no image at all
+  // rather than guess.
+  if (!concept) return null;
+
+  const queries: string[] = [
+    `${term} ${concept}`, // term + concept = best signal
+    concept,              // concept alone
+  ];
 
   // Run all Wikipedia searches in parallel — they're independent.
   const searchResults = await Promise.all(
@@ -361,7 +366,6 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
       }
     }
   }
-  // Cap candidates so we don't waste roundtrips.
   const top = titles.slice(0, 8);
 
   // Fetch all page summaries in parallel and score them together.
@@ -381,18 +385,7 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
     return best.thumb;
   }
 
-  // Last resort: Openverse on the concept phrase (NOT the bare term).
-  if (concept) {
-    try {
-      const ov = await fetchOpenverse(concept);
-      if (ov) {
-        prewarmImage(ov);
-        return ov;
-      }
-    } catch {
-      /* fall through */
-    }
-  }
+  // No fallback: better to show no image than a wrong / risky one.
   return null;
 }
 
