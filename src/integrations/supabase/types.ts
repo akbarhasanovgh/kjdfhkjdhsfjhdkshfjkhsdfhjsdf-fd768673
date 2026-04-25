@@ -1569,7 +1569,6 @@ export type Database = {
           updated_at: string
           user_id: string
           username: string
-          view_count: number
           website_url: string | null
         }
         Insert: {
@@ -1596,7 +1595,6 @@ export type Database = {
           updated_at?: string
           user_id: string
           username: string
-          view_count?: number
           website_url?: string | null
         }
         Update: {
@@ -1623,7 +1621,6 @@ export type Database = {
           updated_at?: string
           user_id?: string
           username?: string
-          view_count?: number
           website_url?: string | null
         }
         Relationships: []
@@ -2633,10 +2630,6 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
-      }
-      increment_portfolio_view: {
-        Args: { portfolio_username: string }
-        Returns: undefined
       }
       increment_usage: {
         Args: { limit_type: string; target_user_id: string }

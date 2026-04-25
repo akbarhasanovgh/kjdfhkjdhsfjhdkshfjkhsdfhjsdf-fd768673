@@ -3,12 +3,12 @@ import { useParams, Link } from "react-router-dom";
 import { useSEO } from "@/hooks/useSEO";
 import {
   usePortfolioByUsername, usePortfolioProjects, usePortfolioAchievements,
-  usePortfolioEducation, usePortfolioSkills, trackPortfolioView,
+  usePortfolioEducation, usePortfolioSkills,
 } from "@/hooks/usePortfolio";
 import { Button } from "@/components/ui/button";
 import {
   ExternalLink, Github, Linkedin, Send, Globe, Mail, MapPin,
-  Loader2, ArrowUpRight, Copy, Check, Eye,
+  Loader2, ArrowUpRight, Copy, Check,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -31,9 +31,6 @@ export default function PublicPortfolioPage() {
     canonical: shareUrl || undefined,
   });
 
-  useEffect(() => {
-    if (username) trackPortfolioView(username);
-  }, [username]);
 
   const handleShare = async () => {
     if (!shareUrl) return;
@@ -101,10 +98,6 @@ export default function PublicPortfolioPage() {
             EduPath
           </Link>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-muted-foreground tabular-nums">
-              <Eye className="w-3 h-3" />
-              {portfolio.view_count.toLocaleString()}
-            </span>
             <button
               onClick={handleShare}
               className="inline-flex items-center gap-1.5 px-3 h-7 rounded-full bg-foreground text-background text-[12px] font-medium hover:bg-foreground/85 transition-colors"
