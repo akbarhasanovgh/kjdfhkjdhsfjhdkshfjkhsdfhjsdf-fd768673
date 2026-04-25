@@ -357,7 +357,7 @@ function FlashcardReview({
         onClick={() => setFlipped(!flipped)}
         className="w-full text-left"
       >
-        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-10 min-h-[320px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-8 sm:p-10 min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className={cn(
               "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
