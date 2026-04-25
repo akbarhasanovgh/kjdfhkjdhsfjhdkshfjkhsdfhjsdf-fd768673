@@ -426,8 +426,8 @@ export default function Advisor() {
                     setLanguage={setLanguage}
                     placeholder={
                       language === "en"
-                        ? "Ask anything… or type /wiki <topic>"
-                        : "Bir narsa so'rang… yoki /wiki <mavzu>"
+                        ? "Ask anything…"
+                        : "Bir narsa so'rang…"
                     }
                   />
                 )}
