@@ -320,8 +320,9 @@ The image should help a student instantly grasp the concept of "${params.term}" 
 // ---------------------------------------------------------------------------
 const STORAGE_BUCKET = "flashcard-images";
 
+// deno-lint-ignore no-explicit-any
 async function uploadAiImage(
-  supabaseAdmin: ReturnType<typeof createClient>,
+  supabaseAdmin: any,
   word: string,
   fingerprint: string,
   dataUrl: string,
