@@ -2633,6 +2633,39 @@ export type Database = {
           },
         ]
       }
+      vocabulary_images: {
+        Row: {
+          attempts: number
+          created_at: string
+          definition_fingerprint: string
+          id: string
+          image_url: string | null
+          source: string
+          updated_at: string
+          word: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          definition_fingerprint?: string
+          id?: string
+          image_url?: string | null
+          source?: string
+          updated_at?: string
+          word: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          definition_fingerprint?: string
+          id?: string
+          image_url?: string | null
+          source?: string
+          updated_at?: string
+          word?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
