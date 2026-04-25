@@ -262,7 +262,7 @@ export default function Advisor() {
 
   return (
     <SidebarLayout>
-      <div className="h-screen flex flex-col bg-background relative overflow-hidden">
+      <div className="h-[100dvh] flex flex-col bg-background relative overflow-hidden">
         {/* ───────────────── Magical aurora backdrop ───────────────── */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {/* Soft dotted noise — adds depth without distraction */}
