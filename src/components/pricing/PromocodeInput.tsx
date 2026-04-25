@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Ticket, Loader2, Check, Sparkles } from "lucide-react";
@@ -8,7 +8,11 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function PromocodeInput() {
-  const [code, setCode] = useState("");
+  // NOTE: the input is uncontrolled (ref-based) so typing does not cause this
+  // component (or its motion/blur shell) to re-render on every keystroke,
+  // which previously caused noticeable per-letter lag.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [hasValue, setHasValue] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [activatedTier, setActivatedTier] = useState<string | null>(null);
   const { user } = useAuth();
@@ -16,18 +20,20 @@ export function PromocodeInput() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = code.trim();
+    const raw = inputRef.current?.value ?? "";
+    const trimmed = raw.trim();
     if (!trimmed) return;
 
     const result = await activatePromocode.mutateAsync(trimmed.toUpperCase());
     if (result.success) {
       setShowSuccess(true);
-      if (result.type === 'discount') {
+      if (result.type === "discount") {
         setActivatedTier(`${result.discount_percent}% chegirma`);
       } else {
         setActivatedTier(result.tier || null);
       }
-      setCode("");
+      if (inputRef.current) inputRef.current.value = "";
+      setHasValue(false);
       setTimeout(() => {
         setShowSuccess(false);
         setActivatedTier(null);
@@ -94,16 +100,14 @@ export function PromocodeInput() {
               </p>
             </motion.div>
           ) : (
-            <motion.form
+            <form
               key="form"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
               onSubmit={handleSubmit}
               className="flex flex-col sm:flex-row gap-2.5"
             >
               <div className="relative flex-1">
                 <Input
+                  ref={inputRef}
                   type="text"
                   inputMode="text"
                   autoComplete="off"
@@ -111,8 +115,14 @@ export function PromocodeInput() {
                   autoCapitalize="characters"
                   spellCheck={false}
                   placeholder="Promokodni kiriting"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  defaultValue=""
+                  onChange={(e) => {
+                    // Only flip a boolean when transitioning empty <-> non-empty
+                    // so the Submit button can enable/disable. This avoids
+                    // re-rendering on every keystroke.
+                    const next = e.target.value.trim().length > 0;
+                    setHasValue((prev) => (prev === next ? prev : next));
+                  }}
                   className="h-12 rounded-2xl text-base bg-muted/40 border-border/60 placeholder:text-foreground/30 focus-visible:ring-primary/30"
                   maxLength={32}
                   disabled={activatePromocode.isPending}
@@ -120,7 +130,7 @@ export function PromocodeInput() {
               </div>
               <Button
                 type="submit"
-                disabled={!code.trim() || activatePromocode.isPending}
+                disabled={!hasValue || activatePromocode.isPending}
                 className={cn(
                   "h-12 rounded-2xl px-5 text-sm font-medium gap-2",
                   "bg-foreground text-background hover:bg-foreground/90"
@@ -135,7 +145,7 @@ export function PromocodeInput() {
                   </>
                 )}
               </Button>
-            </motion.form>
+            </form>
           )}
         </AnimatePresence>
       </Shell>
