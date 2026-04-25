@@ -10,6 +10,7 @@ import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 import { queryClient } from "@/lib/queryConfig";
 import { BoardTransitionProvider } from "@/lib/boardTransition";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { useIsAdmin } from "@/hooks/useAdmin";
 
 // Eagerly load critical pages
 import Index from "./pages/Index";
