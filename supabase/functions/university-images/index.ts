@@ -56,12 +56,12 @@ async function searchCommons(query: string, limit = 12): Promise<string[]> {
   return urls;
 }
 
-// Reject portraits, logos, seals, maps, document scans, signatures, etc.
+// Reject portraits, logos, seals, maps, document scans, signatures, protests, etc.
 function isUnwantedImage(u: string): boolean {
   const lower = u.toLowerCase();
   return (
     /\.svg(\?|$)/i.test(lower) ||
-    /(seal|coat[_%-]of[_%-]arms|logo|icon|flag|symbol|signature|map|diagram|document|chart|graph|painting|drawing|sketch|portrait|cropped|headshot|bust|statue_of_a|plaque|coin|stamp)/i.test(
+    /(seal|coat[_%-]of[_%-]arms|logo|icon|flag|symbol|signature|map|diagram|document|chart|graph|painting|drawing|sketch|portrait|cropped|headshot|bust|plaque|coin|stamp|rally|protest|demonstrat|members[_%-]of|forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|award)/i.test(
       lower
     )
   );
