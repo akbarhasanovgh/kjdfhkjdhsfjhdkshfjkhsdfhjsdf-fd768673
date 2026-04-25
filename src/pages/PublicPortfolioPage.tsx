@@ -8,8 +8,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { ExternalLink, Github, Linkedin, Send, Globe, Mail, MapPin, GraduationCap, Award, Briefcase, Sparkles, Loader2, ArrowLeft } from "lucide-react";
+import { ExternalLink, Github, Linkedin, Send, Globe, Mail, MapPin, GraduationCap, Award, Briefcase, Sparkles, Loader2, ArrowLeft, Copy, Check } from "lucide-react";
 import { motion } from "framer-motion";
+import { useState } from "react";
+import { toast } from "sonner";
+import { getPublicUrl } from "@/lib/publicUrl";
 
 export default function PublicPortfolioPage() {
   const { username } = useParams<{ username: string }>();
@@ -18,10 +21,33 @@ export default function PublicPortfolioPage() {
   const { data: achievements = [] } = usePortfolioAchievements(portfolio?.id);
   const { data: education = [] } = usePortfolioEducation(portfolio?.id);
   const { data: skills = [] } = usePortfolioSkills(portfolio?.id);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (username) trackPortfolioView(username);
   }, [username]);
+
+  const shareUrl = portfolio ? getPublicUrl(`/p/${portfolio.username}`) : "";
+
+  const handleShare = async () => {
+    if (!shareUrl) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${portfolio?.display_name} — Portfolio`,
+          text: portfolio?.headline || `${portfolio?.display_name} portfolio — EduPath`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // user cancelled or unsupported — fall through to copy
+      }
+    }
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    toast.success("Havola nusxalandi");
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   if (isLoading) {
     return (
@@ -52,7 +78,7 @@ export default function PublicPortfolioPage() {
   useSEO({
     title: `${portfolio.display_name} — Portfolio`,
     description: portfolio.headline || portfolio.bio?.slice(0, 160) || `${portfolio.display_name} portfolio`,
-    canonical: `${window.location.origin}/p/${portfolio.username}`,
+    canonical: shareUrl,
   });
 
   return (
@@ -64,8 +90,9 @@ export default function PublicPortfolioPage() {
           <Link to="/" className="text-sm font-bold flex items-center gap-2 hover:text-primary transition-colors" style={{ fontFamily: "Space Grotesk" }}>
             <ArrowLeft className="w-4 h-4" /> EduPath
           </Link>
-          <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(window.location.href); }}>
-            <ExternalLink className="w-3.5 h-3.5 mr-2" /> Ulashish
+          <Button size="sm" variant="outline" onClick={handleShare} className="gap-2">
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            Ulashish
           </Button>
         </div>
       </div>
