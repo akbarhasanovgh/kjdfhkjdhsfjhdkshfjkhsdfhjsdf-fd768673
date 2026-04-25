@@ -741,10 +741,11 @@ export default function Advisor() {
 }
 
 // ─────────── Composer (single source of truth) ───────────
-// Layout: [+ language menu] [pill input] [send]
-// The "+" button on the left opens a popover with the language picker,
-// which controls BOTH the AI reply language AND the Wikipedia (/wiki) language.
-// A subtle inline hint reminds users about /wiki when the input is empty.
+// Layout: [+ language menu] [Wikipedia toggle] [pill input] [send]
+// The Wikipedia toggle is a clear, visible mode switch — when ON, every send
+// goes to the Wikipedia reader (no AI cost). When the input or toggle implies
+// a Wikipedia lookup, we show a tiny live preview of the first matching
+// article title above the composer so the user can confirm before sending.
 function Composer({
   input,
   setInput,
@@ -752,6 +753,8 @@ function Composer({
   isLoading,
   language,
   setLanguage,
+  wikiMode,
+  setWikiMode,
   placeholder,
 }: {
   input: string;
@@ -760,25 +763,87 @@ function Composer({
   isLoading: boolean;
   language: "uz" | "en";
   setLanguage: (l: "uz" | "en") => void;
+  wikiMode: boolean;
+  setWikiMode: (v: boolean) => void;
   placeholder: string;
 }) {
-  const isWikiMode = input.trimStart().toLowerCase().startsWith("/wiki");
+  const slashMatch = input.trimStart().match(/^\/wiki\b\s*(.*)$/i);
+  const isWikiSend = wikiMode || !!slashMatch;
+  const wikiQuery = (slashMatch ? slashMatch[1] : input).trim();
+
+  // Live preview: fetch the top Wikipedia hit for the current query (debounced).
+  // Pure preview — no navigation, no cost beyond a single cached search call.
+  const [preview, setPreview] = useState<{ title: string; url: string } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  useEffect(() => {
+    if (!isWikiSend || wikiQuery.length < 2) {
+      setPreview(null);
+      setPreviewLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPreviewLoading(true);
+    const t = setTimeout(async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke("wiki", {
+          body: { mode: "search", query: wikiQuery, lang: language },
+        });
+        if (cancelled) return;
+        if (error) {
+          setPreview(null);
+        } else {
+          const hit = data?.results?.[0];
+          setPreview(hit ? { title: hit.title, url: hit.url } : null);
+        }
+      } catch {
+        if (!cancelled) setPreview(null);
+      } finally {
+        if (!cancelled) setPreviewLoading(false);
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [isWikiSend, wikiQuery, language]);
+
   return (
     <form onSubmit={onSubmit} className="w-full">
+      {/* Live Wikipedia preview — confirms what will be opened on send */}
+      {isWikiSend && wikiQuery.length >= 2 && (
+        <div className="mb-2 mx-1 flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/60 border border-border/60 text-[12px] text-muted-foreground">
+          <BookOpen className="w-3.5 h-3.5 text-violet-500 shrink-0" strokeWidth={2.4} />
+          {previewLoading ? (
+            <span className="tracking-tight">
+              {language === "en" ? "Searching Wikipedia…" : "Wikipedia qidirilmoqda…"}
+            </span>
+          ) : preview ? (
+            <span className="tracking-tight truncate">
+              {language === "en" ? "Top match: " : "Birinchi natija: "}
+              <span className="text-foreground font-medium">{preview.title}</span>
+            </span>
+          ) : (
+            <span className="tracking-tight">
+              {language === "en" ? "No matches yet" : "Hech narsa topilmadi"}
+            </span>
+          )}
+        </div>
+      )}
+
       <div
         className={cn(
           "flex items-center gap-1.5 p-1.5 rounded-full bg-card border transition-colors",
-          isWikiMode
-            ? "border-foreground/50 ring-1 ring-foreground/10"
+          isWikiSend
+            ? "border-violet-500/50 ring-1 ring-violet-500/15"
             : "border-border/70 focus-within:border-foreground/40"
         )}
       >
-        {/* Language / options menu */}
+        {/* Language menu */}
         <Popover>
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label="Til tanlash"
+              aria-label={language === "en" ? "Language" : "Til tanlash"}
               className="shrink-0 h-11 w-11 rounded-full bg-secondary/60 hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             >
               <Plus className="w-4 h-4" strokeWidth={2.4} />
@@ -787,7 +852,7 @@ function Composer({
           <PopoverContent
             side="top"
             align="start"
-            className="w-64 p-2 rounded-2xl border border-border/70 bg-card"
+            className="w-56 p-2 rounded-2xl border border-border/70 bg-card"
           >
             <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {language === "en" ? "Language" : "Til"}
@@ -811,26 +876,31 @@ function Composer({
                 )}
               </button>
             ))}
-            <div className="border-t border-border/60 my-1.5" />
-            <button
-              type="button"
-              onClick={() => setInput("/wiki ")}
-              className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-secondary/60 transition-colors text-left"
-            >
-              <BookOpen className="h-3.5 w-3.5 mt-0.5 text-foreground" strokeWidth={2.4} />
-              <div>
-                <div className="text-sm font-medium tracking-tight text-foreground">
-                  {language === "en" ? "Search Wikipedia" : "Wikipedia’dan qidirish"}
-                </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  {language === "en"
-                    ? "Type /wiki <topic> to read articles in-app"
-                    : "/wiki <mavzu> deb yozing va maqolani shu yerda o'qing"}
-                </div>
-              </div>
-            </button>
           </PopoverContent>
         </Popover>
+
+        {/* ─── Wikipedia mode toggle ───────────────────────────────────── */}
+        {/* Clear, visible switch — pressed state shows it’s active. */}
+        <button
+          type="button"
+          onClick={() => setWikiMode(!wikiMode)}
+          aria-pressed={wikiMode}
+          aria-label={language === "en" ? "Toggle Wikipedia mode" : "Wikipedia rejimini yoqish"}
+          title={
+            language === "en"
+              ? "Wikipedia mode — searches Wikipedia instead of asking the AI"
+              : "Wikipedia rejimi — AI o'rniga Wikipedia’dan qidiradi"
+          }
+          className={cn(
+            "shrink-0 h-11 inline-flex items-center gap-1.5 px-3 rounded-full text-[12px] font-semibold tracking-tight transition-colors",
+            wikiMode
+              ? "bg-violet-500 text-white hover:bg-violet-500/90"
+              : "bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
+          )}
+        >
+          <BookOpen className="w-3.5 h-3.5" strokeWidth={2.4} />
+          <span className="hidden sm:inline">Wikipedia</span>
+        </button>
 
         <input
           type="text"
@@ -851,7 +921,10 @@ function Composer({
           type="submit"
           disabled={isLoading || !input.trim()}
           aria-label={language === "en" ? "Send" : "Yuborish"}
-          className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed"
+          className={cn(
+            "shrink-0 h-11 w-11 rounded-full flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed",
+            isWikiSend ? "bg-violet-500 text-white" : "bg-foreground text-background"
+          )}
         >
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
