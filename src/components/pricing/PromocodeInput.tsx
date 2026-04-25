@@ -7,10 +7,23 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
+// IMPORTANT: keep Shell defined OUTSIDE the component. Defining it inside
+// would create a new component identity on every render, which would unmount
+// and remount the entire input — that's what was eating the user's first keystroke.
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)] overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-60"
+        style={{ background: "radial-gradient(ellipse 70% 60% at 0% 0%, hsl(var(--primary) / 0.10), transparent 70%)" }}
+      />
+      <div className="relative p-6 sm:p-7">{children}</div>
+    </div>
+  );
+}
+
 export function PromocodeInput() {
-  // NOTE: the input is uncontrolled (ref-based) so typing does not cause this
-  // component (or its motion/blur shell) to re-render on every keystroke,
-  // which previously caused noticeable per-letter lag.
   const inputRef = useRef<HTMLInputElement>(null);
   const [hasValue, setHasValue] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
