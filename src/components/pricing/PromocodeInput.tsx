@@ -24,6 +24,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 export function PromocodeInput() {
+  // Uncontrolled input: typing does not re-render this component.
   const inputRef = useRef<HTMLInputElement>(null);
   const [hasValue, setHasValue] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -39,12 +40,12 @@ export function PromocodeInput() {
 
     const result = await activatePromocode.mutateAsync(trimmed.toUpperCase());
     if (result.success) {
+      setActivatedTier(
+        result.type === "discount"
+          ? `${result.discount_percent}% chegirma`
+          : result.tier || null
+      );
       setShowSuccess(true);
-      if (result.type === "discount") {
-        setActivatedTier(`${result.discount_percent}% chegirma`);
-      } else {
-        setActivatedTier(result.tier || null);
-      }
       if (inputRef.current) inputRef.current.value = "";
       setHasValue(false);
       setTimeout(() => {
@@ -53,17 +54,6 @@ export function PromocodeInput() {
       }, 5000);
     }
   };
-
-  const Shell = ({ children }: { children: React.ReactNode }) => (
-    <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)] overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{ background: "radial-gradient(ellipse 70% 60% at 0% 0%, hsl(var(--primary) / 0.10), transparent 70%)" }}
-      />
-      <div className="relative p-6 sm:p-7">{children}</div>
-    </div>
-  );
 
   if (!user) {
     return (
@@ -93,74 +83,76 @@ export function PromocodeInput() {
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
-          {showSuccess ? (
-            <motion.div
-              key="success"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 ring-1 ring-inset ring-emerald-500/25 p-6 text-center"
+        <div className="relative">
+          <form
+            onSubmit={handleSubmit}
+            className={cn(
+              "flex flex-col sm:flex-row gap-2.5 transition-opacity",
+              showSuccess && "opacity-0 pointer-events-none"
+            )}
+            aria-hidden={showSuccess}
+          >
+            <div className="relative flex-1">
+              <Input
+                ref={inputRef}
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                placeholder="Promokodni kiriting"
+                defaultValue=""
+                onChange={(e) => {
+                  const next = e.target.value.trim().length > 0;
+                  setHasValue((prev) => (prev === next ? prev : next));
+                }}
+                className="h-12 rounded-2xl text-base bg-muted/40 border-border/60 placeholder:text-foreground/30 focus-visible:ring-primary/30"
+                maxLength={32}
+                disabled={activatePromocode.isPending}
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={!hasValue || activatePromocode.isPending}
+              className={cn(
+                "h-12 rounded-2xl px-5 text-sm font-medium gap-2",
+                "bg-foreground text-background hover:bg-foreground/90"
+              )}
             >
-              <div className="h-12 w-12 mx-auto mb-3 rounded-full bg-emerald-500 flex items-center justify-center shadow-[0_0_24px_-4px_hsl(160_84%_45%/0.5)]">
-                <Check className="h-6 w-6 text-white" strokeWidth={3} />
-              </div>
-              <p className="text-base font-semibold mb-1">
-                {activatedTier} faollashtirildi!
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Promokod muvaffaqiyatli qo'llanildi
-              </p>
-            </motion.div>
-          ) : (
-            <form
-              key="form"
-              onSubmit={handleSubmit}
-              className="flex flex-col sm:flex-row gap-2.5"
-            >
-              <div className="relative flex-1">
-                <Input
-                  ref={inputRef}
-                  type="text"
-                  inputMode="text"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  placeholder="Promokodni kiriting"
-                  defaultValue=""
-                  onChange={(e) => {
-                    // Only flip a boolean when transitioning empty <-> non-empty
-                    // so the Submit button can enable/disable. This avoids
-                    // re-rendering on every keystroke.
-                    const next = e.target.value.trim().length > 0;
-                    setHasValue((prev) => (prev === next ? prev : next));
-                  }}
-                  className="h-12 rounded-2xl text-base bg-muted/40 border-border/60 placeholder:text-foreground/30 focus-visible:ring-primary/30"
-                  maxLength={32}
-                  disabled={activatePromocode.isPending}
-                />
-              </div>
-              <Button
-                type="submit"
-                disabled={!hasValue || activatePromocode.isPending}
-                className={cn(
-                  "h-12 rounded-2xl px-5 text-sm font-medium gap-2",
-                  "bg-foreground text-background hover:bg-foreground/90"
-                )}
+              {activatePromocode.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Faollashtirish
+                </>
+              )}
+            </Button>
+          </form>
+
+          <AnimatePresence>
+            {showSuccess && (
+              <motion.div
+                key="success"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                className="absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 ring-1 ring-inset ring-emerald-500/25 p-6 text-center flex flex-col items-center justify-center"
               >
-                {activatePromocode.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4" />
-                    Faollashtirish
-                  </>
-                )}
-              </Button>
-            </form>
-          )}
-        </AnimatePresence>
+                <div className="h-12 w-12 mb-3 rounded-full bg-emerald-500 flex items-center justify-center shadow-[0_0_24px_-4px_hsl(160_84%_45%/0.5)]">
+                  <Check className="h-6 w-6 text-white" strokeWidth={3} />
+                </div>
+                <p className="text-base font-semibold mb-1">
+                  {activatedTier} faollashtirildi!
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Promokod muvaffaqiyatli qo'llanildi
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </Shell>
     </motion.div>
   );
