@@ -2,12 +2,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Lightweight per-message enrichment for the AI Advisor chat.
 // Given the user's question (Uzbek or English), returns:
-//   • images:    up to 2 related Wikimedia photos when the topic is visual
+//   • items:      up to 2 related visuals — each is either an image (Wikimedia
+//                 photo URL) or a link card (Wikipedia article URL + title).
 //   • whiteboard: { topic } when an interactive workspace would actually help
 //
 // Strategy: one cheap Gemini Flash Lite call extracts a clean English topic
-// + two booleans, then we reuse our hardened Wikimedia search pipeline by
-// delegating to the existing university-images function.
+// + classification flags, then we try Wikimedia images first and fall back
+// to Wikipedia article summaries so we never render empty placeholders.
 //
 // Designed to be CHEAP and FAST — runs in parallel with the chat stream and
 // silently returns empty results on any failure (the chat must never wait).
@@ -21,12 +22,18 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+type EnrichItem =
+  | { kind: "image"; url: string }
+  | { kind: "link"; url: string; title: string; description?: string };
+
 interface EnrichResult {
+  items: EnrichItem[];
+  // Legacy field kept for backward-compat with older clients
   images: string[];
   whiteboard: { topic: string } | null;
 }
 
-const EMPTY: EnrichResult = { images: [], whiteboard: null };
+const EMPTY: EnrichResult = { items: [], images: [], whiteboard: null };
 
 // ─── Classification via Gemini Flash Lite (cheap & fast) ─────────────────────
 async function classify(question: string): Promise<{
@@ -51,15 +58,24 @@ async function classify(question: string): Promise<{
             role: "system",
             content:
               "You classify a single student question for an EduPath chat. " +
-              "Return ONLY JSON via the tool call. Be conservative: only set " +
-              "is_visual=true when concrete photos of a real-world subject would " +
-              "genuinely help (places, landmarks, campuses, animals, instruments, " +
-              "physical phenomena, scientific objects). Skip vague advice / writing / " +
-              "essay / strategy questions. Only set suggest_whiteboard=true when an " +
-              "interactive visual workspace would clearly help (math problem solving, " +
-              "physics simulations, diagrams, geometry, chemistry structures, " +
-              "step-by-step worked problems). topic_en must be 1-4 English words " +
-              "naming the visual subject (lowercase, no punctuation).",
+              "Return ONLY JSON via the tool call. " +
+              "Set is_visual=true GENEROUSLY for ANY learning concept — " +
+              "academic subjects, science topics, history, geography, biology, " +
+              "physics, chemistry, math concepts, places, landmarks, universities, " +
+              "people (scientists/historical figures), animals, technology, " +
+              "phenomena, art, literature works, languages, cultures, events. " +
+              "Set is_visual=FALSE only for: greetings (hi/salom/hey), small talk, " +
+              "personal advice, essay writing help, study strategy, schedule planning, " +
+              "emotional support, definitions of single common words, yes/no questions, " +
+              "questions about the EduPath platform itself. " +
+              "When in doubt, prefer is_visual=true. " +
+              "Set suggest_whiteboard=true when an interactive workspace clearly helps " +
+              "(math problem solving, physics simulations, geometry, chemistry " +
+              "structures, step-by-step worked problems, diagrams). " +
+              "topic_en must be 2-5 English words naming a Wikipedia-searchable " +
+              "subject (lowercase, no punctuation). Prefer the most specific noun " +
+              "phrase, e.g. 'black hole', 'photosynthesis', 'french revolution', " +
+              "'pythagorean theorem', 'mitochondria'. Empty string only if not visual.",
           },
           { role: "user", content: question },
         ],
@@ -75,7 +91,7 @@ async function classify(question: string): Promise<{
                   topic_en: {
                     type: "string",
                     description:
-                      "1-4 English words naming the visual subject. Empty string if not visual.",
+                      "2-5 English words naming the Wikipedia-searchable subject. Empty if not visual.",
                   },
                   is_visual: { type: "boolean" },
                   suggest_whiteboard: { type: "boolean" },
@@ -116,7 +132,6 @@ async function fetchImagesForTopic(topicEn: string, req: Request): Promise<strin
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     if (!supabaseUrl) return [];
-    // Forward the caller's auth so it travels through the same boundary
     const auth = req.headers.get("authorization") ?? "";
     const r = await fetch(`${supabaseUrl}/functions/v1/university-images`, {
       method: "POST",
@@ -129,6 +144,71 @@ async function fetchImagesForTopic(topicEn: string, req: Request): Promise<strin
     return imgs.slice(0, 2);
   } catch (e) {
     console.warn("[chat-enrich] image fetch error", e);
+    return [];
+  }
+}
+
+// ─── Wikipedia article fallback — returns up to 2 link cards ─────────────────
+// Used when image fetch returns nothing OR fewer than 2 images, so we never
+// render empty space. Uses the public Wikipedia REST + search APIs (no auth).
+async function fetchArticleLinks(
+  topicEn: string,
+  limit: number,
+): Promise<Array<{ url: string; title: string; description?: string }>> {
+  if (!topicEn || topicEn.length < 2 || limit <= 0) return [];
+  try {
+    // 1) Search for matching article titles
+    const searchUrl =
+      `https://en.wikipedia.org/w/api.php?action=query&list=search` +
+      `&srsearch=${encodeURIComponent(topicEn)}&srlimit=${Math.min(limit + 2, 5)}` +
+      `&format=json&origin=*`;
+    const searchResp = await fetch(searchUrl, {
+      headers: { "User-Agent": "EduPath/1.0 (https://edupath.uz)" },
+    });
+    if (!searchResp.ok) return [];
+    const searchData = await searchResp.json();
+    const hits: Array<{ title: string }> = searchData?.query?.search ?? [];
+    if (!hits.length) return [];
+
+    // 2) Fetch summary for each hit (parallel, limit-bounded)
+    const top = hits.slice(0, limit);
+    const summaries = await Promise.all(
+      top.map(async (h) => {
+        try {
+          const sUrl =
+            `https://en.wikipedia.org/api/rest_v1/page/summary/` +
+            encodeURIComponent(h.title.replace(/ /g, "_"));
+          const sResp = await fetch(sUrl, {
+            headers: { "User-Agent": "EduPath/1.0 (https://edupath.uz)" },
+          });
+          if (!sResp.ok) {
+            return {
+              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
+              title: h.title,
+            };
+          }
+          const sData = await sResp.json();
+          return {
+            url:
+              sData?.content_urls?.desktop?.page ??
+              `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
+            title: sData?.title ?? h.title,
+            description:
+              typeof sData?.extract === "string"
+                ? sData.extract.split(". ").slice(0, 1).join(". ").slice(0, 140)
+                : undefined,
+          };
+        } catch {
+          return null;
+        }
+      }),
+    );
+
+    return summaries.filter(
+      (x): x is { url: string; title: string; description?: string } => !!x,
+    );
+  } catch (e) {
+    console.warn("[chat-enrich] article fallback error", e);
     return [];
   }
 }
@@ -153,18 +233,41 @@ serve(async (req) => {
       });
     }
 
-    const result: EnrichResult = { images: [], whiteboard: null };
+    const items: EnrichItem[] = [];
 
-    // Run image fetch only when the classifier flags the topic as visual
     if (cls.is_visual && cls.topic_en) {
-      result.images = await fetchImagesForTopic(cls.topic_en, req);
+      // Try images first
+      const images = await fetchImagesForTopic(cls.topic_en, req);
+      for (const url of images.slice(0, 2)) {
+        items.push({ kind: "image", url });
+      }
+
+      // Fill remaining slots (up to 2 total) with Wikipedia article cards
+      const missing = 2 - items.length;
+      if (missing > 0) {
+        const links = await fetchArticleLinks(cls.topic_en, missing);
+        for (const link of links.slice(0, missing)) {
+          items.push({ kind: "link", ...link });
+        }
+      }
     }
 
-    // Whiteboard handoff — uses the same English topic as the board title seed
-    if (cls.suggest_whiteboard) {
-      const seed = cls.topic_en && cls.topic_en.length >= 2 ? cls.topic_en : "Yangi mavzu";
-      result.whiteboard = { topic: seed };
-    }
+    const whiteboard =
+      cls.suggest_whiteboard
+        ? {
+            topic:
+              cls.topic_en && cls.topic_en.length >= 2
+                ? cls.topic_en
+                : "Yangi mavzu",
+          }
+        : null;
+
+    const result: EnrichResult = {
+      items,
+      // Backward-compat: only the image URLs
+      images: items.filter((i) => i.kind === "image").map((i) => (i as any).url),
+      whiteboard,
+    };
 
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

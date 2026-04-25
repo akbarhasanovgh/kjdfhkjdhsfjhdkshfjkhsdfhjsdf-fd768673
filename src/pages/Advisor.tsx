@@ -117,10 +117,15 @@ export default function Advisor() {
     description: string | null;
   } | null>(null);
 
-  // Per-assistant-message enrichment: related images (up to 2) + whiteboard handoff.
-  // Keyed by the index of the assistant message in `messages`.
+  // Per-assistant-message enrichment: related visuals (up to 2) + whiteboard handoff.
+  // Each item is either a Wikimedia image or a Wikipedia link card (fallback so
+  // we never render empty placeholders). Keyed by the index of the assistant
+  // message in `messages`.
+  type EnrichItem =
+    | { kind: "image"; url: string }
+    | { kind: "link"; url: string; title: string; description?: string };
   const [messageEnrichments, setMessageEnrichments] = useState<
-    Record<number, { images: string[]; whiteboard: { topic: string } | null }>
+    Record<number, { items: EnrichItem[]; whiteboard: { topic: string } | null }>
   >({});
 
   const createNotebook = useCreateNotebook();
@@ -145,22 +150,31 @@ export default function Advisor() {
     }
   };
 
-  // Enrich a free-form question: classify visual intent + fetch up to 2 images
-  // and detect whether a whiteboard handoff would help. Runs in parallel with
-  // the chat stream so it never blocks the response. The result is attached to
-  // the assistant message that follows the user's question.
+  // Enrich a free-form question: classify visual intent + fetch up to 2 visuals
+  // (images first, falling back to Wikipedia link cards so we never render
+  // empty slots) and detect whether a whiteboard handoff would help. Runs in
+  // parallel with the chat stream so it never blocks the response.
   const enrichQuestion = async (question: string, assistantIndex: number) => {
     try {
       const { data, error } = await supabase.functions.invoke("chat-enrich", {
         body: { question },
       });
       if (error) return;
-      const images: string[] = Array.isArray(data?.images) ? data.images.slice(0, 2) : [];
+      // New shape: data.items = [{kind:'image'|'link', ...}]
+      // Legacy fallback: data.images = string[]
+      let items: EnrichItem[] = [];
+      if (Array.isArray(data?.items)) {
+        items = data.items
+          .filter((it: any) => it && (it.kind === "image" || it.kind === "link"))
+          .slice(0, 2);
+      } else if (Array.isArray(data?.images)) {
+        items = data.images.slice(0, 2).map((url: string) => ({ kind: "image" as const, url }));
+      }
       const whiteboard = data?.whiteboard?.topic ? { topic: String(data.whiteboard.topic) } : null;
-      if (images.length === 0 && !whiteboard) return;
+      if (items.length === 0 && !whiteboard) return;
       setMessageEnrichments((prev) => ({
         ...prev,
-        [assistantIndex]: { images, whiteboard },
+        [assistantIndex]: { items, whiteboard },
       }));
     } catch (e) {
       console.warn("chat-enrich failed", e);
@@ -383,31 +397,59 @@ export default function Advisor() {
                           </div>
                         )}
 
-                      {/* Per-message related image gallery (max 2) — for free-form questions */}
+                      {/* Per-message related visuals (max 2) — images, with link-card fallback */}
                       {msg.role === "assistant" &&
-                        messageEnrichments[i]?.images?.length > 0 && (
+                        messageEnrichments[i]?.items?.length > 0 && (
                           <div className="mb-3 grid grid-cols-2 gap-1.5">
-                            {messageEnrichments[i].images.slice(0, 2).map((src, idx) => (
-                              <div
-                                key={src}
-                                className={cn(
-                                  "relative overflow-hidden rounded-2xl border border-border/60 bg-secondary/40",
-                                  messageEnrichments[i].images.length === 1
-                                    ? "col-span-2 aspect-[16/9]"
-                                    : "aspect-square"
-                                )}
-                              >
-                                <img
-                                  src={src}
-                                  alt={`related ${idx + 1}`}
-                                  loading="lazy"
-                                  className="absolute inset-0 w-full h-full object-cover"
-                                  onError={(e) => {
-                                    (e.currentTarget.parentElement as HTMLElement).style.display = "none";
-                                  }}
-                                />
-                              </div>
-                            ))}
+                            {messageEnrichments[i].items.slice(0, 2).map((item, idx) => {
+                              const single = messageEnrichments[i].items.length === 1;
+                              const tileCls = cn(
+                                "relative overflow-hidden rounded-2xl border border-border/60 bg-secondary/40",
+                                single ? "col-span-2 aspect-[16/9]" : "aspect-square"
+                              );
+                              if (item.kind === "image") {
+                                return (
+                                  <div key={`img-${idx}-${item.url}`} className={tileCls}>
+                                    <img
+                                      src={item.url}
+                                      alt={`related ${idx + 1}`}
+                                      loading="lazy"
+                                      className="absolute inset-0 w-full h-full object-cover"
+                                      onError={(e) => {
+                                        (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                                      }}
+                                    />
+                                  </div>
+                                );
+                              }
+                              return (
+                                <a
+                                  key={`link-${idx}-${item.url}`}
+                                  href={item.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={cn(
+                                    tileCls,
+                                    "group flex flex-col justify-between p-3.5 hover:border-foreground/40 hover:bg-secondary/60 transition-colors no-underline"
+                                  )}
+                                >
+                                  <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                                    <ArrowUpRight className="h-3 w-3" strokeWidth={2.4} />
+                                    Wikipedia
+                                  </div>
+                                  <div className="flex flex-col gap-1">
+                                    <div className="text-sm font-semibold tracking-tight text-foreground line-clamp-2">
+                                      {item.title}
+                                    </div>
+                                    {item.description && (
+                                      <div className="text-[11px] leading-snug text-muted-foreground line-clamp-2">
+                                        {item.description}
+                                      </div>
+                                    )}
+                                  </div>
+                                </a>
+                              );
+                            })}
                           </div>
                         )}
 
