@@ -1,8 +1,31 @@
 import { useTheme } from "@/hooks/useTheme";
 import { Toaster as Sonner, toast } from "sonner";
-import { CheckCircle2, XCircle, Info, AlertTriangle, Loader2 } from "lucide-react";
+import { Check, X, Info, AlertTriangle, Loader2, Bell } from "lucide-react";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
+
+/**
+ * Apple / OnePrep-inspired toast.
+ * - Soft frosted card with rounded-2xl corners
+ * - Filled colored icon badge (success=green, error=red, info=blue, warning=yellow)
+ * - Strong text contrast against card background
+ * - Close button is always visible, sits inside the card on the right
+ * - Centered top placement, gentle layered shadow
+ */
+const IconBadge = ({
+  children,
+  bg,
+}: {
+  children: React.ReactNode;
+  bg: string;
+}) => (
+  <div
+    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
+    style={{ backgroundColor: bg }}
+  >
+    {children}
+  </div>
+);
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "light" } = useTheme();
@@ -19,7 +42,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       visibleToasts={3}
       style={
         {
-          // Map sonner CSS variables to our design tokens so theming is consistent
+          // Map sonner CSS variables to our design tokens
           "--normal-bg": "hsl(var(--card))",
           "--normal-border": "hsl(var(--border))",
           "--normal-text": "hsl(var(--foreground))",
@@ -38,39 +61,67 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--gray1": "hsl(var(--muted))",
           "--gray2": "hsl(var(--muted))",
           "--gray12": "hsl(var(--foreground))",
+          // Keep close button anchored inside, not outside
+          "--toast-close-button-start": "unset",
+          "--toast-close-button-end": "10px",
+          "--toast-close-button-transform": "translate(0, 0)",
         } as React.CSSProperties
       }
       icons={{
-        success: <CheckCircle2 className="h-[18px] w-[18px]" style={{ color: "hsl(var(--green))" }} strokeWidth={2.25} />,
-        error: <XCircle className="h-[18px] w-[18px]" style={{ color: "hsl(var(--destructive))" }} strokeWidth={2.25} />,
-        info: <Info className="h-[18px] w-[18px]" style={{ color: "hsl(var(--blue))" }} strokeWidth={2.25} />,
-        warning: <AlertTriangle className="h-[18px] w-[18px]" style={{ color: "hsl(var(--yellow))" }} strokeWidth={2.25} />,
-        loading: <Loader2 className="h-[18px] w-[18px] text-muted-foreground animate-spin" strokeWidth={2.25} />,
+        success: (
+          <IconBadge bg="hsl(var(--green))">
+            <Check className="h-4 w-4" strokeWidth={3} />
+          </IconBadge>
+        ),
+        error: (
+          <IconBadge bg="hsl(var(--destructive))">
+            <X className="h-4 w-4" strokeWidth={3} />
+          </IconBadge>
+        ),
+        info: (
+          <IconBadge bg="hsl(var(--blue))">
+            <Info className="h-4 w-4" strokeWidth={3} />
+          </IconBadge>
+        ),
+        warning: (
+          <IconBadge bg="hsl(var(--yellow))">
+            <AlertTriangle className="h-4 w-4" strokeWidth={3} />
+          </IconBadge>
+        ),
+        loading: (
+          <IconBadge bg="hsl(var(--muted-foreground))">
+            <Loader2 className="h-4 w-4 animate-spin" strokeWidth={3} />
+          </IconBadge>
+        ),
       }}
       toastOptions={{
         classNames: {
           toast: [
             "group toast",
             "!rounded-2xl !backdrop-blur-xl",
-            "!ring-1 !ring-foreground/5",
+            "!bg-card/95 !text-foreground !border !border-border",
+            "!ring-1 !ring-foreground/[0.04]",
             "!shadow-[0_10px_38px_-10px_rgba(0,0,0,0.25),0_4px_12px_-4px_rgba(0,0,0,0.1)]",
-            "!px-4 !py-3.5 !pr-10 !gap-3",
-            "!font-sans",
+            "!px-3.5 !py-3 !pr-11 !gap-3 !items-start",
+            "!font-sans !min-h-[56px]",
           ].join(" "),
-          title: "!font-semibold !tracking-tight !text-[14px] !leading-snug",
-          description: "!mt-0.5 !font-normal !text-[13px] !leading-snug !text-muted-foreground",
-          icon: "!shrink-0 !mt-0.5 !flex !items-center !justify-center",
+          title:
+            "!font-semibold !tracking-tight !text-[14px] !leading-snug !text-foreground",
+          description:
+            "!mt-0.5 !font-normal !text-[13px] !leading-snug !text-muted-foreground",
+          icon: "!shrink-0 !mt-0 !flex !items-center !justify-center !mr-0",
           closeButton: [
-            "!absolute !top-2.5 !right-2.5 !left-auto !translate-x-0 !translate-y-0",
+            "!relative !top-0 !right-0 !left-auto !transform-none",
             "!h-6 !w-6 !rounded-full !border-0",
-            "!bg-muted/60 hover:!bg-muted",
+            "!bg-muted/70 hover:!bg-muted",
             "!text-muted-foreground hover:!text-foreground",
-            "!transition-colors",
+            "!transition-colors !opacity-100",
           ].join(" "),
           actionButton:
             "!bg-foreground !text-background !border-0 !rounded-lg !font-semibold !px-3 !h-8 !text-xs hover:!opacity-90",
           cancelButton:
             "!bg-muted !text-foreground !border-0 !rounded-lg !font-medium !px-3 !h-8 !text-xs hover:!bg-muted/80",
+          default: "",
         },
       }}
       {...props}
