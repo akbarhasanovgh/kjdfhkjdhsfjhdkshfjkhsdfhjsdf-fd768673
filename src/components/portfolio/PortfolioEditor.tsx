@@ -59,7 +59,7 @@ export function PortfolioEditor() {
     upsert.mutate(payload as any);
   };
 
-  const publishedUrl = portfolio?.is_published ? `${window.location.origin}/p/${portfolio.username}` : null;
+  const publishedUrl = portfolio?.is_published ? getPublicUrl(`/p/${portfolio.username}`) : null;
 
   return (
     <div className="container max-w-5xl py-6 px-4 space-y-6">
