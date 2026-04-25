@@ -304,44 +304,6 @@ export default function Advisor() {
               </motion.div>
             </div>
           ) : (
-                    <motion.button
-                      key={key}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.35 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={() => setInput(label)}
-                      className="group relative flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl border border-transparent hover:border-border/60 hover:bg-card/60 hover:backdrop-blur-xl transition-all duration-300 text-left overflow-hidden"
-                    >
-                      {/* Shimmer on hover */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none overflow-hidden rounded-2xl">
-                        <div
-                          className="absolute inset-y-0 -inset-x-full w-1/2 bg-gradient-to-r from-transparent via-foreground/[0.04] to-transparent"
-                          style={{ animation: "advisor-shimmer 1.4s ease-in-out" }}
-                        />
-                      </div>
-                      <div
-                        className="relative shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:rotate-[-2deg]"
-                        style={{
-                          backgroundColor: `color-mix(in hsl, ${tint} 16%, transparent)`,
-                          color: tint,
-                          boxShadow: `inset 0 0 0 1px color-mix(in hsl, ${tint} 24%, transparent), 0 4px 12px -4px color-mix(in hsl, ${tint} 35%, transparent)`,
-                        }}
-                      >
-                        <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
-                      </div>
-                      <p className="relative flex-1 text-[13.5px] sm:text-sm font-medium leading-snug tracking-tight text-foreground truncate">
-                        {label}
-                      </p>
-                      <ChevronRight
-                        className="relative h-4 w-4 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0"
-                        strokeWidth={2.2}
-                      />
-                    </motion.button>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-          ) : (
             // ═══════════════ CHAT TRANSCRIPT ═══════════════
             <div className="flex-1 overflow-y-auto scrollbar-thin space-y-4 mb-3 pr-2 -mr-2 min-h-0">
               {messages.map((msg, i) => (
