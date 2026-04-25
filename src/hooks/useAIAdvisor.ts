@@ -15,7 +15,8 @@ export function useAIAdvisor(profile: Profile | null) {
 
   // displayMessage allows showing a different message to the user than what's sent to the AI
   // hiddenContext is prepended to the message for the AI but not shown to the user
-  const sendMessage = useCallback(async (input: string, displayMessage?: string, hiddenContext?: string) => {
+  // universityName is forwarded to the edge function so it can tailor the roadmap
+  const sendMessage = useCallback(async (input: string, displayMessage?: string, hiddenContext?: string, universityName?: string) => {
     const userMsg: Message = { role: "user", content: displayMessage || input };
     // If hiddenContext is provided, prepend it to the input for the AI
     const aiContent = hiddenContext ? `${hiddenContext}\n\nUSER MESSAGE: ${input}` : input;
@@ -55,6 +56,7 @@ export function useAIAdvisor(profile: Profile | null) {
         },
         body: JSON.stringify({ 
           messages: [...recentMessages.map(m => ({ role: m.role, content: m.content })), aiMsg],
+          universityName,
           // Only send profile on first message to save tokens
           profile: messages.length === 0 && profile ? {
             full_name: profile.full_name,
