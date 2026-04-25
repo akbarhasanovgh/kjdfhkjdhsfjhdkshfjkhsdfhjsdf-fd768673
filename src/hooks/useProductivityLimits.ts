@@ -5,7 +5,7 @@
 // `public.get_productivity_limits` (see migration).
 import { useMemo } from "react";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useAdmin } from "@/hooks/useAdmin";
+import { useIsAdmin } from "@/hooks/useAdmin";
 
 export interface ProductivityLimits {
   maxTasksPerDay: number;
