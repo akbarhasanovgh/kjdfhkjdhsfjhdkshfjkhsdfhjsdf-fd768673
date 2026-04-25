@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,11 @@ import {
   Star,
   Zap,
   Target,
+  FolderPlus,
+  Folder,
+  FolderOpen,
+  MoreHorizontal,
+  Pencil,
 } from "lucide-react";
 import {
   useUserVocabWords,
@@ -34,6 +39,16 @@ import {
   type UserVocabWord,
   type VocabWord,
 } from "@/hooks/useVocabulary";
+import {
+  useVocabFolders,
+  useVocabFolderLinks,
+  useCreateVocabFolder,
+  useRenameVocabFolder,
+  useDeleteVocabFolder,
+  useAddWordToFolder,
+  useRemoveWordFromFolder,
+  type VocabFolder,
+} from "@/hooks/useVocabFolders";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useFlashcardImage, prefetchFlashcardImage } from "@/hooks/useFlashcardImage";
@@ -44,6 +59,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 
 /* ===================== Add Word Modal ===================== */
 function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void }) {
