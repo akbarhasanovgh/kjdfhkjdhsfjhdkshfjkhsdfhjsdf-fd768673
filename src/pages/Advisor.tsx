@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
 import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
-import { motion, AnimatePresence } from "framer-motion";
+
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useLocation, Link, useNavigate } from "react-router-dom";
