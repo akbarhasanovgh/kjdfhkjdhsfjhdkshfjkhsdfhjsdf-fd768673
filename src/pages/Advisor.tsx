@@ -346,9 +346,9 @@ export default function Advisor() {
                     </div>
                   )}
 
-                  {/* University image gallery — shown above the FIRST assistant message */}
+                  {/* Related image gallery — shown above the FIRST assistant message */}
                   {msg.role === "assistant" &&
-                    universityImages &&
+                    topicImages &&
                     i === messages.findIndex((m) => m.role === "assistant") && (
                       <motion.div
                         initial={{ opacity: 0, y: 8 }}
@@ -357,17 +357,17 @@ export default function Advisor() {
                         className="mb-3 rounded-3xl overflow-hidden border border-border/50 bg-card"
                       >
                         <div className="grid grid-cols-2 gap-1 sm:gap-1.5 p-1.5">
-                          {universityImages.images.slice(0, 4).map((src, idx) => (
+                          {topicImages.images.slice(0, 4).map((src, idx) => (
                             <div
                               key={src}
                               className={cn(
                                 "relative overflow-hidden rounded-2xl bg-secondary/50",
-                                idx === 0 && universityImages.images.length >= 3 ? "col-span-2 aspect-[16/9]" : "aspect-square"
+                                idx === 0 && topicImages.images.length >= 3 ? "col-span-2 aspect-[16/9]" : "aspect-square"
                               )}
                             >
                               <img
                                 src={src}
-                                alt={`${universityImages.name} ${idx === 0 ? "campus" : "photo"}`}
+                                alt={`${topicImages.name} ${idx === 0 ? "main" : "photo"}`}
                                 loading="lazy"
                                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                                 onError={(e) => {
@@ -378,11 +378,19 @@ export default function Advisor() {
                           ))}
                         </div>
                         <div className="px-4 py-2.5 border-t border-border/40 flex items-center gap-2">
-                          <GraduationCap className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={2.2} />
+                          {(() => {
+                            const Icon =
+                              topicImages.type === "university" ? GraduationCap :
+                              topicImages.type === "scholarship" ? Award : Activity;
+                            return <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" strokeWidth={2.2} />;
+                          })()}
                           <span className="text-xs font-medium text-foreground tracking-tight truncate">
-                            {universityImages.name}
+                            {topicImages.name}
                           </span>
-                          <span className="text-[10px] text-muted-foreground ml-auto shrink-0">campus</span>
+                          <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+                            {topicImages.type === "university" ? "campus" :
+                             topicImages.type === "scholarship" ? "grant" : "faoliyat"}
+                          </span>
                         </div>
                       </motion.div>
                     )}
