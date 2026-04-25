@@ -56,6 +56,7 @@ export function useAIAdvisor(profile: Profile | null) {
         },
         body: JSON.stringify({ 
           messages: [...recentMessages.map(m => ({ role: m.role, content: m.content })), aiMsg],
+          universityName,
           // Only send profile on first message to save tokens
           profile: messages.length === 0 && profile ? {
             full_name: profile.full_name,
