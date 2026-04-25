@@ -262,8 +262,8 @@ export default function AuthPage() {
           <div className="relative p-7 sm:p-9">
             {/* Logo + heading */}
             <div className="flex flex-col items-center text-center mb-7">
-              <Link to="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-background/80 backdrop-blur ring-1 ring-border/60 shadow-sm mb-5">
-                <img src={edupathLogo} alt="EduPath" className="w-9 h-9 object-contain" />
+              <Link to="/" className="inline-flex items-center justify-center mb-5">
+                <img src={edupathLogo} alt="EduPath" className="w-12 h-12 object-contain dark:invert" />
               </Link>
 
               {otpStep ? (
