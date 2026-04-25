@@ -955,7 +955,7 @@ function ProductivityPanel() {
 export default function HomePage() {
   useSEO({
     title: "Uy – shaxsiy boshqaruv paneli",
-    description: "Maqsadli universitetlar, mahsuldorlik va o'rganish progressini bir joyda boshqaring.",
+    description: "Maqsadimdagi universitetlar, mahsuldorlik va o'rganish progressini bir joyda boshqaring.",
     keywords: "uy, dashboard, productivity, goal university, edupath",
   });
   const { user } = useAuth();
