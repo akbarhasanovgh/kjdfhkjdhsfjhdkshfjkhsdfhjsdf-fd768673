@@ -1179,13 +1179,37 @@ export default function VocabularyPage() {
               </TabPill>
             </div>
 
-            <Button
-              onClick={() => setAddModalOpen(true)}
-              className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
-            >
-              <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={() => setCreateFolderOpen(true)}
+                variant="outline"
+                className="h-10 px-3 rounded-xl border-border/60 bg-card/60 hover:bg-accent/60 text-foreground font-semibold"
+              >
+                <FolderPlus className="h-4 w-4 mr-1.5 text-emerald-500" /> Jild yaratish
+              </Button>
+              <Button
+                onClick={() => setAddModalOpen(true)}
+                className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+              >
+                <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
+              </Button>
+            </div>
           </div>
+
+          {/* Folder bar — visible on My Words tab only */}
+          {tab === "my-words" && folders.length > 0 && (
+            <div className="mb-4">
+              <FolderBar
+                folders={folders}
+                countsByFolder={countsByFolder}
+                totalCount={userWords.length}
+                activeFolderId={activeFolderId}
+                onSelect={setActiveFolderId}
+                onRename={handleRenameFolder}
+                onDelete={handleDeleteFolder}
+              />
+            </div>
+          )}
 
           {/* MY WORDS */}
           {tab === "my-words" && (
