@@ -1249,13 +1249,70 @@ export default function VocabularyPage() {
     setRenameValue(f.name);
   };
 
-  const handleDeleteFolder = (f: VocabFolder) => {
-    if (!confirm(`"${f.name}" jildini o'chirmoqchimisiz? So'zlar lug'atda saqlanib qoladi.`)) return;
-    deleteFolderMut.mutate(f.id, {
+  /* Custom delete confirmation — replaces native confirm() so users get
+     a clear explanation of what stays vs. what is removed. */
+  const [deleteFolder, setDeleteFolder] = useState<VocabFolder | null>(null);
+  const handleDeleteFolder = (f: VocabFolder) => setDeleteFolder(f);
+  const confirmDeleteFolder = () => {
+    if (!deleteFolder) return;
+    const folderId = deleteFolder.id;
+    deleteFolderMut.mutate(folderId, {
       onSuccess: () => {
-        if (activeFolderId === f.id) setActiveFolderId(null);
+        if (activeFolderId === folderId) setActiveFolderId(null);
+        setDeleteFolder(null);
       },
     });
+  };
+
+  /* Quick-save handler used inside the flashcard back button.
+     - folderId === null → just save the word to "Mening so'zlarim".
+     - folderId !== null → save (if needed), then toggle membership. */
+  const handleQuickSaveAndAddToFolder = async (
+    word: UserVocabWord | VocabWord,
+    folderId: string | null
+  ) => {
+    if (folderId !== null) {
+      await handleToggleFolder(word, folderId);
+      return;
+    }
+    if ("user_id" in word) {
+      toast.message("Bu so'z lug'atingizda allaqachon bor");
+      return;
+    }
+    if (!user) {
+      toast.error("Tizimga kiring");
+      return;
+    }
+    const existingId = userWordIdByWord.get(word.word.toLowerCase());
+    if (existingId) {
+      toast.message("Bu so'z lug'atingizda allaqachon bor");
+      return;
+    }
+    try {
+      await saveWord.mutateAsync({
+        word: word.word,
+        definition: word.definition ?? undefined,
+        uzbek_translation:
+          "uzbek_translation" in word ? (word.uzbek_translation ?? undefined) : undefined,
+        example_sentence:
+          "example_sentence" in word ? (word.example_sentence ?? undefined) : undefined,
+        part_of_speech: word.part_of_speech ?? undefined,
+        pronunciation: word.pronunciation ?? undefined,
+        audio_url:
+          "audio_url" in word
+            ? ((word as { audio_url: string | null }).audio_url ?? undefined)
+            : undefined,
+        source: "set",
+      });
+      toast.success("Mening so'zlarimga saqlandi");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Saqlab bo'lmadi";
+      if (msg.includes("allaqachon saqlangan")) {
+        toast.message("Bu so'z lug'atingizda allaqachon bor");
+      } else {
+        toast.error(msg);
+      }
+    }
   };
 
   const startReview = (words: (UserVocabWord | VocabWord)[]) => {
@@ -1264,11 +1321,32 @@ export default function VocabularyPage() {
     setReviewMode(true);
   };
 
+  /* Build a folder → user words index for the per-folder flashcard CTAs. */
+  const wordsByFolderId = useMemo(() => {
+    const m = new Map<string, UserVocabWord[]>();
+    const wordsById = new Map(userWords.map((w) => [w.id, w] as const));
+    for (const link of folderLinks) {
+      const w = wordsById.get(link.user_vocab_word_id);
+      if (!w) continue;
+      const arr = m.get(link.folder_id) ?? [];
+      arr.push(w);
+      m.set(link.folder_id, arr);
+    }
+    return m;
+  }, [folderLinks, userWords]);
+
   if (reviewMode) {
     return (
       <Layout>
         <div className="max-w-2xl mx-auto p-4 md:p-8">
-          <FlashcardReview words={reviewWords} onClose={() => setReviewMode(false)} />
+          <FlashcardReview
+            words={reviewWords}
+            onClose={() => setReviewMode(false)}
+            folders={folders}
+            savedWordIdsByText={userWordIdByWord}
+            folderIdsByUserWordId={folderIdsByWordId}
+            onQuickSaveAndAddToFolder={handleQuickSaveAndAddToFolder}
+          />
         </div>
       </Layout>
     );
