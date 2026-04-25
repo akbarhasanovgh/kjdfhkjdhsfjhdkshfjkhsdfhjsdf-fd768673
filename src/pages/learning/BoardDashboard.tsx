@@ -18,6 +18,7 @@ export default function BoardDashboard() {
   const createBoard = useBoardStore(s => s.createBoard);
   const deleteBoard = useBoardStore(s => s.deleteBoard);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [title, setTitle] = useState('');
   const [search, setSearch] = useState('');
   const { user } = useAuth();
