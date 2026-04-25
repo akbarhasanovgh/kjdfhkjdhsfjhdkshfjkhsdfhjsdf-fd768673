@@ -64,6 +64,16 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -252,14 +262,32 @@ function BookPlus() {
 function FlashcardReview({
   words,
   onClose,
+  folders,
+  savedWordIdsByText,
+  folderIdsByUserWordId,
+  onQuickSaveAndAddToFolder,
 }: {
   words: (UserVocabWord | VocabWord)[];
   onClose: () => void;
+  /** All folders owned by the current user, used for quick-add chips. */
+  folders?: VocabFolder[];
+  /** Map from lowercased word text → user_vocab_words.id (if already saved). */
+  savedWordIdsByText?: Map<string, string>;
+  /** Map from user_vocab_words.id → set of folder ids it belongs to. */
+  folderIdsByUserWordId?: Map<string, Set<string>>;
+  /** Save the current card's word to "Mening so'zlarim" (if needed) and
+   *  optionally toggle it in/out of a folder. Pass `null` for folderId to just save. */
+  onQuickSaveAndAddToFolder?: (
+    word: UserVocabWord | VocabWord,
+    folderId: string | null
+  ) => Promise<void>;
 }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [results, setResults] = useState<{ correct: number; wrong: number }>({ correct: 0, wrong: 0 });
   const [done, setDone] = useState(false);
+  const [savePopoverOpen, setSavePopoverOpen] = useState(false);
+  const [quickSaving, setQuickSaving] = useState(false);
 
   if (words.length === 0) {
     return (
@@ -422,10 +450,11 @@ function FlashcardReview({
       </div>
 
       {/* Card */}
-      <button
-        onClick={() => setFlipped(!flipped)}
-        className="w-full text-left"
-      >
+      <div className="relative">
+        <button
+          onClick={() => setFlipped(!flipped)}
+          className="w-full text-left"
+        >
         <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-8 sm:p-10 min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className={cn(
@@ -528,7 +557,126 @@ function FlashcardReview({
             )}
           </AnimatePresence>
         </div>
-      </button>
+        </button>
+
+        {/* Quick-add control — small pill in top-right of the card.
+            Only renders on the back face so it doesn't distract from
+            the prompt. Uses absolute positioning so popover clicks
+            don't bubble into the flip <button>. */}
+        {flipped && onQuickSaveAndAddToFolder && (() => {
+          const lc = currentWord.word.toLowerCase();
+          const savedId = savedWordIdsByText?.get(lc);
+          const isSaved = !!savedId;
+          const memberFolderIds = savedId
+            ? folderIdsByUserWordId?.get(savedId) ?? new Set<string>()
+            : new Set<string>();
+
+          const runQuickSave = async (folderId: string | null) => {
+            if (quickSaving) return;
+            setQuickSaving(true);
+            try {
+              await onQuickSaveAndAddToFolder(currentWord, folderId);
+            } finally {
+              setQuickSaving(false);
+            }
+          };
+
+          return (
+            <Popover open={savePopoverOpen} onOpenChange={setSavePopoverOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "absolute top-3 right-3 z-10 h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-semibold backdrop-blur-md ring-1 ring-inset transition-colors",
+                    isSaved
+                      ? "bg-emerald-500/15 ring-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
+                      : "bg-background/70 ring-border/60 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10"
+                  )}
+                  title={isSaved ? "Saqlangan — jildga qo'shish" : "Mening so'zlarimga saqlash"}
+                  aria-label={isSaved ? "Jildga qo'shish" : "So'zni saqlash"}
+                >
+                  {quickSaving ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : isSaved ? (
+                    <CheckCircle2 className="h-3 w-3" />
+                  ) : (
+                    <Plus className="h-3 w-3" />
+                  )}
+                  <span className="hidden xs:inline sm:inline">
+                    {isSaved ? "Jild" : "Saqlash"}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="w-60 p-2 rounded-2xl bg-popover/95 backdrop-blur-xl border-border/60"
+              >
+                <button
+                  type="button"
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    await runQuickSave(null);
+                    setSavePopoverOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
+                    isSaved
+                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "hover:bg-accent/60 text-foreground"
+                  )}
+                >
+                  <span className="flex items-center gap-2">
+                    <BookMarked className="h-3.5 w-3.5" />
+                    Mening so'zlarim
+                  </span>
+                  {isSaved && <CheckCircle2 className="h-3.5 w-3.5" />}
+                </button>
+
+                {folders && folders.length > 0 && (
+                  <>
+                    <div className="my-1 h-px bg-border/60" />
+                    <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Jildlar
+                    </div>
+                    <div className="max-h-48 overflow-y-auto flex flex-col gap-0.5">
+                      {folders.map((f) => {
+                        const inFolder = memberFolderIds.has(f.id);
+                        return (
+                          <button
+                            type="button"
+                            key={f.id}
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              await runQuickSave(f.id);
+                              setSavePopoverOpen(false);
+                            }}
+                            className={cn(
+                              "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
+                              inFolder
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                : "hover:bg-accent/60 text-foreground"
+                            )}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              {inFolder ? (
+                                <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+                              ) : (
+                                <Folder className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                              )}
+                              <span className="truncate">{f.name}</span>
+                            </span>
+                            {inFolder && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </PopoverContent>
+            </Popover>
+          );
+        })()}
+      </div>
 
       <AnimatePresence>
         {flipped && (
@@ -1101,13 +1249,70 @@ export default function VocabularyPage() {
     setRenameValue(f.name);
   };
 
-  const handleDeleteFolder = (f: VocabFolder) => {
-    if (!confirm(`"${f.name}" jildini o'chirmoqchimisiz? So'zlar lug'atda saqlanib qoladi.`)) return;
-    deleteFolderMut.mutate(f.id, {
+  /* Custom delete confirmation — replaces native confirm() so users get
+     a clear explanation of what stays vs. what is removed. */
+  const [deleteFolder, setDeleteFolder] = useState<VocabFolder | null>(null);
+  const handleDeleteFolder = (f: VocabFolder) => setDeleteFolder(f);
+  const confirmDeleteFolder = () => {
+    if (!deleteFolder) return;
+    const folderId = deleteFolder.id;
+    deleteFolderMut.mutate(folderId, {
       onSuccess: () => {
-        if (activeFolderId === f.id) setActiveFolderId(null);
+        if (activeFolderId === folderId) setActiveFolderId(null);
+        setDeleteFolder(null);
       },
     });
+  };
+
+  /* Quick-save handler used inside the flashcard back button.
+     - folderId === null → just save the word to "Mening so'zlarim".
+     - folderId !== null → save (if needed), then toggle membership. */
+  const handleQuickSaveAndAddToFolder = async (
+    word: UserVocabWord | VocabWord,
+    folderId: string | null
+  ) => {
+    if (folderId !== null) {
+      await handleToggleFolder(word, folderId);
+      return;
+    }
+    if ("user_id" in word) {
+      toast.message("Bu so'z lug'atingizda allaqachon bor");
+      return;
+    }
+    if (!user) {
+      toast.error("Tizimga kiring");
+      return;
+    }
+    const existingId = userWordIdByWord.get(word.word.toLowerCase());
+    if (existingId) {
+      toast.message("Bu so'z lug'atingizda allaqachon bor");
+      return;
+    }
+    try {
+      await saveWord.mutateAsync({
+        word: word.word,
+        definition: word.definition ?? undefined,
+        uzbek_translation:
+          "uzbek_translation" in word ? (word.uzbek_translation ?? undefined) : undefined,
+        example_sentence:
+          "example_sentence" in word ? (word.example_sentence ?? undefined) : undefined,
+        part_of_speech: word.part_of_speech ?? undefined,
+        pronunciation: word.pronunciation ?? undefined,
+        audio_url:
+          "audio_url" in word
+            ? ((word as { audio_url: string | null }).audio_url ?? undefined)
+            : undefined,
+        source: "set",
+      });
+      toast.success("Mening so'zlarimga saqlandi");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Saqlab bo'lmadi";
+      if (msg.includes("allaqachon saqlangan")) {
+        toast.message("Bu so'z lug'atingizda allaqachon bor");
+      } else {
+        toast.error(msg);
+      }
+    }
   };
 
   const startReview = (words: (UserVocabWord | VocabWord)[]) => {
@@ -1116,11 +1321,32 @@ export default function VocabularyPage() {
     setReviewMode(true);
   };
 
+  /* Build a folder → user words index for the per-folder flashcard CTAs. */
+  const wordsByFolderId = useMemo(() => {
+    const m = new Map<string, UserVocabWord[]>();
+    const wordsById = new Map(userWords.map((w) => [w.id, w] as const));
+    for (const link of folderLinks) {
+      const w = wordsById.get(link.user_vocab_word_id);
+      if (!w) continue;
+      const arr = m.get(link.folder_id) ?? [];
+      arr.push(w);
+      m.set(link.folder_id, arr);
+    }
+    return m;
+  }, [folderLinks, userWords]);
+
   if (reviewMode) {
     return (
       <Layout>
         <div className="max-w-2xl mx-auto p-4 md:p-8">
-          <FlashcardReview words={reviewWords} onClose={() => setReviewMode(false)} />
+          <FlashcardReview
+            words={reviewWords}
+            onClose={() => setReviewMode(false)}
+            folders={folders}
+            savedWordIdsByText={userWordIdByWord}
+            folderIdsByUserWordId={folderIdsByWordId}
+            onQuickSaveAndAddToFolder={handleQuickSaveAndAddToFolder}
+          />
         </div>
       </Layout>
     );
@@ -1375,43 +1601,94 @@ export default function VocabularyPage() {
 
           {/* FLASHCARDS */}
           {tab === "flashcards" && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FlashcardCTA
-                tone="emerald"
-                icon={RotateCcw}
-                title="O'rganilmaganlarni takrorlash"
-                desc="Hali bilmagan so'zlaringizni mashq qiling"
-                count={notLearnedWords.length}
-                onClick={() => startReview(notLearnedWords)}
-                disabled={notLearnedWords.length === 0}
-                primary
-              />
-              <FlashcardCTA
-                tone="violet"
-                icon={Star}
-                title="Barcha so'zlarni takrorlash"
-                desc="Lug'atingizdagi barcha so'zlardan random tanlov"
-                count={userWords.length}
-                onClick={() => startReview(userWords)}
-                disabled={userWords.length === 0}
-              />
-              {vocabSets.map((s, i) => {
-                const tone = TONES[(i + 2) % TONES.length];
-                return (
-                  <FlashcardCTA
-                    key={s.id}
-                    tone={tone.key}
-                    icon={BookMarked}
-                    title={s.name}
-                    desc={`${s.exam_type} • To'plam`}
-                    count={s.word_count}
-                    onClick={() => {
-                      setSelectedSetId(s.id);
-                      setTab("word-sets");
-                    }}
-                  />
-                );
-              })}
+            <div className="space-y-6">
+              {/* General review CTAs */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FlashcardCTA
+                  tone="emerald"
+                  icon={RotateCcw}
+                  title="O'rganilmaganlarni takrorlash"
+                  desc="Hali bilmagan so'zlaringizni mashq qiling"
+                  count={notLearnedWords.length}
+                  onClick={() => startReview(notLearnedWords)}
+                  disabled={notLearnedWords.length === 0}
+                  primary
+                />
+                <FlashcardCTA
+                  tone="violet"
+                  icon={Star}
+                  title="Barcha so'zlarni takrorlash"
+                  desc="Lug'atingizdagi barcha so'zlardan random tanlov"
+                  count={userWords.length}
+                  onClick={() => startReview(userWords)}
+                  disabled={userWords.length === 0}
+                />
+              </div>
+
+              {/* Per-folder review CTAs — only render when the user has folders */}
+              {folders.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <FolderOpen className="h-4 w-4 text-emerald-500" />
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                      Jildlar bo'yicha mashq
+                    </h2>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {folders.map((f, i) => {
+                      const tone = TONES[i % TONES.length];
+                      const folderWords = wordsByFolderId.get(f.id) ?? [];
+                      return (
+                        <FlashcardCTA
+                          key={f.id}
+                          tone={tone.key}
+                          icon={Folder}
+                          title={f.name}
+                          desc={
+                            folderWords.length === 0
+                              ? "Bu jildda hali so'z yo'q"
+                              : "Shu jilddagi so'zlardan random tanlov"
+                          }
+                          count={folderWords.length}
+                          onClick={() => startReview(folderWords)}
+                          disabled={folderWords.length === 0}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* To'plam-based review CTAs */}
+              {vocabSets.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <BookMarked className="h-4 w-4 text-emerald-500" />
+                    <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                      To'plamlar
+                    </h2>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {vocabSets.map((s, i) => {
+                      const tone = TONES[(i + 2) % TONES.length];
+                      return (
+                        <FlashcardCTA
+                          key={s.id}
+                          tone={tone.key}
+                          icon={BookMarked}
+                          title={s.name}
+                          desc={`${s.exam_type} • To'plam`}
+                          count={s.word_count}
+                          onClick={() => {
+                            setSelectedSetId(s.id);
+                            setTab("word-sets");
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1473,6 +1750,81 @@ export default function VocabularyPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Custom delete-folder confirmation — explains exactly what's
+          removed (only the folder + its links) and what's kept (the
+          words themselves remain in "Mening so'zlarim"). */}
+      <AlertDialog
+        open={!!deleteFolder}
+        onOpenChange={(v) => !v && setDeleteFolder(null)}
+      >
+        <AlertDialogContent className="rounded-3xl border-border/60 bg-background/95 backdrop-blur-2xl">
+          <AlertDialogHeader>
+            <div className="h-11 w-11 rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 flex items-center justify-center mb-2">
+              <Trash2 className="h-5 w-5 text-rose-500" />
+            </div>
+            <AlertDialogTitle className="text-lg">
+              "{deleteFolder?.name}" jildini o'chirishni tasdiqlang
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <p>Quyidagilar amalga oshiriladi:</p>
+                <ul className="space-y-1.5">
+                  <li className="flex items-start gap-2">
+                    <X className="h-3.5 w-3.5 mt-0.5 text-rose-500 shrink-0" />
+                    <span>
+                      <span className="font-semibold text-foreground">Jild</span> ro'yxatdan o'chiriladi
+                      {deleteFolder &&
+                        (countsByFolder.get(deleteFolder.id) ?? 0) > 0 && (
+                          <>
+                            {" "}
+                            <span className="font-semibold text-foreground">
+                              ({countsByFolder.get(deleteFolder.id)} ta so'z bilan bog'langan)
+                            </span>
+                          </>
+                        )}
+                      .
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
+                    <span>
+                      So'zlarning o'zi{" "}
+                      <span className="font-semibold text-foreground">"Mening so'zlarim"</span>
+                      da saqlanib qoladi — faqat jildga bog'lanish uziladi.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
+                    <span>O'rganilgan/o'qilgan holatingiz va kartochkalardagi tarix saqlanadi.</span>
+                  </li>
+                </ul>
+                <p className="text-[11px] text-muted-foreground/80 pt-1">
+                  Bu amalni qaytarib bo'lmaydi.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl">Bekor qilish</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteFolder}
+              disabled={deleteFolderMut.isPending}
+              className="rounded-xl bg-rose-500 hover:bg-rose-500/90 text-white"
+            >
+              {deleteFolderMut.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> O'chirilmoqda
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 mr-2" /> O'chirish
+                </>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 }
