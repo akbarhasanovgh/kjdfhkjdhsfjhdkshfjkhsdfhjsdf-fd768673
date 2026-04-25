@@ -260,7 +260,7 @@ export default function Advisor() {
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen flex flex-col bg-background relative">
+      <div className="h-screen flex flex-col bg-background relative overflow-hidden">
         {/* Floating usage pill (top-right) — header removed for cleaner focus */}
         {user && messages.length > 0 && (
           <div className="absolute top-3 right-4 sm:top-4 sm:right-6 lg:right-10 z-10">
@@ -277,7 +277,7 @@ export default function Advisor() {
         {/* Chat area — composer pinned to bottom via flex layout */}
         <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pt-2 sm:pt-3 pb-3 min-h-0">
           <div className={cn(
-            "flex-1 overflow-y-auto pr-1 -mr-1 min-h-0",
+            "flex-1 overflow-y-auto scrollbar-hide min-h-0",
             messages.length === 0 ? "flex items-center justify-center" : "space-y-4 mb-3"
           )}>
             {messages.length === 0 && (
