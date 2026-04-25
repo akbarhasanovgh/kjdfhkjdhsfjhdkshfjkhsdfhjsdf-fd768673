@@ -447,9 +447,7 @@ export default function HomePage() {
   });
   const { user } = useAuth();
   const { profile, updateProfile } = useProfile();
-  const { tier, getLimits } = useSubscription();
   const { data: allUniversities = [] } = useUniversities();
-  const { data: todos = [] } = useTodos();
   const navigate = useNavigate();
 
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -471,13 +469,6 @@ export default function HomePage() {
   };
 
   const removeGoal = (id: string) => saveGoals(goalIds.filter((x) => x !== id));
-
-  const limits = getLimits();
-  const aiUsed = limits.ai_requests.used;
-  const aiMax = limits.ai_requests.max;
-
-  const openTodos = todos.filter((t) => !t.is_completed).length;
-  const totalTodos = todos.length;
 
   const greeting = (() => {
     const h = new Date().getHours();
