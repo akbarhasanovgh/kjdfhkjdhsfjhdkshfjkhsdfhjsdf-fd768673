@@ -240,27 +240,7 @@ export function CountdownCard() {
           </ul>
         )}
 
-        {past.length > 0 && (
-          <div className="px-5 py-3 border-t border-border/50 bg-secondary/20">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground mb-1.5">
-              O'tgan ({past.length})
-            </div>
-            <ul className="space-y-1">
-              {past.map((d) => (
-                <li key={d.id} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span className="truncate">{d.title} · {format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")}</span>
-                  <button
-                    onClick={() => del.mutate(d.id)}
-                    className="p-1 rounded hover:bg-foreground/10 transition-colors shrink-0"
-                    aria-label="O'chirish"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* Past deadlines are auto-purged from the DB once their day passes. */}
       </section>
 
       <AddDeadlineDialog open={open} onOpenChange={setOpen} />
