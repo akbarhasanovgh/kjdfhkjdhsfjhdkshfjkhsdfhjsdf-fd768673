@@ -21,6 +21,7 @@ export interface Profile {
   has_tests: boolean | null;
   extracurriculars: string[] | null;
   onboarding_completed: boolean | null;
+  goal_university_ids: string[] | null;
   created_at: string;
   updated_at: string;
 }
