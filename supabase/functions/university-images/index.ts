@@ -276,34 +276,42 @@ serve(async (req) => {
     }
 
     // ============================================================
-    // SCHOLARSHIPS & ACTIVITIES → Openverse (real-world generic photos)
-    // Translate Uzbek terms to broad English search queries first.
+    // SCHOLARSHIPS & ACTIVITIES → Wikimedia Commons (real, related photos)
+    // We translate Uzbek terms to English, then require filenames to mention
+    // the topic keywords. If nothing relevant is found, return an empty list
+    // so the UI can simply hide the gallery.
     // ============================================================
     const englishQuery = uzbekToEnglishSearch(topicName);
 
-    const ovQueries = topicType === "scholarship"
+    // Tokens that the image filename / title must contain at least one of
+    const requiredTokens = englishQuery
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) =>
+        t.length >= 4 &&
+        !["students", "school", "education", "university", "college", "with", "and", "the"].includes(t),
+      );
+
+    const queries = topicType === "scholarship"
       ? [
-          `${englishQuery} scholarship students`,
-          `${englishQuery} students award`,
-          `students graduation scholarship`,
-          `university students studying`,
+          `${englishQuery} ceremony`,
+          `${englishQuery} award students`,
+          `${englishQuery} graduation`,
         ]
       : [
-          // activity
           englishQuery,
-          `${englishQuery} school`,
-          `${englishQuery} education`,
-          `students activity school`,
+          `${englishQuery} competition`,
+          `${englishQuery} students`,
         ];
 
     const collected: string[] = [];
-    for (const q of ovQueries) {
-      const results = await searchOpenverse(q, 8);
+    for (const q of queries) {
+      const results = await searchCommonsRelevant(q, requiredTokens, 20);
       for (const u of results) {
         if (!collected.includes(u)) collected.push(u);
-        if (collected.length >= 8) break;
+        if (collected.length >= 6) break;
       }
-      if (collected.length >= 6) break;
+      if (collected.length >= 4) break;
     }
 
     const images = collected.slice(0, 4);
