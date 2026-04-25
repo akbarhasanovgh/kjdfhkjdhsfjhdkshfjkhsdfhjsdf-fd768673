@@ -485,18 +485,20 @@ function Composer({
   return (
     <form onSubmit={onSubmit} className="w-full">
       <div className="flex items-center gap-2 p-1.5 rounded-full bg-card border border-border/70 focus-within:border-foreground/40 transition-colors">
-        <Input
+        <input
+          type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={placeholder}
           disabled={isLoading}
-          className="flex-1 h-11 !border-0 !bg-transparent px-4 text-[15px] font-normal placeholder:text-muted-foreground/60 !shadow-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!outline-none focus-visible:!shadow-none focus-visible:!border-0"
+          autoComplete="off"
+          className="flex-1 h-11 bg-transparent border-0 outline-none px-4 text-[15px] font-normal text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
           aria-label="Yuborish"
-          className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed transition-opacity"
+          className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
