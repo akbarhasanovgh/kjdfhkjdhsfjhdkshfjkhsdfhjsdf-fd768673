@@ -370,11 +370,19 @@ Deno.serve(async (req) => {
     const partOfSpeech: string | null = body.partOfSpeech
       ? String(body.partOfSpeech)
       : null;
-    // AI generation is gated: only admin-curated word sets ("To'plamlar")
-    // are allowed to spend AI credits. User-added words ("Mening so'zlarim")
-    // can still benefit from previously cached AI images for the same sense
-    // (cache hit is free), but they will NEVER trigger a new generation.
-    const allowAiGeneration: boolean = body.allowAiGeneration === true;
+    // Server-verified gating for AI generation. The client passes the
+    // `vocabWordId` (a row id from `public.vocab_words`). We verify the row
+    // exists AND belongs to an active, admin-curated `vocab_sets` row.
+    // Only then can we spend AI credits to generate a new image.
+    //
+    // Why server-verified? `vocab_sets`/`vocab_words` are insert/update
+    // restricted to admins via RLS, so the *existence* of a vocab_words row
+    // is itself proof of admin approval. We never trust a client-supplied
+    // "allow" boolean — that would be trivially spoofed by calling the
+    // edge function directly.
+    const vocabWordId: string | null = typeof body.vocabWordId === "string"
+      ? body.vocabWordId
+      : null;
 
     if (!term) {
       return new Response(
@@ -396,6 +404,27 @@ Deno.serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false },
     });
+
+    // Verify the word actually belongs to an active admin-curated set
+    // before allowing AI generation. UUID format check first to avoid
+    // querying with junk input.
+    let allowAiGeneration = false;
+    if (vocabWordId && /^[0-9a-f-]{32,36}$/i.test(vocabWordId)) {
+      const { data: vw } = await admin
+        .from("vocab_words")
+        .select("id, word, set_id, vocab_sets!inner(id, is_active)")
+        .eq("id", vocabWordId)
+        .maybeSingle();
+
+      if (
+        vw &&
+        vw.word?.toLowerCase() === term.toLowerCase() &&
+        // deno-lint-ignore no-explicit-any
+        (vw as any).vocab_sets?.is_active === true
+      ) {
+        allowAiGeneration = true;
+      }
+    }
 
     const fingerprint = definitionFingerprint(definition);
     const wordLc = term.toLowerCase();
