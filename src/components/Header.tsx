@@ -17,131 +17,111 @@ export function Header() {
 
   return (
     <motion.header
-      initial={{ y: -20, opacity: 0 }}
+      initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "fixed top-0 left-0 right-0 z-50",
-        "bg-background border-b-2 border-foreground",
+        "backdrop-blur-2xl bg-background/70 border-b border-border/60",
         "safe-area-inset"
       )}
     >
-      <div className="container mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+      <div className="container mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
         {/* Logo */}
-        <Link to={user ? "/explore" : "/"} className="flex items-center gap-3 group">
-          <motion.div 
-            whileHover={{ rotate: -5 }}
-            whileTap={{ scale: 0.95 }}
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center"
-          >
-            <img src={edupathLogo} alt="EduPath" className="w-9 h-9 sm:w-10 sm:h-10 object-contain dark:invert" />
-          </motion.div>
+        <Link to={user ? "/explore" : "/"} className="flex items-center gap-2.5 group">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 flex items-center justify-center transition-transform group-hover:scale-105">
+            <img src={edupathLogo} alt="EduPath" className="w-5 h-5 sm:w-6 sm:h-6 object-contain dark:invert" />
+          </div>
+          <span className="font-semibold tracking-tight text-base sm:text-lg hidden xs:inline">EduPath</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-0">
+        <nav className="hidden md:flex items-center gap-1.5">
           {user ? (
             <>
               {[
                 { to: "/explore", label: pt("explore", "Kashf etish") },
               ].map((item) => (
-                <Link 
-                  key={item.to} 
-                  to={item.to} 
+                <Link
+                  key={item.to}
+                  to={item.to}
                   {...prefetchOnHover(item.to)}
                 >
-                  <Button 
-                    variant="ghost" 
-                    className={cn(
-                      "h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide",
-                      "text-foreground/70 hover:text-foreground hover:bg-transparent",
-                      "border-b-2 border-transparent hover:border-foreground",
-                      "transition-all duration-200"
-                    )}
+                  <Button
+                    variant="ghost"
+                    className="h-9 px-4 rounded-full text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-card/60"
                   >
                     {item.label}
                   </Button>
                 </Link>
               ))}
-              <div className="w-px h-6 bg-foreground/20 mx-2" />
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={toggleTheme}
-                className="h-10 w-10 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
+                className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground"
               >
-                {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={signOut} 
-                className="h-10 w-10 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={signOut}
+                className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-destructive"
               >
-                <LogOut className="w-5 h-5" />
+                <LogOut className="w-4 h-4" />
               </Button>
             </>
           ) : (
             <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground"
+              >
+                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </Button>
               <Link to="/auth">
-                <Button 
-                  variant="ghost" 
-                  className="h-10 px-4 rounded-none text-sm font-bold uppercase tracking-wide text-foreground/70 hover:text-foreground hover:bg-transparent"
+                <Button
+                  variant="ghost"
+                  className="h-9 px-4 rounded-full text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-card/60"
                 >
                   {pt("sign_in", "Kirish")}
                 </Button>
               </Link>
               <Link to="/auth?mode=signup">
-                <motion.div whileTap={{ scale: 0.98 }}>
-                  <Button 
-                    className={cn(
-                      "h-10 px-6 rounded-none",
-                      "bg-foreground text-background",
-                      "font-bold uppercase tracking-wide text-sm",
-                      "border-2 border-foreground",
-                      "hover:bg-transparent hover:text-foreground",
-                      "transition-all duration-200"
-                    )}
-                  >
-                    {pt("get_started", "Boshlash")}
-                  </Button>
-                </motion.div>
+                <Button className="h-9 px-5 rounded-full text-sm font-semibold shadow-lg shadow-primary/20">
+                  {pt("get_started", "Boshlash")}
+                </Button>
               </Link>
             </>
           )}
         </nav>
 
-        {/* Mobile Navigation - Simplified: only theme toggle + sign out/sign up */}
-        <div className="flex md:hidden items-center gap-0.5">
+        {/* Mobile Navigation */}
+        <div className="flex md:hidden items-center gap-1.5">
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="h-9 w-9 rounded-none text-foreground/70 hover:text-foreground hover:bg-transparent"
+            className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80"
           >
-            {theme === "dark" ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </Button>
-          
+
           {user ? (
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={signOut} 
-              className="h-9 w-9 rounded-none text-foreground/70 hover:text-destructive hover:bg-transparent"
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={signOut}
+              className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-destructive"
             >
-              <LogOut className="w-4.5 h-4.5" />
+              <LogOut className="w-4 h-4" />
             </Button>
           ) : (
             <Link to="/auth?mode=signup">
-              <Button 
-                className={cn(
-                  "h-9 px-3 rounded-none",
-                  "bg-foreground text-background",
-                  "font-bold uppercase tracking-wide text-xs",
-                  "border-2 border-foreground",
-                  "hover:bg-transparent hover:text-foreground"
-                )}
-              >
+              <Button className="h-9 px-4 rounded-full text-xs font-semibold shadow-lg shadow-primary/20">
                 {pt("get_started", "Boshlash")}
               </Button>
             </Link>
