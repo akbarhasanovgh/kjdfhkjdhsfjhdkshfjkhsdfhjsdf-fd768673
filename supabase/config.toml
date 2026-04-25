@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.university-images]
 verify_jwt = false
+
+[functions.wiki]
+verify_jwt = false
