@@ -244,11 +244,26 @@ function uzbekToEnglishSearch(input: string): string {
 // ----- Wikimedia Commons generic search (for activities & scholarships) -----
 // Strict: rejects portraits, logos, documents; requires landscape & decent size.
 // Also requires the filename/title to mention at least one of the topic keywords.
+// Score an image URL/title by how well it matches the requested tokens.
+// Higher score = more relevant. Used to pick the top-N best images.
+function scoreRelevance(url: string, requiredTokens: string[]): number {
+  const haystack = (url).toLowerCase().replace(/%20|_/g, " ");
+  let score = 0;
+  for (const t of requiredTokens) {
+    if (t.length < 3) continue;
+    // Whole-word match weighted higher than substring match
+    const wordRe = new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+    if (wordRe.test(haystack)) score += 3;
+    else if (haystack.includes(t)) score += 1;
+  }
+  return score;
+}
+
 async function searchCommonsRelevant(
   query: string,
   requiredTokens: string[],
   limit = 20,
-): Promise<string[]> {
+): Promise<Array<{ url: string; score: number }>> {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(
     query + " filetype:bitmap",
   )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1200`;
@@ -256,7 +271,7 @@ async function searchCommonsRelevant(
   if (!r.ok) return [];
   const data = await r.json();
   const pages = data?.query?.pages ?? {};
-  const urls: string[] = [];
+  const out: Array<{ url: string; score: number }> = [];
   for (const p of Object.values(pages) as any[]) {
     const info = p?.imageinfo?.[0];
     const fileTitle: string = (p?.title ?? "").toLowerCase();
@@ -270,13 +285,13 @@ async function searchCommonsRelevant(
     if (!u) continue;
     if (isUnwantedImage(u, false)) continue;
     if (isUnwantedImage(fileTitle, false)) continue;
-    // Must mention at least one required token in filename or title
-    const haystack = (u + " " + fileTitle).toLowerCase().replace(/%20|_/g, " ");
-    const matches = requiredTokens.some((t) => t.length >= 3 && haystack.includes(t));
+    const haystackKey = (u + " " + fileTitle).toLowerCase().replace(/%20|_/g, " ");
+    const matches = requiredTokens.some((t) => t.length >= 3 && haystackKey.includes(t));
     if (!matches) continue;
-    urls.push(u);
+    const score = scoreRelevance(u + " " + fileTitle, requiredTokens);
+    out.push({ url: u, score });
   }
-  return urls;
+  return out;
 }
 
 serve(async (req) => {
@@ -342,13 +357,19 @@ serve(async (req) => {
         if (collected.length >= 8) break;
       }
 
+      // Pick the hero (Wikipedia lead image) + the single best-matching
+      // campus photo, ranked by how well its filename matches the
+      // university name + campus keywords.
       const seen = new Set<string>();
       const images: string[] = [];
       if (hero) { images.push(hero); seen.add(hero); }
-      for (const u of collected) {
-        if (seen.has(u)) continue;
+      const ranked = collected
+        .filter((u) => !seen.has(u))
+        .map((u) => ({ u, s: scoreRelevance(u, [...tokens, "campus", "building", "library", "quadrangle", "aerial"]) }))
+        .sort((a, b) => b.s - a.s);
+      for (const { u } of ranked) {
         images.push(u); seen.add(u);
-        if (images.length >= 4) break;
+        if (images.length >= 2) break;
       }
 
       return new Response(
@@ -396,17 +417,22 @@ serve(async (req) => {
           `${coreQuery} club`,
         ];
 
-    const collected: string[] = [];
+    const collected = new Map<string, number>(); // url → best score seen
     for (const q of queries) {
       const results = await searchCommonsRelevant(q, requiredTokens, 20);
-      for (const u of results) {
-        if (!collected.includes(u)) collected.push(u);
-        if (collected.length >= 6) break;
+      for (const { url, score } of results) {
+        const prev = collected.get(url) ?? 0;
+        if (score > prev) collected.set(url, score);
       }
-      if (collected.length >= 4) break;
+      // keep going until we have a good pool to pick the top 2 from
+      if (collected.size >= 10) break;
     }
 
-    const images = collected.slice(0, 4);
+    // Sort by relevance (desc) and take only the top 2 most-related images
+    const images = Array.from(collected.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([u]) => u);
 
     return new Response(
       JSON.stringify({
