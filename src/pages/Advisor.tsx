@@ -117,10 +117,15 @@ export default function Advisor() {
     description: string | null;
   } | null>(null);
 
-  // Per-assistant-message enrichment: related images (up to 2) + whiteboard handoff.
-  // Keyed by the index of the assistant message in `messages`.
+  // Per-assistant-message enrichment: related visuals (up to 2) + whiteboard handoff.
+  // Each item is either a Wikimedia image or a Wikipedia link card (fallback so
+  // we never render empty placeholders). Keyed by the index of the assistant
+  // message in `messages`.
+  type EnrichItem =
+    | { kind: "image"; url: string }
+    | { kind: "link"; url: string; title: string; description?: string };
   const [messageEnrichments, setMessageEnrichments] = useState<
-    Record<number, { images: string[]; whiteboard: { topic: string } | null }>
+    Record<number, { items: EnrichItem[]; whiteboard: { topic: string } | null }>
   >({});
 
   const createNotebook = useCreateNotebook();
