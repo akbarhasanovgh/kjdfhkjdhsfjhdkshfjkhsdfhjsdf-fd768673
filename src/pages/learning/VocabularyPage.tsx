@@ -765,6 +765,158 @@ function WordCard({
   );
 }
 
+/* ===================== Create Folder Modal ===================== */
+function CreateFolderModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const create = useCreateVocabFolder();
+
+  useEffect(() => {
+    if (!open) setName("");
+  }, [open]);
+
+  const handleSave = () => {
+    if (!name.trim()) return;
+    create.mutate(
+      { name: name.trim() },
+      {
+        onSuccess: () => onClose(),
+      }
+    );
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-sm p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
+        <DialogHeader className="px-6 pt-6 pb-2">
+          <DialogTitle className="flex items-center gap-2 text-xl">
+            <FolderPlus className="h-5 w-5 text-emerald-500" />
+            Yangi jild yaratish
+          </DialogTitle>
+        </DialogHeader>
+        <div className="px-6 pb-6 pt-3 space-y-4">
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Masalan: SAT so'zlari"
+            autoFocus
+            maxLength={60}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSave();
+            }}
+            className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
+          />
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="ghost"
+              onClick={onClose}
+              className="h-10 px-4 rounded-xl"
+            >
+              Bekor qilish
+            </Button>
+            <Button
+              onClick={handleSave}
+              disabled={!name.trim() || create.isPending}
+              className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+            >
+              {create.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <Plus className="h-4 w-4 mr-1.5" /> Yaratish
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ===================== Folder Bar ===================== */
+function FolderBar({
+  folders,
+  countsByFolder,
+  totalCount,
+  activeFolderId,
+  onSelect,
+  onRename,
+  onDelete,
+}: {
+  folders: VocabFolder[];
+  countsByFolder: Map<string, number>;
+  totalCount: number;
+  activeFolderId: string | null;
+  onSelect: (id: string | null) => void;
+  onRename: (folder: VocabFolder) => void;
+  onDelete: (folder: VocabFolder) => void;
+}) {
+  if (folders.length === 0) return null;
+  return (
+    <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      <button
+        onClick={() => onSelect(null)}
+        className={cn(
+          "shrink-0 h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
+          activeFolderId === null
+            ? "bg-emerald-500/10 text-emerald-500 ring-1 ring-inset ring-emerald-500/30"
+            : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+        )}
+      >
+        <BookMarked className="h-3 w-3" />
+        Barchasi
+        <span className="ml-1 tabular-nums opacity-70">{totalCount}</span>
+      </button>
+      {folders.map((f) => {
+        const active = activeFolderId === f.id;
+        const count = countsByFolder.get(f.id) ?? 0;
+        return (
+          <div key={f.id} className="shrink-0 group/folder relative">
+            <button
+              onClick={() => onSelect(f.id)}
+              className={cn(
+                "h-8 pl-3 pr-7 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
+                active
+                  ? "bg-emerald-500/10 text-emerald-500 ring-1 ring-inset ring-emerald-500/30"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+              )}
+            >
+              {active ? <FolderOpen className="h-3 w-3" /> : <Folder className="h-3 w-3" />}
+              <span className="truncate max-w-[140px]">{f.name}</span>
+              <span className="ml-1 tabular-nums opacity-70">{count}</span>
+            </button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/60 opacity-0 group-hover/folder:opacity-100 focus:opacity-100 transition-opacity"
+                  aria-label="Jild sozlamalari"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoreHorizontal className="h-3.5 w-3.5" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-44 p-1 rounded-xl">
+                <button
+                  onClick={() => onRename(f)}
+                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm hover:bg-accent/60 text-foreground"
+                >
+                  <Pencil className="h-3.5 w-3.5" /> Nomini o'zgartirish
+                </button>
+                <button
+                  onClick={() => onDelete(f)}
+                  className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm hover:bg-destructive/10 text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> O'chirish
+                </button>
+              </PopoverContent>
+            </Popover>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ===================== Tab pill ===================== */
 function TabPill({ active, onClick, children, count }: { active: boolean; onClick: () => void; children: React.ReactNode; count?: number }) {
   return (
