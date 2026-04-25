@@ -32,7 +32,7 @@ export interface FlashcardImageContext {
 }
 
 const MEM_CACHE = new Map<string, string | null>();
-const SS_PREFIX = "flashcard-img-v4:"; // bump version → drop noisy v3 cache
+const SS_PREFIX = "flashcard-img-v5:"; // bump version → drop pre-policy cache
 
 // --- session cache ---------------------------------------------------------
 
@@ -197,6 +197,31 @@ function thumbUrlLooksRisky(url: string): boolean {
   );
 }
 
+/**
+ * Safe-image policy gate. Runs BEFORE any network call. If the flashcard
+ * itself is about a banned category — e.g. the term is "rifle" or the
+ * definition mentions "the Quran" — we refuse to look up an image at all.
+ * This is the strongest layer of the policy: no matter how relevant a
+ * Wikipedia hit might be, we never surface religion / politics / real
+ * people / weapons / NSFW / drugs / gore imagery.
+ *
+ * Defense in depth: per-page `isSensitive` still runs on each candidate,
+ * and `thumbUrlLooksRisky` runs on each thumbnail URL — so even if a
+ * banned topic slips past this gate, we have two more chances to reject.
+ */
+function violatesSafePolicy(ctx: FlashcardImageContext): boolean {
+  const haystack = [
+    ctx.term ?? "",
+    ctx.definition ?? "",
+    ctx.example ?? "",
+    ctx.partOfSpeech ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+  if (!haystack.trim()) return false;
+  return SENSITIVE_BLOCKLIST.some((re) => re.test(haystack));
+}
+
 interface PageSummary {
   title: string;
   description: string;
@@ -317,6 +342,12 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
   const term = (ctx.term ?? "").trim();
   if (!term) return null;
 
+  // Safe-image policy: bail out before any network work if the flashcard
+  // itself is about a banned topic (religion, politics, real people,
+  // weapons, NSFW, drugs, gore, hate). Per-page checks below provide
+  // additional defense in depth on every candidate.
+  if (violatesSafePolicy(ctx)) return null;
+
   const definition = (ctx.definition ?? "").trim();
   const concept = definition ? conceptPhraseFromDefinition(definition) : null;
   const defWords = new Set(
@@ -393,17 +424,22 @@ export function useFlashcardImage(
       ? { term: termOrCtx as string | null | undefined }
       : termOrCtx;
 
+  // Safe-image policy short-circuit — applies even to cached entries from
+  // older sessions. If the flashcard is about a banned topic, never serve
+  // an image regardless of cache state.
+  const policyBlocked = violatesSafePolicy(ctx);
+
   // Cache key includes the definition snippet so different senses of the
   // same surface form (rare, but possible across decks) cache separately.
   const term = (ctx.term ?? "").trim().toLowerCase();
   const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
-  const key = term ? `${term}|${defSlice}` : "";
+  const key = term && !policyBlocked ? `${term}|${defSlice}` : "";
 
   const initial = key
     ? MEM_CACHE.has(key)
       ? MEM_CACHE.get(key)!
       : readSessionCache(key)
-    : undefined;
+    : null;
   const [url, setUrl] = useState<string | null | undefined>(initial);
 
   useEffect(() => {
