@@ -294,16 +294,21 @@ serve(async (req) => {
         !["students", "school", "education", "university", "college", "with", "and", "the"].includes(t),
       );
 
+    // Build a list of search queries: start with just the core tokens
+    // (most likely to surface tightly-matching photos), then broaden.
+    const coreQuery = requiredTokens.join(" ") || englishQuery;
     const queries = topicType === "scholarship"
       ? [
-          `${englishQuery} ceremony`,
-          `${englishQuery} award students`,
-          `${englishQuery} graduation`,
+          coreQuery,
+          `${coreQuery} ceremony`,
+          `${coreQuery} award`,
+          englishQuery,
         ]
       : [
+          coreQuery,
+          `${coreQuery} competition`,
           englishQuery,
-          `${englishQuery} competition`,
-          `${englishQuery} students`,
+          `${coreQuery} club`,
         ];
 
     const collected: string[] = [];
