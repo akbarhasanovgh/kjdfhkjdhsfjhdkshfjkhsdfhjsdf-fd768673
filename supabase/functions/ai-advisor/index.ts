@@ -158,11 +158,13 @@ serve(async (req) => {
       );
     }
 
-    const { messages, profile, universityName } = await req.json() as {
+    const { messages, profile, universityName, language } = await req.json() as {
       messages: any[];
       profile?: UserProfile;
       universityName?: string;
+      language?: "uz" | "en";
     };
+    const lang: "uz" | "en" = language === "en" ? "en" : "uz";
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
