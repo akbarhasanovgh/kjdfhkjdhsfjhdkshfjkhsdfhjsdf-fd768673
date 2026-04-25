@@ -309,33 +309,6 @@ function UniversityPickerDialog({
   );
 }
 
-// ─── Stat card ───────────────────────────────────────────────────────────────
-function StatCard({
-  icon: Icon, label, value, sub, tone,
-}: {
-  icon: typeof Target; label: string; value: string; sub?: string;
-  tone: "primary" | "rose" | "amber" | "emerald";
-}) {
-  const TONES = {
-    primary: { bg: "bg-primary/10", icon: "text-primary" },
-    rose:    { bg: "bg-rose-500/10", icon: "text-rose-500" },
-    amber:   { bg: "bg-amber-500/10", icon: "text-amber-500" },
-    emerald: { bg: "bg-emerald-500/10", icon: "text-emerald-500" },
-  } as const;
-  const t = TONES[tone];
-  return (
-    <div className="rounded-2xl bg-card border border-border/60 p-4 flex items-center gap-3">
-      <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", t.bg)}>
-        <Icon className={cn("w-5 h-5", t.icon)} strokeWidth={2.2} />
-      </div>
-      <div className="min-w-0">
-        <div className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground font-semibold">{label}</div>
-        <div className="text-xl font-bold tracking-tight text-foreground leading-tight">{value}</div>
-        {sub && <div className="text-[11px] text-muted-foreground tracking-tight truncate">{sub}</div>}
-      </div>
-    </div>
-  );
-}
 
 // ─── Compact productivity panel ──────────────────────────────────────────────
 // Shows today's open todos (top 4) with quick-add + a 7-day habit streak
