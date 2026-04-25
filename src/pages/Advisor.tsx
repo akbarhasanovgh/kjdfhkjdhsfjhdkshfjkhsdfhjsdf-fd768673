@@ -365,18 +365,34 @@ export default function Advisor() {
             // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
             <>
               <div className="flex-1 flex flex-col items-center justify-center min-h-0">
-                <div className="flex flex-col items-center animate-fade-in">
+                <div className="flex flex-col items-center animate-fade-in w-full">
                   <img
                     src={edupathLogo}
                     alt="EduPath"
                     className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95"
                   />
                   <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-foreground text-center leading-[1.1]">
-                    Bugun nimani o'rganamiz?
+                    {language === "en" ? "What shall we learn today?" : "Bugun nimani o'rganamiz?"}
                   </h1>
                   <p className="mt-3 text-sm text-muted-foreground tracking-tight text-center max-w-md">
-                    SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz
+                    {language === "en"
+                      ? "Your personal mentor for SAT®, AP®, and university admissions"
+                      : "SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz"}
                   </p>
+
+                  {/* Starter templates — tap to fill the composer */}
+                  <div className="mt-7 flex flex-wrap justify-center gap-1.5 max-w-2xl">
+                    {STARTER_TEMPLATES[language].map((tpl) => (
+                      <button
+                        key={tpl}
+                        type="button"
+                        onClick={() => setInput(tpl)}
+                        className="text-[12px] px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/40 hover:bg-secondary/60 text-foreground/80 hover:text-foreground tracking-tight transition-colors"
+                      >
+                        {tpl}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -390,11 +406,19 @@ export default function Advisor() {
                     setInput={setInput}
                     onSubmit={handleSubmit}
                     isLoading={isLoading}
-                    placeholder="Bir narsa so'rang…"
+                    language={language}
+                    setLanguage={setLanguage}
+                    placeholder={
+                      language === "en"
+                        ? "Ask anything… or type /wiki <topic>"
+                        : "Bir narsa so'rang… yoki /wiki <mavzu>"
+                    }
                   />
                 )}
                 <p className="text-[11px] text-muted-foreground/70 text-center mt-2 tracking-tight">
-                  AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
+                  {language === "en"
+                    ? "AI may be inaccurate. Verify important decisions."
+                    : "AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring."}
                 </p>
               </div>
             </>
