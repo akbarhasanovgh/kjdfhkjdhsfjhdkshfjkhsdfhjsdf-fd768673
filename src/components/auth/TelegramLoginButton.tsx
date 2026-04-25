@@ -24,15 +24,29 @@ const BOT_USERNAME = "edupath_authbot";
 
 interface Props {
   referralCode?: string;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
-export function TelegramLoginButton({ referralCode }: Props) {
+export function TelegramLoginButton({ referralCode, disabled = false, disabledReason }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [verifying, setVerifying] = useState(false);
 
+  // Keep latest disabled flag accessible inside the auth callback without re-injecting the widget
+  const disabledRef = useRef(disabled);
+  const disabledReasonRef = useRef(disabledReason);
+  useEffect(() => {
+    disabledRef.current = disabled;
+    disabledReasonRef.current = disabledReason;
+  }, [disabled, disabledReason]);
+
   useEffect(() => {
     window.onTelegramAuth = async (user: TelegramUser) => {
+      if (disabledRef.current) {
+        toast.error(disabledReasonRef.current || "Davom etish uchun shartlarga rozilik bering");
+        return;
+      }
       setVerifying(true);
       try {
         const { data, error } = await supabase.functions.invoke("telegram-auth", {
