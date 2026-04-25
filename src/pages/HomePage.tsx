@@ -104,7 +104,7 @@ function GoalHero({
         </div>
         <div className="text-center px-6">
           <div className="text-base font-semibold tracking-tight text-foreground">
-            Maqsadli universitetingizni tanlang
+            Maqsadimdagi universitetingizni tanlang
           </div>
           <div className="text-xs text-muted-foreground mt-1 max-w-sm">
             1–{MAX_GOALS} ta orzudagi universitetni qadang — biz ularning rasmlarini va minimal SAT/IELTS ballarini ko'rsatamiz.
@@ -242,7 +242,7 @@ function UniversityPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-6 pt-5 pb-3 border-b border-border/60">
-          <DialogTitle className="tracking-tight">Maqsadli universitetlar</DialogTitle>
+          <DialogTitle className="tracking-tight">Maqsadimdagi universitetlar</DialogTitle>
           <p className="text-xs text-muted-foreground mt-1">
             {picked.length} / {MAX_GOALS} tanlandi — uy sahifangizda hero rasmi sifatida ko'rinadi
           </p>
@@ -955,7 +955,7 @@ function ProductivityPanel() {
 export default function HomePage() {
   useSEO({
     title: "Uy – shaxsiy boshqaruv paneli",
-    description: "Maqsadli universitetlar, mahsuldorlik va o'rganish progressini bir joyda boshqaring.",
+    description: "Maqsadimdagi universitetlar, mahsuldorlik va o'rganish progressini bir joyda boshqaring.",
     keywords: "uy, dashboard, productivity, goal university, edupath",
   });
   const { user } = useAuth();
@@ -1003,7 +1003,7 @@ export default function HomePage() {
               Uyga xush kelibsiz
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground mb-6">
-              Maqsadli universitetlar, kunlik vazifalar va o'rganish progressini
+              Maqsadimdagi universitetlar, kunlik vazifalar va o'rganish progressini
               bir joyda boshqarish uchun tizimga kiring.
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
@@ -1052,7 +1052,7 @@ export default function HomePage() {
           <section className="mb-6">
             <div className="flex items-center justify-between mb-3 px-1">
               <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                Maqsadli universitet{goals.length > 1 ? "lar" : ""}
+                Maqsadimdagi universitet{goals.length > 1 ? "lar" : ""}
               </div>
               {goals.length > 0 && (
                 <button
