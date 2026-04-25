@@ -183,8 +183,8 @@ async function searchCommonsRelevant(
     if (h > w) continue; // portrait → skip
     const u: string = info.thumburl || info.url;
     if (!u) continue;
-    if (isUnwantedImage(u)) continue;
-    if (isUnwantedImage(fileTitle)) continue;
+    if (isUnwantedImage(u, false)) continue;
+    if (isUnwantedImage(fileTitle, false)) continue;
     // Must mention at least one required token in filename or title
     const haystack = (u + " " + fileTitle).toLowerCase().replace(/%20|_/g, " ");
     const matches = requiredTokens.some((t) => t.length >= 3 && haystack.includes(t));
