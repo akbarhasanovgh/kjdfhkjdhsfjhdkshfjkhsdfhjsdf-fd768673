@@ -311,9 +311,10 @@ function UniversityPickerDialog({
 }
 
 
-// ─── Compact productivity panel ──────────────────────────────────────────────
-// Shows today's open todos (top 4) with quick-add + a 7-day habit streak
-// preview. Power features remain on /learning/productivity.
+// ─── Productivity panel — redesigned ─────────────────────────────────────────
+// Premium 2-column layout. Left: hero "today" focus card with circular progress
+// ring + completion stats. Right: split between today's open todos and a 7-day
+// habit grid. Quick-add inline. Empty states are encouraging, not apologetic.
 function ProductivityPanel() {
   const { data: todos = [] } = useTodos();
   const createTodo = useCreateTodo();
@@ -323,7 +324,35 @@ function ProductivityPanel() {
   const toggleLog = useToggleHabitLog();
 
   const [newTodo, setNewTodo] = useState("");
-  const open = todos.filter((t) => !t.is_completed).slice(0, 4);
+
+  // Today's todos only
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const todayTodos = todos.filter((t) => {
+    if (!t.due_date) return true; // no date → counts as today
+    return t.due_date.startsWith(todayStr);
+  });
+  const completed = todayTodos.filter((t) => t.is_completed).length;
+  const total = todayTodos.length;
+  const open = todayTodos.filter((t) => !t.is_completed).slice(0, 5);
+  const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+  // Habits — week
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const dayLabels = ["D", "S", "Ch", "P", "J", "Sh", "Y"];
+
+  // Streak: longest consecutive days in last 30 with at least one habit done
+  const streak = useMemo(() => {
+    if (habits.length === 0) return 0;
+    let s = 0;
+    for (let i = 0; i < 30; i++) {
+      const d = format(addDays(new Date(), -i), "yyyy-MM-dd");
+      const any = logs.some((l) => l.completed_at === d);
+      if (any) s++;
+      else if (i > 0) break;
+    }
+    return s;
+  }, [habits, logs]);
 
   const handleAdd = () => {
     if (!newTodo.trim()) return;
@@ -331,111 +360,259 @@ function ProductivityPanel() {
     setNewTodo("");
   };
 
-  // Last 7 days for habit row
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const todayStr = format(new Date(), "yyyy-MM-dd");
+  // Circular progress geometry
+  const ringSize = 92;
+  const ringStroke = 8;
+  const ringRadius = (ringSize - ringStroke) / 2;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCirc * (1 - pct / 100);
 
   return (
-    <div className="rounded-3xl bg-card border border-border/60 overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Zap className="w-4.5 h-4.5 text-primary" strokeWidth={2.2} />
+    <section
+      aria-label="Mahsuldorlik"
+      className="rounded-3xl bg-card border border-border/60 overflow-hidden"
+    >
+      {/* ── Header ─────────────────────────────────────────── */}
+      <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border/50">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Bugungi fokus
           </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight">Mahsuldorlik</div>
-            <div className="text-[11px] text-muted-foreground">Bugungi vazifalar va odatlar</div>
-          </div>
+          <h2 className="text-lg font-bold tracking-tight mt-0.5">Mahsuldorlik</h2>
         </div>
         <Link
           to="/learning/productivity"
-          className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          className="text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1 group"
         >
-          Batafsil <ArrowUpRight className="w-3 h-3" />
+          To'liq panel
+          <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
 
-      {/* Quick add */}
-      <div className="px-5 pt-4">
-        <div className="flex gap-2">
-          <Input
-            value={newTodo}
-            onChange={(e) => setNewTodo(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-            placeholder="Yangi vazifa qo'shish…"
-            className="h-10 rounded-xl bg-secondary/40 border-border/60"
-          />
-          <Button onClick={handleAdd} size="sm" className="h-10 rounded-xl px-4">
-            <Plus className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr]">
+        {/* ── Hero stats column ───────────────────────────── */}
+        <div className="relative p-5 sm:p-6 lg:border-r border-b lg:border-b-0 border-border/50 bg-gradient-to-br from-secondary/40 via-card to-card">
+          <div className="flex lg:flex-col items-center lg:items-start gap-5">
+            {/* Progress ring */}
+            <div className="relative shrink-0" style={{ width: ringSize, height: ringSize }}>
+              <svg width={ringSize} height={ringSize} className="-rotate-90">
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={ringRadius}
+                  fill="none"
+                  className="stroke-muted/40"
+                  strokeWidth={ringStroke}
+                />
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={ringRadius}
+                  fill="none"
+                  className="stroke-foreground transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]"
+                  strokeWidth={ringStroke}
+                  strokeLinecap="round"
+                  strokeDasharray={ringCirc}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-black tabular-nums tracking-tight leading-none">
+                  {pct}<span className="text-base text-muted-foreground">%</span>
+                </span>
+                <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mt-0.5">
+                  bajarildi
+                </span>
+              </div>
+            </div>
 
-      {/* Open todos */}
-      <ul className="px-5 py-3 space-y-1.5 min-h-[5rem]">
-        {open.length === 0 ? (
-          <li className="text-sm text-muted-foreground text-center py-4">
-            <Sparkles className="w-4 h-4 mx-auto mb-1.5 opacity-60" />
-            Hozircha vazifa yo'q — yangi maqsad qo'shing
-          </li>
-        ) : open.map((t) => (
-          <li key={t.id} className="flex items-center gap-3 py-1.5 group">
-            <Checkbox
-              checked={false}
-              onCheckedChange={() => updateTodo.mutate({ id: t.id, is_completed: true })}
-              className="rounded-md"
-            />
-            <span className="flex-1 text-sm text-foreground tracking-tight truncate">{t.title}</span>
-            {t.priority === "high" && (
-              <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-rose-500">!</span>
-            )}
-          </li>
-        ))}
-      </ul>
-
-      {/* Habits row */}
-      {habits.length > 0 && (
-        <div className="px-5 py-4 border-t border-border/50 bg-secondary/20">
-          <div className="flex items-center justify-between mb-2.5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Odatlar (bu hafta)</div>
-            <Flame className="w-3.5 h-3.5 text-amber-500" />
-          </div>
-          <div className="space-y-1.5">
-            {habits.slice(0, 3).map((h) => (
-              <div key={h.id} className="flex items-center gap-2">
-                <span className="text-xs text-foreground tracking-tight truncate flex-1 min-w-0">{h.name}</span>
-                <div className="flex gap-1 shrink-0">
-                  {days.map((d) => {
-                    const dStr = format(d, "yyyy-MM-dd");
-                    const isDone = logs.some((l) => l.habit_id === h.id && l.completed_at === dStr);
-                    const today = isToday(d);
-                    return (
-                      <button
-                        key={dStr}
-                        type="button"
-                        onClick={() => today && toggleLog.mutate({ habitId: h.id, date: d })}
-                        disabled={!today}
-                        title={format(d, "EEE")}
-                        className={cn(
-                          "w-5 h-5 rounded-md border transition-colors",
-                          isDone
-                            ? "bg-amber-500 border-amber-500"
-                            : today
-                              ? "border-foreground/40 hover:bg-secondary"
-                              : "border-border/60 bg-transparent",
-                        )}
-                      />
-                    );
-                  })}
+            {/* Mini stats */}
+            <div className="flex-1 lg:w-full grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-foreground/5 flex items-center justify-center">
+                  <CheckCircle2 className="w-4 h-4 text-foreground/80" strokeWidth={2.2} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold tabular-nums leading-none">{completed}/{total}</div>
+                  <div className="text-[10px] text-muted-foreground tracking-tight mt-0.5">vazifalar</div>
                 </div>
               </div>
-            ))}
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                  <Flame className="w-4 h-4 text-amber-500" strokeWidth={2.2} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold tabular-nums leading-none">{streak} kun</div>
+                  <div className="text-[10px] text-muted-foreground tracking-tight mt-0.5">odat seriyasi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Encouragement line */}
+          <p className="mt-5 text-[11px] leading-relaxed text-muted-foreground tracking-tight hidden lg:block">
+            {pct === 100 && total > 0
+              ? "Ajoyib — bugungi maqsadlar yopildi 🎯"
+              : total === 0
+                ? "Birinchi vazifani qo'shib, bugunni rejalashtiring."
+                : `Yana ${total - completed} ta vazifa qoldi. Davom et!`}
+          </p>
+        </div>
+
+        {/* ── Right column: tasks + habits ─────────────────── */}
+        <div className="flex flex-col">
+          {/* Quick add */}
+          <div className="p-4 sm:p-5 border-b border-border/50">
+            <div className="flex items-center gap-2 mb-2">
+              <ListTodo className="w-3.5 h-3.5 text-muted-foreground" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Vazifalar
+              </span>
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={newTodo}
+                onChange={(e) => setNewTodo(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+                placeholder="Bugun nima qilmoqchisiz?"
+                className="h-10 rounded-xl bg-secondary/50 border-border/50 focus-visible:ring-1"
+              />
+              <Button
+                onClick={handleAdd}
+                size="sm"
+                disabled={!newTodo.trim()}
+                className="h-10 rounded-xl px-3.5 shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Todo list */}
+            <ul className="mt-3 space-y-0.5 min-h-[6rem]">
+              {open.length === 0 ? (
+                <li className="flex flex-col items-center justify-center py-6 text-center">
+                  <Sparkles className="w-5 h-5 text-foreground/30 mb-1.5" />
+                  <span className="text-xs text-muted-foreground tracking-tight">
+                    {total > 0 ? "Hammasi bajarildi 🎉" : "Hozircha vazifalar yo'q"}
+                  </span>
+                </li>
+              ) : open.map((t) => (
+                <li
+                  key={t.id}
+                  className="group flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-secondary/40 transition-colors"
+                >
+                  <Checkbox
+                    checked={false}
+                    onCheckedChange={() => updateTodo.mutate({ id: t.id, is_completed: true })}
+                    className="rounded-md shrink-0"
+                  />
+                  <span className="flex-1 text-sm text-foreground tracking-tight truncate">
+                    {t.title}
+                  </span>
+                  {t.priority === "high" && (
+                    <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.1em] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500">
+                      Muhim
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Habits */}
+          <div className="p-4 sm:p-5 bg-secondary/15 flex-1">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  Odatlar
+                </span>
+              </div>
+              <span className="text-[10px] text-muted-foreground tabular-nums">
+                {format(weekStart, "d MMM")} – {format(addDays(weekStart, 6), "d MMM")}
+              </span>
+            </div>
+
+            {habits.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-5 text-center">
+                <Flame className="w-5 h-5 text-foreground/30 mb-1.5" />
+                <span className="text-xs text-muted-foreground tracking-tight">
+                  Odatlar hali qo'shilmagan
+                </span>
+                <Link
+                  to="/learning/productivity"
+                  className="text-[11px] font-medium text-foreground hover:underline mt-1.5"
+                >
+                  Birinchi odatni qo'shish →
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {/* Day labels */}
+                <div className="flex items-center gap-2">
+                  <div className="flex-1" />
+                  <div className="flex gap-1 shrink-0">
+                    {dayLabels.map((d, i) => (
+                      <div
+                        key={i}
+                        className={cn(
+                          "w-6 text-center text-[9px] font-semibold tracking-wider",
+                          isToday(days[i]) ? "text-foreground" : "text-muted-foreground/60",
+                        )}
+                      >
+                        {d}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {habits.slice(0, 3).map((h) => (
+                  <div key={h.id} className="flex items-center gap-2">
+                    <span className="text-xs text-foreground tracking-tight truncate flex-1 min-w-0">
+                      {h.name}
+                    </span>
+                    <div className="flex gap-1 shrink-0">
+                      {days.map((d) => {
+                        const dStr = format(d, "yyyy-MM-dd");
+                        const isDone = logs.some(
+                          (l) => l.habit_id === h.id && l.completed_at === dStr,
+                        );
+                        const today = isToday(d);
+                        return (
+                          <button
+                            key={dStr}
+                            type="button"
+                            onClick={() => today && toggleLog.mutate({ habitId: h.id, date: d })}
+                            disabled={!today}
+                            title={format(d, "EEE d MMM")}
+                            className={cn(
+                              "w-6 h-6 rounded-md border transition-all",
+                              isDone
+                                ? "bg-amber-500 border-amber-500 shadow-[0_0_0_2px_hsl(var(--background)),0_0_0_3px_hsl(var(--amber-500))]"
+                                : today
+                                  ? "border-foreground/40 hover:bg-secondary hover:scale-110 cursor-pointer"
+                                  : "border-border/60 bg-transparent",
+                            )}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+                {habits.length > 3 && (
+                  <Link
+                    to="/learning/productivity"
+                    className="block text-[11px] text-muted-foreground hover:text-foreground mt-2 text-center"
+                  >
+                    + yana {habits.length - 3} ta odat
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   );
 }
 
