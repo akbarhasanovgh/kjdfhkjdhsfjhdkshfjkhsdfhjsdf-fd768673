@@ -274,27 +274,30 @@ export default function Advisor() {
           </div>
         )}
 
-        {/* Chat area */}
-        <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pt-2 sm:pt-3 pb-4">
-          <div className="flex-1 overflow-y-auto space-y-4 mb-3 pr-1 -mr-1">
+        {/* Chat area — composer pinned to bottom via flex layout */}
+        <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pt-2 sm:pt-3 pb-3 min-h-0">
+          <div className={cn(
+            "flex-1 overflow-y-auto pr-1 -mr-1 min-h-0",
+            messages.length === 0 ? "flex items-center justify-center" : "space-y-4 mb-3"
+          )}>
             {messages.length === 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="max-w-2xl mx-auto pt-2 pb-4 sm:pt-4 sm:pb-6"
+                className="w-full max-w-2xl mx-auto"
               >
                 {/* Centered mascot + tagline */}
-                <div className="flex flex-col items-center text-center mb-5 sm:mb-7">
-                  <div className="relative mb-3">
+                <div className="flex flex-col items-center text-center mb-4 sm:mb-5">
+                  <div className="relative mb-2.5">
                     <div className="absolute inset-0 rounded-full bg-accent/25 blur-2xl scale-125" />
                     <img
                       src={edupathLogo}
                       alt="AI Ustoz"
-                      className="relative w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
+                      className="relative w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
                     />
                   </div>
-                  <p className="text-sm sm:text-[15px] text-muted-foreground tracking-tight">
+                  <p className="text-[13px] sm:text-sm text-muted-foreground tracking-tight">
                     SAT®, AP® va universitetga topshirish bo'yicha so'rang
                   </p>
                 </div>
