@@ -278,6 +278,32 @@ export default function Advisor() {
     const question = input.trim();
     if (!question || isLoading) return;
 
+    // ─── /wiki slash command — bypass the AI entirely ──────────────────────
+    // Syntax: "/wiki <query>"  (or just "/wiki" → opens search field empty)
+    // We render a WikiPanel inline as the assistant's "reply" using the
+    // current language. This costs zero AI requests and works for guests too.
+    const wikiMatch = question.match(/^\/wiki\b\s*(.*)$/i);
+    if (wikiMatch) {
+      const query = wikiMatch[1].trim();
+      if (!query) {
+        toast.error(language === "en"
+          ? "Type something after /wiki — e.g. /wiki black hole"
+          : "/wiki dan keyin so'z yozing — masalan /wiki qora tuynuk");
+        return;
+      }
+      const ackText =
+        language === "en"
+          ? `Wikipedia results for "${query}":`
+          : `"${query}" bo'yicha Wikipedia natijalari:`;
+      const assistantIndex = appendCommandTurn(question, ackText);
+      setWikiTargets((prev) => ({
+        ...prev,
+        [assistantIndex]: { kind: "search", query },
+      }));
+      setInput("");
+      return;
+    }
+
     if (user && !canPerformAction("ai_requests")) {
       toast.error(`Siz bu oy ${limits.ai_requests.max} ta AI so'rovdan foydalandingiz. Ko'proq olish uchun obunani yangilang!`);
       return;
@@ -286,7 +312,7 @@ export default function Advisor() {
     // Capture the index the assistant message will land at
     // (user msg lands at messages.length, assistant at messages.length + 1)
     const assistantIndex = messages.length + 1;
-    sendMessage(question);
+    sendMessage(question, undefined, undefined, undefined, language);
     setInput("");
     // Fire enrichment in parallel — never blocks the chat
     enrichQuestion(question, assistantIndex);
