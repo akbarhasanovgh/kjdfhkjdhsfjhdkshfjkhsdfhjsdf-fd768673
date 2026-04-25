@@ -68,9 +68,9 @@ export default function AdminMockTestsPage() {
   const handleDeletePassage = async (id: string) => {
     const { error } = await supabase.from("exam_passages").delete().eq("id", id);
     if (error) {
-      toast.error("Failed to delete");
+      toast.error("O'chirishda xatolik");
     } else {
-      toast.success("Deleted");
+      toast.success("O'chirildi");
       queryClient.invalidateQueries({ queryKey: ["exam-passages-admin"] });
     }
   };
@@ -78,7 +78,7 @@ export default function AdminMockTestsPage() {
   const handleToggleActive = async (id: string, currentActive: boolean) => {
     const { error } = await supabase.from("exam_passages").update({ is_active: !currentActive }).eq("id", id);
     if (error) {
-      toast.error("Failed to update");
+      toast.error("Yangilashda xatolik");
     } else {
       queryClient.invalidateQueries({ queryKey: ["exam-passages-admin"] });
     }

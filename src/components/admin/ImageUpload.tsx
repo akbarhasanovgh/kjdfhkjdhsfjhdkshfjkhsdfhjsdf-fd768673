@@ -26,13 +26,13 @@ export function ImageUpload({ value, onChange, label, placeholder }: ImageUpload
     const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
     
     if (!validTypes.includes(file.type)) {
-      toast.error("Please upload a valid image file (JPG, PNG, GIF, WebP)");
+      toast.error("Iltimos, to'g'ri rasm faylini yuklang (JPG, PNG, GIF, WebP)");
       return;
     }
 
     const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
-      toast.error("Image size must be less than 10MB");
+      toast.error("Rasm hajmi 10MB dan kam bo'lishi kerak");
       return;
     }
 
@@ -64,7 +64,7 @@ export function ImageUpload({ value, onChange, label, placeholder }: ImageUpload
 
       setUploadProgress(100);
       onChange(urlData.publicUrl);
-      toast.success("Image uploaded successfully!");
+      toast.success("Rasm muvaffaqiyatli yuklandi!");
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "Failed to upload image";
       toast.error(errorMessage);

@@ -114,7 +114,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
     try {
       const imageData = await captureBoardAsImage(activeBoardId, region);
       if (!imageData) {
-        toast.error(region ? 'No content in selected area!' : 'Board is empty — draw or write something first!');
+        toast.error(region ? 'Tanlangan sohada hech narsa yo\'q!' : 'Doska bo\'sh — avval biror narsa chizing yoki yozing!');
         setIsScanning(false);
         return;
       }
@@ -123,7 +123,7 @@ export function AITutorWidget({ widgetId }: { widgetId: string }) {
         : 'Look at what I wrote/drew on the board. Identify ALL content — handwritten text, math equations, diagrams, symbols, numbers. For handwritten text: transcribe it accurately. For EVERY math problem: solve it completely using Photomath-style step-by-step format (Step 0: identify, Step 1, Step 2... Final Answer in boxed). Show all work with proper LaTeX formatting. Correct any mistakes you spot.';
       await handleSend(prompt, imageData);
     } catch (e) {
-      toast.error('Failed to scan board');
+      toast.error('Doskani skanerlashda xatolik');
       console.error('Board scan error:', e);
     } finally {
       setIsScanning(false);

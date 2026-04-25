@@ -106,8 +106,8 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
         ) as Record<string, number>,
       },
       {
-        onSuccess: () => toast.success("Results saved!"),
-        onError: () => toast.error("Failed to save results"),
+        onSuccess: () => toast.success("Natijalar saqlandi!"),
+        onError: () => toast.error("Natijalarni saqlashda xatolik"),
       }
     );
   };

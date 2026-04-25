@@ -142,7 +142,7 @@ export function useDeleteHabit() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["habits"] });
-      toast.success("Habit deleted");
+      toast.success("Odat o'chirildi");
     },
   });
 }

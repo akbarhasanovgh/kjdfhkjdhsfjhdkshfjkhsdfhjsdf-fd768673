@@ -55,7 +55,7 @@ export function useCreateTodo() {
       queryClient.invalidateQueries({ queryKey: ["todos"] });
     },
     onError: (error) => {
-      toast.error("Failed to create task: " + error.message);
+      toast.error("Vazifa yaratishda xatolik: " + error.message);
     },
   });
 }

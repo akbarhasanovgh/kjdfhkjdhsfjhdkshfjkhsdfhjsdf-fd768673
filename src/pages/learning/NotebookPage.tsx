@@ -171,7 +171,7 @@ export default function NotebookPage() {
       }
 
       if (!resp.body) {
-        toast.error("Streaming not supported");
+        toast.error("Streaming qo'llab-quvvatlanmaydi");
         setIsAnalyzing(false);
         return;
       }

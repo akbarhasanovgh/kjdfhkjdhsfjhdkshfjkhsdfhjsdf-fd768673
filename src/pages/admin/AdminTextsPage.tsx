@@ -119,7 +119,7 @@ export default function AdminTextsPage() {
     }));
     
     if (updates.length === 0) {
-      toast.info("No changes to save");
+      toast.info("Saqlash uchun o'zgarishlar yo'q");
       return;
     }
     
@@ -129,7 +129,7 @@ export default function AdminTextsPage() {
 
   const handleAddText = async () => {
     if (!newText.page || !newText.text_key || !newText.default_text) {
-      toast.error("Please fill in all required fields");
+      toast.error("Iltimos, barcha majburiy maydonlarni to'ldiring");
       return;
     }
 
