@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { BookPlus, Loader2, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -119,30 +119,37 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
       )}
       style={{ left: position.x, top: position.y }}
     >
-      <div className="bg-foreground text-background rounded-lg shadow-lg flex items-center gap-1 p-1">
-        <Button
-          size="sm"
-          variant="ghost"
-          className={cn(
-            "h-7 px-2.5 text-xs font-bold gap-1.5",
-            "text-background hover:text-background hover:bg-background/20",
-            saved && "text-green-400 hover:text-green-400"
-          )}
+      <div className={cn(
+        "rounded-xl shadow-xl backdrop-blur-2xl border flex items-center p-1 transition-colors",
+        saved
+          ? "bg-emerald-500/95 border-emerald-400/40"
+          : "bg-foreground/95 border-foreground/20"
+      )}>
+        <button
           onClick={handleSave}
           disabled={saving || saved}
+          className={cn(
+            "h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
+            saved
+              ? "text-white"
+              : "text-background hover:bg-background/15"
+          )}
         >
           {saving ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : saved ? (
-            <Check className="h-3.5 w-3.5" />
+            <Check className="h-3.5 w-3.5" strokeWidth={3} />
           ) : (
             <BookPlus className="h-3.5 w-3.5" />
           )}
-          {saved ? "Saqlandi" : "Lug'atga"}
-        </Button>
+          {saved ? "Saqlandi" : "Lug'atga qo'shish"}
+        </button>
       </div>
       {/* Arrow */}
-      <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-foreground" />
+      <div className={cn(
+        "w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent transition-colors",
+        saved ? "border-t-emerald-500/95" : "border-t-foreground/95"
+      )} />
     </div>
   );
 }

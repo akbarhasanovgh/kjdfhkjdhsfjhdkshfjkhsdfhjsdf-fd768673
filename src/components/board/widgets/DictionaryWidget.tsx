@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Search, Volume2, BookOpen, ArrowRight, Loader2, RotateCcw } from 'lucide-react';
+import { Search, Volume2, BookOpen, ArrowRight, Loader2, RotateCcw, Sparkles } from 'lucide-react';
 
 interface Phonetic {
   text?: string;
@@ -27,7 +27,7 @@ interface DictEntry {
   sourceUrls?: string[];
 }
 
-export function DictionaryWidget({ widgetId }: { widgetId: string }) {
+export function DictionaryWidget({ widgetId: _widgetId }: { widgetId: string }) {
   const [query, setQuery] = useState('');
   const [entries, setEntries] = useState<DictEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -46,7 +46,7 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
       if (!res.ok) throw new Error(res.status === 404 ? `"${w}" topilmadi` : 'Xatolik yuz berdi');
       const data: DictEntry[] = await res.json();
       setEntries(data);
-      setHistory(prev => [w, ...prev.filter(h => h !== w)].slice(0, 20));
+      setHistory(prev => [w, ...prev.filter(h => h !== w)].slice(0, 12));
     } catch (e: any) {
       setError(e.message || 'Xatolik');
     } finally {
@@ -66,54 +66,69 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
   const phoneticText = allPhonetics.find(p => p.text)?.text;
 
   return (
-    <div className="flex flex-col h-full bg-background text-foreground text-xs overflow-hidden">
-      {/* Search */}
-      <div className="p-2 border-b border-border flex gap-1.5">
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden rounded-xl">
+      {/* Search bar */}
+      <div className="p-2.5 border-b border-border/60 flex gap-1.5 shrink-0">
         <div className="relative flex-1">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && lookup(query)}
-            placeholder="So'z kiriting... (inglizcha)"
-            className="w-full pl-7 pr-2 py-1.5 bg-secondary/50 border border-border rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+            placeholder="So'z kiriting..."
+            className="w-full pl-8 pr-2 h-8 bg-card/60 border border-border/60 rounded-lg text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/40 transition-all"
           />
         </div>
-        <button onClick={() => lookup(query)} className="px-2.5 py-1.5 bg-primary text-primary-foreground rounded text-xs font-bold hover:opacity-90">
-          Qidirish
+        <button
+          onClick={() => lookup(query)}
+          disabled={!query.trim() || loading}
+          className="px-3 h-8 bg-emerald-500 text-white rounded-lg text-xs font-semibold hover:bg-emerald-500/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+        >
+          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Qidir'}
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 space-y-3">
+      <div className="flex-1 overflow-y-auto">
+        {/* Loading */}
         {loading && (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          <div className="flex items-center justify-center py-10">
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-500" />
           </div>
         )}
 
-        {error && (
-          <div className="text-center py-6 text-muted-foreground">
-            <BookOpen className="h-8 w-8 mx-auto mb-2 opacity-40" />
-            <p>{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && entries.length === 0 && (
-          <div className="space-y-3">
-            <div className="text-center py-4 text-muted-foreground">
-              <BookOpen className="h-10 w-10 mx-auto mb-2 opacity-30" />
-              <p className="font-bold text-sm">Lug'at</p>
-              <p className="text-[10px] mt-1">Inglizcha so'z yozing va Enter bosing</p>
+        {/* Error */}
+        {error && !loading && (
+          <div className="text-center py-10 px-4">
+            <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 flex items-center justify-center">
+              <BookOpen className="h-5 w-5 text-rose-500" />
             </div>
+            <p className="text-xs text-muted-foreground">{error}</p>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!loading && !error && entries.length === 0 && (
+          <div className="p-3 space-y-3">
+            <div className="text-center py-6 px-3 rounded-2xl bg-card/40 border border-dashed border-border/60">
+              <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+                <BookOpen className="h-5 w-5 text-emerald-500" strokeWidth={2.2} />
+              </div>
+              <p className="text-xs font-semibold text-foreground mb-0.5">Lug'at</p>
+              <p className="text-[10px] text-muted-foreground">Inglizcha so'z yozing va Enter</p>
+            </div>
+
             {history.length > 0 && (
               <div>
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground mb-1">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2 px-1">
                   <RotateCcw className="h-3 w-3" /> Oxirgi qidiruvlar
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {history.map(w => (
-                    <button key={w} onClick={() => { setQuery(w); lookup(w); }}
-                      className="px-2 py-0.5 bg-secondary/60 border border-border rounded text-[10px] hover:bg-secondary">
+                    <button
+                      key={w}
+                      onClick={() => { setQuery(w); lookup(w); }}
+                      className="px-2 h-6 rounded-lg bg-card/60 border border-border/60 text-[10px] font-medium text-foreground hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-500 transition-all"
+                    >
                       {w}
                     </button>
                   ))}
@@ -123,78 +138,116 @@ export function DictionaryWidget({ widgetId }: { widgetId: string }) {
           </div>
         )}
 
+        {/* Results */}
         {entries.length > 0 && (
-          <div className="space-y-3">
-            {/* Word header */}
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-black">{entries[0].word}</span>
-              {phoneticText && <span className="text-muted-foreground text-sm">{phoneticText}</span>}
-              {audioUrl && (
-                <button onClick={() => playAudio(audioUrl)}
-                  className="p-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary">
-                  <Volume2 className="h-4 w-4" />
-                </button>
-              )}
+          <div className="p-3 space-y-3">
+            {/* Word header card */}
+            <div className="rounded-2xl bg-card/60 border border-border/60 p-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-lg font-bold text-foreground">{entries[0].word}</span>
+                {phoneticText && (
+                  <span className="text-xs text-muted-foreground">{phoneticText}</span>
+                )}
+                {audioUrl && (
+                  <button
+                    onClick={() => playAudio(audioUrl)}
+                    className="h-7 w-7 rounded-lg bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center text-emerald-500 hover:bg-emerald-500/20 transition-colors"
+                    title="Talaffuz"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Meanings */}
-            {entries.flatMap((e, ei) => e.meanings.map((m, mi) => (
-              <div key={`${ei}-${mi}`} className="space-y-1.5">
-                <div className="text-[10px] font-bold uppercase text-primary tracking-wider">{m.partOfSpeech}</div>
-
-                {/* Top-level synonyms/antonyms */}
-                {m.synonyms && m.synonyms.length > 0 && (
-                  <div className="flex flex-wrap gap-1 items-center">
-                    <span className="text-[10px] text-muted-foreground">Sinonimlar:</span>
-                    {m.synonyms.slice(0, 8).map(s => (
-                      <button key={s} onClick={() => { setQuery(s); lookup(s); }}
-                        className="text-[10px] text-primary underline hover:opacity-70">{s}</button>
-                    ))}
+            {entries.flatMap((e, ei) =>
+              e.meanings.map((m, mi) => (
+                <div key={`${ei}-${mi}`} className="rounded-2xl bg-card/40 border border-border/60 p-3 space-y-2">
+                  <div className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500">
+                      {m.partOfSpeech}
+                    </span>
                   </div>
-                )}
-                {m.antonyms && m.antonyms.length > 0 && (
-                  <div className="flex flex-wrap gap-1 items-center">
-                    <span className="text-[10px] text-muted-foreground">Antonimlar:</span>
-                    {m.antonyms.slice(0, 8).map(a => (
-                      <button key={a} onClick={() => { setQuery(a); lookup(a); }}
-                        className="text-[10px] text-destructive underline hover:opacity-70">{a}</button>
-                    ))}
-                  </div>
-                )}
 
-                {m.definitions.map((d, di) => (
-                  <div key={di} className="pl-2 border-l-2 border-primary/30 space-y-0.5">
-                    <p className="leading-snug">
-                      <span className="text-muted-foreground mr-1">{di + 1}.</span>
-                      {d.definition}
-                    </p>
-                    {d.example && (
-                      <p className="text-muted-foreground italic pl-3 flex items-start gap-1">
-                        <ArrowRight className="h-3 w-3 mt-0.5 shrink-0" />
-                        "{d.example}"
-                      </p>
-                    )}
-                    {d.synonyms && d.synonyms.length > 0 && (
-                      <div className="flex flex-wrap gap-1 pl-3">
-                        {d.synonyms.slice(0, 5).map(s => (
-                          <button key={s} onClick={() => { setQuery(s); lookup(s); }}
-                            className="text-[10px] px-1.5 py-0.5 bg-primary/10 rounded hover:bg-primary/20">{s}</button>
-                        ))}
+                  {/* Top-level synonyms / antonyms */}
+                  {m.synonyms && m.synonyms.length > 0 && (
+                    <div className="flex flex-wrap gap-1 items-center">
+                      <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold mr-0.5">Sinonim</span>
+                      {m.synonyms.slice(0, 8).map(s => (
+                        <button
+                          key={s}
+                          onClick={() => { setQuery(s); lookup(s); }}
+                          className="px-1.5 h-5 rounded-md bg-emerald-500/10 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {m.antonyms && m.antonyms.length > 0 && (
+                    <div className="flex flex-wrap gap-1 items-center">
+                      <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold mr-0.5">Antonim</span>
+                      {m.antonyms.slice(0, 8).map(a => (
+                        <button
+                          key={a}
+                          onClick={() => { setQuery(a); lookup(a); }}
+                          className="px-1.5 h-5 rounded-md bg-rose-500/10 text-[10px] font-medium text-rose-500 hover:bg-rose-500/20 transition-colors"
+                        >
+                          {a}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    {m.definitions.map((d, di) => (
+                      <div key={di} className="space-y-1">
+                        <div className="flex gap-2">
+                          <span className="shrink-0 h-4 min-w-4 px-1 rounded-md bg-muted text-[9px] font-bold text-muted-foreground flex items-center justify-center tabular-nums mt-0.5">
+                            {di + 1}
+                          </span>
+                          <p className="text-xs text-foreground leading-relaxed">{d.definition}</p>
+                        </div>
+                        {d.example && (
+                          <div className="flex items-start gap-1.5 pl-6">
+                            <ArrowRight className="h-2.5 w-2.5 mt-1 shrink-0 text-emerald-500" />
+                            <p className="text-[11px] italic text-muted-foreground leading-snug">
+                              "{d.example}"
+                            </p>
+                          </div>
+                        )}
+                        {d.synonyms && d.synonyms.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pl-6 pt-0.5">
+                            {d.synonyms.slice(0, 5).map(s => (
+                              <button
+                                key={s}
+                                onClick={() => { setQuery(s); lookup(s); }}
+                                className="px-1.5 h-4 rounded bg-muted text-[9px] font-medium text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-500 transition-colors"
+                              >
+                                {s}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
+                    ))}
                   </div>
-                ))}
-              </div>
-            )))}
+                </div>
+              ))
+            )}
 
             {/* Source */}
             {entries[0].sourceUrls && entries[0].sourceUrls.length > 0 && (
-              <div className="pt-1 border-t border-border">
-                <a href={entries[0].sourceUrls[0]} target="_blank" rel="noopener noreferrer"
-                  className="text-[10px] text-muted-foreground hover:text-primary underline">
-                  Manba: {entries[0].sourceUrls[0]}
-                </a>
-              </div>
+              <a
+                href={entries[0].sourceUrls[0]}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 px-2 text-[10px] text-muted-foreground hover:text-emerald-500 transition-colors"
+              >
+                <Sparkles className="h-2.5 w-2.5" />
+                <span className="truncate">Manba: {entries[0].sourceUrls[0]}</span>
+              </a>
             )}
           </div>
         )}
