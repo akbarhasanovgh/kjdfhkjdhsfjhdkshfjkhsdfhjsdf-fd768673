@@ -7,7 +7,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity } from "lucide-react";
+import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity, PenSquare } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 import { toast } from "sonner";
@@ -117,6 +117,12 @@ export default function Advisor() {
     description: string | null;
   } | null>(null);
 
+  // Per-assistant-message enrichment: related images (up to 2) + whiteboard handoff.
+  // Keyed by the index of the assistant message in `messages`.
+  const [messageEnrichments, setMessageEnrichments] = useState<
+    Record<number, { images: string[]; whiteboard: { topic: string } | null }>
+  >({});
+
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
 
@@ -136,6 +142,28 @@ export default function Advisor() {
       }
     } catch (e) {
       console.warn("topic-images failed", e);
+    }
+  };
+
+  // Enrich a free-form question: classify visual intent + fetch up to 2 images
+  // and detect whether a whiteboard handoff would help. Runs in parallel with
+  // the chat stream so it never blocks the response. The result is attached to
+  // the assistant message that follows the user's question.
+  const enrichQuestion = async (question: string, assistantIndex: number) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("chat-enrich", {
+        body: { question },
+      });
+      if (error) return;
+      const images: string[] = Array.isArray(data?.images) ? data.images.slice(0, 2) : [];
+      const whiteboard = data?.whiteboard?.topic ? { topic: String(data.whiteboard.topic) } : null;
+      if (images.length === 0 && !whiteboard) return;
+      setMessageEnrichments((prev) => ({
+        ...prev,
+        [assistantIndex]: { images, whiteboard },
+      }));
+    } catch (e) {
+      console.warn("chat-enrich failed", e);
     }
   };
 
@@ -164,9 +192,12 @@ export default function Advisor() {
 
       if (state.initialMessage && state.hiddenContext) {
         sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext, state.universityName);
+        // Skip enrich — these flows already have curated topic images
       } else if (state.initialPrompt) {
         const displayText = state.displayMessage || state.initialPrompt;
         sendMessage(state.initialPrompt, displayText, undefined, state.universityName);
+        // Enrich for free-form initial prompts (assistant lands at index 1)
+        if (!state.universityName) enrichQuestion(displayText, 1);
       }
 
       window.history.replaceState({}, document.title);
@@ -179,15 +210,21 @@ export default function Advisor() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    const question = input.trim();
+    if (!question || isLoading) return;
 
     if (user && !canPerformAction("ai_requests")) {
       toast.error(`Siz bu oy ${limits.ai_requests.max} ta AI so'rovdan foydalandingiz. Ko'proq olish uchun obunani yangilang!`);
       return;
     }
 
-    sendMessage(input);
+    // Capture the index the assistant message will land at
+    // (user msg lands at messages.length, assistant at messages.length + 1)
+    const assistantIndex = messages.length + 1;
+    sendMessage(question);
     setInput("");
+    // Fire enrichment in parallel — never blocks the chat
+    enrichQuestion(question, assistantIndex);
   };
 
   const handleSaveRoadmap = (content: string, messageIndex: number) => {
@@ -346,6 +383,34 @@ export default function Advisor() {
                           </div>
                         )}
 
+                      {/* Per-message related image gallery (max 2) — for free-form questions */}
+                      {msg.role === "assistant" &&
+                        messageEnrichments[i]?.images?.length > 0 && (
+                          <div className="mb-3 grid grid-cols-2 gap-1.5">
+                            {messageEnrichments[i].images.slice(0, 2).map((src, idx) => (
+                              <div
+                                key={src}
+                                className={cn(
+                                  "relative overflow-hidden rounded-2xl border border-border/60 bg-secondary/40",
+                                  messageEnrichments[i].images.length === 1
+                                    ? "col-span-2 aspect-[16/9]"
+                                    : "aspect-square"
+                                )}
+                              >
+                                <img
+                                  src={src}
+                                  alt={`related ${idx + 1}`}
+                                  loading="lazy"
+                                  className="absolute inset-0 w-full h-full object-cover"
+                                  onError={(e) => {
+                                    (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                                  }}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
                       {/* Message bubble */}
                       <div
                         className={cn(
@@ -364,6 +429,23 @@ export default function Advisor() {
                           {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
                         </div>
                       </div>
+
+                      {/* Whiteboard handoff — when the topic benefits from an interactive workspace */}
+                      {msg.role === "assistant" &&
+                        messageEnrichments[i]?.whiteboard && (
+                          <button
+                            onClick={() =>
+                              navigate(
+                                `/learning/board?topic=${encodeURIComponent(messageEnrichments[i].whiteboard!.topic)}`
+                              )
+                            }
+                            className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card border border-border/60 hover:border-foreground/30 text-xs font-medium tracking-tight text-foreground transition-colors"
+                          >
+                            <PenSquare className="h-3.5 w-3.5" strokeWidth={2.2} />
+                            DOSKAga ochish
+                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          </button>
+                        )}
 
                       {/* Free-tier upgrade nudge under first assistant turn */}
                       {msg.role === "assistant" &&
