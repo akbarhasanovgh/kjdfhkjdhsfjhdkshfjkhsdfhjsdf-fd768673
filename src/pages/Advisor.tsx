@@ -109,23 +109,32 @@ export default function Advisor() {
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
   const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
-  const [universityImages, setUniversityImages] = useState<{ name: string; images: string[]; description: string | null } | null>(null);
+  const [topicImages, setTopicImages] = useState<{
+    name: string;
+    type: "university" | "scholarship" | "activity";
+    images: string[];
+    description: string | null;
+  } | null>(null);
 
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
 
-  // Fetch university images via edge function (no key needed)
-  const fetchUniversityImages = async (name: string) => {
+  // Fetch related images via edge function (universities, scholarships, activities)
+  const fetchTopicImages = async (
+    name: string,
+    type: "university" | "scholarship" | "activity"
+  ) => {
     try {
       const { data, error } = await supabase.functions.invoke("university-images", {
-        body: { universityName: name },
+        body: { topicName: name, topicType: type },
       });
       if (error) throw error;
+      // Only show if we actually got related images back
       if (data?.images?.length) {
-        setUniversityImages({ name, images: data.images, description: data.description ?? null });
+        setTopicImages({ name, type, images: data.images, description: data.description ?? null });
       }
     } catch (e) {
-      console.warn("university-images failed", e);
+      console.warn("topic-images failed", e);
     }
   };
 
@@ -134,6 +143,8 @@ export default function Advisor() {
       initialPrompt?: string;
       displayMessage?: string;
       universityName?: string;
+      topicName?: string;
+      topicType?: "university" | "scholarship" | "activity";
       initialMessage?: string;
       hiddenContext?: string;
     } | null;
@@ -141,9 +152,11 @@ export default function Advisor() {
     if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
 
-      // Kick off image fetch in parallel for university roadmaps
-      if (state.universityName) {
-        fetchUniversityImages(state.universityName);
+      // Resolve topic for image fetch — supports university (legacy), scholarship, activity
+      const topicName = state.topicName ?? state.universityName;
+      const topicType = state.topicType ?? (state.universityName ? "university" : undefined);
+      if (topicName && topicType) {
+        fetchTopicImages(topicName, topicType);
       }
 
       if (state.initialMessage && state.hiddenContext) {
