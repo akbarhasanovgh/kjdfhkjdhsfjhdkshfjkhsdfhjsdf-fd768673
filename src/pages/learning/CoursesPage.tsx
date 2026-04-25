@@ -349,12 +349,6 @@ export default function CoursesPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card/70 backdrop-blur-xl border border-border/40 mb-4">
-                <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.4} />
-                <span className="text-[10px] font-medium tracking-tight text-muted-foreground">
-                  Bepul video ta'lim
-                </span>
-              </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-[1.05]">
                 Kurslar
               </h1>

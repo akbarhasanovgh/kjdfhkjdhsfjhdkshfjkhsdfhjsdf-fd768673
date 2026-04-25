@@ -46,10 +46,6 @@ export default function ExplorePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 backdrop-blur-xl border border-border/40 mb-5">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                <span className="text-xs font-medium tracking-tight text-muted-foreground">Kashf etish markazi</span>
-              </div>
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight mb-3 text-foreground">
                 {pt("title", "Kashf etish")}
               </h1>

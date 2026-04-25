@@ -335,9 +335,6 @@ export default function MockTestsPage() {
                   <Icon className={cn("h-6 w-6", accentIcon)} strokeWidth={2.2} />
                 </div>
                 <div className="flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground mb-1">
-                    College Board · Official
-                  </p>
                   <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
                     {isMath ? "SAT Math" : "SAT English"}
                   </h1>
@@ -506,10 +503,6 @@ export default function MockTestsPage() {
               transition={{ duration: 0.4 }}
               className="max-w-2xl"
             >
-              <div className="inline-flex items-center gap-2 h-7 px-3 rounded-full bg-card/70 border border-border/60 backdrop-blur-sm text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-4">
-                <GraduationCap className="h-3.5 w-3.5 text-accent" />
-                College Board · Official
-              </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05] mb-3">
                 Testlar
               </h1>
