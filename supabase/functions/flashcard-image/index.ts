@@ -370,6 +370,11 @@ Deno.serve(async (req) => {
     const partOfSpeech: string | null = body.partOfSpeech
       ? String(body.partOfSpeech)
       : null;
+    // AI generation is gated: only admin-curated word sets ("To'plamlar")
+    // are allowed to spend AI credits. User-added words ("Mening so'zlarim")
+    // can still benefit from previously cached AI images for the same sense
+    // (cache hit is free), but they will NEVER trigger a new generation.
+    const allowAiGeneration: boolean = body.allowAiGeneration === true;
 
     if (!term) {
       return new Response(
@@ -395,7 +400,9 @@ Deno.serve(async (req) => {
     const fingerprint = definitionFingerprint(definition);
     const wordLc = term.toLowerCase();
 
-    // 1) Cache lookup
+    // 1) Cache lookup — always try, regardless of allowAiGeneration. If an
+    //    admin set has already paid to generate an image for this sense,
+    //    user-added words for the same sense get it for free.
     const { data: cached } = await admin
       .from("vocabulary_images")
       .select("image_url, source")
@@ -414,7 +421,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 2) Wikipedia
+    // 2) Wikipedia (free, allowed for everyone)
     const concept = conceptPhrase(definition);
     let imageUrl: string | null = null;
     let source: "wikipedia" | "ai" | "none" = "none";
@@ -433,8 +440,10 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 3) AI generation (only if we have a meaningful definition)
-    if (!imageUrl && definition.length >= 8) {
+    // 3) AI generation — only for admin-curated sets (allowAiGeneration).
+    //    User-added words skip this entirely; they fall back to emoji on the
+    //    client side.
+    if (!imageUrl && allowAiGeneration && definition.length >= 8) {
       const aiData = await generateAiImage({
         term,
         partOfSpeech,
@@ -450,16 +459,23 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 4) Persist (including null results so we don't retry)
-    await admin.from("vocabulary_images").upsert(
-      {
-        word: wordLc,
-        definition_fingerprint: fingerprint,
-        image_url: imageUrl,
-        source: imageUrl ? source : "none",
-      },
-      { onConflict: "word,definition_fingerprint" },
-    );
+    // 4) Persist results.
+    //    - For admin sets: cache anything (including misses) so we don't
+    //      retry expensive lookups.
+    //    - For user-added words: only cache POSITIVE Wikipedia hits. Never
+    //      write a "none" row — otherwise that row would block a future
+    //      admin-set lookup from generating an AI image for the same sense.
+    if (allowAiGeneration || imageUrl) {
+      await admin.from("vocabulary_images").upsert(
+        {
+          word: wordLc,
+          definition_fingerprint: fingerprint,
+          image_url: imageUrl,
+          source: imageUrl ? source : "none",
+        },
+        { onConflict: "word,definition_fingerprint" },
+      );
+    }
 
     return new Response(
       JSON.stringify({ url: imageUrl, source, cached: false }),
