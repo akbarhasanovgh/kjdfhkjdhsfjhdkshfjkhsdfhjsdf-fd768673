@@ -65,8 +65,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    // State will be updated via onAuthStateChange listener
+    // Try a global sign-out first; if the server says the session is already
+    // gone (403 / session_not_found), that's fine — we still want to clear
+    // local state. Fall back to a local-only sign-out so the UI updates.
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "global" });
+      if (error) {
+        console.warn("Global signOut failed, clearing local session:", error.message);
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      }
+    } catch (err) {
+      console.warn("signOut threw, clearing local session:", err);
+      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    }
+
+    // Force-clear any lingering Supabase auth tokens from storage so the
+    // client cannot rehydrate a dead session on the next page load.
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("sb-") && key.includes("-auth-token")) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch {
+      // ignore storage failures
+    }
+
+    // Defensive: ensure local React state reflects signed-out immediately,
+    // even if onAuthStateChange didn't fire (e.g. session was already invalid).
+    setSession(null);
+    setUser(null);
   };
 
   return (
