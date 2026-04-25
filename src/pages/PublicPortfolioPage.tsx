@@ -31,9 +31,6 @@ export default function PublicPortfolioPage() {
     canonical: shareUrl || undefined,
   });
 
-  useEffect(() => {
-    if (username) trackPortfolioView(username);
-  }, [username]);
 
   const handleShare = async () => {
     if (!shareUrl) return;
