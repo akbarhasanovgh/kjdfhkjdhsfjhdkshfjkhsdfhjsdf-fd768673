@@ -134,6 +134,69 @@ function looksLikeProduct(summary: string): boolean {
   return PRODUCT_HINTS.some((re) => re.test(summary));
 }
 
+/**
+ * Hard blocklist — pages that match these are rejected outright regardless
+ * of relevance score. Covers: religion (Quran/Bible/etc. pages whose
+ * thumbnails are scriptural images), politics & governments, real people
+ * (politicians, celebrities, monarchs), weapons & violence, drugs,
+ * NSFW/anatomy, gore, terror, war crimes, and other risky categories.
+ *
+ * Matched against title + description + extract, lowercased.
+ */
+const SENSITIVE_BLOCKLIST = [
+  // Religion / scripture
+  /\bqur'?an\b/i, /\bquran\b/i, /\bislam\b/i, /\bmuslim\b/i, /\bmosque\b/i,
+  /\bbible\b/i, /\bchristian\b/i, /\bchurch\b/i, /\bjesus\b/i, /\bcrucifix/i,
+  /\btorah\b/i, /\bjewish\b/i, /\bjudaism\b/i, /\bsynagogue\b/i,
+  /\bhindu\b/i, /\bbuddh/i, /\bsikh\b/i, /\breligion\b/i, /\bdeity\b/i,
+  /\bprophet\b/i, /\bsaint\b/i, /\bgod\b.*\b(worship|deity)\b/i,
+  // Politics / government / military
+  /\bpolitician\b/i, /\bpresident of\b/i, /\bprime minister\b/i,
+  /\bdictator\b/i, /\bregime\b/i, /\belection\b/i, /\bparliament\b/i,
+  /\bgovernment of\b/i, /\bpolitical party\b/i, /\bideolog/i,
+  /\bcommunis/i, /\bfascis/i, /\bnazi\b/i, /\bsocialis/i,
+  // Real people categories (Wikipedia "description" often says these)
+  /\b(american|british|russian|chinese|indian|french|german)\s+(politician|actor|actress|singer|rapper|model|athlete|footballer|basketball player)\b/i,
+  /\bmonarch\b/i, /\bking of\b/i, /\bqueen of\b/i, /\bemperor\b/i,
+  // War / weapons / violence
+  /\bweapon\b/i, /\bfirearm\b/i, /\bpistol\b/i, /\brifle\b/i, /\bgun\b/i,
+  /\bmissile\b/i, /\bbomb\b/i, /\bgrenade\b/i, /\bammunition\b/i,
+  /\bwar\b/i, /\bbattle of\b/i, /\bgenocide\b/i, /\bmassacre\b/i,
+  /\bterroris/i, /\bisis\b/i, /\btaliban\b/i, /\bal-qaeda\b/i,
+  // Drugs / addiction
+  /\bcocaine\b/i, /\bheroin\b/i, /\bcannabis\b/i, /\bmarijuana\b/i,
+  /\bnarcotic\b/i, /\bopioid\b/i, /\billicit drug\b/i,
+  // NSFW / anatomy / medical-explicit
+  /\bnude\b/i, /\bnudity\b/i, /\berotic\b/i, /\bporn/i, /\bsexual\b/i,
+  /\bgenital\b/i, /\bbreast\b/i, /\bvulva\b/i, /\bpenis\b/i, /\bvagina\b/i,
+  /\bintimate\b/i, /\bintercourse\b/i, /\bfetish\b/i, /\bprostitut/i,
+  // Gore / death
+  /\bcorpse\b/i, /\bcadaver\b/i, /\bautopsy\b/i, /\bgore\b/i,
+  /\bexecution\b/i, /\btorture\b/i, /\bsuicide\b/i, /\bself-harm\b/i,
+  // Hate / discrimination
+  /\bracis/i, /\bslur\b/i, /\bsupremac/i, /\bextremis/i,
+];
+
+function isSensitive(title: string, blob: string): boolean {
+  const haystack = `${title} ${blob}`;
+  return SENSITIVE_BLOCKLIST.some((re) => re.test(haystack));
+}
+
+/**
+ * Reject thumbnails whose URL itself signals a person portrait or
+ * scripture/political context. Wikipedia commons filenames are very
+ * descriptive — e.g. "/Quran_page.jpg", "/Putin_2023.jpg".
+ */
+function thumbUrlLooksRisky(url: string): boolean {
+  const u = url.toLowerCase();
+  return (
+    /quran|bible|torah|jesus|muhammad|prophet/.test(u) ||
+    /putin|trump|biden|xi_jinping|kim_jong/.test(u) ||
+    /nude|porn|erotic|sex/.test(u) ||
+    /weapon|pistol|rifle|gun_|missile|bomb/.test(u)
+  );
+}
+
 interface PageSummary {
   title: string;
   description: string;
