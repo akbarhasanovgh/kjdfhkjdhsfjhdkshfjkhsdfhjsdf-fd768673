@@ -717,8 +717,8 @@ export default function Advisor() {
                     setLanguage={setLanguage}
                     placeholder={
                       language === "en"
-                        ? "Reply… or type /wiki <topic>"
-                        : "Javob yozing… yoki /wiki <mavzu>"
+                        ? "Reply…"
+                        : "Javob yozing…"
                     }
                   />
                 )}
