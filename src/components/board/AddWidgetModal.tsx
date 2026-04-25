@@ -508,4 +508,3 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
 }
 
 // Suppress unused import warning for icons used only in JSX
-export const _unused = { Pause };
