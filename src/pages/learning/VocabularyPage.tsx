@@ -320,6 +320,22 @@ function FlashcardReview({
     example,
   });
 
+  // Prefetch the next 2 cards' images in the background so they're already
+  // cached by the time the user advances. Idempotent and cache-aware.
+  useEffect(() => {
+    for (let i = 1; i <= 2; i++) {
+      const next = words[index + i];
+      if (!next) break;
+      prefetchFlashcardImage({
+        term: next.word,
+        partOfSpeech:
+          "part_of_speech" in next ? (next.part_of_speech as string) : null,
+        definition: next.definition || "",
+        example: "example_sentence" in next ? next.example_sentence : null,
+      });
+    }
+  }, [index, words]);
+
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
       correct: prev.correct + (correct ? 1 : 0),
