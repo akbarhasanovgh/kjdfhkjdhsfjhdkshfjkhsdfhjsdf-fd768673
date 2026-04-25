@@ -10,6 +10,7 @@ import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 import { queryClient } from "@/lib/queryConfig";
 import { BoardTransitionProvider } from "@/lib/boardTransition";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { GuestPreviewGate } from "@/components/GuestPreviewGate";
 import { useIsAdmin } from "@/hooks/useAdmin";
 
 // Eagerly load critical pages
@@ -100,7 +101,10 @@ const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: Re
   }
   
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    // Render an in-place "preview" gate instead of redirecting to /auth.
+    // Lets unauthenticated visitors freely browse the sidebar and see what
+    // each section unlocks once they sign up.
+    return <GuestPreviewGate />;
   }
   
   return <>{children}</>;
