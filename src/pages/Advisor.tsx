@@ -99,6 +99,31 @@ function extractUniversityName(content: string): string | null {
   return null;
 }
 
+// ─── Starter prompt templates (empty state) ──────────────────────────────────
+// Five high-leverage opening questions per language. Tapping one fills the
+// composer so the student can edit before sending.
+const STARTER_TEMPLATES: Record<"uz" | "en", string[]> = {
+  uz: [
+    "MITga topshirish uchun batafsil yo'l xaritasini tuzib ber",
+    "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",
+    "10-sinf o'quvchisiman, qaysi xalqaro grantlarga arzaman?",
+    "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati",
+    "Common App essay mavzusi tanlashda yordam berasanmi?",
+  ],
+  en: [
+    "Build me a step-by-step roadmap to get into MIT",
+    "3-month plan to score 1500+ on the SAT",
+    "I'm in 10th grade — which international scholarships fit me?",
+    "Strong extracurricular ideas for a Computer Science applicant",
+    "Help me pick a Common App essay topic",
+  ],
+};
+
+const LANGUAGE_LABEL: Record<"uz" | "en", string> = {
+  uz: "O'zbekcha",
+  en: "English",
+};
+
 export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
