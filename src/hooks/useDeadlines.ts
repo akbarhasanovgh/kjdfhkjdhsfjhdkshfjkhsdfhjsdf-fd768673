@@ -1,5 +1,7 @@
 // useDeadlines — personal countdown deadlines (SAT, IELTS, university, custom)
 // stored in `user_deadlines` and scoped to the signed-in user via RLS.
+// Data persists indefinitely — multi-year application timelines are supported.
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -18,11 +20,51 @@ export interface Deadline {
   updated_at: string;
 }
 
-export function daysUntil(dateStr: string): number {
-  const today = new Date();
+/**
+ * Whole-day diff between today (local midnight) and the deadline.
+ * Uses Math.floor so a deadline exactly N midnights away returns N — and
+ * after the next local midnight passes, the value naturally drops by one.
+ */
+export function daysUntil(dateStr: string, now: Date = new Date()): number {
+  const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   const target = new Date(dateStr + "T00:00:00");
-  return Math.ceil((target.getTime() - today.getTime()) / 86400000);
+  return Math.floor((target.getTime() - today.getTime()) / 86400000);
+}
+
+/**
+ * Returns a value that updates exactly when the local date rolls over
+ * (i.e. at midnight). Components that read deadline countdowns should call
+ * this and use the returned `now` so the displayed "kun qoldi" decrements
+ * automatically every 24 hours without a page refresh.
+ */
+export function useDailyTick(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timeoutId: number;
+    const scheduleNextMidnight = () => {
+      const n = new Date();
+      const next = new Date(n);
+      next.setHours(24, 0, 1, 0); // next local midnight + 1s safety
+      timeoutId = window.setTimeout(() => {
+        setNow(new Date());
+        scheduleNextMidnight();
+      }, next.getTime() - n.getTime());
+    };
+    scheduleNextMidnight();
+
+    // Also re-tick when the tab regains focus — handles laptops resumed
+    // from sleep where setTimeout drifted past midnight.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") setNow(new Date());
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timeoutId);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return now;
 }
 
 export function useDeadlines() {
