@@ -18,7 +18,9 @@ import {
   Loader2,
   Highlighter,
   LayoutGrid,
+  FunctionSquare,
 } from "lucide-react";
+import { DesmosCalculator } from "./DesmosCalculator";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
