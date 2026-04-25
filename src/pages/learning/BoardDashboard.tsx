@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
 import { Plus, Trash2, Layout as LayoutIcon, Lock, Search, Sparkles, Clock, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
