@@ -150,12 +150,12 @@ export const AppWindow = memo(function AppWindow({ widget, children, zoom = 1, f
           className={`h-full relative transition-all ${
             isText
               ? 'overflow-visible'
-              : 'overflow-hidden shadow-sm border border-transparent hover:border-foreground/20'
+              : 'overflow-hidden rounded-2xl shadow-sm border border-transparent hover:border-border/60 hover:shadow-md'
           }`}
           onMouseDown={handleFocus}
         >
           {showBigHandles && !isText && <ResizeCorners compact={compactUI} />}
-          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-5 w-5 flex items-center justify-center bg-background border border-foreground/30 text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-sm`}>
+          <button onClick={handleClose} className={`absolute -top-2.5 -right-2.5 z-10 h-6 w-6 flex items-center justify-center bg-background border border-border text-muted-foreground hover:text-destructive hover:border-destructive transition-all opacity-0 group-hover:opacity-100 rounded-full shadow-md`}>
             <X className="h-3 w-3" />
           </button>
           {isText ? (
@@ -187,16 +187,16 @@ export const AppWindow = memo(function AppWindow({ widget, children, zoom = 1, f
         variants={windowAnimation}
         initial="initial"
         animate={closing ? 'exit' : 'visible'}
-        className="flex flex-col h-full bg-background/90 backdrop-blur-sm border-2 border-foreground shadow-lg overflow-hidden transition-all hover:shadow-xl relative"
+        className="flex flex-col h-full bg-background/90 backdrop-blur-xl border border-border/60 shadow-lg rounded-2xl overflow-hidden transition-all hover:shadow-xl relative"
         onMouseDown={handleFocus}
       >
         {showBigHandles && <ResizeCorners compact={compactUI} />}
-        <div className="window-drag-handle flex items-center justify-between px-3 h-10 border-b-2 border-foreground select-none shrink-0 cursor-grab active:cursor-grabbing">
-          <div className="flex items-center gap-2 text-xs font-black text-foreground uppercase">
-            {Icon && <Icon className="h-3.5 w-3.5" />}
+        <div className="window-drag-handle flex items-center justify-between px-3 h-10 border-b border-border/60 select-none shrink-0 cursor-grab active:cursor-grabbing bg-card/40">
+          <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
             <span>{TITLES[widget.type] ?? widget.type}</span>
           </div>
-          <button onClick={handleClose} className="h-5 w-5 flex items-center justify-center hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
+          <button onClick={handleClose} className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
             <X className="h-3 w-3" />
           </button>
         </div>
