@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useSEO } from "@/hooks/useSEO";
 import {
   usePortfolioByUsername, usePortfolioProjects, usePortfolioAchievements,
-  usePortfolioEducation, usePortfolioSkills, trackPortfolioView,
+  usePortfolioEducation, usePortfolioSkills,
 } from "@/hooks/usePortfolio";
 import { Button } from "@/components/ui/button";
 import {
