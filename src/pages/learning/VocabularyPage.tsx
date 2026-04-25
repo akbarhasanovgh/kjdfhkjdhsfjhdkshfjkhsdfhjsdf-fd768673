@@ -36,6 +36,7 @@ import {
 } from "@/hooks/useVocabulary";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useFlashcardImage } from "@/hooks/useFlashcardImage";
 import {
   Dialog,
   DialogContent,
@@ -307,6 +308,9 @@ function FlashcardReview({
   const definition = currentWord.definition || "";
   const example = "example_sentence" in currentWord ? currentWord.example_sentence : null;
   const uzbek = "uzbek_translation" in currentWord ? currentWord.uzbek_translation : null;
+  // Free, no-key image lookup (Openverse → Wikipedia fallback). Cached
+  // per-session so flipping back & forth never re-fetches.
+  const { url: imageUrl, loading: imageLoading } = useFlashcardImage(wordText);
 
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
@@ -353,7 +357,7 @@ function FlashcardReview({
         onClick={() => setFlipped(!flipped)}
         className="w-full text-left"
       >
-        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-10 min-h-[320px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-8 sm:p-10 min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className={cn(
               "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
@@ -386,16 +390,37 @@ function FlashcardReview({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="space-y-3 max-w-md"
+                className="space-y-3 max-w-md w-full flex flex-col items-center"
               >
+                {/* Related image — fixed aspect, centered, never overflows the card */}
+                {(imageUrl || imageLoading) && (
+                  <div className="relative w-full max-w-[260px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1">
+                    {imageLoading ? (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 text-muted-foreground animate-spin" />
+                      </div>
+                    ) : imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt={wordText}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        onError={(e) => {
+                          // Hide broken images gracefully without blocking text content
+                          (e.currentTarget.parentElement as HTMLElement).style.display = "none";
+                        }}
+                      />
+                    ) : null}
+                  </div>
+                )}
                 {uzbek && (
-                  <div className="text-2xl font-bold text-emerald-500 mb-2">{uzbek}</div>
+                  <div className="text-2xl font-bold text-emerald-500">{uzbek}</div>
                 )}
                 {definition && (
                   <p className="text-base text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
-                  <p className="text-sm italic text-muted-foreground pl-3 border-l-2 border-emerald-500/40">
+                  <p className="text-sm italic text-muted-foreground pl-3 border-l-2 border-emerald-500/40 self-stretch text-left">
                     "{example}"
                   </p>
                 )}
