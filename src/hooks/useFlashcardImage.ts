@@ -217,10 +217,8 @@ export function useFlashcardImage(
  */
 export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
   if (violatesSafePolicy(ctx)) return;
-  const term = (ctx.term ?? "").trim().toLowerCase();
-  if (!term) return;
-  const defSlice = (ctx.definition ?? "").trim().toLowerCase().slice(0, 60);
-  const key = `${term}|${defSlice}`;
+  const key = buildCacheKey(ctx);
+  if (!key) return;
   if (MEM_CACHE.has(key)) return;
   const cached = readSessionCache(key);
   if (cached !== undefined) {
