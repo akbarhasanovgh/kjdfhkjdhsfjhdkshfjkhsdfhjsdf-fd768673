@@ -244,7 +244,8 @@ async function searchWikipedia(query: string, limit = 5): Promise<string[]> {
 
 /**
  * Score a candidate page against the flashcard context. Higher = better.
- * Returns null to reject outright.
+ * Returns null to reject outright. Only pages with strong, multi-signal
+ * relevance are accepted — when in doubt we'd rather show no image.
  */
 function scorePage(
   page: PageSummary,
@@ -254,36 +255,44 @@ function scorePage(
   const titleLc = page.title.toLowerCase();
   const termLc = ctx.term.toLowerCase();
 
+  // Hard reject: sensitive / risky content (religion, politics, NSFW, etc.)
+  if (isSensitive(titleLc, blob)) return null;
+  if (page.thumb && thumbUrlLooksRisky(page.thumb)) return null;
+
   // Hard reject: clearly a product/entertainment page (unless the user is
   // literally learning the word "game" / "movie" etc.)
   if (looksLikeProduct(blob) && !ctx.defWords.has("game") && !ctx.defWords.has("film")) {
     return null;
   }
 
+  // Must have an image at all.
+  if (!page.thumb) return null;
+
   let score = 0;
+  let signals = 0; // number of *independent* relevance signals
 
   // Title containing the term is a strong positive (apex → "Apex (geometry)")
-  if (titleLc === termLc) score += 4;
-  else if (titleLc.includes(termLc)) score += 2;
+  if (titleLc === termLc) { score += 4; signals++; }
+  else if (titleLc.split(/\s|\(|\)/).includes(termLc)) { score += 3; signals++; }
+  else if (titleLc.includes(termLc)) { score += 1; }
 
   // Summary mentions the term — usually means the page is about that sense.
-  if (blob.includes(termLc)) score += 3;
+  if (blob.includes(termLc)) { score += 3; signals++; }
 
   // Overlap with definition keywords — the more, the better.
   let overlap = 0;
   ctx.defWords.forEach((w) => {
     if (w.length > 3 && blob.includes(w)) overlap += 1;
   });
-  score += Math.min(overlap, 4);
+  if (overlap > 0) { score += Math.min(overlap, 4); signals++; }
 
   // Concept phrase mentioned verbatim — bullseye.
-  if (ctx.concept && blob.includes(ctx.concept)) score += 3;
+  if (ctx.concept && blob.includes(ctx.concept)) { score += 3; signals++; }
 
-  // Must have an image at all.
-  if (!page.thumb) return null;
-
-  // Need at least some signal beyond just having a thumbnail.
-  return score >= 3 ? score : null;
+  // Require at least TWO independent signals AND a strong score.
+  // This is what filters out tangential / wrong-sense pages.
+  if (signals < 2 || score < 6) return null;
+  return score;
 }
 
 // --- Openverse fallback ---------------------------------------------------
