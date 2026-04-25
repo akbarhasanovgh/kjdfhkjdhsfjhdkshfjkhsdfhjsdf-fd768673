@@ -5,7 +5,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
-import { Input } from "@/components/ui/input";
+
 import { useState, useRef, useEffect } from "react";
 import { Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown, Award, Activity } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
@@ -234,43 +234,42 @@ export default function Advisor() {
       <div className="h-full flex flex-col bg-background overflow-hidden">
         <div className="flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
-            // ═══════════════ EMPTY STATE — calm, centered ═══════════════
-            <div className="flex-1 flex flex-col items-center justify-center min-h-0 pb-8">
-              <div className="w-full max-w-2xl flex flex-col items-center animate-fade-in">
-                {/* Wordmark */}
-                <img
-                  src={edupathLogo}
-                  alt="EduPath"
-                  className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95"
-                />
-
-                {/* The single question */}
-                <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-foreground text-center leading-[1.1]">
-                  Bugun nimani o'rganamiz?
-                </h1>
-                <p className="mt-3 text-sm text-muted-foreground tracking-tight text-center max-w-md">
-                  SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz
-                </p>
-
-                {/* Composer — sits with the hero */}
-                <div className="w-full mt-9 sm:mt-10">
-                  {user && !canPerformAction("ai_requests") ? (
-                    <LockedComposer t={t} />
-                  ) : (
-                    <Composer
-                      input={input}
-                      setInput={setInput}
-                      onSubmit={handleSubmit}
-                      isLoading={isLoading}
-                      placeholder="Bir narsa so'rang…"
-                    />
-                  )}
-                  <p className="text-[11px] text-muted-foreground/70 text-center mt-3 tracking-tight">
-                    AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
+            // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
+            <>
+              <div className="flex-1 flex flex-col items-center justify-center min-h-0">
+                <div className="flex flex-col items-center animate-fade-in">
+                  <img
+                    src={edupathLogo}
+                    alt="EduPath"
+                    className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95"
+                  />
+                  <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-foreground text-center leading-[1.1]">
+                    Bugun nimani o'rganamiz?
+                  </h1>
+                  <p className="mt-3 text-sm text-muted-foreground tracking-tight text-center max-w-md">
+                    SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz
                   </p>
                 </div>
               </div>
-            </div>
+
+              {/* Pinned composer (same position as active state) */}
+              <div className="w-full pb-4 pt-2">
+                {user && !canPerformAction("ai_requests") ? (
+                  <LockedComposer t={t} />
+                ) : (
+                  <Composer
+                    input={input}
+                    setInput={setInput}
+                    onSubmit={handleSubmit}
+                    isLoading={isLoading}
+                    placeholder="Bir narsa so'rang…"
+                  />
+                )}
+                <p className="text-[11px] text-muted-foreground/70 text-center mt-2 tracking-tight">
+                  AI noto'g'ri javob berishi mumkin. Muhim qarorlar uchun tekshiring.
+                </p>
+              </div>
+            </>
           ) : (
             // ═══════════════ ACTIVE STATE — transcript + pinned composer ═══════════════
             <>
@@ -486,18 +485,20 @@ function Composer({
   return (
     <form onSubmit={onSubmit} className="w-full">
       <div className="flex items-center gap-2 p-1.5 rounded-full bg-card border border-border/70 focus-within:border-foreground/40 transition-colors">
-        <Input
+        <input
+          type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={placeholder}
           disabled={isLoading}
-          className="flex-1 h-11 !border-0 !bg-transparent px-4 text-[15px] font-normal placeholder:text-muted-foreground/60 !shadow-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!outline-none focus-visible:!shadow-none focus-visible:!border-0"
+          autoComplete="off"
+          className="flex-1 h-11 bg-transparent border-0 outline-none px-4 text-[15px] font-normal text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
           aria-label="Yuborish"
-          className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed transition-opacity"
+          className="shrink-0 h-11 w-11 rounded-full bg-foreground text-background flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.2} />
