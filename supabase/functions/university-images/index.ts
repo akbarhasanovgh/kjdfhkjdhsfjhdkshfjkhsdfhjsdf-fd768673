@@ -357,13 +357,19 @@ serve(async (req) => {
         if (collected.length >= 8) break;
       }
 
+      // Pick the hero (Wikipedia lead image) + the single best-matching
+      // campus photo, ranked by how well its filename matches the
+      // university name + campus keywords.
       const seen = new Set<string>();
       const images: string[] = [];
       if (hero) { images.push(hero); seen.add(hero); }
-      for (const u of collected) {
-        if (seen.has(u)) continue;
+      const ranked = collected
+        .filter((u) => !seen.has(u))
+        .map((u) => ({ u, s: scoreRelevance(u, [...tokens, "campus", "building", "library", "quadrangle", "aerial"]) }))
+        .sort((a, b) => b.s - a.s);
+      for (const { u } of ranked) {
         images.push(u); seen.add(u);
-        if (images.length >= 4) break;
+        if (images.length >= 2) break;
       }
 
       return new Response(
