@@ -3,7 +3,7 @@
 // generation in the flashcard pipeline (server-verified via vocab_words.id
 // → vocab_sets.is_active in the flashcard-image edge function).
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, BookOpen, FileText, Loader2 } from "lucide-react";
@@ -485,18 +485,17 @@ function SetDialog({
     order_index: initial?.order_index ?? 0,
   }));
 
-  // Reset form when dialog opens with different initial
-  useMemo(() => {
-    if (open) {
-      setForm({
-        name: initial?.name ?? "",
-        description: initial?.description ?? "",
-        category: initial?.category ?? "general",
-        exam_type: initial?.exam_type ?? "general",
-        is_active: initial?.is_active ?? true,
-        order_index: initial?.order_index ?? 0,
-      });
-    }
+  // Reset form when the dialog opens or the row being edited changes.
+  useEffect(() => {
+    if (!open) return;
+    setForm({
+      name: initial?.name ?? "",
+      description: initial?.description ?? "",
+      category: initial?.category ?? "general",
+      exam_type: initial?.exam_type ?? "general",
+      is_active: initial?.is_active ?? true,
+      order_index: initial?.order_index ?? 0,
+    });
   }, [open, initial]);
 
   return (
@@ -628,19 +627,18 @@ function WordDialog({
     order_index: initial?.order_index ?? 0,
   }));
 
-  useMemo(() => {
-    if (open) {
-      setForm({
-        word: initial?.word ?? "",
-        definition: initial?.definition ?? "",
-        uzbek_translation: initial?.uzbek_translation ?? "",
-        example_sentence: initial?.example_sentence ?? "",
-        part_of_speech: initial?.part_of_speech ?? "",
-        pronunciation: initial?.pronunciation ?? "",
-        difficulty: initial?.difficulty ?? "medium",
-        order_index: initial?.order_index ?? 0,
-      });
-    }
+  useEffect(() => {
+    if (!open) return;
+    setForm({
+      word: initial?.word ?? "",
+      definition: initial?.definition ?? "",
+      uzbek_translation: initial?.uzbek_translation ?? "",
+      example_sentence: initial?.example_sentence ?? "",
+      part_of_speech: initial?.part_of_speech ?? "",
+      pronunciation: initial?.pronunciation ?? "",
+      difficulty: initial?.difficulty ?? "medium",
+      order_index: initial?.order_index ?? 0,
+    });
   }, [open, initial]);
 
   return (
