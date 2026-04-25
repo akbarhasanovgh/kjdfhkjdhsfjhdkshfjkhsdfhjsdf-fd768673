@@ -16,7 +16,7 @@ export interface ProductivityLimits {
 
 export function useProductivityLimits(): ProductivityLimits {
   const { tier } = useSubscription();
-  const { data: isAdmin = false } = useIsAdmin();
+  const { isAdmin } = useIsAdmin();
 
   return useMemo(() => {
     if (isAdmin) {
