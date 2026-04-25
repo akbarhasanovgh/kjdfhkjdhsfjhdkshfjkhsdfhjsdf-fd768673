@@ -58,28 +58,30 @@ async function searchCommons(query: string, limit = 15): Promise<string[]> {
   return urls;
 }
 
-// Reject portraits, faces, people, logos, protests, ceremonies, maps, documents, etc.
-const BLOCK_PATTERNS: RegExp[] = [
+// Hard blocks (always reject — applies to ALL topic types)
+const HARD_BLOCK_PATTERNS: RegExp[] = [
   /\.svg(\?|$)/i,
-  // logos, seals, flags, symbols
   /(seal|coat[_%-]?of[_%-]?arms|logo|icon|flag|symbol|emblem|crest|signature|stamp|coin|medal|plaque)/i,
-  // documents, maps, diagrams
-  /(map|diagram|document|chart|graph|infographic|table|schedule|timeline)/i,
-  // art (often portraits)
-  /(painting|drawing|sketch|illustration|engraving|lithograph|mural|sculpture[_%-]?of)/i,
-  // people / faces (very strict)
-  /(portrait|headshot|bust|face|selfie|cropped|alumn|alumna|alumnus|student[_%-]?photo|professor|faculty[_%-]?member|chancellor|president[_%-]?of|dean[_%-]?of|founder|biograph|graduate[_%-]?of)/i,
-  // events with people
-  /(rally|protest|demonstrat|riot|march|sit[_%-]?in|strike|occupy|forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|award|reunion|gathering|crowd|audience|panel|debate|lecture[_%-]?hall[_%-]?with)/i,
-  // sports action with people
-  /(team[_%-]?photo|squad|roster|cheerleader|marching[_%-]?band|game[_%-]?action|player|athlete[_%-]?of)/i,
-  // historical people
-  /(in[_%-]?\d{4}|vintage|historical[_%-]?photo|black[_%-]?and[_%-]?white|circa[_%-]?\d)/i,
+  /(map|diagram|chart|graph|infographic|schedule|timeline)/i,
+  /(painting|drawing|sketch|engraving|lithograph)/i,
+  /(rally|protest|demonstrat|riot|march|sit[_%-]?in|strike|occupy)/i,
+  /(portrait|headshot|bust|selfie|mugshot)/i,
+  /(in[_%-]?\d{4}|circa[_%-]?\d{4}|black[_%-]?and[_%-]?white)/i,
 ];
 
-function isUnwantedImage(u: string): boolean {
+// Extra blocks for UNIVERSITY only (we want clean campus photos there)
+const UNIVERSITY_EXTRA_BLOCK_PATTERNS: RegExp[] = [
+  /(face|cropped|alumn|professor|faculty[_%-]?member|chancellor|president[_%-]?of|dean[_%-]?of|founder|biograph|graduate[_%-]?of)/i,
+  /(forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|reunion|gathering|crowd|audience|panel|lecture[_%-]?hall[_%-]?with)/i,
+  /(team[_%-]?photo|squad|roster|cheerleader|marching[_%-]?band|game[_%-]?action|player|athlete[_%-]?of)/i,
+  /(document|illustration|mural|sculpture[_%-]?of|table)/i,
+];
+
+function isUnwantedImage(u: string, strict = true): boolean {
   const lower = u.toLowerCase();
-  return BLOCK_PATTERNS.some((re) => re.test(lower));
+  if (HARD_BLOCK_PATTERNS.some((re) => re.test(lower))) return true;
+  if (strict && UNIVERSITY_EXTRA_BLOCK_PATTERNS.some((re) => re.test(lower))) return true;
+  return false;
 }
 
 // Strong positive signal — filename should mention the campus / buildings / architecture.
@@ -154,30 +156,42 @@ function uzbekToEnglishSearch(input: string): string {
   return input; // fall back to the original (may already be English)
 }
 
-// ----- Openverse: free CC photo search (no API key) -----
-// Used for scholarships and activities where Wikipedia rarely has good photos.
-async function searchOpenverse(query: string, limit = 10): Promise<string[]> {
-  try {
-    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
-      query
-    )}&page_size=${limit}&extension=jpg,png&aspect_ratio=wide&mature=false`;
-    const r = await fetch(url, { headers: UA });
-    if (!r.ok) return [];
-    const data = await r.json();
-    const results = data?.results ?? [];
-    const urls: string[] = [];
-    for (const item of results) {
-      const w = item?.width ?? 0;
-      const h = item?.height ?? 0;
-      if (w && h && (w < 800 || h > w * 1.1)) continue; // skip portraits / tiny
-      const u: string = item?.url;
-      if (u && /^https?:\/\//.test(u)) urls.push(u);
-    }
-    return urls;
-  } catch (e) {
-    console.warn("Openverse search failed", e);
-    return [];
+// ----- Wikimedia Commons generic search (for activities & scholarships) -----
+// Strict: rejects portraits, logos, documents; requires landscape & decent size.
+// Also requires the filename/title to mention at least one of the topic keywords.
+async function searchCommonsRelevant(
+  query: string,
+  requiredTokens: string[],
+  limit = 20,
+): Promise<string[]> {
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(
+    query + " filetype:bitmap",
+  )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1200`;
+  const r = await fetch(url, { headers: UA });
+  if (!r.ok) return [];
+  const data = await r.json();
+  const pages = data?.query?.pages ?? {};
+  const urls: string[] = [];
+  for (const p of Object.values(pages) as any[]) {
+    const info = p?.imageinfo?.[0];
+    const fileTitle: string = (p?.title ?? "").toLowerCase();
+    if (!info) continue;
+    if (info.mime && !/^image\/(jpe?g|png|webp)$/i.test(info.mime)) continue;
+    const w = info.width ?? 0;
+    const h = info.height ?? 0;
+    if (w < 800 || h < 450) continue;
+    if (h > w) continue; // portrait → skip
+    const u: string = info.thumburl || info.url;
+    if (!u) continue;
+    if (isUnwantedImage(u, false)) continue;
+    if (isUnwantedImage(fileTitle, false)) continue;
+    // Must mention at least one required token in filename or title
+    const haystack = (u + " " + fileTitle).toLowerCase().replace(/%20|_/g, " ");
+    const matches = requiredTokens.some((t) => t.length >= 3 && haystack.includes(t));
+    if (!matches) continue;
+    urls.push(u);
   }
+  return urls;
 }
 
 serve(async (req) => {
@@ -264,34 +278,47 @@ serve(async (req) => {
     }
 
     // ============================================================
-    // SCHOLARSHIPS & ACTIVITIES → Openverse (real-world generic photos)
-    // Translate Uzbek terms to broad English search queries first.
+    // SCHOLARSHIPS & ACTIVITIES → Wikimedia Commons (real, related photos)
+    // We translate Uzbek terms to English, then require filenames to mention
+    // the topic keywords. If nothing relevant is found, return an empty list
+    // so the UI can simply hide the gallery.
     // ============================================================
     const englishQuery = uzbekToEnglishSearch(topicName);
 
-    const ovQueries = topicType === "scholarship"
+    // Tokens that the image filename / title must contain at least one of
+    const requiredTokens = englishQuery
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) =>
+        t.length >= 4 &&
+        !["students", "school", "education", "university", "college", "with", "and", "the"].includes(t),
+      );
+
+    // Build a list of search queries: start with just the core tokens
+    // (most likely to surface tightly-matching photos), then broaden.
+    const coreQuery = requiredTokens.join(" ") || englishQuery;
+    const queries = topicType === "scholarship"
       ? [
-          `${englishQuery} scholarship students`,
-          `${englishQuery} students award`,
-          `students graduation scholarship`,
-          `university students studying`,
+          coreQuery,
+          `${coreQuery} ceremony`,
+          `${coreQuery} award`,
+          englishQuery,
         ]
       : [
-          // activity
+          coreQuery,
+          `${coreQuery} competition`,
           englishQuery,
-          `${englishQuery} school`,
-          `${englishQuery} education`,
-          `students activity school`,
+          `${coreQuery} club`,
         ];
 
     const collected: string[] = [];
-    for (const q of ovQueries) {
-      const results = await searchOpenverse(q, 8);
+    for (const q of queries) {
+      const results = await searchCommonsRelevant(q, requiredTokens, 20);
       for (const u of results) {
         if (!collected.includes(u)) collected.push(u);
-        if (collected.length >= 8) break;
+        if (collected.length >= 6) break;
       }
-      if (collected.length >= 6) break;
+      if (collected.length >= 4) break;
     }
 
     const images = collected.slice(0, 4);
