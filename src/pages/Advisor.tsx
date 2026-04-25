@@ -187,6 +187,10 @@ export default function Advisor() {
   // instead of (or alongside) an AI reply.
   const [wikiTargets, setWikiTargets] = useState<Record<number, WikiTarget>>({});
 
+  // Explicit "Wikipedia mode" toggle. When ON, every send routes to the
+  // Wikipedia reader (no AI cost) regardless of `/wiki` prefix.
+  const [wikiMode, setWikiMode] = useState(false);
+
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
 
