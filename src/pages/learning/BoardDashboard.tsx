@@ -64,6 +64,21 @@ export default function BoardDashboard() {
     }
   };
 
+  // Handoff from AI Advisor: ?topic=... pre-fills the board title once.
+  // We don't auto-create (that would burn a usage slot silently);
+  // we just seed the title so the user taps "Yarat" intentionally.
+  const topicHandoffApplied = useRef(false);
+  useEffect(() => {
+    if (topicHandoffApplied.current) return;
+    const topic = searchParams.get('topic');
+    if (!topic) return;
+    topicHandoffApplied.current = true;
+    setTitle(topic.charAt(0).toUpperCase() + topic.slice(1));
+    const next = new URLSearchParams(searchParams);
+    next.delete('topic');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const filtered = boards.filter(b =>
     b.title.toLowerCase().includes(search.toLowerCase())
   );
