@@ -82,19 +82,39 @@ function cleanDefinition(def: string): string {
     .trim();
 }
 
-function conceptPhrase(def: string): string | null {
-  const cleaned = cleanDefinition(def).toLowerCase();
-  if (!cleaned) return null;
-  const words = cleaned
+/** Extract content tokens (lowercased, stop-words removed, length > 2). */
+function contentTokens(def: string): string[] {
+  return cleanDefinition(def)
+    .toLowerCase()
     .split(/[^a-z'-]+/)
     .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+}
+
+function conceptPhrase(def: string): string | null {
+  const words = contentTokens(def);
   if (words.length === 0) return null;
   return words.slice(0, 4).join(" ");
 }
 
-/** Stable, short fingerprint of a definition for cache keying. */
+/**
+ * Normalized, stable per-sense fingerprint of a definition for cache keying.
+ *
+ * Strategy:
+ *   1. Strip parentheticals, POS markers, trailing clauses.
+ *   2. Lowercase & tokenize.
+ *   3. Drop stop-words and short tokens.
+ *   4. Sort alphabetically + dedupe (so "a high point" and "the highest
+ *      point" hash to the same sense).
+ *   5. Cap to 8 tokens / 80 chars to keep keys bounded.
+ *
+ * This is shared with the client (mirrored in src/hooks/useFlashcardImage.ts)
+ * so MEM/session cache keys line up with the server cache keys.
+ */
 function definitionFingerprint(def: string): string {
-  return cleanDefinition(def).toLowerCase().slice(0, 80);
+  const tokens = contentTokens(def);
+  if (tokens.length === 0) return "";
+  const unique = Array.from(new Set(tokens)).sort();
+  return unique.slice(0, 8).join(" ").slice(0, 80);
 }
 
 // ---------------------------------------------------------------------------
@@ -300,8 +320,9 @@ The image should help a student instantly grasp the concept of "${params.term}" 
 // ---------------------------------------------------------------------------
 const STORAGE_BUCKET = "flashcard-images";
 
+// deno-lint-ignore no-explicit-any
 async function uploadAiImage(
-  supabaseAdmin: ReturnType<typeof createClient>,
+  supabaseAdmin: any,
   word: string,
   fingerprint: string,
   dataUrl: string,

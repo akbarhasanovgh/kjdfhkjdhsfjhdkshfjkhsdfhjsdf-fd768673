@@ -416,13 +416,24 @@ function FlashcardReview({
                 transition={{ duration: 0.18 }}
                 className="space-y-3 max-w-md w-full flex flex-col items-center"
               >
-                {/* Related image — fixed aspect, centered, never overflows the card */}
+                {/* Related image — fixed aspect, centered, never overflows the card.
+                    Slot collapses entirely when the backend returns null (no image found). */}
                 {(imageUrl || imageLoading) && (
-                  <div className="relative w-full max-w-[260px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.2 }}
+                    className="relative w-full max-w-[260px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
+                  >
                     {imageLoading ? (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <Loader2 className="h-5 w-5 text-muted-foreground animate-spin" />
-                      </div>
+                      <>
+                        {/* Shimmer skeleton */}
+                        <div className="absolute inset-0 bg-gradient-to-br from-muted/60 via-muted/30 to-muted/60" />
+                        <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Loader2 className="h-5 w-5 text-muted-foreground/70 animate-spin" />
+                        </div>
+                      </>
                     ) : imageUrl ? (
                       <img
                         src={imageUrl}
@@ -437,7 +448,7 @@ function FlashcardReview({
                         }}
                       />
                     ) : null}
-                  </div>
+                  </motion.div>
                 )}
                 {uzbek && (
                   <div className="text-2xl font-bold text-emerald-500">{uzbek}</div>
