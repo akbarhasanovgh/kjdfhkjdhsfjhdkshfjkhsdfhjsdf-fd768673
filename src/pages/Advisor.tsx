@@ -659,7 +659,7 @@ export default function Advisor() {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder={isEmpty ? "Bir narsa so'rang..." : t("advisor.placeholder")}
                     disabled={isLoading}
-                    className="flex-1 h-11 border-0 bg-transparent px-4 text-sm font-medium placeholder:text-muted-foreground/50 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                    className="flex-1 h-11 !border-0 !bg-transparent px-4 text-sm font-medium placeholder:text-muted-foreground/50 !shadow-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:!outline-none focus-visible:!shadow-none focus-visible:!border-0 hover:!border-0"
                   />
                   <button
                     type="submit"
