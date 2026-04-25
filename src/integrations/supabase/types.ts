@@ -1788,6 +1788,7 @@ export type Database = {
           extracurriculars: string[] | null
           field_of_study: string | null
           full_name: string | null
+          goal_university_ids: string[]
           grade: string | null
           has_tests: boolean | null
           id: string
@@ -1809,6 +1810,7 @@ export type Database = {
           extracurriculars?: string[] | null
           field_of_study?: string | null
           full_name?: string | null
+          goal_university_ids?: string[]
           grade?: string | null
           has_tests?: boolean | null
           id?: string
@@ -1830,6 +1832,7 @@ export type Database = {
           extracurriculars?: string[] | null
           field_of_study?: string | null
           full_name?: string | null
+          goal_university_ids?: string[]
           grade?: string | null
           has_tests?: boolean | null
           id?: string
