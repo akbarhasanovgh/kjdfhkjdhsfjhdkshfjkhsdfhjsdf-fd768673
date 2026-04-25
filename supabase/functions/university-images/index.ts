@@ -91,11 +91,15 @@ serve(async (req) => {
 
     const gallery = await fetchWikiImages(title);
 
+    const isBadImage = (u: string) =>
+      /seal|coat[_ ]of[_ ]arms|logo|icon|flag|symbol|\.svg/i.test(u);
+
     // De-dupe and put hero first
     const seen = new Set<string>();
     const images: string[] = [];
-    if (heroImage) { images.push(heroImage); seen.add(heroImage); }
+    if (heroImage && !isBadImage(heroImage)) { images.push(heroImage); seen.add(heroImage); }
     for (const u of gallery) {
+      if (isBadImage(u)) continue;
       if (!seen.has(u)) { images.push(u); seen.add(u); }
       if (images.length >= 4) break;
     }
