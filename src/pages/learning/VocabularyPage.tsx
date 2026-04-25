@@ -1418,6 +1418,61 @@ export default function VocabularyPage() {
       </div>
 
       <AddWordModal open={addModalOpen} onClose={() => setAddModalOpen(false)} />
+      <CreateFolderModal open={createFolderOpen} onClose={() => setCreateFolderOpen(false)} />
+
+      {/* Rename folder dialog */}
+      <Dialog
+        open={!!renameFolder}
+        onOpenChange={(v) => !v && setRenameFolder(null)}
+      >
+        <DialogContent className="max-w-sm p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
+          <DialogHeader className="px-6 pt-6 pb-2">
+            <DialogTitle className="flex items-center gap-2 text-lg">
+              <Pencil className="h-4 w-4 text-emerald-500" />
+              Jild nomini o'zgartirish
+            </DialogTitle>
+          </DialogHeader>
+          <div className="px-6 pb-6 pt-3 space-y-4">
+            <Input
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              autoFocus
+              maxLength={60}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && renameFolder && renameValue.trim()) {
+                  renameFolderMut.mutate(
+                    { id: renameFolder.id, name: renameValue.trim() },
+                    { onSuccess: () => setRenameFolder(null) }
+                  );
+                }
+              }}
+              className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
+            />
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => setRenameFolder(null)}
+                className="h-10 px-4 rounded-xl"
+              >
+                Bekor qilish
+              </Button>
+              <Button
+                onClick={() => {
+                  if (!renameFolder || !renameValue.trim()) return;
+                  renameFolderMut.mutate(
+                    { id: renameFolder.id, name: renameValue.trim() },
+                    { onSuccess: () => setRenameFolder(null) }
+                  );
+                }}
+                disabled={!renameValue.trim() || renameFolderMut.isPending}
+                className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+              >
+                Saqlash
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }
