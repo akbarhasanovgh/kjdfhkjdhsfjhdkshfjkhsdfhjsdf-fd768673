@@ -32,7 +32,7 @@ export function Header() {
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 flex items-center justify-center transition-transform group-hover:scale-105">
             <img src={edupathLogo} alt="EduPath" className="w-5 h-5 sm:w-6 sm:h-6 object-contain dark:invert" />
           </div>
-          <span className="font-semibold tracking-tight text-base sm:text-lg hidden xs:inline">EduPath</span>
+          <span className="font-extrabold tracking-tight text-base sm:text-lg hidden xs:inline">EduPath</span>
         </Link>
 
         {/* Desktop Navigation */}
