@@ -263,39 +263,40 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
   if (concept) queries.push(concept);
   queries.push(term);
 
-  // Collect candidate page titles (deduped) from all queries.
+  // Run all Wikipedia searches in parallel — they're independent.
+  const searchResults = await Promise.all(
+    queries.map((q) => searchWikipedia(q, 4).catch(() => [] as string[])),
+  );
   const seen = new Set<string>();
   const titles: string[] = [];
-  for (const q of queries) {
-    try {
-      const hits = await searchWikipedia(q, 5);
-      for (const t of hits) {
-        const k = t.toLowerCase();
-        if (!seen.has(k)) {
-          seen.add(k);
-          titles.push(t);
-        }
+  for (const hits of searchResults) {
+    for (const t of hits) {
+      const k = t.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        titles.push(t);
       }
-    } catch {
-      /* keep going */
     }
-    if (titles.length >= 12) break;
   }
+  // Cap candidates so we don't waste roundtrips.
+  const top = titles.slice(0, 8);
 
-  // Score each candidate and keep the best.
+  // Fetch all page summaries in parallel and score them together.
+  const pages = await Promise.all(
+    top.map((t) => fetchPageSummary(t).catch(() => null)),
+  );
   let best: { score: number; thumb: string } | null = null;
-  for (const title of titles) {
-    try {
-      const page = await fetchPageSummary(title);
-      if (!page || !page.thumb) continue;
-      const s = scorePage(page, { term, concept, defWords });
-      if (s === null) continue;
-      if (!best || s > best.score) best = { score: s, thumb: page.thumb };
-    } catch {
-      /* keep going */
-    }
+  for (const page of pages) {
+    if (!page || !page.thumb) continue;
+    const s = scorePage(page, { term, concept, defWords });
+    if (s === null) continue;
+    if (!best || s > best.score) best = { score: s, thumb: page.thumb };
   }
-  if (best) return best.thumb;
+  if (best) {
+    // Warm the browser cache so <img> renders instantly when we return.
+    prewarmImage(best.thumb);
+    return best.thumb;
+  }
 
   // Last resort: Openverse on the concept phrase (NOT the bare term).
   if (concept) {
