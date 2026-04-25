@@ -114,10 +114,10 @@ export default function BlogPostPage() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      toast.success("Link copied to clipboard!");
+      toast.success("Havola nusxalandi!");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Failed to copy link");
+      toast.error("Havolani nusxalashda xatolik");
     }
   };
 

@@ -189,7 +189,7 @@ export default function AdminStudyHubPage() {
 
   const handleFetchPlaylist = async () => {
     if (!playlistUrl.trim()) {
-      toast.error("Please enter a playlist URL");
+      toast.error("Iltimos, pleylist URL manzilini kiriting");
       return;
     }
 
@@ -205,7 +205,7 @@ export default function AdminStudyHubPage() {
       if (data.error) throw new Error(data.error);
 
       setPlaylistData(data);
-      toast.success(`Found ${data.itemCount} videos in playlist`);
+      toast.success(`Pleylistda ${data.itemCount} ta video topildi`);
     } catch (error) {
       console.error("Error fetching playlist:", error);
       toast.error(error instanceof Error ? error.message : "Failed to fetch playlist");
@@ -252,7 +252,7 @@ export default function AdminStudyHubPage() {
 
       if (videosError) throw videosError;
 
-      toast.success(`Successfully imported "${playlistData.title}" with ${playlistData.videos.length} videos`);
+      toast.success(`"${playlistData.title}" muvaffaqiyatli import qilindi (${playlistData.videos.length} ta video)`);
       
       // Reset and close
       setImportDialogOpen(false);

@@ -126,7 +126,7 @@ export default function AdminPromocodesPage() {
   const copyCode = (code: string, id: string) => {
     navigator.clipboard.writeText(code);
     setCopiedId(id);
-    toast.success("Code copied to clipboard");
+    toast.success("Kod nusxalandi");
     setTimeout(() => setCopiedId(null), 2000);
   };
 

@@ -97,11 +97,11 @@ export default function AdminSubscriptionsPage() {
         expiresAt: editExpireDate ? new Date(editExpireDate).toISOString() : undefined,
       });
       
-      toast.success("Subscription updated successfully");
+      toast.success("Obuna muvaffaqiyatli yangilandi");
       setEditingUser(null);
       refetch();
     } catch (error) {
-      toast.error("Failed to update subscription");
+      toast.error("Obunani yangilashda xatolik");
     }
   };
 

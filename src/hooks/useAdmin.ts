@@ -94,10 +94,10 @@ export function useUpdateUserRole() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       queryClient.invalidateQueries({ queryKey: ["user-role"] });
-      toast.success("User role updated");
+      toast.success("Foydalanuvchi roli yangilandi");
     },
     onError: (error) => {
-      toast.error("Failed to update role: " + error.message);
+      toast.error("Rolni yangilashda xatolik: " + error.message);
     },
   });
 }
@@ -125,10 +125,10 @@ export function useDeleteUser() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-      toast.success("User deleted");
+      toast.success("Foydalanuvchi o'chirildi");
     },
     onError: (error) => {
-      toast.error("Failed to delete user: " + error.message);
+      toast.error("Foydalanuvchini o'chirishda xatolik: " + error.message);
     },
   });
 }

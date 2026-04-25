@@ -23,12 +23,12 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden border-2 border-foreground p-4 pr-8 shadow-[4px_4px_0_hsl(var(--foreground)/0.3)] transition-all font-bold uppercase tracking-wide text-sm data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full",
+  "group pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden border-2 p-4 pr-10 shadow-[6px_6px_0_0_hsl(var(--foreground))] transition-all font-bold uppercase tracking-wide text-sm leading-tight data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full",
   {
     variants: {
       variant: {
         default: "bg-foreground text-background border-foreground",
-        destructive: "bg-destructive text-destructive-foreground border-destructive shadow-[4px_4px_0_hsl(var(--destructive)/0.3)]",
+        destructive: "bg-destructive text-destructive-foreground border-foreground",
       },
     },
     defaultVariants: {
@@ -67,13 +67,13 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-2 top-2 p-1 text-background/50 opacity-0 transition-opacity group-hover:opacity-100 hover:text-background focus:opacity-100 focus:outline-none group-[.destructive]:text-destructive-foreground/50 group-[.destructive]:hover:text-destructive-foreground",
+      "absolute right-2 top-2 h-6 w-6 flex items-center justify-center border-2 border-current text-current opacity-70 transition-opacity hover:opacity-100 hover:bg-current/10 focus:opacity-100 focus:outline-none",
       className,
     )}
     toast-close=""
     {...props}
   >
-    <X className="h-4 w-4" />
+    <X className="h-3.5 w-3.5 stroke-[2.5]" />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;

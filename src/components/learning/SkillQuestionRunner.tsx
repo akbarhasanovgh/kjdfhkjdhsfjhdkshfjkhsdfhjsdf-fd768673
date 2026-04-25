@@ -226,7 +226,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const handleAskAI = async (customPrompt?: string) => {
     if (!current) return;
     if (!user) {
-      toast.error("Please log in to use AI Tutor");
+      toast.error("AI Ustozdan foydalanish uchun tizimga kiring");
       return;
     }
 
