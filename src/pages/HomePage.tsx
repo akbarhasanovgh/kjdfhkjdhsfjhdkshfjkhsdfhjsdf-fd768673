@@ -26,22 +26,28 @@ import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 
 import { useUniversities, type University } from "@/hooks/useUniversities";
-import { useTodos, useCreateTodo, useUpdateTodo } from "@/hooks/useTodos";
-import { useHabits, useHabitLogs, useToggleHabitLog } from "@/hooks/useHabits";
+import { useTodos, useCreateTodo, useUpdateTodo, useDeleteTodo, type Recurrence } from "@/hooks/useTodos";
+import { useHabits, useHabitLogs, useToggleHabitLog, useCreateHabit } from "@/hooks/useHabits";
+import { useProductivityLimits } from "@/hooks/useProductivityLimits";
 import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
 import { cn } from "@/lib/utils";
 import {
   Target, Plus, X, Flame, Sparkles, ArrowUpRight, Loader2,
   Check, Search, MapPin, ListTodo, CheckCircle2, TrendingUp,
+  Repeat, Crown, Trash2, Calendar as CalendarIcon,
 } from "lucide-react";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { format, isToday, startOfWeek, addDays } from "date-fns";
+import { format, isToday, startOfWeek, addDays, parseISO } from "date-fns";
 import { toast } from "sonner";
 
 const MAX_GOALS = 3;
