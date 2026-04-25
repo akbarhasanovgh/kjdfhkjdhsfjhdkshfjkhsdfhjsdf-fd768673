@@ -2371,6 +2371,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_vocab_folder_words: {
+        Row: {
+          created_at: string
+          folder_id: string
+          id: string
+          user_id: string
+          user_vocab_word_id: string
+        }
+        Insert: {
+          created_at?: string
+          folder_id: string
+          id?: string
+          user_id: string
+          user_vocab_word_id: string
+        }
+        Update: {
+          created_at?: string
+          folder_id?: string
+          id?: string
+          user_id?: string
+          user_vocab_word_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_vocab_folder_words_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "vocab_folders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_vocab_folder_words_user_vocab_word_id_fkey"
+            columns: ["user_vocab_word_id"]
+            isOneToOne: false
+            referencedRelation: "user_vocab_words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_vocab_progress: {
         Row: {
           created_at: string
@@ -2543,6 +2582,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      vocab_folders: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+          order_index: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          order_index?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          order_index?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       vocab_sets: {
         Row: {
