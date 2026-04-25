@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.wiki]
 verify_jwt = false
+
+[functions.flashcard-image]
+verify_jwt = false
