@@ -47,7 +47,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { format, isToday, startOfWeek, addDays, parseISO } from "date-fns";
+import { format, isToday, startOfWeek, addDays } from "date-fns";
 import { toast } from "sonner";
 
 const MAX_GOALS = 3;
