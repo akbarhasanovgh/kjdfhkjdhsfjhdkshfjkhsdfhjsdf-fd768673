@@ -58,28 +58,30 @@ async function searchCommons(query: string, limit = 15): Promise<string[]> {
   return urls;
 }
 
-// Reject portraits, faces, people, logos, protests, ceremonies, maps, documents, etc.
-const BLOCK_PATTERNS: RegExp[] = [
+// Hard blocks (always reject — applies to ALL topic types)
+const HARD_BLOCK_PATTERNS: RegExp[] = [
   /\.svg(\?|$)/i,
-  // logos, seals, flags, symbols
   /(seal|coat[_%-]?of[_%-]?arms|logo|icon|flag|symbol|emblem|crest|signature|stamp|coin|medal|plaque)/i,
-  // documents, maps, diagrams
-  /(map|diagram|document|chart|graph|infographic|table|schedule|timeline)/i,
-  // art (often portraits)
-  /(painting|drawing|sketch|illustration|engraving|lithograph|mural|sculpture[_%-]?of)/i,
-  // people / faces (very strict)
-  /(portrait|headshot|bust|face|selfie|cropped|alumn|alumna|alumnus|student[_%-]?photo|professor|faculty[_%-]?member|chancellor|president[_%-]?of|dean[_%-]?of|founder|biograph|graduate[_%-]?of)/i,
-  // events with people
-  /(rally|protest|demonstrat|riot|march|sit[_%-]?in|strike|occupy|forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|award|reunion|gathering|crowd|audience|panel|debate|lecture[_%-]?hall[_%-]?with)/i,
-  // sports action with people
-  /(team[_%-]?photo|squad|roster|cheerleader|marching[_%-]?band|game[_%-]?action|player|athlete[_%-]?of)/i,
-  // historical people
-  /(in[_%-]?\d{4}|vintage|historical[_%-]?photo|black[_%-]?and[_%-]?white|circa[_%-]?\d)/i,
+  /(map|diagram|chart|graph|infographic|schedule|timeline)/i,
+  /(painting|drawing|sketch|engraving|lithograph)/i,
+  /(rally|protest|demonstrat|riot|march|sit[_%-]?in|strike|occupy)/i,
+  /(portrait|headshot|bust|selfie|mugshot)/i,
+  /(in[_%-]?\d{4}|circa[_%-]?\d{4}|black[_%-]?and[_%-]?white)/i,
 ];
 
-function isUnwantedImage(u: string): boolean {
+// Extra blocks for UNIVERSITY only (we want clean campus photos there)
+const UNIVERSITY_EXTRA_BLOCK_PATTERNS: RegExp[] = [
+  /(face|cropped|alumn|professor|faculty[_%-]?member|chancellor|president[_%-]?of|dean[_%-]?of|founder|biograph|graduate[_%-]?of)/i,
+  /(forum|speech|speaker|conference|press|interview|ceremony|graduation|commencement|reunion|gathering|crowd|audience|panel|lecture[_%-]?hall[_%-]?with)/i,
+  /(team[_%-]?photo|squad|roster|cheerleader|marching[_%-]?band|game[_%-]?action|player|athlete[_%-]?of)/i,
+  /(document|illustration|mural|sculpture[_%-]?of|table)/i,
+];
+
+function isUnwantedImage(u: string, strict = true): boolean {
   const lower = u.toLowerCase();
-  return BLOCK_PATTERNS.some((re) => re.test(lower));
+  if (HARD_BLOCK_PATTERNS.some((re) => re.test(lower))) return true;
+  if (strict && UNIVERSITY_EXTRA_BLOCK_PATTERNS.some((re) => re.test(lower))) return true;
+  return false;
 }
 
 // Strong positive signal — filename should mention the campus / buildings / architecture.
