@@ -160,6 +160,25 @@ export default function Advisor() {
     Record<number, { items: EnrichItem[]; whiteboard: { topic: string } | null }>
   >({});
 
+  // Active conversation language. Drives the AI reply language AND the
+  // Wikipedia language for /wiki lookups + the WikiPanel reader. Persisted
+  // across sessions so users don't reselect on every visit.
+  const [language, setLanguage] = useState<"uz" | "en">(() => {
+    if (typeof window === "undefined") return "uz";
+    const saved = window.localStorage.getItem("advisor:lang");
+    return saved === "en" ? "en" : "uz";
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("advisor:lang", language);
+    }
+  }, [language]);
+
+  // Per-message Wikipedia attachments. When the user sends `/wiki <query>`
+  // we render an inline WikiPanel under the matching assistant message
+  // instead of (or alongside) an AI reply.
+  const [wikiTargets, setWikiTargets] = useState<Record<number, WikiTarget>>({});
+
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
 
