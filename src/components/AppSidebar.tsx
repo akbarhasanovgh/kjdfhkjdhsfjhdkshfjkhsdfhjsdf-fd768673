@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
@@ -13,8 +13,6 @@ import {
   BookMarked,
   Flame,
   ArrowUpRight,
-  Settings,
-  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -27,7 +25,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
-  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
