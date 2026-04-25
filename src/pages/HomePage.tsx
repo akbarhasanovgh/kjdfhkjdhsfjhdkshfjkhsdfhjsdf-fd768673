@@ -991,6 +991,48 @@ export default function HomePage() {
   })();
   const firstName = profile?.full_name?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "";
 
+  if (!user) {
+    return (
+      <SidebarLayout>
+        <div className="min-h-[calc(100dvh-3.5rem)] bg-background flex items-center justify-center px-4">
+          <div className="max-w-md w-full text-center animate-fade-in">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-5">
+              <Sparkles className="w-7 h-7 text-primary" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+              Uyga xush kelibsiz
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground mb-6">
+              Maqsadli universitetlar, kunlik vazifalar va o'rganish progressini
+              bir joyda boshqarish uchun tizimga kiring.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2 justify-center">
+              <Button
+                onClick={() => navigate("/auth")}
+                className="h-11 px-6 rounded-full font-semibold shadow-lg shadow-primary/20"
+              >
+                Kirish
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate("/auth?mode=signup")}
+                className="h-11 px-6 rounded-full font-semibold"
+              >
+                Ro'yxatdan o'tish
+              </Button>
+            </div>
+            <button
+              onClick={() => navigate("/explore")}
+              className="mt-5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              yoki kashf etishga o'ting →
+            </button>
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100dvh-3.5rem)] bg-background">
