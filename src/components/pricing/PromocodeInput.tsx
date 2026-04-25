@@ -103,11 +103,17 @@ export function PromocodeInput() {
             >
               <div className="relative flex-1">
                 <Input
-                  placeholder="KOD"
+                  type="text"
+                  inputMode="text"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  placeholder="Promokodni kiriting"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  className="h-12 rounded-2xl font-mono text-base tracking-[0.2em] uppercase bg-muted/40 border-border/60 placeholder:text-foreground/30 focus-visible:ring-primary/30"
-                  maxLength={20}
+                  onChange={(e) => setCode(e.target.value)}
+                  className="h-12 rounded-2xl text-base bg-muted/40 border-border/60 placeholder:text-foreground/30 focus-visible:ring-primary/30"
+                  maxLength={32}
                   disabled={activatePromocode.isPending}
                 />
               </div>
