@@ -134,7 +134,7 @@ const UZ_TO_EN: Array<[RegExp, string]> = [
   [/teatr\s*sahnalashtirish|teatr|drama/i, "theater performance"],
   [/film\s*studiya|hujjatli\s*film/i, "film production"],
   [/animatsiya/i, "animation studio"],
-  [/fotograf/i, "photography"],
+  [/fotograf/i, "photographer camera"],
   [/grafik\s*dizayn/i, "graphic design"],
   [/moda\s*dizayn/i, "fashion design"],
   [/kulolchilik|haykaltarosh/i, "pottery sculpture"],
