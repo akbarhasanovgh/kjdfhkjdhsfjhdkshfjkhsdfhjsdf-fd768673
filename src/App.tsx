@@ -208,8 +208,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
       <TooltipProvider delayDuration={200}>
-        <Toaster />
-        <Sonner position="top-center" richColors closeButton />
+        <Sonner />
         <OfflineBanner />
         <BrowserRouter>
           <AuthProvider>
