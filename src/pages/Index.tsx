@@ -17,8 +17,6 @@ import {
   Shield,
   TrendingUp,
   ArrowUpRight,
-  Sparkles,
-  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -93,105 +91,75 @@ export default function Index() {
   return (
     <Layout>
       {/* ═══════════════════════════════════════
-                          HERO
+                          HERO — Apple / OnePrep restraint
          ═══════════════════════════════════════ */}
-      <section className="relative min-h-[100svh] flex items-start overflow-hidden bg-background">
-        {/* Ambient glows */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[640px] w-[1100px] rounded-full bg-gradient-to-br from-primary/25 via-sky-500/15 to-transparent blur-3xl" />
-          <div className="absolute top-40 -left-40 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-violet-500/20 to-transparent blur-3xl" />
-          <div className="absolute top-60 -right-40 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-rose-500/15 to-transparent blur-3xl" />
-        </div>
-        {/* Subtle dot grid */}
+      <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-background px-4 sm:px-6 pt-20 pb-16">
+        {/* Single, very subtle ambient wash */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-70"
           style={{
-            backgroundImage: `radial-gradient(circle, hsl(var(--muted-foreground) / 0.18) 1px, transparent 1px)`,
-            backgroundSize: '22px 22px',
+            background:
+              "radial-gradient(ellipse 70% 55% at 50% 35%, hsl(var(--primary) / 0.08), transparent 70%)",
           }}
         />
 
-        <div className="container relative z-10 px-4 sm:px-6 pt-10 sm:pt-16 md:pt-20 pb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 flex flex-col items-center text-center max-w-4xl"
+        >
+          {/* Headline — the hero */}
+          <h1 className="text-5xl xs:text-6xl sm:text-7xl md:text-[88px] leading-[0.95] tracking-[-0.04em] font-semibold text-foreground">
+            Orzuingizdagi
+            <br />
+            ball shu yerda boshlanadi.
+          </h1>
+
+          {/* One quiet line */}
+          <p className="mt-7 text-base sm:text-lg text-muted-foreground max-w-xl">
+            SAT, IELTS, AP va DTM uchun shaxsiylashtirilgan AI tayyorgarlik.
+          </p>
+
+          {/* Two buttons. That's it. */}
+          <div className="mt-10 flex items-center gap-3">
+            <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
+              <Button
+                size="lg"
+                className="h-12 px-7 rounded-full text-[15px] font-medium bg-foreground text-background hover:bg-foreground/90 shadow-none"
+              >
+                Boshlash
+              </Button>
+            </Link>
+            <Link to="/pricing">
+              <Button
+                size="lg"
+                variant="ghost"
+                className="h-12 px-7 rounded-full text-[15px] font-medium border border-border text-foreground hover:bg-muted/50"
+              >
+                Obuna rejalari
+              </Button>
+            </Link>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ═══════════════════════════════════════
+                          PRODUCT DEMO
+         ═══════════════════════════════════════ */}
+      <section className="relative pb-20 sm:pb-28 -mt-8 sm:-mt-12">
+        <div className="container px-4 sm:px-6 max-w-5xl mx-auto">
           <motion.div
-            initial="initial"
-            animate="animate"
-            variants={staggerContainer}
-            className="flex flex-col items-center text-center"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-3xl bg-card/40 backdrop-blur-xl border border-border/60 p-2 sm:p-3 shadow-2xl shadow-foreground/5 overflow-hidden"
           >
-            {/* Pill badge */}
-            <motion.div variants={fadeInUp}>
-              <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3.5 py-1.5 mb-7 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs font-medium text-muted-foreground">O'zbekistonning yetakchi AI ta'lim platformasi</span>
-              </div>
-            </motion.div>
-
-            {/* Heading */}
-            <motion.h1
-              variants={fadeInUp}
-              className="text-4xl xs:text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight mb-5 max-w-4xl"
-            >
-              Orzuingizdagi <span className="bg-gradient-to-br from-primary via-sky-500 to-violet-500 bg-clip-text text-transparent">universitetga</span>
-              <br className="hidden sm:block" />
-              <span className="sm:inline"> </span>AI bilan tayyorlaning
-            </motion.h1>
-
-            {/* Description */}
-            <motion.p
-              variants={fadeInUp}
-              className="text-muted-foreground text-base sm:text-lg max-w-2xl mb-8 leading-relaxed"
-            >
-              SAT, IELTS, AP va DTM uchun shaxsiylashtirilgan tayyorgarlik. Universitet topish, insho yozish va
-              roadmap yaratish — bitta platformada.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row items-center gap-3 mb-12">
-              <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                <Button
-                  size="lg"
-                  className="group h-12 px-7 rounded-full text-base font-semibold shadow-xl shadow-primary/25"
-                >
-                  {tx.hero_cta_primary || "Bepul boshlash"}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
-              <Link to="/pricing">
-                <Button
-                  size="lg"
-                  variant="ghost"
-                  className="h-12 px-6 rounded-full text-base font-medium bg-card/60 backdrop-blur-xl border border-border/60 hover:bg-card/80"
-                >
-                  Obuna rejalari
-                </Button>
-              </Link>
-            </motion.div>
-
-            {/* Trust line */}
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground mb-10"
-            >
-              {["Bepul ro'yxat", "Kredit karta talab qilinmaydi", "AI Ustoz qo'llab-quvvatlash"].map((item) => (
-                <span key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-500" strokeWidth={3} />
-                  {item}
-                </span>
-              ))}
-            </motion.div>
-
-            {/* Product Demo */}
-            <motion.div
-              variants={fadeInUp}
-              className="w-full max-w-5xl relative"
-            >
-              <div className="relative rounded-3xl bg-card/40 backdrop-blur-2xl border border-border/60 p-2 sm:p-3 shadow-2xl shadow-primary/10">
-                <div className="absolute -inset-px rounded-3xl bg-gradient-to-br from-primary/30 via-transparent to-violet-500/20 -z-10 blur-xl opacity-60" />
-                <div className="overflow-hidden rounded-2xl">
-                  <ProductDemo />
-                </div>
-              </div>
-            </motion.div>
+            <div className="overflow-hidden rounded-2xl">
+              <ProductDemo />
+            </div>
           </motion.div>
         </div>
       </section>
