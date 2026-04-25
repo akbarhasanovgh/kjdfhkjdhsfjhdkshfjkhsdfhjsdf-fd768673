@@ -103,7 +103,7 @@ export default function Advisor() {
   });
   const [input, setInput] = useState("");
   const { user } = useAuth();
-  const { canPerformAction, getLimits, isPremium } = useSubscription();
+  const { canPerformAction, getLimits, isPremium, tier } = useSubscription();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -113,7 +113,6 @@ export default function Advisor() {
 
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
-  const { tier } = useSubscription();
 
   // Fetch university images via edge function (no key needed)
   const fetchUniversityImages = async (name: string) => {
