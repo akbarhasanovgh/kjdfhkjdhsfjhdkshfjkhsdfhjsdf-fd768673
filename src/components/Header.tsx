@@ -28,7 +28,7 @@ export function Header() {
     >
       <div className="container mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
         {/* Logo */}
-        <Link to={user ? "/home" : "/"} className="flex items-center gap-2.5 group">
+        <Link to="/home" className="flex items-center gap-2.5 group">
           <img
             src={edupathLogo}
             alt="EduPath"

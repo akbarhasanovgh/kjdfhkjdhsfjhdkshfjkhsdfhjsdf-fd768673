@@ -179,7 +179,7 @@ export function AppSidebar() {
       {/* Brand header — logo only, centered */}
       <SidebarHeader className="p-0">
         <Link
-          to={user ? "/home" : "/"}
+          to="/home"
           className="flex items-center justify-center h-14 group"
           aria-label="EduPath"
         >
