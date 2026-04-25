@@ -388,18 +388,26 @@ export default function Advisor() {
                       : "SAT®, AP® va universitetga topshirish bo'yicha shaxsiy ustozingiz"}
                   </p>
 
-                  {/* Starter templates — tap to fill the composer */}
-                  <div className="mt-7 flex flex-wrap justify-center gap-1.5 max-w-2xl">
-                    {STARTER_TEMPLATES[language].map((tpl) => (
-                      <button
-                        key={tpl}
-                        type="button"
-                        onClick={() => setInput(tpl)}
-                        className="text-[12px] px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/40 hover:bg-secondary/60 text-foreground/80 hover:text-foreground tracking-tight transition-colors"
-                      >
-                        {tpl}
-                      </button>
-                    ))}
+                  {/* Starter templates — horizontal cards with icon + accent */}
+                  <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl">
+                    {STARTER_TEMPLATES[language].map((tpl) => {
+                      const Icon = tpl.icon;
+                      return (
+                        <button
+                          key={tpl.text}
+                          type="button"
+                          onClick={() => setInput(tpl.text)}
+                          className="group flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/60 hover:border-foreground/40 hover:bg-secondary/50 text-left transition-colors"
+                        >
+                          <span className={cn("shrink-0 w-9 h-9 rounded-xl flex items-center justify-center", tpl.bg)}>
+                            <Icon className={cn("w-4 h-4", tpl.color)} strokeWidth={2.2} />
+                          </span>
+                          <span className="text-[13px] leading-snug text-foreground/85 group-hover:text-foreground tracking-tight">
+                            {tpl.text}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
