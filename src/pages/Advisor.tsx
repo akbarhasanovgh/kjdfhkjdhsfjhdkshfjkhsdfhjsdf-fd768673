@@ -722,10 +722,12 @@ export default function Advisor() {
                     isLoading={isLoading}
                     language={language}
                     setLanguage={setLanguage}
+                    wikiMode={wikiMode}
+                    setWikiMode={setWikiMode}
                     placeholder={
-                      language === "en"
-                        ? "Reply…"
-                        : "Javob yozing…"
+                      wikiMode
+                        ? (language === "en" ? "Search Wikipedia…" : "Wikipedia’dan qidiring…")
+                        : (language === "en" ? "Reply…" : "Javob yozing…")
                     }
                   />
                 )}
