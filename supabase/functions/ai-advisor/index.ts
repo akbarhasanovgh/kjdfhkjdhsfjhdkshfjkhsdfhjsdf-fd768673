@@ -36,9 +36,70 @@ interface UserProfile {
   extracurriculars?: string[];
 }
 
+type Tier = "free" | "premium" | "elite";
+
 function truncateMessages(messages: any[], maxMessages: number = 4): any[] {
   if (messages.length <= maxMessages) return messages;
   return messages.slice(-maxMessages);
+}
+
+function pick<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// Tone variants — rotate every call so prompts feel fresh
+const TONE_VARIANTS = [
+  "Do'stona, motivatsion va ilhomlantiruvchi ohangda yoz.",
+  "Aniq, professional va strategik maslahatchi sifatida yoz.",
+  "Tajribali katta opa/aka kabi iliq va amaliy ohangda yoz.",
+  "Qisqa, lo'nda va harakatga undovchi tarzda yoz.",
+  "Akademik mentor uslubida — chuqur, lekin tushunarli yoz.",
+];
+
+const STRUCTURE_VARIANTS = [
+  "Raqamli ro'yxat (1. 2. 3.) bilan tuzilmali javob ber.",
+  "Bosqichlar (Bosqich 1, Bosqich 2, ...) bilan tuzilmali javob ber.",
+  "Qisqa paragraflar va tire (-) ro'yxatlari bilan javob ber.",
+  "Asosiy g'oyani avval ber, keyin amaliy qadamlarni sanab o't.",
+];
+
+function buildTierBlock(tier: Tier, universityName?: string): string {
+  const uniLine = universityName
+    ? `Foydalanuvchi ${universityName} universiteti uchun yo'l xaritasi so'radi.`
+    : "";
+
+  if (tier === "free") {
+    return `${uniLine}
+SIZ FREE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
+- JAVOB UZUNLIGI: 150-250 so'z. QISQA, lekin haqiqatan foydali.
+- TUZILMA: 4-5 ta eng muhim qadamni sanab o't, keyin to'xta.
+- CHUQURLIK: Yuqori darajadagi sharh — har bir qadamga 1-2 jumla.
+- TUGATISH: Javob oxirida ALBATTA quyidagi xabarni qo'sh (alohida paragrafda):
+  "Bu — qisqa versiya. Premium obunada batafsil oy-oylik reja, shaxsiy faoliyat strategiyasi va insho maslahatlari bilan to'liq yo'l xaritasini olasiz. Elite obunada eng aniq, ekspert darajasidagi maslahat va cheksiz savollar mavjud. Obuna bo'lish uchun /pricing sahifasiga o'ting."
+- Hech qanday savol berma — faqat qisqa javob va yuqoridagi yangilash taklifi.`;
+  }
+
+  if (tier === "premium") {
+    return `${uniLine}
+SIZ PREMIUM FOYDALANUVCHI BILAN ISHLAYAPSIZ.
+- JAVOB UZUNLIGI: 400-600 so'z. To'liq, lekin g'ovak emas.
+- TUZILMA: 5-7 ta bo'lim, har birida 2-4 jumla.
+- CHUQURLIK: Aniq vaqt jadvali, aniq resurslar, aniq nomlar bilan yoz.
+- SHAXSIYLIK: Foydalanuvchi profiliga moslashtir.
+- TUGATISH: Oxirida 2 ta aniq, qiziqarli savol ber — javobni yanada shaxsiylashtirish uchun.
+- ESLATMA: Javob oxirida bir martta, yumshoq tarzda eslatib o't:
+  "Yanada qisqa, ekspert darajasidagi javoblar va cheksiz savollar uchun Elite obunani ko'rib chiqing."`;
+  }
+
+  // elite
+  return `${uniLine}
+SIZ ELITE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
+- JAVOB UZUNLIGI: 250-400 so'z. ENG QISQA, ENG ANIQ, ENG QIMMATLI.
+- TUZILMA: Faqat eng muhim insightlar — har bir jumla qiymat tashisin.
+- CHUQURLIK: Ekspert darajasi — strategik, noyob, "insider" maslahatlar.
+- HECH QANDAY suv quyish, hech qanday umumiy gaplar.
+- TUGATISH: 1 ta aniq, strategik savol ber.
+- HECH QACHON obuna haqida eslatma. Foydalanuvchi allaqachon eng yuqori tarifda.`;
 }
 
 serve(async (req) => {
@@ -71,7 +132,6 @@ serve(async (req) => {
     }
     const user = { id: claimsData.claims.sub as string };
 
-    // Rate limit: 1 request per 10 seconds
     if (!checkRateLimit(user.id)) {
       return new Response(
         JSON.stringify({ error: "Too many requests. Please wait 10 seconds." }),
@@ -89,9 +149,7 @@ serve(async (req) => {
       limit_type: "ai_requests",
     });
 
-    if (limitError) {
-      console.error("Usage limit check error:", limitError);
-    }
+    if (limitError) console.error("Usage limit check error:", limitError);
 
     if (canUse === false) {
       return new Response(
@@ -100,8 +158,12 @@ serve(async (req) => {
       );
     }
 
-    const { messages, profile } = await req.json() as { messages: any[]; profile?: UserProfile };
-    
+    const { messages, profile, universityName } = await req.json() as {
+      messages: any[];
+      profile?: UserProfile;
+      universityName?: string;
+    };
+
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
         JSON.stringify({ error: "Messages array is required" }),
@@ -109,10 +171,14 @@ serve(async (req) => {
       );
     }
 
+    // Resolve actual tier server-side (don't trust client)
+    const { data: tierData } = await serviceClient.rpc("get_user_tier", {
+      target_user_id: user.id,
+    });
+    const tier: Tier = (tierData as Tier) || "free";
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
     let profileContext = "";
     if (profile) {
@@ -127,24 +193,29 @@ serve(async (req) => {
       if (profile.ielts_score) parts.push(`IELTS: ${profile.ielts_score}`);
       if (profile.toefl_score) parts.push(`TOEFL: ${profile.toefl_score}`);
       if (profile.extracurriculars?.length) parts.push(`Activities: ${profile.extracurriculars.join(', ')}`);
-      
+
       if (parts.length > 0) {
         profileContext = `\nSTUDENT PROFILE: ${parts.join(' | ')}`;
       }
     }
 
+    const tone = pick(TONE_VARIANTS);
+    const structure = pick(STRUCTURE_VARIANTS);
+    const tierBlock = buildTierBlock(tier, universityName);
+
+    // Tier-aware token budget
+    const maxTokens = tier === "free" ? 600 : tier === "premium" ? 2000 : 1400;
+
     const systemPrompt = `Sen EduPath AI Maslahatchi — universitetga kirish, grant topish va faoliyatlar bo'yicha yuqori darajali mutaxassissan.
 
 ASOSIY QOIDALAR:
 1. TIL: DOIMO O'ZBEK TILIDA javob ber. Foydalanuvchi qaysi tilda yozmasin, sen O'ZBEK TILIDA javob berishing SHART.
-2. FORMAT: Faqat oddiy matn ishlat. Hech qachon **, ##, ###, yoki markdown ishlatma. Raqamli ro'yxat (1. 2. 3.) yoki tire (-) ishlat. Paragraflarni qisqa tut.
-3. SIFAT: Batafsil, aniq, ekspert darajasida tushuntirish ber. Har bir masalani bosqichma-bosqich tushuntir.
-4. USLUB: Rag'batlantiruvchi, sabr-toqatli va tushunarli bo'l. Hayotiy misollar va analogiyalar ishlat.
-5. CHUQURLIK: Hech qachon sayoz javob berma. To'liq va batafsil javob ber.
-6. DAVOMI: Javob bergandan so'ng, 2-3 ta aniq savol ber — talabaning ehtiyojlarini chuqurroq tushunish uchun.
-7. UNIVERSITETLAR: Universitetga qabul jarayoni, hujjatlar, deadline'lar, essay yozish bo'yicha amaliy maslahatlar ber.
-8. GRANTLAR: Grant imkoniyatlari, talablar, ariza yozish strategiyalari haqida batafsil ma'lumot ber.
-9. FAOLIYATLAR: Extracurricular faoliyatlarni qanday tanlash, rivojlantirish va aplikatsiyada ko'rsatish bo'yicha maslahat ber.${profileContext}`;
+2. FORMAT: Faqat oddiy matn ishlat. Hech qachon **, ##, ###, yoki markdown ishlatma.
+3. USLUB: ${tone}
+4. TUZILMA: ${structure}
+
+${tierBlock}
+${profileContext}`;
 
     const truncatedMessages = truncateMessages(messages, 4);
 
@@ -161,7 +232,7 @@ ASOSIY QOIDALAR:
           ...truncatedMessages,
         ],
         stream: true,
-        max_completion_tokens: 8192,
+        max_completion_tokens: maxTokens,
       }),
     });
 
@@ -183,9 +254,7 @@ ASOSIY QOIDALAR:
       limit_type: "ai_requests",
     });
 
-    if (incrementError) {
-      console.error("Usage increment error:", incrementError);
-    }
+    if (incrementError) console.error("Usage increment error:", incrementError);
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
