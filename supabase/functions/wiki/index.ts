@@ -49,12 +49,18 @@ async function search(query: string, lang: Lang) {
   }));
 }
 
+// Hard cap on article HTML size to keep edge-runtime memory usage safe.
+// Long articles (e.g. "Elon Musk") can balloon to >1MB and crash the worker.
+const MAX_HTML_BYTES = 350_000;
+
 // ─── Server-side HTML sanitizer ─────────────────────────────────────────────
 // Removes scripts/styles/iframes, edit links, references brackets, and
 // rewrites article-relative links so the client reader can intercept them.
-function sanitizeArticleHtml(html: string, lang: Lang): string {
+function sanitizeArticleHtml(html: string, _lang: Lang): string {
   let h = html;
-  // strip dangerous tags entirely
+  // strip HTML comments first (Wikipedia ships large NewPP report comments)
+  h = h.replace(/<!--[\s\S]*?-->/g, "");
+  // strip dangerous / heavy tags entirely
   h = h.replace(/<script[\s\S]*?<\/script>/gi, "");
   h = h.replace(/<style[\s\S]*?<\/style>/gi, "");
   h = h.replace(/<noscript[\s\S]*?<\/noscript>/gi, "");
@@ -77,6 +83,15 @@ function sanitizeArticleHtml(html: string, lang: Lang): string {
     /<a([^>]*)href="(https?:[^"]+)"([^>]*)>/gi,
     '<a$1href="$2"$3 target="_blank" rel="noopener noreferrer">',
   );
+
+  // Truncate very large bodies to keep response/serialization within edge limits.
+  // We cut at a tag boundary when possible to avoid leaving broken markup.
+  if (h.length > MAX_HTML_BYTES) {
+    const cut = h.lastIndexOf("</p>", MAX_HTML_BYTES);
+    const safeCut = cut > MAX_HTML_BYTES * 0.6 ? cut + 4 : MAX_HTML_BYTES;
+    h = h.slice(0, safeCut) +
+      '\n<p style="opacity:.6;font-style:italic">… (maqola qisqartirildi — to‘liq oʻqish uchun Wikipedia havolasini oching)</p>';
+  }
   return h;
 }
 
@@ -118,9 +133,9 @@ async function getPage(title: string, lang: Lang) {
     html: cleanHtml,
     sections:
       Array.isArray(pData?.parse?.sections)
-        ? pData.parse.sections.map((s: any) => ({
+        ? pData.parse.sections.slice(0, 60).map((s: any) => ({
             level: Number(s.toclevel) || 1,
-            line: String(s.line || "").replace(/<[^>]+>/g, ""),
+            line: String(s.line || "").replace(/<[^>]+>/g, "").slice(0, 200),
             anchor: s.anchor,
           }))
         : [],
