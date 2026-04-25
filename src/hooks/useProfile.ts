@@ -41,6 +41,7 @@ const profileUpdateSchema = z.object({
   has_tests: z.boolean().optional().nullable(),
   extracurriculars: z.array(z.string().max(200)).max(20, "Maximum 20 activities").optional().nullable(),
   onboarding_completed: z.boolean().optional().nullable(),
+  goal_university_ids: z.array(z.string().uuid()).max(3, "Maximum 3 goal universities").optional().nullable(),
 }).strict();
 
 export function useProfile() {
