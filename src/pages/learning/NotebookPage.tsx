@@ -307,10 +307,6 @@ export default function NotebookPage() {
                 className="flex flex-col md:flex-row md:items-end md:justify-between gap-6"
               >
                 <div className="max-w-xl">
-                  <div className="inline-flex items-center gap-2 h-7 px-3 rounded-full bg-card/70 border border-border/60 backdrop-blur-sm text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-4">
-                    <PenTool className="h-3.5 w-3.5 text-amber-500" />
-                    AI bilan yozish
-                  </div>
                   <h1 className="text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05] mb-3">
                     Insho
                   </h1>
