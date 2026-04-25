@@ -314,15 +314,32 @@ function FlashcardReview({
   // point, NOT the video game). Cached per-session.
   const partOfSpeech =
     "part_of_speech" in currentWord ? (currentWord.part_of_speech as string) : null;
+
+  // AI image generation is gated by source:
+  //   - Admin-curated sets (`VocabWord` — has `set_id`)  → allow generation.
+  //   - User-added words   (`UserVocabWord` — has `user_id`) → cache & wiki
+  //     only. Cached AI images created by an admin set ARE still served (free).
+  const isAdminSetWord = "set_id" in currentWord;
+
   const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
     term: wordText,
     partOfSpeech,
     definition,
     example,
+    allowAiGeneration: isAdminSetWord,
   });
+
+  // Emoji fallback — only used when the image slot is empty AND the backend
+  // is done resolving. We never show an emoji for clearly unrelated words;
+  // if no keyword matches, the slot stays text-only.
+  const fallbackEmoji = !imageUrl && !imageLoading
+    ? resolveFlashcardEmoji({ term: wordText, definition, example, partOfSpeech })
+    : null;
 
   // Prefetch the next 2 cards' images in the background so they're already
   // cached by the time the user advances. Idempotent and cache-aware.
+  // Carries the same allowAiGeneration flag so admin-set prefetches can
+  // generate, but user-word prefetches stay cache/wiki-only.
   useEffect(() => {
     for (let i = 1; i <= 2; i++) {
       const next = words[index + i];
@@ -333,6 +350,7 @@ function FlashcardReview({
           "part_of_speech" in next ? (next.part_of_speech as string) : null,
         definition: next.definition || "",
         example: "example_sentence" in next ? next.example_sentence : null,
+        allowAiGeneration: "set_id" in next,
       });
     }
   }, [index, words]);
