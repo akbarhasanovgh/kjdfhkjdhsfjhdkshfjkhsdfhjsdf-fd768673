@@ -1003,7 +1003,7 @@ export default function HomePage() {
               Uyga xush kelibsiz
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground mb-6">
-              Maqsadli universitetlar, kunlik vazifalar va o'rganish progressini
+              Maqsadimdagi universitetlar, kunlik vazifalar va o'rganish progressini
               bir joyda boshqarish uchun tizimga kiring.
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
