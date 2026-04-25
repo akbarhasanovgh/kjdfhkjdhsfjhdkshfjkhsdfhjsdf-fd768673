@@ -436,13 +436,13 @@ function ProductivityPanel() {
                 <div className="flex gap-1 shrink-0">
                   {days.map((d) => {
                     const dStr = format(d, "yyyy-MM-dd");
-                    const isDone = logs.some((l) => l.habit_id === h.id && l.completed_date === dStr);
+                    const isDone = logs.some((l) => l.habit_id === h.id && l.completed_at === dStr);
                     const today = isToday(d);
                     return (
                       <button
                         key={dStr}
                         type="button"
-                        onClick={() => today && toggleLog.mutate({ habitId: h.id, date: dStr, currentlyCompleted: isDone })}
+                        onClick={() => today && toggleLog.mutate({ habitId: h.id, date: d })}
                         disabled={!today}
                         title={format(d, "EEE")}
                         className={cn(
