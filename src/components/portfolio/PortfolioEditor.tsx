@@ -4,10 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import {
-  Plus, Trash2, Eye, Copy, Upload, Loader2, Image as ImageIcon, Sparkles,
-  User, Briefcase, Award, GraduationCap, Code2, Check, Globe, Share2,
+  Plus, Trash2, Eye, Copy, Upload, Loader2, Image as ImageIcon,
+  User, Briefcase, Award, GraduationCap, Code2, Check, Globe, Share2, ExternalLink,
 } from "lucide-react";
 import {
   Portfolio, PortfolioProject,
@@ -25,14 +24,16 @@ import { getPublicUrl } from "@/lib/publicUrl";
 const FREE_UPLOAD_LIMIT = 3;
 
 const TABS = [
-  { id: "basics", label: "Asosiy", icon: User },
-  { id: "projects", label: "Loyihalar", icon: Briefcase },
-  { id: "achievements", label: "Yutuqlar", icon: Award },
-  { id: "education", label: "Ta'lim", icon: GraduationCap },
-  { id: "skills", label: "Ko'nikmalar", icon: Code2 },
+  { id: "basics", label: "Profile", icon: User },
+  { id: "projects", label: "Projects", icon: Briefcase },
+  { id: "achievements", label: "Awards", icon: Award },
+  { id: "education", label: "Education", icon: GraduationCap },
+  { id: "skills", label: "Skills", icon: Code2 },
 ] as const;
 
 type TabId = typeof TABS[number]["id"];
+
+const FONT_STACK = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif";
 
 export function PortfolioEditor() {
   const { user } = useAuth();
@@ -75,206 +76,198 @@ export function PortfolioEditor() {
 
   if (isLoading) {
     return (
-      <div className="relative min-h-[60vh] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Ambient background */}
-      <div className="pointer-events-none absolute -top-40 -left-40 w-[480px] h-[480px] rounded-full bg-primary/10 blur-[120px]" />
-      <div className="pointer-events-none absolute top-1/3 -right-40 w-[420px] h-[420px] rounded-full bg-violet-500/10 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 left-1/4 w-[380px] h-[380px] rounded-full bg-rose-500/5 blur-[120px]" />
-      <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle,hsl(var(--foreground)/0.05)_1px,transparent_1px)] [background-size:28px_28px] opacity-40" />
-
-      <div className="container max-w-5xl mx-auto py-8 px-4 space-y-6 relative">
-        {/* HERO HEADER */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
+    <div
+      className="min-h-screen bg-background text-foreground antialiased"
+      style={{ fontFamily: FONT_STACK }}
+    >
+      <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
+        {/* HEADER */}
+        <motion.header
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-[2rem] border border-border/60 bg-background/70 backdrop-blur-xl p-6 md:p-8"
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-10 border-b border-border/60"
         >
-          <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full bg-primary/10 blur-3xl" />
-          <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="inline-flex w-12 h-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-violet-500/10 ring-1 ring-primary/20 shrink-0">
-                <Sparkles className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-primary font-bold">EduPath Portfolio</p>
-                <h1
-                  className="text-3xl md:text-4xl font-black tracking-tight mt-1 leading-none"
-                  style={{ fontFamily: "Space Grotesk, sans-serif" }}
-                >
-                  Portfolio Builder
-                </h1>
-                <p className="text-sm text-muted-foreground mt-2 max-w-md">
-                  Universitetlarga ko'rsatish uchun chiroyli portfolio yarating va dunyo bilan ulashing.
-                </p>
-              </div>
-            </div>
-            {portfolio?.id && publishedUrl && (
-              <div className="flex flex-wrap gap-2 shrink-0">
-                <Button variant="outline" size="sm" onClick={handleCopy} className="rounded-full gap-1.5 backdrop-blur">
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} Link
-                </Button>
-                <Button asChild variant="outline" size="sm" className="rounded-full gap-1.5 backdrop-blur">
-                  <a href={publishedUrl} target="_blank" rel="noopener noreferrer">
-                    <Eye className="w-3.5 h-3.5" /> Ko'rish
-                  </a>
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={async () => {
-                    if (navigator.share) {
-                      try { await navigator.share({ url: publishedUrl, title: "Mening portfoliom" }); return; } catch {}
-                    }
-                    handleCopy();
-                  }}
-                  className="rounded-full gap-1.5 bg-gradient-to-r from-primary to-violet-500 text-primary-foreground shadow-lg shadow-primary/25"
-                >
-                  <Share2 className="w-3.5 h-3.5" /> Ulashish
-                </Button>
-              </div>
-            )}
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
+              EduPath
+            </p>
+            <h1 className="text-3xl md:text-4xl font-semibold tracking-[-0.025em] mt-1.5">
+              Portfolio
+            </h1>
+            <p className="text-[14px] text-muted-foreground mt-2 max-w-md">
+              Universitetlarga ko'rsatish uchun professional sahifa.
+            </p>
           </div>
-        </motion.div>
+          {portfolio?.id && publishedUrl && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full border border-border/70 bg-background text-[12.5px] font-medium text-foreground/90 hover:border-foreground/40 hover:bg-secondary/50 transition-all"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? "Nusxalandi" : "Link"}
+              </button>
+              <a
+                href={publishedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full border border-border/70 bg-background text-[12.5px] font-medium text-foreground/90 hover:border-foreground/40 hover:bg-secondary/50 transition-all"
+              >
+                <Eye className="w-3.5 h-3.5" /> Ko'rish
+              </a>
+              <button
+                onClick={async () => {
+                  if (navigator.share) {
+                    try { await navigator.share({ url: publishedUrl, title: "Mening portfoliom" }); return; } catch {}
+                  }
+                  handleCopy();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-foreground text-background text-[12.5px] font-medium hover:bg-foreground/85 transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5" /> Ulashish
+              </button>
+            </div>
+          )}
+        </motion.header>
 
         {/* PUBLISH STATUS */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.05 }}
-          className={`relative overflow-hidden rounded-2xl border backdrop-blur-md p-5 transition-all ${
-            form.is_published
-              ? "border-emerald-500/30 bg-emerald-500/5"
-              : "border-border/60 bg-background/60"
-          }`}
+          transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-6 flex items-center justify-between gap-4 px-5 py-4 rounded-2xl border border-border/60 bg-background"
         >
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3 min-w-0">
-              <div className={`inline-flex w-10 h-10 items-center justify-center rounded-xl ring-1 shrink-0 ${
-                form.is_published
-                  ? "bg-emerald-500/15 ring-emerald-500/30 text-emerald-600"
-                  : "bg-muted/60 ring-border text-muted-foreground"
-              }`}>
-                <Globe className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="font-bold text-sm tracking-tight">
-                  {form.is_published ? "Portfolio nashr qilingan" : "Portfolio yashirin"}
-                </div>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {form.is_published
-                    ? `Hamma ko'ra oladi · edupath.uz/p/${portfolio?.username}`
-                    : "Faqat siz ko'rasiz. Yoqing va ulashing."}
-                </p>
-              </div>
+          <div className="flex items-center gap-3 min-w-0">
+            <span className={`relative flex w-2 h-2 shrink-0 ${form.is_published ? "" : ""}`}>
+              {form.is_published && (
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-50 animate-ping" />
+              )}
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${form.is_published ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[14px] font-medium tracking-tight">
+                {form.is_published ? "Nashr qilingan" : "Yashirin"}
+              </p>
+              <p className="text-[12px] text-muted-foreground truncate">
+                {form.is_published && portfolio?.username
+                  ? `edupath.uz/p/${portfolio.username}`
+                  : "Faqat siz ko'rasiz"}
+              </p>
             </div>
-            <Switch
-              checked={!!form.is_published}
-              onCheckedChange={(v) => { handleField("is_published", v); save({ is_published: v }); }}
-              disabled={!portfolio?.id}
-            />
           </div>
+          <Switch
+            checked={!!form.is_published}
+            onCheckedChange={(v) => { handleField("is_published", v); save({ is_published: v }); }}
+            disabled={!portfolio?.id}
+          />
         </motion.div>
 
-        {/* SEGMENTED TABS */}
-        <div className="flex gap-1.5 p-1.5 rounded-2xl border border-border/60 bg-background/60 backdrop-blur-md overflow-x-auto">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const isActive = tab === t.id;
-            const isDisabled = t.id !== "basics" && !portfolio?.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => !isDisabled && setTab(t.id)}
-                disabled={isDisabled}
-                className={`relative flex items-center gap-2 px-3.5 md:px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
-                  isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                } ${isDisabled ? "opacity-40 cursor-not-allowed" : ""}`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="portfolio-tab-active"
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary to-violet-500 shadow-md shadow-primary/25"
-                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                  />
-                )}
-                <Icon className="w-4 h-4 relative z-10" />
-                <span className="relative z-10">{t.label}</span>
-              </button>
-            );
-          })}
+        {/* TABS */}
+        <div className="mt-10 -mx-1 px-1 overflow-x-auto">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full border border-border/60 bg-secondary/40 backdrop-blur">
+            {TABS.map((t) => {
+              const Icon = t.icon;
+              const isActive = tab === t.id;
+              const isDisabled = t.id !== "basics" && !portfolio?.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => !isDisabled && setTab(t.id)}
+                  disabled={isDisabled}
+                  className={`relative inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
+                  } ${isDisabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="portfolio-tab-pill"
+                      className="absolute inset-0 rounded-full bg-background shadow-sm border border-border/70"
+                      transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                    />
+                  )}
+                  <Icon className="w-3.5 h-3.5 relative z-10" />
+                  <span className="relative z-10">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* CONTENT */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="space-y-4"
-          >
-            {tab === "basics" && (
-              <BasicsTab
-                form={form}
-                handleField={handleField}
-                save={save}
-                isPending={upsert.isPending}
-                isPremium={isPremium}
-              />
-            )}
-            {tab === "projects" && (portfolio?.id ? <ProjectsSection portfolioId={portfolio.id} isPremium={isPremium} /> : <EmptyHint />)}
-            {tab === "achievements" && (portfolio?.id ? <AchievementsSection portfolioId={portfolio.id} /> : <EmptyHint />)}
-            {tab === "education" && (portfolio?.id ? <EducationSection portfolioId={portfolio.id} /> : <EmptyHint />)}
-            {tab === "skills" && (portfolio?.id ? <SkillsSection portfolioId={portfolio.id} /> : <EmptyHint />)}
-          </motion.div>
-        </AnimatePresence>
+        <div className="mt-10">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {tab === "basics" && (
+                <BasicsTab
+                  form={form}
+                  handleField={handleField}
+                  save={save}
+                  isPending={upsert.isPending}
+                  isPremium={isPremium}
+                />
+              )}
+              {tab === "projects" && (portfolio?.id ? <ProjectsSection portfolioId={portfolio.id} isPremium={isPremium} /> : <EmptyHint />)}
+              {tab === "achievements" && (portfolio?.id ? <AchievementsSection portfolioId={portfolio.id} /> : <EmptyHint />)}
+              {tab === "education" && (portfolio?.id ? <EducationSection portfolioId={portfolio.id} /> : <EmptyHint />)}
+              {tab === "skills" && (portfolio?.id ? <SkillsSection portfolioId={portfolio.id} /> : <EmptyHint />)}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ─────────── Glass Section primitive ─────────── */
-function GlassSection({ title, icon: Icon, children, accent = "primary" }: {
-  title: string; icon: any; children: React.ReactNode; accent?: "primary" | "violet" | "rose" | "amber";
-}) {
-  const tones = {
-    primary: "from-primary/15 to-primary/5 ring-primary/20 text-primary",
-    violet: "from-violet-500/15 to-violet-500/5 ring-violet-500/20 text-violet-500",
-    rose: "from-rose-500/15 to-rose-500/5 ring-rose-500/20 text-rose-500",
-    amber: "from-amber-500/15 to-amber-500/5 ring-amber-500/20 text-amber-600",
-  };
+/* ─────────── primitives ─────────── */
+
+function Group({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border/60 bg-background/60 backdrop-blur-md overflow-hidden">
-      <header className="flex items-center gap-3 px-5 md:px-6 py-4 border-b border-border/50">
-        <div className={`inline-flex w-9 h-9 items-center justify-center rounded-xl bg-gradient-to-br ring-1 ${tones[accent]}`}>
-          <Icon className="w-4.5 h-4.5" />
+    <section className="py-8 first:pt-0 border-b border-border/60 last:border-b-0">
+      <div className="grid md:grid-cols-[200px_1fr] gap-6 md:gap-10">
+        <div>
+          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
+          {description && (
+            <p className="text-[12.5px] text-muted-foreground mt-1 leading-relaxed">{description}</p>
+          )}
         </div>
-        <h2 className="font-black tracking-tight text-base uppercase" style={{ fontFamily: "Space Grotesk" }}>
-          {title}
-        </h2>
-      </header>
-      <div className="p-5 md:p-6 space-y-4">{children}</div>
+        <div className="space-y-4">{children}</div>
+      </div>
     </section>
   );
 }
 
-function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
+function Field({ label, hint, children, optional }: { label: string; hint?: string; children: React.ReactNode; optional?: boolean }) {
   return (
-    <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
-      {children}{required && <span className="text-rose-500 ml-0.5">*</span>}
-    </Label>
+    <div>
+      <Label className="text-[12px] font-medium text-foreground/80 flex items-baseline gap-2">
+        {label}
+        {optional && <span className="text-[10.5px] text-muted-foreground font-normal">Ixtiyoriy</span>}
+      </Label>
+      <div className="mt-1.5">{children}</div>
+      {hint && <p className="text-[11.5px] text-muted-foreground mt-1.5">{hint}</p>}
+    </div>
   );
 }
 
-/* ─────────── BASICS TAB ─────────── */
+const inputClasses = "h-10 rounded-xl border-border/70 bg-background text-[14px] focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:ring-offset-0 focus-visible:border-foreground/40";
+const textareaClasses = "rounded-xl border-border/70 bg-background text-[14px] resize-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:ring-offset-0 focus-visible:border-foreground/40";
+
+/* ─────────── BASICS ─────────── */
+
 function BasicsTab({ form, handleField, save, isPending, isPremium }: {
   form: Partial<Portfolio>;
   handleField: (k: keyof Portfolio, v: any) => void;
@@ -283,72 +276,75 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
   isPremium: boolean;
 }) {
   return (
-    <div className="space-y-4">
-      <GlassSection title="Identifikatsiya" icon={User} accent="primary">
-        <div>
-          <FieldLabel required>Username</FieldLabel>
-          <div className="flex items-center gap-2 mt-1.5 rounded-xl border border-border/60 bg-background/60 backdrop-blur focus-within:border-primary/50 transition-colors">
-            <span className="text-sm text-muted-foreground pl-3 select-none">edupath.uz/p/</span>
+    <div className="rounded-3xl border border-border/60 bg-background px-6 md:px-10 divide-y divide-border/60">
+      <Group title="Identity" description="Ommaviy username va asosiy ismingiz.">
+        <Field label="Username" hint="3-30 belgi: kichik harf, raqam, dash">
+          <div className={`flex items-center ${inputClasses} px-3 focus-within:border-foreground/40 focus-within:ring-1 focus-within:ring-foreground/30`}>
+            <span className="text-[13px] text-muted-foreground select-none">edupath.uz/p/</span>
             <Input
               value={form.username || ""}
               onChange={(e) => handleField("username", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
               placeholder="aziz-karimov"
               maxLength={30}
-              className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-0"
+              className="border-0 bg-transparent h-9 px-1 focus-visible:ring-0 focus-visible:ring-offset-0 text-[14px]"
             />
           </div>
-          <p className="text-xs text-muted-foreground mt-1.5">3-30 belgi: kichik harf, raqam, dash</p>
-        </div>
-        <div>
-          <FieldLabel required>To'liq ism</FieldLabel>
-          <Input className="mt-1.5 rounded-xl bg-background/60 backdrop-blur" value={form.display_name || ""} onChange={(e) => handleField("display_name", e.target.value)} placeholder="Aziz Karimov" maxLength={100} />
-        </div>
-        <div>
-          <FieldLabel>Headline (kasbiy mavqe)</FieldLabel>
-          <Input className="mt-1.5 rounded-xl bg-background/60 backdrop-blur" value={form.headline || ""} onChange={(e) => handleField("headline", e.target.value)} placeholder="Future Computer Scientist · SAT 1480" maxLength={120} />
-        </div>
-        <div>
-          <FieldLabel>Bio</FieldLabel>
-          <Textarea className="mt-1.5 rounded-xl bg-background/60 backdrop-blur resize-none" value={form.bio || ""} onChange={(e) => handleField("bio", e.target.value)} placeholder="O'zingiz haqida qisqacha..." rows={4} maxLength={500} />
-          <p className="text-xs text-muted-foreground mt-1 text-right">{(form.bio || "").length}/500</p>
-        </div>
+        </Field>
+        <Field label="Full name">
+          <Input className={inputClasses} value={form.display_name || ""} onChange={(e) => handleField("display_name", e.target.value)} placeholder="Aziz Karimov" maxLength={100} />
+        </Field>
+        <Field label="Headline" optional hint="Bir qatorda kim ekanligingiz">
+          <Input className={inputClasses} value={form.headline || ""} onChange={(e) => handleField("headline", e.target.value)} placeholder="Future Computer Scientist · SAT 1480" maxLength={120} />
+        </Field>
+        <Field label="Bio" optional>
+          <Textarea className={textareaClasses} value={form.bio || ""} onChange={(e) => handleField("bio", e.target.value)} placeholder="O'zingiz haqida..." rows={4} maxLength={500} />
+          <p className="text-[11px] text-muted-foreground mt-1 text-right tabular-nums">{(form.bio || "").length}/500</p>
+        </Field>
+      </Group>
+
+      <Group title="Details" description="Joylashuv, bitirish yili va yo'nalish.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <FieldLabel>Joylashuv</FieldLabel>
-            <Input className="mt-1.5 rounded-xl bg-background/60 backdrop-blur" value={form.location || ""} onChange={(e) => handleField("location", e.target.value)} placeholder="Toshkent, O'zbekiston" />
-          </div>
-          <div>
-            <FieldLabel>Bitirish yili</FieldLabel>
-            <Input className="mt-1.5 rounded-xl bg-background/60 backdrop-blur" type="number" value={form.graduation_year || ""} onChange={(e) => handleField("graduation_year", parseInt(e.target.value) || null)} placeholder="2026" />
-          </div>
+          <Field label="Location" optional>
+            <Input className={inputClasses} value={form.location || ""} onChange={(e) => handleField("location", e.target.value)} placeholder="Toshkent, O'zbekiston" />
+          </Field>
+          <Field label="Class of" optional>
+            <Input className={inputClasses} type="number" value={form.graduation_year || ""} onChange={(e) => handleField("graduation_year", parseInt(e.target.value) || null)} placeholder="2026" />
+          </Field>
         </div>
-        <div>
-          <FieldLabel>Maqsad mutaxassislik</FieldLabel>
-          <Input className="mt-1.5 rounded-xl bg-background/60 backdrop-blur" value={form.intended_major || ""} onChange={(e) => handleField("intended_major", e.target.value)} placeholder="Computer Science" />
-        </div>
-      </GlassSection>
+        <Field label="Intended major" optional>
+          <Input className={inputClasses} value={form.intended_major || ""} onChange={(e) => handleField("intended_major", e.target.value)} placeholder="Computer Science" />
+        </Field>
+      </Group>
 
-      <GlassSection title="Test natijalari" icon={Sparkles} accent="violet">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <ScoreInput label="SAT" value={form.sat_score} onChange={(v) => handleField("sat_score", v)} placeholder="1480" />
-          <ScoreInput label="IELTS" value={form.ielts_score} onChange={(v) => handleField("ielts_score", v)} placeholder="7.5" step="0.5" parser={parseFloat} />
-          <ScoreInput label="TOEFL" value={form.toefl_score} onChange={(v) => handleField("toefl_score", v)} placeholder="105" />
+      <Group title="Test scores" description="SAT, IELTS, TOEFL natijalari.">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <ScoreInput label="SAT" max="1600" value={form.sat_score} onChange={(v) => handleField("sat_score", v)} placeholder="1480" />
+          <ScoreInput label="IELTS" max="9.0" value={form.ielts_score} onChange={(v) => handleField("ielts_score", v)} placeholder="7.5" step="0.5" parser={parseFloat} />
+          <ScoreInput label="TOEFL" max="120" value={form.toefl_score} onChange={(v) => handleField("toefl_score", v)} placeholder="105" />
         </div>
-      </GlassSection>
+      </Group>
 
-      <GlassSection title="Aloqa va linklar" icon={Globe} accent="rose">
+      <Group title="Contact" description="Aloqa kanallari va ijtimoiy linklar.">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <LinkField label="Email (ochiq)" value={form.email_public || ""} onChange={(v) => handleField("email_public", v)} placeholder="aziz@example.com" />
-          <LinkField label="LinkedIn" value={form.linkedin_url || ""} onChange={(v) => handleField("linkedin_url", v)} placeholder="https://linkedin.com/in/..." />
-          <LinkField label="GitHub" value={form.github_url || ""} onChange={(v) => handleField("github_url", v)} placeholder="https://github.com/..." />
-          <LinkField label="Telegram" value={form.telegram_url || ""} onChange={(v) => handleField("telegram_url", v)} placeholder="https://t.me/..." />
-          <div className="sm:col-span-2">
-            <LinkField label="Veb-sayt" value={form.website_url || ""} onChange={(v) => handleField("website_url", v)} placeholder="https://yoursite.com" />
-          </div>
+          <Field label="Email" optional>
+            <Input className={inputClasses} value={form.email_public || ""} onChange={(e) => handleField("email_public", e.target.value)} placeholder="aziz@example.com" />
+          </Field>
+          <Field label="LinkedIn" optional>
+            <Input className={inputClasses} value={form.linkedin_url || ""} onChange={(e) => handleField("linkedin_url", e.target.value)} placeholder="https://linkedin.com/in/..." />
+          </Field>
+          <Field label="GitHub" optional>
+            <Input className={inputClasses} value={form.github_url || ""} onChange={(e) => handleField("github_url", e.target.value)} placeholder="https://github.com/..." />
+          </Field>
+          <Field label="Telegram" optional>
+            <Input className={inputClasses} value={form.telegram_url || ""} onChange={(e) => handleField("telegram_url", e.target.value)} placeholder="https://t.me/..." />
+          </Field>
         </div>
-      </GlassSection>
+        <Field label="Website" optional>
+          <Input className={inputClasses} value={form.website_url || ""} onChange={(e) => handleField("website_url", e.target.value)} placeholder="https://yoursite.com" />
+        </Field>
+      </Group>
 
-      <GlassSection title="Rasmlar" icon={ImageIcon} accent="amber">
+      <Group title="Photos" description="Avatar va cover image.">
         <ImageUploadField
           label="Avatar"
           value={form.avatar_url || ""}
@@ -363,59 +359,49 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
           currentUploads={countOwnUploads(form)}
           isPremium={isPremium}
         />
-      </GlassSection>
+      </Group>
 
-      <Button
-        onClick={save}
-        disabled={isPending}
-        size="lg"
-        className="w-full rounded-2xl bg-gradient-to-r from-primary to-violet-500 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-shadow"
-      >
-        {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />}
-        Saqlash
-      </Button>
+      <div className="py-8 flex items-center justify-end gap-3">
+        <p className="text-[12px] text-muted-foreground mr-auto">O'zgarishlar saqlanmaguncha amalga oshmaydi.</p>
+        <Button
+          onClick={save}
+          disabled={isPending}
+          className="rounded-full bg-foreground text-background hover:bg-foreground/85 px-5 h-9 text-[13px] font-medium"
+        >
+          {isPending ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : null}
+          Saqlash
+        </Button>
+      </div>
     </div>
   );
 }
 
-function ScoreInput({ label, value, onChange, placeholder, step, parser = parseInt }: {
-  label: string; value: any; onChange: (v: number | null) => void; placeholder: string; step?: string; parser?: (s: string) => number;
+function ScoreInput({ label, max, value, onChange, placeholder, step, parser = parseInt }: {
+  label: string; max: string; value: any; onChange: (v: number | null) => void; placeholder: string; step?: string; parser?: (s: string) => number;
 }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-background/60 backdrop-blur p-3">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-bold mb-1.5">{label}</p>
+    <div className="rounded-2xl border border-border/60 bg-background px-4 py-3.5">
+      <div className="flex items-baseline justify-between mb-1.5">
+        <p className="text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">{label}</p>
+        <p className="text-[10.5px] text-muted-foreground tabular-nums">/ {max}</p>
+      </div>
       <Input
         type="number"
         step={step}
         value={value || ""}
         onChange={(e) => onChange(parser(e.target.value) || null)}
         placeholder={placeholder}
-        className="border-0 bg-transparent text-2xl font-black p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
-        style={{ fontFamily: "Space Grotesk" }}
+        className="border-0 bg-transparent text-2xl font-semibold tracking-tight tabular-nums p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
       />
-    </div>
-  );
-}
-
-function LinkField({ label, value, onChange, placeholder }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder: string;
-}) {
-  return (
-    <div>
-      <FieldLabel>{label}</FieldLabel>
-      <Input className="mt-1.5 rounded-xl bg-background/60 backdrop-blur" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </div>
   );
 }
 
 function EmptyHint() {
   return (
-    <div className="rounded-2xl border border-dashed border-border/60 bg-background/40 backdrop-blur-md p-10 text-center">
-      <div className="inline-flex w-12 h-12 items-center justify-center rounded-2xl bg-muted/60 mb-4">
-        <Sparkles className="w-5 h-5 text-muted-foreground" />
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Avval <span className="font-bold text-foreground">"Asosiy"</span> bo'limini to'ldiring va saqlang. Shundan keyin bu bo'lim ochiladi.
+    <div className="rounded-2xl border border-dashed border-border/60 bg-background p-12 text-center">
+      <p className="text-[13px] text-muted-foreground">
+        Avval <span className="font-medium text-foreground">Profile</span> bo'limini to'ldiring va saqlang.
       </p>
     </div>
   );
@@ -455,18 +441,16 @@ function ImageUploadField({ label, value, onChange, currentUploads, isPremium }:
   };
 
   return (
-    <div className="rounded-xl border border-border/60 bg-background/60 backdrop-blur p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <FieldLabel>{label}</FieldLabel>
+    <div>
+      <div className="flex items-baseline justify-between mb-1.5">
+        <Label className="text-[12px] font-medium text-foreground/80">{label}</Label>
         {!isPremium && (
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded-full bg-muted/60">
-            {currentUploads}/{FREE_UPLOAD_LIMIT}
-          </span>
+          <span className="text-[10.5px] text-muted-foreground tabular-nums">{currentUploads}/{FREE_UPLOAD_LIMIT}</span>
         )}
       </div>
       <div className="flex gap-2">
-        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://... yoki yuklang" className="rounded-lg bg-background/80" />
-        <Button asChild variant="outline" disabled={uploading} className="shrink-0 rounded-lg">
+        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://… yoki yuklang" className={inputClasses} />
+        <Button asChild variant="outline" disabled={uploading} className="shrink-0 h-10 rounded-xl border-border/70">
           <label className="cursor-pointer">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
@@ -474,13 +458,14 @@ function ImageUploadField({ label, value, onChange, currentUploads, isPremium }:
         </Button>
       </div>
       {value && (
-        <img src={value} alt={label} className="w-full max-h-48 object-cover rounded-lg border border-border/60" />
+        <img src={value} alt={label} className="w-full max-h-44 object-cover rounded-xl border border-border/60 mt-3" />
       )}
     </div>
   );
 }
 
 /* ─────────── PROJECTS ─────────── */
+
 function ProjectsSection({ portfolioId, isPremium }: { portfolioId: string; isPremium: boolean }) {
   const { data: items = [] } = usePortfolioProjects(portfolioId);
   const create = Projects.useCreate();
@@ -498,10 +483,8 @@ function ProjectsSection({ portfolioId, isPremium }: { portfolioId: string; isPr
   };
 
   return (
-    <GlassSection title="Loyihalar" icon={Briefcase} accent="primary">
-      <Button onClick={add} className="w-full rounded-xl bg-gradient-to-r from-primary to-violet-500 text-primary-foreground shadow-lg shadow-primary/20">
-        <Plus className="w-4 h-4 mr-2" /> Loyiha qo'shish
-      </Button>
+    <div className="space-y-4">
+      <ListHeader title="Projects" count={items.length} onAdd={add} addLabel="Loyiha qo'shish" />
       <div className="space-y-3">
         {items.map((item) => (
           <ProjectCard
@@ -514,11 +497,9 @@ function ProjectsSection({ portfolioId, isPremium }: { portfolioId: string; isPr
             uploadCount={items.filter(i => i.image_url?.includes("portfolio-media")).length}
           />
         ))}
-        {items.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground py-6">Hali loyiha yo'q</p>
-        )}
+        {items.length === 0 && <EmptyState text="Hali loyiha yo'q" />}
       </div>
-    </GlassSection>
+    </div>
   );
 }
 
@@ -543,26 +524,26 @@ function ProjectCard({ item, onUpdate, onDelete, userId, isPremium, uploadCount 
   };
 
   return (
-    <div className="rounded-xl border border-border/60 bg-background/80 backdrop-blur p-4 space-y-3 hover:border-primary/40 transition-colors">
+    <div className="rounded-2xl border border-border/60 bg-background p-5 space-y-3">
       <div className="flex justify-between items-start gap-2">
-        <Input value={local.title} onChange={(e) => setLocal({ ...local, title: e.target.value })} onBlur={() => onUpdate({ title: local.title })} placeholder="Loyiha nomi" className="font-bold rounded-lg" />
-        <Button variant="ghost" size="icon" onClick={onDelete} className="shrink-0 hover:bg-rose-500/10 hover:text-rose-500">
+        <Input value={local.title} onChange={(e) => setLocal({ ...local, title: e.target.value })} onBlur={() => onUpdate({ title: local.title })} placeholder="Loyiha nomi" className={`${inputClasses} font-semibold`} />
+        <Button variant="ghost" size="icon" onClick={onDelete} className="shrink-0 h-9 w-9 rounded-full hover:bg-rose-500/10 hover:text-rose-500">
           <Trash2 className="w-4 h-4" />
         </Button>
       </div>
-      <Textarea value={local.description} onChange={(e) => setLocal({ ...local, description: e.target.value })} onBlur={() => onUpdate({ description: local.description })} placeholder="Loyiha tavsifi..." rows={3} maxLength={1000} className="rounded-lg resize-none" />
+      <Textarea value={local.description} onChange={(e) => setLocal({ ...local, description: e.target.value })} onBlur={() => onUpdate({ description: local.description })} placeholder="Loyiha tavsifi…" rows={3} maxLength={1000} className={textareaClasses} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <Input value={local.role} onChange={(e) => setLocal({ ...local, role: e.target.value })} onBlur={() => onUpdate({ role: local.role })} placeholder="Rol (Founder, Lead, ...)" className="rounded-lg" />
-        <Input value={local.impact_metrics} onChange={(e) => setLocal({ ...local, impact_metrics: e.target.value })} onBlur={() => onUpdate({ impact_metrics: local.impact_metrics })} placeholder="Natija (500+ users, $10K)" className="rounded-lg" />
+        <Input value={local.role} onChange={(e) => setLocal({ ...local, role: e.target.value })} onBlur={() => onUpdate({ role: local.role })} placeholder="Rol (Founder, Lead…)" className={inputClasses} />
+        <Input value={local.impact_metrics} onChange={(e) => setLocal({ ...local, impact_metrics: e.target.value })} onBlur={() => onUpdate({ impact_metrics: local.impact_metrics })} placeholder="Natija (500+ users, $10K)" className={inputClasses} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <Input value={local.project_url || ""} onChange={(e) => setLocal({ ...local, project_url: e.target.value })} onBlur={() => onUpdate({ project_url: local.project_url })} placeholder="Sayt URL" className="rounded-lg" />
-        <Input value={local.github_url || ""} onChange={(e) => setLocal({ ...local, github_url: e.target.value })} onBlur={() => onUpdate({ github_url: local.github_url })} placeholder="GitHub URL" className="rounded-lg" />
+        <Input value={local.project_url || ""} onChange={(e) => setLocal({ ...local, project_url: e.target.value })} onBlur={() => onUpdate({ project_url: local.project_url })} placeholder="Sayt URL" className={inputClasses} />
+        <Input value={local.github_url || ""} onChange={(e) => setLocal({ ...local, github_url: e.target.value })} onBlur={() => onUpdate({ github_url: local.github_url })} placeholder="GitHub URL" className={inputClasses} />
       </div>
-      <Input value={local.tags.join(", ")} onChange={(e) => setLocal({ ...local, tags: e.target.value.split(",").map(t => t.trim()).filter(Boolean) })} onBlur={() => onUpdate({ tags: local.tags })} placeholder="Teglar (React, AI, Mobile)" className="rounded-lg" />
+      <Input value={local.tags.join(", ")} onChange={(e) => setLocal({ ...local, tags: e.target.value.split(",").map(t => t.trim()).filter(Boolean) })} onBlur={() => onUpdate({ tags: local.tags })} placeholder="Teglar (React, AI, Mobile)" className={inputClasses} />
       <div className="flex gap-2">
-        <Input value={local.image_url || ""} onChange={(e) => setLocal({ ...local, image_url: e.target.value })} onBlur={() => onUpdate({ image_url: local.image_url })} placeholder="Rasm URL yoki yuklang" className="rounded-lg" />
-        <Button asChild variant="outline" disabled={uploading} className="shrink-0 rounded-lg">
+        <Input value={local.image_url || ""} onChange={(e) => setLocal({ ...local, image_url: e.target.value })} onBlur={() => onUpdate({ image_url: local.image_url })} placeholder="Rasm URL yoki yuklang" className={inputClasses} />
+        <Button asChild variant="outline" disabled={uploading} className="shrink-0 h-10 rounded-xl border-border/70">
           <label className="cursor-pointer">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
             <input type="file" accept="image/*" className="hidden" onChange={handleUpload} disabled={uploading} />
@@ -570,18 +551,14 @@ function ProjectCard({ item, onUpdate, onDelete, userId, isPremium, uploadCount 
         </Button>
       </div>
       {local.image_url && (
-        <img src={local.image_url} alt={local.title} className="w-full max-h-40 object-cover rounded-lg border border-border/60" />
-      )}
-      {local.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {local.tags.map((t) => <Badge key={t} variant="secondary" className="rounded-full text-xs">{t}</Badge>)}
-        </div>
+        <img src={local.image_url} alt={local.title} className="w-full max-h-40 object-cover rounded-xl border border-border/60" />
       )}
     </div>
   );
 }
 
 /* ─────────── ACHIEVEMENTS ─────────── */
+
 function AchievementsSection({ portfolioId }: { portfolioId: string }) {
   const { data: items = [] } = usePortfolioAchievements(portfolioId);
   const create = Achievements.useCreate();
@@ -591,34 +568,33 @@ function AchievementsSection({ portfolioId }: { portfolioId: string }) {
   const add = () => create.mutate({ portfolio_id: portfolioId, title: "Yangi yutuq", organization: "", date_received: null, description: "", certificate_url: null, order_index: items.length } as any);
 
   return (
-    <GlassSection title="Yutuqlar" icon={Award} accent="amber">
-      <Button onClick={add} className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-lg shadow-amber-500/20">
-        <Plus className="w-4 h-4 mr-2" /> Yutuq qo'shish
-      </Button>
+    <div className="space-y-4">
+      <ListHeader title="Awards" count={items.length} onAdd={add} addLabel="Yutuq qo'shish" />
       <div className="space-y-3">
         {items.map((item) => (
-          <div key={item.id} className="rounded-xl border border-border/60 bg-background/80 backdrop-blur p-4 space-y-2 hover:border-amber-400/40 transition-colors">
+          <div key={item.id} className="rounded-2xl border border-border/60 bg-background p-5 space-y-2">
             <div className="flex gap-2">
-              <Input defaultValue={item.title} onBlur={(e) => update.mutate({ id: item.id, title: e.target.value } as any)} placeholder="Yutuq nomi" className="font-bold rounded-lg" />
-              <Button variant="ghost" size="icon" onClick={() => del.mutate({ id: item.id, portfolio_id: portfolioId })} className="hover:bg-rose-500/10 hover:text-rose-500">
+              <Input defaultValue={item.title} onBlur={(e) => update.mutate({ id: item.id, title: e.target.value } as any)} placeholder="Yutuq nomi" className={`${inputClasses} font-semibold`} />
+              <Button variant="ghost" size="icon" onClick={() => del.mutate({ id: item.id, portfolio_id: portfolioId })} className="shrink-0 h-9 w-9 rounded-full hover:bg-rose-500/10 hover:text-rose-500">
                 <Trash2 className="w-4 h-4" />
               </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <Input defaultValue={item.organization} onBlur={(e) => update.mutate({ id: item.id, organization: e.target.value } as any)} placeholder="Tashkilot" className="rounded-lg" />
-              <Input type="date" defaultValue={item.date_received || ""} onBlur={(e) => update.mutate({ id: item.id, date_received: e.target.value || null } as any)} className="rounded-lg" />
+              <Input defaultValue={item.organization} onBlur={(e) => update.mutate({ id: item.id, organization: e.target.value } as any)} placeholder="Tashkilot" className={inputClasses} />
+              <Input type="date" defaultValue={item.date_received || ""} onBlur={(e) => update.mutate({ id: item.id, date_received: e.target.value || null } as any)} className={inputClasses} />
             </div>
-            <Textarea defaultValue={item.description} onBlur={(e) => update.mutate({ id: item.id, description: e.target.value } as any)} placeholder="Tavsif" rows={2} className="rounded-lg resize-none" />
-            <Input defaultValue={item.certificate_url || ""} onBlur={(e) => update.mutate({ id: item.id, certificate_url: e.target.value || null } as any)} placeholder="Sertifikat URL (ixtiyoriy)" className="rounded-lg" />
+            <Textarea defaultValue={item.description} onBlur={(e) => update.mutate({ id: item.id, description: e.target.value } as any)} placeholder="Tavsif" rows={2} className={textareaClasses} />
+            <Input defaultValue={item.certificate_url || ""} onBlur={(e) => update.mutate({ id: item.id, certificate_url: e.target.value || null } as any)} placeholder="Sertifikat URL (ixtiyoriy)" className={inputClasses} />
           </div>
         ))}
-        {items.length === 0 && <p className="text-center text-sm text-muted-foreground py-6">Hali yutuq yo'q</p>}
+        {items.length === 0 && <EmptyState text="Hali yutuq yo'q" />}
       </div>
-    </GlassSection>
+    </div>
   );
 }
 
 /* ─────────── EDUCATION ─────────── */
+
 function EducationSection({ portfolioId }: { portfolioId: string }) {
   const { data: items = [] } = usePortfolioEducation(portfolioId);
   const create = Education.useCreate();
@@ -628,77 +604,108 @@ function EducationSection({ portfolioId }: { portfolioId: string }) {
   const add = () => create.mutate({ portfolio_id: portfolioId, school_name: "Maktab nomi", degree: "", field: "", start_year: null, end_year: null, is_current: false, gpa: "", achievements: "", order_index: items.length } as any);
 
   return (
-    <GlassSection title="Ta'lim" icon={GraduationCap} accent="violet">
-      <Button onClick={add} className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-primary text-primary-foreground shadow-lg shadow-violet-500/20">
-        <Plus className="w-4 h-4 mr-2" /> Ta'lim qo'shish
-      </Button>
+    <div className="space-y-4">
+      <ListHeader title="Education" count={items.length} onAdd={add} addLabel="Ta'lim qo'shish" />
       <div className="space-y-3">
         {items.map((item) => (
-          <div key={item.id} className="rounded-xl border border-border/60 bg-background/80 backdrop-blur p-4 space-y-2 hover:border-violet-500/40 transition-colors">
+          <div key={item.id} className="rounded-2xl border border-border/60 bg-background p-5 space-y-2">
             <div className="flex gap-2">
-              <Input defaultValue={item.school_name} onBlur={(e) => update.mutate({ id: item.id, school_name: e.target.value } as any)} placeholder="Maktab/universitet" className="font-bold rounded-lg" />
-              <Button variant="ghost" size="icon" onClick={() => del.mutate({ id: item.id, portfolio_id: portfolioId })} className="hover:bg-rose-500/10 hover:text-rose-500">
+              <Input defaultValue={item.school_name} onBlur={(e) => update.mutate({ id: item.id, school_name: e.target.value } as any)} placeholder="Maktab/universitet" className={`${inputClasses} font-semibold`} />
+              <Button variant="ghost" size="icon" onClick={() => del.mutate({ id: item.id, portfolio_id: portfolioId })} className="shrink-0 h-9 w-9 rounded-full hover:bg-rose-500/10 hover:text-rose-500">
                 <Trash2 className="w-4 h-4" />
               </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <Input defaultValue={item.degree} onBlur={(e) => update.mutate({ id: item.id, degree: e.target.value } as any)} placeholder="Diplom (High School Diploma)" className="rounded-lg" />
-              <Input defaultValue={item.field} onBlur={(e) => update.mutate({ id: item.id, field: e.target.value } as any)} placeholder="Yo'nalish" className="rounded-lg" />
+              <Input defaultValue={item.degree} onBlur={(e) => update.mutate({ id: item.id, degree: e.target.value } as any)} placeholder="Diplom (High School Diploma)" className={inputClasses} />
+              <Input defaultValue={item.field} onBlur={(e) => update.mutate({ id: item.id, field: e.target.value } as any)} placeholder="Yo'nalish" className={inputClasses} />
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <Input type="number" defaultValue={item.start_year || ""} onBlur={(e) => update.mutate({ id: item.id, start_year: parseInt(e.target.value) || null } as any)} placeholder="Boshlangan" className="rounded-lg" />
-              <Input type="number" defaultValue={item.end_year || ""} onBlur={(e) => update.mutate({ id: item.id, end_year: parseInt(e.target.value) || null } as any)} placeholder="Tugagan" className="rounded-lg" />
-              <Input defaultValue={item.gpa} onBlur={(e) => update.mutate({ id: item.id, gpa: e.target.value } as any)} placeholder="GPA (4.0)" className="rounded-lg" />
+              <Input type="number" defaultValue={item.start_year || ""} onBlur={(e) => update.mutate({ id: item.id, start_year: parseInt(e.target.value) || null } as any)} placeholder="Boshlangan" className={inputClasses} />
+              <Input type="number" defaultValue={item.end_year || ""} onBlur={(e) => update.mutate({ id: item.id, end_year: parseInt(e.target.value) || null } as any)} placeholder="Tugagan" className={inputClasses} />
+              <Input defaultValue={item.gpa} onBlur={(e) => update.mutate({ id: item.id, gpa: e.target.value } as any)} placeholder="GPA (4.0)" className={inputClasses} />
             </div>
-            <Textarea defaultValue={item.achievements} onBlur={(e) => update.mutate({ id: item.id, achievements: e.target.value } as any)} placeholder="Yutuqlar, faoliyatlar..." rows={2} className="rounded-lg resize-none" />
+            <Textarea defaultValue={item.achievements} onBlur={(e) => update.mutate({ id: item.id, achievements: e.target.value } as any)} placeholder="Yutuqlar, faoliyatlar…" rows={2} className={textareaClasses} />
           </div>
         ))}
-        {items.length === 0 && <p className="text-center text-sm text-muted-foreground py-6">Hali ta'lim ma'lumoti yo'q</p>}
+        {items.length === 0 && <EmptyState text="Hali ta'lim ma'lumoti yo'q" />}
       </div>
-    </GlassSection>
+    </div>
   );
 }
 
 /* ─────────── SKILLS ─────────── */
+
 function SkillsSection({ portfolioId }: { portfolioId: string }) {
   const { data: items = [] } = usePortfolioSkills(portfolioId);
   const create = Skills.useCreate();
   const update = Skills.useUpdate();
   const del = Skills.useDelete();
 
-  const categories: Array<{ value: string; label: string; accent: "primary" | "violet" | "rose" | "amber" }> = [
-    { value: "technical", label: "Texnik", accent: "primary" },
-    { value: "language", label: "Til", accent: "violet" },
-    { value: "soft", label: "Soft skill", accent: "rose" },
-    { value: "certificate", label: "Sertifikat", accent: "amber" },
+  const categories = [
+    { value: "technical", label: "Technical" },
+    { value: "language", label: "Languages" },
+    { value: "soft", label: "Soft skills" },
+    { value: "certificate", label: "Certificates" },
   ];
 
   const add = (category: string) => create.mutate({ portfolio_id: portfolioId, name: "Yangi", category, proficiency: "", order_index: items.length } as any);
 
   return (
-    <div className="space-y-4">
+    <div className="rounded-3xl border border-border/60 bg-background px-6 md:px-10 divide-y divide-border/60">
       {categories.map((cat) => {
         const filtered = items.filter((i) => i.category === cat.value);
         return (
-          <GlassSection key={cat.value} title={cat.label} icon={Code2} accent={cat.accent}>
-            <Button onClick={() => add(cat.value)} variant="outline" size="sm" className="w-full rounded-lg backdrop-blur">
-              <Plus className="w-4 h-4 mr-2" /> Qo'shish
-            </Button>
+          <Group key={cat.value} title={cat.label} description={`${filtered.length} ta`}>
+            <button
+              onClick={() => add(cat.value)}
+              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full border border-border/70 bg-background text-[12.5px] font-medium text-foreground/90 hover:border-foreground/40 hover:bg-secondary/50 transition-all"
+            >
+              <Plus className="w-3.5 h-3.5" /> Qo'shish
+            </button>
             <div className="space-y-2">
               {filtered.map((item) => (
                 <div key={item.id} className="flex gap-2">
-                  <Input defaultValue={item.name} onBlur={(e) => update.mutate({ id: item.id, name: e.target.value } as any)} placeholder="Nomi" className="rounded-lg" />
-                  <Input defaultValue={item.proficiency} onBlur={(e) => update.mutate({ id: item.id, proficiency: e.target.value } as any)} placeholder="Daraja (Native, Advanced)" className="rounded-lg" />
-                  <Button variant="ghost" size="icon" onClick={() => del.mutate({ id: item.id, portfolio_id: portfolioId })} className="shrink-0 hover:bg-rose-500/10 hover:text-rose-500">
+                  <Input defaultValue={item.name} onBlur={(e) => update.mutate({ id: item.id, name: e.target.value } as any)} placeholder="Nomi" className={inputClasses} />
+                  <Input defaultValue={item.proficiency} onBlur={(e) => update.mutate({ id: item.id, proficiency: e.target.value } as any)} placeholder="Daraja" className={inputClasses} />
+                  <Button variant="ghost" size="icon" onClick={() => del.mutate({ id: item.id, portfolio_id: portfolioId })} className="shrink-0 h-9 w-9 rounded-full hover:bg-rose-500/10 hover:text-rose-500">
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
               ))}
-              {filtered.length === 0 && <p className="text-xs text-muted-foreground text-center py-2">Bo'sh</p>}
+              {filtered.length === 0 && (
+                <p className="text-[12px] text-muted-foreground">Bo'sh</p>
+              )}
             </div>
-          </GlassSection>
+          </Group>
         );
       })}
+    </div>
+  );
+}
+
+/* ─────────── shared list bits ─────────── */
+
+function ListHeader({ title, count, onAdd, addLabel }: { title: string; count: number; onAdd: () => void; addLabel: string }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline gap-2">
+        <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+        <span className="text-[12px] text-muted-foreground tabular-nums">{count}</span>
+      </div>
+      <button
+        onClick={onAdd}
+        className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-foreground text-background text-[12.5px] font-medium hover:bg-foreground/85 transition-colors"
+      >
+        <Plus className="w-3.5 h-3.5" /> {addLabel}
+      </button>
+    </div>
+  );
+}
+
+function EmptyState({ text }: { text: string }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-border/60 bg-background p-10 text-center">
+      <p className="text-[13px] text-muted-foreground">{text}</p>
     </div>
   );
 }
