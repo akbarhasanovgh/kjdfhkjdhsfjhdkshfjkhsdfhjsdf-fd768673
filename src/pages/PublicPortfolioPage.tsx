@@ -21,10 +21,33 @@ export default function PublicPortfolioPage() {
   const { data: achievements = [] } = usePortfolioAchievements(portfolio?.id);
   const { data: education = [] } = usePortfolioEducation(portfolio?.id);
   const { data: skills = [] } = usePortfolioSkills(portfolio?.id);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (username) trackPortfolioView(username);
   }, [username]);
+
+  const shareUrl = portfolio ? getPublicUrl(`/p/${portfolio.username}`) : "";
+
+  const handleShare = async () => {
+    if (!shareUrl) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${portfolio?.display_name} — Portfolio`,
+          text: portfolio?.headline || `${portfolio?.display_name} portfolio — EduPath`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // user cancelled or unsupported — fall through to copy
+      }
+    }
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    toast.success("Havola nusxalandi");
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   if (isLoading) {
     return (
