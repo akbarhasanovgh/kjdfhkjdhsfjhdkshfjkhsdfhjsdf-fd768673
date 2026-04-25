@@ -1,31 +1,38 @@
 import { useTranslation } from "react-i18next";
 import { useBadges, useUserBadges, type Badge } from "@/hooks/useBadges";
 import { useAuth } from "@/lib/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Trophy, Lock } from "lucide-react";
+import { Trophy } from "lucide-react";
 
-const categoryColors: Record<string, string> = {
-  profile: "from-blue-brand/20 to-blue-brand/5 border-blue-brand/40",
-  learning: "from-green-brand/20 to-green-brand/5 border-green-brand/40",
-  achievement: "from-coral/20 to-coral/5 border-coral/40",
+const categoryTone: Record<string, { ring: string; bg: string; text: string; glow: string }> = {
+  profile: {
+    ring: "ring-sky-500/25",
+    bg: "bg-gradient-to-br from-sky-500/20 to-sky-500/5",
+    text: "text-sky-500",
+    glow: "shadow-[0_0_24px_-4px_hsl(var(--primary)/0.35)]",
+  },
+  learning: {
+    ring: "ring-emerald-500/25",
+    bg: "bg-gradient-to-br from-emerald-500/20 to-emerald-500/5",
+    text: "text-emerald-500",
+    glow: "shadow-[0_0_24px_-4px_hsl(160_84%_45%/0.35)]",
+  },
+  achievement: {
+    ring: "ring-rose-400/25",
+    bg: "bg-gradient-to-br from-rose-400/20 to-rose-400/5",
+    text: "text-rose-500",
+    glow: "shadow-[0_0_24px_-4px_hsl(350_85%_60%/0.35)]",
+  },
 };
 
-const categoryRingColors: Record<string, string> = {
-  profile: "ring-blue-brand/60",
-  learning: "ring-green-brand/60",
-  achievement: "ring-coral/60",
+const fallbackTone = {
+  ring: "ring-border/50",
+  bg: "bg-muted/40",
+  text: "text-muted-foreground",
+  glow: "",
 };
-
-const earnedGlow: Record<string, string> = {
-  profile: "shadow-[0_0_18px_hsl(var(--blue)/0.35)]",
-  learning: "shadow-[0_0_18px_hsl(var(--green)/0.35)]",
-  achievement: "shadow-[0_0_18px_hsl(var(--coral)/0.35)]",
-};
-
-// categoryLabels moved into component to use t()
 
 export function AchievementsBoard() {
   const { t } = useTranslation();
@@ -40,39 +47,48 @@ export function AchievementsBoard() {
 
   const isLoading = loadingBadges || loadingUserBadges;
 
+  const Shell = ({ children }: { children: React.ReactNode }) => (
+    <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)] overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-60"
+        style={{ background: "radial-gradient(ellipse 70% 60% at 100% 0%, hsl(var(--primary) / 0.10), transparent 70%)" }}
+      />
+      <div className="relative p-6 sm:p-7">{children}</div>
+    </div>
+  );
+
   if (isLoading) {
     return (
-      <Card className="border-2 border-foreground">
-        <div className="h-2 bg-accent" />
-        <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-            <div className="w-8 h-8 bg-accent border-2 border-foreground flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-foreground" />
-            </div>
-            {t("achievements.title")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="aspect-square rounded-full bg-muted animate-pulse" />
-            ))}
+      <Shell>
+        <div className="flex items-center gap-3 mb-5">
+          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 ring-1 ring-inset ring-amber-500/20 flex items-center justify-center">
+            <Trophy className="h-5 w-5 text-amber-500" />
           </div>
-        </CardContent>
-      </Card>
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight">{t("achievements.title")}</h3>
+            <p className="text-xs text-muted-foreground">Yutuqlaringiz</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-muted/60 animate-pulse" />
+          ))}
+        </div>
+      </Shell>
     );
   }
 
-  // Only show earned badges — surprise mode!
-  const earnedBadges = (userBadges || []).map((ub) => {
-    const badge = allBadges?.find((b) => b.id === ub.badge_id);
-    return badge ? { ...badge, earned_at: ub.earned_at } : null;
-  }).filter(Boolean) as (Badge & { earned_at: string })[];
+  const earnedBadges = (userBadges || [])
+    .map((ub) => {
+      const badge = allBadges?.find((b) => b.id === ub.badge_id);
+      return badge ? { ...badge, earned_at: ub.earned_at } : null;
+    })
+    .filter(Boolean) as (Badge & { earned_at: string })[];
 
   const earnedCount = earnedBadges.length;
   const totalCount = allBadges?.length || 0;
 
-  // Group earned badges by category
   const grouped = earnedBadges.reduce<Record<string, typeof earnedBadges>>((acc, badge) => {
     const cat = badge.category || "other";
     if (!acc[cat]) acc[cat] = [];
@@ -83,56 +99,77 @@ export function AchievementsBoard() {
   const categoryOrder = ["profile", "learning", "achievement"];
 
   return (
-    <Card className="border-2 border-foreground hover:shadow-brutal transition-all duration-300">
-      <div className="h-2 bg-accent" />
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-3 text-base font-black uppercase tracking-tight">
-            <div className="w-8 h-8 bg-accent border-2 border-foreground flex items-center justify-center">
-              <Trophy className="w-4 h-4 text-foreground" />
-            </div>
-            {t("achievements.title")}
-          </CardTitle>
-          <span className="text-xs font-black uppercase tracking-wide text-muted-foreground">
-            {earnedCount} earned · {totalCount - earnedCount} hidden
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {earnedCount === 0 ? (
-          <div className="text-center py-6 text-muted-foreground">
-            <span className="text-4xl mb-3 block">🎁</span>
-            <p className="text-sm font-bold">{t("achievements.noProgress", "Your achievements are waiting!")}</p>
-            <p className="text-xs mt-1">{t("achievements.loading", "Keep exploring the platform to unlock surprise badges")}</p>
+    <Shell>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 ring-1 ring-inset ring-amber-500/20 flex items-center justify-center">
+            <Trophy className="h-5 w-5 text-amber-500" />
           </div>
-        ) : (
-          categoryOrder.map((cat) => {
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight">{t("achievements.title")}</h3>
+            <p className="text-xs text-muted-foreground">Sizga qulflanmagan yutuqlar</p>
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-2xl font-semibold tracking-tight text-foreground">{earnedCount}</div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            / {totalCount} yutuq
+          </div>
+        </div>
+      </div>
+
+      {earnedCount === 0 ? (
+        <div className="text-center py-10 rounded-2xl bg-muted/30 ring-1 ring-inset ring-border/40">
+          <span className="text-5xl mb-4 block">🎁</span>
+          <p className="text-sm font-medium text-foreground">
+            {t("achievements.noProgress", "Yutuqlaringiz sizni kutmoqda!")}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1.5 max-w-xs mx-auto">
+            {t("achievements.loading", "Platformani o'rganishda davom eting va sirli nishonlarni oching")}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {categoryOrder.map((cat) => {
             const badges = grouped[cat];
             if (!badges || badges.length === 0) return null;
+            const tone = categoryTone[cat] || fallbackTone;
 
             return (
               <div key={cat}>
-                <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-3">
-                  {categoryLabels[cat] || cat}
-                </h4>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {categoryLabels[cat] || cat}
+                  </span>
+                  <span className={cn("text-[11px] font-semibold", tone.text)}>
+                    {badges.length}
+                  </span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-border/60 to-transparent" />
+                </div>
                 <div className="flex flex-wrap gap-3">
                   {badges.map((badge, i) => (
                     <Tooltip key={badge.id}>
                       <TooltipTrigger asChild>
                         <motion.div
-                          initial={{ opacity: 0, scale: 0.8 }}
+                          initial={{ opacity: 0, scale: 0.7 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: i * 0.04, duration: 0.3 }}
+                          transition={{ delay: i * 0.04, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                          whileHover={{ scale: 1.08, y: -2 }}
                           className={cn(
                             "relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center cursor-pointer",
-                            "border-2 bg-gradient-to-br transition-all duration-300 ring-2 hover:scale-110",
-                            categoryColors[cat] || "from-muted to-muted/50 border-border",
-                            categoryRingColors[cat] || "ring-border",
-                            earnedGlow[cat] || ""
+                            "ring-1 ring-inset transition-shadow duration-300",
+                            tone.bg,
+                            tone.ring,
+                            tone.glow
                           )}
                         >
                           {badge.icon.startsWith("http") ? (
-                            <img src={badge.icon} alt={badge.name} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
+                            <img
+                              src={badge.icon}
+                              alt={badge.name}
+                              className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover"
+                            />
                           ) : (
                             <span className="text-2xl sm:text-3xl select-none" role="img">
                               {badge.icon.length <= 2 ? badge.icon : "🏅"}
@@ -142,19 +179,32 @@ export function AchievementsBoard() {
                       </TooltipTrigger>
                       <TooltipContent
                         side="top"
-                        className="max-w-[200px] text-center border-2 border-foreground bg-card"
+                        className="max-w-[220px] text-center rounded-xl border-border/60 bg-card/95 backdrop-blur-xl shadow-lg"
                       >
-                        <p className="font-black text-sm">{badge.name}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">✅ {badge.description || "Earned!"}</p>
+                        <p className="font-semibold text-sm">{badge.name}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          ✅ {badge.description || "Olindi!"}
+                        </p>
                       </TooltipContent>
                     </Tooltip>
                   ))}
                 </div>
               </div>
             );
-          })
-        )}
-      </CardContent>
-    </Card>
+          })}
+
+          {totalCount - earnedCount > 0 && (
+            <div className="pt-4 border-t border-border/40">
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                <span className="text-base opacity-60">🔒</span>
+                <span>
+                  Yana <span className="font-semibold text-foreground/80">{totalCount - earnedCount}</span> sirli yutuq sizni kutmoqda
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </Shell>
   );
 }
