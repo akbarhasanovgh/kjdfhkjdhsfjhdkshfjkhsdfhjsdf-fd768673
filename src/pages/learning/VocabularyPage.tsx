@@ -547,7 +547,126 @@ function FlashcardReview({
             )}
           </AnimatePresence>
         </div>
-      </button>
+        </button>
+
+        {/* Quick-add control — small pill in top-right of the card.
+            Only renders on the back face so it doesn't distract from
+            the prompt. Uses absolute positioning so popover clicks
+            don't bubble into the flip <button>. */}
+        {flipped && onQuickSaveAndAddToFolder && (() => {
+          const lc = currentWord.word.toLowerCase();
+          const savedId = savedWordIdsByText?.get(lc);
+          const isSaved = !!savedId;
+          const memberFolderIds = savedId
+            ? folderIdsByUserWordId?.get(savedId) ?? new Set<string>()
+            : new Set<string>();
+
+          const runQuickSave = async (folderId: string | null) => {
+            if (quickSaving) return;
+            setQuickSaving(true);
+            try {
+              await onQuickSaveAndAddToFolder(currentWord, folderId);
+            } finally {
+              setQuickSaving(false);
+            }
+          };
+
+          return (
+            <Popover open={savePopoverOpen} onOpenChange={setSavePopoverOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "absolute top-3 right-3 z-10 h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-semibold backdrop-blur-md ring-1 ring-inset transition-colors",
+                    isSaved
+                      ? "bg-emerald-500/15 ring-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
+                      : "bg-background/70 ring-border/60 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10"
+                  )}
+                  title={isSaved ? "Saqlangan — jildga qo'shish" : "Mening so'zlarimga saqlash"}
+                  aria-label={isSaved ? "Jildga qo'shish" : "So'zni saqlash"}
+                >
+                  {quickSaving ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : isSaved ? (
+                    <CheckCircle2 className="h-3 w-3" />
+                  ) : (
+                    <Plus className="h-3 w-3" />
+                  )}
+                  <span className="hidden xs:inline sm:inline">
+                    {isSaved ? "Jild" : "Saqlash"}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="w-60 p-2 rounded-2xl bg-popover/95 backdrop-blur-xl border-border/60"
+              >
+                <button
+                  type="button"
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    await runQuickSave(null);
+                    setSavePopoverOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
+                    isSaved
+                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "hover:bg-accent/60 text-foreground"
+                  )}
+                >
+                  <span className="flex items-center gap-2">
+                    <BookMarked className="h-3.5 w-3.5" />
+                    Mening so'zlarim
+                  </span>
+                  {isSaved && <CheckCircle2 className="h-3.5 w-3.5" />}
+                </button>
+
+                {folders && folders.length > 0 && (
+                  <>
+                    <div className="my-1 h-px bg-border/60" />
+                    <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Jildlar
+                    </div>
+                    <div className="max-h-48 overflow-y-auto flex flex-col gap-0.5">
+                      {folders.map((f) => {
+                        const inFolder = memberFolderIds.has(f.id);
+                        return (
+                          <button
+                            type="button"
+                            key={f.id}
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              await runQuickSave(f.id);
+                              setSavePopoverOpen(false);
+                            }}
+                            className={cn(
+                              "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
+                              inFolder
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                : "hover:bg-accent/60 text-foreground"
+                            )}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              {inFolder ? (
+                                <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+                              ) : (
+                                <Folder className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                              )}
+                              <span className="truncate">{f.name}</span>
+                            </span>
+                            {inFolder && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </PopoverContent>
+            </Popover>
+          );
+        })()}
+      </div>
 
       <AnimatePresence>
         {flipped && (
