@@ -123,25 +123,33 @@ export default function Index() {
           </p>
 
           {/* Two buttons. That's it. */}
-          <div className="mt-10 flex items-center gap-3">
-            <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
+          <div className="mt-10 flex flex-col sm:flex-row items-center gap-3">
+            <Link to={user ? "/home" : "/auth?mode=signup"}>
               <Button
                 size="lg"
                 className="h-12 px-7 rounded-full text-[15px] font-medium bg-foreground text-background hover:bg-foreground/90 shadow-none"
               >
-                Boshlash
+                {user ? "Ilovaga o'tish" : "Boshlash"}
+                <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>
-            <Link to="/pricing">
-              <Button
-                size="lg"
-                variant="ghost"
-                className="h-12 px-7 rounded-full text-[15px] font-medium border border-border text-foreground hover:bg-muted/50"
-              >
-                Obuna rejalari
-              </Button>
-            </Link>
+            {!user && (
+              <Link to="/home">
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="h-12 px-7 rounded-full text-[15px] font-medium border border-border text-foreground hover:bg-muted/50"
+                >
+                  Ilovani ko'rib chiqish
+                </Button>
+              </Link>
+            )}
           </div>
+          {!user && (
+            <p className="mt-4 text-xs text-muted-foreground">
+              Ro'yxatdan o'tmasdan platformani ko'rib chiqing — istalgan vaqtda hisob ochasiz.
+            </p>
+          )}
         </motion.div>
       </section>
 
