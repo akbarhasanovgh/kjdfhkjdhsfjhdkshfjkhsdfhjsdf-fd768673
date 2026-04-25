@@ -19,14 +19,17 @@ export interface FlashcardImageContext {
   definition?: string | null;
   example?: string | null;
   /**
-   * Whether this card is allowed to trigger NEW AI image generation on the
-   * server (paid). Default `false`. Cache hits and Wikipedia fallbacks are
-   * always free and always returned regardless of this flag.
+   * Row id from `public.vocab_words` if this card comes from an admin-curated
+   * "to'plam". The server uses this id to verify the word belongs to an
+   * ACTIVE admin set before allowing AI generation. Pass `null`/omit for
+   * user-added words ("Mening so'zlarim") — those will never trigger new
+   * generation, only cache + Wikipedia lookups.
    *
-   * Pass `true` only for admin-curated word sets ("To'plamlar"). User-added
-   * words ("Mening so'zlarim") must NOT request generation.
+   * The server NEVER trusts a client-supplied "allow" flag. Approval is
+   * derived from the existence of this row id in the admin-only
+   * `vocab_words` table (writes are RLS-restricted to admins).
    */
-  allowAiGeneration?: boolean;
+  vocabWordId?: string | null;
 }
 
 const MEM_CACHE = new Map<string, string | null>();
