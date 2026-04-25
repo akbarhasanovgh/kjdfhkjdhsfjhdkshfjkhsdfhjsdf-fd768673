@@ -105,6 +105,29 @@ const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: Re
   return <>{children}</>;
 });
 
+// Admin-only route: gates lazy admin chunk imports behind a role check so
+// non-admins never download admin code. Server-side enforcement lives in RLS
+// (is_admin()) on every admin-managed table.
+const AdminRoute = memo(function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const { isAdmin, isLoading: roleLoading } = useIsAdmin();
+
+  if (authLoading || roleLoading) {
+    return <FullPageLoader />;
+  }
+
+  if (!user) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  if (!isAdmin) {
+    // Silent redirect — do not reveal that an admin area exists.
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+});
+
 // Memoized suspense wrapper
 const SuspenseWrapper = memo(function SuspenseWrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -180,30 +203,30 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/portfolio" element={<ProtectedRoute><SuspenseWrapper><PortfolioBuilderPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/p/:username" element={<SuspenseWrapper><PublicPortfolioPage /></SuspenseWrapper>} />
       
-      {/* Admin Routes */}
-      <Route path="/admin" element={<ProtectedRoute><SuspenseWrapper><AdminDashboard /></SuspenseWrapper></ProtectedRoute>} />
+      {/* Admin Routes — admin role required. Non-admins are silently redirected. */}
+      <Route path="/admin" element={<AdminRoute><SuspenseWrapper><AdminDashboard /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/analytics" element={<Navigate to="/admin" replace />} />
-      <Route path="/admin/users" element={<ProtectedRoute><SuspenseWrapper><AdminUsersPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/universities" element={<ProtectedRoute><SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/users" element={<AdminRoute><SuspenseWrapper><AdminUsersPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/universities" element={<AdminRoute><SuspenseWrapper><AdminUniversitiesPage /></SuspenseWrapper></AdminRoute>} />
       
-      <Route path="/admin/study-hub" element={<ProtectedRoute><SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/mock-tests" element={<ProtectedRoute><SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/custom-tests" element={<ProtectedRoute><SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/videos" element={<ProtectedRoute><SuspenseWrapper><AdminVideosPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/extracurriculars" element={<ProtectedRoute><SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/scholarships" element={<ProtectedRoute><SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/blog" element={<ProtectedRoute><SuspenseWrapper><AdminBlogPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/study-hub" element={<AdminRoute><SuspenseWrapper><AdminStudyHubPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/mock-tests" element={<AdminRoute><SuspenseWrapper><AdminMockTestsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/custom-tests" element={<AdminRoute><SuspenseWrapper><AdminCustomTestsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/videos" element={<AdminRoute><SuspenseWrapper><AdminVideosPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/extracurriculars" element={<AdminRoute><SuspenseWrapper><AdminExtracurricularsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/scholarships" element={<AdminRoute><SuspenseWrapper><AdminScholarshipsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/blog" element={<AdminRoute><SuspenseWrapper><AdminBlogPage /></SuspenseWrapper></AdminRoute>} />
       
-      <Route path="/admin/badges" element={<ProtectedRoute><SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/notifications" element={<ProtectedRoute><SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/subscriptions" element={<ProtectedRoute><SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/badges" element={<AdminRoute><SuspenseWrapper><AdminBadgesPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/notifications" element={<AdminRoute><SuspenseWrapper><AdminNotificationsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/subscriptions" element={<AdminRoute><SuspenseWrapper><AdminSubscriptionsPage /></SuspenseWrapper></AdminRoute>} />
       
-      <Route path="/admin/texts" element={<ProtectedRoute><SuspenseWrapper><AdminTextsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/promocodes" element={<ProtectedRoute><SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/avatars" element={<ProtectedRoute><SuspenseWrapper><AdminAvatarsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/referrals" element={<ProtectedRoute><SuspenseWrapper><AdminReferralsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/ielts" element={<ProtectedRoute><SuspenseWrapper><AdminIELTSPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/admin/vocabulary" element={<ProtectedRoute><SuspenseWrapper><AdminVocabularyPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/admin/texts" element={<AdminRoute><SuspenseWrapper><AdminTextsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/promocodes" element={<AdminRoute><SuspenseWrapper><AdminPromocodesPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/avatars" element={<AdminRoute><SuspenseWrapper><AdminAvatarsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/referrals" element={<AdminRoute><SuspenseWrapper><AdminReferralsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/ielts" element={<AdminRoute><SuspenseWrapper><AdminIELTSPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/vocabulary" element={<AdminRoute><SuspenseWrapper><AdminVocabularyPage /></SuspenseWrapper></AdminRoute>} />
       
       <Route path="*" element={<NotFound />} />
     </Routes>
