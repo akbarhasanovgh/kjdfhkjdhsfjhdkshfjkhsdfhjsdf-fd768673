@@ -325,10 +325,10 @@ export default function Advisor() {
     // Capture the index the assistant message will land at
     // (user msg lands at messages.length, assistant at messages.length + 1)
     const assistantIndex = messages.length + 1;
-    sendMessage(question, undefined, undefined, undefined, language);
+    sendMessage(raw, undefined, undefined, undefined, language);
     setInput("");
     // Fire enrichment in parallel — never blocks the chat
-    enrichQuestion(question, assistantIndex);
+    enrichQuestion(raw, assistantIndex);
   };
 
   const handleSaveRoadmap = (content: string, messageIndex: number) => {
