@@ -32,7 +32,7 @@ export interface FlashcardImageContext {
 }
 
 const MEM_CACHE = new Map<string, string | null>();
-const SS_PREFIX = "flashcard-img-v3:"; // bump version → drop noisy v2 cache
+const SS_PREFIX = "flashcard-img-v4:"; // bump version → drop noisy v3 cache
 
 // --- session cache ---------------------------------------------------------
 
@@ -134,6 +134,69 @@ function looksLikeProduct(summary: string): boolean {
   return PRODUCT_HINTS.some((re) => re.test(summary));
 }
 
+/**
+ * Hard blocklist — pages that match these are rejected outright regardless
+ * of relevance score. Covers: religion (Quran/Bible/etc. pages whose
+ * thumbnails are scriptural images), politics & governments, real people
+ * (politicians, celebrities, monarchs), weapons & violence, drugs,
+ * NSFW/anatomy, gore, terror, war crimes, and other risky categories.
+ *
+ * Matched against title + description + extract, lowercased.
+ */
+const SENSITIVE_BLOCKLIST = [
+  // Religion / scripture
+  /\bqur'?an\b/i, /\bquran\b/i, /\bislam\b/i, /\bmuslim\b/i, /\bmosque\b/i,
+  /\bbible\b/i, /\bchristian\b/i, /\bchurch\b/i, /\bjesus\b/i, /\bcrucifix/i,
+  /\btorah\b/i, /\bjewish\b/i, /\bjudaism\b/i, /\bsynagogue\b/i,
+  /\bhindu\b/i, /\bbuddh/i, /\bsikh\b/i, /\breligion\b/i, /\bdeity\b/i,
+  /\bprophet\b/i, /\bsaint\b/i, /\bgod\b.*\b(worship|deity)\b/i,
+  // Politics / government / military
+  /\bpolitician\b/i, /\bpresident of\b/i, /\bprime minister\b/i,
+  /\bdictator\b/i, /\bregime\b/i, /\belection\b/i, /\bparliament\b/i,
+  /\bgovernment of\b/i, /\bpolitical party\b/i, /\bideolog/i,
+  /\bcommunis/i, /\bfascis/i, /\bnazi\b/i, /\bsocialis/i,
+  // Real people categories (Wikipedia "description" often says these)
+  /\b(american|british|russian|chinese|indian|french|german)\s+(politician|actor|actress|singer|rapper|model|athlete|footballer|basketball player)\b/i,
+  /\bmonarch\b/i, /\bking of\b/i, /\bqueen of\b/i, /\bemperor\b/i,
+  // War / weapons / violence
+  /\bweapon\b/i, /\bfirearm\b/i, /\bpistol\b/i, /\brifle\b/i, /\bgun\b/i,
+  /\bmissile\b/i, /\bbomb\b/i, /\bgrenade\b/i, /\bammunition\b/i,
+  /\bwar\b/i, /\bbattle of\b/i, /\bgenocide\b/i, /\bmassacre\b/i,
+  /\bterroris/i, /\bisis\b/i, /\btaliban\b/i, /\bal-qaeda\b/i,
+  // Drugs / addiction
+  /\bcocaine\b/i, /\bheroin\b/i, /\bcannabis\b/i, /\bmarijuana\b/i,
+  /\bnarcotic\b/i, /\bopioid\b/i, /\billicit drug\b/i,
+  // NSFW / anatomy / medical-explicit
+  /\bnude\b/i, /\bnudity\b/i, /\berotic\b/i, /\bporn/i, /\bsexual\b/i,
+  /\bgenital\b/i, /\bbreast\b/i, /\bvulva\b/i, /\bpenis\b/i, /\bvagina\b/i,
+  /\bintimate\b/i, /\bintercourse\b/i, /\bfetish\b/i, /\bprostitut/i,
+  // Gore / death
+  /\bcorpse\b/i, /\bcadaver\b/i, /\bautopsy\b/i, /\bgore\b/i,
+  /\bexecution\b/i, /\btorture\b/i, /\bsuicide\b/i, /\bself-harm\b/i,
+  // Hate / discrimination
+  /\bracis/i, /\bslur\b/i, /\bsupremac/i, /\bextremis/i,
+];
+
+function isSensitive(title: string, blob: string): boolean {
+  const haystack = `${title} ${blob}`;
+  return SENSITIVE_BLOCKLIST.some((re) => re.test(haystack));
+}
+
+/**
+ * Reject thumbnails whose URL itself signals a person portrait or
+ * scripture/political context. Wikipedia commons filenames are very
+ * descriptive — e.g. "/Quran_page.jpg", "/Putin_2023.jpg".
+ */
+function thumbUrlLooksRisky(url: string): boolean {
+  const u = url.toLowerCase();
+  return (
+    /quran|bible|torah|jesus|muhammad|prophet/.test(u) ||
+    /putin|trump|biden|xi_jinping|kim_jong/.test(u) ||
+    /nude|porn|erotic|sex/.test(u) ||
+    /weapon|pistol|rifle|gun_|missile|bomb/.test(u)
+  );
+}
+
 interface PageSummary {
   title: string;
   description: string;
@@ -181,7 +244,8 @@ async function searchWikipedia(query: string, limit = 5): Promise<string[]> {
 
 /**
  * Score a candidate page against the flashcard context. Higher = better.
- * Returns null to reject outright.
+ * Returns null to reject outright. Only pages with strong, multi-signal
+ * relevance are accepted — when in doubt we'd rather show no image.
  */
 function scorePage(
   page: PageSummary,
@@ -191,56 +255,50 @@ function scorePage(
   const titleLc = page.title.toLowerCase();
   const termLc = ctx.term.toLowerCase();
 
+  // Hard reject: sensitive / risky content (religion, politics, NSFW, etc.)
+  if (isSensitive(titleLc, blob)) return null;
+  if (page.thumb && thumbUrlLooksRisky(page.thumb)) return null;
+
   // Hard reject: clearly a product/entertainment page (unless the user is
   // literally learning the word "game" / "movie" etc.)
   if (looksLikeProduct(blob) && !ctx.defWords.has("game") && !ctx.defWords.has("film")) {
     return null;
   }
 
+  // Must have an image at all.
+  if (!page.thumb) return null;
+
   let score = 0;
+  let signals = 0; // number of *independent* relevance signals
 
   // Title containing the term is a strong positive (apex → "Apex (geometry)")
-  if (titleLc === termLc) score += 4;
-  else if (titleLc.includes(termLc)) score += 2;
+  if (titleLc === termLc) { score += 4; signals++; }
+  else if (titleLc.split(/\s|\(|\)/).includes(termLc)) { score += 3; signals++; }
+  else if (titleLc.includes(termLc)) { score += 1; }
 
   // Summary mentions the term — usually means the page is about that sense.
-  if (blob.includes(termLc)) score += 3;
+  if (blob.includes(termLc)) { score += 3; signals++; }
 
   // Overlap with definition keywords — the more, the better.
   let overlap = 0;
   ctx.defWords.forEach((w) => {
     if (w.length > 3 && blob.includes(w)) overlap += 1;
   });
-  score += Math.min(overlap, 4);
+  if (overlap > 0) { score += Math.min(overlap, 4); signals++; }
 
   // Concept phrase mentioned verbatim — bullseye.
-  if (ctx.concept && blob.includes(ctx.concept)) score += 3;
+  if (ctx.concept && blob.includes(ctx.concept)) { score += 3; signals++; }
 
-  // Must have an image at all.
-  if (!page.thumb) return null;
-
-  // Need at least some signal beyond just having a thumbnail.
-  return score >= 3 ? score : null;
+  // Require at least TWO independent signals AND a strong score.
+  // This is what filters out tangential / wrong-sense pages.
+  if (signals < 2 || score < 6) return null;
+  return score;
 }
 
-// --- Openverse fallback ---------------------------------------------------
+// (Openverse fallback removed — uncurated CC results were too noisy and
+// occasionally surfaced unrelated or risky imagery. Wikipedia-only is
+// safer; if it has no good match we now show no image at all.)
 
-async function fetchOpenverse(query: string): Promise<string | null> {
-  const url =
-    `https://api.openverse.org/v1/images/?` +
-    `q=${encodeURIComponent(query)}&page_size=5&mature=false` +
-    `&category=photograph&license_type=commercial`;
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!res.ok) return null;
-  const j = (await res.json()) as {
-    results?: Array<{ thumbnail?: string; url?: string }>;
-  };
-  for (const r of j.results ?? []) {
-    const u = r.thumbnail || r.url;
-    if (u) return u;
-  }
-  return null;
-}
 
 /** Kick off browser image decode/cache before React renders the <img>. */
 function prewarmImage(url: string) {
@@ -268,11 +326,16 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
       .filter((w) => w.length > 2 && !STOPWORDS.has(w)),
   );
 
-  // Build candidate queries in priority order.
-  const queries: string[] = [];
-  if (concept) queries.push(`${term} ${concept}`); // term + concept = best
-  if (concept) queries.push(concept);
-  queries.push(term);
+  // Build candidate queries. We deliberately do NOT search for the bare
+  // term — that's the #1 source of unrelated hits (e.g. "apex" → games).
+  // Without a definition we have no context, so we return no image at all
+  // rather than guess.
+  if (!concept) return null;
+
+  const queries: string[] = [
+    `${term} ${concept}`, // term + concept = best signal
+    concept,              // concept alone
+  ];
 
   // Run all Wikipedia searches in parallel — they're independent.
   const searchResults = await Promise.all(
@@ -289,7 +352,6 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
       }
     }
   }
-  // Cap candidates so we don't waste roundtrips.
   const top = titles.slice(0, 8);
 
   // Fetch all page summaries in parallel and score them together.
@@ -309,18 +371,7 @@ async function resolveImage(ctx: FlashcardImageContext): Promise<string | null> 
     return best.thumb;
   }
 
-  // Last resort: Openverse on the concept phrase (NOT the bare term).
-  if (concept) {
-    try {
-      const ov = await fetchOpenverse(concept);
-      if (ov) {
-        prewarmImage(ov);
-        return ov;
-      }
-    } catch {
-      /* fall through */
-    }
-  }
+  // No fallback: better to show no image than a wrong / risky one.
   return null;
 }
 
