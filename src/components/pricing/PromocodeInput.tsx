@@ -16,9 +16,10 @@ export function PromocodeInput() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!code.trim()) return;
+    const trimmed = code.trim();
+    if (!trimmed) return;
 
-    const result = await activatePromocode.mutateAsync(code);
+    const result = await activatePromocode.mutateAsync(trimmed.toUpperCase());
     if (result.success) {
       setShowSuccess(true);
       if (result.type === 'discount') {
