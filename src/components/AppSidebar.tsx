@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
@@ -13,8 +13,6 @@ import {
   BookMarked,
   Flame,
   ArrowUpRight,
-  Settings,
-  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -27,7 +25,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
-  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
@@ -70,8 +67,7 @@ export function AppSidebar() {
   const pt = usePT("nav");
   const { state } = useSidebar();
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const collapsed = state === "collapsed";
 
   const isActive = (path: string) =>
@@ -178,22 +174,18 @@ export function AppSidebar() {
         "bg-sidebar"
       )}
     >
-      {/* Brand header */}
-      <SidebarHeader className="p-0 border-b border-border/60">
+      {/* Brand header — logo only, centered */}
+      <SidebarHeader className="p-0">
         <Link
           to={user ? "/explore" : "/"}
-          className="flex items-center gap-2.5 px-4 h-14 group"
+          className="flex items-center justify-center h-14 group"
+          aria-label="EduPath"
         >
           <img
             src={edupathLogo}
             alt="EduPath"
             className="w-8 h-8 object-contain dark:invert"
           />
-          {!collapsed && (
-            <span className="text-[16px] font-semibold tracking-tight text-foreground">
-              EduPath
-            </span>
-          )}
         </Link>
       </SidebarHeader>
 
@@ -201,44 +193,9 @@ export function AppSidebar() {
         {renderSection(null, mainItems)}
         {renderSection(t("nav.learning", "O'rganish"), learningItems)}
         {renderSection("Tayyorgarlik", prepareItems)}
-      </SidebarContent>
 
-      {/* Footer — small action set, no big profile pill (avatar lives in top-right header) */}
-      <SidebarFooter className="p-3 border-t border-border/60 mt-auto">
-        {user ? (
-          <div className={cn("flex flex-col", collapsed ? "items-center gap-1.5" : "gap-1")}>
-            <button
-              onClick={() => navigate("/profile")}
-              className={cn(
-                "flex items-center gap-3 rounded-2xl px-2.5 py-2 text-[13.5px] font-medium",
-                "text-foreground/75 hover:text-foreground hover:bg-foreground/[0.05]",
-                "transition-colors",
-                collapsed && "justify-center"
-              )}
-            >
-              <div className="w-8 h-8 rounded-xl bg-foreground/[0.05] flex items-center justify-center">
-                <Settings className="h-4 w-4" strokeWidth={2.2} />
-              </div>
-              {!collapsed && <span className="tracking-tight">Sozlamalar</span>}
-            </button>
-
-            <button
-              onClick={signOut}
-              className={cn(
-                "flex items-center gap-3 rounded-2xl px-2.5 py-2 text-[13.5px] font-medium",
-                "text-foreground/65 hover:text-destructive hover:bg-destructive/[0.06]",
-                "transition-colors",
-                collapsed && "justify-center"
-              )}
-            >
-              <div className="w-8 h-8 rounded-xl bg-foreground/[0.05] flex items-center justify-center">
-                <LogOut className="h-4 w-4" strokeWidth={2.2} />
-              </div>
-              {!collapsed && <span className="tracking-tight">Chiqish</span>}
-            </button>
-          </div>
-        ) : (
-          !collapsed && (
+        {!user && !collapsed && (
+          <div className="mt-3 px-1">
             <Link to="/auth" className="block">
               <Button
                 className={cn(
@@ -253,9 +210,9 @@ export function AppSidebar() {
                 </span>
               </Button>
             </Link>
-          )
+          </div>
         )}
-      </SidebarFooter>
+      </SidebarContent>
     </Sidebar>
   );
 }
