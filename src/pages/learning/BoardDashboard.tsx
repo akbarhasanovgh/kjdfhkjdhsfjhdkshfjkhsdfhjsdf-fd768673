@@ -100,10 +100,6 @@ export default function BoardDashboard() {
             transition={{ duration: 0.4 }}
             className="mb-8"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 mb-4">
-              <Sparkles className="h-3.5 w-3.5 text-violet-500" />
-              <span className="text-[11px] font-semibold text-violet-500 uppercase tracking-wider">O'quv doskasi</span>
-            </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-2">
               Doska
             </h1>
