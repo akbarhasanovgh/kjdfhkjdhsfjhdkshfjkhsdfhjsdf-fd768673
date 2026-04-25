@@ -3,7 +3,7 @@
 // generation in the flashcard pipeline (server-verified via vocab_words.id
 // → vocab_sets.is_active in the flashcard-image edge function).
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, BookOpen, FileText, Loader2 } from "lucide-react";
