@@ -13,45 +13,49 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       position="top-center"
       closeButton
-      gap={12}
+      gap={10}
       offset={20}
       duration={4000}
       visibleToasts={3}
       icons={{
-        success: <CheckCircle2 className="h-5 w-5 stroke-[2.5]" />,
-        error: <XCircle className="h-5 w-5 stroke-[2.5]" />,
-        info: <Info className="h-5 w-5 stroke-[2.5]" />,
-        warning: <AlertTriangle className="h-5 w-5 stroke-[2.5]" />,
-        loading: <Loader2 className="h-5 w-5 stroke-[2.5] animate-spin" />,
+        success: <CheckCircle2 className="h-[18px] w-[18px]" strokeWidth={2.25} />,
+        error: <XCircle className="h-[18px] w-[18px]" strokeWidth={2.25} />,
+        info: <Info className="h-[18px] w-[18px]" strokeWidth={2.25} />,
+        warning: <AlertTriangle className="h-[18px] w-[18px]" strokeWidth={2.25} />,
+        loading: <Loader2 className="h-[18px] w-[18px] animate-spin" strokeWidth={2.25} />,
       }}
       toastOptions={{
         unstyled: true,
         classNames: {
           toast: [
-            "group/toast pointer-events-auto relative w-full flex items-start gap-3 p-4 pr-10",
-            "rounded-none border-2 font-bold uppercase tracking-wide text-sm leading-tight",
-            "shadow-[6px_6px_0_0_hsl(var(--foreground))]",
-            "data-[type=success]:bg-foreground data-[type=success]:text-background data-[type=success]:border-foreground",
-            "data-[type=error]:bg-destructive data-[type=error]:text-destructive-foreground data-[type=error]:border-foreground data-[type=error]:shadow-[6px_6px_0_0_hsl(var(--foreground))]",
-            "data-[type=info]:bg-background data-[type=info]:text-foreground data-[type=info]:border-foreground",
-            "data-[type=warning]:bg-yellow-brand data-[type=warning]:text-foreground data-[type=warning]:border-foreground",
-            "data-[type=loading]:bg-background data-[type=loading]:text-foreground data-[type=loading]:border-foreground",
-            "data-[type=default]:bg-foreground data-[type=default]:text-background data-[type=default]:border-foreground",
+            // Base shape — rounded, refined, Apple-like
+            "group/toast pointer-events-auto relative w-full flex items-start gap-3 px-4 py-3.5 pr-10",
+            "rounded-2xl border backdrop-blur-xl",
+            "font-sans text-sm leading-snug",
+            "shadow-[0_10px_38px_-10px_rgba(0,0,0,0.25),0_4px_12px_-4px_rgba(0,0,0,0.1)]",
+            "ring-1 ring-foreground/5",
+            // Variants — frosted, semantic colors
+            "data-[type=success]:bg-card/95 data-[type=success]:text-foreground data-[type=success]:border-border data-[type=success]:[&_[data-icon]]:text-[hsl(var(--green))]",
+            "data-[type=error]:bg-card/95 data-[type=error]:text-foreground data-[type=error]:border-border data-[type=error]:[&_[data-icon]]:text-destructive",
+            "data-[type=info]:bg-card/95 data-[type=info]:text-foreground data-[type=info]:border-border data-[type=info]:[&_[data-icon]]:text-[hsl(var(--blue))]",
+            "data-[type=warning]:bg-card/95 data-[type=warning]:text-foreground data-[type=warning]:border-border data-[type=warning]:[&_[data-icon]]:text-[hsl(var(--yellow))]",
+            "data-[type=loading]:bg-card/95 data-[type=loading]:text-foreground data-[type=loading]:border-border data-[type=loading]:[&_[data-icon]]:text-muted-foreground",
+            "data-[type=default]:bg-card/95 data-[type=default]:text-foreground data-[type=default]:border-border data-[type=default]:[&_[data-icon]]:text-foreground",
           ].join(" "),
-          title: "font-black uppercase tracking-wide text-sm leading-snug",
-          description: "mt-1 font-medium normal-case tracking-normal text-xs opacity-80 leading-snug",
-          icon: "shrink-0 mt-0.5 [&>svg]:h-5 [&>svg]:w-5",
+          title: "font-semibold tracking-tight text-[14px] leading-snug text-foreground",
+          description: "mt-0.5 font-normal text-[13px] leading-snug text-muted-foreground",
+          icon: "shrink-0 mt-0.5 flex items-center justify-center",
           closeButton: [
-            "!absolute !top-2 !right-2 !left-auto !translate-x-0 !translate-y-0",
-            "!h-6 !w-6 !rounded-none !border-2 !border-current",
-            "!bg-transparent hover:!bg-current/10",
-            "!text-current opacity-70 hover:opacity-100 transition-opacity",
-            "flex items-center justify-center",
+            "!absolute !top-2.5 !right-2.5 !left-auto !translate-x-0 !translate-y-0",
+            "!h-6 !w-6 !rounded-full !border-0",
+            "!bg-muted/60 hover:!bg-muted",
+            "!text-muted-foreground hover:!text-foreground",
+            "transition-colors flex items-center justify-center",
           ].join(" "),
           actionButton:
-            "!bg-background !text-foreground !border-2 !border-foreground !rounded-none !font-black !uppercase !tracking-wide !px-3 !h-8 !text-xs hover:!translate-x-[-2px] hover:!translate-y-[-2px] hover:!shadow-[3px_3px_0_0_hsl(var(--foreground))] transition-all",
+            "!bg-foreground !text-background !border-0 !rounded-lg !font-semibold !px-3 !h-8 !text-xs hover:!opacity-90 transition-opacity",
           cancelButton:
-            "!bg-transparent !text-current !border-2 !border-current/40 !rounded-none !font-bold !uppercase !tracking-wide !px-3 !h-8 !text-xs",
+            "!bg-muted !text-foreground !border-0 !rounded-lg !font-medium !px-3 !h-8 !text-xs hover:!bg-muted/80 transition-colors",
         },
       }}
       {...props}
