@@ -411,17 +411,22 @@ serve(async (req) => {
           `${coreQuery} club`,
         ];
 
-    const collected: string[] = [];
+    const collected = new Map<string, number>(); // url → best score seen
     for (const q of queries) {
       const results = await searchCommonsRelevant(q, requiredTokens, 20);
-      for (const u of results) {
-        if (!collected.includes(u)) collected.push(u);
-        if (collected.length >= 6) break;
+      for (const { url, score } of results) {
+        const prev = collected.get(url) ?? 0;
+        if (score > prev) collected.set(url, score);
       }
-      if (collected.length >= 4) break;
+      // keep going until we have a good pool to pick the top 2 from
+      if (collected.size >= 10) break;
     }
 
-    const images = collected.slice(0, 4);
+    // Sort by relevance (desc) and take only the top 2 most-related images
+    const images = Array.from(collected.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([u]) => u);
 
     return new Response(
       JSON.stringify({
