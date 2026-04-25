@@ -229,23 +229,85 @@ const EMOJI_MAP: Array<[string, RegExp]> = [
   ["📜", /\b(scroll|document|certificate|decree|edict|charter|manuscript|parchment)\b/i],
 ];
 
+// ---------------------------------------------------------------------------
+// Blacklist: categories where any emoji is likely to be misleading, offensive,
+// or politically/religiously charged. If the term/definition/example hits any
+// of these patterns, we return `null` immediately and let the UI fall back to
+// text-only — even if a keyword in EMOJI_MAP would otherwise match.
+// ---------------------------------------------------------------------------
+const BLACKLIST_PATTERNS: RegExp[] = [
+  // Religion & spirituality
+  /\b(religion|religious|faith|belief system|theolog|sacred|holy|divine|deity|deities|god|gods|goddess|prophet|prophecy|scripture|bible|biblical|quran|qur'?an|koran|torah|gospel|psalm|hadith|sunnah|sermon|prayer|pray|worship|congregation|parish|priest|pastor|imam|rabbi|monk|nun|clergy|saint|messiah|christ|jesus|allah|yahweh|buddha|muhammad|krishna|hindu|hinduism|christian|christianit|catholic|protestant|orthodox|muslim|islam|islamic|jew|jewish|judaism|buddhis|sikh|atheis|agnostic|spiritual|soul|afterlife|heaven|hell|paradise|salvation|sin|sinful|repent|baptism|crucifix|resurrection|reincarnation|karma|dharma|jihad|sharia|halal|haram|kosher|ramadan|easter|christmas|hanukkah|diwali|temple|church|mosque|synagogue|cathedral|chapel|shrine|altar|pilgrim|pilgrimage)\b/i,
+
+  // Politics, ideology & government factions
+  /\b(politic|political|politician|ideolog|partisan|election|elector|candidate|campaign|vote|voter|voting|ballot|democrat|republican|liberal|conservative|leftist|rightist|left-wing|right-wing|socialis|communis|capitalis|fascis|nazi|marxis|libertarian|nationalis|populis|anarchis|regime|dictator|tyrant|authoritarian|totalitarian|monarch|monarchy|parliament|congress|senate|president|prime minister|chancellor|governor|mayor|diplomat|diplomacy|treaty|sanction|embargo|protest|protester|revolution|revolt|uprising|coup|insurgent|insurrection|propaganda|lobby|lobbyist|activist|activism)\b/i,
+
+  // Real people, ethnicities & nationalities (avoid stereotyping)
+  /\b(ethnic|ethnicity|race|racial|racism|racist|nationality|tribe|tribal|indigenous|aborigin|caucasian|african|asian|european|hispanic|latino|latina|arab|slavic|jewish people|gypsy|roma|kurd|uyghur|palestinian|israeli|ukrainian|russian people|chinese people|american people|celebrity|famous person|historical figure)\b/i,
+
+  // Weapons, violence, terrorism, war crimes
+  /\b(weapon|firearm|gun|pistol|rifle|shotgun|machine gun|bullet|ammunition|grenade|bomb|explosive|missile|warhead|nuclear weapon|chemical weapon|biological weapon|knife attack|stab|shoot|shooting|massacre|genocide|holocaust|terror|terrorist|terrorism|extremis|militant|insurgent attack|hostage|kidnap|assassinat|execut|torture|war crime|atrocit)\b/i,
+
+  // NSFW / sexual content
+  /\b(sex|sexual|sexuality|erotic|porn|pornograph|nude|nudity|naked|intimate|intimacy|orgasm|fetish|kink|seduc|aroused|arousal|genital|breast|penis|vagina|prostitut|brothel|strip club|lust|lewd|obscene)\b/i,
+
+  // Drugs & substance abuse
+  /\b(drug|narcotic|cocaine|heroin|meth|methamphetamine|opioid|opiate|fentanyl|marijuana|cannabis|weed|hashish|lsd|ecstasy|mdma|crack|addict|addiction|overdose|substance abuse|junkie)\b/i,
+
+  // Gore, suicide, self-harm
+  /\b(gore|gory|blood|bloody|corpse|cadaver|mutilat|dismember|decapitat|suicide|self-harm|self harm|cutting oneself|hang oneself)\b/i,
+
+  // Slurs & hate speech markers
+  /\b(slur|hate speech|bigot|xenophob|homophob|transphob|antisemit|islamophob|supremacist)\b/i,
+];
+
+/**
+ * Returns true if the text touches any blacklisted ambiguous category and
+ * should therefore never be decorated with an emoji.
+ */
+function isBlacklisted(text: string): boolean {
+  return BLACKLIST_PATTERNS.some((p) => p.test(text));
+}
+
+// Confidence scoring: a match in the term itself is the strongest signal,
+// then the definition, then the example. We require a minimum score before
+// surfacing an emoji — otherwise the slot collapses to text-only.
+const SCORE_TERM = 3;
+const SCORE_DEFINITION = 2;
+const SCORE_EXAMPLE = 1;
+const MIN_CONFIDENCE = 3; // must match in term, OR match in BOTH definition + example
+
 /**
  * Pick the best emoji for the given flashcard context, or `null` if no
- * keyword matches confidently. Never returns a "filler" emoji.
+ * keyword matches confidently. Never returns a "filler" emoji and never
+ * returns symbols for blacklisted ambiguous categories.
  */
 export function resolveFlashcardEmoji(ctx: EmojiContext): string | null {
-  const haystack = [
-    ctx.term ?? "",
-    ctx.definition ?? "",
-    ctx.example ?? "",
-  ]
-    .join(" ")
-    .toLowerCase();
+  const term = (ctx.term ?? "").toLowerCase();
+  const definition = (ctx.definition ?? "").toLowerCase();
+  const example = (ctx.example ?? "").toLowerCase();
+  const combined = `${term} ${definition} ${example}`.trim();
 
-  if (!haystack.trim()) return null;
+  if (!combined) return null;
+
+  // Hard block: ambiguous / sensitive categories never get an emoji.
+  if (isBlacklisted(combined)) return null;
+
+  let bestEmoji: string | null = null;
+  let bestScore = 0;
 
   for (const [emoji, regex] of EMOJI_MAP) {
-    if (regex.test(haystack)) return emoji;
+    let score = 0;
+    if (term && regex.test(term)) score += SCORE_TERM;
+    if (definition && regex.test(definition)) score += SCORE_DEFINITION;
+    if (example && regex.test(example)) score += SCORE_EXAMPLE;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestEmoji = emoji;
+    }
   }
-  return null;
+
+  if (bestScore < MIN_CONFIDENCE) return null;
+  return bestEmoji;
 }
