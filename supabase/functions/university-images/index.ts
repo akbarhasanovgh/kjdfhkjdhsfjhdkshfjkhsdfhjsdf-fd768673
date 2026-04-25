@@ -5,57 +5,66 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Wikipedia REST API — no key needed, generous CORS, free.
+const UA = { "User-Agent": "EduPath/1.0 (https://edupath.uz)" };
+
 async function fetchWikiSummary(title: string) {
   const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
-  const r = await fetch(url, { headers: { "User-Agent": "EduPath/1.0 (edupath.uz)" } });
+  const r = await fetch(url, { headers: UA });
   if (!r.ok) return null;
   return await r.json();
 }
 
 async function fetchWikiSearch(query: string): Promise<string | null> {
   const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch=${encodeURIComponent(query)}&srlimit=1`;
-  const r = await fetch(url, { headers: { "User-Agent": "EduPath/1.0 (edupath.uz)" } });
+  const r = await fetch(url, { headers: UA });
   if (!r.ok) return null;
   const data = await r.json();
   return data?.query?.search?.[0]?.title ?? null;
 }
 
-async function fetchWikiImages(title: string): Promise<string[]> {
-  // PageImages: ask for the largest representative image + media list, follow redirects
-  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=images&imlimit=20&titles=${encodeURIComponent(title)}`;
-  const r = await fetch(url, { headers: { "User-Agent": "EduPath/1.0 (edupath.uz)" } });
-  if (!r.ok) return [];
+// Get the page's official "lead" image via PageImages — this is the campus hero shot
+async function fetchPageImage(title: string): Promise<string | null> {
+  const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=original&titles=${encodeURIComponent(title)}`;
+  const r = await fetch(url, { headers: UA });
+  if (!r.ok) return null;
   const data = await r.json();
   const pages = data?.query?.pages ?? {};
   const first = Object.values(pages)[0] as any;
-  const images: { title: string }[] = first?.images ?? [];
-  // Filter out icons / svg / logos / commons-logo.svg etc.
-  const filtered = images
-    .map((i) => i.title)
-    .filter((t) =>
-      /\.(jpg|jpeg|png)$/i.test(t) &&
-      !/icon|logo|flag|coat[_ ]of[_ ]arms|seal|symbol/i.test(t)
-    )
-    .slice(0, 6);
+  return first?.original?.source ?? null;
+}
 
-  // Resolve each to a real URL via imageinfo
-  const resolved: string[] = [];
-  for (const fileTitle of filtered) {
-    try {
-      const u = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=800&titles=${encodeURIComponent(fileTitle)}`;
-      const rr = await fetch(u, { headers: { "User-Agent": "EduPath/1.0 (edupath.uz)" } });
-      if (!rr.ok) continue;
-      const dd = await rr.json();
-      const pp = dd?.query?.pages ?? {};
-      const ff = Object.values(pp)[0] as any;
-      const info = ff?.imageinfo?.[0];
-      const url = info?.thumburl || info?.url;
-      if (url) resolved.push(url);
-      if (resolved.length >= 4) break;
-    } catch (_) { /* ignore */ }
+// Search Wikimedia Commons for images of the actual campus/buildings.
+// This returns curated photo files (not portraits of alumni).
+async function searchCommons(query: string, limit = 12): Promise<string[]> {
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(
+    query
+  )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1000`;
+  const r = await fetch(url, { headers: UA });
+  if (!r.ok) return [];
+  const data = await r.json();
+  const pages = data?.query?.pages ?? {};
+  const urls: string[] = [];
+  for (const p of Object.values(pages) as any[]) {
+    const info = p?.imageinfo?.[0];
+    if (!info) continue;
+    if (info.mime && !/^image\/(jpe?g|png|webp)$/i.test(info.mime)) continue;
+    // Prefer landscape-ish, large images
+    if (info.width && info.height && info.width < 600) continue;
+    const u: string = info.thumburl || info.url;
+    if (u) urls.push(u);
   }
-  return resolved;
+  return urls;
+}
+
+// Reject portraits, logos, seals, maps, document scans, signatures, etc.
+function isUnwantedImage(u: string): boolean {
+  const lower = u.toLowerCase();
+  return (
+    /\.svg(\?|$)/i.test(lower) ||
+    /(seal|coat[_%-]of[_%-]arms|logo|icon|flag|symbol|signature|map|diagram|document|chart|graph|painting|drawing|sketch|portrait|cropped|headshot|bust|statue_of_a|plaque|coin|stamp)/i.test(
+      lower
+    )
+  );
 }
 
 serve(async (req) => {
@@ -71,36 +80,53 @@ serve(async (req) => {
       });
     }
 
-    // 1) Try direct summary
+    // 1) Resolve the canonical Wikipedia title (handles "MIT" → "Massachusetts Institute of Technology")
     let summary = await fetchWikiSummary(universityName);
     let title = universityName;
 
-    // 2) If direct fails, search
     if (!summary || summary.type === "disambiguation") {
-      const found = await fetchWikiSearch(universityName);
+      const found = await fetchWikiSearch(`${universityName} university`);
       if (found) {
         title = found;
         summary = await fetchWikiSummary(found);
       }
+    } else if (summary?.titles?.canonical) {
+      title = summary.titles.canonical.replace(/_/g, " ");
     }
 
-    const heroImage =
-      summary?.originalimage?.source ||
-      summary?.thumbnail?.source ||
-      null;
+    // 2) Hero shot = the page's representative "pageimage"
+    const pageImage = await fetchPageImage(title);
+    const heroFromSummary = summary?.originalimage?.source || summary?.thumbnail?.source || null;
+    const hero = pageImage || heroFromSummary;
 
-    const gallery = await fetchWikiImages(title);
+    // 3) Campus photos — search Commons specifically for "{title} campus" + buildings
+    const queries = [
+      `${title} campus`,
+      `${title} building`,
+      `${title}`,
+    ];
+    const collected: string[] = [];
+    for (const q of queries) {
+      const results = await searchCommons(q, 10);
+      for (const u of results) {
+        if (isUnwantedImage(u)) continue;
+        if (!collected.includes(u)) collected.push(u);
+        if (collected.length >= 12) break;
+      }
+      if (collected.length >= 8) break;
+    }
 
-    const isBadImage = (u: string) =>
-      /seal|coat[_ ]of[_ ]arms|logo|icon|flag|symbol|\.svg/i.test(u);
-
-    // De-dupe and put hero first
+    // De-dupe; hero first
     const seen = new Set<string>();
     const images: string[] = [];
-    if (heroImage && !isBadImage(heroImage)) { images.push(heroImage); seen.add(heroImage); }
-    for (const u of gallery) {
-      if (isBadImage(u)) continue;
-      if (!seen.has(u)) { images.push(u); seen.add(u); }
+    if (hero && !isUnwantedImage(hero)) {
+      images.push(hero);
+      seen.add(hero);
+    }
+    for (const u of collected) {
+      if (seen.has(u)) continue;
+      images.push(u);
+      seen.add(u);
       if (images.length >= 4) break;
     }
 
