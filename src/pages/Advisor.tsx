@@ -7,12 +7,13 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useCreateNotebook } from "@/hooks/useNotebooks";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
-import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight, GraduationCap, Lightbulb, Target } from "lucide-react";
+import { Bot, Send, Loader2, Lock, Bookmark, Sparkles, ArrowUpRight, GraduationCap, Lightbulb, Target, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 function formatAIResponse(content: string): string {
   return content
@@ -108,9 +109,26 @@ export default function Advisor() {
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
   const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
+  const [universityImages, setUniversityImages] = useState<{ name: string; images: string[]; description: string | null } | null>(null);
 
   const createNotebook = useCreateNotebook();
   const limits = getLimits();
+  const { tier } = useSubscription();
+
+  // Fetch university images via edge function (no key needed)
+  const fetchUniversityImages = async (name: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("university-images", {
+        body: { universityName: name },
+      });
+      if (error) throw error;
+      if (data?.images?.length) {
+        setUniversityImages({ name, images: data.images, description: data.description ?? null });
+      }
+    } catch (e) {
+      console.warn("university-images failed", e);
+    }
+  };
 
   useEffect(() => {
     const state = location.state as {
@@ -124,11 +142,16 @@ export default function Advisor() {
     if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
 
+      // Kick off image fetch in parallel for university roadmaps
+      if (state.universityName) {
+        fetchUniversityImages(state.universityName);
+      }
+
       if (state.initialMessage && state.hiddenContext) {
-        sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext);
+        sendMessage(state.initialMessage, state.initialMessage, state.hiddenContext, state.universityName);
       } else if (state.initialPrompt) {
         const displayText = state.displayMessage || state.initialPrompt;
-        sendMessage(state.initialPrompt, displayText);
+        sendMessage(state.initialPrompt, displayText, undefined, state.universityName);
       }
 
       window.history.replaceState({}, document.title);
