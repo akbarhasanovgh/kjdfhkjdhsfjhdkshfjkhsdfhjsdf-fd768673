@@ -151,6 +151,7 @@ async function fetchFromBackend(
         definition: ctx.definition,
         example: ctx.example,
         partOfSpeech: ctx.partOfSpeech,
+        allowAiGeneration: ctx.allowAiGeneration === true,
       },
     });
     if (error) {
