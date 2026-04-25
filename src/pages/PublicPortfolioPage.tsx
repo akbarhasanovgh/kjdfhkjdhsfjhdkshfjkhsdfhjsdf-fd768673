@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   ExternalLink, Github, Linkedin, Send, Globe, Mail, MapPin,
-  Loader2, ArrowUpRight, Copy, Check, Eye,
+  Loader2, ArrowUpRight, Copy, Check,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
