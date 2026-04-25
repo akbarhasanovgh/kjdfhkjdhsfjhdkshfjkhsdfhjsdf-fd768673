@@ -227,58 +227,45 @@ export default function Advisor() {
   return (
     <SidebarLayout>
       <div className="min-h-screen flex flex-col bg-background">
-        {/* Hero header — soft, layered with ambient gradients */}
-        <div className="relative overflow-hidden shrink-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 via-background to-background" />
-          <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[120px] pointer-events-none" />
-          <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
+        {/* Hero header — minimal, rounded floating card */}
+        <div className="shrink-0 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6">
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative max-w-4xl mx-auto"
+          >
+            {/* Ambient glow */}
+            <div className="absolute -inset-x-8 -top-4 h-24 bg-accent/10 blur-3xl pointer-events-none rounded-full" />
 
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center justify-between gap-4 flex-wrap"
-            >
-              <div className="flex items-center gap-4 min-w-0">
+            <div className="relative flex items-center justify-between gap-4 px-4 sm:px-5 py-3 rounded-full bg-card/80 backdrop-blur-2xl border border-border/60 shadow-[0_8px_32px_-12px_hsl(var(--foreground)/0.18)]">
+              {/* Brand mark + title */}
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="relative shrink-0">
-                  <div className="absolute inset-0 rounded-3xl bg-foreground/15 blur-2xl scale-110" />
-                  <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-3xl bg-gradient-to-br from-foreground to-foreground/85 text-background flex items-center justify-center shadow-[0_8px_30px_-8px_hsl(var(--foreground)/0.4)]">
-                    <Bot className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
+                  <div className="absolute inset-0 rounded-full bg-foreground/20 blur-md" />
+                  <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-foreground to-foreground/85 text-background flex items-center justify-center shadow-[0_4px_14px_-4px_hsl(var(--foreground)/0.5)]">
+                    <Bot className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={2.4} />
                   </div>
                 </div>
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card/70 backdrop-blur-xl border border-border/40 mb-2">
-                    <span className="relative flex w-1.5 h-1.5">
-                      <span className="absolute inline-flex w-full h-full rounded-full bg-accent opacity-60 animate-ping" />
-                      <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-accent" />
-                    </span>
-                    <span className="text-[10px] font-medium tracking-tight text-muted-foreground">AI Maslahatchi</span>
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl lg:text-[2rem] font-semibold tracking-tight text-foreground truncate leading-none">
-                    {t("advisor.title")}
-                  </h1>
-                  <p className="text-sm text-muted-foreground truncate mt-1.5">{t("advisor.subtitle")}</p>
-                </div>
+                <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
+                  {t("advisor.title")}
+                </h1>
               </div>
 
+              {/* Usage pill */}
               {user && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.2 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/80 backdrop-blur-xl border border-border/50 shadow-[0_4px_20px_-8px_hsl(var(--foreground)/0.12)]"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-accent" strokeWidth={2.4} />
-                  <span className="text-xs font-medium tracking-tight">
-                    <span className="text-foreground font-semibold tabular-nums">{limits.ai_requests.used}</span>
-                    <span className="text-muted-foreground tabular-nums">/{limits.ai_requests.max}</span>
+                <div className="inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-full bg-secondary/70 border border-border/50">
+                  <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.6} />
+                  <span className="text-[11px] font-medium tracking-tight tabular-nums">
+                    <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
+                    <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
                   </span>
-                </motion.div>
+                </div>
               )}
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </div>
+
 
         {/* Chat area */}
         <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pb-4">
