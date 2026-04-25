@@ -598,55 +598,18 @@ export default function HomePage() {
             />
           </section>
 
-          {/* Stats */}
-          <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
-            <StatCard
-              icon={Award}
-              tone="rose"
-              label="SAT"
-              value={profile?.sat_score ? String(profile.sat_score) : "—"}
-              sub={profile?.sat_score ? "joriy ball" : "profilga qo'shing"}
-            />
-            <StatCard
-              icon={GraduationCap}
-              tone="emerald"
-              label="IELTS"
-              value={profile?.ielts_score ? String(profile.ielts_score) : "—"}
-              sub={profile?.ielts_score ? "joriy ball" : "profilga qo'shing"}
-            />
-            <StatCard
-              icon={Sparkles}
-              tone="primary"
-              label="AI so'rov"
-              value={`${aiUsed}/${aiMax}`}
-              sub={`${tier.toUpperCase()} tarif`}
-            />
-            <StatCard
-              icon={ListTodo}
-              tone="amber"
-              label="Vazifalar"
-              value={`${totalTodos - openTodos}/${totalTodos}`}
-              sub={openTodos > 0 ? `${openTodos} ta ochiq` : "barchasi tayyor"}
-            />
-          </section>
-
-          {/* Productivity + Quick links */}
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-            <div className="lg:col-span-3">
-              <ProductivityPanel />
-            </div>
-            <div className="lg:col-span-2 space-y-5">
-              <QuickLinks />
-              {!profile?.onboarding_completed && (
-                <button
-                  onClick={() => navigate("/profile")}
-                  className="w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
-                >
-                  <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
-                  <div className="text-[11px] text-muted-foreground mt-1">SAT/IELTS ballaringizni qo'shing — biz statistikangizni shu yerda ko'rsatamiz.</div>
-                </button>
-              )}
-            </div>
+          {/* Productivity */}
+          <div>
+            <ProductivityPanel />
+            {!profile?.onboarding_completed && (
+              <button
+                onClick={() => navigate("/profile")}
+                className="mt-5 w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
+              >
+                <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
+                <div className="text-[11px] text-muted-foreground mt-1">Maqsadlaringiz va ma'lumotlaringizni qo'shing — uy sahifangiz yanada shaxsiyroq bo'ladi.</div>
+              </button>
+            )}
           </div>
         </div>
       </div>
