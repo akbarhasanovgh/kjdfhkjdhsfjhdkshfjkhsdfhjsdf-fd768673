@@ -83,12 +83,12 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
               <Menu className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </SidebarTrigger>
 
-            {/* Center: search pill */}
+            {/* Search pill — left side, fixed max width */}
             <button
               onClick={handleSearchClick}
               className={cn(
                 "group flex items-center gap-2.5 h-9 px-3.5",
-                "flex-1 max-w-md mx-auto sm:mx-2",
+                "flex-1 max-w-md",
                 "rounded-full bg-foreground/[0.05] hover:bg-foreground/[0.08]",
                 "border border-border/40 hover:border-border/70",
                 "text-muted-foreground hover:text-foreground",
@@ -111,8 +111,8 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
               </kbd>
             </button>
 
-            {/* Right cluster */}
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* Right cluster — pushed to the edge */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
               {/* Theme toggle */}
               <Tooltip>
                 <TooltipTrigger asChild>
