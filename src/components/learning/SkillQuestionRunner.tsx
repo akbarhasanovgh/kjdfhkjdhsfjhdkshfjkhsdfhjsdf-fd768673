@@ -1013,6 +1013,11 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
           )}
         </div>
       </div>
+
+      {/* Desmos Graphing Calculator (SAT Math) */}
+      {isMath && (
+        <DesmosCalculator open={desmosOpen} onClose={() => setDesmosOpen(false)} />
+      )}
     </div>
   );
 }
