@@ -24,7 +24,7 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
-import { useSubscription } from "@/hooks/useSubscription";
+
 import { useUniversities, type University } from "@/hooks/useUniversities";
 import { useTodos, useCreateTodo, useUpdateTodo } from "@/hooks/useTodos";
 import { useHabits, useHabitLogs, useToggleHabitLog } from "@/hooks/useHabits";
