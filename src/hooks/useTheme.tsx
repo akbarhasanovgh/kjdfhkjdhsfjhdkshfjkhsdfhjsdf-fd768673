@@ -13,7 +13,8 @@ function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
   const stored = localStorage.getItem("edupath-theme");
   if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // Default to light mode for newcomers (ignore OS dark mode preference)
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
