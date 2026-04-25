@@ -35,6 +35,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Log auth events for debugging (non-blocking)
         if (event === 'SIGNED_IN') {
           console.log('User signed in, session persisted');
+          // Apply landing-page onboarding answers (if any) to profile.
+          // Defer to avoid running inside the auth callback.
+          const uid = currentSession?.user?.id;
+          if (uid) {
+            setTimeout(() => {
+              import('@/lib/pendingOnboarding')
+                .then(m => m.applyPendingOnboarding(uid))
+                .catch(() => { /* swallow — non-critical */ });
+            }, 0);
+          }
         } else if (event === 'TOKEN_REFRESHED') {
           console.log('Token refreshed successfully');
         } else if (event === 'SIGNED_OUT') {
