@@ -337,60 +337,102 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
     return true;
   }, []);
 
-  // --- Incremental live stroke painting (O(1) per point, no perfect-freehand) ---
-  const lastPaintedIndex = useRef(0);
+  // --- Live stroke painting (full perfect-freehand quality, identical to final committed stroke) ---
+  // We re-render the entire smoothed outline each frame, rAF-throttled so weak devices stay smooth.
+  const livePaintRafId = useRef<number | null>(null);
+  const livePaintScheduled = useRef(false);
+  const lastPaintedIndex = useRef(0); // kept for compatibility with reset paths
 
-  const paintLiveStrokeIncremental = useCallback(() => {
+  const paintLiveStrokeFrame = useCallback(() => {
+    livePaintRafId.current = null;
+    livePaintScheduled.current = false;
+
     const canvas = liveCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { desynchronized: true });
     if (!ctx) return;
 
     const points = strokeRef.current;
-    const start = lastPaintedIndex.current;
-    if (points.length < 2 || start >= points.length - 1) return;
+    if (points.length === 0) return;
 
     const dpr = window.devicePixelRatio || 1;
+
+    // Clear and redraw the full stroke each frame at the same fidelity as the committed SVG path.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.translate(panRef.current.x, panRef.current.y);
     ctx.scale(zoomRef.current, zoomRef.current);
 
-    ctx.strokeStyle = penSettings.color;
-    ctx.globalAlpha = 0.85;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    const pressures = pressureRef.current;
+    const hasPressure =
+      pressures.length === points.length && pressures.some(p => p !== 0.5);
 
-    // Pressure-based or fixed line width
-    const hasPressure = pressureRef.current.length === points.length && pressureRef.current.some(p => p !== 0.5);
+    const inputPoints = points.map((pt, i) => [
+      pt[0],
+      pt[1],
+      hasPressure ? (pressures[i] ?? 0.5) : 0.5,
+    ]);
 
-    for (let i = Math.max(1, start); i < points.length; i++) {
-      const [x0, y0] = points[i - 1];
-      const [x1, y1] = points[i];
-      const pressure = hasPressure ? (pressureRef.current[i] ?? 0.5) : 0.5;
-      ctx.lineWidth = penSettings.size * 2 * (0.4 + pressure * 0.6);
+    // Same options as DrawingLayer for pixel-identical handoff
+    const options = hasPressure
+      ? {
+          size: penSettings.size * 2,
+          thinning: 0.6,
+          smoothing: 0.4,
+          streamline: 0.4,
+          simulatePressure: false,
+          easing: (t: number) => t,
+          start: { cap: true, taper: 0 },
+          end: { cap: true, taper: 0 },
+          last: false,
+        }
+      : {
+          size: penSettings.size * 2,
+          thinning: 0.5,
+          smoothing: 0.5,
+          streamline: 0.5,
+          simulatePressure: true,
+          easing: (t: number) => t,
+          start: { cap: true, taper: 0 },
+          end: { cap: true, taper: 0 },
+          last: false,
+        };
+
+    const outline = getStroke(inputPoints, options);
+
+    if (outline.length >= 3) {
       ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
-      ctx.stroke();
+      ctx.moveTo(outline[0][0], outline[0][1]);
+      for (let i = 1; i < outline.length; i++) {
+        const [x0, y0] = outline[i - 1];
+        const [x1, y1] = outline[i];
+        ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
+      }
+      ctx.closePath();
+      ctx.fillStyle = penSettings.color;
+      ctx.fill();
     }
 
-    lastPaintedIndex.current = points.length - 1;
     ctx.restore();
   }, [penSettings.color, penSettings.size]);
 
-  // Full redraw for when pan/zoom changes mid-stroke (rare)
+  // Schedule a paint at most once per animation frame — keeps weak devices smooth without lowering quality.
+  const paintLiveStrokeIncremental = useCallback(() => {
+    if (livePaintScheduled.current) return;
+    livePaintScheduled.current = true;
+    livePaintRafId.current = requestAnimationFrame(paintLiveStrokeFrame);
+  }, [paintLiveStrokeFrame]);
+
+  // Full redraw (used after pan/zoom changes mid-stroke) — identical path now since we always full-redraw.
   const paintLiveStrokeFull = useCallback(() => {
-    const canvas = liveCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d', { desynchronized: true });
-    if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
     ensureCanvasSize();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     lastPaintedIndex.current = 0;
     paintLiveStrokeIncremental();
   }, [ensureCanvasSize, paintLiveStrokeIncremental]);
+
 
   // --- Drawing ---
   const handleDrawingPointerDown = useCallback((e: React.PointerEvent) => {
@@ -434,6 +476,12 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   }, [screenToCanvas, paintLiveStrokeIncremental]);
 
   const handleDrawingPointerUp = useCallback(() => {
+    // Cancel any pending live paint frame so we don't repaint after clearing
+    if (livePaintRafId.current !== null) {
+      cancelAnimationFrame(livePaintRafId.current);
+      livePaintRafId.current = null;
+    }
+    livePaintScheduled.current = false;
     // Clear the live canvas
     const canvas = liveCanvasRef.current;
     if (canvas) {
