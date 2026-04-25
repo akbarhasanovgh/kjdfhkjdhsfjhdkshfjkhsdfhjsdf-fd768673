@@ -942,30 +942,170 @@ function TabPill({ active, onClick, children, count }: { active: boolean; onClic
 
 /* ===================== Main Page ===================== */
 export default function VocabularyPage() {
+  const { user } = useAuth();
   const [tab, setTab] = useState<"my-words" | "word-sets" | "flashcards">("my-words");
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [createFolderOpen, setCreateFolderOpen] = useState(false);
+  const [renameFolder, setRenameFolder] = useState<VocabFolder | null>(null);
+  const [renameValue, setRenameValue] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewMode, setReviewMode] = useState(false);
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
   const [reviewWords, setReviewWords] = useState<(UserVocabWord | VocabWord)[]>([]);
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
   const { data: setWords = [] } = useVocabWords(selectedSetId || undefined);
+  const { data: folders = [] } = useVocabFolders();
+  const { data: folderLinks = [] } = useVocabFolderLinks();
   const deleteWord = useDeleteVocabWord();
   const toggleLearned = useToggleLearnedWord();
+  const saveWord = useSaveVocabWord();
+  const addToFolder = useAddWordToFolder();
+  const removeFromFolder = useRemoveWordFromFolder();
+  const renameFolderMut = useRenameVocabFolder();
+  const deleteFolderMut = useDeleteVocabFolder();
 
-  const filteredUserWords = userWords.filter(
-    (w) =>
-      w.word.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (w.definition || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (w.uzbek_translation || "").toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  /* Map: user_vocab_word_id -> Set<folder_id> */
+  const folderIdsByWordId = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const link of folderLinks) {
+      let s = m.get(link.user_vocab_word_id);
+      if (!s) {
+        s = new Set();
+        m.set(link.user_vocab_word_id, s);
+      }
+      s.add(link.folder_id);
+    }
+    return m;
+  }, [folderLinks]);
+
+  /* Counts per folder (based on user_vocab_words actually saved) */
+  const countsByFolder = useMemo(() => {
+    const c = new Map<string, number>();
+    const validUserWordIds = new Set(userWords.map((w) => w.id));
+    for (const link of folderLinks) {
+      if (!validUserWordIds.has(link.user_vocab_word_id)) continue;
+      c.set(link.folder_id, (c.get(link.folder_id) ?? 0) + 1);
+    }
+    return c;
+  }, [folderLinks, userWords]);
+
+  /* Resolve a user-saved word id by lowercased word text — used to map
+     admin-set words to their saved counterpart in `user_vocab_words`. */
+  const userWordIdByWord = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const w of userWords) {
+      m.set(w.word.toLowerCase(), w.id);
+    }
+    return m;
+  }, [userWords]);
+
+  /* Filter user words by active folder + search */
+  const filteredUserWords = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return userWords.filter((w) => {
+      const matchSearch =
+        !q ||
+        w.word.toLowerCase().includes(q) ||
+        (w.definition || "").toLowerCase().includes(q) ||
+        (w.uzbek_translation || "").toLowerCase().includes(q);
+      if (!matchSearch) return false;
+      if (activeFolderId === null) return true;
+      return folderIdsByWordId.get(w.id)?.has(activeFolderId) ?? false;
+    });
+  }, [userWords, searchQuery, activeFolderId, folderIdsByWordId]);
 
   const learnedCount = userWords.filter((w) => w.is_learned).length;
   const notLearnedWords = userWords.filter((w) => !w.is_learned);
   const totalCount = userWords.length;
   const masteryPct = totalCount > 0 ? Math.round((learnedCount / totalCount) * 100) : 0;
+
+  /* Toggle a word's membership in a folder.
+     For admin-set words (have `set_id` but no row in user_vocab_words yet),
+     we first save them to "Mening so'zlarim" and then link. */
+  const handleToggleFolder = async (
+    word: UserVocabWord | VocabWord,
+    folderId: string
+  ) => {
+    if (!user) {
+      toast.error("Tizimga kiring");
+      return;
+    }
+
+    // 1. Resolve the user_vocab_word_id (saving the word first if needed).
+    let userWordId: string | undefined;
+    if ("user_id" in word) {
+      userWordId = word.id;
+    } else {
+      // Admin-set word — check if already in user list, else save it.
+      const existingId = userWordIdByWord.get(word.word.toLowerCase());
+      if (existingId) {
+        userWordId = existingId;
+      } else {
+        try {
+          const saved = await saveWord.mutateAsync({
+            word: word.word,
+            definition: word.definition ?? undefined,
+            uzbek_translation:
+              "uzbek_translation" in word ? (word.uzbek_translation ?? undefined) : undefined,
+            example_sentence:
+              "example_sentence" in word ? (word.example_sentence ?? undefined) : undefined,
+            part_of_speech: word.part_of_speech ?? undefined,
+            pronunciation: word.pronunciation ?? undefined,
+            audio_url: "audio_url" in word ? (word.audio_url ?? undefined) : undefined,
+            source: "set",
+          });
+          userWordId = (saved as { id: string }).id;
+        } catch (e: unknown) {
+          // Duplicate — look up the existing id directly.
+          const msg = e instanceof Error ? e.message : "";
+          if (msg.includes("allaqachon saqlangan")) {
+            const { data: existing } = await supabase
+              .from("user_vocab_words")
+              .select("id")
+              .eq("user_id", user.id)
+              .eq("word", word.word.toLowerCase().trim())
+              .maybeSingle();
+            if (existing?.id) {
+              userWordId = existing.id;
+            } else {
+              toast.error("So'zni saqlab bo'lmadi");
+              return;
+            }
+          } else {
+            toast.error(msg || "So'zni saqlab bo'lmadi");
+            return;
+          }
+        }
+      }
+    }
+
+    if (!userWordId) return;
+
+    // 2. Toggle the folder link.
+    const inFolder = folderIdsByWordId.get(userWordId)?.has(folderId) ?? false;
+    if (inFolder) {
+      removeFromFolder.mutate({ folderId, userVocabWordId: userWordId });
+    } else {
+      addToFolder.mutate({ folderId, userVocabWordId: userWordId });
+    }
+  };
+
+  const handleRenameFolder = (f: VocabFolder) => {
+    setRenameFolder(f);
+    setRenameValue(f.name);
+  };
+
+  const handleDeleteFolder = (f: VocabFolder) => {
+    if (!confirm(`"${f.name}" jildini o'chirmoqchimisiz? So'zlar lug'atda saqlanib qoladi.`)) return;
+    deleteFolderMut.mutate(f.id, {
+      onSuccess: () => {
+        if (activeFolderId === f.id) setActiveFolderId(null);
+      },
+    });
+  };
 
   const startReview = (words: (UserVocabWord | VocabWord)[]) => {
     const shuffled = [...words].sort(() => Math.random() - 0.5).slice(0, 20);
