@@ -110,6 +110,76 @@ function tokenize(name: string): string[] {
     .filter((t) => t.length >= 4 && !["university", "college", "institute", "school", "the", "and", "of"].includes(t));
 }
 
+// ----- Uzbek → English search-term mapping (for activities & generic terms) -----
+// Maps common Uzbek activity/topic words to broad English photo search keywords.
+const UZ_TO_EN: Array<[RegExp, string]> = [
+  [/debat\s*jamoasi|munozara\s*jamoasi|bahs\s*jamoasi/i, "debate team students"],
+  [/debat|munozara|bahs/i, "debate students"],
+  [/shaxmat/i, "chess tournament students"],
+  [/futbol/i, "football students school"],
+  [/basketbol/i, "basketball students school"],
+  [/voleybol/i, "volleyball students"],
+  [/tennis/i, "tennis school"],
+  [/olimpiada/i, "academic olympiad students"],
+  [/matematika\s*olimpiadasi|matematika\s*to'?garagi/i, "math olympiad students"],
+  [/fizika\s*to'?garagi|fizika\s*olimpiadasi/i, "physics students laboratory"],
+  [/kimyo\s*to'?garagi|kimyo\s*olimpiadasi/i, "chemistry students lab"],
+  [/biologiya\s*to'?garagi|biologiya\s*olimpiadasi/i, "biology students lab"],
+  [/robototexnika|robot/i, "robotics students competition"],
+  [/dasturlash|kodlash/i, "students coding programming"],
+  [/it\s*to'?garagi|kompyuter\s*to'?garagi/i, "computer science students"],
+  [/model\s*birlashgan\s*millatlar|mun\b/i, "model united nations students"],
+  [/ko'?ngilli|volont(er|yor)/i, "students volunteering community"],
+  [/xayriya/i, "charity work students"],
+  [/teatr|drama/i, "school theater students performance"],
+  [/musiqa|orkestr/i, "school orchestra students"],
+  [/xor|qo'?shiq/i, "school choir students singing"],
+  [/raqs/i, "students dance performance"],
+  [/rassom|chizish|tasviriy/i, "students art class painting"],
+  [/jurnalist|gazeta|nashr/i, "school newspaper students journalism"],
+  [/ilmiy\s*ish|tadqiqot/i, "student science research"],
+  [/biznes\s*to'?garagi|tadbirkorlik/i, "student business club"],
+  [/maktab\s*kengashi|talabalar\s*kengashi/i, "student council meeting"],
+  [/ekologiya|atrof.muhit/i, "students environmental project"],
+  [/sport/i, "school sports students"],
+  [/to'?garak/i, "students club school"],
+  [/jamoasi/i, "students team school"],
+  [/loyiha/i, "students project school"],
+];
+
+function uzbekToEnglishSearch(input: string): string {
+  for (const [re, en] of UZ_TO_EN) {
+    if (re.test(input)) return en;
+  }
+  return input; // fall back to the original (may already be English)
+}
+
+// ----- Openverse: free CC photo search (no API key) -----
+// Used for scholarships and activities where Wikipedia rarely has good photos.
+async function searchOpenverse(query: string, limit = 10): Promise<string[]> {
+  try {
+    const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
+      query
+    )}&page_size=${limit}&extension=jpg,png&aspect_ratio=wide&mature=false`;
+    const r = await fetch(url, { headers: UA });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const results = data?.results ?? [];
+    const urls: string[] = [];
+    for (const item of results) {
+      const w = item?.width ?? 0;
+      const h = item?.height ?? 0;
+      if (w && h && (w < 800 || h > w * 1.1)) continue; // skip portraits / tiny
+      const u: string = item?.url;
+      if (u && /^https?:\/\//.test(u)) urls.push(u);
+    }
+    return urls;
+  } catch (e) {
+    console.warn("Openverse search failed", e);
+    return [];
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -129,40 +199,30 @@ serve(async (req) => {
       });
     }
 
-    // 1) Resolve canonical Wikipedia title — optional. If we can't find anything,
-    //    just return empty images and the client will hide the gallery.
-    let summary = await fetchWikiSummary(topicName);
-    let title = topicName;
-
-    if (!summary || summary.type === "disambiguation") {
-      const searchHint =
-        topicType === "university"
-          ? `${topicName} university`
-          : topicType === "scholarship"
-          ? `${topicName} scholarship`
-          : topicName;
-      const found = await fetchWikiSearch(searchHint);
-      if (found) {
-        title = found;
-        summary = await fetchWikiSummary(found);
-      }
-    } else if (summary?.titles?.canonical) {
-      title = summary.titles.canonical.replace(/_/g, " ");
-    }
-
-    const tokens = tokenize(title);
-
-    // 2) Hero shot — page lead image (works well for universities; for scholarships/
-    //    activities it's hit-or-miss, so we filter it through the same blocklist)
-    const pageImage = await fetchPageImage(title);
-    const heroFromSummary = summary?.originalimage?.source || summary?.thumbnail?.source || null;
-    const heroCandidate = pageImage || heroFromSummary;
-    const hero = heroCandidate && !isUnwantedImage(heroCandidate) ? heroCandidate : null;
-
-    // 3) Type-specific Commons queries
-    let queries: string[];
+    // ============================================================
+    // UNIVERSITIES → Wikipedia + Commons (campus photos)
+    // ============================================================
     if (topicType === "university") {
-      queries = [
+      let summary = await fetchWikiSummary(topicName);
+      let title = topicName;
+
+      if (!summary || summary.type === "disambiguation") {
+        const found = await fetchWikiSearch(`${topicName} university`);
+        if (found) {
+          title = found;
+          summary = await fetchWikiSummary(found);
+        }
+      } else if (summary?.titles?.canonical) {
+        title = summary.titles.canonical.replace(/_/g, " ");
+      }
+
+      const tokens = tokenize(title);
+      const pageImage = await fetchPageImage(title);
+      const heroFromSummary = summary?.originalimage?.source || summary?.thumbnail?.source || null;
+      const heroCandidate = pageImage || heroFromSummary;
+      const hero = heroCandidate && !isUnwantedImage(heroCandidate) ? heroCandidate : null;
+
+      const queries = [
         `${title} campus aerial`,
         `${title} main building`,
         `${title} campus`,
@@ -170,65 +230,79 @@ serve(async (req) => {
         `${title} quadrangle`,
         `${title} architecture`,
       ];
-    } else if (topicType === "scholarship") {
-      queries = [
-        `${title} ceremony`,
-        `${title} logo`,
-        `${title} students`,
-        `${title}`,
-      ];
-    } else {
-      // activity — search the activity name directly
-      queries = [
-        `${topicName}`,
-        `${topicName} students`,
-        `${topicName} school`,
-        `${topicName} club`,
-      ];
+
+      const collected: string[] = [];
+      for (const q of queries) {
+        const results = await searchCommons(q, 12);
+        for (const u of results) {
+          if (isUnwantedImage(u)) continue;
+          if (!looksLikeCampus(u, tokens)) continue;
+          if (!collected.includes(u)) collected.push(u);
+          if (collected.length >= 12) break;
+        }
+        if (collected.length >= 8) break;
+      }
+
+      const seen = new Set<string>();
+      const images: string[] = [];
+      if (hero) { images.push(hero); seen.add(hero); }
+      for (const u of collected) {
+        if (seen.has(u)) continue;
+        images.push(u); seen.add(u);
+        if (images.length >= 4) break;
+      }
+
+      return new Response(
+        JSON.stringify({
+          topicName, topicType, resolvedTitle: title,
+          description: summary?.extract ?? null,
+          wikiUrl: summary?.content_urls?.desktop?.page ?? null,
+          images,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
+
+    // ============================================================
+    // SCHOLARSHIPS & ACTIVITIES → Openverse (real-world generic photos)
+    // Translate Uzbek terms to broad English search queries first.
+    // ============================================================
+    const englishQuery = uzbekToEnglishSearch(topicName);
+
+    const ovQueries = topicType === "scholarship"
+      ? [
+          `${englishQuery} scholarship students`,
+          `${englishQuery} students award`,
+          `students graduation scholarship`,
+          `university students studying`,
+        ]
+      : [
+          // activity
+          englishQuery,
+          `${englishQuery} school`,
+          `${englishQuery} education`,
+          `students activity school`,
+        ];
 
     const collected: string[] = [];
-    for (const q of queries) {
-      const results = await searchCommons(q, 12);
+    for (const q of ovQueries) {
+      const results = await searchOpenverse(q, 8);
       for (const u of results) {
-        if (isUnwantedImage(u)) continue;
-        // Universities require a strong campus-keyword OR university-name match.
-        // Other topics just need to mention one of the topic tokens in the filename.
-        if (topicType === "university") {
-          if (!looksLikeCampus(u, tokens)) continue;
-        } else {
-          const lower = u.toLowerCase().replace(/%20|_/g, " ");
-          const topicTokens = tokenize(topicName);
-          const hasToken = topicTokens.some((t) => t.length >= 4 && lower.includes(t));
-          if (!hasToken) continue;
-        }
         if (!collected.includes(u)) collected.push(u);
-        if (collected.length >= 12) break;
+        if (collected.length >= 8) break;
       }
-      if (collected.length >= 8) break;
+      if (collected.length >= 6) break;
     }
 
-    // 4) Assemble — hero first, then de-duped shots, target 4 total
-    const seen = new Set<string>();
-    const images: string[] = [];
-    if (hero) {
-      images.push(hero);
-      seen.add(hero);
-    }
-    for (const u of collected) {
-      if (seen.has(u)) continue;
-      images.push(u);
-      seen.add(u);
-      if (images.length >= 4) break;
-    }
+    const images = collected.slice(0, 4);
 
     return new Response(
       JSON.stringify({
         topicName,
         topicType,
-        resolvedTitle: title,
-        description: summary?.extract ?? null,
-        wikiUrl: summary?.content_urls?.desktop?.page ?? null,
+        resolvedTitle: topicName,
+        searchQuery: englishQuery,
+        description: null,
         images,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
