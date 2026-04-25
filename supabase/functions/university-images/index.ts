@@ -165,7 +165,7 @@ async function searchCommonsRelevant(
   limit = 20,
 ): Promise<string[]> {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(
-    query,
+    query + " filetype:bitmap",
   )}&gsrlimit=${limit}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1200`;
   const r = await fetch(url, { headers: UA });
   if (!r.ok) return [];
