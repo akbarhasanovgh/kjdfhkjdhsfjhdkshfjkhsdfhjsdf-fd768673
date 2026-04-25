@@ -51,8 +51,8 @@
 
     --radius: 0.5rem;
 
-    --font-display: 'Geist', sans-serif;
-    --font-mono: 'Geist Mono', ui-monospace, monospace;
+    --font-display: 'Clash Display', sans-serif;
+    --font-body: 'Satoshi', sans-serif;
 
     --shadow-xs: 0 1px 2px 0 hsla(0, 0%, 0%, 0.04);
     --shadow-sm: 0 2px 4px 0 hsla(0, 0%, 0%, 0.06);
@@ -292,17 +292,26 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* All headings use Clash Display for distinctive brand voice */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
   /* Responsive typography */
   .text-display {
-    @apply text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[0.9];
+    @apply text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-[0.9];
+    font-family: var(--font-display);
   }
 
   .text-headline {
     @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1];
+    font-family: var(--font-display);
   }
 
   .text-title {
     @apply text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight;
+    font-family: var(--font-display);
   }
 
   .text-subtitle {
