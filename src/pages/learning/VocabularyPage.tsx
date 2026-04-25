@@ -1054,7 +1054,10 @@ export default function VocabularyPage() {
               "example_sentence" in word ? (word.example_sentence ?? undefined) : undefined,
             part_of_speech: word.part_of_speech ?? undefined,
             pronunciation: word.pronunciation ?? undefined,
-            audio_url: "audio_url" in word ? (word.audio_url ?? undefined) : undefined,
+            audio_url:
+              "audio_url" in word
+                ? ((word as { audio_url: string | null }).audio_url ?? undefined)
+                : undefined,
             source: "set",
           });
           userWordId = (saved as { id: string }).id;
