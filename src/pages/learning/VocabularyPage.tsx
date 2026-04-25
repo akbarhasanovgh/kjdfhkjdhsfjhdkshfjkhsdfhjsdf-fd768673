@@ -1263,6 +1263,10 @@ export default function VocabularyPage() {
                       isUserWord
                       onDelete={() => deleteWord.mutate(w.id)}
                       onToggleLearned={() => toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })}
+                      folders={folders}
+                      folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
+                      onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                      onCreateFolder={() => setCreateFolderOpen(true)}
                     />
                   ))}
                 </div>
