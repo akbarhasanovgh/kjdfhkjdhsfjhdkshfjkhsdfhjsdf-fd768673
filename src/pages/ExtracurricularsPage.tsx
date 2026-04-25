@@ -112,7 +112,9 @@ TONE: Be enthusiastic but practical. Use specific examples. Make them feel capab
     navigate("/advisor", { 
       state: { 
         initialMessage: userVisibleMessage,
-        hiddenContext: hiddenSystemContext
+        hiddenContext: hiddenSystemContext,
+        topicName: activityName,
+        topicType: "activity",
       } 
     });
   };
