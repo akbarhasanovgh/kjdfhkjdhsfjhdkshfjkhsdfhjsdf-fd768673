@@ -100,22 +100,30 @@ function extractUniversityName(content: string): string | null {
 }
 
 // ─── Starter prompt templates (empty state) ──────────────────────────────────
-// Five high-leverage opening questions per language. Tapping one fills the
-// composer so the student can edit before sending.
-const STARTER_TEMPLATES: Record<"uz" | "en", string[]> = {
+// Four high-leverage opening questions per language, each paired with an icon
+// and accent color so the empty state reads as a quick visual menu rather than
+// a wall of pills. Tapping a card fills the composer so the student can edit
+// before sending.
+type StarterTemplate = {
+  text: string;
+  icon: typeof GraduationCap;
+  /** Tailwind class fragments for icon foreground + soft tinted bg. */
+  color: string;
+  bg: string;
+};
+
+const STARTER_TEMPLATES: Record<"uz" | "en", StarterTemplate[]> = {
   uz: [
-    "MITga topshirish uchun batafsil yo'l xaritasini tuzib ber",
-    "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",
-    "10-sinf o'quvchisiman, qaysi xalqaro grantlarga arzaman?",
-    "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati",
-    "Common App essay mavzusi tanlashda yordam berasanmi?",
+    { text: "MITga topshirish uchun batafsil yo'l xaritasini tuzib ber", icon: GraduationCap, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { text: "SAT 1500+ ball olish uchun 3 oylik tayyorgarlik rejasi",   icon: Award,         color: "text-amber-500", bg: "bg-amber-500/10" },
+    { text: "Computer Science yo'nalishi uchun kuchli faoliyatlar ro'yxati", icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { text: "Common App essay mavzusi tanlashda yordam berasanmi?",     icon: PenSquare,     color: "text-rose-500", bg: "bg-rose-500/10" },
   ],
   en: [
-    "Build me a step-by-step roadmap to get into MIT",
-    "3-month plan to score 1500+ on the SAT",
-    "I'm in 10th grade — which international scholarships fit me?",
-    "Strong extracurricular ideas for a Computer Science applicant",
-    "Help me pick a Common App essay topic",
+    { text: "Build me a step-by-step roadmap to get into MIT",          icon: GraduationCap, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { text: "3-month plan to score 1500+ on the SAT",                   icon: Award,         color: "text-amber-500", bg: "bg-amber-500/10" },
+    { text: "Strong extracurricular ideas for a Computer Science applicant", icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { text: "Help me pick a Common App essay topic",                    icon: PenSquare,     color: "text-rose-500", bg: "bg-rose-500/10" },
   ],
 };
 
