@@ -1106,7 +1106,6 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       data-board-canvas
       className="flex-1 relative overflow-hidden bg-secondary/30"
       style={{ cursor: cursorStyle, touchAction: 'none' }}
-      onWheel={handleWheel}
       onPointerDown={(e) => {
         // Auto pen mode detection (skip in classroom mode — stylus is default there)
         if (!classroomMode && e.pointerType === 'pen' && !penMode) {
