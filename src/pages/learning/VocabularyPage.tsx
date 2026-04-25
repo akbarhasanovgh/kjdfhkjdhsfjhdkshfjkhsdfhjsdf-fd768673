@@ -429,7 +429,7 @@ function FlashcardReview({
                       <>
                         {/* Shimmer skeleton */}
                         <div className="absolute inset-0 bg-gradient-to-br from-muted/60 via-muted/30 to-muted/60" />
-                        <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite] bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
+                        <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
                         <div className="absolute inset-0 flex items-center justify-center">
                           <Loader2 className="h-5 w-5 text-muted-foreground/70 animate-spin" />
                         </div>
