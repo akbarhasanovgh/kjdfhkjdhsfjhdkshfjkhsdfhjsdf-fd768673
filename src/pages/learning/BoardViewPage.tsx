@@ -130,7 +130,7 @@ export default function BoardViewPage() {
       {/* Morph overlay */}
       <div
         ref={overlayRef}
-        className="bg-background border-2 border-foreground/20"
+        className="bg-background border border-border/60"
         style={{ display: 'none', pointerEvents: 'none' }}
       />
     <div className={`h-screen flex flex-col overflow-hidden bg-background ${showContent ? 'animate-fade-in' : 'opacity-0'}`} style={{ animationDuration: '0.2s' }}>
