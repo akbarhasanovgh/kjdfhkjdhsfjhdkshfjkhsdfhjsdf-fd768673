@@ -260,65 +260,38 @@ export default function Advisor() {
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen flex flex-col bg-background">
-        {/* Hero header — minimal, rounded floating card */}
-        <div className="shrink-0 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6">
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-w-4xl mx-auto"
-          >
-            {/* Ambient glow */}
-            <div className="absolute -inset-x-8 -top-4 h-24 bg-accent/10 blur-3xl pointer-events-none rounded-full" />
-
-            <div className="relative flex items-center justify-between gap-4 px-4 sm:px-5 py-3 rounded-full bg-card/80 backdrop-blur-2xl border border-border/60 shadow-[0_8px_32px_-12px_hsl(var(--foreground)/0.18)]">
-              {/* Brand mark + title */}
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="relative shrink-0">
-                  <div className="absolute inset-0 rounded-full bg-foreground/20 blur-md" />
-                  <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-foreground to-foreground/85 text-background flex items-center justify-center shadow-[0_4px_14px_-4px_hsl(var(--foreground)/0.5)]">
-                    <Bot className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={2.4} />
-                  </div>
-                </div>
-                <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
-                  {t("advisor.title")}
-                </h1>
-              </div>
-
-              {/* Usage pill */}
-              {user && (
-                <div className="inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-full bg-secondary/70 border border-border/50">
-                  <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.6} />
-                  <span className="text-[11px] font-medium tracking-tight tabular-nums">
-                    <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
-                    <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
-                  </span>
-                </div>
-              )}
+      <div className="min-h-screen flex flex-col bg-background relative">
+        {/* Floating usage pill (top-right) — header removed for cleaner focus */}
+        {user && messages.length > 0 && (
+          <div className="absolute top-3 right-4 sm:top-4 sm:right-6 lg:right-10 z-10">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/80 backdrop-blur-xl border border-border/50 shadow-sm">
+              <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.6} />
+              <span className="text-[11px] font-medium tracking-tight tabular-nums">
+                <span className="text-foreground font-semibold">{limits.ai_requests.used}</span>
+                <span className="text-muted-foreground">/{limits.ai_requests.max}</span>
+              </span>
             </div>
-          </motion.div>
-        </div>
-
+          </div>
+        )}
 
         {/* Chat area */}
-        <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pb-4">
-          <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-1 -mr-1">
+        <div className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-col overflow-hidden pt-2 sm:pt-3 pb-4">
+          <div className="flex-1 overflow-y-auto space-y-4 mb-3 pr-1 -mr-1">
             {messages.length === 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="max-w-2xl mx-auto py-6 sm:py-10"
+                className="max-w-2xl mx-auto pt-2 pb-4 sm:pt-4 sm:pb-6"
               >
                 {/* Centered mascot + tagline */}
-                <div className="flex flex-col items-center text-center mb-7 sm:mb-9">
-                  <div className="relative mb-4">
+                <div className="flex flex-col items-center text-center mb-5 sm:mb-7">
+                  <div className="relative mb-3">
                     <div className="absolute inset-0 rounded-full bg-accent/25 blur-2xl scale-125" />
                     <img
                       src={edupathLogo}
                       alt="AI Ustoz"
-                      className="relative w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
+                      className="relative w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_8px_24px_hsl(var(--foreground)/0.25)]"
                     />
                   </div>
                   <p className="text-sm sm:text-[15px] text-muted-foreground tracking-tight">
