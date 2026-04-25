@@ -69,7 +69,8 @@ export function useDailyTick(): Date {
 
 export function useDeadlines() {
   const { user } = useAuth();
-  return useQuery({
+  const qc = useQueryClient();
+  const query = useQuery({
     queryKey: ["deadlines", user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -83,6 +84,28 @@ export function useDeadlines() {
     },
     enabled: !!user,
   });
+
+  // Auto-purge: once a deadline's day has fully passed (days remaining < 0),
+  // delete it from the database so it disappears from the UI. We re-run
+  // whenever the data refreshes or the local day rolls over.
+  const tick = useDailyTick();
+  useEffect(() => {
+    if (!user || !query.data || query.data.length === 0) return;
+    const expiredIds = query.data
+      .filter((d) => daysUntil(d.deadline_date, tick) < 0)
+      .map((d) => d.id);
+    if (expiredIds.length === 0) return;
+    (async () => {
+      const { error } = await supabase
+        .from("user_deadlines")
+        .delete()
+        .in("id", expiredIds)
+        .eq("user_id", user.id);
+      if (!error) qc.invalidateQueries({ queryKey: ["deadlines", user.id] });
+    })();
+  }, [user, query.data, tick, qc]);
+
+  return query;
 }
 
 export function useCreateDeadline() {
