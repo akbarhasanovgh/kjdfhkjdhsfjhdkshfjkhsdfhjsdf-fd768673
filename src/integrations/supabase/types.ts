@@ -2097,6 +2097,8 @@ export type Database = {
           id: string
           is_completed: boolean | null
           priority: string | null
+          recurrence: string
+          series_id: string | null
           title: string
           updated_at: string
           user_id: string
@@ -2107,6 +2109,8 @@ export type Database = {
           id?: string
           is_completed?: boolean | null
           priority?: string | null
+          recurrence?: string
+          series_id?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -2117,6 +2121,8 @@ export type Database = {
           id?: string
           is_completed?: boolean | null
           priority?: string | null
+          recurrence?: string
+          series_id?: string | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -2642,6 +2648,13 @@ export type Database = {
         Returns: boolean
       }
       cleanup_old_board_documents: { Args: never; Returns: number }
+      get_productivity_limits: {
+        Args: { target_user_id: string }
+        Returns: {
+          max_habits: number
+          max_tasks_per_day: number
+        }[]
+      }
       get_referral_count: { Args: { target_user_id: string }; Returns: number }
       get_user_tier: {
         Args: { target_user_id: string }
