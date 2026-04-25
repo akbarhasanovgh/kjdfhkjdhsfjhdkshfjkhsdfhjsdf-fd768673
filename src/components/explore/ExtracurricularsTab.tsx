@@ -70,7 +70,14 @@ VAZIFANG:
 5. 2-3 ta O'XSHASH yoki TO'LDIRUVCHI faoliyatlarni taklif et
 6. 2-3 ta qiziqarli savol bilan tugat`;
 
-    navigate("/advisor", { state: { initialMessage: userVisibleMessage, hiddenContext: hiddenSystemContext } });
+    navigate("/advisor", {
+      state: {
+        initialMessage: userVisibleMessage,
+        hiddenContext: hiddenSystemContext,
+        topicName: activityName,
+        topicType: "activity",
+      },
+    });
   };
 
   const getIcon = (iconName: string | null): LucideIcon => {
