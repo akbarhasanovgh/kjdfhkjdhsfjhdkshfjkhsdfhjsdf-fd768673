@@ -13,9 +13,13 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin } from "lucide-react";
+import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+} from "@/lib/testScoreFormat";
 
 const KIND_META: Record<DeadlineKind, { label: string; icon: typeof Pin; tone: string; bg: string; ring: string }> = {
   sat:        { label: "SAT",        icon: Award,         tone: "text-rose-500",    bg: "bg-rose-500/10",    ring: "ring-rose-500/30" },
@@ -40,14 +44,27 @@ function AddDeadlineDialog({
   const [date, setDate] = useState("");
   const [kind, setKind] = useState<DeadlineKind>("university");
   const [note, setNote] = useState("");
+  const [expected, setExpected] = useState("");
 
-  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); };
+  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); setExpected(""); };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
+
+    // Normalize expected score per kind. We store as string to preserve
+    // the displayed format (e.g. "7.5" for IELTS, "1520" for SAT).
+    let expectedFinal: string | undefined = undefined;
+    if (kind === "sat" && expected.trim()) {
+      const n = normalizeSatScore(expected);
+      expectedFinal = n === null ? undefined : String(n);
+    } else if (kind === "ielts" && expected.trim()) {
+      const n = normalizeIeltsScore(expected);
+      expectedFinal = n === null ? undefined : String(n);
+    }
+
     create.mutate(
-      { title: title.trim(), deadline_date: date, kind, note: note.trim() || undefined },
+      { title: title.trim(), deadline_date: date, kind, note: note.trim() || undefined, expected_score: expectedFinal },
       { onSuccess: () => { reset(); onOpenChange(false); } }
     );
   };
@@ -61,7 +78,7 @@ function AddDeadlineDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="dl-kind" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tur</Label>
-            <Select value={kind} onValueChange={(v) => setKind(v as DeadlineKind)}>
+            <Select value={kind} onValueChange={(v) => { setKind(v as DeadlineKind); setExpected(""); }}>
               <SelectTrigger id="dl-kind" className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
               <SelectContent className="rounded-2xl">
                 <SelectItem value="university">Universitet ariza muddati</SelectItem>
@@ -95,6 +112,29 @@ function AddDeadlineDialog({
               className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
+          {(kind === "sat" || kind === "ielts") && (
+            <div className="space-y-1.5">
+              <Label htmlFor="dl-expected" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Kutilayotgan natija (ixtiyoriy)
+              </Label>
+              <Input
+                id="dl-expected"
+                value={expected}
+                onChange={(e) => {
+                  const v = kind === "sat" ? sanitizeSatInput(e.target.value) : sanitizeIeltsInput(e.target.value);
+                  setExpected(v);
+                }}
+                onBlur={() => {
+                  if (!expected.trim()) return;
+                  const n = kind === "sat" ? normalizeSatScore(expected) : normalizeIeltsScore(expected);
+                  setExpected(n === null ? "" : String(n));
+                }}
+                inputMode={kind === "sat" ? "numeric" : "decimal"}
+                placeholder={kind === "sat" ? "1520" : "7.5"}
+                className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
+              />
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="dl-note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Qo'shimcha (ixtiyoriy)</Label>
             <Input
@@ -217,6 +257,18 @@ export function CountdownCard() {
                   {primary.days === 0 ? "kun — bugun!" : primary.days === 1 ? "kun qoldi" : "kun qoldi"}
                 </div>
               </div>
+
+              {primary.expected_score && (primary.kind === "sat" || primary.kind === "ielts") && (
+                <div className="mt-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-foreground/10 text-foreground">
+                  <Target className={cn("w-3 h-3", meta.tone)} strokeWidth={2.6} />
+                  <span className="text-[11px] font-semibold tracking-wide">
+                    Maqsad: <span className="tabular-nums">{primary.expected_score}</span>
+                    <span className="text-muted-foreground font-normal ml-1">
+                      {primary.kind === "sat" ? "/ 1600" : "/ 9.0"}
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
           );
         })()}
@@ -234,8 +286,14 @@ export function CountdownCard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium tracking-tight text-foreground truncate">{d.title}</div>
-                    <div className="text-[11px] text-muted-foreground tracking-tight">
-                      {format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")} · {meta.label}
+                    <div className="text-[11px] text-muted-foreground tracking-tight flex items-center gap-1.5 flex-wrap">
+                      <span>{format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")} · {meta.label}</span>
+                      {d.expected_score && (d.kind === "sat" || d.kind === "ielts") && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-secondary text-foreground/80">
+                          <Target className={cn("w-2.5 h-2.5", meta.tone)} strokeWidth={2.6} />
+                          <span className="text-[10px] font-semibold tabular-nums">{d.expected_score}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className={cn("text-base font-bold tracking-tight tabular-nums shrink-0", urg.text)}>
