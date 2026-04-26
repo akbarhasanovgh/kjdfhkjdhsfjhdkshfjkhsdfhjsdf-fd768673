@@ -13,13 +13,9 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin, Target } from "lucide-react";
+import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import {
-  sanitizeSatInput, normalizeSatScore,
-  sanitizeIeltsInput, normalizeIeltsScore,
-} from "@/lib/testScoreFormat";
 
 const KIND_META: Record<DeadlineKind, { label: string; icon: typeof Pin; tone: string; bg: string; ring: string }> = {
   sat:        { label: "SAT",        icon: Award,         tone: "text-rose-500",    bg: "bg-rose-500/10",    ring: "ring-rose-500/30" },
@@ -44,56 +40,14 @@ function AddDeadlineDialog({
   const [date, setDate] = useState("");
   const [kind, setKind] = useState<DeadlineKind>("university");
   const [note, setNote] = useState("");
-  const [expected, setExpected] = useState("");
 
-  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); setExpected(""); };
-
-  // When user switches kind, reset the expected field so SAT digits don't leak
-  // into IELTS, etc.
-  const handleKindChange = (v: DeadlineKind) => {
-    setKind(v);
-    setExpected("");
-  };
-
-  const handleExpectedChange = (raw: string) => {
-    if (kind === "sat") setExpected(sanitizeSatInput(raw));
-    else if (kind === "ielts") setExpected(sanitizeIeltsInput(raw));
-    else setExpected(raw.slice(0, 100));
-  };
-
-  const handleExpectedBlur = () => {
-    if (expected.trim() === "") return;
-    if (kind === "sat") {
-      const n = normalizeSatScore(expected);
-      setExpected(n === null ? "" : String(n));
-    } else if (kind === "ielts") {
-      const n = normalizeIeltsScore(expected);
-      setExpected(n === null ? "" : String(n));
-    }
-  };
-
-  const expectedLabel =
-    kind === "sat" ? "Kutilayotgan natija (SAT)" :
-    kind === "ielts" ? "Kutilayotgan natija (IELTS)" :
-    "Maqsad / kutilayotgan natija";
-
-  const expectedPlaceholder =
-    kind === "sat" ? "1520" :
-    kind === "ielts" ? "7.5" :
-    kind === "university" ? "Qabul qilinish" :
-    "Maqsad";
+  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
     create.mutate(
-      {
-        title: title.trim(),
-        deadline_date: date,
-        kind,
-        note: note.trim() || undefined,
-        expected_result: expected.trim() || undefined,
-      },
+      { title: title.trim(), deadline_date: date, kind, note: note.trim() || undefined },
       { onSuccess: () => { reset(); onOpenChange(false); } }
     );
   };
@@ -107,7 +61,7 @@ function AddDeadlineDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="dl-kind" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tur</Label>
-            <Select value={kind} onValueChange={(v) => handleKindChange(v as DeadlineKind)}>
+            <Select value={kind} onValueChange={(v) => setKind(v as DeadlineKind)}>
               <SelectTrigger id="dl-kind" className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
               <SelectContent className="rounded-2xl">
                 <SelectItem value="university">Universitet ariza muddati</SelectItem>
@@ -138,19 +92,6 @@ function AddDeadlineDialog({
               onChange={(e) => setDate(e.target.value)}
               min={format(new Date(), "yyyy-MM-dd")}
               required
-              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="dl-expected" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{expectedLabel}</Label>
-            <Input
-              id="dl-expected"
-              value={expected}
-              onChange={(e) => handleExpectedChange(e.target.value)}
-              onBlur={handleExpectedBlur}
-              placeholder={expectedPlaceholder}
-              inputMode={kind === "sat" ? "numeric" : kind === "ielts" ? "decimal" : "text"}
-              maxLength={kind === "sat" ? 4 : kind === "ielts" ? 3 : 100}
               className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
@@ -258,13 +199,6 @@ export function CountdownCard() {
                     {format(new Date(primary.deadline_date + "T00:00:00"), "d MMMM yyyy")}
                     {primary.note ? ` · ${primary.note}` : ""}
                   </p>
-                  {primary.expected_result && (
-                    <div className={cn("mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-semibold bg-background/60 backdrop-blur-sm border border-border/60", meta.tone)}>
-                      <Target className="w-3 h-3" strokeWidth={2.4} />
-                      <span className="text-foreground/80 font-medium">Maqsad:</span>
-                      <span>{primary.expected_result}</span>
-                    </div>
-                  )}
                 </div>
                 <button
                   onClick={() => del.mutate(primary.id)}
@@ -300,9 +234,8 @@ export function CountdownCard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium tracking-tight text-foreground truncate">{d.title}</div>
-                    <div className="text-[11px] text-muted-foreground tracking-tight truncate">
+                    <div className="text-[11px] text-muted-foreground tracking-tight">
                       {format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")} · {meta.label}
-                      {d.expected_result ? ` · Maqsad: ${d.expected_result}` : ""}
                     </div>
                   </div>
                   <div className={cn("text-base font-bold tracking-tight tabular-nums shrink-0", urg.text)}>

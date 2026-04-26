@@ -1,1 +1,0 @@
-ALTER TABLE public.user_deadlines ADD COLUMN IF NOT EXISTS expected_result TEXT;
