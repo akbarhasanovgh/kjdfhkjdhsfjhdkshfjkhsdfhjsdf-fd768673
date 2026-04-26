@@ -2034,6 +2034,48 @@ export type Database = {
         }
         Relationships: []
       }
+      sat_question_attempts: {
+        Row: {
+          attempts_count: number
+          correct_answer: number
+          created_at: string
+          domain: string | null
+          exam_type: string
+          id: string
+          is_correct: boolean
+          question_id: string
+          selected_answer: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts_count?: number
+          correct_answer: number
+          created_at?: string
+          domain?: string | null
+          exam_type: string
+          id?: string
+          is_correct: boolean
+          question_id: string
+          selected_answer: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts_count?: number
+          correct_answer?: number
+          created_at?: string
+          domain?: string | null
+          exam_type?: string
+          id?: string
+          is_correct?: boolean
+          question_id?: string
+          selected_answer?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_scholarships: {
         Row: {
           created_at: string
