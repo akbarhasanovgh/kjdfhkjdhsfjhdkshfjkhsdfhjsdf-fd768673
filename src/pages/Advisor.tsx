@@ -19,6 +19,8 @@ import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { WikiPanel, type WikiTarget } from "@/components/advisor/WikiPanel";
+import { StreamedText } from "@/components/advisor/StreamedText";
+import { ThinkingOrbs } from "@/components/advisor/ThinkingOrbs";
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
@@ -592,7 +594,11 @@ export default function Advisor() {
                             msg.role === "user" ? "text-background" : "text-foreground"
                           )}
                         >
-                          {msg.role === "assistant" ? formatAIResponse(msg.content) : msg.content}
+                          {msg.role === "assistant" ? (
+                            <StreamedText text={formatAIResponse(msg.content)} />
+                          ) : (
+                            msg.content
+                          )}
                         </div>
                       </div>
 
