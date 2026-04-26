@@ -109,15 +109,27 @@ export function AppSidebar() {
             to={item.url}
             className="group relative flex items-center gap-3 rounded-2xl px-2.5 py-2 text-foreground/70 hover:text-foreground transition-colors duration-300"
           >
-            {/* Floating active surface — animated with layoutId so it glides between items */}
+            {/* Floating active surface — glides between items via shared layout */}
             {active && (
               <motion.span
                 layoutId="sidebarActiveSurface"
                 className={cn(
                   "absolute inset-0 rounded-2xl -z-10",
-                  "bg-gradient-to-b from-foreground/[0.07] to-foreground/[0.02]",
-                  "ring-1 ring-inset ring-foreground/10",
-                  "shadow-[0_1px_0_0_hsl(var(--foreground)/0.06)_inset,0_8px_20px_-12px_hsl(var(--foreground)/0.4)]"
+                  "bg-foreground/[0.08] dark:bg-foreground/[0.10]",
+                  "ring-1 ring-inset ring-foreground/15",
+                  "shadow-[0_1px_0_0_hsl(var(--foreground)/0.08)_inset,0_10px_24px_-14px_hsl(var(--foreground)/0.5)]"
+                )}
+                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              />
+            )}
+
+            {/* Left accent bar — clear "you are here" cue in the tone color */}
+            {active && (
+              <motion.span
+                layoutId="sidebarActiveBar"
+                className={cn(
+                  "absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-full",
+                  tone.icon.replace("text-", "bg-")
                 )}
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
@@ -129,7 +141,7 @@ export function AppSidebar() {
                 "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
                 "transition-all duration-300",
                 tone.bg,
-                active && "ring-1 ring-inset",
+                active && "ring-1 ring-inset scale-[1.03]",
                 active && tone.ring
               )}
             >
