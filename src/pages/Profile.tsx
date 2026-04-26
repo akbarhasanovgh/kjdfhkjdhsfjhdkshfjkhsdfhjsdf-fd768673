@@ -250,17 +250,18 @@ export default function Profile() {
                     </div>
                   </div>
 
-                  {/* Edit Button */}
-                  <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                    <SheetTrigger asChild>
-                      <Button
-                        size="sm"
-                        className="rounded-full h-10 px-5 text-sm font-medium bg-foreground text-background hover:bg-foreground/90 shrink-0"
-                      >
-                        <Pencil className="h-3.5 w-3.5 mr-1.5" />
-                        Tahrirlash
-                      </Button>
-                    </SheetTrigger>
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                      <SheetTrigger asChild>
+                        <Button
+                          size="sm"
+                          className="rounded-full h-10 px-5 text-sm font-medium bg-foreground text-background hover:bg-foreground/90"
+                        >
+                          <Pencil className="h-3.5 w-3.5 mr-1.5" />
+                          Tahrirlash
+                        </Button>
+                      </SheetTrigger>
                     <SheetContent className="w-full sm:max-w-lg p-0 overflow-hidden border-l border-border/60">
                       <SheetHeader className="px-6 py-5 border-b border-border/60">
                         <SheetTitle className="text-lg font-semibold tracking-tight flex items-center gap-2">
