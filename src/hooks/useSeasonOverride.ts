@@ -16,7 +16,23 @@ export type SeasonOverride = "auto" | Season;
 const SETTING_KEY = "season_override";
 
 function parseOverride(raw: unknown): SeasonOverride {
-  const v = typeof raw === "string" ? raw : "auto";
+  // Realtime sometimes hands jsonb back as the raw JSON text
+  // (e.g. `"winter"` *with* surrounding quotes) instead of the parsed value.
+  // Normalize both shapes.
+  let v: unknown = raw;
+  if (typeof v === "string") {
+    const trimmed = v.trim();
+    if (
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+      try {
+        v = JSON.parse(trimmed.replace(/^'|'$/g, '"'));
+      } catch {
+        v = trimmed.slice(1, -1);
+      }
+    }
+  }
   if (v === "winter" || v === "spring" || v === "summer" || v === "autumn") return v;
   return "auto";
 }
