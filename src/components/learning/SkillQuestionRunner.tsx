@@ -789,41 +789,43 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
                         <div className="space-y-2 flex-1">
                           {current?.options.map((option, idx) => {
-                            const isChecked = checkedQuestions.has(currentIndex);
+                            const wasTriedWrong = wrongTried[currentIndex]?.has(idx) ?? false;
                             const isSelected = selectedOption === idx;
                             const isCorrect = idx === current.correct_answer;
+                            const isFinalCorrect = isSolved && isCorrect;
 
                             let surface =
                               "border-border/60 bg-background/60 hover:border-foreground/30 hover:bg-secondary/40";
                             let badge = "border-border bg-background text-foreground/70";
 
-                            if (isChecked) {
-                              if (isCorrect) {
-                                surface = "border-emerald-500/40 bg-emerald-500/8";
-                                badge = "border-emerald-500/40 bg-emerald-500 text-white";
-                              } else if (isSelected) {
-                                surface = "border-rose-500/40 bg-rose-500/8";
-                                badge = "border-rose-500/40 bg-rose-500 text-white";
-                              } else {
-                                surface = "border-border/40 opacity-60";
-                              }
+                            if (isFinalCorrect) {
+                              surface = "border-emerald-500/40 bg-emerald-500/8";
+                              badge = "border-emerald-500/40 bg-emerald-500 text-white";
+                            } else if (wasTriedWrong) {
+                              surface = "border-rose-500/40 bg-rose-500/5 opacity-70";
+                              badge = "border-rose-500/40 bg-rose-500 text-white";
                             } else if (isSelected) {
                               surface = cn("border-transparent ring-2", isMath ? "ring-orange-500/50 bg-orange-500/5" : "ring-sky-500/50 bg-sky-500/5");
                               badge = cn(
                                 "border-transparent text-white",
                                 isMath ? "bg-orange-500" : "bg-sky-500"
                               );
+                            } else if (isSolved) {
+                              // Already-solved view: dim non-correct options
+                              surface = "border-border/40 opacity-50";
                             }
+
+                            const disabled = isSolved || wasTriedWrong;
 
                             return (
                               <button
                                 key={idx}
                                 onClick={() => handleSelectOption(idx)}
-                                disabled={isChecked}
+                                disabled={disabled}
                                 className={cn(
                                   "w-full text-left p-3.5 rounded-2xl border transition-all duration-200 min-h-[52px] flex items-center gap-3 group",
                                   surface,
-                                  isChecked && "cursor-default"
+                                  disabled && "cursor-default"
                                 )}
                               >
                                 <div
@@ -832,9 +834,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                                     badge
                                   )}
                                 >
-                                  {isChecked && isCorrect ? (
+                                  {isFinalCorrect ? (
                                     <CheckCircle2 className="h-3.5 w-3.5" />
-                                  ) : isChecked && isSelected && !isCorrect ? (
+                                  ) : wasTriedWrong ? (
                                     <XCircle className="h-3.5 w-3.5" />
                                   ) : (
                                     String.fromCharCode(65 + idx)
@@ -849,12 +851,33 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                         </div>
                       </SelectableTextSurface>
 
+                      {/* Incorrect feedback — small inline hint */}
+                      {checkResult === "incorrect" && !isSolved && (
+                        <div className="mt-4 p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 flex items-start gap-2.5">
+                          <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
+                          <div className="text-xs leading-relaxed text-foreground/85">
+                            <p className="font-semibold text-rose-600 dark:text-rose-400 mb-0.5">
+                              Noto'g'ri javob
+                            </p>
+                            <p className="text-muted-foreground">
+                              Bu variant noto'g'ri. Boshqa javobni tanlang va yana urinib ko'ring.
+                              {(attemptCounts[currentIndex] ?? 0) >= 2 && current?.explanation && (
+                                <span className="block mt-1.5 text-foreground/80">
+                                  Maslahat: <MathRenderer text={current.explanation.slice(0, 160)} />
+                                  {current.explanation.length > 160 ? "…" : ""}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Check button */}
-                      {selectedOption !== null && !checkedQuestions.has(currentIndex) && (
+                      {selectedOption !== null && !isSolved && (
                         <Button
                           onClick={handleCheck}
                           className={cn(
-                            "mt-5 w-full rounded-full h-11 text-sm font-medium",
+                            "mt-4 w-full rounded-full h-11 text-sm font-medium",
                             accent.solid,
                             "text-white hover:opacity-90"
                           )}
@@ -864,11 +887,16 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                         </Button>
                       )}
 
-                      {/* Explanation */}
-                      {checkedQuestions.has(currentIndex) && current?.explanation && (
+                      {/* Explanation — only after correctly solved */}
+                      {isSolved && current?.explanation && (
                         <div className="mt-5 p-4 rounded-2xl border border-border/60 bg-secondary/40 text-sm">
                           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">
                             Tushuntirish
+                            {(attemptCounts[currentIndex] ?? 0) > 1 && (
+                              <span className="ml-2 text-amber-600 dark:text-amber-400 normal-case tracking-normal">
+                                · {attemptCounts[currentIndex]} urinish
+                              </span>
+                            )}
                           </p>
                           <p className="leading-relaxed text-foreground/90">
                             <MathRenderer text={current.explanation} />
@@ -877,7 +905,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                       )}
 
                       {/* AI Tutor quick action */}
-                      {checkedQuestions.has(currentIndex) && (
+                      {(isSolved || checkResult === "incorrect") && (
                         <Button
                           onClick={() => {
                             setShowAI(true);
