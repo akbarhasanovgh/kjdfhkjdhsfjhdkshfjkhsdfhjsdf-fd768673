@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMarkLessonComplete, useUserPrepProgress, type PrepLesson } from "@/hooks/usePrep";
@@ -69,30 +69,30 @@ export default function LessonPage() {
 
   if (isLoading) {
     return (
-      <Layout>
+      <SidebarLayout>
         <div className="container mx-auto px-4 py-8 max-w-4xl">
           <Skeleton className="h-8 w-48 mb-4 rounded-xl" />
           <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
-      </Layout>
+      </SidebarLayout>
     );
   }
 
   if (!lesson) {
     return (
-      <Layout>
+      <SidebarLayout>
         <div className="container mx-auto px-4 py-16 text-center">
           <p className="text-muted-foreground">Dars topilmadi</p>
           <Link to={`/prepare/${examType}`}>
             <Button variant="outline" className="mt-4 rounded-full">Orqaga</Button>
           </Link>
         </div>
-      </Layout>
+      </SidebarLayout>
     );
   }
 
   return (
-    <Layout>
+    <SidebarLayout>
       <div className="min-h-screen bg-background">
         {/* Hero */}
         <div className="relative overflow-hidden">
@@ -233,6 +233,6 @@ export default function LessonPage() {
           </div>
         </motion.div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }

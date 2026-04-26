@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useBoardStore } from "@/stores/boardStore";
 import { useExamCategories, usePrepLessons, useUserPrepProgress } from "@/hooks/usePrep";
 import { useQuery } from "@tanstack/react-query";
@@ -83,7 +83,7 @@ export default function ExamPrepPage() {
   );
 
   return (
-    <Layout>
+    <SidebarLayout>
       <div className="min-h-screen bg-background">
         {/* Hero */}
         <div className="relative overflow-hidden">
@@ -197,7 +197,7 @@ export default function ExamPrepPage() {
           )}
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
 

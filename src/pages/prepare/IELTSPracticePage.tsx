@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useIELTSTests, useIELTSTestAttempts } from "@/hooks/useIELTSTests";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,7 +51,7 @@ export default function IELTSPracticePage() {
   const currentSection = sections.find((s) => s.key === selectedSection) || sections[0];
 
   return (
-    <Layout>
+    <SidebarLayout>
       <div className="min-h-screen bg-background">
         {/* Hero */}
         <div className="relative overflow-hidden">
@@ -171,7 +171,7 @@ export default function IELTSPracticePage() {
           </div>
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
 

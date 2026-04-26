@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useRootCategories } from "@/hooks/usePrep";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export default function PreparePage() {
   const { data: categories, isLoading } = useRootCategories();
 
   return (
-    <Layout>
+    <SidebarLayout>
       <div className="min-h-screen bg-background">
         {/* Hero with ambient glow */}
         <div className="relative overflow-hidden">
@@ -153,6 +153,6 @@ export default function PreparePage() {
           )}
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
