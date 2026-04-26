@@ -113,11 +113,16 @@ export function useCreateDeadline() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { title: string; deadline_date: string; kind: DeadlineKind; note?: string }) => {
+    mutationFn: async (input: { title: string; deadline_date: string; kind: DeadlineKind; note?: string; expected_score?: string }) => {
       if (!user) throw new Error("Not authenticated");
       const { data, error } = await supabase
         .from("user_deadlines")
-        .insert({ ...input, user_id: user.id, note: input.note ?? null })
+        .insert({
+          ...input,
+          user_id: user.id,
+          note: input.note ?? null,
+          expected_score: input.expected_score?.trim() ? input.expected_score.trim() : null,
+        })
         .select()
         .single();
       if (error) throw error;
