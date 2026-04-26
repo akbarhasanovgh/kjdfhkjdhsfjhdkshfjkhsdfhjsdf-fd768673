@@ -310,7 +310,7 @@ export default function MockTestsPage() {
             <div
               className={cn(
                 "absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full blur-3xl opacity-30",
-                isMath ? "bg-rose-500/40" : "bg-sky-500/40"
+                isMath ? "bg-orange-500/40" : "bg-sky-500/40"
               )}
             />
             <div className="absolute -top-20 right-0 w-[320px] h-[320px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
