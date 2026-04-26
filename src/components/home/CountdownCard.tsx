@@ -142,6 +142,19 @@ function AddDeadlineDialog({
             />
           </div>
           <div className="space-y-1.5">
+            <Label htmlFor="dl-expected" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{expectedLabel}</Label>
+            <Input
+              id="dl-expected"
+              value={expected}
+              onChange={(e) => handleExpectedChange(e.target.value)}
+              onBlur={handleExpectedBlur}
+              placeholder={expectedPlaceholder}
+              inputMode={kind === "sat" ? "numeric" : kind === "ielts" ? "decimal" : "text"}
+              maxLength={kind === "sat" ? 4 : kind === "ielts" ? 3 : 100}
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
+            />
+          </div>
+          <div className="space-y-1.5">
             <Label htmlFor="dl-note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Qo'shimcha (ixtiyoriy)</Label>
             <Input
               id="dl-note"
