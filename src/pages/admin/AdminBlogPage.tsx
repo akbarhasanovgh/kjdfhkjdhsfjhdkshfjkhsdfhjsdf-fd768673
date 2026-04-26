@@ -46,8 +46,8 @@ const fields: FieldConfig[] = [
     required: true,
     options: [
       { value: "free", label: "Free (Everyone)" },
-      { value: "premium", label: "Premium Only" },
-      { value: "elite", label: "Elite Only" },
+      { value: "premium", label: "Scholar Only" },
+      { value: "elite", label: "Ivy Only" },
     ]
   },
 ];
