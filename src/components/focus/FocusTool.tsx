@@ -29,6 +29,40 @@ function useFocus() {
 
 /* ============================ Inner UI ============================ */
 
+/** Inline editable frequency row: slider + numeric input + unit. */
+function FrequencyRow({
+  label, hint, value, min, max, step, unit, onChange,
+}: {
+  label: string; hint?: string;
+  value: number; min: number; max: number; step: number; unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-12 shrink-0">
+        <div className="text-[10px] font-bold uppercase tracking-wider leading-tight">{label}</div>
+        {hint && <div className="text-[8px] text-muted-foreground leading-tight">{hint}</div>}
+      </div>
+      <input
+        type="range" min={min} max={max} step={step} value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="flex-1 h-1 accent-foreground"
+      />
+      <div className="flex items-center gap-0.5 w-[58px] shrink-0">
+        <input
+          type="number" min={min} max={max} step={step} value={value}
+          onChange={(e) => {
+            const n = parseFloat(e.target.value);
+            if (!Number.isNaN(n)) onChange(n);
+          }}
+          className="w-10 bg-background border border-border rounded px-1 py-0.5 text-[10px] font-mono tabular-nums text-right focus:outline-none focus:ring-1 focus:ring-foreground"
+        />
+        <span className="text-[9px] font-mono text-muted-foreground">{unit}</span>
+      </div>
+    </div>
+  );
+}
+
 interface FocusInnerProps {
   compact?: boolean;
   onCollapse?: () => void;
