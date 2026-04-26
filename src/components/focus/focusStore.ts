@@ -14,7 +14,22 @@
  */
 
 export type PomodoroPhase = "study" | "short-break" | "long-break";
-export type AudioMode = "off" | "lofi";
+export type AudioMode = "off" | "lofi" | "binaural";
+export type BinauralPreset = "gamma" | "beta" | "alpha" | "theta";
+
+/** Research-backed binaural beat presets. The Hz value is the frequency
+ *  *difference* between the two ears; the brain follows it (frequency-following
+ *  response). Carrier ~200Hz keeps the tone comfortable.
+ *
+ *  Sources: Jirakittayakorn & Wongsawat 2017 (gamma 40Hz attention), multiple
+ *  meta-reviews on beta/alpha entrainment for cognition.
+ */
+export const BINAURAL_PRESETS: Record<BinauralPreset, { hz: number; carrier: number; label: string; desc: string }> = {
+  gamma: { hz: 40, carrier: 250, label: "Gamma", desc: "Yuqori fokus, muammo yechish" },
+  beta:  { hz: 18, carrier: 220, label: "Beta",  desc: "Aktiv konsentratsiya" },
+  alpha: { hz: 10, carrier: 200, label: "Alpha", desc: "Tinch oqim (flow)" },
+  theta: { hz: 6,  carrier: 180, label: "Theta", desc: "Chuqur ijodiy holat" },
+};
 
 export const PHASE_DURATIONS: Record<PomodoroPhase, number> = {
   "study": 25 * 60,
@@ -52,6 +67,7 @@ export interface FocusState {
   lofiLoading: boolean;
   lofiError: boolean;
   lofiPlaying: boolean;
+  binauralPreset: BinauralPreset;
 }
 
 const initialState: FocusState = {
@@ -67,6 +83,7 @@ const initialState: FocusState = {
   lofiLoading: false,
   lofiError: false,
   lofiPlaying: false,
+  binauralPreset: "gamma",
 };
 
 let state: FocusState = { ...initialState };
@@ -148,11 +165,13 @@ export const focusActions = {
   endSession() {
     stopTicking();
     stopLofi();
+    stopBinaural();
     state = {
       ...initialState,
-      // keep user's volume / mute preferences across sessions
+      // keep user's volume / mute / preset preferences across sessions
       volume: state.volume,
       muted: state.muted,
+      binauralPreset: state.binauralPreset,
     };
     emit();
   },
@@ -161,12 +180,16 @@ export const focusActions = {
 
   setAudioMode(mode: AudioMode) {
     if (mode === state.audioMode) return;
+    // Tear down whatever is currently playing before switching
+    if (state.audioMode === "lofi") stopLofi();
+    if (state.audioMode === "binaural") stopBinaural();
     set({ audioMode: mode });
-    if (mode === "off") {
-      stopLofi();
-    } else if (mode === "lofi") {
-      startLofi();
-    }
+    if (mode === "lofi") startLofi();
+    else if (mode === "binaural") startBinaural(state.binauralPreset);
+  },
+  setBinauralPreset(p: BinauralPreset) {
+    set({ binauralPreset: p });
+    if (state.audioMode === "binaural") startBinaural(p);
   },
   setVolume(v: number) {
     set({ volume: v, muted: false });
@@ -214,9 +237,13 @@ function getAudioEl(): HTMLAudioElement {
 }
 
 function applyVolume() {
-  const el = audioEl;
-  if (!el) return;
-  el.volume = state.muted ? 0 : state.volume;
+  const v = state.muted ? 0 : state.volume;
+  if (audioEl) audioEl.volume = v;
+  if (binauralCtx && binauralMaster) {
+    // Smooth ramp prevents audible clicks. Binaural beats are perceptually
+    // loud — scale down so the experience matches the slider position.
+    binauralMaster.gain.setTargetAtTime(v * 0.6, binauralCtx.currentTime, 0.05);
+  }
 }
 
 function startLofi(force = false) {
@@ -238,6 +265,67 @@ function stopLofi() {
   if (!el) return;
   el.pause();
   set({ lofiPlaying: false, lofiLoading: false });
+}
+
+/* ---- Binaural beats engine ---- */
+/** Two stereo-detuned sine oscillators. Carrier ± beatHz/2 in each ear; the
+ *  brain perceives the difference and entrains to it. Headphones required. */
+let binauralCtx: AudioContext | null = null;
+let binauralMaster: GainNode | null = null;
+let binauralLeft: OscillatorNode | null = null;
+let binauralRight: OscillatorNode | null = null;
+let binauralMerger: ChannelMergerNode | null = null;
+
+function startBinaural(preset: BinauralPreset) {
+  stopBinaural();
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!binauralCtx) binauralCtx = new Ctx();
+    if (binauralCtx.state === "suspended") binauralCtx.resume();
+    const ctx = binauralCtx;
+
+    const master = ctx.createGain();
+    master.gain.value = state.muted ? 0 : state.volume * 0.6;
+    master.connect(ctx.destination);
+    binauralMaster = master;
+
+    const { hz, carrier } = BINAURAL_PRESETS[preset];
+    const left = ctx.createOscillator();
+    const right = ctx.createOscillator();
+    left.type = "sine";
+    right.type = "sine";
+    left.frequency.value = carrier - hz / 2;
+    right.frequency.value = carrier + hz / 2;
+
+    const leftGain = ctx.createGain();
+    const rightGain = ctx.createGain();
+    leftGain.gain.value = 0.5;
+    rightGain.gain.value = 0.5;
+
+    const merger = ctx.createChannelMerger(2);
+    left.connect(leftGain).connect(merger, 0, 0);
+    right.connect(rightGain).connect(merger, 0, 1);
+    merger.connect(master);
+
+    left.start();
+    right.start();
+    binauralLeft = left;
+    binauralRight = right;
+    binauralMerger = merger;
+  } catch {}
+}
+
+function stopBinaural() {
+  try { binauralLeft?.stop(); } catch {}
+  try { binauralRight?.stop(); } catch {}
+  try { binauralLeft?.disconnect(); } catch {}
+  try { binauralRight?.disconnect(); } catch {}
+  try { binauralMerger?.disconnect(); } catch {}
+  try { binauralMaster?.disconnect(); } catch {}
+  binauralLeft = null;
+  binauralRight = null;
+  binauralMerger = null;
+  binauralMaster = null;
 }
 
 export function playChime() {

@@ -14,12 +14,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Play, Pause, RotateCcw, Brain, Coffee, Music, Volume2, VolumeX,
-  Minus, X, Maximize2,
+  Minus, X, Maximize2, Waves, Headphones,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   focusActions, getFocusState, subscribeFocus,
-  PHASE_DURATIONS, PHASE_LABELS, type PomodoroPhase, type AudioMode,
+  PHASE_DURATIONS, PHASE_LABELS, BINAURAL_PRESETS,
+  type PomodoroPhase, type AudioMode, type BinauralPreset,
 } from "./focusStore";
 
 function useFocus() {
@@ -164,10 +165,10 @@ function FocusInner({ compact, onCollapse, onClose, dragHandleProps }: FocusInne
         </div>
       </div>
 
-      {/* Audio section — Lofi only */}
+      {/* Audio section — Lofi + Binaural */}
       <div className="border-t border-border/60 mt-auto shrink-0">
         <div className="flex gap-1 p-2">
-          {(["off", "lofi"] as AudioMode[]).map((m) => (
+          {(["off", "lofi", "binaural"] as AudioMode[]).map((m) => (
             <button
               key={m}
               onClick={() => focusActions.setAudioMode(m)}
@@ -180,6 +181,7 @@ function FocusInner({ compact, onCollapse, onClose, dragHandleProps }: FocusInne
             >
               {m === "off" && <>O'chiq</>}
               {m === "lofi" && <><Music className="h-3 w-3" /> Lofi</>}
+              {m === "binaural" && <><Waves className="h-3 w-3" /> Beats</>}
             </button>
           ))}
         </div>
@@ -205,8 +207,39 @@ function FocusInner({ compact, onCollapse, onClose, dragHandleProps }: FocusInne
           </div>
         )}
 
-        {/* Volume — visible when Lofi active */}
-        {s.audioMode === "lofi" && (
+        {/* Binaural preset grid */}
+        {s.audioMode === "binaural" && (
+          <div className="px-2 pb-2">
+            <div className="grid grid-cols-4 gap-1">
+              {(Object.keys(BINAURAL_PRESETS) as BinauralPreset[]).map((p) => (
+                <button
+                  key={p}
+                  onClick={() => focusActions.setBinauralPreset(p)}
+                  className={cn(
+                    "rounded-md py-1.5 px-1 transition-all border text-center",
+                    s.binauralPreset === p
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-background border-border text-muted-foreground hover:bg-muted"
+                  )}
+                  title={BINAURAL_PRESETS[p].desc}
+                >
+                  <div className="text-[10px] font-bold uppercase">{BINAURAL_PRESETS[p].label}</div>
+                  <div className="text-[8px] tabular-nums opacity-70">{BINAURAL_PRESETS[p].hz}Hz</div>
+                </button>
+              ))}
+            </div>
+            <div className="mt-1.5 text-[9px] text-muted-foreground text-center leading-relaxed px-1">
+              <div className="flex items-center justify-center gap-1 font-semibold">
+                <Headphones className="h-2.5 w-2.5" />
+                Quloqchin orqali eshiting
+              </div>
+              <div className="mt-0.5 opacity-80">{BINAURAL_PRESETS[s.binauralPreset].desc}</div>
+            </div>
+          </div>
+        )}
+
+        {/* Volume — shared by Lofi + Binaural */}
+        {s.audioMode !== "off" && (
           <div className="flex items-center gap-2 px-3 pb-3">
             <button
               onClick={() => focusActions.toggleMute()}
@@ -337,6 +370,9 @@ export function FocusToolFloating({ onClose }: { onClose: () => void }) {
             </span>
             {s.audioMode === "lofi" && s.lofiPlaying && (
               <Music className="h-3 w-3 text-emerald-500" />
+            )}
+            {s.audioMode === "binaural" && (
+              <Waves className="h-3 w-3 text-violet-500" />
             )}
           </div>
           <div className="flex items-center gap-0.5">
