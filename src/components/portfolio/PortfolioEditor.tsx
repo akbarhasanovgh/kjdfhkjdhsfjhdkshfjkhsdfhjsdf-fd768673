@@ -20,6 +20,11 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { getPublicUrl } from "@/lib/publicUrl";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+  sanitizeToeflInput, normalizeToeflScore,
+} from "@/lib/testScoreFormat";
 
 const FREE_UPLOAD_LIMIT = 3;
 
