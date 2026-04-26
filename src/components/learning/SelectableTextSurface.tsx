@@ -122,7 +122,6 @@ export function SelectableTextSurface({
         },
       ]);
       pendingRangeRef.current = null;
-      setHlToolbar((s) => ({ ...s, visible: false }));
       window.getSelection()?.removeAllRanges();
     },
     []
@@ -149,13 +148,9 @@ export function SelectableTextSurface({
     const rects = buildHighlightRects(range, container);
 
     if (highlightEnabled) {
-      // Show floating highlight toolbar; user picks color or instantly applies.
+      // Auto-apply yellow highlight immediately on selection (CollegeBoard-style).
       pendingRangeRef.current = { rects, text: selectedText };
-      setHlToolbar({
-        x: selectionRect.left + selectionRect.width / 2 - containerRect.left,
-        y: selectionRect.top - containerRect.top - 8,
-        visible: true,
-      });
+      commitHighlight("yellow");
       setRemovePopup(null);
       setVocabVisible(false);
       return;
@@ -174,7 +169,7 @@ export function SelectableTextSurface({
       setVocabVisible(false);
       setSelectedWord("");
     }
-  }, [buildHighlightRects, highlightEnabled, disableVocab]);
+  }, [buildHighlightRects, highlightEnabled, disableVocab, commitHighlight]);
 
   const handleDocMouseDown = useCallback((event: MouseEvent) => {
     const target = event.target as Node;
