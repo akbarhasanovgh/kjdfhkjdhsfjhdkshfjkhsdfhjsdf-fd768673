@@ -111,7 +111,7 @@ export default function AdminSubscriptionsPage() {
         return (
           <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0">
             <Crown className="h-3 w-3 mr-1" />
-            Elite
+            Ivy
           </Badge>
         );
       case "premium":
