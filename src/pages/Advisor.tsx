@@ -311,7 +311,10 @@ export default function Advisor() {
       const el = scrollContainerRef.current;
       if (el && stickToBottomRef.current && el.scrollHeight !== lastHeight) {
         lastHeight = el.scrollHeight;
-        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+        // Use instant scroll inside the rAF loop — words reveal every ~25ms,
+        // so a continuous "smooth" animation would fight itself and stutter.
+        // The visual effect is silky because we're updating every frame.
+        el.scrollTop = el.scrollHeight;
       }
       raf = requestAnimationFrame(tick);
     };
