@@ -206,14 +206,14 @@ export default function MockTestsPage() {
               <div
                 className={cn(
                   "absolute inset-0 rounded-full blur-2xl opacity-50",
-                  cbTest === "math" ? "bg-rose-500/30" : "bg-sky-500/30"
+                  cbTest === "math" ? "bg-orange-500/30" : "bg-sky-500/30"
                 )}
               />
               <div className="relative w-full h-full rounded-2xl bg-card border border-border/60 flex items-center justify-center">
                 <Loader2
                   className={cn(
                     "h-7 w-7 animate-spin",
-                    cbTest === "math" ? "text-rose-500" : "text-sky-500"
+                    cbTest === "math" ? "text-orange-500" : "text-sky-500"
                   )}
                 />
               </div>
@@ -294,10 +294,10 @@ export default function MockTestsPage() {
     const domains = isMath
       ? cbLookup?.lookupData?.domain?.Math || []
       : cbLookup?.lookupData?.domain?.["R&W"] || [];
-    const accentBg = isMath ? "bg-rose-500/10" : "bg-sky-500/10";
-    const accentRing = isMath ? "ring-rose-500/20" : "ring-sky-500/20";
-    const accentIcon = isMath ? "text-rose-500" : "text-sky-500";
-    const accentText = isMath ? "text-rose-500" : "text-sky-500";
+    const accentBg = isMath ? "bg-orange-500/10" : "bg-sky-500/10";
+    const accentRing = isMath ? "ring-orange-500/20" : "ring-sky-500/20";
+    const accentIcon = isMath ? "text-orange-500" : "text-sky-500";
+    const accentText = isMath ? "text-orange-500" : "text-sky-500";
     const Icon = isMath ? Calculator : Languages;
 
     return (
@@ -310,7 +310,7 @@ export default function MockTestsPage() {
             <div
               className={cn(
                 "absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full blur-3xl opacity-30",
-                isMath ? "bg-rose-500/40" : "bg-sky-500/40"
+                isMath ? "bg-orange-500/40" : "bg-sky-500/40"
               )}
             />
             <div className="absolute -top-20 right-0 w-[320px] h-[320px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
@@ -410,7 +410,7 @@ export default function MockTestsPage() {
                         className={cn(
                           "w-full flex items-center justify-between py-3.5 px-5 sm:px-6 transition-colors text-left",
                           isMath
-                            ? "hover:bg-rose-500/5"
+                            ? "hover:bg-orange-500/5"
                             : "hover:bg-sky-500/5"
                         )}
                       >
@@ -455,10 +455,10 @@ export default function MockTestsPage() {
       desc: "Real College Board math savollari — barcha mavzular bo'yicha mashq.",
       Icon: Calculator,
       tone: {
-        bg: "bg-rose-500/10",
-        ring: "ring-rose-500/20",
-        text: "text-rose-500",
-        glow: "bg-rose-500/30",
+        bg: "bg-orange-500/10",
+        ring: "ring-orange-500/20",
+        text: "text-orange-500",
+        glow: "bg-orange-500/30",
       },
       domains: cbLookup?.lookupData?.domain?.Math || [],
       onClick: () => setView("cb-math"),
@@ -493,7 +493,7 @@ export default function MockTestsPage() {
         {/* Hero */}
         <div className="relative overflow-hidden border-b border-border/60">
           <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/30 blur-3xl opacity-30" />
-          <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-rose-500/30 blur-3xl opacity-30" />
+          <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/30 blur-3xl opacity-30" />
           <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
 
           <div className="relative max-w-6xl mx-auto px-6 py-12 md:py-16">
