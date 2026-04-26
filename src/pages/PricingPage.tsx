@@ -77,7 +77,7 @@ const TONES: Record<"free" | "premium" | "elite", PlanTone> = {
 const basePlans = [
   {
     key: "free" as const,
-    name: "Free",
+    name: "Bepul",
     description: "Sayohatingizni boshlang",
     basePrice: 0,
     currency: "SO'M",
