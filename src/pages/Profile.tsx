@@ -537,7 +537,7 @@ export default function Profile() {
                     <div className="min-w-0">
                       <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Joriy obuna</div>
                       <div className="text-lg font-semibold tracking-tight truncate">
-                        {tierLabel} {tier === "free" ? "rejimi" : "obuna"}
+                        {tierLabel}
                       </div>
                     </div>
                   </div>
