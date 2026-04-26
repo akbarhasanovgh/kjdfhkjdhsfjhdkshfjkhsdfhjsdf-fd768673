@@ -374,8 +374,9 @@ export default function Advisor() {
         - Active state: composer is pinned to the bottom; transcript fills above it.
         - No decorative motion. One quiet entrance fade. Nothing else moves.
       */}
-      <div className="h-[calc(100dvh-3.5rem)] flex flex-col bg-background overflow-hidden">
-        <div className="flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
+      <div className="relative h-[calc(100dvh-3.5rem)] flex flex-col bg-background overflow-hidden">
+        {isLoading && <ThinkingOrbs />}
+        <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
             // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
             <>
