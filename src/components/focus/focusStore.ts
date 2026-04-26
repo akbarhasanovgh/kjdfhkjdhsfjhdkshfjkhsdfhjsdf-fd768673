@@ -237,9 +237,13 @@ function getAudioEl(): HTMLAudioElement {
 }
 
 function applyVolume() {
-  const el = audioEl;
-  if (!el) return;
-  el.volume = state.muted ? 0 : state.volume;
+  const v = state.muted ? 0 : state.volume;
+  if (audioEl) audioEl.volume = v;
+  if (binauralCtx && binauralMaster) {
+    // Smooth ramp prevents audible clicks. Binaural beats are perceptually
+    // loud — scale down so the experience matches the slider position.
+    binauralMaster.gain.setTargetAtTime(v * 0.6, binauralCtx.currentTime, 0.05);
+  }
 }
 
 function startLofi(force = false) {
