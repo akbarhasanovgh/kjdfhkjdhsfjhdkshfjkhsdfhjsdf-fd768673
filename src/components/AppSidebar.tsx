@@ -145,7 +145,7 @@ export function AppSidebar() {
             {active && !collapsed && (
               <motion.span
                 layoutId="sidebarActiveDot"
-                className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shrink-0"
+                className="ml-auto h-2 w-2 rounded-full bg-accent/90 shrink-0 shadow-[0_0_6px_hsl(var(--accent)/0.5)]"
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
               />
             )}
