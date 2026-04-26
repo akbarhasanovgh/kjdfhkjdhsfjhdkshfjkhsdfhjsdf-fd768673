@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
-import { BookPlus, Loader2, Check, Highlighter, Trash2 } from "lucide-react";
+import { BookPlus, Loader2, Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -34,34 +35,24 @@ interface SelectableTextSurfaceProps {
   disableVocab?: boolean;
 }
 
-const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string; chip: string; label: string }> = {
+const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string }> = {
   yellow: {
     fill: "bg-yellow-300/55 dark:bg-yellow-400/35",
     ring: "ring-yellow-500/50",
-    chip: "bg-yellow-300 dark:bg-yellow-400",
-    label: "Sariq",
   },
   pink: {
     fill: "bg-pink-300/55 dark:bg-pink-400/35",
     ring: "ring-pink-500/50",
-    chip: "bg-pink-300 dark:bg-pink-400",
-    label: "Pushti",
   },
   green: {
     fill: "bg-emerald-300/55 dark:bg-emerald-400/35",
     ring: "ring-emerald-500/50",
-    chip: "bg-emerald-300 dark:bg-emerald-400",
-    label: "Yashil",
   },
   blue: {
     fill: "bg-sky-300/55 dark:bg-sky-400/35",
     ring: "ring-sky-500/50",
-    chip: "bg-sky-300 dark:bg-sky-400",
-    label: "Ko'k",
   },
 };
-
-const PALETTE: HighlightColor[] = ["yellow", "pink", "green", "blue"];
 
 export function SelectableTextSurface({
   children,
@@ -74,14 +65,8 @@ export function SelectableTextSurface({
   disableVocab = false,
 }: SelectableTextSurfaceProps) {
   const [highlights, setHighlights] = useState<HighlightItem[]>([]);
-  const [activeColor, setActiveColor] = useState<HighlightColor>("yellow");
 
-  // Selection-driven floating toolbar (highlight actions)
-  const [hlToolbar, setHlToolbar] = useState<{ x: number; y: number; visible: boolean }>({
-    x: 0,
-    y: 0,
-    visible: false,
-  });
+  // (Color picker removed — highlights are auto-applied in yellow on selection.)
   const pendingRangeRef = useRef<{ rects: HighlightRect[]; text: string } | null>(null);
 
   // Click-on-existing-highlight remove popup
@@ -107,7 +92,6 @@ export function SelectableTextSurface({
     setSelectedWord("");
     setVocabVisible(false);
     setSaved(false);
-    setHlToolbar((s) => ({ ...s, visible: false }));
     setRemovePopup(null);
     pendingRangeRef.current = null;
   }, [resetKey]);
@@ -138,7 +122,6 @@ export function SelectableTextSurface({
         },
       ]);
       pendingRangeRef.current = null;
-      setHlToolbar((s) => ({ ...s, visible: false }));
       window.getSelection()?.removeAllRanges();
     },
     []
@@ -165,13 +148,9 @@ export function SelectableTextSurface({
     const rects = buildHighlightRects(range, container);
 
     if (highlightEnabled) {
-      // Show floating highlight toolbar; user picks color or instantly applies.
+      // Auto-apply yellow highlight immediately on selection (CollegeBoard-style).
       pendingRangeRef.current = { rects, text: selectedText };
-      setHlToolbar({
-        x: selectionRect.left + selectionRect.width / 2 - containerRect.left,
-        y: selectionRect.top - containerRect.top - 8,
-        visible: true,
-      });
+      commitHighlight("yellow");
       setRemovePopup(null);
       setVocabVisible(false);
       return;
@@ -190,7 +169,7 @@ export function SelectableTextSurface({
       setVocabVisible(false);
       setSelectedWord("");
     }
-  }, [buildHighlightRects, highlightEnabled, disableVocab]);
+  }, [buildHighlightRects, highlightEnabled, disableVocab, commitHighlight]);
 
   const handleDocMouseDown = useCallback((event: MouseEvent) => {
     const target = event.target as Node;
@@ -198,7 +177,6 @@ export function SelectableTextSurface({
     if (popupRef.current?.contains(target)) return;
     if (removeRef.current?.contains(target)) return;
     setVocabVisible(false);
-    setHlToolbar((s) => ({ ...s, visible: false }));
     setRemovePopup(null);
     pendingRangeRef.current = null;
   }, []);
@@ -304,44 +282,11 @@ export function SelectableTextSurface({
                     x: r.left + r.width / 2 - containerRect.left,
                     y: r.top - containerRect.top - 6,
                   });
-                  setHlToolbar((s) => ({ ...s, visible: false }));
                   setVocabVisible(false);
                 }}
               />
             ))
           )}
-        </div>
-      )}
-
-      {/* Floating highlight toolbar (color picker) */}
-      {hlToolbar.visible && highlightEnabled && (
-        <div
-          ref={toolbarRef}
-          className="absolute z-30 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
-          style={{ left: hlToolbar.x, top: hlToolbar.y }}
-        >
-          <div className="bg-foreground text-background rounded-xl shadow-2xl flex items-center gap-0.5 p-1 border border-border/20">
-            <div className="flex items-center gap-0.5 pr-1 mr-0.5 border-r border-background/20">
-              <Highlighter className="h-3.5 w-3.5 mx-1.5 opacity-70" />
-            </div>
-            {PALETTE.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => {
-                  setActiveColor(c);
-                  commitHighlight(c);
-                }}
-                title={COLOR_STYLES[c].label}
-                className={cn(
-                  "h-6 w-6 rounded-full border border-background/20 transition-transform hover:scale-110",
-                  COLOR_STYLES[c].chip,
-                  activeColor === c && "ring-2 ring-background"
-                )}
-              />
-            ))}
-          </div>
-          <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-foreground" />
         </div>
       )}
 
@@ -370,34 +315,43 @@ export function SelectableTextSurface({
         </div>
       )}
 
-      {/* Vocabulary save popup */}
+      {/* Vocabulary save popup — icon-only with tooltip */}
       {vocabVisible && selectedWord && (
         <div
           ref={popupRef}
           className="absolute z-20 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
           style={{ left: vocabPos.x, top: vocabPos.y }}
         >
-          <div className="bg-foreground text-background rounded-lg shadow-lg flex items-center gap-1 p-1 border border-border/20">
-            <Button
-              size="sm"
-              variant="ghost"
-              className={cn(
-                "h-7 px-2.5 text-xs font-bold gap-1.5",
-                "text-background hover:text-background hover:bg-background/20",
-                saved && "text-success hover:text-success"
-              )}
-              onClick={handleSave}
-              disabled={saving || saved}
-            >
-              {saving ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : saved ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <BookPlus className="h-3.5 w-3.5" />
-              )}
-              {saved ? "Saqlandi" : "Lug'atga"}
-            </Button>
+          <div className="bg-foreground text-background rounded-lg shadow-lg flex items-center p-1 border border-border/20">
+            <TooltipProvider delayDuration={150}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
+                    className={cn(
+                      "h-7 w-7 rounded-md",
+                      "text-background hover:text-background hover:bg-background/20",
+                      saved && "text-emerald-300 hover:text-emerald-300"
+                    )}
+                    onClick={handleSave}
+                    disabled={saving || saved}
+                  >
+                    {saving ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : saved ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <BookPlus className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={6}>
+                  {saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
           <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-foreground" />
         </div>
