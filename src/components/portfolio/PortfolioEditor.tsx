@@ -323,9 +323,9 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
 
       <Group title="Test scores" description="SAT, IELTS, TOEFL natijalari.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <ScoreInput label="SAT" max="1600" value={form.sat_score} onChange={(v) => handleField("sat_score", v)} placeholder="1480" />
-          <ScoreInput label="IELTS" max="9.0" value={form.ielts_score} onChange={(v) => handleField("ielts_score", v)} placeholder="7.5" step="0.5" parser={parseFloat} />
-          <ScoreInput label="TOEFL" max="120" value={form.toefl_score} onChange={(v) => handleField("toefl_score", v)} placeholder="105" />
+          <ScoreInput kind="sat" label="SAT" value={form.sat_score} onChange={(v) => handleField("sat_score", v)} placeholder="1480" />
+          <ScoreInput kind="ielts" label="IELTS" value={form.ielts_score} onChange={(v) => handleField("ielts_score", v)} placeholder="7.5" />
+          <ScoreInput kind="toefl" label="TOEFL" value={form.toefl_score} onChange={(v) => handleField("toefl_score", v)} placeholder="105" />
         </div>
       </Group>
 
