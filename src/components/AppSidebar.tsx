@@ -111,7 +111,7 @@ export function AppSidebar() {
               "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
               "transition-all duration-200 ease-out",
               active
-                ? "bg-accent/10 text-accent shadow-[0_2px_8px_-2px_hsl(var(--accent)/0.25),0_0_0_1px_hsl(var(--accent)/0.15)]"
+                ? "bg-foreground text-background shadow-[0_2px_8px_-2px_hsl(var(--foreground)/0.2),0_0_0_1px_hsl(var(--foreground)/0.1)]"
                 : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
             )}
           >
