@@ -27,6 +27,11 @@ import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link, useNavigate } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ReferralSection } from "@/components/profile/ReferralSection";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+  sanitizeToeflInput, normalizeToeflScore,
+} from "@/lib/testScoreFormat";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
@@ -123,9 +128,9 @@ export default function Profile() {
       grade: formData.grade || null,
       field_of_study: formData.field_of_study || null,
       target_countries: formData.target_countries,
-      sat_score: formData.sat_score ? parseInt(formData.sat_score) : null,
-      ielts_score: formData.ielts_score ? parseFloat(formData.ielts_score) : null,
-      toefl_score: formData.toefl_score ? parseInt(formData.toefl_score) : null,
+      sat_score: normalizeSatScore(formData.sat_score),
+      ielts_score: normalizeIeltsScore(formData.ielts_score),
+      toefl_score: normalizeToeflScore(formData.toefl_score),
       extracurriculars: extracurricularsArray.length > 0 ? extracurricularsArray : null,
       avatar_url: formData.avatar_url || null,
       onboarding_completed: true,
@@ -337,16 +342,49 @@ export default function Profile() {
                             <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Test natijalari</h3>
                             <div className="grid grid-cols-3 gap-3">
                               <div className="space-y-1.5">
-                                <Label className="text-xs">SAT</Label>
-                                <Input type="number" placeholder="1600" value={formData.sat_score} onChange={e => setFormData(p => ({ ...p, sat_score: e.target.value }))} className="h-10 rounded-xl" />
+                                <Label className="text-xs">SAT <span className="text-muted-foreground/70 font-normal">(400–1600, 10 lik qadam)</span></Label>
+                                <Input
+                                  type="text"
+                                  inputMode="numeric"
+                                  placeholder="1600"
+                                  value={formData.sat_score}
+                                  onChange={e => setFormData(p => ({ ...p, sat_score: sanitizeSatInput(e.target.value) }))}
+                                  onBlur={() => setFormData(p => {
+                                    const n = normalizeSatScore(p.sat_score);
+                                    return { ...p, sat_score: n === null ? "" : String(n) };
+                                  })}
+                                  className="h-10 rounded-xl"
+                                />
                               </div>
                               <div className="space-y-1.5">
-                                <Label className="text-xs">IELTS</Label>
-                                <Input type="number" step="0.5" placeholder="7.0" value={formData.ielts_score} onChange={e => setFormData(p => ({ ...p, ielts_score: e.target.value }))} className="h-10 rounded-xl" />
+                                <Label className="text-xs">IELTS <span className="text-muted-foreground/70 font-normal">(0–9, 0.5 qadam)</span></Label>
+                                <Input
+                                  type="text"
+                                  inputMode="decimal"
+                                  placeholder="7.0"
+                                  value={formData.ielts_score}
+                                  onChange={e => setFormData(p => ({ ...p, ielts_score: sanitizeIeltsInput(e.target.value) }))}
+                                  onBlur={() => setFormData(p => {
+                                    const n = normalizeIeltsScore(p.ielts_score);
+                                    return { ...p, ielts_score: n === null ? "" : String(n) };
+                                  })}
+                                  className="h-10 rounded-xl"
+                                />
                               </div>
                               <div className="space-y-1.5">
-                                <Label className="text-xs">TOEFL</Label>
-                                <Input type="number" placeholder="100" value={formData.toefl_score} onChange={e => setFormData(p => ({ ...p, toefl_score: e.target.value }))} className="h-10 rounded-xl" />
+                                <Label className="text-xs">TOEFL <span className="text-muted-foreground/70 font-normal">(0–120)</span></Label>
+                                <Input
+                                  type="text"
+                                  inputMode="numeric"
+                                  placeholder="100"
+                                  value={formData.toefl_score}
+                                  onChange={e => setFormData(p => ({ ...p, toefl_score: sanitizeToeflInput(e.target.value) }))}
+                                  onBlur={() => setFormData(p => {
+                                    const n = normalizeToeflScore(p.toefl_score);
+                                    return { ...p, toefl_score: n === null ? "" : String(n) };
+                                  })}
+                                  className="h-10 rounded-xl"
+                                />
                               </div>
                             </div>
                           </div>

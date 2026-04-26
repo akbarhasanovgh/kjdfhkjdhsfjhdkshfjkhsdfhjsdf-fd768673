@@ -20,6 +20,11 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { getPublicUrl } from "@/lib/publicUrl";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+  sanitizeToeflInput, normalizeToeflScore,
+} from "@/lib/testScoreFormat";
 
 const FREE_UPLOAD_LIMIT = 3;
 
@@ -318,9 +323,9 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
 
       <Group title="Test scores" description="SAT, IELTS, TOEFL natijalari.">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <ScoreInput label="SAT" max="1600" value={form.sat_score} onChange={(v) => handleField("sat_score", v)} placeholder="1480" />
-          <ScoreInput label="IELTS" max="9.0" value={form.ielts_score} onChange={(v) => handleField("ielts_score", v)} placeholder="7.5" step="0.5" parser={parseFloat} />
-          <ScoreInput label="TOEFL" max="120" value={form.toefl_score} onChange={(v) => handleField("toefl_score", v)} placeholder="105" />
+          <ScoreInput kind="sat" label="SAT" value={form.sat_score} onChange={(v) => handleField("sat_score", v)} placeholder="1480" />
+          <ScoreInput kind="ielts" label="IELTS" value={form.ielts_score} onChange={(v) => handleField("ielts_score", v)} placeholder="7.5" />
+          <ScoreInput kind="toefl" label="TOEFL" value={form.toefl_score} onChange={(v) => handleField("toefl_score", v)} placeholder="105" />
         </div>
       </Group>
 
@@ -376,9 +381,21 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
   );
 }
 
-function ScoreInput({ label, max, value, onChange, placeholder, step, parser = parseInt }: {
-  label: string; max: string; value: any; onChange: (v: number | null) => void; placeholder: string; step?: string; parser?: (s: string) => number;
+function ScoreInput({ kind, label, value, onChange, placeholder }: {
+  kind: "sat" | "ielts" | "toefl";
+  label: string;
+  value: any;
+  onChange: (v: number | null) => void;
+  placeholder: string;
 }) {
+  const sanitize = kind === "sat" ? sanitizeSatInput : kind === "ielts" ? sanitizeIeltsInput : sanitizeToeflInput;
+  const normalize = kind === "sat" ? normalizeSatScore : kind === "ielts" ? normalizeIeltsScore : normalizeToeflScore;
+  const max = kind === "sat" ? "1600" : kind === "ielts" ? "9.0" : "120";
+  // Local string state lets users type intermediate values like "7." without losing focus.
+  const [text, setText] = useState<string>(value !== null && value !== undefined && value !== "" ? String(value) : "");
+  useEffect(() => {
+    setText(value !== null && value !== undefined && value !== "" ? String(value) : "");
+  }, [value]);
   return (
     <div className="rounded-2xl border border-border/60 bg-background px-4 py-3.5">
       <div className="flex items-baseline justify-between mb-1.5">
@@ -386,10 +403,22 @@ function ScoreInput({ label, max, value, onChange, placeholder, step, parser = p
         <p className="text-[10.5px] text-muted-foreground tabular-nums">/ {max}</p>
       </div>
       <Input
-        type="number"
-        step={step}
-        value={value || ""}
-        onChange={(e) => onChange(parser(e.target.value) || null)}
+        type="text"
+        inputMode={kind === "ielts" ? "decimal" : "numeric"}
+        value={text}
+        onChange={(e) => {
+          const cleaned = sanitize(e.target.value);
+          setText(cleaned);
+          // Live update parent only with valid numbers; empty -> null
+          if (cleaned === "" || cleaned.endsWith(".")) return;
+          const n = normalize(cleaned);
+          onChange(n);
+        }}
+        onBlur={() => {
+          const n = normalize(text);
+          setText(n === null ? "" : String(n));
+          onChange(n);
+        }}
         placeholder={placeholder}
         className="border-0 bg-transparent text-2xl font-semibold tracking-tight tabular-nums p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
       />

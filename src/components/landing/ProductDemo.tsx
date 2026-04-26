@@ -8,6 +8,11 @@ import {
   User, ChevronRight, Globe, Award, X,
 } from "lucide-react";
 import { savePendingOnboarding } from "@/lib/pendingOnboarding";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+  sanitizeToeflInput, normalizeToeflScore,
+} from "@/lib/testScoreFormat";
 
 /* ─────────────  DATA  ───────────── */
 
@@ -217,12 +222,12 @@ export const ProductDemo = () => {
             {step === 3 && (
               <StepFrame key="scores" title="Test natijalari" subtitle="Mavjud bo'lsa kiriting — bo'sh qoldirsangiz ham bo'ladi.">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-                  <ScoreInput label="SAT" placeholder="1450" value={scores.sat}
-                    onChange={v => setScores(s => ({ ...s, sat: v }))} max={1600} />
-                  <ScoreInput label="IELTS" placeholder="7.0" value={scores.ielts}
-                    onChange={v => setScores(s => ({ ...s, ielts: v }))} step="0.5" max={9} />
-                  <ScoreInput label="TOEFL" placeholder="100" value={scores.toefl}
-                    onChange={v => setScores(s => ({ ...s, toefl: v }))} max={120} />
+                  <ScoreInput kind="sat" label="SAT" placeholder="1450" value={scores.sat}
+                    onChange={v => setScores(s => ({ ...s, sat: v }))} />
+                  <ScoreInput kind="ielts" label="IELTS" placeholder="7.0" value={scores.ielts}
+                    onChange={v => setScores(s => ({ ...s, ielts: v }))} />
+                  <ScoreInput kind="toefl" label="TOEFL" placeholder="100" value={scores.toefl}
+                    onChange={v => setScores(s => ({ ...s, toefl: v }))} />
                 </div>
                 <p className="text-xs text-muted-foreground mt-5 inline-flex items-center gap-1.5">
                   <Sparkles className="w-3 h-3 text-primary" />
@@ -426,18 +431,26 @@ function SelectGroup({
 }
 
 function ScoreInput({
-  label, value, onChange, placeholder, max, step,
-}: { label: string; value: string; onChange: (v: string) => void; placeholder: string; max: number; step?: string }) {
+  kind, label, value, onChange, placeholder,
+}: { kind: "sat" | "ielts" | "toefl"; label: string; value: string; onChange: (v: string) => void; placeholder: string }) {
+  const sanitize = kind === "sat" ? sanitizeSatInput : kind === "ielts" ? sanitizeIeltsInput : sanitizeToeflInput;
+  const normalize = kind === "sat" ? normalizeSatScore : kind === "ielts" ? normalizeIeltsScore : normalizeToeflScore;
+  const hint = kind === "sat" ? "400–1600" : kind === "ielts" ? "0–9" : "0–120";
   return (
     <div>
-      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">{label}</div>
+      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-baseline justify-between">
+        <span>{label}</span>
+        <span className="text-[10px] text-muted-foreground/70 normal-case tracking-normal">{hint}</span>
+      </div>
       <input
-        type="number"
-        inputMode="decimal"
+        type="text"
+        inputMode={kind === "ielts" ? "decimal" : "numeric"}
         value={value}
-        max={max}
-        step={step}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange(sanitize(e.target.value))}
+        onBlur={() => {
+          const n = normalize(value);
+          onChange(n === null ? "" : String(n));
+        }}
         placeholder={placeholder}
         className="w-full rounded-2xl bg-background/60 border border-border/60 px-4 py-3 text-base font-medium focus:outline-none focus:border-foreground/40 transition-colors"
       />
