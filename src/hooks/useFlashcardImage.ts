@@ -227,9 +227,13 @@ export function useFlashcardImage(
     (async () => {
       const result = await fetchOnce(key, ctx);
       if (cancelled) return;
-      MEM_CACHE.set(key, result);
-      writeSessionCache(key, result);
-      if (result) prewarmImage(result);
+      // Only cache positive results — null means generation failed and we
+      // want the next mount/visit to retry instead of being stuck.
+      if (result) {
+        MEM_CACHE.set(key, result);
+        writeSessionCache(key, result);
+        prewarmImage(result);
+      }
       setUrl(result);
     })();
 
