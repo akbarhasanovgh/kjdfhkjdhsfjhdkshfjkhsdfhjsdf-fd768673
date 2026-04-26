@@ -4,11 +4,11 @@ import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useCreateNotebook } from "@/hooks/useNotebooks";
+
 
 import { useState, useRef, useEffect } from "react";
 import {
-  Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown,
+  Bot, Send, Loader2, Lock, ArrowUpRight, GraduationCap, Crown,
   Award, Activity, PenSquare, Plus, Check, BookOpen,
 } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
@@ -32,73 +32,6 @@ function formatAIResponse(content: string): string {
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/```[\s\S]*?```/g, (match) => match.replace(/```\w*\n?/g, '').trim());
-}
-
-function convertToNotebookHTML(content: string): string {
-  let html = content;
-  html = html.replace(/^### (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
-  html = html.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold my-2">$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold my-2">$1</h1>');
-  html = html.replace(/^(\d+)\.\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
-  html = html.replace(/^(\d+)\)\s*([A-Z][A-Z\s&]+):?\s*$/gm, '<h2 class="text-xl font-semibold my-3">$1. $2</h2>');
-  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-
-  const lines = html.split('\n');
-  let inList = false;
-  const result: string[] = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const isBullet = /^[-•*]\s+/.test(line.trim());
-    const isNumberedItem = /^\d+\.\s+[a-z]/.test(line.trim());
-
-    if (isBullet || isNumberedItem) {
-      if (!inList) {
-        result.push('<ul style="list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0;">');
-        inList = true;
-      }
-      const cleanLine = line.trim().replace(/^[-•*]\s+/, '').replace(/^\d+\.\s+/, '');
-      result.push(`<li style="margin: 0.25rem 0;">${cleanLine}</li>`);
-    } else {
-      if (inList) {
-        result.push('</ul>');
-        inList = false;
-      }
-      if (line.trim() && !line.includes('<h1') && !line.includes('<h2')) {
-        result.push(`<p style="margin: 0.5rem 0;">${line}</p>`);
-      } else if (line.includes('<h1') || line.includes('<h2')) {
-        result.push(line);
-      } else if (!line.trim()) {
-        result.push('<br/>');
-      }
-    }
-  }
-  if (inList) result.push('</ul>');
-
-  return result.join('\n')
-    .replace(/(<br\/>){3,}/g, '<br/><br/>')
-    .replace(/<p style="[^"]*"><\/p>/g, '')
-    .replace(/<p style="[^"]*"><br\/><\/p>/g, '');
-}
-
-function extractUniversityName(content: string): string | null {
-  const patterns = [
-    /(?:roadmap|accepted|admission|apply|applying|get into|entrance).*?(?:to|into|for|at)\s+([A-Z][A-Za-z\s&'.-]+(?:University|Institute|College|School|MIT|Harvard|Stanford|Yale|Princeton|Columbia|Berkeley|UCLA|Caltech|Oxford|Cambridge))/i,
-    /([A-Z][A-Za-z\s&'.-]*(?:University|Institute|College|MIT|Harvard|Stanford|Yale|Princeton|Columbia|Berkeley|UCLA|Caltech|Oxford|Cambridge))/i,
-    /(?:University of [A-Z][A-Za-z\s]+)/i,
-  ];
-
-  for (const pattern of patterns) {
-    const match = content.match(pattern);
-    if (match) {
-      let name = match[1] || match[0];
-      name = name.trim().replace(/\s+/g, ' ');
-      if (name.length > 50) name = name.substring(0, 50).trim();
-      return name;
-    }
-  }
-  return null;
 }
 
 // ─── Starter prompt templates (empty state) ──────────────────────────────────
@@ -155,7 +88,7 @@ export default function Advisor() {
   const location = useLocation();
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
-  const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
+  
   const [topicImages, setTopicImages] = useState<{
     name: string;
     type: "university" | "scholarship" | "activity";
@@ -197,7 +130,7 @@ export default function Advisor() {
   // Wikipedia reader (no AI cost) regardless of `/wiki` prefix.
   const [wikiMode, setWikiMode] = useState(false);
 
-  const createNotebook = useCreateNotebook();
+  
   const limits = getLimits();
 
   // Fetch related images via edge function (universities, scholarships, activities)
@@ -372,35 +305,6 @@ export default function Advisor() {
     setInput("");
     // Fire enrichment in parallel — never blocks the chat
     enrichQuestion(raw, assistantIndex);
-  };
-
-  const handleSaveRoadmap = (content: string, messageIndex: number) => {
-    if (!isPremium) {
-      toast.error("Roadmaplarni saqlash Premium xususiyati. Saqlash uchun obunani yangilang!");
-      return;
-    }
-
-    const universityName = extractUniversityName(content);
-    const title = universityName ? `${universityName} Roadmap` : `Roadmap - ${new Date().toLocaleDateString()}`;
-    const htmlContent = convertToNotebookHTML(content);
-
-    createNotebook.mutate(
-      { title, content: htmlContent, folder: "Saved" },
-      {
-        onSuccess: () => {
-          setSavedMessages(prev => new Set(prev).add(messageIndex));
-          toast.success(
-            <div className="flex flex-col gap-1">
-              <span>Roadmap saqlandi!</span>
-              <button onClick={() => navigate('/learning/notebook')} className="text-xs underline text-left">
-                Inshoda ko'rish →
-              </button>
-            </div>
-          );
-        },
-        onError: () => toast.error("Roadmapni saqlashda xatolik. Qayta urinib ko'ring."),
-      }
-    );
   };
 
   const isEmpty = messages.length === 0;
@@ -661,21 +565,6 @@ export default function Advisor() {
                         </div>
                       )}
 
-                      {msg.role === "assistant" &&
-                        messageEnrichments[i]?.whiteboard && (
-                          <button
-                            onClick={() =>
-                              navigate(
-                                `/learning/board?topic=${encodeURIComponent(messageEnrichments[i].whiteboard!.topic)}`
-                              )
-                            }
-                            className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card border border-border/60 hover:border-foreground/30 text-xs font-medium tracking-tight text-foreground transition-colors"
-                          >
-                            <PenSquare className="h-3.5 w-3.5" strokeWidth={2.2} />
-                            DOSKAga ochish
-                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-                          </button>
-                        )}
 
                       {/* Free-tier upgrade nudge under first assistant turn */}
                       {msg.role === "assistant" &&
@@ -705,27 +594,6 @@ export default function Advisor() {
                           </Link>
                         )}
 
-                      {/* Save action for long assistant responses */}
-                      {msg.role === "assistant" && user && msg.content.length > 200 && (
-                        <div className="mt-2 flex justify-end">
-                          {savedMessages.has(i) ? (
-                            <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-secondary text-foreground font-medium">
-                              <Bookmark className="h-3 w-3 fill-current" strokeWidth={2.2} />
-                              Saqlandi
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => handleSaveRoadmap(msg.content, i)}
-                              disabled={createNotebook.isPending}
-                              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/30 font-medium tracking-tight text-foreground transition-colors disabled:opacity-50"
-                            >
-                              {!isPremium && <Lock className="h-3 w-3" strokeWidth={2.4} />}
-                              <Bookmark className="h-3 w-3" strokeWidth={2.2} />
-                              {isPremium ? "Saqlash" : "Premium"}
-                            </button>
-                          )}
-                        </div>
-                      )}
                     </div>
                   </div>
                 ))}
