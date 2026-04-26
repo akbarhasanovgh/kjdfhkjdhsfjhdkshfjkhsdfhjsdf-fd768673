@@ -433,7 +433,7 @@
   "search": {
     "title": "Qidirish",
     "subtitle": "Universitetlar, grantlar, kurslar va boshqalarni toping",
-    "placeholder": "Har narsani qidiring...",
+    "placeholder": "Qidiring...",
     "resultsFound": "ta natija topildi",
     "noResultsFor": "bo'yicha hech narsa topilmadi",
     "browseUniversities": "Universitetlarni ko'rish",
