@@ -104,7 +104,7 @@ function GoalHero({
         </div>
         <div className="text-center px-6">
           <div className="text-base font-semibold tracking-tight text-foreground">
-            Maqsadimdagi universitetingizni tanlang
+            Maqsadingizdagi universitetni tanlang
           </div>
           <div className="text-xs text-muted-foreground mt-1 max-w-sm">
             1–{MAX_GOALS} ta orzudagi universitetni qadang — biz ularning rasmlarini va minimal SAT/IELTS ballarini ko'rsatamiz.
@@ -1052,7 +1052,7 @@ export default function HomePage() {
           <section className="mb-6">
             <div className="flex items-center justify-between mb-3 px-1">
               <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                Maqsadimdagi universitet{goals.length > 1 ? "lar" : ""}
+                Maqsadimdagi universitetlar
               </div>
               {goals.length > 0 && (
                 <button
