@@ -286,8 +286,14 @@ export function CountdownCard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium tracking-tight text-foreground truncate">{d.title}</div>
-                    <div className="text-[11px] text-muted-foreground tracking-tight">
-                      {format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")} · {meta.label}
+                    <div className="text-[11px] text-muted-foreground tracking-tight flex items-center gap-1.5 flex-wrap">
+                      <span>{format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")} · {meta.label}</span>
+                      {d.expected_score && (d.kind === "sat" || d.kind === "ielts") && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-secondary text-foreground/80">
+                          <Target className={cn("w-2.5 h-2.5", meta.tone)} strokeWidth={2.6} />
+                          <span className="text-[10px] font-semibold tabular-nums">{d.expected_score}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className={cn("text-base font-bold tracking-tight tabular-nums shrink-0", urg.text)}>
