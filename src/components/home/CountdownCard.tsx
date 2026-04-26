@@ -54,16 +54,16 @@ function AddDeadlineDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md rounded-3xl border border-border/60">
         <DialogHeader>
-          <DialogTitle className="tracking-tight">Yangi muddat qo'shish</DialogTitle>
+          <DialogTitle className="tracking-tight text-lg font-semibold">Yangi muddat qo'shish</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="dl-kind" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tur</Label>
             <Select value={kind} onValueChange={(v) => setKind(v as DeadlineKind)}>
-              <SelectTrigger id="dl-kind"><SelectValue /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger id="dl-kind" className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 <SelectItem value="university">Universitet ariza muddati</SelectItem>
                 <SelectItem value="sat">SAT imtihon sanasi</SelectItem>
                 <SelectItem value="ielts">IELTS imtihon sanasi</SelectItem>
@@ -80,6 +80,7 @@ function AddDeadlineDialog({
               placeholder={kind === "university" ? "MIT Early Action" : kind === "sat" ? "SAT Iyun 2026" : "Sarlavha"}
               maxLength={100}
               required
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
           <div className="space-y-1.5">
@@ -91,17 +92,34 @@ function AddDeadlineDialog({
               onChange={(e) => setDate(e.target.value)}
               min={format(new Date(), "yyyy-MM-dd")}
               required
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="dl-note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Qo'shimcha (ixtiyoriy)</Label>
-            <Input id="dl-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
+            <Input
+              id="dl-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={200}
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
+            />
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Bekor qilish</Button>
-            <Button type="submit" disabled={create.isPending}>
+          <DialogFooter className="gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-10 px-4 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="submit"
+              disabled={create.isPending}
+              className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {create.isPending ? "Saqlanmoqda…" : "Qo'shish"}
-            </Button>
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>

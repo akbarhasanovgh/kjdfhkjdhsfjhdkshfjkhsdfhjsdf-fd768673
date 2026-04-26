@@ -241,25 +241,25 @@ function UniversityPickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-5 pb-3 border-b border-border/60">
-          <DialogTitle className="tracking-tight">Maqsadimdagi universitetlar</DialogTitle>
+      <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden rounded-3xl border border-border/60">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/60">
+          <DialogTitle className="tracking-tight text-lg font-semibold">Maqsadimdagi universitetlar</DialogTitle>
           <p className="text-xs text-muted-foreground mt-1">
             {picked.length} / {MAX_GOALS} tanlandi — uy sahifangizda hero rasmi sifatida ko'rinadi
           </p>
         </DialogHeader>
         <div className="px-4 py-3 border-b border-border/60">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Universitet yoki davlat bo'yicha qidirish…"
-              className="pl-9 h-10"
+              className="pl-11 h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
         </div>
-        <div className="max-h-[55vh] overflow-y-auto scrollbar-thin">
+        <div className="max-h-[55vh] overflow-y-auto scrollbar-thin p-2">
           {isLoading ? (
             <div className="flex items-center justify-center py-12 text-muted-foreground">
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -269,7 +269,7 @@ function UniversityPickerDialog({
               Hech narsa topilmadi
             </div>
           ) : (
-            <ul className="divide-y divide-border/50">
+            <ul className="space-y-1">
               {filtered.map((u) => {
                 const isPicked = picked.includes(u.id);
                 return (
@@ -278,12 +278,14 @@ function UniversityPickerDialog({
                       type="button"
                       onClick={() => toggle(u.id)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-secondary/50 transition-colors",
-                        isPicked && "bg-secondary/40"
+                        "w-full flex items-center gap-3 px-3 py-2.5 text-left rounded-2xl transition-all",
+                        isPicked
+                          ? "bg-foreground/5 ring-1 ring-inset ring-foreground/15"
+                          : "hover:bg-secondary/60"
                       )}
                     >
                       <div className={cn(
-                        "shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold",
+                        "shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-bold transition-colors",
                         isPicked
                           ? "bg-foreground text-background"
                           : "bg-secondary text-muted-foreground"
@@ -306,10 +308,20 @@ function UniversityPickerDialog({
         <div className="px-5 py-3 border-t border-border/60 flex items-center justify-between bg-card">
           <span className="text-xs text-muted-foreground">{picked.length} tanlandi</span>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Bekor qilish</Button>
-            <Button size="sm" onClick={() => { onConfirm(picked); onOpenChange(false); }}>
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-9 px-4 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="button"
+              onClick={() => { onConfirm(picked); onOpenChange(false); }}
+              className="h-9 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors"
+            >
               Saqlash
-            </Button>
+            </button>
           </div>
         </div>
       </DialogContent>
@@ -355,9 +367,9 @@ function AddTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md rounded-3xl border border-border/60">
         <DialogHeader>
-          <DialogTitle className="tracking-tight">Yangi vazifa</DialogTitle>
+          <DialogTitle className="tracking-tight text-lg font-semibold">Yangi vazifa</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -372,6 +384,7 @@ function AddTaskDialog({
               maxLength={140}
               autoFocus
               required
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
 
@@ -386,6 +399,7 @@ function AddTaskDialog({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
+                className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
               />
             </div>
             <div className="space-y-1.5">
@@ -393,8 +407,8 @@ function AddTaskDialog({
                 Muhimlik
               </Label>
               <Select value={priority} onValueChange={(v) => setPriority(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectTrigger className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+                <SelectContent className="rounded-2xl">
                   <SelectItem value="low">Past</SelectItem>
                   <SelectItem value="medium">O'rta</SelectItem>
                   <SelectItem value="high">Yuqori</SelectItem>
@@ -408,8 +422,8 @@ function AddTaskDialog({
               <Repeat className="w-3 h-3" /> Takrorlash
             </Label>
             <Select value={recurrence} onValueChange={(v) => setRecurrence(v as Recurrence)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 <SelectItem value="none">Bir martalik</SelectItem>
                 <SelectItem value="daily">Har kuni</SelectItem>
                 <SelectItem value="every_other_day">Kun ora</SelectItem>
@@ -423,13 +437,21 @@ function AddTaskDialog({
             )}
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <DialogFooter className="gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-10 px-4 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
               Bekor qilish
-            </Button>
-            <Button type="submit" disabled={create.isPending || !title.trim()}>
+            </button>
+            <button
+              type="submit"
+              disabled={create.isPending || !title.trim()}
+              className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {create.isPending ? "Saqlanmoqda…" : "Qo'shish"}
-            </Button>
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -465,9 +487,9 @@ function AddHabitDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md rounded-3xl border border-border/60">
         <DialogHeader>
-          <DialogTitle className="tracking-tight">Yangi odat</DialogTitle>
+          <DialogTitle className="tracking-tight text-lg font-semibold">Yangi odat</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -482,6 +504,7 @@ function AddHabitDialog({
               maxLength={80}
               autoFocus
               required
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
           <div className="space-y-1.5">
@@ -489,20 +512,28 @@ function AddHabitDialog({
               Davriylik
             </Label>
             <Select value={frequency} onValueChange={(v) => setFrequency(v as any)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 <SelectItem value="daily">Har kuni</SelectItem>
                 <SelectItem value="weekly">Har hafta</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <DialogFooter className="gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-10 px-4 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
               Bekor qilish
-            </Button>
-            <Button type="submit" disabled={create.isPending || !name.trim()}>
+            </button>
+            <button
+              type="submit"
+              disabled={create.isPending || !name.trim()}
+              className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {create.isPending ? "Saqlanmoqda…" : "Qo'shish"}
-            </Button>
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>
