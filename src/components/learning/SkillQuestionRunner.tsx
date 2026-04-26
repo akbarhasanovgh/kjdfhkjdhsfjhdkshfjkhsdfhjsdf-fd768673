@@ -349,26 +349,30 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
   };
 
   const getGridCell = (idx: number) => {
-    const q = questions[idx];
     const isCurrent = idx === currentIndex;
-    // Once a question is checked (answer revealed), show red/green permanently — even before submit.
-    if (checkedQuestions.has(idx)) {
-      const correct = answers[idx] === q.correct_answer;
-      const base = correct
+    const solved = answers[idx] !== undefined;
+    const triedWrong = (wrongTried[idx]?.size ?? 0) > 0;
+    const totalAttempts = attemptCounts[idx] ?? 0;
+    const ring = isCurrent ? "ring-2 ring-offset-2 ring-offset-background" : "";
+
+    if (solved) {
+      // Correct on first try → green; correct after wrong attempts → yellow
+      const firstTry = totalAttempts <= 1 && !triedWrong;
+      const cls = firstTry
         ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30"
-        : "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
-      return isCurrent ? cn(base, "ring-2 ring-offset-2 ring-offset-background") : base;
+        : "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
+      return cn(cls, ring);
+    }
+    if (triedWrong) {
+      // Attempted but not yet correct → red
+      return cn("bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30", ring);
     }
     if (testComplete) {
-      if (answers[idx] !== undefined)
-        return "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
       return "bg-secondary/60 text-muted-foreground";
     }
     if (isCurrent) return "bg-foreground text-background";
     if (marked.has(idx))
       return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
-    if (answers[idx] !== undefined)
-      return "bg-sky-500/15 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/30";
     return "bg-secondary/60 text-muted-foreground hover:bg-secondary";
   };
 
