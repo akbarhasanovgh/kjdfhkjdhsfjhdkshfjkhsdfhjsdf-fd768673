@@ -201,7 +201,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
   const isMath = examType === "sat-math";
-  const isSolved = answers[currentIndex] !== undefined; // already correctly solved
+  const isSolved = liveSolved; // current attempt locked only after solving in THIS visit
 
   // Subject-specific accent
   const accent = isMath
@@ -209,8 +209,8 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     : { text: "text-sky-500", bg: "bg-sky-500/10", ring: "ring-sky-500/20", solid: "bg-sky-500", glow: "bg-sky-500/30" };
 
   const handleSelectOption = (idx: number) => {
-    if (isSolved) return; // locked once correctly solved
-    if (wrongTried[currentIndex]?.has(idx)) return; // can't re-pick a wrong choice
+    if (liveSolved) return; // locked once correctly solved IN THIS visit
+    if (liveWrong.has(idx)) return; // can't re-pick a wrong choice in this visit
     setSelectedOption(idx);
     setCheckResult(null);
   };
@@ -219,22 +219,32 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     if (selectedOption === null || !current) return;
     const correct = selectedOption === current.correct_answer;
 
+    // Update history (panel) — count this attempt
     setAttemptCounts((prev) => ({
       ...prev,
       [currentIndex]: (prev[currentIndex] ?? 0) + 1,
     }));
 
     if (correct) {
+      // History: mark solved
       setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
+      // Live: lock current attempt
+      setLiveSolved(true);
       setCheckResult("correct");
     } else {
+      // History: remember wrong choice across sessions
       setWrongTried((prev) => {
         const set = new Set(prev[currentIndex] ?? []);
         set.add(selectedOption);
         return { ...prev, [currentIndex]: set };
       });
+      // Live: disable that option for this attempt
+      setLiveWrong((prev) => {
+        const set = new Set(prev);
+        set.add(selectedOption);
+        return set;
+      });
       setCheckResult("incorrect");
-      // Clear selection so the user can pick another option
       setSelectedOption(null);
     }
 
@@ -249,10 +259,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
-  // On question change: reset transient UI (selection + feedback) — never auto-restore
+  // On question change: fully reset the LIVE attempt so the user can re-solve from zero.
+  // History (answers/wrongTried/attemptCounts) is preserved for the grid panel.
   useEffect(() => {
     setSelectedOption(null);
     setCheckResult(null);
+    setLiveWrong(new Set());
+    setLiveSolved(false);
   }, [currentIndex]);
 
   const toggleMark = () => {
