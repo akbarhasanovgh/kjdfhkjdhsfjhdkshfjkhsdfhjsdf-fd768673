@@ -1048,6 +1048,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
       {isMath && (
         <DesmosCalculator open={desmosOpen} onClose={() => setDesmosOpen(false)} />
       )}
+
+      {/* Focus mode (Pomodoro + binaural / lofi) */}
+      {focusOpen && <FocusToolFloating onClose={() => setFocusOpen(false)} />}
     </div>
   );
 }
