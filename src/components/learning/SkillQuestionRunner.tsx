@@ -753,10 +753,10 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                                 surface = "border-border/40 opacity-60";
                               }
                             } else if (isSelected) {
-                              surface = cn("border-transparent ring-2", isMath ? "ring-rose-500/50 bg-rose-500/5" : "ring-sky-500/50 bg-sky-500/5");
+                              surface = cn("border-transparent ring-2", isMath ? "ring-orange-500/50 bg-orange-500/5" : "ring-sky-500/50 bg-sky-500/5");
                               badge = cn(
                                 "border-transparent text-white",
-                                isMath ? "bg-rose-500" : "bg-sky-500"
+                                isMath ? "bg-orange-500" : "bg-sky-500"
                               );
                             }
 
