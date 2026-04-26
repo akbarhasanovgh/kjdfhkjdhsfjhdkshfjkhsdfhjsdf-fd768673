@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
 import { useSEO } from "@/hooks/useSEO";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
@@ -923,8 +924,10 @@ export default function HomePage() {
 
   return (
     <SidebarLayout>
-      <div className="min-h-[calc(100dvh-3.5rem)] bg-background">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in">
+      <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
+        {/* Subtle seasonal ambient — auto-detects season from device clock */}
+        <SeasonalAtmosphere intensity="subtle" className="!fixed" />
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in">
 
           {/* Greeting */}
           <header className="mb-6">

@@ -13,9 +13,23 @@ import { cn } from "@/lib/utils";
  * The whole thing is `pointer-events-none` and `aria-hidden` —
  * it never gets in the way of content or assistive tech.
  */
-export function SeasonalAtmosphere({ className }: { className?: string }) {
+export interface SeasonalAtmosphereProps {
+  className?: string;
+  /**
+   * `subtle` — quiet ambient layer for in-app surfaces (e.g. /home).
+   *   ~40% particle density, dimmer orbs, gentler wash.
+   * `cinematic` — full landing-page treatment.
+   */
+  intensity?: "subtle" | "cinematic";
+}
+
+export function SeasonalAtmosphere({
+  className,
+  intensity = "cinematic",
+}: SeasonalAtmosphereProps) {
   const theme = useMemo(() => getSeasonTheme(), []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const subtle = intensity === "subtle";
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,9 +58,10 @@ export function SeasonalAtmosphere({ className }: { className?: string }) {
     };
     resize();
 
-    // Scale particle count to viewport so phones aren't melted
-    const densityScale = Math.min(1, width / 1440);
-    const count = Math.max(10, Math.floor(theme.particles.density * densityScale));
+    // Scale particle count to viewport so phones aren't melted.
+    // Subtle mode runs at ~40% density so it never pulls focus.
+    const densityScale = Math.min(1, width / 1440) * (subtle ? 0.4 : 1);
+    const count = Math.max(6, Math.floor(theme.particles.density * densityScale));
 
     const particles = Array.from({ length: count }, () => spawn(theme, width, height, true));
 
@@ -57,7 +72,7 @@ export function SeasonalAtmosphere({ className }: { className?: string }) {
         if (p.y - p.size > height || p.x < -40 || p.x > width + 40) {
           Object.assign(p, spawn(theme, width, height, false));
         }
-        draw(ctx, p, theme);
+        draw(ctx, p, theme, subtle);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -70,12 +85,13 @@ export function SeasonalAtmosphere({ className }: { className?: string }) {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [theme]);
+  }, [theme, subtle]);
 
   return (
     <div
       aria-hidden
       className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      style={{ opacity: subtle ? 0.55 : 1 }}
     >
       {/* Layer 1 — gradient wash */}
       <div
@@ -85,21 +101,25 @@ export function SeasonalAtmosphere({ className }: { className?: string }) {
         }}
       />
 
-      {/* Layer 2 — breathing orbs */}
-      <motion.div
-        initial={{ opacity: 0.6, scale: 0.95 }}
-        animate={{ opacity: [0.55, 0.8, 0.55], scale: [0.95, 1.05, 0.95] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-24 -left-24 h-[520px] w-[520px] rounded-full blur-3xl"
-        style={{ background: theme.orbs.left }}
-      />
-      <motion.div
-        initial={{ opacity: 0.5, scale: 1 }}
-        animate={{ opacity: [0.5, 0.75, 0.5], scale: [1, 1.08, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute -top-16 -right-32 h-[460px] w-[460px] rounded-full blur-3xl"
-        style={{ background: theme.orbs.right }}
-      />
+      {/* Layer 2 — breathing orbs (skipped in subtle mode for less distraction) */}
+      {!subtle && (
+        <>
+          <motion.div
+            initial={{ opacity: 0.6, scale: 0.95 }}
+            animate={{ opacity: [0.55, 0.8, 0.55], scale: [0.95, 1.05, 0.95] }}
+            transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-24 -left-24 h-[520px] w-[520px] rounded-full blur-3xl"
+            style={{ background: theme.orbs.left }}
+          />
+          <motion.div
+            initial={{ opacity: 0.5, scale: 1 }}
+            animate={{ opacity: [0.5, 0.75, 0.5], scale: [1, 1.08, 1] }}
+            transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+            className="absolute -top-16 -right-32 h-[460px] w-[460px] rounded-full blur-3xl"
+            style={{ background: theme.orbs.right }}
+          />
+        </>
+      )}
 
       {/* Layer 3 — particle field */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
@@ -165,12 +185,17 @@ function step(p: Particle, theme: SeasonTheme) {
   }
 }
 
-function draw(ctx: CanvasRenderingContext2D, p: Particle, theme: SeasonTheme) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  p: Particle,
+  theme: SeasonTheme,
+  subtle = false,
+) {
   const color = theme.particles.color;
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.rotation);
-  ctx.globalAlpha = p.alpha;
+  ctx.globalAlpha = p.alpha * (subtle ? 0.65 : 1);
 
   switch (theme.particles.kind) {
     case "snow": {
