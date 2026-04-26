@@ -14,6 +14,7 @@ import { detectSeason, getSeasonThemeBySeason, type Season, type SeasonTheme } f
 export type SeasonOverride = "auto" | Season;
 
 const SETTING_KEY = "season_override";
+const SEASON_OVERRIDE_EVENT = "season-override-changed";
 
 export function parseSeasonOverride(raw: unknown): SeasonOverride {
   // Realtime sometimes hands jsonb back as the raw JSON text
@@ -82,10 +83,16 @@ export function useSeasonOverride(): {
     };
     document.addEventListener("visibilitychange", onVisible);
 
+    const onLocalOverride = (event: Event) => {
+      setOverride(parseSeasonOverride((event as CustomEvent).detail));
+    };
+    window.addEventListener(SEASON_OVERRIDE_EVENT, onLocalOverride);
+
     return () => {
       mounted = false;
       supabase.removeChannel(channel);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(SEASON_OVERRIDE_EVENT, onLocalOverride);
     };
   }, []);
 
@@ -103,5 +110,7 @@ export async function setSeasonOverride(value: SeasonOverride) {
     .select("value")
     .single();
   if (error) throw error;
-  return parseSeasonOverride(data?.value);
+  const applied = parseSeasonOverride(data?.value);
+  window.dispatchEvent(new CustomEvent(SEASON_OVERRIDE_EVENT, { detail: applied }));
+  return applied;
 }
