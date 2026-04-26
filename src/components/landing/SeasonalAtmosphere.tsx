@@ -185,12 +185,17 @@ function step(p: Particle, theme: SeasonTheme) {
   }
 }
 
-function draw(ctx: CanvasRenderingContext2D, p: Particle, theme: SeasonTheme) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  p: Particle,
+  theme: SeasonTheme,
+  subtle = false,
+) {
   const color = theme.particles.color;
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.rotation);
-  ctx.globalAlpha = p.alpha;
+  ctx.globalAlpha = p.alpha * (subtle ? 0.65 : 1);
 
   switch (theme.particles.kind) {
     case "snow": {
