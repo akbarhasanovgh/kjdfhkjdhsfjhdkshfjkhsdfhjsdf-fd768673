@@ -71,7 +71,7 @@ export default function ExtracurricularsPage() {
 
   const handleGetAIAdvice = (activityName: string, activityDescription: string | null, difficulty: string | null, impactLevel: string | null, timeCommitment: string | null) => {
     if (!isPremium) {
-      toast.error("AI maslahat olish uchun Premium yoki Elite rejaga o'ting!");
+      toast.error("AI maslahat olish uchun Scholar yoki Ivy rejaga o'ting!");
       return;
     }
     const userVisibleMessage = `"${activityName}" faoliyatini boshlashda yordam bering`;
