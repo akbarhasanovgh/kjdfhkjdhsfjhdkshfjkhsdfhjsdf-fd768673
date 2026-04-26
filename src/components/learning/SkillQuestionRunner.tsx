@@ -650,7 +650,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     <ScrollArea className="h-[320px] lg:h-[calc(100vh-260px)]">
                       {current?.svg_content && (
                         <div
-                          className="mb-4 p-4 rounded-2xl bg-secondary/40 border border-border/40 overflow-x-auto flex justify-center"
+                          className="cb-diagram mb-4"
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
