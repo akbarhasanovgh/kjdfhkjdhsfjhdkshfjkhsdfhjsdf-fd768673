@@ -12,6 +12,7 @@ export interface SATQuestionAttempt {
   correct_answer: number;
   is_correct: boolean;
   attempts_count: number;
+  is_marked: boolean;
   created_at: string;
   updated_at: string;
 }
