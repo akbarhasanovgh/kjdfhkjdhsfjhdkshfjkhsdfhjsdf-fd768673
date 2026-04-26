@@ -119,7 +119,7 @@ QOIDALAR:
               <SelectValue placeholder={t("universities.allCountries")} />
             </SelectTrigger>
             <SelectContent className="z-50 bg-popover/95 backdrop-blur-xl border-border/50 rounded-2xl">
-              <SelectItem value="all" className="rounded-xl">{t("universities.allCountries")}</SelectItem>
+              <SelectItem value="all" className="rounded-xl">{t("universities.allCountriesOption")}</SelectItem>
               {countries.filter(Boolean).map((c) => <SelectItem key={c} value={c} className="rounded-xl">{c}</SelectItem>)}
             </SelectContent>
           </Select>
