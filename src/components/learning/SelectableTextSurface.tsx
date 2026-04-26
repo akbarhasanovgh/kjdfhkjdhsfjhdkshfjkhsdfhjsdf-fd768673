@@ -177,7 +177,6 @@ export function SelectableTextSurface({
     if (popupRef.current?.contains(target)) return;
     if (removeRef.current?.contains(target)) return;
     setVocabVisible(false);
-    setHlToolbar((s) => ({ ...s, visible: false }));
     setRemovePopup(null);
     pendingRangeRef.current = null;
   }, []);
@@ -283,44 +282,11 @@ export function SelectableTextSurface({
                     x: r.left + r.width / 2 - containerRect.left,
                     y: r.top - containerRect.top - 6,
                   });
-                  setHlToolbar((s) => ({ ...s, visible: false }));
                   setVocabVisible(false);
                 }}
               />
             ))
           )}
-        </div>
-      )}
-
-      {/* Floating highlight toolbar (color picker) */}
-      {hlToolbar.visible && highlightEnabled && (
-        <div
-          ref={toolbarRef}
-          className="absolute z-30 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
-          style={{ left: hlToolbar.x, top: hlToolbar.y }}
-        >
-          <div className="bg-foreground text-background rounded-xl shadow-2xl flex items-center gap-0.5 p-1 border border-border/20">
-            <div className="flex items-center gap-0.5 pr-1 mr-0.5 border-r border-background/20">
-              <Highlighter className="h-3.5 w-3.5 mx-1.5 opacity-70" />
-            </div>
-            {PALETTE.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => {
-                  setActiveColor(c);
-                  commitHighlight(c);
-                }}
-                title={COLOR_STYLES[c].label}
-                className={cn(
-                  "h-6 w-6 rounded-full border border-background/20 transition-transform hover:scale-110",
-                  COLOR_STYLES[c].chip,
-                  activeColor === c && "ring-2 ring-background"
-                )}
-              />
-            ))}
-          </div>
-          <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-foreground" />
         </div>
       )}
 
