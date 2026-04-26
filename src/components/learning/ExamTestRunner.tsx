@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,8 +16,7 @@ import {
   BookOpen,
   Highlighter,
 } from "lucide-react";
-import { WordSavePopup } from "./WordSavePopup";
-import { TextHighlighter } from "./TextHighlighter";
+import { SelectableTextSurface } from "./SelectableTextSurface";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
@@ -47,7 +46,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
   const [highlightMode, setHighlightMode] = useState(false);
-  const passageRef = useRef<HTMLDivElement>(null);
+  
   const { mutate: saveResult, isPending } = useSaveMockTestResult();
 
   const currentQuestion = questions[currentIndex];
@@ -265,18 +264,16 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               <CardContent className="flex-1 relative">
                 <ScrollArea className="h-[300px] lg:h-[500px]">
                   <div className="relative pr-4">
-                    <TextHighlighter
-                      ref={passageRef}
-                      text={passage.passage_text}
-                      enabled={highlightMode}
-                      className="text-sm leading-relaxed"
-                    />
-                    <WordSavePopup
-                      containerRef={passageRef}
+                    <SelectableTextSurface
+                      highlightEnabled={highlightMode}
                       source="sat_test"
                       sourceContext={passage.title}
                       examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
-                    />
+                      resetKey={passage.id}
+                      className="text-sm leading-relaxed whitespace-pre-wrap"
+                    >
+                      {passage.passage_text}
+                    </SelectableTextSurface>
                   </div>
                 </ScrollArea>
               </CardContent>
