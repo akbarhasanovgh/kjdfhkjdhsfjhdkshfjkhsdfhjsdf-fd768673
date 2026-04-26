@@ -162,8 +162,8 @@ export default function TermsOfServicePage() {
             <div className="space-y-1 rounded-2xl bg-muted/30 p-4 mt-2">
               {[
                 ["Free (Bepul)", "10 ta AI so'rov, 3 ta doska, boshlang'ich darslar, cheklangan mock testlar"],
-                ["Premium", "50 ta AI so'rov, 10 ta doska, barcha darslar, to'liq mock testlar, insho tahlili"],
-                ["Elite", "100 ta AI so'rov, 30 ta doska, eksklyuziv materiallar, ustuvor qo'llab-quvvatlash"],
+                ["Scholar", "50 ta AI so'rov, 10 ta doska, barcha darslar, to'liq mock testlar, insho tahlili"],
+                ["Ivy", "100 ta AI so'rov, 30 ta doska, eksklyuziv materiallar, ustuvor qo'llab-quvvatlash"],
               ].map(([name, desc]) => (
                 <div key={name} className="flex flex-col sm:flex-row gap-1 sm:gap-3 py-2 border-b border-border/30 last:border-0">
                   <span className="font-semibold text-foreground sm:min-w-[140px] shrink-0 text-sm">{name}</span>
