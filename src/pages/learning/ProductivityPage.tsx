@@ -422,12 +422,6 @@ export default function ProductivityPage() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8 text-center"
           >
-            <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-4">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">
-                Mahsuldorlik
-              </span>
-            </div>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-2">
               {t("productivity.title")}
             </h1>
