@@ -722,7 +722,54 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             const isChecked = checkedQuestions.has(currentIndex);
                             const isSelected = selectedOption === idx;
                             const isCorrect = idx === current.correct_answer;
-...
+
+                            let surface =
+                              "border-border/60 bg-background/60 hover:border-foreground/30 hover:bg-secondary/40";
+                            let badge = "border-border bg-background text-foreground/70";
+
+                            if (isChecked) {
+                              if (isCorrect) {
+                                surface = "border-emerald-500/40 bg-emerald-500/8";
+                                badge = "border-emerald-500/40 bg-emerald-500 text-white";
+                              } else if (isSelected) {
+                                surface = "border-rose-500/40 bg-rose-500/8";
+                                badge = "border-rose-500/40 bg-rose-500 text-white";
+                              } else {
+                                surface = "border-border/40 opacity-60";
+                              }
+                            } else if (isSelected) {
+                              surface = cn("border-transparent ring-2", isMath ? "ring-rose-500/50 bg-rose-500/5" : "ring-sky-500/50 bg-sky-500/5");
+                              badge = cn(
+                                "border-transparent text-white",
+                                isMath ? "bg-rose-500" : "bg-sky-500"
+                              );
+                            }
+
+                            return (
+                              <button
+                                key={idx}
+                                onClick={() => handleSelectOption(idx)}
+                                disabled={isChecked}
+                                className={cn(
+                                  "w-full text-left p-3.5 rounded-2xl border transition-all duration-200 min-h-[52px] flex items-center gap-3 group",
+                                  surface,
+                                  isChecked && "cursor-default"
+                                )}
+                              >
+                                <div
+                                  className={cn(
+                                    "w-7 h-7 rounded-full border flex items-center justify-center font-semibold text-xs shrink-0 transition-all",
+                                    badge
+                                  )}
+                                >
+                                  {isChecked && isCorrect ? (
+                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                  ) : isChecked && isSelected && !isCorrect ? (
+                                    <XCircle className="h-3.5 w-3.5" />
+                                  ) : (
+                                    String.fromCharCode(65 + idx)
+                                  )}
+                                </div>
                                 <span className="text-sm text-foreground/90 leading-relaxed">
                                   <MathRenderer text={option} />
                                 </span>
