@@ -372,7 +372,7 @@ export default function Profile() {
                                 />
                               </div>
                               <div className="space-y-1.5">
-                                <Label className="text-xs">TOEFL <span className="text-muted-foreground/70 font-normal">(0–120)</span></Label>
+                                <Label className="text-xs">TOEFL</Label>
                                 <Input
                                   type="text"
                                   inputMode="numeric"
