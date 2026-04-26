@@ -12,7 +12,8 @@ import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-const TELEGRAM_LINK = "https://t.me/akbariouz";
+const TELEGRAM_LINK = "https://t.me/edupath_support";
+const TELEGRAM_HANDLE = "@edupath_support";
 
 function useUserPromoDiscount() {
   const { user } = useAuth();
