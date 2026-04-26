@@ -152,7 +152,7 @@ export default function AdminSubscriptionsPage() {
           <Card className="border-amber-500/30">
             <CardContent className="pt-6 text-center">
               <p className="text-3xl font-bold text-amber-500">{tierCounts.elite}</p>
-              <p className="text-sm text-muted-foreground">Elite Users</p>
+              <p className="text-sm text-muted-foreground">Ivy Users</p>
             </CardContent>
           </Card>
         </div>
