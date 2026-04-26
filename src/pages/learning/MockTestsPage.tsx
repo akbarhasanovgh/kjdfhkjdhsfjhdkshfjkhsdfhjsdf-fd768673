@@ -294,10 +294,10 @@ export default function MockTestsPage() {
     const domains = isMath
       ? cbLookup?.lookupData?.domain?.Math || []
       : cbLookup?.lookupData?.domain?.["R&W"] || [];
-    const accentBg = isMath ? "bg-rose-500/10" : "bg-sky-500/10";
-    const accentRing = isMath ? "ring-rose-500/20" : "ring-sky-500/20";
-    const accentIcon = isMath ? "text-rose-500" : "text-sky-500";
-    const accentText = isMath ? "text-rose-500" : "text-sky-500";
+    const accentBg = isMath ? "bg-orange-500/10" : "bg-sky-500/10";
+    const accentRing = isMath ? "ring-orange-500/20" : "ring-sky-500/20";
+    const accentIcon = isMath ? "text-orange-500" : "text-sky-500";
+    const accentText = isMath ? "text-orange-500" : "text-sky-500";
     const Icon = isMath ? Calculator : Languages;
 
     return (
