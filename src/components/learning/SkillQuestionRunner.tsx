@@ -527,6 +527,18 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             <Button
               variant="ghost"
               size="icon"
+              onClick={() => setFocusOpen((p) => !p)}
+              className={cn(
+                "rounded-full h-8 w-8",
+                focusOpen && "bg-violet-500/15 text-violet-600 dark:text-violet-400 hover:bg-violet-500/20"
+              )}
+              title="Fokus rejimi"
+            >
+              <Brain className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setHighlightMode((p) => !p)}
               className={cn(
                 "rounded-full h-8 w-8",
