@@ -50,9 +50,9 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 function SeasonProbe() {
-  const { override, effectiveSeason } = useSeasonOverride();
+  const { override, effectiveSeason, theme } = useSeasonOverride();
   return (
-    <output data-testid="season-probe" data-override={override}>
+    <output data-testid="season-probe" data-override={override} data-theme={theme.id}>
       {effectiveSeason}
     </output>
   );
@@ -84,6 +84,7 @@ describe("season override realtime", () => {
 
     await waitFor(() => expect(screen.getByTestId("season-probe")).toHaveTextContent("winter"));
     expect(screen.getByTestId("season-probe")).toHaveAttribute("data-override", "winter");
+    expect(screen.getByTestId("season-probe")).toHaveAttribute("data-theme", "winter");
   });
 
   it("persists admin button clicks and updates the open admin card immediately", async () => {
