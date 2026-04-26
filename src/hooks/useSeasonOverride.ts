@@ -95,19 +95,6 @@ export function useSeasonOverride(): {
   return { override, effectiveSeason, theme, loading };
 }
 
-function seasonAnchorMonth(season: Season): number {
-  switch (season) {
-    case "winter":
-      return 0; // January
-    case "spring":
-      return 3; // April
-    case "summer":
-      return 6; // July
-    case "autumn":
-      return 9; // October
-  }
-}
-
 /** Admin-only mutation. RLS will reject this for non-admins. */
 export async function setSeasonOverride(value: SeasonOverride) {
   const { data, error } = await supabase
