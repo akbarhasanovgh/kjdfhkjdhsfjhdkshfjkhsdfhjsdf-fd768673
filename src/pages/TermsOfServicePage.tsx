@@ -186,7 +186,7 @@ export default function TermsOfServicePage() {
             <p>Platforma IELTS, SAT, DTM va AP imtihonlariga bosqichma-bosqich tayyorgarlik materiallarini taqdim etadi. Materiallar matnli darslar va mashq testlaridan iborat.</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Boshlang'ich darslar barcha foydalanuvchilar uchun bepul</li>
-              <li>Ilg'or materiallar Scholar va Ivy obunachilarga ochiq</li>
+              <li>Ilg'or materiallar Scholar va Ivy rejasidagilarga ochiq</li>
               <li>O'quv jarayoni avtomatik kuzatiladi va progress saqlanadi</li>
               <li>Tayyorgarlik materiallari axborot maqsadida taqdim etiladi — rasmiy imtihon natijalariga kafolat berilmaydi</li>
             </ul>
