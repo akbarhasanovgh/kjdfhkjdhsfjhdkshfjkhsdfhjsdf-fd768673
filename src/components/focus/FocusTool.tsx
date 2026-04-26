@@ -14,12 +14,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Play, Pause, RotateCcw, Brain, Coffee, Music, Volume2, VolumeX,
-  Minus, X, Maximize2, Waves, Headphones,
+  Minus, X, Maximize2, Waves, Headphones, AlertTriangle, Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   focusActions, getFocusState, subscribeFocus,
-  PHASE_DURATIONS, PHASE_LABELS, BINAURAL_PRESETS,
+  PHASE_DURATIONS, PHASE_LABELS, BINAURAL_PRESETS, BINAURAL_BOUNDS,
   type PomodoroPhase, type AudioMode, type BinauralPreset,
 } from "./focusStore";
 
@@ -28,6 +28,40 @@ function useFocus() {
 }
 
 /* ============================ Inner UI ============================ */
+
+/** Inline editable frequency row: slider + numeric input + unit. */
+function FrequencyRow({
+  label, hint, value, min, max, step, unit, onChange,
+}: {
+  label: string; hint?: string;
+  value: number; min: number; max: number; step: number; unit: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-12 shrink-0">
+        <div className="text-[10px] font-bold uppercase tracking-wider leading-tight">{label}</div>
+        {hint && <div className="text-[8px] text-muted-foreground leading-tight">{hint}</div>}
+      </div>
+      <input
+        type="range" min={min} max={max} step={step} value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="flex-1 h-1 accent-foreground"
+      />
+      <div className="flex items-center gap-0.5 w-[58px] shrink-0">
+        <input
+          type="number" min={min} max={max} step={step} value={value}
+          onChange={(e) => {
+            const n = parseFloat(e.target.value);
+            if (!Number.isNaN(n)) onChange(n);
+          }}
+          className="w-10 bg-background border border-border rounded px-1 py-0.5 text-[10px] font-mono tabular-nums text-right focus:outline-none focus:ring-1 focus:ring-foreground"
+        />
+        <span className="text-[9px] font-mono text-muted-foreground">{unit}</span>
+      </div>
+    </div>
+  );
+}
 
 interface FocusInnerProps {
   compact?: boolean;
@@ -207,33 +241,92 @@ function FocusInner({ compact, onCollapse, onClose, dragHandleProps }: FocusInne
           </div>
         )}
 
-        {/* Binaural preset grid */}
+        {/* Binaural — headphone gate, presets, editable carrier + beat */}
         {s.audioMode === "binaural" && (
-          <div className="px-2 pb-2">
-            <div className="grid grid-cols-4 gap-1">
-              {(Object.keys(BINAURAL_PRESETS) as BinauralPreset[]).map((p) => (
+          <div className="px-2 pb-2 space-y-2 animate-fade-in">
+            {/* Persistent headphone warning. Banner if acknowledged, gate if not. */}
+            {!s.headphoneAck ? (
+              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 space-y-1.5">
+                <div className="flex items-start gap-1.5">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-500 mt-0.5 shrink-0" />
+                  <div className="text-[10px] leading-snug">
+                    <div className="font-bold text-foreground uppercase tracking-wider mb-0.5">
+                      Quloqchin shart
+                    </div>
+                    <div className="text-muted-foreground">
+                      Binaural beats faqat stereo quloqchin (chap+o'ng) bilan ishlaydi.
+                      Karnay yoki bitta quloqchin samara bermaydi.
+                    </div>
+                  </div>
+                </div>
                 <button
-                  key={p}
-                  onClick={() => focusActions.setBinauralPreset(p)}
-                  className={cn(
-                    "rounded-md py-1.5 px-1 transition-all border text-center",
-                    s.binauralPreset === p
-                      ? "bg-foreground text-background border-foreground"
-                      : "bg-background border-border text-muted-foreground hover:bg-muted"
-                  )}
-                  title={BINAURAL_PRESETS[p].desc}
+                  onClick={() => focusActions.acknowledgeHeadphones()}
+                  className="w-full text-[10px] font-bold uppercase tracking-wider py-1.5 rounded-md bg-foreground text-background hover:opacity-90 flex items-center justify-center gap-1"
                 >
-                  <div className="text-[10px] font-bold uppercase">{BINAURAL_PRESETS[p].label}</div>
-                  <div className="text-[8px] tabular-nums opacity-70">{BINAURAL_PRESETS[p].hz}Hz</div>
+                  <Check className="h-3 w-3" />
+                  Quloqchin taqdim — boshlash
                 </button>
-              ))}
-            </div>
-            <div className="mt-1.5 text-[9px] text-muted-foreground text-center leading-relaxed px-1">
-              <div className="flex items-center justify-center gap-1 font-semibold">
-                <Headphones className="h-2.5 w-2.5" />
-                Quloqchin orqali eshiting
               </div>
-              <div className="mt-0.5 opacity-80">{BINAURAL_PRESETS[s.binauralPreset].desc}</div>
+            ) : (
+              <div className="flex items-center gap-1.5 text-[9px] text-amber-600 dark:text-amber-400 px-0.5">
+                <Headphones className="h-2.5 w-2.5 shrink-0" />
+                <span className="font-medium">Quloqchin taqing — bitta quloqchin samara bermaydi</span>
+              </div>
+            )}
+
+            {/* Quick presets */}
+            <div className="grid grid-cols-4 gap-1">
+              {(Object.keys(BINAURAL_PRESETS) as BinauralPreset[]).map((p) => {
+                const preset = BINAURAL_PRESETS[p];
+                const active =
+                  s.binauralPreset === p &&
+                  s.binauralCarrier === preset.carrier &&
+                  s.binauralBeat === preset.hz;
+                return (
+                  <button
+                    key={p}
+                    onClick={() => focusActions.setBinauralPreset(p)}
+                    className={cn(
+                      "rounded-md py-1.5 px-1 transition-all border text-center",
+                      active
+                        ? "bg-foreground text-background border-foreground"
+                        : "bg-background border-border text-muted-foreground hover:bg-muted"
+                    )}
+                    title={preset.desc}
+                  >
+                    <div className="text-[10px] font-bold uppercase">{preset.label}</div>
+                    <div className="text-[8px] tabular-nums opacity-70">{preset.hz}Hz</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Editable controls */}
+            <div className="space-y-1.5 rounded-md bg-muted/40 p-2">
+              <FrequencyRow
+                label="Beat"
+                hint="Miya to'lqini"
+                value={s.binauralBeat}
+                min={BINAURAL_BOUNDS.beatMin}
+                max={BINAURAL_BOUNDS.beatMax}
+                step={0.5}
+                unit="Hz"
+                onChange={(v) => focusActions.setBinauralBeat(v)}
+              />
+              <FrequencyRow
+                label="Tashuvchi"
+                hint="Carrier ohang"
+                value={s.binauralCarrier}
+                min={BINAURAL_BOUNDS.carrierMin}
+                max={BINAURAL_BOUNDS.carrierMax}
+                step={1}
+                unit="Hz"
+                onChange={(v) => focusActions.setBinauralCarrier(v)}
+              />
+            </div>
+
+            <div className="text-[9px] text-muted-foreground text-center opacity-80 leading-snug">
+              {BINAURAL_PRESETS[s.binauralPreset].desc}
             </div>
           </div>
         )}

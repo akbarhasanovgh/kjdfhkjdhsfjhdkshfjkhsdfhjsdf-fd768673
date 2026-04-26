@@ -17,19 +17,32 @@ export type PomodoroPhase = "study" | "short-break" | "long-break";
 export type AudioMode = "off" | "lofi" | "binaural";
 export type BinauralPreset = "gamma" | "beta" | "alpha" | "theta";
 
-/** Research-backed binaural beat presets. The Hz value is the frequency
- *  *difference* between the two ears; the brain follows it (frequency-following
- *  response). Carrier ~200Hz keeps the tone comfortable.
- *
- *  Sources: Jirakittayakorn & Wongsawat 2017 (gamma 40Hz attention), multiple
- *  meta-reviews on beta/alpha entrainment for cognition.
- */
+/** Research-backed binaural beat presets (frequency *difference* between ears).
+ *  Sources: Jirakittayakorn & Wongsawat 2017 (gamma 40Hz attention) +
+ *  multiple meta-reviews on beta/alpha entrainment. */
 export const BINAURAL_PRESETS: Record<BinauralPreset, { hz: number; carrier: number; label: string; desc: string }> = {
   gamma: { hz: 40, carrier: 250, label: "Gamma", desc: "Yuqori fokus, muammo yechish" },
   beta:  { hz: 18, carrier: 220, label: "Beta",  desc: "Aktiv konsentratsiya" },
   alpha: { hz: 10, carrier: 200, label: "Alpha", desc: "Tinch oqim (flow)" },
   theta: { hz: 6,  carrier: 180, label: "Theta", desc: "Chuqur ijodiy holat" },
 };
+
+/** Editable bounds — keep within human-comfort range. */
+export const BINAURAL_BOUNDS = {
+  carrierMin: 80,
+  carrierMax: 500,
+  beatMin: 1,
+  beatMax: 50,
+} as const;
+
+/** Per-mode loudness compensation so the master slider feels equal across modes.
+ *  Lofi streams already arrive near broadcast loudness (≈-14 LUFS), but pure
+ *  sine binaural beats are perceptually quieter for the same linear gain.
+ *  Tuned by ear; adjustable below if a user finds one harsh. */
+export const MODE_GAIN = {
+  lofi: 0.9,
+  binaural: 0.55,
+} as const;
 
 export const PHASE_DURATIONS: Record<PomodoroPhase, number> = {
   "study": 25 * 60,
@@ -45,13 +58,12 @@ export const PHASE_LABELS: Record<PomodoroPhase, string> = {
 
 /** Curated lo-fi only streams. No jazz, no other genres. */
 export const LOFI_STREAMS = [
-  // Lofi Girl official stream
-  "https://play.streamafrica.net/lofiradio",
-  // Box Lofi
-  "https://stream.zeno.fm/f3wvbbqmdg8uv",
-  // Chillhop
-  "https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/",
+  "https://play.streamafrica.net/lofiradio",            // Lofi Girl
+  "https://stream.zeno.fm/f3wvbbqmdg8uv",               // Box Lofi
+  "https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/", // Chillhop
 ];
+
+const HEADPHONE_ACK_KEY = "edupath:focus:headphone-ack";
 
 export interface FocusState {
   phase: PomodoroPhase;
@@ -61,13 +73,26 @@ export interface FocusState {
   completionEvent: { from: PomodoroPhase; to: PomodoroPhase; n: number } | null;
 
   audioMode: AudioMode;
+  /** 0..1 master slider — same value in all modes. */
   volume: number;
   muted: boolean;
+
   lofiIndex: number;
   lofiLoading: boolean;
   lofiError: boolean;
   lofiPlaying: boolean;
+
   binauralPreset: BinauralPreset;
+  /** Live, user-editable values — independent of presets after editing. */
+  binauralCarrier: number;
+  binauralBeat: number;
+
+  /** True after the user has confirmed they will use headphones for binaural. */
+  headphoneAck: boolean;
+}
+
+function readAck(): boolean {
+  try { return localStorage.getItem(HEADPHONE_ACK_KEY) === "1"; } catch { return false; }
 }
 
 const initialState: FocusState = {
@@ -84,6 +109,9 @@ const initialState: FocusState = {
   lofiError: false,
   lofiPlaying: false,
   binauralPreset: "gamma",
+  binauralCarrier: BINAURAL_PRESETS.gamma.carrier,
+  binauralBeat: BINAURAL_PRESETS.gamma.hz,
+  headphoneAck: typeof window !== "undefined" ? readAck() : false,
 };
 
 let state: FocusState = { ...initialState };
@@ -112,7 +140,6 @@ function startTicking() {
   tickHandle = setInterval(() => {
     if (!state.running) return;
     if (state.timeLeft <= 1) {
-      // Phase complete
       const from = state.phase;
       let nextPhase: PomodoroPhase;
       let nextCompleted = state.completed;
@@ -140,59 +167,101 @@ function stopTicking() {
   if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
 }
 
+/* ------------------------------ Actions ------------------------------ */
+
+const FADE_MS = 220;
+
+function clamp(v: number, lo: number, hi: number) { return Math.max(lo, Math.min(hi, v)); }
+
 export const focusActions = {
   setRunning(running: boolean) {
     set({ running });
     if (running) startTicking();
   },
-  toggleRunning() {
-    this.setRunning(!state.running);
-  },
+  toggleRunning() { this.setRunning(!state.running); },
   switchPhase(p: PomodoroPhase) {
-    // explicit user phase switch -> reset that phase
     set({ running: false, phase: p, timeLeft: PHASE_DURATIONS[p] });
   },
   resetTimer() {
-    // explicit user reset
     set({ running: false, timeLeft: PHASE_DURATIONS[state.phase] });
   },
-  dismissCompletion() {
-    set({ completionEvent: null });
-  },
-  /** Full session teardown: stop audio, stop & reset timer to default phase.
-   *  Called when leaving a context that owned the focus tool (test runner
-   *  unmount, whiteboard unmount). */
+  dismissCompletion() { set({ completionEvent: null }); },
+
   endSession() {
     stopTicking();
-    stopLofi();
-    stopBinaural();
+    // Hard stop on session end; no fade so audio definitely stops.
+    stopLofi(true);
+    stopBinaural(true);
     state = {
       ...initialState,
       // keep user's volume / mute / preset preferences across sessions
       volume: state.volume,
       muted: state.muted,
       binauralPreset: state.binauralPreset,
+      binauralCarrier: state.binauralCarrier,
+      binauralBeat: state.binauralBeat,
+      headphoneAck: state.headphoneAck,
     };
     emit();
   },
 
-  /* ----------------------------- Audio ----------------------------- */
+  /* ----- Audio mode + transitions ----- */
 
-  setAudioMode(mode: AudioMode) {
+  /** Switch audio modes with a short fade-out + fade-in to avoid clicks. */
+  async setAudioMode(mode: AudioMode) {
     if (mode === state.audioMode) return;
-    // Tear down whatever is currently playing before switching
-    if (state.audioMode === "lofi") stopLofi();
-    if (state.audioMode === "binaural") stopBinaural();
+
+    // Binaural requires the headphone acknowledgement gate; silently no-op
+    // if not granted. The UI is responsible for showing the gate first.
+    if (mode === "binaural" && !state.headphoneAck) {
+      // Reflect the user's intent so the warning UI can render contextually.
+      set({ audioMode: mode });
+      return;
+    }
+
+    const prev = state.audioMode;
     set({ audioMode: mode });
+
+    // Fade out the previous source
+    if (prev === "lofi") await stopLofi(false);
+    if (prev === "binaural") await stopBinaural(false);
+
+    // Start the new source (fades in inside start helpers)
     if (mode === "lofi") startLofi();
-    else if (mode === "binaural") startBinaural(state.binauralPreset);
+    else if (mode === "binaural") startBinaural();
   },
+
+  acknowledgeHeadphones() {
+    try { localStorage.setItem(HEADPHONE_ACK_KEY, "1"); } catch {}
+    set({ headphoneAck: true });
+    // If the user already chose binaural while gated, start it now.
+    if (state.audioMode === "binaural") startBinaural();
+  },
+
+  /* ----- Binaural editing ----- */
+
   setBinauralPreset(p: BinauralPreset) {
-    set({ binauralPreset: p });
-    if (state.audioMode === "binaural") startBinaural(p);
+    const preset = BINAURAL_PRESETS[p];
+    set({
+      binauralPreset: p,
+      binauralCarrier: preset.carrier,
+      binauralBeat: preset.hz,
+    });
+    if (state.audioMode === "binaural") updateBinauralFrequencies();
   },
+  setBinauralCarrier(hz: number) {
+    set({ binauralCarrier: clamp(hz, BINAURAL_BOUNDS.carrierMin, BINAURAL_BOUNDS.carrierMax) });
+    if (state.audioMode === "binaural") updateBinauralFrequencies();
+  },
+  setBinauralBeat(hz: number) {
+    set({ binauralBeat: clamp(hz, BINAURAL_BOUNDS.beatMin, BINAURAL_BOUNDS.beatMax) });
+    if (state.audioMode === "binaural") updateBinauralFrequencies();
+  },
+
+  /* ----- Volume ----- */
+
   setVolume(v: number) {
-    set({ volume: v, muted: false });
+    set({ volume: clamp(v, 0, 1), muted: false });
     applyVolume();
   },
   toggleMute() {
@@ -205,10 +274,10 @@ export const focusActions = {
   },
 };
 
-/* ---------------------------- Audio engine ---------------------------- */
-/** Singleton <audio> element. Lives across all component mounts. */
+/* ---------------------------- Lofi engine ---------------------------- */
 let audioEl: HTMLAudioElement | null = null;
 let chimeCtx: AudioContext | null = null;
+let lofiFadeHandle: ReturnType<typeof setInterval> | null = null;
 
 function getAudioEl(): HTMLAudioElement {
   if (audioEl) return audioEl;
@@ -218,14 +287,9 @@ function getAudioEl(): HTMLAudioElement {
   audioEl.addEventListener("playing", () => {
     set({ lofiLoading: false, lofiError: false, lofiPlaying: true });
   });
-  audioEl.addEventListener("waiting", () => {
-    set({ lofiLoading: true });
-  });
-  audioEl.addEventListener("pause", () => {
-    set({ lofiPlaying: false });
-  });
+  audioEl.addEventListener("waiting", () => set({ lofiLoading: true }));
+  audioEl.addEventListener("pause", () => set({ lofiPlaying: false }));
   audioEl.addEventListener("error", () => {
-    // try next stream
     if (state.lofiIndex < LOFI_STREAMS.length - 1) {
       set({ lofiIndex: state.lofiIndex + 1 });
       startLofi(true);
@@ -236,60 +300,96 @@ function getAudioEl(): HTMLAudioElement {
   return audioEl;
 }
 
-function applyVolume() {
-  const v = state.muted ? 0 : state.volume;
-  if (audioEl) audioEl.volume = v;
-  if (binauralCtx && binauralMaster) {
-    // Smooth ramp prevents audible clicks. Binaural beats are perceptually
-    // loud — scale down so the experience matches the slider position.
-    binauralMaster.gain.setTargetAtTime(v * 0.6, binauralCtx.currentTime, 0.05);
-  }
+/** HTMLAudioElement has no AudioParam, so we ramp .volume manually. */
+function rampLofiVolume(target: number, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const el = audioEl;
+    if (!el) { resolve(); return; }
+    if (lofiFadeHandle) { clearInterval(lofiFadeHandle); lofiFadeHandle = null; }
+    const start = el.volume;
+    const t0 = performance.now();
+    lofiFadeHandle = setInterval(() => {
+      const t = (performance.now() - t0) / ms;
+      if (t >= 1) {
+        el.volume = clamp(target, 0, 1);
+        if (lofiFadeHandle) { clearInterval(lofiFadeHandle); lofiFadeHandle = null; }
+        resolve();
+      } else {
+        // Linear ramp is fine for short fades and avoids div-by-zero on 0 target.
+        el.volume = clamp(start + (target - start) * t, 0, 1);
+      }
+    }, 16);
+  });
+}
+
+function lofiTargetVolume() {
+  return state.muted ? 0 : clamp(state.volume * MODE_GAIN.lofi, 0, 1);
 }
 
 function startLofi(force = false) {
   const el = getAudioEl();
   const url = LOFI_STREAMS[state.lofiIndex];
-  // Only set src if changed or forced — avoids reconnect churn on volume changes.
-  if (force || el.src !== url) {
-    el.src = url;
-  }
-  applyVolume();
+  if (force || el.src !== url) el.src = url;
+  el.volume = 0; // start silent for fade-in
   set({ lofiLoading: true, lofiError: false });
-  el.play().catch(() => {
-    set({ lofiLoading: false, lofiError: true, lofiPlaying: false });
-  });
+  el.play()
+    .then(() => rampLofiVolume(lofiTargetVolume(), FADE_MS))
+    .catch(() => set({ lofiLoading: false, lofiError: true, lofiPlaying: false }));
 }
 
-function stopLofi() {
+async function stopLofi(immediate = false) {
   const el = audioEl;
   if (!el) return;
-  el.pause();
+  if (immediate) {
+    el.pause();
+    el.volume = 0;
+  } else {
+    await rampLofiVolume(0, FADE_MS);
+    el.pause();
+  }
   set({ lofiPlaying: false, lofiLoading: false });
 }
 
-/* ---- Binaural beats engine ---- */
-/** Two stereo-detuned sine oscillators. Carrier ± beatHz/2 in each ear; the
- *  brain perceives the difference and entrains to it. Headphones required. */
+/* ---------------------------- Binaural engine ---------------------------- */
 let binauralCtx: AudioContext | null = null;
 let binauralMaster: GainNode | null = null;
 let binauralLeft: OscillatorNode | null = null;
 let binauralRight: OscillatorNode | null = null;
 let binauralMerger: ChannelMergerNode | null = null;
 
-function startBinaural(preset: BinauralPreset) {
-  stopBinaural();
+function binauralTargetGain() {
+  return state.muted ? 0 : clamp(state.volume * MODE_GAIN.binaural, 0, 1);
+}
+
+function updateBinauralFrequencies() {
+  if (!binauralCtx || !binauralLeft || !binauralRight) return;
+  const carrier = state.binauralCarrier;
+  const hz = state.binauralBeat;
+  const now = binauralCtx.currentTime;
+  // Smooth pitch shift to avoid clicks while editing.
+  binauralLeft.frequency.setTargetAtTime(carrier - hz / 2, now, 0.04);
+  binauralRight.frequency.setTargetAtTime(carrier + hz / 2, now, 0.04);
+}
+
+function startBinaural() {
+  // Respect the headphone gate.
+  if (!state.headphoneAck) return;
+  // Tear down any existing nodes (no fade — caller already faded out previous mode).
+  stopBinaural(true);
   try {
     const Ctx = window.AudioContext || (window as any).webkitAudioContext;
     if (!binauralCtx) binauralCtx = new Ctx();
     if (binauralCtx.state === "suspended") binauralCtx.resume();
     const ctx = binauralCtx;
+    const now = ctx.currentTime;
 
     const master = ctx.createGain();
-    master.gain.value = state.muted ? 0 : state.volume * 0.6;
+    master.gain.value = 0; // start silent for fade-in
     master.connect(ctx.destination);
     binauralMaster = master;
 
-    const { hz, carrier } = BINAURAL_PRESETS[preset];
+    const carrier = state.binauralCarrier;
+    const hz = state.binauralBeat;
     const left = ctx.createOscillator();
     const right = ctx.createOscillator();
     left.type = "sine";
@@ -312,21 +412,52 @@ function startBinaural(preset: BinauralPreset) {
     binauralLeft = left;
     binauralRight = right;
     binauralMerger = merger;
+
+    // Fade in
+    master.gain.setTargetAtTime(binauralTargetGain(), now, FADE_MS / 1000 / 4);
   } catch {}
 }
 
-function stopBinaural() {
-  try { binauralLeft?.stop(); } catch {}
-  try { binauralRight?.stop(); } catch {}
-  try { binauralLeft?.disconnect(); } catch {}
-  try { binauralRight?.disconnect(); } catch {}
-  try { binauralMerger?.disconnect(); } catch {}
-  try { binauralMaster?.disconnect(); } catch {}
-  binauralLeft = null;
-  binauralRight = null;
-  binauralMerger = null;
-  binauralMaster = null;
+function stopBinaural(immediate = false): Promise<void> {
+  return new Promise((resolve) => {
+    const teardown = () => {
+      try { binauralLeft?.stop(); } catch {}
+      try { binauralRight?.stop(); } catch {}
+      try { binauralLeft?.disconnect(); } catch {}
+      try { binauralRight?.disconnect(); } catch {}
+      try { binauralMerger?.disconnect(); } catch {}
+      try { binauralMaster?.disconnect(); } catch {}
+      binauralLeft = null;
+      binauralRight = null;
+      binauralMerger = null;
+      binauralMaster = null;
+      resolve();
+    };
+    if (immediate || !binauralCtx || !binauralMaster) {
+      teardown();
+      return;
+    }
+    const now = binauralCtx.currentTime;
+    binauralMaster.gain.cancelScheduledValues(now);
+    binauralMaster.gain.setTargetAtTime(0, now, FADE_MS / 1000 / 4);
+    setTimeout(teardown, FADE_MS + 30);
+  });
 }
+
+function applyVolume() {
+  // Lofi: ramp manually (HTMLAudio).
+  if (audioEl && state.audioMode === "lofi") {
+    rampLofiVolume(lofiTargetVolume(), 80);
+  } else if (audioEl) {
+    audioEl.volume = lofiTargetVolume();
+  }
+  // Binaural: smooth gain ramp.
+  if (binauralCtx && binauralMaster) {
+    binauralMaster.gain.setTargetAtTime(binauralTargetGain(), binauralCtx.currentTime, 0.05);
+  }
+}
+
+/* ------------------------------ Chime ------------------------------ */
 
 export function playChime() {
   try {
