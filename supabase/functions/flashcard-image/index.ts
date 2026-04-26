@@ -282,13 +282,19 @@ Deno.serve(async (req) => {
     const fingerprint = definitionFingerprint(definition);
     const wordLc = term.toLowerCase();
 
-    // 1) Cache lookup — always try first.
-    const { data: cached } = await admin
-      .from("vocabulary_images")
-      .select("image_url, source")
-      .eq("word", wordLc)
-      .eq("definition_fingerprint", fingerprint)
-      .maybeSingle();
+    // Helper: read the cached row.
+    const readCache = async () =>
+      (await admin
+        .from("vocabulary_images")
+        .select("image_url, source")
+        .eq("word", wordLc)
+        .eq("definition_fingerprint", fingerprint)
+        .maybeSingle()).data;
+
+    // 1) Cache lookup — always try first. Cache is shared across ALL users:
+    //    once any user (admin or not) has paid for an AI image of this
+    //    word/sense, every other user gets the same illustration for free.
+    const cached = await readCache();
 
     if (cached && cached.image_url && cached.source === "ai") {
       return new Response(
@@ -301,7 +307,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // If we have a cached "none" miss for an admin word, respect it.
+    // Cached negative result (admin-curated only) — respect it.
     if (cached && !cached.image_url && isAdminCurated) {
       return new Response(
         JSON.stringify({ url: null, source: "none", cached: true }),
@@ -309,35 +315,100 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 2) AI generation — every word gets a custom illustration.
+    // 2) Concurrency lock — prevent two parallel calls (different users
+    //    opening the same word at the same moment) from both spending AI
+    //    credits. We try to insert a lock row keyed by (word, fingerprint).
+    //    Whoever wins generates; the loser waits, polls the cache, and
+    //    returns the shared image.
+    const LOCK_TTL_MS = 60_000; // stale locks expire after 60s
+    const nowIso = new Date().toISOString();
+    const staleCutoff = new Date(Date.now() - LOCK_TTL_MS).toISOString();
+
+    // Sweep stale locks (best-effort; safe to ignore failures).
+    await admin
+      .from("vocabulary_image_locks")
+      .delete()
+      .lt("locked_at", staleCutoff);
+
+    const { error: lockErr } = await admin
+      .from("vocabulary_image_locks")
+      .insert({
+        word: wordLc,
+        definition_fingerprint: fingerprint,
+        locked_at: nowIso,
+      });
+
+    const weHoldLock = !lockErr;
+
+    if (!weHoldLock) {
+      // Someone else is generating right now. Poll the cache for up to ~25s.
+      for (let i = 0; i < 25; i++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const row = await readCache();
+        if (row && row.image_url) {
+          return new Response(
+            JSON.stringify({
+              url: row.image_url,
+              source: row.source,
+              cached: true,
+              waited: true,
+            }),
+            { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          );
+        }
+      }
+      // Other generator timed out / failed. Fall through and try ourselves
+      // (the lock has likely expired by now).
+    }
+
+    // 3) AI generation — every word gets a custom illustration. Always
+    //    release the lock at the end, success or failure.
     let imageUrl: string | null = null;
     let source: "ai" | "none" = "none";
 
-    if (definition.length >= 4 || term.length >= 2) {
-      const aiData = await generateAiImage({
-        term,
-        partOfSpeech,
-        definition,
-        example,
-      });
-      if (aiData) {
-        const stored = await uploadAiImage(admin, term, fingerprint, aiData);
-        if (stored) {
-          imageUrl = stored;
-          source = "ai";
+    try {
+      if (definition.length >= 4 || term.length >= 2) {
+        const aiData = await generateAiImage({
+          term,
+          partOfSpeech,
+          definition,
+          example,
+        });
+        if (aiData) {
+          const stored = await uploadAiImage(admin, term, fingerprint, aiData);
+          if (stored) {
+            imageUrl = stored;
+            source = "ai";
+          }
         }
+      }
+
+      // 4) Persist results so every other user reuses this image forever.
+      //    - Admin-curated sets: cache anything (incl. misses).
+      //    - User-added words: only cache successful AI results, so a
+      //      transient failure can be retried later.
+      if (isAdminCurated || imageUrl) {
+        await admin.from("vocabulary_images").upsert(
+          {
+            word: wordLc,
+            definition_fingerprint: fingerprint,
+            image_url: imageUrl,
+            source: imageUrl ? source : "none",
+          },
+          { onConflict: "word,definition_fingerprint" },
+        );
+      }
+    } finally {
+      // Release the lock (best-effort).
+      if (weHoldLock) {
+        await admin
+          .from("vocabulary_image_locks")
+          .delete()
+          .eq("word", wordLc)
+          .eq("definition_fingerprint", fingerprint);
       }
     }
 
-    // 3) Persist results.
-    //    - For admin sets: cache anything (including misses) so we don't
-    //      retry expensive lookups for the same sense.
-    //    - For user-added words: only cache successful AI results so a
-    //      transient generation failure doesn't permanently block a retry.
-    if (isAdminCurated || imageUrl) {
-      await admin.from("vocabulary_images").upsert(
-        {
-          word: wordLc,
           definition_fingerprint: fingerprint,
           image_url: imageUrl,
           source: imageUrl ? source : "none",
