@@ -281,7 +281,7 @@ export function SelectableTextSurface({
       ref={containerRef}
       className={cn(
         "relative",
-        highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/40",
+        highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/70",
         className
       )}
     >
