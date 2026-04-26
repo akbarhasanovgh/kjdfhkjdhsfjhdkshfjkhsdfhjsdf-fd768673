@@ -381,9 +381,21 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
   );
 }
 
-function ScoreInput({ label, max, value, onChange, placeholder, step, parser = parseInt }: {
-  label: string; max: string; value: any; onChange: (v: number | null) => void; placeholder: string; step?: string; parser?: (s: string) => number;
+function ScoreInput({ kind, label, value, onChange, placeholder }: {
+  kind: "sat" | "ielts" | "toefl";
+  label: string;
+  value: any;
+  onChange: (v: number | null) => void;
+  placeholder: string;
 }) {
+  const sanitize = kind === "sat" ? sanitizeSatInput : kind === "ielts" ? sanitizeIeltsInput : sanitizeToeflInput;
+  const normalize = kind === "sat" ? normalizeSatScore : kind === "ielts" ? normalizeIeltsScore : normalizeToeflScore;
+  const max = kind === "sat" ? "1600" : kind === "ielts" ? "9.0" : "120";
+  // Local string state lets users type intermediate values like "7." without losing focus.
+  const [text, setText] = useState<string>(value !== null && value !== undefined && value !== "" ? String(value) : "");
+  useEffect(() => {
+    setText(value !== null && value !== undefined && value !== "" ? String(value) : "");
+  }, [value]);
   return (
     <div className="rounded-2xl border border-border/60 bg-background px-4 py-3.5">
       <div className="flex items-baseline justify-between mb-1.5">
@@ -391,10 +403,22 @@ function ScoreInput({ label, max, value, onChange, placeholder, step, parser = p
         <p className="text-[10.5px] text-muted-foreground tabular-nums">/ {max}</p>
       </div>
       <Input
-        type="number"
-        step={step}
-        value={value || ""}
-        onChange={(e) => onChange(parser(e.target.value) || null)}
+        type="text"
+        inputMode={kind === "ielts" ? "decimal" : "numeric"}
+        value={text}
+        onChange={(e) => {
+          const cleaned = sanitize(e.target.value);
+          setText(cleaned);
+          // Live update parent only with valid numbers; empty -> null
+          if (cleaned === "" || cleaned.endsWith(".")) return;
+          const n = normalize(cleaned);
+          onChange(n);
+        }}
+        onBlur={() => {
+          const n = normalize(text);
+          setText(n === null ? "" : String(n));
+          onChange(n);
+        }}
         placeholder={placeholder}
         className="border-0 bg-transparent text-2xl font-semibold tracking-tight tabular-nums p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
       />
