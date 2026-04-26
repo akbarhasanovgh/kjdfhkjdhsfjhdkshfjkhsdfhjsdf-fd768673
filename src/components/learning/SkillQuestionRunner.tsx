@@ -202,6 +202,15 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     if (selectedOption === null) return;
     setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
     setCheckedQuestions((prev) => new Set(prev).add(currentIndex));
+    if (current && user) {
+      saveAttempt({
+        question_id: current.id,
+        exam_type: examTypeKey,
+        domain,
+        selected_answer: selectedOption,
+        correct_answer: current.correct_answer,
+      });
+    }
   };
 
   useEffect(() => {
