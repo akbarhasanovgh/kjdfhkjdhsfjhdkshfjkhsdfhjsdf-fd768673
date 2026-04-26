@@ -300,8 +300,9 @@ export function CountdownCard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium tracking-tight text-foreground truncate">{d.title}</div>
-                    <div className="text-[11px] text-muted-foreground tracking-tight">
+                    <div className="text-[11px] text-muted-foreground tracking-tight truncate">
                       {format(new Date(d.deadline_date + "T00:00:00"), "d MMM yyyy")} · {meta.label}
+                      {d.expected_result ? ` · Maqsad: ${d.expected_result}` : ""}
                     </div>
                   </div>
                   <div className={cn("text-base font-bold tracking-tight tabular-nums shrink-0", urg.text)}>
