@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, BookOpen, FileText, Loader2 } from "lucide-react";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { PreGenerateImagesButton } from "@/components/admin/PreGenerateImagesButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
