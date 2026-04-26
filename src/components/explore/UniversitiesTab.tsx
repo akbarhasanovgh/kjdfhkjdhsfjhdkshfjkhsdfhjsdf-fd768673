@@ -64,25 +64,25 @@ const UniversityCard = memo(function UniversityCard({
 
           {/* Stats grid */}
           <div className="grid grid-cols-2 gap-2 mb-5">
-            {uni.sat_min && (
+            {!!uni.sat_min && uni.sat_min > 0 && (
               <div className="rounded-2xl bg-secondary/60 p-3">
                 <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">SAT min</p>
                 <p className="font-semibold text-base mt-0.5 text-foreground">{uni.sat_min}+</p>
               </div>
             )}
-            {uni.ielts_min && (
+            {!!uni.ielts_min && uni.ielts_min > 0 && (
               <div className="rounded-2xl bg-secondary/60 p-3">
                 <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">IELTS</p>
                 <p className="font-semibold text-base mt-0.5 text-foreground">{uni.ielts_min}+</p>
               </div>
             )}
-            {uni.acceptance_rate && (
+            {!!uni.acceptance_rate && uni.acceptance_rate > 0 && (
               <div className="rounded-2xl bg-secondary/60 p-3">
                 <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">Qabul</p>
                 <p className="font-semibold text-base mt-0.5 text-foreground">{uni.acceptance_rate}%</p>
               </div>
             )}
-            {uni.tuition_usd && (
+            {!!uni.tuition_usd && uni.tuition_usd > 0 && (
               <div className="rounded-2xl bg-secondary/60 p-3">
                 <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">To'lov</p>
                 <p className="font-semibold text-base mt-0.5 text-foreground">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
