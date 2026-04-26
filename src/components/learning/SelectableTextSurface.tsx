@@ -279,7 +279,7 @@ export function SelectableTextSurface({
     <div
       ref={containerRef}
       className={cn(
-        "relative",
+        "relative isolate",
         highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/70",
         className
       )}
@@ -288,7 +288,7 @@ export function SelectableTextSurface({
 
       {/* Highlight overlay rects */}
       {highlights.length > 0 && (
-        <div className="absolute inset-0 z-10 pointer-events-none">
+        <div className="absolute inset-0 z-[-1] pointer-events-none">
           {highlights.map((h) =>
             h.rects.map((rect, index) => (
               <button
@@ -296,7 +296,7 @@ export function SelectableTextSurface({
                 type="button"
                 aria-label="Highlightni boshqarish"
                 className={cn(
-                  "absolute rounded-[2px] transition-all pointer-events-auto",
+                  "absolute rounded-[2px] transition-all pointer-events-auto opacity-70",
                   COLOR_STYLES[h.color].fill,
                   "hover:ring-2",
                   COLOR_STYLES[h.color].ring,
