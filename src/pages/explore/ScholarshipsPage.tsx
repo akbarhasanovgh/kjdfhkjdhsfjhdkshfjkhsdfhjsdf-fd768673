@@ -62,7 +62,7 @@ export default function ScholarshipsPage() {
 
   const handleGetAIAdvice = (scholarship: Scholarship) => {
     if (!isPremium) {
-      toast.error("Grantlar bo'yicha AI maslahat olish uchun Scholar yoki Ivy obunaga o'ting!");
+      toast.error("Grantlar bo'yicha AI maslahat olish uchun Scholar yoki Ivy rejasiga o'ting!");
       return;
     }
     const hiddenContext = `You are a scholarship application expert and counselor. The student is interested in this scholarship and needs your detailed guidance.
