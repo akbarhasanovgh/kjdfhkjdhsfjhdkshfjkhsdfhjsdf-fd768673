@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
 import { ProductDemo } from "@/components/landing/ProductDemo";
+import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
+import { getSeasonTheme } from "@/lib/season";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import {
@@ -39,6 +41,7 @@ export default function Index() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
+  const season = getSeasonTheme();
 
   const features = [
     {
@@ -94,15 +97,8 @@ export default function Index() {
                           HERO — Apple / OnePrep restraint
          ═══════════════════════════════════════ */}
       <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-background px-4 sm:px-6 pt-20 pb-16">
-        {/* Single, very subtle ambient wash */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 55% at 50% 35%, hsl(var(--primary) / 0.08), transparent 70%)",
-          }}
-        />
+        {/* Cinematic seasonal atmosphere — auto-detected from device clock */}
+        <SeasonalAtmosphere />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -110,6 +106,25 @@ export default function Index() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 flex flex-col items-center text-center max-w-4xl"
         >
+          {/* Seasonal eyebrow — the only place we name the season out loud */}
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-7 inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3.5 py-1.5"
+          >
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: season.orbs.left.replace(/[\d.]+\)$/, "0.9)") }}
+            />
+            <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-foreground/80">
+              {season.label}
+            </span>
+            <span className="text-[11px] text-muted-foreground/80 tracking-wide">
+              · {season.whisper}
+            </span>
+          </motion.div>
+
           {/* Headline — the hero */}
           <h1 className="text-5xl xs:text-6xl sm:text-7xl md:text-[88px] leading-[0.95] tracking-[-0.04em] font-semibold text-foreground">
             Orzuingizdagi
