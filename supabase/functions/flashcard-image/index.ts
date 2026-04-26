@@ -395,17 +395,17 @@ Deno.serve(async (req) => {
         }
       }
 
-      // 4) Persist results so every other user reuses this image forever.
-      //    - Admin-curated sets: cache anything (incl. misses).
-      //    - User-added words: only cache successful AI results, so a
-      //      transient failure can be retried later.
-      if (isAdminCurated || imageUrl) {
+      // 4) Persist ONLY successful results so every other user reuses this
+      //    image forever. NEVER cache failures — they are usually transient
+      //    (Nano Banana rate limits, timeouts, or text-only responses) and
+      //    we want the next user (or the same user on retry) to try again.
+      if (imageUrl) {
         await admin.from("vocabulary_images").upsert(
           {
             word: wordLc,
             definition_fingerprint: fingerprint,
             image_url: imageUrl,
-            source: imageUrl ? source : "none",
+            source,
           },
           { onConflict: "word,definition_fingerprint" },
         );
