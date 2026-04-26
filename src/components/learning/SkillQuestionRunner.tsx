@@ -109,15 +109,19 @@ interface SkillQuestionRunnerProps {
 
 export function SkillQuestionRunner({ examType, domain, skill, questions, onExit }: SkillQuestionRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // ── HISTORY (drives the question grid panel — persists across revisits) ──
   // answers: only stores the FINAL (correct) answer index per question
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  // wrongTried[questionIdx] = Set of option indices the user tried and got wrong
+  // wrongTried[questionIdx] = Set of option indices the user tried and got wrong (history)
   const [wrongTried, setWrongTried] = useState<Record<number, Set<number>>>({});
-  // attemptCounts[questionIdx] = total attempts on this question (wrong + final correct)
+  // attemptCounts[questionIdx] = total attempts on this question across all sessions
   const [attemptCounts, setAttemptCounts] = useState<Record<number, number>>({});
-  // Currently selected option in the UI for the current question (transient)
+
+  // ── LIVE ATTEMPT (current visit only — fully resets on navigation) ──
+  // The user can always re-solve from scratch when revisiting a question.
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  // After clicking "Tekshirish": shows feedback for current selection
+  const [liveWrong, setLiveWrong] = useState<Set<number>>(new Set());
+  const [liveSolved, setLiveSolved] = useState(false);
   const [checkResult, setCheckResult] = useState<"correct" | "incorrect" | null>(null);
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
