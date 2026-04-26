@@ -1,4 +1,5 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { SeasonOverrideCard } from "@/components/admin/SeasonOverrideCard";
 import { useAllUsers, useUpdateUserRole, useDeleteUser } from "@/hooks/useAdmin";
 import { useAdminCrud } from "@/hooks/useAdminCrud";
 import { useAdminAvatarOptions } from "@/hooks/useAvatarOptions";
@@ -97,6 +98,8 @@ export default function AdminDashboard() {
             </Link>
           </CardContent>
         </Card>
+
+        <SeasonOverrideCard />
 
         <Card>
           <CardHeader>

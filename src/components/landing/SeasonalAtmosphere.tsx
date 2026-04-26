@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { getSeasonTheme, type SeasonTheme } from "@/lib/season";
+import { type SeasonTheme } from "@/lib/season";
+import { useSeasonOverride } from "@/hooks/useSeasonOverride";
 import { cn } from "@/lib/utils";
 
 /**
@@ -27,7 +28,7 @@ export function SeasonalAtmosphere({
   className,
   intensity = "cinematic",
 }: SeasonalAtmosphereProps) {
-  const theme = useMemo(() => getSeasonTheme(), []);
+  const { theme } = useSeasonOverride();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const subtle = intensity === "subtle";
 
