@@ -120,7 +120,7 @@ const basePlans = [
   },
   {
     key: "elite" as const,
-    name: "Elite",
+    name: "Ivy",
     description: "Maksimal imkoniyat",
     basePrice: 85000,
     currency: "SO'M",
