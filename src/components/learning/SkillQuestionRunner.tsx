@@ -390,8 +390,16 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
     const solved = answers[idx] !== undefined;
     const triedWrong = (wrongTried[idx]?.size ?? 0) > 0;
     const totalAttempts = attemptCounts[idx] ?? 0;
+    const isMarked = marked.has(idx);
     const ring = isCurrent ? "ring-2 ring-offset-2 ring-offset-background" : "";
 
+    // Marked (belgilangan) takes top priority — distinct violet so users instantly find bookmarks
+    if (isMarked) {
+      return cn(
+        "bg-violet-500/15 text-violet-600 dark:text-violet-300 ring-1 ring-violet-500/40",
+        ring
+      );
+    }
     if (solved) {
       // Correct on first try → green; correct after wrong attempts → yellow
       const firstTry = totalAttempts <= 1 && !triedWrong;
@@ -408,8 +416,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
       return "bg-secondary/60 text-muted-foreground";
     }
     if (isCurrent) return "bg-foreground text-background";
-    if (marked.has(idx))
-      return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
     return "bg-secondary/60 text-muted-foreground hover:bg-secondary";
   };
 
