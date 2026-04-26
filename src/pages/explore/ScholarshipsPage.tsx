@@ -160,7 +160,7 @@ ENGAGEMENT RULES:
                   <SelectValue placeholder={t("universities.allCountries")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
+                  <SelectItem value="all">{t("universities.allCountriesOption")}</SelectItem>
                   {countries.filter(Boolean).map((c) => (
                     <SelectItem key={c} value={c}>{c}</SelectItem>
                   ))}
