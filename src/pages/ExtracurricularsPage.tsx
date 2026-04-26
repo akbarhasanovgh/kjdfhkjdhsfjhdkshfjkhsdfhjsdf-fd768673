@@ -344,8 +344,8 @@ Format the university recommendations clearly with the university name, match re
                             {tier === "free" 
                               ? "Ko'proq imkoniyatlar uchun obuna oling!" 
                               : tier === "premium" 
-                                ? "Premium: oyiga 3 ta" 
-                                : "Elite: oyiga 10 ta"}
+                                ? "Scholar: oyiga 3 ta" 
+                                : "Ivy: oyiga 10 ta"}
                           </p>
                         </div>
                       </div>
