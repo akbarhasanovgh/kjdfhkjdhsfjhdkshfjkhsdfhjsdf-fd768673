@@ -225,7 +225,7 @@ export function useFlashcardImage(
     let cancelled = false;
     setUrl(undefined); // loading
     (async () => {
-      const result = await fetchFromBackend(ctx);
+      const result = await fetchOnce(key, ctx);
       if (cancelled) return;
       MEM_CACHE.set(key, result);
       writeSessionCache(key, result);
