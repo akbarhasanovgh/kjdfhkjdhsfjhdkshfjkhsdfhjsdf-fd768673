@@ -881,7 +881,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             </p>
                             <p className="text-muted-foreground">
                               Bu variant noto'g'ri. Boshqa javobni tanlang va yana urinib ko'ring.
-                              {(attemptCounts[currentIndex] ?? 0) >= 2 && current?.explanation && (
+                              {liveWrong.size >= 2 && current?.explanation && (
                                 <span className="block mt-1.5 text-foreground/80">
                                   Maslahat: <MathRenderer text={current.explanation.slice(0, 160)} />
                                   {current.explanation.length > 160 ? "…" : ""}
