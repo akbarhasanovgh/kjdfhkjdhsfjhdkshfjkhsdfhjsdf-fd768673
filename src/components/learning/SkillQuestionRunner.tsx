@@ -1087,7 +1087,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               size="sm"
               onClick={() => {
                 setShowAI(!showAI);
-                if (!showAI && aiMessages.length === 0 && checkedQuestions.has(currentIndex)) {
+                if (!showAI && aiMessages.length === 0 && (isSolved || (wrongTried[currentIndex]?.size ?? 0) > 0)) {
                   handleAskAI();
                 }
               }}
