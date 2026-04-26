@@ -87,7 +87,7 @@ export default function Dashboard() {
   const getTierBadge = () => {
     if (tier === "elite") return (
       <Badge className="bg-coral text-white font-bold uppercase border-2 border-foreground">
-        <Sparkles className="w-3 h-3 mr-1" /> Elite
+        <Sparkles className="w-3 h-3 mr-1" /> Ivy
       </Badge>
     );
     if (tier === "premium") return (
