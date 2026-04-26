@@ -278,7 +278,7 @@ export default function AdminSubscriptionsPage() {
                   <SelectItem value="elite">
                     <div className="flex items-center gap-2">
                       <Crown className="h-3 w-3 text-amber-500" />
-                      Elite
+                      Ivy
                     </div>
                   </SelectItem>
                 </SelectContent>
