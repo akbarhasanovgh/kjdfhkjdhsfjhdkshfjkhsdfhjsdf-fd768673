@@ -112,6 +112,29 @@ function AddDeadlineDialog({
               className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
+          {(kind === "sat" || kind === "ielts") && (
+            <div className="space-y-1.5">
+              <Label htmlFor="dl-expected" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Kutilayotgan natija (ixtiyoriy)
+              </Label>
+              <Input
+                id="dl-expected"
+                value={expected}
+                onChange={(e) => {
+                  const v = kind === "sat" ? sanitizeSatInput(e.target.value) : sanitizeIeltsInput(e.target.value);
+                  setExpected(v);
+                }}
+                onBlur={() => {
+                  if (!expected.trim()) return;
+                  const n = kind === "sat" ? normalizeSatScore(expected) : normalizeIeltsScore(expected);
+                  setExpected(n === null ? "" : String(n));
+                }}
+                inputMode={kind === "sat" ? "numeric" : "decimal"}
+                placeholder={kind === "sat" ? "1520" : "7.5"}
+                className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
+              />
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="dl-note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Qo'shimcha (ixtiyoriy)</Label>
             <Input
