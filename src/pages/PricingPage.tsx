@@ -196,7 +196,7 @@ export default function PricingPage() {
               O'zingizga mos rejani tanlang
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto">
-              Bepul boshlang, kerak bo'lganda Premium yoki Elite obunaga o'ting.
+              Bepul boshlang, kerak bo'lganda Scholar yoki Ivy obunaga o'ting.
               Istalgan vaqtda bekor qiling.
             </p>
           </motion.div>
