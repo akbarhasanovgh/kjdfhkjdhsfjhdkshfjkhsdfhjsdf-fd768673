@@ -14,12 +14,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Play, Pause, RotateCcw, Brain, Coffee, Music, Volume2, VolumeX,
-  Minus, X, Maximize2,
+  Minus, X, Maximize2, Waves, Headphones,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   focusActions, getFocusState, subscribeFocus,
-  PHASE_DURATIONS, PHASE_LABELS, type PomodoroPhase, type AudioMode,
+  PHASE_DURATIONS, PHASE_LABELS, BINAURAL_PRESETS,
+  type PomodoroPhase, type AudioMode, type BinauralPreset,
 } from "./focusStore";
 
 function useFocus() {
