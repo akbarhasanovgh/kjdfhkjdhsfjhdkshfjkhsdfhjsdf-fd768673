@@ -143,12 +143,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
   const { mutate: saveResult } = useSaveMockTestResult();
   const { mutate: saveAttempt } = useSaveSATAttempt();
+  const { mutate: toggleMarkRemote } = useToggleSATMark();
 
   const examTypeKey = examType === "sat-math" ? "sat-math" : "sat-english";
   const questionIds = questions.map((q) => q.id);
   const { data: savedAttempts = {} } = useSATAttempts(examTypeKey, questionIds);
 
-  // Hydrate from saved attempts: only fill `answers` if the saved attempt was correct.
+  // Hydrate from saved attempts: fill `answers` for correct ones, attempt counts, and marked set.
   // We never restore `selectedOption` — revisits start clean so user can re-analyze.
   useEffect(() => {
     if (!savedAttempts || Object.keys(savedAttempts).length === 0) return;
@@ -169,6 +170,14 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         if (att && next[idx] === undefined) {
           next[idx] = att.attempts_count;
         }
+      });
+      return next;
+    });
+    setMarked((prev) => {
+      const next = new Set(prev);
+      questions.forEach((q, idx) => {
+        const att = savedAttempts[q.id];
+        if (att?.is_marked) next.add(idx);
       });
       return next;
     });
