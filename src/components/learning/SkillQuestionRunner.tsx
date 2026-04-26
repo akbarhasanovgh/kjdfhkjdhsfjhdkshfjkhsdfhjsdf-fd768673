@@ -25,6 +25,7 @@ import { DesmosCalculator } from "./DesmosCalculator";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
+import { useSATAttempts, useSaveSATAttempt } from "@/hooks/useSATAttempts";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
@@ -130,6 +131,34 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const { canPerformAction, getLimits } = useSubscription();
 
   const { mutate: saveResult } = useSaveMockTestResult();
+  const { mutate: saveAttempt } = useSaveSATAttempt();
+
+  const examTypeKey = examType === "sat-math" ? "sat-math" : "sat-english";
+  const questionIds = questions.map((q) => q.id);
+  const { data: savedAttempts = {} } = useSATAttempts(examTypeKey, questionIds);
+
+  // Hydrate previously answered questions so the grid colors them red/green across sessions.
+  useEffect(() => {
+    if (!savedAttempts || Object.keys(savedAttempts).length === 0) return;
+    setAnswers((prev) => {
+      const next = { ...prev };
+      questions.forEach((q, idx) => {
+        const att = savedAttempts[q.id];
+        if (att && next[idx] === undefined) {
+          next[idx] = att.selected_answer;
+        }
+      });
+      return next;
+    });
+    setCheckedQuestions((prev) => {
+      const next = new Set(prev);
+      questions.forEach((q, idx) => {
+        if (savedAttempts[q.id]) next.add(idx);
+      });
+      return next;
+    });
+  }, [savedAttempts, questions]);
+
 
   // Per-question timer
   useEffect(() => {
@@ -173,6 +202,15 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     if (selectedOption === null) return;
     setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
     setCheckedQuestions((prev) => new Set(prev).add(currentIndex));
+    if (current && user) {
+      saveAttempt({
+        question_id: current.id,
+        exam_type: examTypeKey,
+        domain,
+        selected_answer: selectedOption,
+        correct_answer: current.correct_answer,
+      });
+    }
   };
 
   useEffect(() => {
@@ -281,15 +319,21 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
   const getGridCell = (idx: number) => {
     const q = questions[idx];
+    const isCurrent = idx === currentIndex;
+    // Once a question is checked (answer revealed), show red/green permanently — even before submit.
+    if (checkedQuestions.has(idx)) {
+      const correct = answers[idx] === q.correct_answer;
+      const base = correct
+        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30"
+        : "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
+      return isCurrent ? cn(base, "ring-2 ring-offset-2 ring-offset-background") : base;
+    }
     if (testComplete) {
-      if (answers[idx] === q.correct_answer)
-        return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30";
       if (answers[idx] !== undefined)
         return "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
       return "bg-secondary/60 text-muted-foreground";
     }
-    if (idx === currentIndex)
-      return "bg-foreground text-background";
+    if (isCurrent) return "bg-foreground text-background";
     if (marked.has(idx))
       return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
     if (answers[idx] !== undefined)
@@ -454,26 +498,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Orqaga</span>
             </Button>
-            <div
-              className={cn(
-                "hidden sm:flex items-center gap-2 h-8 pl-1 pr-3 rounded-full bg-secondary/60 border border-border/60"
-              )}
-            >
-              <div
-                className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center ring-1",
-                  accent.bg,
-                  accent.ring
-                )}
-              >
-                <span className={cn("text-[10px] font-bold", accent.text)}>
-                  {isMath ? "M" : "E"}
-                </span>
-              </div>
-              <span className="text-xs font-medium text-foreground/80">
-                {isMath ? "SAT Math" : "SAT English"}
-              </span>
-            </div>
           </div>
 
           {/* Center: question counter */}
@@ -639,12 +663,8 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
         <div className={cn("flex-1 overflow-y-auto", showAI ? "hidden lg:block" : "")}>
           <div className="max-w-6xl mx-auto w-full px-4 sm:px-5 py-5">
             {/* Domain breadcrumb */}
-            <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              <span>{isMath ? "SAT Math" : "SAT English"}</span>
-              <ChevronRight className="h-3 w-3" />
-              <span className="text-foreground/80 normal-case tracking-normal text-xs font-medium">
-                {domain}
-              </span>
+            <div className="mb-4 flex items-center gap-2 text-xs font-medium text-foreground/80">
+              {domain}
             </div>
 
             <div className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
