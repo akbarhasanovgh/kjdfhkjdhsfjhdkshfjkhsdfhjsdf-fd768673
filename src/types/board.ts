@@ -1,4 +1,4 @@
-export type WidgetType = 'youtube' | 'notes' | 'tasks' | 'sticky-note' | 'text' | 'pomodoro' | 'sat-test' | 'pdf' | 'ai-tutor' | 'wikipedia' | 'phet' | 'periodic-table' | 'dictionary' | 'flashcards' | 'geogebra' | 'desmos' | 'web-embed' | 'essay' | 'symbolab' | 'ophysics' | 'molviewer' | 'molview' | 'course';
+export type WidgetType = 'youtube' | 'notes' | 'tasks' | 'sticky-note' | 'text' | 'pomodoro' | 'focus' | 'sat-test' | 'pdf' | 'ai-tutor' | 'wikipedia' | 'phet' | 'periodic-table' | 'dictionary' | 'flashcards' | 'geogebra' | 'desmos' | 'web-embed' | 'essay' | 'symbolab' | 'ophysics' | 'molviewer' | 'molview' | 'course';
 export type ShapeType = 'rectangle' | 'circle' | 'arrow' | 'line' | 'diamond' | 'triangle' | 'star' | 'hexagon';
 
 export interface DrawingStroke {
