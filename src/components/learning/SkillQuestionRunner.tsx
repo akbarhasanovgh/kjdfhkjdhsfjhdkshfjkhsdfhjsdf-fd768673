@@ -109,9 +109,16 @@ interface SkillQuestionRunnerProps {
 
 export function SkillQuestionRunner({ examType, domain, skill, questions, onExit }: SkillQuestionRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // answers: only stores the FINAL (correct) answer index per question
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  // wrongTried[questionIdx] = Set of option indices the user tried and got wrong
+  const [wrongTried, setWrongTried] = useState<Record<number, Set<number>>>({});
+  // attemptCounts[questionIdx] = total attempts on this question (wrong + final correct)
+  const [attemptCounts, setAttemptCounts] = useState<Record<number, number>>({});
+  // Currently selected option in the UI for the current question (transient)
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [checkedQuestions, setCheckedQuestions] = useState<Set<number>>(new Set());
+  // After clicking "Tekshirish": shows feedback for current selection
+  const [checkResult, setCheckResult] = useState<"correct" | "incorrect" | null>(null);
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
@@ -137,28 +144,31 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const questionIds = questions.map((q) => q.id);
   const { data: savedAttempts = {} } = useSATAttempts(examTypeKey, questionIds);
 
-  // Hydrate previously answered questions so the grid colors them red/green across sessions.
+  // Hydrate from saved attempts: only fill `answers` if the saved attempt was correct.
+  // We never restore `selectedOption` — revisits start clean so user can re-analyze.
   useEffect(() => {
     if (!savedAttempts || Object.keys(savedAttempts).length === 0) return;
     setAnswers((prev) => {
       const next = { ...prev };
       questions.forEach((q, idx) => {
         const att = savedAttempts[q.id];
-        if (att && next[idx] === undefined) {
+        if (att && att.is_correct && next[idx] === undefined) {
           next[idx] = att.selected_answer;
         }
       });
       return next;
     });
-    setCheckedQuestions((prev) => {
-      const next = new Set(prev);
+    setAttemptCounts((prev) => {
+      const next = { ...prev };
       questions.forEach((q, idx) => {
-        if (savedAttempts[q.id]) next.add(idx);
+        const att = savedAttempts[q.id];
+        if (att && next[idx] === undefined) {
+          next[idx] = att.attempts_count;
+        }
       });
       return next;
     });
   }, [savedAttempts, questions]);
-
 
   // Per-question timer
   useEffect(() => {
@@ -187,22 +197,44 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
   const isMath = examType === "sat-math";
+  const isSolved = answers[currentIndex] !== undefined; // already correctly solved
 
-  // Subject-specific accent (orange for math to avoid red/wrong-answer confusion, sky for english)
+  // Subject-specific accent
   const accent = isMath
     ? { text: "text-orange-500", bg: "bg-orange-500/10", ring: "ring-orange-500/20", solid: "bg-orange-500", glow: "bg-orange-500/30" }
     : { text: "text-sky-500", bg: "bg-sky-500/10", ring: "ring-sky-500/20", solid: "bg-sky-500", glow: "bg-sky-500/30" };
 
   const handleSelectOption = (idx: number) => {
-    if (checkedQuestions.has(currentIndex)) return;
+    if (isSolved) return; // locked once correctly solved
+    if (wrongTried[currentIndex]?.has(idx)) return; // can't re-pick a wrong choice
     setSelectedOption(idx);
+    setCheckResult(null);
   };
 
   const handleCheck = () => {
-    if (selectedOption === null) return;
-    setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
-    setCheckedQuestions((prev) => new Set(prev).add(currentIndex));
-    if (current && user) {
+    if (selectedOption === null || !current) return;
+    const correct = selectedOption === current.correct_answer;
+
+    setAttemptCounts((prev) => ({
+      ...prev,
+      [currentIndex]: (prev[currentIndex] ?? 0) + 1,
+    }));
+
+    if (correct) {
+      setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
+      setCheckResult("correct");
+    } else {
+      setWrongTried((prev) => {
+        const set = new Set(prev[currentIndex] ?? []);
+        set.add(selectedOption);
+        return { ...prev, [currentIndex]: set };
+      });
+      setCheckResult("incorrect");
+      // Clear selection so the user can pick another option
+      setSelectedOption(null);
+    }
+
+    if (user) {
       saveAttempt({
         question_id: current.id,
         exam_type: examTypeKey,
@@ -213,12 +245,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
+  // On question change: reset transient UI (selection + feedback) — never auto-restore
   useEffect(() => {
-    if (answers[currentIndex] !== undefined) {
-      setSelectedOption(answers[currentIndex]);
-    } else {
-      setSelectedOption(null);
-    }
+    setSelectedOption(null);
+    setCheckResult(null);
   }, [currentIndex]);
 
   const toggleMark = () => {
