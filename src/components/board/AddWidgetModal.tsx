@@ -32,6 +32,7 @@ const WIDGETS: WidgetEntry[] = [
   { type: 'notes', icon: FileText, title: 'Eslatma', desc: 'Yozib boring', tone: 'sky', group: 'Asosiy' },
   { type: 'tasks', icon: CheckSquare, title: 'Vazifalar', desc: 'To-do ro\'yxat', tone: 'emerald', group: 'Asosiy' },
   { type: 'pomodoro', icon: Timer, title: 'Pomodoro', desc: 'Fokus taymer', tone: 'rose', group: 'Asosiy' },
+  { type: 'focus', icon: Brain, title: 'Fokus rejimi', desc: 'Pomodoro + binaural & lofi', tone: 'violet', group: 'Asosiy' },
   { type: 'sticky-note', icon: StickyNote, title: 'Stiker', desc: 'Rangli yozuvlar', tone: 'amber', group: 'Asosiy' },
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i', tone: 'indigo', group: 'Asosiy' },
 
