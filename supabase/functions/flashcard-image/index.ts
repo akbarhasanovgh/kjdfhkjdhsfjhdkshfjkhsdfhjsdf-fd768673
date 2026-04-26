@@ -332,6 +332,14 @@ Deno.serve(async (req) => {
     // we always retry. Failures are usually transient (rate limit, timeout,
     // model returning text-only). The client also dedupes via INFLIGHT map.
 
+    // KILL SWITCH — block all new generation unless admin pre-gen opted in.
+    if (!GENERATION_ENABLED && !allowGenerate) {
+      return new Response(
+        JSON.stringify({ url: null, source: "none", reason: "generation_disabled" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
 
     // 2) Concurrency lock — prevent two parallel calls (different users
     //    opening the same word at the same moment) from both spending AI
