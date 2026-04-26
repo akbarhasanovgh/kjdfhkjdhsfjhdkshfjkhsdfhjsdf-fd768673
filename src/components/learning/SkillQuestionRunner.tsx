@@ -109,9 +109,16 @@ interface SkillQuestionRunnerProps {
 
 export function SkillQuestionRunner({ examType, domain, skill, questions, onExit }: SkillQuestionRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // answers: only stores the FINAL (correct) answer index per question
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  // wrongTried[questionIdx] = Set of option indices the user tried and got wrong
+  const [wrongTried, setWrongTried] = useState<Record<number, Set<number>>>({});
+  // attemptCounts[questionIdx] = total attempts on this question (wrong + final correct)
+  const [attemptCounts, setAttemptCounts] = useState<Record<number, number>>({});
+  // Currently selected option in the UI for the current question (transient)
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [checkedQuestions, setCheckedQuestions] = useState<Set<number>>(new Set());
+  // After clicking "Tekshirish": shows feedback for current selection
+  const [checkResult, setCheckResult] = useState<"correct" | "incorrect" | null>(null);
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
@@ -137,28 +144,31 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const questionIds = questions.map((q) => q.id);
   const { data: savedAttempts = {} } = useSATAttempts(examTypeKey, questionIds);
 
-  // Hydrate previously answered questions so the grid colors them red/green across sessions.
+  // Hydrate from saved attempts: only fill `answers` if the saved attempt was correct.
+  // We never restore `selectedOption` — revisits start clean so user can re-analyze.
   useEffect(() => {
     if (!savedAttempts || Object.keys(savedAttempts).length === 0) return;
     setAnswers((prev) => {
       const next = { ...prev };
       questions.forEach((q, idx) => {
         const att = savedAttempts[q.id];
-        if (att && next[idx] === undefined) {
+        if (att && att.is_correct && next[idx] === undefined) {
           next[idx] = att.selected_answer;
         }
       });
       return next;
     });
-    setCheckedQuestions((prev) => {
-      const next = new Set(prev);
+    setAttemptCounts((prev) => {
+      const next = { ...prev };
       questions.forEach((q, idx) => {
-        if (savedAttempts[q.id]) next.add(idx);
+        const att = savedAttempts[q.id];
+        if (att && next[idx] === undefined) {
+          next[idx] = att.attempts_count;
+        }
       });
       return next;
     });
   }, [savedAttempts, questions]);
-
 
   // Per-question timer
   useEffect(() => {
@@ -187,22 +197,44 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
   const isMath = examType === "sat-math";
+  const isSolved = answers[currentIndex] !== undefined; // already correctly solved
 
-  // Subject-specific accent (orange for math to avoid red/wrong-answer confusion, sky for english)
+  // Subject-specific accent
   const accent = isMath
     ? { text: "text-orange-500", bg: "bg-orange-500/10", ring: "ring-orange-500/20", solid: "bg-orange-500", glow: "bg-orange-500/30" }
     : { text: "text-sky-500", bg: "bg-sky-500/10", ring: "ring-sky-500/20", solid: "bg-sky-500", glow: "bg-sky-500/30" };
 
   const handleSelectOption = (idx: number) => {
-    if (checkedQuestions.has(currentIndex)) return;
+    if (isSolved) return; // locked once correctly solved
+    if (wrongTried[currentIndex]?.has(idx)) return; // can't re-pick a wrong choice
     setSelectedOption(idx);
+    setCheckResult(null);
   };
 
   const handleCheck = () => {
-    if (selectedOption === null) return;
-    setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
-    setCheckedQuestions((prev) => new Set(prev).add(currentIndex));
-    if (current && user) {
+    if (selectedOption === null || !current) return;
+    const correct = selectedOption === current.correct_answer;
+
+    setAttemptCounts((prev) => ({
+      ...prev,
+      [currentIndex]: (prev[currentIndex] ?? 0) + 1,
+    }));
+
+    if (correct) {
+      setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
+      setCheckResult("correct");
+    } else {
+      setWrongTried((prev) => {
+        const set = new Set(prev[currentIndex] ?? []);
+        set.add(selectedOption);
+        return { ...prev, [currentIndex]: set };
+      });
+      setCheckResult("incorrect");
+      // Clear selection so the user can pick another option
+      setSelectedOption(null);
+    }
+
+    if (user) {
       saveAttempt({
         question_id: current.id,
         exam_type: examTypeKey,
@@ -213,12 +245,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
+  // On question change: reset transient UI (selection + feedback) — never auto-restore
   useEffect(() => {
-    if (answers[currentIndex] !== undefined) {
-      setSelectedOption(answers[currentIndex]);
-    } else {
-      setSelectedOption(null);
-    }
+    setSelectedOption(null);
+    setCheckResult(null);
   }, [currentIndex]);
 
   const toggleMark = () => {
@@ -289,7 +319,8 @@ ${current.passage_text ? `Passage: ${current.passage_text.substring(0, 500)}...`
 Question: ${current.question_text}
 Options: ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join(" | ")}
 Correct answer: ${String.fromCharCode(65 + current.correct_answer)}) ${current.options[current.correct_answer]}
-${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's answer: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
+${selectedOption !== null ? `Student's current selection: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
+${(wrongTried[currentIndex]?.size ?? 0) > 0 ? `Student previously tried (incorrect): ${Array.from(wrongTried[currentIndex]).map(i => String.fromCharCode(65 + i)).join(", ")}` : ""}
 
 IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
@@ -318,26 +349,30 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
   };
 
   const getGridCell = (idx: number) => {
-    const q = questions[idx];
     const isCurrent = idx === currentIndex;
-    // Once a question is checked (answer revealed), show red/green permanently — even before submit.
-    if (checkedQuestions.has(idx)) {
-      const correct = answers[idx] === q.correct_answer;
-      const base = correct
+    const solved = answers[idx] !== undefined;
+    const triedWrong = (wrongTried[idx]?.size ?? 0) > 0;
+    const totalAttempts = attemptCounts[idx] ?? 0;
+    const ring = isCurrent ? "ring-2 ring-offset-2 ring-offset-background" : "";
+
+    if (solved) {
+      // Correct on first try → green; correct after wrong attempts → yellow
+      const firstTry = totalAttempts <= 1 && !triedWrong;
+      const cls = firstTry
         ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30"
-        : "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
-      return isCurrent ? cn(base, "ring-2 ring-offset-2 ring-offset-background") : base;
+        : "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
+      return cn(cls, ring);
+    }
+    if (triedWrong) {
+      // Attempted but not yet correct → red
+      return cn("bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30", ring);
     }
     if (testComplete) {
-      if (answers[idx] !== undefined)
-        return "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
       return "bg-secondary/60 text-muted-foreground";
     }
     if (isCurrent) return "bg-foreground text-background";
     if (marked.has(idx))
       return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
-    if (answers[idx] !== undefined)
-      return "bg-sky-500/15 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/30";
     return "bg-secondary/60 text-muted-foreground hover:bg-secondary";
   };
 
@@ -627,12 +662,15 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Savollar
                 </p>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-3 text-[10px] text-muted-foreground flex-wrap">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-sky-500" /> Javob
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> To'g'ri
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Belgilangan
+                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Urinish bilan
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" /> Noto'g'ri
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-foreground" /> Joriy
@@ -754,41 +792,43 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
                         <div className="space-y-2 flex-1">
                           {current?.options.map((option, idx) => {
-                            const isChecked = checkedQuestions.has(currentIndex);
+                            const wasTriedWrong = wrongTried[currentIndex]?.has(idx) ?? false;
                             const isSelected = selectedOption === idx;
                             const isCorrect = idx === current.correct_answer;
+                            const isFinalCorrect = isSolved && isCorrect;
 
                             let surface =
                               "border-border/60 bg-background/60 hover:border-foreground/30 hover:bg-secondary/40";
                             let badge = "border-border bg-background text-foreground/70";
 
-                            if (isChecked) {
-                              if (isCorrect) {
-                                surface = "border-emerald-500/40 bg-emerald-500/8";
-                                badge = "border-emerald-500/40 bg-emerald-500 text-white";
-                              } else if (isSelected) {
-                                surface = "border-rose-500/40 bg-rose-500/8";
-                                badge = "border-rose-500/40 bg-rose-500 text-white";
-                              } else {
-                                surface = "border-border/40 opacity-60";
-                              }
+                            if (isFinalCorrect) {
+                              surface = "border-emerald-500/40 bg-emerald-500/8";
+                              badge = "border-emerald-500/40 bg-emerald-500 text-white";
+                            } else if (wasTriedWrong) {
+                              surface = "border-rose-500/40 bg-rose-500/5 opacity-70";
+                              badge = "border-rose-500/40 bg-rose-500 text-white";
                             } else if (isSelected) {
                               surface = cn("border-transparent ring-2", isMath ? "ring-orange-500/50 bg-orange-500/5" : "ring-sky-500/50 bg-sky-500/5");
                               badge = cn(
                                 "border-transparent text-white",
                                 isMath ? "bg-orange-500" : "bg-sky-500"
                               );
+                            } else if (isSolved) {
+                              // Already-solved view: dim non-correct options
+                              surface = "border-border/40 opacity-50";
                             }
+
+                            const disabled = isSolved || wasTriedWrong;
 
                             return (
                               <button
                                 key={idx}
                                 onClick={() => handleSelectOption(idx)}
-                                disabled={isChecked}
+                                disabled={disabled}
                                 className={cn(
                                   "w-full text-left p-3.5 rounded-2xl border transition-all duration-200 min-h-[52px] flex items-center gap-3 group",
                                   surface,
-                                  isChecked && "cursor-default"
+                                  disabled && "cursor-default"
                                 )}
                               >
                                 <div
@@ -797,9 +837,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                                     badge
                                   )}
                                 >
-                                  {isChecked && isCorrect ? (
+                                  {isFinalCorrect ? (
                                     <CheckCircle2 className="h-3.5 w-3.5" />
-                                  ) : isChecked && isSelected && !isCorrect ? (
+                                  ) : wasTriedWrong ? (
                                     <XCircle className="h-3.5 w-3.5" />
                                   ) : (
                                     String.fromCharCode(65 + idx)
@@ -814,12 +854,33 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                         </div>
                       </SelectableTextSurface>
 
+                      {/* Incorrect feedback — small inline hint */}
+                      {checkResult === "incorrect" && !isSolved && (
+                        <div className="mt-4 p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 flex items-start gap-2.5">
+                          <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
+                          <div className="text-xs leading-relaxed text-foreground/85">
+                            <p className="font-semibold text-rose-600 dark:text-rose-400 mb-0.5">
+                              Noto'g'ri javob
+                            </p>
+                            <p className="text-muted-foreground">
+                              Bu variant noto'g'ri. Boshqa javobni tanlang va yana urinib ko'ring.
+                              {(attemptCounts[currentIndex] ?? 0) >= 2 && current?.explanation && (
+                                <span className="block mt-1.5 text-foreground/80">
+                                  Maslahat: <MathRenderer text={current.explanation.slice(0, 160)} />
+                                  {current.explanation.length > 160 ? "…" : ""}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Check button */}
-                      {selectedOption !== null && !checkedQuestions.has(currentIndex) && (
+                      {selectedOption !== null && !isSolved && (
                         <Button
                           onClick={handleCheck}
                           className={cn(
-                            "mt-5 w-full rounded-full h-11 text-sm font-medium",
+                            "mt-4 w-full rounded-full h-11 text-sm font-medium",
                             accent.solid,
                             "text-white hover:opacity-90"
                           )}
@@ -829,11 +890,16 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                         </Button>
                       )}
 
-                      {/* Explanation */}
-                      {checkedQuestions.has(currentIndex) && current?.explanation && (
+                      {/* Explanation — only after correctly solved */}
+                      {isSolved && current?.explanation && (
                         <div className="mt-5 p-4 rounded-2xl border border-border/60 bg-secondary/40 text-sm">
                           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">
                             Tushuntirish
+                            {(attemptCounts[currentIndex] ?? 0) > 1 && (
+                              <span className="ml-2 text-amber-600 dark:text-amber-400 normal-case tracking-normal">
+                                · {attemptCounts[currentIndex]} urinish
+                              </span>
+                            )}
                           </p>
                           <p className="leading-relaxed text-foreground/90">
                             <MathRenderer text={current.explanation} />
@@ -842,7 +908,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                       )}
 
                       {/* AI Tutor quick action */}
-                      {checkedQuestions.has(currentIndex) && (
+                      {(isSolved || checkResult === "incorrect") && (
                         <Button
                           onClick={() => {
                             setShowAI(true);
@@ -1024,7 +1090,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               size="sm"
               onClick={() => {
                 setShowAI(!showAI);
-                if (!showAI && aiMessages.length === 0 && checkedQuestions.has(currentIndex)) {
+                if (!showAI && aiMessages.length === 0 && (isSolved || (wrongTried[currentIndex]?.size ?? 0) > 0)) {
                   handleAskAI();
                 }
               }}

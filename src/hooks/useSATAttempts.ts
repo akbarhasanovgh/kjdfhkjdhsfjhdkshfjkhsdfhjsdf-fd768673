@@ -58,13 +58,18 @@ export function useSaveSATAttempt() {
 
       const is_correct = data.selected_answer === data.correct_answer;
 
-      // Try to read existing for attempts_count
+      // Read existing — once is_correct=true, freeze the record (don't overwrite stats)
       const { data: existing } = await supabase
         .from("sat_question_attempts")
-        .select("attempts_count")
+        .select("attempts_count, is_correct, selected_answer")
         .eq("user_id", user.id)
         .eq("question_id", data.question_id)
         .maybeSingle();
+
+      // If already solved correctly, skip writes — preserves the "first-try" history
+      if (existing?.is_correct) {
+        return existing as unknown as SATQuestionAttempt;
+      }
 
       const attempts_count = (existing?.attempts_count ?? 0) + 1;
 
