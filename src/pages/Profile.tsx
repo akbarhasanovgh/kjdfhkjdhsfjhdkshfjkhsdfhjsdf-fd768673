@@ -371,13 +371,14 @@ export default function Profile() {
                   </Sheet>
 
                     <Button
-                      size="sm"
+                      size="icon"
                       variant="outline"
                       onClick={handleSignOut}
-                      className="rounded-full h-10 px-5 text-sm font-medium border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                      title="Chiqish"
+                      aria-label="Chiqish"
+                      className="rounded-full h-9 w-9 border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
                     >
-                      <LogOut className="h-3.5 w-3.5 mr-1.5" />
-                      Chiqish
+                      <LogOut className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 </div>
