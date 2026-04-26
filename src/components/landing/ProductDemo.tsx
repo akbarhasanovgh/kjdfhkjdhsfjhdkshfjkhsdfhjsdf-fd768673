@@ -8,6 +8,11 @@ import {
   User, ChevronRight, Globe, Award, X,
 } from "lucide-react";
 import { savePendingOnboarding } from "@/lib/pendingOnboarding";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+  sanitizeToeflInput, normalizeToeflScore,
+} from "@/lib/testScoreFormat";
 
 /* ─────────────  DATA  ───────────── */
 
