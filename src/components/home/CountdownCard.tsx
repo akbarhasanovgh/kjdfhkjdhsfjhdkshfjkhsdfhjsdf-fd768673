@@ -258,6 +258,13 @@ export function CountdownCard() {
                     {format(new Date(primary.deadline_date + "T00:00:00"), "d MMMM yyyy")}
                     {primary.note ? ` · ${primary.note}` : ""}
                   </p>
+                  {primary.expected_result && (
+                    <div className={cn("mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-semibold bg-background/60 backdrop-blur-sm border border-border/60", meta.tone)}>
+                      <Target className="w-3 h-3" strokeWidth={2.4} />
+                      <span className="text-foreground/80 font-medium">Maqsad:</span>
+                      <span>{primary.expected_result}</span>
+                    </div>
+                  )}
                 </div>
                 <button
                   onClick={() => del.mutate(primary.id)}
