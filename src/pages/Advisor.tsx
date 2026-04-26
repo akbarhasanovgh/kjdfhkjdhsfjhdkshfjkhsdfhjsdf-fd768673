@@ -490,7 +490,7 @@ export default function Advisor() {
             // ═══════════════ ACTIVE STATE — transcript + pinned composer ═══════════════
             <>
               {/* Transcript — the only scroll surface on this page */}
-              <div className="flex-1 overflow-y-auto scrollbar-thin space-y-5 pt-6 pb-4 -mx-1 px-1 min-h-0">
+              <div ref={scrollContainerRef} className="flex-1 overflow-y-auto scrollbar-thin space-y-5 pt-6 pb-4 -mx-1 px-1 min-h-0">
                 {messages.map((msg, i) => (
                   <div
                     key={i}
