@@ -27,6 +27,11 @@ import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
 import { Link, useNavigate } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ReferralSection } from "@/components/profile/ReferralSection";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+  sanitizeToeflInput, normalizeToeflScore,
+} from "@/lib/testScoreFormat";
 
 const ALL_COUNTRIES = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria",
