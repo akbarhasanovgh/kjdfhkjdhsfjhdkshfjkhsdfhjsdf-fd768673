@@ -2723,6 +2723,24 @@ export type Database = {
           },
         ]
       }
+      vocabulary_image_locks: {
+        Row: {
+          definition_fingerprint: string
+          locked_at: string
+          word: string
+        }
+        Insert: {
+          definition_fingerprint: string
+          locked_at?: string
+          word: string
+        }
+        Update: {
+          definition_fingerprint?: string
+          locked_at?: string
+          word?: string
+        }
+        Relationships: []
+      }
       vocabulary_images: {
         Row: {
           attempts: number

@@ -33,6 +33,9 @@ export interface FlashcardImageContext {
 }
 
 const MEM_CACHE = new Map<string, string | null>();
+// In-flight promise dedup: if two callers ask for the same word at the same
+// time, they share a single backend request instead of firing two.
+const INFLIGHT = new Map<string, Promise<string | null>>();
 const SS_PREFIX = "flashcard-img-v8:"; // v8: removed Wikipedia, AI-only visuals
 
 // --- session cache ---------------------------------------------------------
@@ -155,7 +158,6 @@ async function fetchFromBackend(
         example: ctx.example,
         partOfSpeech: ctx.partOfSpeech,
         // Server verifies this id against the admin-only vocab_words table.
-        // Omitted/null → AI generation is denied (cache + Wikipedia only).
         vocabWordId: ctx.vocabWordId ?? null,
       },
     });
@@ -168,6 +170,20 @@ async function fetchFromBackend(
     console.warn("flashcard-image fetch failed:", e);
     return null;
   }
+}
+
+/**
+ * Dedup wrapper: if the same key is already being fetched, both callers
+ * share the in-flight promise instead of firing two backend requests.
+ */
+function fetchOnce(key: string, ctx: FlashcardImageContext): Promise<string | null> {
+  const existing = INFLIGHT.get(key);
+  if (existing) return existing;
+  const p = fetchFromBackend(ctx).finally(() => {
+    INFLIGHT.delete(key);
+  });
+  INFLIGHT.set(key, p);
+  return p;
 }
 
 // --- hook ------------------------------------------------------------------
@@ -209,7 +225,7 @@ export function useFlashcardImage(
     let cancelled = false;
     setUrl(undefined); // loading
     (async () => {
-      const result = await fetchFromBackend(ctx);
+      const result = await fetchOnce(key, ctx);
       if (cancelled) return;
       MEM_CACHE.set(key, result);
       writeSessionCache(key, result);
@@ -241,7 +257,7 @@ export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
     if (cached) prewarmImage(cached);
     return;
   }
-  void fetchFromBackend(ctx).then((result) => {
+  void fetchOnce(key, ctx).then((result) => {
     MEM_CACHE.set(key, result);
     writeSessionCache(key, result);
     if (result) prewarmImage(result);
