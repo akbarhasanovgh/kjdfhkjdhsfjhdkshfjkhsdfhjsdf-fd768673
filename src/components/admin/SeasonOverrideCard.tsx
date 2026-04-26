@@ -38,11 +38,11 @@ export function SeasonOverrideCard() {
     if (value === override) return;
     setPending(value);
     try {
-      await setSeasonOverride(value);
+      const applied = await setSeasonOverride(value);
       toast.success(
-        value === "auto"
+        applied === "auto"
           ? "Mavsum avtomatik aniqlanadi"
-          : `Mavsum hammaga \u00abu${value}u\u00bb qilib o'rnatildi`,
+          : `Mavsum hammaga «${optLabel(applied)}» qilib o'rnatildi`,
       );
     } catch (e) {
       toast.error("O'zgartirib bo'lmadi", {
@@ -105,4 +105,8 @@ export function SeasonOverrideCard() {
       </CardContent>
     </Card>
   );
+}
+
+function optLabel(value: SeasonOverride) {
+  return OPTIONS.find((option) => option.value === value)?.label ?? value;
 }
