@@ -435,12 +435,10 @@ function ScoreInput({
 }: { kind: "sat" | "ielts" | "toefl"; label: string; value: string; onChange: (v: string) => void; placeholder: string }) {
   const sanitize = kind === "sat" ? sanitizeSatInput : kind === "ielts" ? sanitizeIeltsInput : sanitizeToeflInput;
   const normalize = kind === "sat" ? normalizeSatScore : kind === "ielts" ? normalizeIeltsScore : normalizeToeflScore;
-  const hint = kind === "sat" ? "400–1600" : kind === "ielts" ? "0–9" : "0–120";
   return (
     <div>
-      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-baseline justify-between">
-        <span>{label}</span>
-        <span className="text-[10px] text-muted-foreground/70 normal-case tracking-normal">{hint}</span>
+      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
+        {label}
       </div>
       <input
         type="text"
