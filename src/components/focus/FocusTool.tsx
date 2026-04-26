@@ -371,6 +371,9 @@ export function FocusToolFloating({ onClose }: { onClose: () => void }) {
             {s.audioMode === "lofi" && s.lofiPlaying && (
               <Music className="h-3 w-3 text-emerald-500" />
             )}
+            {s.audioMode === "binaural" && (
+              <Waves className="h-3 w-3 text-violet-500" />
+            )}
           </div>
           <div className="flex items-center gap-0.5">
             <button
