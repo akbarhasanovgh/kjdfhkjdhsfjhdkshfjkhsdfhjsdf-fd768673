@@ -145,7 +145,7 @@ export function TierBadge() {
     return (
       <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0">
         <Sparkles className="h-3 w-3 mr-1" />
-        Premium
+        Scholar
       </Badge>
     );
   }
