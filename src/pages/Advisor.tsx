@@ -8,7 +8,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 
 import { useState, useRef, useEffect } from "react";
 import {
-  Bot, Send, Loader2, ArrowUpRight, GraduationCap, Crown,
+  Bot, Send, Loader2, Lock, ArrowUpRight, GraduationCap, Crown,
   Award, Activity, PenSquare, Plus, Check, BookOpen,
 } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
