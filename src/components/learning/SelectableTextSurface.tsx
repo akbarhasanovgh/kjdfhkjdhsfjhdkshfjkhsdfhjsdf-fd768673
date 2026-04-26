@@ -35,30 +35,31 @@ interface SelectableTextSurfaceProps {
   disableVocab?: boolean;
 }
 
-// Real-marker tones: muted, paper-like, low-contrast so underlying text stays comfortably readable.
+// Saved-highlight tones match the native browser selection color exactly,
+// so released highlights look identical to the live selection drag state.
 const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string; chip: string; label: string }> = {
   yellow: {
-    fill: "bg-[#fde68a]/45 dark:bg-[#facc15]/25",
-    ring: "ring-yellow-500/40",
-    chip: "bg-[#fde68a] dark:bg-[#facc15]",
+    fill: "bg-yellow-300/70 dark:bg-yellow-300/60",
+    ring: "ring-yellow-500/50",
+    chip: "bg-yellow-300",
     label: "Sariq",
   },
   pink: {
-    fill: "bg-[#fbcfe8]/50 dark:bg-[#f472b6]/25",
-    ring: "ring-pink-500/40",
-    chip: "bg-[#fbcfe8] dark:bg-[#f472b6]",
+    fill: "bg-pink-300/70 dark:bg-pink-300/55",
+    ring: "ring-pink-500/50",
+    chip: "bg-pink-300",
     label: "Pushti",
   },
   green: {
-    fill: "bg-[#bbf7d0]/50 dark:bg-[#4ade80]/25",
-    ring: "ring-emerald-500/40",
-    chip: "bg-[#bbf7d0] dark:bg-[#4ade80]",
+    fill: "bg-emerald-300/70 dark:bg-emerald-300/55",
+    ring: "ring-emerald-500/50",
+    chip: "bg-emerald-300",
     label: "Yashil",
   },
   blue: {
-    fill: "bg-[#bae6fd]/55 dark:bg-[#38bdf8]/25",
-    ring: "ring-sky-500/40",
-    chip: "bg-[#bae6fd] dark:bg-[#38bdf8]",
+    fill: "bg-sky-300/70 dark:bg-sky-300/55",
+    ring: "ring-sky-500/50",
+    chip: "bg-sky-300",
     label: "Ko'k",
   },
 };
@@ -280,7 +281,7 @@ export function SelectableTextSurface({
       ref={containerRef}
       className={cn(
         "relative",
-        highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/40",
+        highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/70",
         className
       )}
     >
