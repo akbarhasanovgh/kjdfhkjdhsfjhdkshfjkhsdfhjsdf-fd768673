@@ -661,21 +661,6 @@ export default function Advisor() {
                         </div>
                       )}
 
-                      {msg.role === "assistant" &&
-                        messageEnrichments[i]?.whiteboard && (
-                          <button
-                            onClick={() =>
-                              navigate(
-                                `/learning/board?topic=${encodeURIComponent(messageEnrichments[i].whiteboard!.topic)}`
-                              )
-                            }
-                            className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-card border border-border/60 hover:border-foreground/30 text-xs font-medium tracking-tight text-foreground transition-colors"
-                          >
-                            <PenSquare className="h-3.5 w-3.5" strokeWidth={2.2} />
-                            DOSKAga ochish
-                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-                          </button>
-                        )}
 
                       {/* Free-tier upgrade nudge under first assistant turn */}
                       {msg.role === "assistant" &&
@@ -705,27 +690,6 @@ export default function Advisor() {
                           </Link>
                         )}
 
-                      {/* Save action for long assistant responses */}
-                      {msg.role === "assistant" && user && msg.content.length > 200 && (
-                        <div className="mt-2 flex justify-end">
-                          {savedMessages.has(i) ? (
-                            <div className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-secondary text-foreground font-medium">
-                              <Bookmark className="h-3 w-3 fill-current" strokeWidth={2.2} />
-                              Saqlandi
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => handleSaveRoadmap(msg.content, i)}
-                              disabled={createNotebook.isPending}
-                              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-card border border-border/60 hover:border-foreground/30 font-medium tracking-tight text-foreground transition-colors disabled:opacity-50"
-                            >
-                              {!isPremium && <Lock className="h-3 w-3" strokeWidth={2.4} />}
-                              <Bookmark className="h-3 w-3" strokeWidth={2.2} />
-                              {isPremium ? "Saqlash" : "Premium"}
-                            </button>
-                          )}
-                        </div>
-                      )}
                     </div>
                   </div>
                 ))}
