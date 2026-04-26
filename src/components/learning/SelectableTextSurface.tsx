@@ -92,7 +92,6 @@ export function SelectableTextSurface({
     setSelectedWord("");
     setVocabVisible(false);
     setSaved(false);
-    setHlToolbar((s) => ({ ...s, visible: false }));
     setRemovePopup(null);
     pendingRangeRef.current = null;
   }, [resetKey]);
