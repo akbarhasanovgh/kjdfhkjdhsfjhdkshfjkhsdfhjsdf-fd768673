@@ -111,7 +111,7 @@ export function AppSidebar() {
               "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
               "transition-all duration-200 ease-out",
               active
-                ? "bg-accent/10 text-accent shadow-[0_2px_8px_-2px_hsl(var(--accent)/0.25),0_0_0_1px_hsl(var(--accent)/0.15)]"
+                ? "bg-foreground text-background shadow-[0_2px_12px_-4px_hsl(var(--foreground)/0.22),0_0_0_1px_hsl(var(--foreground)/0.08)]"
                 : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
             )}
           >
@@ -120,13 +120,12 @@ export function AppSidebar() {
               className={cn(
                 "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
                 "transition-all duration-200",
-                tone.bg,
-                active && "ring-1 ring-inset",
-                active && tone.ring
+                active ? "bg-background/80" : tone.bg,
+                active && "ring-1 ring-inset ring-background/30"
               )}
             >
               <item.icon
-                className={cn("h-[18px] w-[18px]", tone.icon)}
+                className={cn("h-[18px] w-[18px]", active ? "text-foreground" : tone.icon)}
                 strokeWidth={2.2}
               />
             </div>
