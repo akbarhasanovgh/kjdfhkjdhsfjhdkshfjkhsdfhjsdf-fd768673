@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
-import { BookPlus, Loader2, Check, Trash2 } from "lucide-react";
+import { BookPlus, Loader2, Check, Trash2, Highlighter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
@@ -35,24 +35,35 @@ interface SelectableTextSurfaceProps {
   disableVocab?: boolean;
 }
 
-const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string }> = {
+// Real-marker tones: muted, paper-like, low-contrast so underlying text stays comfortably readable.
+const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string; chip: string; label: string }> = {
   yellow: {
-    fill: "bg-yellow-300/55 dark:bg-yellow-400/35",
-    ring: "ring-yellow-500/50",
+    fill: "bg-[#fde68a]/45 dark:bg-[#facc15]/25",
+    ring: "ring-yellow-500/40",
+    chip: "bg-[#fde68a] dark:bg-[#facc15]",
+    label: "Sariq",
   },
   pink: {
-    fill: "bg-pink-300/55 dark:bg-pink-400/35",
-    ring: "ring-pink-500/50",
+    fill: "bg-[#fbcfe8]/50 dark:bg-[#f472b6]/25",
+    ring: "ring-pink-500/40",
+    chip: "bg-[#fbcfe8] dark:bg-[#f472b6]",
+    label: "Pushti",
   },
   green: {
-    fill: "bg-emerald-300/55 dark:bg-emerald-400/35",
-    ring: "ring-emerald-500/50",
+    fill: "bg-[#bbf7d0]/50 dark:bg-[#4ade80]/25",
+    ring: "ring-emerald-500/40",
+    chip: "bg-[#bbf7d0] dark:bg-[#4ade80]",
+    label: "Yashil",
   },
   blue: {
-    fill: "bg-sky-300/55 dark:bg-sky-400/35",
-    ring: "ring-sky-500/50",
+    fill: "bg-[#bae6fd]/55 dark:bg-[#38bdf8]/25",
+    ring: "ring-sky-500/40",
+    chip: "bg-[#bae6fd] dark:bg-[#38bdf8]",
+    label: "Ko'k",
   },
 };
+
+const PALETTE: HighlightColor[] = ["yellow", "pink", "green", "blue"];
 
 export function SelectableTextSurface({
   children,
@@ -66,13 +77,11 @@ export function SelectableTextSurface({
 }: SelectableTextSurfaceProps) {
   const [highlights, setHighlights] = useState<HighlightItem[]>([]);
 
-  // (Color picker removed — highlights are auto-applied in yellow on selection.)
-  const pendingRangeRef = useRef<{ rects: HighlightRect[]; text: string } | null>(null);
+  // Floating toolbar anchored to a highlight (just-created OR existing on click).
+  // Carries the highlight id so color picker + delete operate on a real item.
+  const [toolbar, setToolbar] = useState<{ id: string; x: number; y: number; word: string | null } | null>(null);
 
-  // Click-on-existing-highlight remove popup
-  const [removePopup, setRemovePopup] = useState<{ id: string; x: number; y: number } | null>(null);
-
-  // Vocabulary save popup (existing behaviour)
+  // Vocabulary save popup state (also lives inside the toolbar, but kept separate for non-highlight mode)
   const [selectedWord, setSelectedWord] = useState("");
   const [vocabPos, setVocabPos] = useState({ x: 0, y: 0 });
   const [vocabVisible, setVocabVisible] = useState(false);
@@ -82,7 +91,6 @@ export function SelectableTextSurface({
   const containerRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
-  const removeRef = useRef<HTMLDivElement>(null);
 
   const { user } = useAuth();
   const saveWord = useSaveVocabWord();
@@ -92,8 +100,7 @@ export function SelectableTextSurface({
     setSelectedWord("");
     setVocabVisible(false);
     setSaved(false);
-    setRemovePopup(null);
-    pendingRangeRef.current = null;
+    setToolbar(null);
   }, [resetKey]);
 
   const buildHighlightRects = useCallback((range: Range, container: HTMLDivElement) => {
@@ -107,25 +114,6 @@ export function SelectableTextSurface({
         height: rect.height,
       }));
   }, []);
-
-  const commitHighlight = useCallback(
-    (color: HighlightColor) => {
-      const pending = pendingRangeRef.current;
-      if (!pending || pending.rects.length === 0) return;
-      setHighlights((prev) => [
-        ...prev,
-        {
-          id: `hl-${Date.now()}-${prev.length}`,
-          rects: pending.rects,
-          color,
-          text: pending.text,
-        },
-      ]);
-      pendingRangeRef.current = null;
-      window.getSelection()?.removeAllRanges();
-    },
-    []
-  );
 
   const handleMouseUp = useCallback(() => {
     const container = containerRef.current;
@@ -146,18 +134,32 @@ export function SelectableTextSurface({
     const containerRect = container.getBoundingClientRect();
     const selectionRect = range.getBoundingClientRect();
     const rects = buildHighlightRects(range, container);
+    if (rects.length === 0) return;
+
+    const isWord = /^[a-zA-Z'-]{2,30}$/.test(selectedText);
 
     if (highlightEnabled) {
-      // Auto-apply yellow highlight immediately on selection (CollegeBoard-style).
-      pendingRangeRef.current = { rects, text: selectedText };
-      commitHighlight("yellow");
-      setRemovePopup(null);
+      // Apply yellow immediately (paper-marker behaviour). Keep toolbar pinned to it
+      // so the user can recolor, save to vocab, or delete — all from one place.
+      const id = `hl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setHighlights((prev) => [
+        ...prev,
+        { id, rects, color: "yellow", text: selectedText },
+      ]);
+      setToolbar({
+        id,
+        x: selectionRect.left + selectionRect.width / 2 - containerRect.left,
+        y: selectionRect.top - containerRect.top - 8,
+        word: !disableVocab && isWord ? selectedText.toLowerCase() : null,
+      });
       setVocabVisible(false);
+      setSaved(false);
+      window.getSelection()?.removeAllRanges();
       return;
     }
 
-    // Vocabulary popup (only when not in highlight mode and content is alphabetic word)
-    if (!disableVocab && /^[a-zA-Z'-]{2,30}$/.test(selectedText)) {
+    // Highlight mode OFF → vocab-only popup for single words
+    if (!disableVocab && isWord) {
       setSelectedWord(selectedText.toLowerCase());
       setVocabPos({
         x: selectionRect.left + selectionRect.width / 2 - containerRect.left,
@@ -169,16 +171,14 @@ export function SelectableTextSurface({
       setVocabVisible(false);
       setSelectedWord("");
     }
-  }, [buildHighlightRects, highlightEnabled, disableVocab, commitHighlight]);
+  }, [buildHighlightRects, highlightEnabled, disableVocab]);
 
   const handleDocMouseDown = useCallback((event: MouseEvent) => {
     const target = event.target as Node;
     if (toolbarRef.current?.contains(target)) return;
     if (popupRef.current?.contains(target)) return;
-    if (removeRef.current?.contains(target)) return;
     setVocabVisible(false);
-    setRemovePopup(null);
-    pendingRangeRef.current = null;
+    setToolbar(null);
   }, []);
 
   useEffect(() => {
@@ -194,20 +194,53 @@ export function SelectableTextSurface({
     };
   }, [handleDocMouseDown, handleMouseUp]);
 
-  // Re-compute highlight rects on resize so they stay aligned with the underlying text.
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const onResize = () => {
-      // Simplest robust approach: clear existing positional highlights since text reflows.
-      // Keep them but recompute would require persisting Ranges, which we don't.
-      // For UX, we leave them; they may drift slightly on resize but remain visible.
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  const recolor = (color: HighlightColor) => {
+    if (!toolbar) return;
+    setHighlights((prev) =>
+      prev.map((h) => (h.id === toolbar.id ? { ...h, color } : h))
+    );
+  };
 
-  const handleSave = async () => {
+  const removeCurrent = () => {
+    if (!toolbar) return;
+    setHighlights((prev) => prev.filter((h) => h.id !== toolbar.id));
+    setToolbar(null);
+  };
+
+  const saveWordFromToolbar = async () => {
+    if (!toolbar?.word) return;
+    if (!user) {
+      toast.error("Avval tizimga kiring");
+      return;
+    }
+    setSaving(true);
+    try {
+      const word = toolbar.word;
+      const [dictResult, uzbekTranslation] = await Promise.all([
+        lookupWord(word),
+        translateToUzbek(word),
+      ]);
+      await saveWord.mutateAsync({
+        word,
+        definition: dictResult?.definition || undefined,
+        uzbek_translation: uzbekTranslation || undefined,
+        example_sentence: dictResult?.example || undefined,
+        part_of_speech: dictResult?.part_of_speech || undefined,
+        pronunciation: dictResult?.pronunciation || undefined,
+        audio_url: dictResult?.audio_url || undefined,
+        source,
+        source_context: sourceContext,
+        exam_type: examType || "sat",
+      });
+      setSaved(true);
+    } catch {
+      // silent
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveStandalone = async () => {
     if (!selectedWord) return;
     if (!user) {
       toast.error("Avval tizimga kiring");
@@ -240,12 +273,14 @@ export function SelectableTextSurface({
     }
   };
 
+  const currentHighlight = toolbar ? highlights.find((h) => h.id === toolbar.id) : null;
+
   return (
     <div
       ref={containerRef}
       className={cn(
         "relative",
-        highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/60",
+        highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/40",
         className
       )}
     >
@@ -261,10 +296,12 @@ export function SelectableTextSurface({
                 type="button"
                 aria-label="Highlightni boshqarish"
                 className={cn(
-                  "absolute rounded-[3px] transition-all pointer-events-auto",
+                  "absolute rounded-[2px] transition-all pointer-events-auto",
                   COLOR_STYLES[h.color].fill,
                   "hover:ring-2",
-                  COLOR_STYLES[h.color].ring
+                  COLOR_STYLES[h.color].ring,
+                  toolbar?.id === h.id && "ring-2",
+                  toolbar?.id === h.id && COLOR_STYLES[h.color].ring
                 )}
                 style={{
                   left: rect.left,
@@ -277,12 +314,15 @@ export function SelectableTextSurface({
                   const containerRect = containerRef.current?.getBoundingClientRect();
                   if (!containerRect) return;
                   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  setRemovePopup({
+                  const isWord = /^[a-zA-Z'-]{2,30}$/.test(h.text);
+                  setToolbar({
                     id: h.id,
                     x: r.left + r.width / 2 - containerRect.left,
                     y: r.top - containerRect.top - 6,
+                    word: !disableVocab && isWord ? h.text.toLowerCase() : null,
                   });
                   setVocabVisible(false);
+                  setSaved(false);
                 }}
               />
             ))
@@ -290,32 +330,90 @@ export function SelectableTextSurface({
         </div>
       )}
 
-      {/* Existing-highlight remove popup */}
-      {removePopup && (
+      {/* Unified floating toolbar: color picker + save-to-vocab + delete */}
+      {toolbar && currentHighlight && (
         <div
-          ref={removeRef}
+          ref={toolbarRef}
           className="absolute z-30 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
-          style={{ left: removePopup.x, top: removePopup.y }}
+          style={{ left: toolbar.x, top: toolbar.y }}
         >
-          <div className="bg-foreground text-background rounded-lg shadow-xl flex items-center p-1 border border-border/20">
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 px-2.5 text-xs gap-1.5 text-background hover:text-background hover:bg-background/20"
-              onClick={() => {
-                setHighlights((prev) => prev.filter((x) => x.id !== removePopup.id));
-                setRemovePopup(null);
-              }}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              O'chirish
-            </Button>
+          <div className="bg-foreground text-background rounded-xl shadow-2xl flex items-center gap-0.5 p-1 border border-border/20">
+            {/* Highlighter icon */}
+            <Highlighter className="h-3.5 w-3.5 mx-1.5 opacity-60" />
+
+            {/* Color picker */}
+            <div className="flex items-center gap-1 pr-1.5 mr-0.5 border-r border-background/20">
+              {PALETTE.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => recolor(c)}
+                  title={COLOR_STYLES[c].label}
+                  aria-label={COLOR_STYLES[c].label}
+                  className={cn(
+                    "h-5 w-5 rounded-full border border-background/30 transition-transform hover:scale-110",
+                    COLOR_STYLES[c].chip,
+                    currentHighlight.color === c && "ring-2 ring-background"
+                  )}
+                />
+              ))}
+            </div>
+
+            <TooltipProvider delayDuration={150}>
+              {/* Save to vocab (only if selection looks like a word) */}
+              {toolbar.word && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
+                      className={cn(
+                        "h-7 w-7 rounded-md text-background hover:text-background hover:bg-background/20",
+                        saved && "text-emerald-300 hover:text-emerald-300"
+                      )}
+                      onClick={saveWordFromToolbar}
+                      disabled={saving || saved}
+                    >
+                      {saving ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : saved ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <BookPlus className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={6}>
+                    {saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
+                  </TooltipContent>
+                </Tooltip>
+              )}
+
+              {/* Delete highlight */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label="O'chirish"
+                    className="h-7 w-7 rounded-md text-background hover:text-rose-300 hover:bg-background/20"
+                    onClick={removeCurrent}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={6}>
+                  O'chirish
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
           <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-foreground" />
         </div>
       )}
 
-      {/* Vocabulary save popup — icon-only with tooltip */}
+      {/* Vocabulary save popup (used only when highlight mode is OFF) */}
       {vocabVisible && selectedWord && (
         <div
           ref={popupRef}
@@ -331,11 +429,10 @@ export function SelectableTextSurface({
                     variant="ghost"
                     aria-label={saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
                     className={cn(
-                      "h-7 w-7 rounded-md",
-                      "text-background hover:text-background hover:bg-background/20",
+                      "h-7 w-7 rounded-md text-background hover:text-background hover:bg-background/20",
                       saved && "text-emerald-300 hover:text-emerald-300"
                     )}
-                    onClick={handleSave}
+                    onClick={handleSaveStandalone}
                     disabled={saving || saved}
                   >
                     {saving ? (
