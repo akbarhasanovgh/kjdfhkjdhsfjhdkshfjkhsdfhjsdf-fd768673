@@ -12,7 +12,8 @@ import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-const TELEGRAM_LINK = "https://t.me/akbariouz";
+const TELEGRAM_LINK = "https://t.me/edupath_support";
+const TELEGRAM_HANDLE = "@edupath_support";
 
 function useUserPromoDiscount() {
   const { user } = useAuth();
@@ -427,7 +428,7 @@ export default function PricingPage() {
                 >
                   <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" />
-                    @akbariouz ga yozish
+                    {TELEGRAM_HANDLE} ga yozish
                     <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </Button>

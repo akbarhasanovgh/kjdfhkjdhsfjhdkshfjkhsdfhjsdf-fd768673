@@ -276,7 +276,7 @@ export default function PrivacyPolicyPage() {
             <p>Ma'lumotlaringiz bilan bog'liq savollar uchun:</p>
             <div className="inline-flex items-center gap-2 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 px-4 py-3">
               <span className="text-sm font-medium">Telegram:</span>
-              <a href="https://t.me/akbariouz" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">@akbariouz</a>
+              <a href="https://t.me/edupath_support" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">@edupath_support</a>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
               Javobimizdan qoniqmasangiz, O'zbekiston Respublikasining shaxsiy ma'lumotlarni himoya qilish 
