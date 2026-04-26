@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 type Theme = "light" | "dark";
 
@@ -59,34 +59,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme, hasToggled]);
 
-  const toggleTheme = useCallback(() => {
-    const root = document.documentElement;
-
-    const apply = () => {
-      setHasToggled(true);
-      setTheme(prev => (prev === "dark" ? "light" : "dark"));
-    };
-
-    // Add transition class for smooth color crossfade fallback
-    root.classList.add("theme-transitioning");
-    window.setTimeout(() => {
-      root.classList.remove("theme-transitioning");
-    }, 380);
-
-    // Use View Transitions API where supported for a flicker-free crossfade
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-    };
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (doc.startViewTransition && !reduced) {
-      doc.startViewTransition(() => {
-        apply();
-      });
-    } else {
-      apply();
-    }
-  }, []);
+  const toggleTheme = () => {
+    setHasToggled(true);
+    setTheme(prev => (prev === "dark" ? "light" : "dark"));
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
