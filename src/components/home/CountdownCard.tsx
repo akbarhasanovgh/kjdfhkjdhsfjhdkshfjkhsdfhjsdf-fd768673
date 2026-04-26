@@ -78,7 +78,7 @@ function AddDeadlineDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="dl-kind" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tur</Label>
-            <Select value={kind} onValueChange={(v) => setKind(v as DeadlineKind)}>
+            <Select value={kind} onValueChange={(v) => { setKind(v as DeadlineKind); setExpected(""); }}>
               <SelectTrigger id="dl-kind" className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
               <SelectContent className="rounded-2xl">
                 <SelectItem value="university">Universitet ariza muddati</SelectItem>
