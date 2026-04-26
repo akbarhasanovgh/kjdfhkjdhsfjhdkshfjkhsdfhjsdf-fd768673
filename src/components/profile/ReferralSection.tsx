@@ -11,7 +11,7 @@ const MILESTONES = [
   { count: 5, label: "5 do'st", icon: "🎨", description: "\"Referralist\" maxsus avatar" },
   { count: 10, label: "10 do'st", icon: "🏅", description: "Referral Bronze badge" },
   { count: 50, label: "50 do'st", icon: "🏆", description: "Champion avatar + Gold badge" },
-  { count: 100, label: "100 do'st", icon: "👑", description: "1 oylik Premium + Platinum badge" },
+  { count: 100, label: "100 do'st", icon: "👑", description: "1 oylik Scholar + Platinum badge" },
 ];
 
 export function ReferralSection() {

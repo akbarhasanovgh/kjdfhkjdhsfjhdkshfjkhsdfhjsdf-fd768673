@@ -425,7 +425,7 @@ function ImageUploadField({ label, value, onChange, currentUploads, isPremium }:
     if (!file || !user) return;
     if (file.size > 5 * 1024 * 1024) { toast.error("Maks. 5 MB"); return; }
     if (!isPremium && currentUploads >= FREE_UPLOAD_LIMIT) {
-      toast.error(`Free rejimda maks. ${FREE_UPLOAD_LIMIT} ta yuklash. Premium oling.`);
+      toast.error(`Free rejimda maks. ${FREE_UPLOAD_LIMIT} ta yuklash. Scholar oling.`);
       return;
     }
     setUploading(true);
