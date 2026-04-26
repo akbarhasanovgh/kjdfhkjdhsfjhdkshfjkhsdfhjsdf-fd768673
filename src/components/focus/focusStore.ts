@@ -142,6 +142,20 @@ export const focusActions = {
   dismissCompletion() {
     set({ completionEvent: null });
   },
+  /** Full session teardown: stop audio, stop & reset timer to default phase.
+   *  Called when leaving a context that owned the focus tool (test runner
+   *  unmount, whiteboard unmount). */
+  endSession() {
+    stopTicking();
+    stopLofi();
+    state = {
+      ...initialState,
+      // keep user's volume / mute preferences across sessions
+      volume: state.volume,
+      muted: state.muted,
+    };
+    emit();
+  },
 
   /* ----------------------------- Audio ----------------------------- */
 
