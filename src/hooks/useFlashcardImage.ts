@@ -36,7 +36,7 @@ const MEM_CACHE = new Map<string, string | null>();
 // In-flight promise dedup: if two callers ask for the same word at the same
 // time, they share a single backend request instead of firing two.
 const INFLIGHT = new Map<string, Promise<string | null>>();
-const SS_PREFIX = "flashcard-img-v8:"; // v8: removed Wikipedia, AI-only visuals
+const SS_PREFIX = "flashcard-img-v9:"; // v9: stop caching null results
 
 // --- session cache ---------------------------------------------------------
 
@@ -227,9 +227,13 @@ export function useFlashcardImage(
     (async () => {
       const result = await fetchOnce(key, ctx);
       if (cancelled) return;
-      MEM_CACHE.set(key, result);
-      writeSessionCache(key, result);
-      if (result) prewarmImage(result);
+      // Only cache positive results — null means generation failed and we
+      // want the next mount/visit to retry instead of being stuck.
+      if (result) {
+        MEM_CACHE.set(key, result);
+        writeSessionCache(key, result);
+        prewarmImage(result);
+      }
       setUrl(result);
     })();
 
@@ -258,8 +262,10 @@ export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
     return;
   }
   void fetchOnce(key, ctx).then((result) => {
-    MEM_CACHE.set(key, result);
-    writeSessionCache(key, result);
-    if (result) prewarmImage(result);
+    if (result) {
+      MEM_CACHE.set(key, result);
+      writeSessionCache(key, result);
+      prewarmImage(result);
+    }
   });
 }

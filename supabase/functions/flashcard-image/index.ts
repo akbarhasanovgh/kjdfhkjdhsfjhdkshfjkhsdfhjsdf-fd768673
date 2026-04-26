@@ -143,35 +143,50 @@ Strict constraints:
 - Safe and appropriate for students of all ages
 - Square 1:1 composition, centered subject, suitable as a flashcard hero image`;
 
-  try {
-    const resp = await fetch(
-      "https://ai.gateway.lovable.dev/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
+  // Retry up to 3 times — Nano Banana occasionally returns text-only or
+  // hits transient rate limits. Exponential backoff between attempts.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const resp = await fetch(
+        "https://ai.gateway.lovable.dev/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "google/gemini-2.5-flash-image",
+            messages: [{ role: "user", content: prompt }],
+            modalities: ["image", "text"],
+          }),
         },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash-image", // Nano Banana
-          messages: [{ role: "user", content: prompt }],
-          modalities: ["image", "text"],
-        }),
-      },
-    );
-    if (!resp.ok) {
-      console.error("AI gen failed:", resp.status, await resp.text());
-      return null;
+      );
+      if (!resp.ok) {
+        const text = await resp.text();
+        console.error(`AI gen failed (attempt ${attempt + 1}/3):`, resp.status, text);
+        // Rate-limited or server error — wait and retry
+        if (resp.status === 429 || resp.status >= 500) {
+          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+          continue;
+        }
+        // 4xx (other than 429) — don't bother retrying
+        return null;
+      }
+      const data = await resp.json();
+      const url = data?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      if (typeof url === "string" && url.startsWith("data:image/")) {
+        return url;
+      }
+      console.warn(`AI returned no image (attempt ${attempt + 1}/3) for "${params.term}"`);
+      // No image in response — retry
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    } catch (e) {
+      console.error(`AI gen error (attempt ${attempt + 1}/3):`, e);
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
     }
-    const data = await resp.json();
-    const url = data?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    return typeof url === "string" && url.startsWith("data:image/")
-      ? url
-      : null;
-  } catch (e) {
-    console.error("AI gen error:", e);
-    return null;
   }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -307,13 +322,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Cached negative result (admin-curated only) — respect it.
-    if (cached && !cached.image_url && isAdminCurated) {
-      return new Response(
-        JSON.stringify({ url: null, source: "none", cached: true }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+    // No negative caching — if a previous attempt failed (image_url IS NULL),
+    // we always retry. Failures are usually transient (rate limit, timeout,
+    // model returning text-only). The client also dedupes via INFLIGHT map.
+
 
     // 2) Concurrency lock — prevent two parallel calls (different users
     //    opening the same word at the same moment) from both spending AI
@@ -383,17 +395,17 @@ Deno.serve(async (req) => {
         }
       }
 
-      // 4) Persist results so every other user reuses this image forever.
-      //    - Admin-curated sets: cache anything (incl. misses).
-      //    - User-added words: only cache successful AI results, so a
-      //      transient failure can be retried later.
-      if (isAdminCurated || imageUrl) {
+      // 4) Persist ONLY successful results so every other user reuses this
+      //    image forever. NEVER cache failures — they are usually transient
+      //    (Nano Banana rate limits, timeouts, or text-only responses) and
+      //    we want the next user (or the same user on retry) to try again.
+      if (imageUrl) {
         await admin.from("vocabulary_images").upsert(
           {
             word: wordLc,
             definition_fingerprint: fingerprint,
             image_url: imageUrl,
-            source: imageUrl ? source : "none",
+            source,
           },
           { onConflict: "word,definition_fingerprint" },
         );

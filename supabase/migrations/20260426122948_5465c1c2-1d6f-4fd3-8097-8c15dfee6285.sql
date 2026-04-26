@@ -1,0 +1,1 @@
+DELETE FROM public.vocabulary_images WHERE image_url IS NULL OR source = 'none';
