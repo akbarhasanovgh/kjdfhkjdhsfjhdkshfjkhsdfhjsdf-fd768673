@@ -4,7 +4,7 @@ import { useBoardStore } from '@/stores/boardStore';
 import { Plus, Trash2, Layout as LayoutIcon, Lock, Search, Sparkles, Clock, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Layout } from '@/components/Layout';
+import { SidebarLayout } from '@/components/SidebarLayout';
 import { useSEO } from '@/hooks/useSEO';
 import { useSubscription, useIncrementUsage, useCheckUsageLimit } from '@/hooks/useSubscription';
 import { useAuth } from '@/lib/auth';
@@ -84,7 +84,7 @@ export default function BoardDashboard() {
   );
 
   return (
-    <Layout>
+    <SidebarLayout>
       <div className="relative min-h-screen overflow-hidden">
         {/* Ambient background glow */}
         <div className="pointer-events-none absolute inset-0 -z-10">
@@ -223,7 +223,7 @@ export default function BoardDashboard() {
           )}
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
 
