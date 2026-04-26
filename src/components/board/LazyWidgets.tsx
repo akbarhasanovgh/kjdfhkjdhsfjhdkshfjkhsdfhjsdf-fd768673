@@ -36,6 +36,7 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'sticky-note': LazyStickyNote,
   'text': LazyTextLabel,
   'pomodoro': LazyPomodoro,
+  'focus': LazyFocus,
   'sat-test': LazySATTest,
   'pdf': LazyPdfViewer,
   'ai-tutor': LazyAITutor,
