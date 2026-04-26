@@ -76,11 +76,17 @@ const fadeIn = {
 };
 
 export default function Profile() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { profile, isLoading, updateProfile } = useProfile();
   useUserBadges();
   const { tier } = useSubscription();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/auth");
+  };
 
   useAutoAwardBadges();
 
