@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
 import { ProductDemo } from "@/components/landing/ProductDemo";
+import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
+import { getSeasonTheme } from "@/lib/season";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import {
