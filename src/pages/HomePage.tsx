@@ -487,9 +487,9 @@ function AddHabitDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md rounded-3xl border border-border/60">
         <DialogHeader>
-          <DialogTitle className="tracking-tight">Yangi odat</DialogTitle>
+          <DialogTitle className="tracking-tight text-lg font-semibold">Yangi odat</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -504,6 +504,7 @@ function AddHabitDialog({
               maxLength={80}
               autoFocus
               required
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
           <div className="space-y-1.5">
@@ -511,20 +512,28 @@ function AddHabitDialog({
               Davriylik
             </Label>
             <Select value={frequency} onValueChange={(v) => setFrequency(v as any)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 <SelectItem value="daily">Har kuni</SelectItem>
                 <SelectItem value="weekly">Har hafta</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <DialogFooter className="gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-10 px-4 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
               Bekor qilish
-            </Button>
-            <Button type="submit" disabled={create.isPending || !name.trim()}>
+            </button>
+            <button
+              type="submit"
+              disabled={create.isPending || !name.trim()}
+              className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {create.isPending ? "Saqlanmoqda…" : "Qo'shish"}
-            </Button>
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>
