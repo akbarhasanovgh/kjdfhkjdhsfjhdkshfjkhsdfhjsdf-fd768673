@@ -342,7 +342,7 @@ export default function Profile() {
                             <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Test natijalari</h3>
                             <div className="grid grid-cols-3 gap-3">
                               <div className="space-y-1.5">
-                                <Label className="text-xs">SAT <span className="text-muted-foreground/70 font-normal">(400–1600, 10 lik qadam)</span></Label>
+                                <Label className="text-xs">SAT</Label>
                                 <Input
                                   type="text"
                                   inputMode="numeric"
