@@ -217,12 +217,12 @@ export const ProductDemo = () => {
             {step === 3 && (
               <StepFrame key="scores" title="Test natijalari" subtitle="Mavjud bo'lsa kiriting — bo'sh qoldirsangiz ham bo'ladi.">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-                  <ScoreInput label="SAT" placeholder="1450" value={scores.sat}
-                    onChange={v => setScores(s => ({ ...s, sat: v }))} max={1600} />
-                  <ScoreInput label="IELTS" placeholder="7.0" value={scores.ielts}
-                    onChange={v => setScores(s => ({ ...s, ielts: v }))} step="0.5" max={9} />
-                  <ScoreInput label="TOEFL" placeholder="100" value={scores.toefl}
-                    onChange={v => setScores(s => ({ ...s, toefl: v }))} max={120} />
+                  <ScoreInput kind="sat" label="SAT" placeholder="1450" value={scores.sat}
+                    onChange={v => setScores(s => ({ ...s, sat: v }))} />
+                  <ScoreInput kind="ielts" label="IELTS" placeholder="7.0" value={scores.ielts}
+                    onChange={v => setScores(s => ({ ...s, ielts: v }))} />
+                  <ScoreInput kind="toefl" label="TOEFL" placeholder="100" value={scores.toefl}
+                    onChange={v => setScores(s => ({ ...s, toefl: v }))} />
                 </div>
                 <p className="text-xs text-muted-foreground mt-5 inline-flex items-center gap-1.5">
                   <Sparkles className="w-3 h-3 text-primary" />
