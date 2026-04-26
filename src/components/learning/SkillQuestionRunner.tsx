@@ -159,9 +159,9 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const totalQuestions = questions.length;
   const isMath = examType === "sat-math";
 
-  // Subject-specific accent (rose for math, sky for english)
+  // Subject-specific accent (orange for math to avoid red/wrong-answer confusion, sky for english)
   const accent = isMath
-    ? { text: "text-rose-500", bg: "bg-rose-500/10", ring: "ring-rose-500/20", solid: "bg-rose-500", glow: "bg-rose-500/30" }
+    ? { text: "text-orange-500", bg: "bg-orange-500/10", ring: "ring-orange-500/20", solid: "bg-orange-500", glow: "bg-orange-500/30" }
     : { text: "text-sky-500", bg: "bg-sky-500/10", ring: "ring-sky-500/20", solid: "bg-sky-500", glow: "bg-sky-500/30" };
 
   const handleSelectOption = (idx: number) => {
