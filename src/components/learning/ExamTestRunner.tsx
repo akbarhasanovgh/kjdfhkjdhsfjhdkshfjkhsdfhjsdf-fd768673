@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +46,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
   const [highlightMode, setHighlightMode] = useState(false);
-  const passageRef = useRef<HTMLDivElement>(null);
+  
   const { mutate: saveResult, isPending } = useSaveMockTestResult();
 
   const currentQuestion = questions[currentIndex];
