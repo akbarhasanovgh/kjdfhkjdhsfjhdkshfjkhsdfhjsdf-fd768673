@@ -357,7 +357,7 @@ export default function Profile() {
                                 />
                               </div>
                               <div className="space-y-1.5">
-                                <Label className="text-xs">IELTS <span className="text-muted-foreground/70 font-normal">(0–9, 0.5 qadam)</span></Label>
+                                <Label className="text-xs">IELTS</Label>
                                 <Input
                                   type="text"
                                   inputMode="decimal"
