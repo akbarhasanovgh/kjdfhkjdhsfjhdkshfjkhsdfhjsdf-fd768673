@@ -319,15 +319,21 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
   const getGridCell = (idx: number) => {
     const q = questions[idx];
+    const isCurrent = idx === currentIndex;
+    // Once a question is checked (answer revealed), show red/green permanently — even before submit.
+    if (checkedQuestions.has(idx)) {
+      const correct = answers[idx] === q.correct_answer;
+      const base = correct
+        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30"
+        : "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
+      return isCurrent ? cn(base, "ring-2 ring-offset-2 ring-offset-background") : base;
+    }
     if (testComplete) {
-      if (answers[idx] === q.correct_answer)
-        return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30";
       if (answers[idx] !== undefined)
         return "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30";
       return "bg-secondary/60 text-muted-foreground";
     }
-    if (idx === currentIndex)
-      return "bg-foreground text-background";
+    if (isCurrent) return "bg-foreground text-background";
     if (marked.has(idx))
       return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
     if (answers[idx] !== undefined)
