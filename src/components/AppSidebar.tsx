@@ -111,46 +111,104 @@ export function AppSidebar() {
           <NavLink
             to={item.url}
             className={cn(
-              "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
-              "transition-all duration-200 ease-out",
+              "group relative flex items-center gap-3 rounded-2xl pl-3 pr-2.5 py-2",
+              "transition-colors duration-300 ease-out",
               active
-                ? "bg-accent/10 text-accent"
-                : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
+                ? "text-foreground"
+                : "text-foreground/75 hover:text-foreground"
             )}
           >
-            {/* Colored icon tile — always colored, even when inactive */}
-            <div
+            {/* 1. Liquid spotlight — single shared element that morphs between items */}
+            {active && (
+              <motion.div
+                layoutId="sidebarSpotlight"
+                className={cn(
+                  "absolute inset-0 rounded-2xl -z-10",
+                  "bg-gradient-to-r to-transparent",
+                  tone.wash
+                )}
+                style={{
+                  boxShadow: `inset 0 0 0 1px rgba(${tone.rgb}, 0.18)`,
+                }}
+                transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+              />
+            )}
+
+            {/* 2. Glowing vertical light bar on the left edge — slides between items */}
+            {active && (
+              <motion.div
+                layoutId="sidebarLightbar"
+                className={cn(
+                  "absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 rounded-full",
+                  tone.bar
+                )}
+                style={{
+                  boxShadow: `0 0 12px rgba(${tone.rgb}, 0.85), 0 0 24px rgba(${tone.rgb}, 0.45)`,
+                }}
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            )}
+
+            {/* 3. Icon tile — lifts + glows when active */}
+            <motion.div
+              animate={{
+                scale: active ? 1.06 : 1,
+                y: active ? -0.5 : 0,
+              }}
+              transition={{ type: "spring", stiffness: 400, damping: 22 }}
               className={cn(
                 "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
-                "transition-all duration-200",
+                "transition-shadow duration-300",
                 tone.bg,
-                active && "ring-1 ring-inset",
-                active && tone.ring
+                active && `ring-1 ring-inset ${tone.ring} ${tone.glow}`
               )}
             >
               <item.icon
-                className={cn("h-[18px] w-[18px]", tone.icon)}
-                strokeWidth={2.2}
+                className={cn("h-[18px] w-[18px] transition-transform", tone.icon)}
+                strokeWidth={active ? 2.4 : 2.2}
               />
-            </div>
+              {/* Tiny inner highlight shimmer when active */}
+              {active && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 0.7, 0] }}
+                  transition={{ duration: 1.4, ease: "easeOut" }}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-tr from-white/0 via-white/40 to-white/0 pointer-events-none"
+                />
+              )}
+            </motion.div>
 
             {!collapsed && (
               <span
                 className={cn(
-                  "text-[14px] tracking-tight truncate",
-                  active ? "font-semibold" : "font-medium"
+                  "text-[14px] tracking-tight truncate transition-all duration-300",
+                  active ? "font-semibold translate-x-0.5" : "font-medium"
                 )}
               >
                 {item.title}
               </span>
             )}
 
+            {/* 4. Trailing chevron-glyph that pulses softly when active */}
             {active && !collapsed && (
               <motion.span
-                layoutId="sidebarActiveDot"
-                className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shrink-0"
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              />
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1, type: "spring", stiffness: 400, damping: 28 }}
+                className="ml-auto flex items-center gap-[3px] shrink-0"
+                aria-hidden
+              >
+                <motion.span
+                  animate={{ opacity: [0.3, 1, 0.3] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                  className={cn("h-1 w-1 rounded-full", tone.bar)}
+                />
+                <motion.span
+                  animate={{ opacity: [0.3, 1, 0.3] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+                  className={cn("h-1 w-1 rounded-full", tone.bar)}
+                />
+              </motion.span>
             )}
           </NavLink>
         </SidebarMenuButton>
