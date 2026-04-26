@@ -48,7 +48,7 @@ export default function PreparePage() {
   const { data: categories, isLoading } = useRootCategories();
 
   return (
-    <Layout>
+    <SidebarLayout>
       <div className="min-h-screen bg-background">
         {/* Hero with ambient glow */}
         <div className="relative overflow-hidden">
