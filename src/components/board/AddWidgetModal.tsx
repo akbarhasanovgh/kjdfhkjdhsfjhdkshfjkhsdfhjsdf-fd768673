@@ -251,7 +251,7 @@ const LONG_DESC: Partial<Record<WidgetType, string>> = {
   notes: 'Boy matn muharriri bilan eslatma yarating. Sarlavha, ro\'yxat va matn formatlash mavjud.',
   tasks: 'Tezkor to-do ro\'yxati. Bajarilgan vazifalarni belgilang va kuzatib boring.',
   pomodoro: '25-daqiqali fokus taymer. Tanaffus va sessiya hisoblagichi.',
-  focus: 'Fokus rejimi: Pomodoro taymer, binaural beat (alpha/beta/theta/delta) va lofi musiqa bir joyda.',
+  focus: 'Fokus rejimi: Pomodoro taymer va lofi musiqa bir joyda. Hech narsa qayta o\'rnatilmaydi — yashirsangiz ham musiqa va vaqt davom etadi.',
   'sticky-note': 'Rangli yopishtir-stiker. Doskaga ranglar bilan tartiblang.',
   text: 'Erkin matn yorlig\'i. Sarlavha yoki izoh yozish uchun.',
   youtube: 'YouTube video yoki playlist embed. Ko\'rilgan vaqt avtomatik saqlanadi.',
