@@ -390,7 +390,6 @@ function ScoreInput({ kind, label, value, onChange, placeholder }: {
 }) {
   const sanitize = kind === "sat" ? sanitizeSatInput : kind === "ielts" ? sanitizeIeltsInput : sanitizeToeflInput;
   const normalize = kind === "sat" ? normalizeSatScore : kind === "ielts" ? normalizeIeltsScore : normalizeToeflScore;
-  const max = kind === "sat" ? "1600" : kind === "ielts" ? "9.0" : "120";
   // Local string state lets users type intermediate values like "7." without losing focus.
   const [text, setText] = useState<string>(value !== null && value !== undefined && value !== "" ? String(value) : "");
   useEffect(() => {
@@ -398,9 +397,8 @@ function ScoreInput({ kind, label, value, onChange, placeholder }: {
   }, [value]);
   return (
     <div className="rounded-2xl border border-border/60 bg-background px-4 py-3.5">
-      <div className="flex items-baseline justify-between mb-1.5">
+      <div className="mb-1.5">
         <p className="text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">{label}</p>
-        <p className="text-[10.5px] text-muted-foreground tabular-nums">/ {max}</p>
       </div>
       <Input
         type="text"
