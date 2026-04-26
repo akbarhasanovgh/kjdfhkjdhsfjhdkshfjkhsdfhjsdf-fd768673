@@ -305,6 +305,13 @@ export function FocusToolFloating({ onClose }: { onClose: () => void }) {
     return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
   }, [collapsed]);
 
+  /* End the focus session when the overlay unmounts.
+   * Covers: user clicks X, navigates away from the test runner, or the
+   * runner is unmounted for any reason. Music stops and timer resets. */
+  useEffect(() => {
+    return () => { focusActions.endSession(); };
+  }, []);
+
   const minutes = Math.floor(s.timeLeft / 60);
   const seconds = s.timeLeft % 60;
 
