@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
-import { BookPlus, Loader2, Check, Highlighter, Trash2 } from "lucide-react";
+import { BookPlus, Loader2, Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
