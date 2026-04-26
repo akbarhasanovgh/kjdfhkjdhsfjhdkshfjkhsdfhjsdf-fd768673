@@ -270,7 +270,7 @@ function FocusInner({ compact, onCollapse, onClose, dragHandleProps }: FocusInne
       const t = setTimeout(() => pom.dismissCompletion(), 9000);
       return () => clearTimeout(t);
     }
-  }, [pom.completionEvent, playChime, pom]);
+  }, [pom.completionEvent, playChime, pom.dismissCompletion]);
 
   /* ----- Derived ----- */
   const minutes = Math.floor(pom.timeLeft / 60);
