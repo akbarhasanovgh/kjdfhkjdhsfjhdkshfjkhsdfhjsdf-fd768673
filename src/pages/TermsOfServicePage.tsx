@@ -203,7 +203,7 @@ export default function TermsOfServicePage() {
             <p>Web Embed widgeti faqat <strong>ruxsat etilgan domenlar</strong>dagi saytlarni embed qilishga ruxsat beradi (Google Docs, Canva, YouTube, Khan Academy, GeoGebra, Desmos, PhET va boshqalar). Boshqa saytlar texnik jihatdan bloklangan.</p>
 
             <h3 className="font-semibold text-foreground mt-4">6.4 Doska limiti</h3>
-            <p>Oylik doska yaratish limiti obuna rejangizga bog'liq (Free: 3, Premium: 10, Elite: 30). Limitlar har oy boshida qayta tiklanadi.</p>
+            <p>Oylik doska yaratish limiti obuna rejangizga bog'liq (Free: 3, Scholar: 10, Ivy: 30). Limitlar har oy boshida qayta tiklanadi.</p>
           </Section>
 
           <Section num="7" title="Foydalanuvchi kontenti va intellektual mulk">
