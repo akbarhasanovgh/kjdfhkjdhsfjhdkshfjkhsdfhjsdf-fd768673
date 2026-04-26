@@ -32,7 +32,7 @@ const WIDGETS: WidgetEntry[] = [
   { type: 'notes', icon: FileText, title: 'Eslatma', desc: 'Yozib boring', tone: 'sky', group: 'Asosiy' },
   { type: 'tasks', icon: CheckSquare, title: 'Vazifalar', desc: 'To-do ro\'yxat', tone: 'emerald', group: 'Asosiy' },
   { type: 'pomodoro', icon: Timer, title: 'Pomodoro', desc: 'Fokus taymer', tone: 'rose', group: 'Asosiy' },
-  { type: 'focus', icon: Brain, title: 'Fokus rejimi', desc: 'Pomodoro + binaural & lofi', tone: 'violet', group: 'Asosiy' },
+  { type: 'focus', icon: Brain, title: 'Fokus rejimi', desc: 'Pomodoro + lofi musiqa', tone: 'violet', group: 'Asosiy' },
   { type: 'sticky-note', icon: StickyNote, title: 'Stiker', desc: 'Rangli yozuvlar', tone: 'amber', group: 'Asosiy' },
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i', tone: 'indigo', group: 'Asosiy' },
 
@@ -251,7 +251,7 @@ const LONG_DESC: Partial<Record<WidgetType, string>> = {
   notes: 'Boy matn muharriri bilan eslatma yarating. Sarlavha, ro\'yxat va matn formatlash mavjud.',
   tasks: 'Tezkor to-do ro\'yxati. Bajarilgan vazifalarni belgilang va kuzatib boring.',
   pomodoro: '25-daqiqali fokus taymer. Tanaffus va sessiya hisoblagichi.',
-  focus: 'Fokus rejimi: Pomodoro taymer, binaural beat (alpha/beta/theta/delta) va lofi musiqa bir joyda.',
+  focus: 'Fokus rejimi: Pomodoro taymer va lofi musiqa bir joyda. Hech narsa qayta o\'rnatilmaydi — yashirsangiz ham musiqa va vaqt davom etadi.',
   'sticky-note': 'Rangli yopishtir-stiker. Doskaga ranglar bilan tartiblang.',
   text: 'Erkin matn yorlig\'i. Sarlavha yoki izoh yozish uchun.',
   youtube: 'YouTube video yoki playlist embed. Ko\'rilgan vaqt avtomatik saqlanadi.',
