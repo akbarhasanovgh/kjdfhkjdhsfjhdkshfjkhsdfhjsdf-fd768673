@@ -206,7 +206,7 @@ export default function MockTestsPage() {
               <div
                 className={cn(
                   "absolute inset-0 rounded-full blur-2xl opacity-50",
-                  cbTest === "math" ? "bg-rose-500/30" : "bg-sky-500/30"
+                  cbTest === "math" ? "bg-orange-500/30" : "bg-sky-500/30"
                 )}
               />
               <div className="relative w-full h-full rounded-2xl bg-card border border-border/60 flex items-center justify-center">
