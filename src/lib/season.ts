@@ -24,6 +24,10 @@ export interface SeasonTheme {
   wash: { from: string; via: string; to: string };
   /** Color of the two oversized blurred orbs in the hero */
   orbs: { left: string; right: string };
+  /** A quiet horizon layer that gives each season its own room tone */
+  horizon: string;
+  /** Fine-grain atmospheric texture for the season template */
+  texture: string;
   /** Particle layer config */
   particles: {
     kind: ParticleKind;
@@ -40,18 +44,20 @@ export const SEASON_THEMES: Record<Season, SeasonTheme> = {
     latin: "Winter",
     whisper: "Tinch va aniq.",
     wash: {
-      from: "rgba(186, 230, 253, 0.18)", // ice sky
-      via: "rgba(165, 180, 252, 0.10)", // frost violet
-      to: "rgba(241, 245, 249, 0.0)",
+      from: "hsl(199 95% 86% / 0.20)", // polar air
+      via: "hsl(226 83% 82% / 0.11)", // glass-blue frost
+      to: "hsl(210 40% 96% / 0)",
     },
     orbs: {
-      left: "rgba(186, 230, 253, 0.35)",
-      right: "rgba(199, 210, 254, 0.30)",
+      left: "hsl(198 93% 80% / 0.34)",
+      right: "hsl(230 91% 84% / 0.28)",
     },
+    horizon: "linear-gradient(180deg, hsl(210 40% 98% / 0) 0%, hsl(199 95% 86% / 0.10) 58%, hsl(222 47% 11% / 0.02) 100%)",
+    texture: "linear-gradient(115deg, hsl(210 40% 98% / 0.09) 0 1px, transparent 1px 34px)",
     particles: {
       kind: "snow",
-      density: 70,
-      color: "rgba(255, 255, 255, 0.85)",
+      density: 82,
+      color: "hsl(0 0% 100% / 0.86)",
       speed: 0.35,
     },
   },
@@ -61,18 +67,20 @@ export const SEASON_THEMES: Record<Season, SeasonTheme> = {
     latin: "Spring",
     whisper: "Yangi boshlanishlar.",
     wash: {
-      from: "rgba(252, 207, 232, 0.22)", // cherry blossom
-      via: "rgba(187, 247, 208, 0.12)", // fresh green
-      to: "rgba(254, 249, 195, 0.0)",
+      from: "hsl(329 86% 86% / 0.20)", // blossom
+      via: "hsl(141 79% 85% / 0.12)", // new leaf
+      to: "hsl(55 97% 88% / 0)",
     },
     orbs: {
-      left: "rgba(251, 207, 232, 0.40)",
-      right: "rgba(187, 247, 208, 0.32)",
+      left: "hsl(327 87% 85% / 0.36)",
+      right: "hsl(142 76% 80% / 0.30)",
     },
+    horizon: "linear-gradient(180deg, hsl(55 97% 88% / 0) 0%, hsl(142 76% 80% / 0.08) 62%, hsl(327 87% 85% / 0.04) 100%)",
+    texture: "radial-gradient(circle at 25% 35%, hsl(327 87% 85% / 0.16) 0 1.5px, transparent 2px 42px)",
     particles: {
       kind: "petal",
-      density: 40,
-      color: "rgba(251, 182, 206, 0.85)",
+      density: 46,
+      color: "hsl(335 85% 78% / 0.84)",
       speed: 0.45,
     },
   },
@@ -82,18 +90,20 @@ export const SEASON_THEMES: Record<Season, SeasonTheme> = {
     latin: "Summer",
     whisper: "To'liq nur.",
     wash: {
-      from: "rgba(254, 215, 170, 0.22)", // warm peach
-      via: "rgba(254, 240, 138, 0.14)", // sunlight
-      to: "rgba(186, 230, 253, 0.0)",
+      from: "hsl(35 98% 78% / 0.20)", // golden peach
+      via: "hsl(52 98% 72% / 0.14)", // clean sun
+      to: "hsl(199 95% 86% / 0)",
     },
     orbs: {
-      left: "rgba(254, 215, 170, 0.45)",
-      right: "rgba(253, 224, 71, 0.30)",
+      left: "hsl(31 97% 72% / 0.38)",
+      right: "hsl(50 98% 64% / 0.30)",
     },
+    horizon: "linear-gradient(180deg, hsl(199 95% 86% / 0.02) 0%, hsl(50 98% 64% / 0.09) 50%, hsl(31 97% 72% / 0.05) 100%)",
+    texture: "linear-gradient(100deg, transparent 0 46%, hsl(50 98% 64% / 0.12) 48% 49%, transparent 51% 100%)",
     particles: {
       kind: "sunray",
-      density: 26,
-      color: "rgba(253, 224, 71, 0.55)",
+      density: 30,
+      color: "hsl(50 98% 64% / 0.52)",
       speed: 0.18,
     },
   },
@@ -103,18 +113,20 @@ export const SEASON_THEMES: Record<Season, SeasonTheme> = {
     latin: "Autumn",
     whisper: "Iliq va o'ychan.",
     wash: {
-      from: "rgba(253, 186, 116, 0.22)", // amber
-      via: "rgba(251, 146, 60, 0.12)", // burnt orange
-      to: "rgba(120, 53, 15, 0.0)",
+      from: "hsl(31 97% 72% / 0.22)", // amber window light
+      via: "hsl(24 95% 58% / 0.12)", // burnt orange
+      to: "hsl(28 73% 26% / 0)",
     },
     orbs: {
-      left: "rgba(251, 146, 60, 0.40)",
-      right: "rgba(217, 119, 6, 0.32)",
+      left: "hsl(24 95% 58% / 0.36)",
+      right: "hsl(35 92% 45% / 0.30)",
     },
+    horizon: "linear-gradient(180deg, hsl(28 73% 26% / 0) 0%, hsl(35 92% 45% / 0.08) 54%, hsl(18 81% 30% / 0.06) 100%)",
+    texture: "radial-gradient(ellipse at 50% 100%, hsl(35 92% 45% / 0.13) 0 2px, transparent 3px 46px)",
     particles: {
       kind: "leaf",
-      density: 36,
-      color: "rgba(234, 88, 12, 0.85)",
+      density: 44,
+      color: "hsl(20 91% 48% / 0.84)",
       speed: 0.5,
     },
   },
@@ -130,4 +142,8 @@ export function detectSeason(date: Date = new Date()): Season {
 
 export function getSeasonTheme(date: Date = new Date()): SeasonTheme {
   return SEASON_THEMES[detectSeason(date)];
+}
+
+export function getSeasonThemeBySeason(season: Season): SeasonTheme {
+  return SEASON_THEMES[season];
 }
