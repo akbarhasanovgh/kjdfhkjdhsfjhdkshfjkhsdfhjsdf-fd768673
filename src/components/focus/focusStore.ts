@@ -67,6 +67,7 @@ export interface FocusState {
   lofiLoading: boolean;
   lofiError: boolean;
   lofiPlaying: boolean;
+  binauralPreset: BinauralPreset;
 }
 
 const initialState: FocusState = {
@@ -82,6 +83,7 @@ const initialState: FocusState = {
   lofiLoading: false,
   lofiError: false,
   lofiPlaying: false,
+  binauralPreset: "gamma",
 };
 
 let state: FocusState = { ...initialState };
