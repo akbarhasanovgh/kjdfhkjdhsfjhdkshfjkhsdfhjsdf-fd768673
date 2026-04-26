@@ -15,8 +15,10 @@ import {
   RotateCcw,
   BookOpen,
   Highlighter,
+  Brain,
 } from "lucide-react";
 import { SelectableTextSurface } from "./SelectableTextSurface";
+import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
