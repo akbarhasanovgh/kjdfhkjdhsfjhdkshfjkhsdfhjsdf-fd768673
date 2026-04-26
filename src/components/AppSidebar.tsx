@@ -108,26 +108,18 @@ export function AppSidebar() {
           <NavLink
             to={item.url}
             className={cn(
-              "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors duration-300",
+              "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
+              "transition-all duration-200 ease-out",
               active
-                ? "text-foreground"
-                : "text-foreground/70 hover:text-foreground"
+                ? "bg-accent/10 text-accent"
+                : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
             )}
           >
-            {/* White active surface — glides between items via shared layout */}
-            {active && (
-              <motion.span
-                layoutId="sidebarActiveSurface"
-                className="absolute inset-0 rounded-2xl -z-10 bg-white ring-1 ring-inset ring-black/5 shadow-[0_1px_2px_hsl(0_0%_0%/0.06),0_8px_20px_-12px_hsl(0_0%_0%/0.25)]"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
-
             {/* Colored icon tile — always colored, even when inactive */}
             <div
               className={cn(
                 "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
-                "transition-all duration-300",
+                "transition-all duration-200",
                 tone.bg,
                 active && "ring-1 ring-inset",
                 active && tone.ring
@@ -142,12 +134,20 @@ export function AppSidebar() {
             {!collapsed && (
               <span
                 className={cn(
-                  "text-[14px] tracking-tight truncate transition-colors",
-                  active ? "font-semibold text-neutral-900" : "font-medium"
+                  "text-[14px] tracking-tight truncate",
+                  active ? "font-semibold" : "font-medium"
                 )}
               >
                 {item.title}
               </span>
+            )}
+
+            {active && !collapsed && (
+              <motion.span
+                layoutId="sidebarActiveDot"
+                className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shrink-0"
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              />
             )}
           </NavLink>
         </SidebarMenuButton>
