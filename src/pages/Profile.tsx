@@ -11,6 +11,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
+} from "@/components/ui/alert-dialog";
 import { useState, useEffect } from "react";
 import {
   Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
@@ -370,16 +374,36 @@ export default function Profile() {
                     </SheetContent>
                   </Sheet>
 
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={handleSignOut}
-                      title="Chiqish"
-                      aria-label="Chiqish"
-                      className="rounded-full h-9 w-9 border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          title="Chiqish"
+                          aria-label="Chiqish"
+                          className="rounded-full h-9 w-9 border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Hisobdan chiqasizmi?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Siz hisobingizdan chiqmoqchisiz. Davom etishni xohlaysizmi?
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={handleSignOut}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Chiqish
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
 
