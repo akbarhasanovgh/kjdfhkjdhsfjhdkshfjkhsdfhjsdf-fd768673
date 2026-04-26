@@ -113,8 +113,8 @@ function TodoList({ t }: { t: (key: string) => string }) {
         </Select>
         <Button
           onClick={handleAdd}
-          disabled={createTodo.isPending}
-          className="h-11 rounded-2xl px-5 gap-1.5 bg-foreground text-background hover:bg-foreground/90 text-sm font-medium"
+          disabled={createTodo.isPending || !newTodo.trim()}
+          className="h-11 rounded-2xl px-5 gap-1.5 bg-foreground text-background hover:bg-foreground/90 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="h-4 w-4" /> Qo'shish
         </Button>
