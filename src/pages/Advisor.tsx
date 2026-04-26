@@ -584,7 +584,7 @@ export default function Advisor() {
                                 To'liq yo'l xaritasini oching
                               </div>
                               <div className="text-xs text-muted-foreground leading-snug mt-0.5">
-                                Premium — batafsil oy-oylik reja. Elite — eng aniq, ekspert maslahat.
+                                Scholar — batafsil oy-oylik reja. Ivy — eng aniq, ekspert maslahat.
                               </div>
                             </div>
                             <ArrowUpRight
