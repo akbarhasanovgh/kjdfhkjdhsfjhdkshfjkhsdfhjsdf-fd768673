@@ -155,7 +155,7 @@ export default function Advisor() {
   const location = useLocation();
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
-  const [savedMessages, setSavedMessages] = useState<Set<number>>(new Set());
+  
   const [topicImages, setTopicImages] = useState<{
     name: string;
     type: "university" | "scholarship" | "activity";
@@ -197,7 +197,7 @@ export default function Advisor() {
   // Wikipedia reader (no AI cost) regardless of `/wiki` prefix.
   const [wikiMode, setWikiMode] = useState(false);
 
-  const createNotebook = useCreateNotebook();
+  
   const limits = getLimits();
 
   // Fetch related images via edge function (universities, scholarships, activities)
@@ -372,35 +372,6 @@ export default function Advisor() {
     setInput("");
     // Fire enrichment in parallel — never blocks the chat
     enrichQuestion(raw, assistantIndex);
-  };
-
-  const handleSaveRoadmap = (content: string, messageIndex: number) => {
-    if (!isPremium) {
-      toast.error("Roadmaplarni saqlash Premium xususiyati. Saqlash uchun obunani yangilang!");
-      return;
-    }
-
-    const universityName = extractUniversityName(content);
-    const title = universityName ? `${universityName} Roadmap` : `Roadmap - ${new Date().toLocaleDateString()}`;
-    const htmlContent = convertToNotebookHTML(content);
-
-    createNotebook.mutate(
-      { title, content: htmlContent, folder: "Saved" },
-      {
-        onSuccess: () => {
-          setSavedMessages(prev => new Set(prev).add(messageIndex));
-          toast.success(
-            <div className="flex flex-col gap-1">
-              <span>Roadmap saqlandi!</span>
-              <button onClick={() => navigate('/learning/notebook')} className="text-xs underline text-left">
-                Inshoda ko'rish →
-              </button>
-            </div>
-          );
-        },
-        onError: () => toast.error("Roadmapni saqlashda xatolik. Qayta urinib ko'ring."),
-      }
-    );
   };
 
   const isEmpty = messages.length === 0;
