@@ -271,7 +271,7 @@ After providing the roadmap, you MUST end your response by expressing genuine ex
                     <SelectValue placeholder={t("universities.allCountries")} />
                   </SelectTrigger>
                   <SelectContent className="z-50 bg-popover max-h-[50vh]">
-                    <SelectItem value="all">{t("universities.allCountries")}</SelectItem>
+                    <SelectItem value="all">{t("universities.allCountriesOption")}</SelectItem>
                     {countries.filter(Boolean).map((c) =>
                     <SelectItem key={c} value={c}>{c}</SelectItem>
                     )}
