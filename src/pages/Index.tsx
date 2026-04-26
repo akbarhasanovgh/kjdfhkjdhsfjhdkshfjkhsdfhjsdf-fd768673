@@ -41,6 +41,7 @@ export default function Index() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
+  const season = getSeasonTheme();
 
   const features = [
     {
