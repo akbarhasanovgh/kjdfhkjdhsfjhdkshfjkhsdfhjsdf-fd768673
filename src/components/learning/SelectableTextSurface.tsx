@@ -65,14 +65,8 @@ export function SelectableTextSurface({
   disableVocab = false,
 }: SelectableTextSurfaceProps) {
   const [highlights, setHighlights] = useState<HighlightItem[]>([]);
-  const [activeColor, setActiveColor] = useState<HighlightColor>("yellow");
 
-  // Selection-driven floating toolbar (highlight actions)
-  const [hlToolbar, setHlToolbar] = useState<{ x: number; y: number; visible: boolean }>({
-    x: 0,
-    y: 0,
-    visible: false,
-  });
+  // (Color picker removed — highlights are auto-applied in yellow on selection.)
   const pendingRangeRef = useRef<{ rects: HighlightRect[]; text: string } | null>(null);
 
   // Click-on-existing-highlight remove popup
