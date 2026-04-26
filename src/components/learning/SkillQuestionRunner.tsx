@@ -25,7 +25,7 @@ import { DesmosCalculator } from "./DesmosCalculator";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
-import { useSATAttempts, useSaveSATAttempt } from "@/hooks/useSATAttempts";
+import { useSATAttempts, useSaveSATAttempt, useToggleSATMark } from "@/hooks/useSATAttempts";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
