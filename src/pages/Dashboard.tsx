@@ -92,7 +92,7 @@ export default function Dashboard() {
     );
     if (tier === "premium") return (
       <Badge className="bg-blue-brand text-white font-bold uppercase border-2 border-foreground">
-        <Crown className="w-3 h-3 mr-1" /> Premium
+        <Crown className="w-3 h-3 mr-1" /> Scholar
       </Badge>
     );
     return (
