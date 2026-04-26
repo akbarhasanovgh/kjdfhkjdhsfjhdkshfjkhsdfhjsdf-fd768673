@@ -148,6 +148,10 @@ export default function Advisor() {
   const { user } = useAuth();
   const { canPerformAction, getLimits, isPremium, tier } = useSubscription();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // Whether the transcript should auto-follow new content. Flips off when
+  // the user scrolls up; flips back on when they scroll near the bottom.
+  const stickToBottomRef = useRef(true);
   const location = useLocation();
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
@@ -283,9 +287,43 @@ export default function Advisor() {
     }
   }, [location.state, sendMessage, isLoading, messages.length]);
 
+  // Track manual scroll: detach autoscroll when the user moves away from
+  // the bottom; re-attach when they return within ~80px of the bottom.
   useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+      stickToBottomRef.current = distanceFromBottom < 80;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Smoothly follow the latest content during streaming, but only when the
+  // user is stuck-to-bottom — never fight a manual scroll. We watch both
+  // `messages` (turn changes) and `isLoading` so the rAF loop keeps ticking
+  // while words are being revealed token-by-token.
+  useEffect(() => {
+    let raf = 0;
+    let lastHeight = 0;
+    const tick = () => {
+      const el = scrollContainerRef.current;
+      if (el && stickToBottomRef.current && el.scrollHeight !== lastHeight) {
+        lastHeight = el.scrollHeight;
+        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [messages.length, isLoading]);
+
+  // Snap to bottom whenever a new turn starts, regardless of prior state.
+  useEffect(() => {
+    stickToBottomRef.current = true;
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages.length]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
