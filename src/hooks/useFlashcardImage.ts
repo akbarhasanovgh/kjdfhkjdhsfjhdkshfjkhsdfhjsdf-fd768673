@@ -36,7 +36,7 @@ const MEM_CACHE = new Map<string, string | null>();
 // In-flight promise dedup: if two callers ask for the same word at the same
 // time, they share a single backend request instead of firing two.
 const INFLIGHT = new Map<string, Promise<string | null>>();
-const SS_PREFIX = "flashcard-img-v8:"; // v8: removed Wikipedia, AI-only visuals
+const SS_PREFIX = "flashcard-img-v9:"; // v9: stop caching null results
 
 // --- session cache ---------------------------------------------------------
 
