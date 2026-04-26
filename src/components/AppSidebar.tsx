@@ -52,15 +52,18 @@ type NavItem = {
 type ToneKey = "cyan" | "orange" | "purple" | "green" | "indigo" | "pink" | "amber" | "rose";
 
 /* Per-tone styles. Soft tinted bg + saturated icon. Works in light & dark. */
-const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
-  cyan:    { bg: "bg-sky-500/10",    icon: "text-sky-500",    ring: "ring-sky-500/20" },
-  orange:  { bg: "bg-orange-500/10", icon: "text-orange-500", ring: "ring-orange-500/20" },
-  purple:  { bg: "bg-violet-500/10", icon: "text-violet-500", ring: "ring-violet-500/20" },
-  green:   { bg: "bg-emerald-500/10",icon: "text-emerald-500",ring: "ring-emerald-500/20" },
-  indigo:  { bg: "bg-indigo-500/10", icon: "text-indigo-500", ring: "ring-indigo-500/20" },
-  pink:    { bg: "bg-pink-500/10",   icon: "text-pink-500",   ring: "ring-pink-500/20" },
-  amber:   { bg: "bg-amber-500/10",  icon: "text-amber-500",  ring: "ring-amber-500/20" },
-  rose:    { bg: "bg-rose-500/10",   icon: "text-rose-500",   ring: "ring-rose-500/20" },
+const TONE: Record<ToneKey, {
+  bg: string; icon: string; ring: string;
+  glow: string; bar: string; wash: string; rgb: string;
+}> = {
+  cyan:    { bg: "bg-sky-500/10",     icon: "text-sky-500",     ring: "ring-sky-500/30",     glow: "shadow-[0_0_20px_-2px_rgba(14,165,233,0.55)]",  bar: "bg-sky-500",     wash: "from-sky-500/15",     rgb: "14,165,233" },
+  orange:  { bg: "bg-orange-500/10",  icon: "text-orange-500",  ring: "ring-orange-500/30",  glow: "shadow-[0_0_20px_-2px_rgba(249,115,22,0.55)]",  bar: "bg-orange-500",  wash: "from-orange-500/15",  rgb: "249,115,22" },
+  purple:  { bg: "bg-violet-500/10",  icon: "text-violet-500",  ring: "ring-violet-500/30",  glow: "shadow-[0_0_20px_-2px_rgba(139,92,246,0.55)]",  bar: "bg-violet-500",  wash: "from-violet-500/15",  rgb: "139,92,246" },
+  green:   { bg: "bg-emerald-500/10", icon: "text-emerald-500", ring: "ring-emerald-500/30", glow: "shadow-[0_0_20px_-2px_rgba(16,185,129,0.55)]",  bar: "bg-emerald-500", wash: "from-emerald-500/15", rgb: "16,185,129" },
+  indigo:  { bg: "bg-indigo-500/10",  icon: "text-indigo-500",  ring: "ring-indigo-500/30",  glow: "shadow-[0_0_20px_-2px_rgba(99,102,241,0.55)]",  bar: "bg-indigo-500",  wash: "from-indigo-500/15",  rgb: "99,102,241" },
+  pink:    { bg: "bg-pink-500/10",    icon: "text-pink-500",    ring: "ring-pink-500/30",    glow: "shadow-[0_0_20px_-2px_rgba(236,72,153,0.55)]",  bar: "bg-pink-500",    wash: "from-pink-500/15",    rgb: "236,72,153" },
+  amber:   { bg: "bg-amber-500/10",   icon: "text-amber-500",   ring: "ring-amber-500/30",   glow: "shadow-[0_0_20px_-2px_rgba(245,158,11,0.55)]",  bar: "bg-amber-500",   wash: "from-amber-500/15",   rgb: "245,158,11" },
+  rose:    { bg: "bg-rose-500/10",    icon: "text-rose-500",    ring: "ring-rose-500/30",    glow: "shadow-[0_0_20px_-2px_rgba(244,63,94,0.55)]",   bar: "bg-rose-500",    wash: "from-rose-500/15",    rgb: "244,63,94" },
 };
 
 export function AppSidebar() {
