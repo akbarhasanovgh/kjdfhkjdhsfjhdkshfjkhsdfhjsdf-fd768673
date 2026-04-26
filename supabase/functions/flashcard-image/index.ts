@@ -322,13 +322,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Cached negative result (admin-curated only) — respect it.
-    if (cached && !cached.image_url && isAdminCurated) {
-      return new Response(
-        JSON.stringify({ url: null, source: "none", cached: true }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+    // No negative caching — if a previous attempt failed (image_url IS NULL),
+    // we always retry. Failures are usually transient (rate limit, timeout,
+    // model returning text-only). The client also dedupes via INFLIGHT map.
+
 
     // 2) Concurrency lock — prevent two parallel calls (different users
     //    opening the same word at the same moment) from both spending AI
