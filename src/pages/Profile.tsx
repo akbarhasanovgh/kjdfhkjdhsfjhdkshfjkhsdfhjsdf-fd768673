@@ -386,18 +386,27 @@ export default function Profile() {
                           <LogOut className="h-3.5 w-3.5" />
                         </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Hisobdan chiqasizmi?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Siz hisobingizdan chiqmoqchisiz. Davom etishni xohlaysizmi?
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                      <AlertDialogContent className="sm:max-w-md rounded-3xl border-border/60 bg-card/95 backdrop-blur-xl shadow-[0_30px_80px_-20px_hsl(var(--foreground)/0.25)] p-0 overflow-hidden gap-0">
+                        <div className="px-7 pt-7 pb-2 text-center sm:text-left">
+                          <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-destructive/10 text-destructive mb-4 ring-1 ring-inset ring-destructive/20">
+                            <LogOut className="h-5 w-5" />
+                          </div>
+                          <AlertDialogHeader className="space-y-1.5">
+                            <AlertDialogTitle className="text-xl font-semibold tracking-tight">
+                              Hisobdan chiqasizmi?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                              Siz hisobingizdan chiqmoqchisiz. Keyin yana kirish uchun email va parolingiz kerak bo'ladi.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                        </div>
+                        <AlertDialogFooter className="px-5 pb-5 pt-4 gap-2 sm:gap-2 flex-col-reverse sm:flex-row">
+                          <AlertDialogCancel className="mt-0 rounded-full h-10 px-5 text-sm font-medium border-border/60 hover:bg-muted/60">
+                            Bekor qilish
+                          </AlertDialogCancel>
                           <AlertDialogAction
                             onClick={handleSignOut}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            className="rounded-full h-10 px-5 text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-[0_2px_12px_-4px_hsl(var(--destructive)/0.5)]"
                           >
                             Chiqish
                           </AlertDialogAction>
