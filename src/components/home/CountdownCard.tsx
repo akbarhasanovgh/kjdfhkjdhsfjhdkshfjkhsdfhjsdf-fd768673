@@ -44,14 +44,56 @@ function AddDeadlineDialog({
   const [date, setDate] = useState("");
   const [kind, setKind] = useState<DeadlineKind>("university");
   const [note, setNote] = useState("");
+  const [expected, setExpected] = useState("");
 
-  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); };
+  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); setExpected(""); };
+
+  // When user switches kind, reset the expected field so SAT digits don't leak
+  // into IELTS, etc.
+  const handleKindChange = (v: DeadlineKind) => {
+    setKind(v);
+    setExpected("");
+  };
+
+  const handleExpectedChange = (raw: string) => {
+    if (kind === "sat") setExpected(sanitizeSatInput(raw));
+    else if (kind === "ielts") setExpected(sanitizeIeltsInput(raw));
+    else setExpected(raw.slice(0, 100));
+  };
+
+  const handleExpectedBlur = () => {
+    if (expected.trim() === "") return;
+    if (kind === "sat") {
+      const n = normalizeSatScore(expected);
+      setExpected(n === null ? "" : String(n));
+    } else if (kind === "ielts") {
+      const n = normalizeIeltsScore(expected);
+      setExpected(n === null ? "" : String(n));
+    }
+  };
+
+  const expectedLabel =
+    kind === "sat" ? "Kutilayotgan natija (SAT)" :
+    kind === "ielts" ? "Kutilayotgan natija (IELTS)" :
+    "Maqsad / kutilayotgan natija";
+
+  const expectedPlaceholder =
+    kind === "sat" ? "1520" :
+    kind === "ielts" ? "7.5" :
+    kind === "university" ? "Qabul qilinish" :
+    "Maqsad";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
     create.mutate(
-      { title: title.trim(), deadline_date: date, kind, note: note.trim() || undefined },
+      {
+        title: title.trim(),
+        deadline_date: date,
+        kind,
+        note: note.trim() || undefined,
+        expected_result: expected.trim() || undefined,
+      },
       { onSuccess: () => { reset(); onOpenChange(false); } }
     );
   };
