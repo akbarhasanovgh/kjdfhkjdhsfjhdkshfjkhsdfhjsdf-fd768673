@@ -16,6 +16,7 @@ export interface Deadline {
   deadline_date: string; // YYYY-MM-DD
   kind: DeadlineKind;
   note: string | null;
+  expected_result: string | null;
   created_at: string;
   updated_at: string;
 }
