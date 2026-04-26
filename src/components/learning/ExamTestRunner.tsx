@@ -426,6 +426,9 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Focus mode (Pomodoro + binaural / lofi) */}
+      {focusOpen && <FocusToolFloating onClose={() => setFocusOpen(false)} />}
     </div>
   );
 }
