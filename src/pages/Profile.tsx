@@ -14,13 +14,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useState, useEffect } from "react";
 import {
   Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
-  Crown, Sparkles, BookOpen, Globe, ChevronRight, Presentation, Play, Mail
+  Crown, Sparkles, BookOpen, Globe, ChevronRight, Presentation, Play, Mail, LogOut
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ReferralSection } from "@/components/profile/ReferralSection";
 
