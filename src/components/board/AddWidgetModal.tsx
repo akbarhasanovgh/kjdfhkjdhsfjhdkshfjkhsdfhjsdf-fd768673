@@ -311,6 +311,19 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
           </div>
         </div>
       );
+    case 'focus':
+      return (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <svg viewBox="0 0 100 100" className="h-24 w-24 -rotate-90">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="6" />
+            <circle cx="50" cy="50" r="42" fill="none" className={tone.icon.replace('text-', 'stroke-')} strokeWidth="6" strokeLinecap="round" strokeDasharray="220 264" />
+          </svg>
+          <div className="absolute text-center">
+            <Brain className={`h-5 w-5 mx-auto ${tone.icon}`} />
+            <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Fokus + Lofi</div>
+          </div>
+        </div>
+      );
     case 'sticky-note':
       return (
         <div className="w-full h-full flex items-center justify-center">
