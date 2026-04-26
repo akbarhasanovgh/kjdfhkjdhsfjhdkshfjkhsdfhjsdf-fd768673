@@ -255,6 +255,12 @@ Deno.serve(async (req) => {
       ? body.vocabWordId
       : null;
 
+    // GLOBAL KILL SWITCH — generation is paused to control AI spend.
+    // Cached images are still served to everyone. Only the admin pre-gen
+    // tool may bypass this by passing { allowGenerate: true }.
+    const GENERATION_ENABLED = false;
+    const allowGenerate = body.allowGenerate === true;
+
     if (!term) {
       return new Response(
         JSON.stringify({ url: null, source: "none", reason: "no_term" }),
