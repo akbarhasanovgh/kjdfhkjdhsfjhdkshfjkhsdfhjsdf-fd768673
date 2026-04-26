@@ -428,7 +428,7 @@ export default function PricingPage() {
                 >
                   <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" />
-                    @akbariouz ga yozish
+                    {TELEGRAM_HANDLE} ga yozish
                     <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </Button>
