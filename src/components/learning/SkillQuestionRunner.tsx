@@ -498,26 +498,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Orqaga</span>
             </Button>
-            <div
-              className={cn(
-                "hidden sm:flex items-center gap-2 h-8 pl-1 pr-3 rounded-full bg-secondary/60 border border-border/60"
-              )}
-            >
-              <div
-                className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center ring-1",
-                  accent.bg,
-                  accent.ring
-                )}
-              >
-                <span className={cn("text-[10px] font-bold", accent.text)}>
-                  {isMath ? "M" : "E"}
-                </span>
-              </div>
-              <span className="text-xs font-medium text-foreground/80">
-                {isMath ? "SAT Math" : "SAT English"}
-              </span>
-            </div>
           </div>
 
           {/* Center: question counter */}
