@@ -35,34 +35,24 @@ interface SelectableTextSurfaceProps {
   disableVocab?: boolean;
 }
 
-const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string; chip: string; label: string }> = {
+const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string }> = {
   yellow: {
     fill: "bg-yellow-300/55 dark:bg-yellow-400/35",
     ring: "ring-yellow-500/50",
-    chip: "bg-yellow-300 dark:bg-yellow-400",
-    label: "Sariq",
   },
   pink: {
     fill: "bg-pink-300/55 dark:bg-pink-400/35",
     ring: "ring-pink-500/50",
-    chip: "bg-pink-300 dark:bg-pink-400",
-    label: "Pushti",
   },
   green: {
     fill: "bg-emerald-300/55 dark:bg-emerald-400/35",
     ring: "ring-emerald-500/50",
-    chip: "bg-emerald-300 dark:bg-emerald-400",
-    label: "Yashil",
   },
   blue: {
     fill: "bg-sky-300/55 dark:bg-sky-400/35",
     ring: "ring-sky-500/50",
-    chip: "bg-sky-300 dark:bg-sky-400",
-    label: "Ko'k",
   },
 };
-
-const PALETTE: HighlightColor[] = ["yellow", "pink", "green", "blue"];
 
 export function SelectableTextSurface({
   children,
