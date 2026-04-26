@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, BookOpen, FileText, Loader2 } from "lucide-react";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { PreGenerateImagesButton } from "@/components/admin/PreGenerateImagesButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -326,27 +327,35 @@ export default function AdminVocabularyPage() {
 
         {/* ---------------- Words pane ---------------- */}
         <Card className="flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between p-4 border-b">
-            <div className="flex items-center gap-2 min-w-0">
-              <FileText className="h-4 w-4 text-primary shrink-0" />
-              <h3 className="font-semibold truncate">
-                {selectedSet ? selectedSet.name : "So'zlar"}
-              </h3>
+          <div className="flex flex-col gap-3 p-4 border-b">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="h-4 w-4 text-primary shrink-0" />
+                <h3 className="font-semibold truncate">
+                  {selectedSet ? selectedSet.name : "So'zlar"}
+                </h3>
+                {selectedSet && (
+                  <Badge variant="secondary">{wordsQuery.data?.length ?? 0}</Badge>
+                )}
+              </div>
               {selectedSet && (
-                <Badge variant="secondary">{wordsQuery.data?.length ?? 0}</Badge>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setEditingWord(null);
+                    setWordDialogOpen(true);
+                  }}
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  So'z qo'shish
+                </Button>
               )}
             </div>
             {selectedSet && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditingWord(null);
-                  setWordDialogOpen(true);
-                }}
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                So'z qo'shish
-              </Button>
+              <PreGenerateImagesButton
+                setId={selectedSet.id}
+                setName={selectedSet.name}
+              />
             )}
           </div>
           <ScrollArea className="flex-1">
