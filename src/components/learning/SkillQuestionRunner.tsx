@@ -109,15 +109,19 @@ interface SkillQuestionRunnerProps {
 
 export function SkillQuestionRunner({ examType, domain, skill, questions, onExit }: SkillQuestionRunnerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // ── HISTORY (drives the question grid panel — persists across revisits) ──
   // answers: only stores the FINAL (correct) answer index per question
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  // wrongTried[questionIdx] = Set of option indices the user tried and got wrong
+  // wrongTried[questionIdx] = Set of option indices the user tried and got wrong (history)
   const [wrongTried, setWrongTried] = useState<Record<number, Set<number>>>({});
-  // attemptCounts[questionIdx] = total attempts on this question (wrong + final correct)
+  // attemptCounts[questionIdx] = total attempts on this question across all sessions
   const [attemptCounts, setAttemptCounts] = useState<Record<number, number>>({});
-  // Currently selected option in the UI for the current question (transient)
+
+  // ── LIVE ATTEMPT (current visit only — fully resets on navigation) ──
+  // The user can always re-solve from scratch when revisiting a question.
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  // After clicking "Tekshirish": shows feedback for current selection
+  const [liveWrong, setLiveWrong] = useState<Set<number>>(new Set());
+  const [liveSolved, setLiveSolved] = useState(false);
   const [checkResult, setCheckResult] = useState<"correct" | "incorrect" | null>(null);
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
@@ -197,7 +201,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const current = questions[currentIndex];
   const totalQuestions = questions.length;
   const isMath = examType === "sat-math";
-  const isSolved = answers[currentIndex] !== undefined; // already correctly solved
+  const isSolved = liveSolved; // current attempt locked only after solving in THIS visit
 
   // Subject-specific accent
   const accent = isMath
@@ -205,8 +209,8 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     : { text: "text-sky-500", bg: "bg-sky-500/10", ring: "ring-sky-500/20", solid: "bg-sky-500", glow: "bg-sky-500/30" };
 
   const handleSelectOption = (idx: number) => {
-    if (isSolved) return; // locked once correctly solved
-    if (wrongTried[currentIndex]?.has(idx)) return; // can't re-pick a wrong choice
+    if (liveSolved) return; // locked once correctly solved IN THIS visit
+    if (liveWrong.has(idx)) return; // can't re-pick a wrong choice in this visit
     setSelectedOption(idx);
     setCheckResult(null);
   };
@@ -215,22 +219,32 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     if (selectedOption === null || !current) return;
     const correct = selectedOption === current.correct_answer;
 
+    // Update history (panel) — count this attempt
     setAttemptCounts((prev) => ({
       ...prev,
       [currentIndex]: (prev[currentIndex] ?? 0) + 1,
     }));
 
     if (correct) {
+      // History: mark solved
       setAnswers((prev) => ({ ...prev, [currentIndex]: selectedOption }));
+      // Live: lock current attempt
+      setLiveSolved(true);
       setCheckResult("correct");
     } else {
+      // History: remember wrong choice across sessions
       setWrongTried((prev) => {
         const set = new Set(prev[currentIndex] ?? []);
         set.add(selectedOption);
         return { ...prev, [currentIndex]: set };
       });
+      // Live: disable that option for this attempt
+      setLiveWrong((prev) => {
+        const set = new Set(prev);
+        set.add(selectedOption);
+        return set;
+      });
       setCheckResult("incorrect");
-      // Clear selection so the user can pick another option
       setSelectedOption(null);
     }
 
@@ -245,10 +259,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }
   };
 
-  // On question change: reset transient UI (selection + feedback) — never auto-restore
+  // On question change: fully reset the LIVE attempt so the user can re-solve from zero.
+  // History (answers/wrongTried/attemptCounts) is preserved for the grid panel.
   useEffect(() => {
     setSelectedOption(null);
     setCheckResult(null);
+    setLiveWrong(new Set());
+    setLiveSolved(false);
   }, [currentIndex]);
 
   const toggleMark = () => {
@@ -792,7 +809,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
                         <div className="space-y-2 flex-1">
                           {current?.options.map((option, idx) => {
-                            const wasTriedWrong = wrongTried[currentIndex]?.has(idx) ?? false;
+                            const wasTriedWrong = liveWrong.has(idx);
                             const isSelected = selectedOption === idx;
                             const isCorrect = idx === current.correct_answer;
                             const isFinalCorrect = isSolved && isCorrect;
@@ -864,7 +881,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             </p>
                             <p className="text-muted-foreground">
                               Bu variant noto'g'ri. Boshqa javobni tanlang va yana urinib ko'ring.
-                              {(attemptCounts[currentIndex] ?? 0) >= 2 && current?.explanation && (
+                              {liveWrong.size >= 2 && current?.explanation && (
                                 <span className="block mt-1.5 text-foreground/80">
                                   Maslahat: <MathRenderer text={current.explanation.slice(0, 160)} />
                                   {current.explanation.length > 160 ? "…" : ""}
