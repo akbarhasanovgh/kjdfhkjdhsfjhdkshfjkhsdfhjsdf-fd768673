@@ -278,11 +278,22 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   }, [currentIndex]);
 
   const toggleMark = () => {
+    if (!current) return;
+    const willMark = !marked.has(currentIndex);
     setMarked((prev) => {
       const s = new Set(prev);
-      s.has(currentIndex) ? s.delete(currentIndex) : s.add(currentIndex);
+      willMark ? s.add(currentIndex) : s.delete(currentIndex);
       return s;
     });
+    if (user) {
+      toggleMarkRemote({
+        question_id: current.id,
+        exam_type: examTypeKey,
+        domain,
+        is_marked: willMark,
+        correct_answer: current.correct_answer,
+      });
+    }
   };
 
   const jumpTo = (idx: number) => {
