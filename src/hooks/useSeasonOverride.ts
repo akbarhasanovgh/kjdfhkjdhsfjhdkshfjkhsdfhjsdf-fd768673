@@ -16,7 +16,23 @@ export type SeasonOverride = "auto" | Season;
 const SETTING_KEY = "season_override";
 
 function parseOverride(raw: unknown): SeasonOverride {
-  const v = typeof raw === "string" ? raw : "auto";
+  // Realtime sometimes hands jsonb back as the raw JSON text
+  // (e.g. `"winter"` *with* surrounding quotes) instead of the parsed value.
+  // Normalize both shapes.
+  let v: unknown = raw;
+  if (typeof v === "string") {
+    const trimmed = v.trim();
+    if (
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+      try {
+        v = JSON.parse(trimmed.replace(/^'|'$/g, '"'));
+      } catch {
+        v = trimmed.slice(1, -1);
+      }
+    }
+  }
   if (v === "winter" || v === "spring" || v === "summer" || v === "autumn") return v;
   return "auto";
 }
@@ -33,16 +49,18 @@ export function useSeasonOverride(): {
   useEffect(() => {
     let mounted = true;
 
-    supabase
-      .from("app_settings")
-      .select("value")
-      .eq("key", SETTING_KEY)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!mounted) return;
-        setOverride(parseOverride(data?.value));
-        setLoading(false);
-      });
+    const fetchNow = async () => {
+      const { data } = await supabase
+        .from("app_settings")
+        .select("value")
+        .eq("key", SETTING_KEY)
+        .maybeSingle();
+      if (!mounted) return;
+      setOverride(parseOverride(data?.value));
+      setLoading(false);
+    };
+
+    fetchNow();
 
     const channel = supabase
       .channel("app-settings-season")
@@ -56,9 +74,16 @@ export function useSeasonOverride(): {
       )
       .subscribe();
 
+    // Safety net: re-sync whenever the tab becomes visible again.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") fetchNow();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       mounted = false;
       supabase.removeChannel(channel);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
