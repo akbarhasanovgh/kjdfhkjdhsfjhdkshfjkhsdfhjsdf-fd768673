@@ -91,6 +91,7 @@ export function SeasonalAtmosphere({
   return (
     <div
       aria-hidden
+      data-season-atmosphere={theme.id}
       className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
       style={{ opacity: subtle ? 0.55 : 1 }}
     >
@@ -98,8 +99,13 @@ export function SeasonalAtmosphere({
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse 80% 60% at 50% 30%, ${theme.wash.from}, ${theme.wash.via} 45%, ${theme.wash.to} 75%)`,
+          background: `radial-gradient(ellipse 80% 60% at 50% 30%, ${theme.wash.from}, ${theme.wash.via} 45%, ${theme.wash.to} 75%), ${theme.horizon}`,
         }}
+      />
+
+      <div
+        className="absolute inset-0 mix-blend-screen"
+        style={{ backgroundImage: theme.texture, opacity: subtle ? 0.22 : 0.34 }}
       />
 
       {/* Layer 2 — breathing orbs (skipped in subtle mode for less distraction) */}
