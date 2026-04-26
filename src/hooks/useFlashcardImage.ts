@@ -158,7 +158,6 @@ async function fetchFromBackend(
         example: ctx.example,
         partOfSpeech: ctx.partOfSpeech,
         // Server verifies this id against the admin-only vocab_words table.
-        // Omitted/null → AI generation is denied (cache + Wikipedia only).
         vocabWordId: ctx.vocabWordId ?? null,
       },
     });
@@ -171,6 +170,20 @@ async function fetchFromBackend(
     console.warn("flashcard-image fetch failed:", e);
     return null;
   }
+}
+
+/**
+ * Dedup wrapper: if the same key is already being fetched, both callers
+ * share the in-flight promise instead of firing two backend requests.
+ */
+function fetchOnce(key: string, ctx: FlashcardImageContext): Promise<string | null> {
+  const existing = INFLIGHT.get(key);
+  if (existing) return existing;
+  const p = fetchFromBackend(ctx).finally(() => {
+    INFLIGHT.delete(key);
+  });
+  INFLIGHT.set(key, p);
+  return p;
 }
 
 // --- hook ------------------------------------------------------------------
