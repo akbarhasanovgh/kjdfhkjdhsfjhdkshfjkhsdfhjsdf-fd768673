@@ -257,6 +257,18 @@ export function CountdownCard() {
                   {primary.days === 0 ? "kun — bugun!" : primary.days === 1 ? "kun qoldi" : "kun qoldi"}
                 </div>
               </div>
+
+              {primary.expected_score && (primary.kind === "sat" || primary.kind === "ielts") && (
+                <div className="mt-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-foreground/10 text-foreground">
+                  <Target className={cn("w-3 h-3", meta.tone)} strokeWidth={2.6} />
+                  <span className="text-[11px] font-semibold tracking-wide">
+                    Maqsad: <span className="tabular-nums">{primary.expected_score}</span>
+                    <span className="text-muted-foreground font-normal ml-1">
+                      {primary.kind === "sat" ? "/ 1600" : "/ 9.0"}
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
           );
         })()}
