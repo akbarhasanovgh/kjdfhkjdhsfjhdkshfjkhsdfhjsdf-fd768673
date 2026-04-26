@@ -257,7 +257,7 @@ export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
     if (cached) prewarmImage(cached);
     return;
   }
-  void fetchFromBackend(ctx).then((result) => {
+  void fetchOnce(key, ctx).then((result) => {
     MEM_CACHE.set(key, result);
     writeSessionCache(key, result);
     if (result) prewarmImage(result);
