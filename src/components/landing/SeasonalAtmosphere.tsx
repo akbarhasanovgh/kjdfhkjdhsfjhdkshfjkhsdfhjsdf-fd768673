@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { getSeasonTheme, type SeasonTheme } from "@/lib/season";
+import { type SeasonTheme } from "@/lib/season";
+import { useSeasonOverride } from "@/hooks/useSeasonOverride";
 import { cn } from "@/lib/utils";
 
 /**
