@@ -16,8 +16,7 @@ import {
   BookOpen,
   Highlighter,
 } from "lucide-react";
-import { WordSavePopup } from "./WordSavePopup";
-import { TextHighlighter } from "./TextHighlighter";
+import { SelectableTextSurface } from "./SelectableTextSurface";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
@@ -265,18 +264,16 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               <CardContent className="flex-1 relative">
                 <ScrollArea className="h-[300px] lg:h-[500px]">
                   <div className="relative pr-4">
-                    <TextHighlighter
-                      ref={passageRef}
-                      text={passage.passage_text}
-                      enabled={highlightMode}
-                      className="text-sm leading-relaxed"
-                    />
-                    <WordSavePopup
-                      containerRef={passageRef}
+                    <SelectableTextSurface
+                      highlightEnabled={highlightMode}
                       source="sat_test"
                       sourceContext={passage.title}
                       examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
-                    />
+                      resetKey={passage.id}
+                      className="text-sm leading-relaxed whitespace-pre-wrap"
+                    >
+                      {passage.passage_text}
+                    </SelectableTextSurface>
                   </div>
                 </ScrollArea>
               </CardContent>
