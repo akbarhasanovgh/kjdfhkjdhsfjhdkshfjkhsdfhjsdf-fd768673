@@ -165,11 +165,13 @@ export const focusActions = {
   endSession() {
     stopTicking();
     stopLofi();
+    stopBinaural();
     state = {
       ...initialState,
-      // keep user's volume / mute preferences across sessions
+      // keep user's volume / mute / preset preferences across sessions
       volume: state.volume,
       muted: state.muted,
+      binauralPreset: state.binauralPreset,
     };
     emit();
   },
@@ -178,12 +180,16 @@ export const focusActions = {
 
   setAudioMode(mode: AudioMode) {
     if (mode === state.audioMode) return;
+    // Tear down whatever is currently playing before switching
+    if (state.audioMode === "lofi") stopLofi();
+    if (state.audioMode === "binaural") stopBinaural();
     set({ audioMode: mode });
-    if (mode === "off") {
-      stopLofi();
-    } else if (mode === "lofi") {
-      startLofi();
-    }
+    if (mode === "lofi") startLofi();
+    else if (mode === "binaural") startBinaural(state.binauralPreset);
+  },
+  setBinauralPreset(p: BinauralPreset) {
+    set({ binauralPreset: p });
+    if (state.audioMode === "binaural") startBinaural(p);
   },
   setVolume(v: number) {
     set({ volume: v, muted: false });
