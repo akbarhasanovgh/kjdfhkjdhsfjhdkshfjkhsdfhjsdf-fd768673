@@ -401,7 +401,7 @@ export default function Profile() {
                           </AlertDialogHeader>
                         </div>
                         <AlertDialogFooter className="px-5 pb-5 pt-4 gap-2 sm:gap-2 flex-col-reverse sm:flex-row">
-                          <AlertDialogCancel className="mt-0 rounded-full h-10 px-5 text-sm font-medium border-border/60 hover:bg-muted/60">
+                          <AlertDialogCancel className="mt-0 rounded-full h-10 px-5 text-sm font-medium border-border/60 bg-transparent hover:!bg-muted hover:!text-foreground">
                             Bekor qilish
                           </AlertDialogCancel>
                           <AlertDialogAction
