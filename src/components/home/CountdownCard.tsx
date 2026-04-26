@@ -44,14 +44,27 @@ function AddDeadlineDialog({
   const [date, setDate] = useState("");
   const [kind, setKind] = useState<DeadlineKind>("university");
   const [note, setNote] = useState("");
+  const [expected, setExpected] = useState("");
 
-  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); };
+  const reset = () => { setTitle(""); setDate(""); setKind("university"); setNote(""); setExpected(""); };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
+
+    // Normalize expected score per kind. We store as string to preserve
+    // the displayed format (e.g. "7.5" for IELTS, "1520" for SAT).
+    let expectedFinal: string | undefined = undefined;
+    if (kind === "sat" && expected.trim()) {
+      const n = normalizeSatScore(expected);
+      expectedFinal = n === null ? undefined : String(n);
+    } else if (kind === "ielts" && expected.trim()) {
+      const n = normalizeIeltsScore(expected);
+      expectedFinal = n === null ? undefined : String(n);
+    }
+
     create.mutate(
-      { title: title.trim(), deadline_date: date, kind, note: note.trim() || undefined },
+      { title: title.trim(), deadline_date: date, kind, note: note.trim() || undefined, expected_score: expectedFinal },
       { onSuccess: () => { reset(); onOpenChange(false); } }
     );
   };
