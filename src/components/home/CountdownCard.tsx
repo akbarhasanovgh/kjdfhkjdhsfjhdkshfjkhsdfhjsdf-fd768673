@@ -13,9 +13,13 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin } from "lucide-react";
+import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import {
+  sanitizeSatInput, normalizeSatScore,
+  sanitizeIeltsInput, normalizeIeltsScore,
+} from "@/lib/testScoreFormat";
 
 const KIND_META: Record<DeadlineKind, { label: string; icon: typeof Pin; tone: string; bg: string; ring: string }> = {
   sat:        { label: "SAT",        icon: Award,         tone: "text-rose-500",    bg: "bg-rose-500/10",    ring: "ring-rose-500/30" },
