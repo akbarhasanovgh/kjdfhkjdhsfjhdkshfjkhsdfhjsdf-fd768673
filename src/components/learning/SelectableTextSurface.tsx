@@ -315,34 +315,43 @@ export function SelectableTextSurface({
         </div>
       )}
 
-      {/* Vocabulary save popup */}
+      {/* Vocabulary save popup — icon-only with tooltip */}
       {vocabVisible && selectedWord && (
         <div
           ref={popupRef}
           className="absolute z-20 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
           style={{ left: vocabPos.x, top: vocabPos.y }}
         >
-          <div className="bg-foreground text-background rounded-lg shadow-lg flex items-center gap-1 p-1 border border-border/20">
-            <Button
-              size="sm"
-              variant="ghost"
-              className={cn(
-                "h-7 px-2.5 text-xs font-bold gap-1.5",
-                "text-background hover:text-background hover:bg-background/20",
-                saved && "text-success hover:text-success"
-              )}
-              onClick={handleSave}
-              disabled={saving || saved}
-            >
-              {saving ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : saved ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <BookPlus className="h-3.5 w-3.5" />
-              )}
-              {saved ? "Saqlandi" : "Lug'atga"}
-            </Button>
+          <div className="bg-foreground text-background rounded-lg shadow-lg flex items-center p-1 border border-border/20">
+            <TooltipProvider delayDuration={150}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
+                    className={cn(
+                      "h-7 w-7 rounded-md",
+                      "text-background hover:text-background hover:bg-background/20",
+                      saved && "text-emerald-300 hover:text-emerald-300"
+                    )}
+                    onClick={handleSave}
+                    disabled={saving || saved}
+                  >
+                    {saving ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : saved ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <BookPlus className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={6}>
+                  {saved ? "Lug'atga saqlandi" : "Lug'atga saqlash"}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
           <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-foreground" />
         </div>
