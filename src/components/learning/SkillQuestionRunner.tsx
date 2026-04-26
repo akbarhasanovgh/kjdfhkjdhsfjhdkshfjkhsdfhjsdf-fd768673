@@ -809,7 +809,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
                         <div className="space-y-2 flex-1">
                           {current?.options.map((option, idx) => {
-                            const wasTriedWrong = wrongTried[currentIndex]?.has(idx) ?? false;
+                            const wasTriedWrong = liveWrong.has(idx);
                             const isSelected = selectedOption === idx;
                             const isCorrect = idx === current.correct_answer;
                             const isFinalCorrect = isSolved && isCorrect;
