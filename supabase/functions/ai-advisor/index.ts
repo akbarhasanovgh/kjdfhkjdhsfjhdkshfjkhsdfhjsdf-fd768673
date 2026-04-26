@@ -76,7 +76,7 @@ SIZ FREE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
 - CHUQURLIK: Yuzaki — faqat eng asosiy yo'nalishni ko'rsat. Aniq sanalar, aniq nomlar, batafsil reja BERMA.
 - HECH QANDAY savol berma.
 - TUGATISH: Javob oxirida ALBATTA yangi qatorda quyidagicha yoz (aynan shu matn):
-  "Bu — qisqa, yuzaki javob. To'liq, batafsil oy-oylik reja uchun Premium ga o'ting. Eng chuqur, ekspert darajasidagi javoblar uchun Elite ni tanlang. /pricing"`;
+  "Bu — qisqa, yuzaki javob. To'liq, batafsil oy-oylik reja uchun Scholar ga o'ting. Eng chuqur, ekspert darajasidagi javoblar uchun Ivy ni tanlang. /pricing"`;
   }
 
   if (tier === "premium") {
@@ -88,7 +88,7 @@ SIZ PREMIUM FOYDALANUVCHI BILAN ISHLAYAPSIZ.
 - SHAXSIYLIK: Foydalanuvchi profiliga to'liq moslashtir (mamlakat, sinf, ball, qiziqishlar).
 - TUGATISH: Oxirida 1-2 ta aniq, foydali keyingi qadam savoli ber.
 - ESLATMA: Javob oxirida YANGI QATORDA bir marta yumshoq tarzda quyidagicha eslatib o't (aynan shu matn):
-  "Yanada chuqurroq, ekspert darajasidagi 'insider' tahlil uchun Elite tarifini ko'rib chiqing."`;
+  "Yanada chuqurroq, ekspert darajasidagi 'insider' tahlil uchun Ivy tarifini ko'rib chiqing."`;
   }
 
   // elite — DEEPEST and LONGEST
@@ -99,7 +99,7 @@ SIZ ELITE FOYDALANUVCHI BILAN ISHLAYAPSIZ — eng yuqori tarif.
 - CHUQURLIK: ENG CHUQUR DARAJA — strategik, noyob, "insider" maslahatlar. Aniq ball oraliqlari, aniq professorlar/dasturlar nomi, aniq grant nomlari, deadline'lar, qabul komissiyasining ichki mezonlari, kam ma'lum bo'lgan imkoniyatlar, kuchli/zaif tomonlarni tahlili va ularni qanday yaxshilash bo'yicha aniq tavsiyalar.
 - SHAXSIYLIK: Foydalanuvchi profiliga maksimal darajada moslashtir.
 - TUGATISH: 2-3 ta aniq, strategik keyingi qadam savollari ber.
-- TAQIQ: HECH QACHON obuna, "upgrade", Premium yoki Elite haqida eslatma. Foydalanuvchi allaqachon eng yuqori tarifda — uni hech narsaga taklif qilma.`;
+- TAQIQ: HECH QACHON obuna, "upgrade", Scholar yoki Ivy haqida eslatma. Foydalanuvchi allaqachon eng yuqori tarifda — uni hech narsaga taklif qilma.`;
 }
 
 serve(async (req) => {
