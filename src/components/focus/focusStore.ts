@@ -14,7 +14,22 @@
  */
 
 export type PomodoroPhase = "study" | "short-break" | "long-break";
-export type AudioMode = "off" | "lofi";
+export type AudioMode = "off" | "lofi" | "binaural";
+export type BinauralPreset = "gamma" | "beta" | "alpha" | "theta";
+
+/** Research-backed binaural beat presets. The Hz value is the frequency
+ *  *difference* between the two ears; the brain follows it (frequency-following
+ *  response). Carrier ~200Hz keeps the tone comfortable.
+ *
+ *  Sources: Jirakittayakorn & Wongsawat 2017 (gamma 40Hz attention), multiple
+ *  meta-reviews on beta/alpha entrainment for cognition.
+ */
+export const BINAURAL_PRESETS: Record<BinauralPreset, { hz: number; carrier: number; label: string; desc: string }> = {
+  gamma: { hz: 40, carrier: 250, label: "Gamma", desc: "Yuqori fokus, muammo yechish" },
+  beta:  { hz: 18, carrier: 220, label: "Beta",  desc: "Aktiv konsentratsiya" },
+  alpha: { hz: 10, carrier: 200, label: "Alpha", desc: "Tinch oqim (flow)" },
+  theta: { hz: 6,  carrier: 180, label: "Theta", desc: "Chuqur ijodiy holat" },
+};
 
 export const PHASE_DURATIONS: Record<PomodoroPhase, number> = {
   "study": 25 * 60,
