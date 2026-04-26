@@ -369,6 +369,17 @@ export default function Profile() {
                       </ScrollArea>
                     </SheetContent>
                   </Sheet>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleSignOut}
+                      className="rounded-full h-10 px-5 text-sm font-medium border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                    >
+                      <LogOut className="h-3.5 w-3.5 mr-1.5" />
+                      Chiqish
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Quick links */}
