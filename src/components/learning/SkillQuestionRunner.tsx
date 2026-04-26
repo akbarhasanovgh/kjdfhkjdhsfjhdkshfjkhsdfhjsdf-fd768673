@@ -19,8 +19,10 @@ import {
   Highlighter,
   LayoutGrid,
   FunctionSquare,
+  Brain,
 } from "lucide-react";
 import { DesmosCalculator } from "./DesmosCalculator";
+import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
