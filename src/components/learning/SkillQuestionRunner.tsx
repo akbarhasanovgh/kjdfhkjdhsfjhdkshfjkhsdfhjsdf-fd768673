@@ -131,6 +131,34 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const { canPerformAction, getLimits } = useSubscription();
 
   const { mutate: saveResult } = useSaveMockTestResult();
+  const { mutate: saveAttempt } = useSaveSATAttempt();
+
+  const examTypeKey = examType === "sat-math" ? "sat-math" : "sat-english";
+  const questionIds = questions.map((q) => q.id);
+  const { data: savedAttempts = {} } = useSATAttempts(examTypeKey, questionIds);
+
+  // Hydrate previously answered questions so the grid colors them red/green across sessions.
+  useEffect(() => {
+    if (!savedAttempts || Object.keys(savedAttempts).length === 0) return;
+    setAnswers((prev) => {
+      const next = { ...prev };
+      questions.forEach((q, idx) => {
+        const att = savedAttempts[q.id];
+        if (att && next[idx] === undefined) {
+          next[idx] = att.selected_answer;
+        }
+      });
+      return next;
+    });
+    setCheckedQuestions((prev) => {
+      const next = new Set(prev);
+      questions.forEach((q, idx) => {
+        if (savedAttempts[q.id]) next.add(idx);
+      });
+      return next;
+    });
+  }, [savedAttempts, questions]);
+
 
   // Per-question timer
   useEffect(() => {
