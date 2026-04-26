@@ -663,12 +663,8 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
         <div className={cn("flex-1 overflow-y-auto", showAI ? "hidden lg:block" : "")}>
           <div className="max-w-6xl mx-auto w-full px-4 sm:px-5 py-5">
             {/* Domain breadcrumb */}
-            <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              <span>{isMath ? "SAT Math" : "SAT English"}</span>
-              <ChevronRight className="h-3 w-3" />
-              <span className="text-foreground/80 normal-case tracking-normal text-xs font-medium">
-                {domain}
-              </span>
+            <div className="mb-4 flex items-center gap-2 text-xs font-medium text-foreground/80">
+              {domain}
             </div>
 
             <div className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
