@@ -555,7 +555,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 onClick={() => setDesmosOpen((p) => !p)}
                 className={cn(
                   "rounded-full h-8 w-8",
-                  desmosOpen && "bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20"
+                  desmosOpen && "bg-orange-500/15 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20"
                 )}
                 title="Desmos kalkulyator"
               >
