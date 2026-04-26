@@ -35,29 +35,28 @@ interface SelectableTextSurfaceProps {
   disableVocab?: boolean;
 }
 
-// Saved-highlight tones match the native browser selection color exactly,
-// so released highlights look identical to the live selection drag state.
+// Saved highlights sit behind the text so the marker color does not tint the glyphs.
 const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string; chip: string; label: string }> = {
   yellow: {
-    fill: "bg-yellow-300/70 dark:bg-yellow-300/60",
+    fill: "bg-yellow-300 dark:bg-yellow-300",
     ring: "ring-yellow-500/50",
     chip: "bg-yellow-300",
     label: "Sariq",
   },
   pink: {
-    fill: "bg-pink-300/70 dark:bg-pink-300/55",
+    fill: "bg-pink-300 dark:bg-pink-300",
     ring: "ring-pink-500/50",
     chip: "bg-pink-300",
     label: "Pushti",
   },
   green: {
-    fill: "bg-emerald-300/70 dark:bg-emerald-300/55",
+    fill: "bg-emerald-300 dark:bg-emerald-300",
     ring: "ring-emerald-500/50",
     chip: "bg-emerald-300",
     label: "Yashil",
   },
   blue: {
-    fill: "bg-sky-300/70 dark:bg-sky-300/55",
+    fill: "bg-sky-300 dark:bg-sky-300",
     ring: "ring-sky-500/50",
     chip: "bg-sky-300",
     label: "Ko'k",
