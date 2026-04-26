@@ -410,7 +410,7 @@ export default function MockTestsPage() {
                         className={cn(
                           "w-full flex items-center justify-between py-3.5 px-5 sm:px-6 transition-colors text-left",
                           isMath
-                            ? "hover:bg-rose-500/5"
+                            ? "hover:bg-orange-500/5"
                             : "hover:bg-sky-500/5"
                         )}
                       >
