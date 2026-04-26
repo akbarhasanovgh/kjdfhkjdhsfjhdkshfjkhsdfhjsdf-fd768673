@@ -97,7 +97,7 @@ export function SeasonOverrideCard() {
           <p className="mt-3 text-xs text-muted-foreground">
             Joriy holat:{" "}
             <span className="font-medium text-foreground">
-              {override === "auto" ? `Avto (${effectiveSeason})` : override}
+              {override === "auto" ? `Avto (${optLabel(effectiveSeason)})` : optLabel(override)}
             </span>
             {override !== "auto" && " — barcha foydalanuvchilar uchun majburiy."}
           </p>
