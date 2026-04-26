@@ -1,0 +1,1 @@
+DELETE FROM public.vocabulary_images WHERE source IN ('wikipedia', 'none');

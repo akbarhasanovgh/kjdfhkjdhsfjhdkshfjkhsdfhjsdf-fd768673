@@ -33,7 +33,7 @@ export interface FlashcardImageContext {
 }
 
 const MEM_CACHE = new Map<string, string | null>();
-const SS_PREFIX = "flashcard-img-v7:"; // bump when normalization changes
+const SS_PREFIX = "flashcard-img-v8:"; // v8: removed Wikipedia, AI-only visuals
 
 // --- session cache ---------------------------------------------------------
 

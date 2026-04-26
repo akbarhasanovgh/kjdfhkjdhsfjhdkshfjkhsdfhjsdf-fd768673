@@ -1,16 +1,19 @@
 // flashcard-image — server-side image resolver for vocabulary flashcards.
 //
-// Hybrid pipeline (cache-first, then waterfall):
+// Pipeline (cache-first):
 //   1. DB cache (vocabulary_images table) — instant, free, shared across users.
-//   2. Wikipedia REST API — free, instant, great for concrete nouns.
-//   3. Lovable AI (Nano Banana) — generates a clean illustration / 3D icon
-//      for abstract words Wikipedia can't cover. Cost is paid ONCE per word
+//   2. Lovable AI (Nano Banana) — generates a clean, vivid illustration that
+//      visualises the MEANING of the word. Cost is paid ONCE per word/sense
 //      and reused forever via the DB cache.
-//   4. If everything fails, cache a "none" entry so we don't retry.
+//   3. If generation fails, cache a "none" entry so we don't retry endlessly
+//      (only for admin-curated words; user words can retry later).
+//
+// Wikipedia has been removed entirely — every flashcard now gets a custom
+// AI-generated illustration so the visual style is consistent and on-brand.
 //
 // Safety: the same blocklist as the client (religion, politics, real
-// people, weapons, NSFW, drugs, gore) is enforced here before any
-// network/AI call. Banned terms never produce an image.
+// people, weapons, NSFW, drugs, gore) is enforced here before any AI call.
+// Banned terms never produce an image.
 //
 // Auth: this function is callable by anyone (no JWT required) so the
 // public dictionary can warm the cache. Writes use the service role.
@@ -82,7 +85,6 @@ function cleanDefinition(def: string): string {
     .trim();
 }
 
-/** Extract content tokens (lowercased, stop-words removed, length > 2). */
 function contentTokens(def: string): string[] {
   return cleanDefinition(def)
     .toLowerCase()
@@ -90,25 +92,9 @@ function contentTokens(def: string): string[] {
     .filter((w) => w.length > 2 && !STOPWORDS.has(w));
 }
 
-function conceptPhrase(def: string): string | null {
-  const words = contentTokens(def);
-  if (words.length === 0) return null;
-  return words.slice(0, 4).join(" ");
-}
-
 /**
  * Normalized, stable per-sense fingerprint of a definition for cache keying.
- *
- * Strategy:
- *   1. Strip parentheticals, POS markers, trailing clauses.
- *   2. Lowercase & tokenize.
- *   3. Drop stop-words and short tokens.
- *   4. Sort alphabetically + dedupe (so "a high point" and "the highest
- *      point" hash to the same sense).
- *   5. Cap to 8 tokens / 80 chars to keep keys bounded.
- *
- * This is shared with the client (mirrored in src/hooks/useFlashcardImage.ts)
- * so MEM/session cache keys line up with the server cache keys.
+ * Mirrored in src/hooks/useFlashcardImage.ts.
  */
 function definitionFingerprint(def: string): string {
   const tokens = contentTokens(def);
@@ -118,133 +104,7 @@ function definitionFingerprint(def: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Wikipedia source
-// ---------------------------------------------------------------------------
-const PRODUCT_HINTS = [
-  /\bvideo game\b/i, /\bfirst-person shooter\b/i, /\bbattle royale\b/i,
-  /\bdeveloped by\b/i, /\bpublished by\b/i,
-  /\b(film|movie) (directed|released|starring)\b/i,
-  /\b(album|single|song|ep) by\b/i, /\brock band\b/i, /\bband formed\b/i,
-  /\btelevision series\b/i, /\btv series\b/i, /\bmanga series\b/i,
-  /\banime series\b/i, /\bnovel by\b/i, /\bcomic book\b/i,
-  /\bbrand of\b/i, /\bmanufacturer\b/i,
-];
-
-function thumbUrlLooksRisky(url: string): boolean {
-  const u = url.toLowerCase();
-  return (
-    /quran|bible|torah|jesus|muhammad|prophet/.test(u) ||
-    /putin|trump|biden|xi_jinping|kim_jong/.test(u) ||
-    /nude|porn|erotic|sex/.test(u) ||
-    /weapon|pistol|rifle|gun_|missile|bomb/.test(u)
-  );
-}
-
-interface WikiPage {
-  title: string;
-  description: string;
-  extract: string;
-  thumb: string | null;
-}
-
-async function wikiSummary(title: string): Promise<WikiPage | null> {
-  try {
-    const r = await fetch(
-      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
-      { headers: { Accept: "application/json" } },
-    );
-    if (!r.ok) return null;
-    const j = await r.json();
-    if (j.type === "disambiguation") return null;
-    return {
-      title: j.title ?? title,
-      description: j.description ?? "",
-      extract: j.extract ?? "",
-      thumb: j.thumbnail?.source || j.originalimage?.source || null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-async function wikiSearch(query: string, limit = 4): Promise<string[]> {
-  try {
-    const r = await fetch(
-      `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=${limit}&srsearch=${encodeURIComponent(query)}`,
-    );
-    if (!r.ok) return [];
-    const j = await r.json();
-    return (j.query?.search ?? [])
-      .map((h: { title?: string }) => h.title)
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-function scoreWikiPage(
-  page: WikiPage,
-  ctx: { term: string; concept: string; defWords: Set<string> },
-): number | null {
-  const blob = `${page.description} ${page.extract}`.toLowerCase();
-  const titleLc = page.title.toLowerCase();
-  const termLc = ctx.term.toLowerCase();
-
-  if (violatesPolicy(titleLc, blob)) return null;
-  if (page.thumb && thumbUrlLooksRisky(page.thumb)) return null;
-  if (PRODUCT_HINTS.some((re) => re.test(blob))) return null;
-  if (!page.thumb) return null;
-
-  let score = 0;
-  let signals = 0;
-
-  if (titleLc === termLc) { score += 4; signals++; }
-  else if (titleLc.split(/\s|\(|\)/).includes(termLc)) { score += 3; signals++; }
-  else if (titleLc.includes(termLc)) { score += 1; }
-
-  if (blob.includes(termLc)) { score += 3; signals++; }
-
-  let overlap = 0;
-  ctx.defWords.forEach((w) => {
-    if (w.length > 3 && blob.includes(w)) overlap += 1;
-  });
-  if (overlap > 0) { score += Math.min(overlap, 4); signals++; }
-
-  if (blob.includes(ctx.concept)) { score += 3; signals++; }
-
-  if (signals < 2 || score < 6) return null;
-  return score;
-}
-
-async function tryWikipedia(
-  term: string,
-  concept: string,
-  defWords: Set<string>,
-): Promise<string | null> {
-  const queries = [`${term} ${concept}`, concept];
-  const results = await Promise.all(queries.map((q) => wikiSearch(q, 4)));
-  const titles: string[] = [];
-  const seen = new Set<string>();
-  for (const hits of results) {
-    for (const t of hits) {
-      const k = t.toLowerCase();
-      if (!seen.has(k)) { seen.add(k); titles.push(t); }
-    }
-  }
-  const top = titles.slice(0, 8);
-  const pages = await Promise.all(top.map((t) => wikiSummary(t)));
-  let best: { score: number; thumb: string } | null = null;
-  for (const page of pages) {
-    if (!page?.thumb) continue;
-    const s = scoreWikiPage(page, { term, concept, defWords });
-    if (s === null) continue;
-    if (!best || s > best.score) best = { score: s, thumb: page.thumb };
-  }
-  return best?.thumb ?? null;
-}
-
-// ---------------------------------------------------------------------------
-// Lovable AI image generation — fallback for abstract / no-Wikipedia words
+// Lovable AI image generation — visualises the meaning of every word
 // ---------------------------------------------------------------------------
 async function generateAiImage(params: {
   term: string;
@@ -258,29 +118,30 @@ async function generateAiImage(params: {
     return null;
   }
 
-  // Style: "illustration and 3D" per user choice. Keep prompt tight so the
-  // model stays focused on the *meaning*, not the word as text.
   const meaning = params.definition?.trim() || params.term;
   const exampleHint = params.example
     ? `\nUsage example: "${params.example}"`
     : "";
   const posHint = params.partOfSpeech ? ` (${params.partOfSpeech})` : "";
 
-  const prompt = `Create a single, clean educational flashcard illustration that visually represents the MEANING of the English vocabulary word "${params.term}"${posHint}.
+  const prompt = `Create ONE stunning, museum-quality educational flashcard illustration that visually expresses the MEANING of the English vocabulary word "${params.term}"${posHint}.
 
 Meaning: ${meaning}${exampleHint}
 
-Style requirements:
-- Modern flat illustration combined with subtle 3D depth (isometric or soft 3D icon style)
-- Vibrant but tasteful colors, soft gradients, gentle shadows
-- Centered subject on a clean, minimal background
-- NO text, NO letters, NO words, NO labels, NO captions in the image
-- NO people, NO faces, NO real persons
-- NO religious symbols, NO political imagery, NO weapons, NO violence
-- Safe, family-friendly, suitable for students of all ages
-- Square 1:1 composition
+Visual direction:
+- Modern editorial illustration with soft 3D depth — think a refined blend of flat illustration and isometric/clay 3D iconography
+- Rich, vivid yet tasteful color palette with smooth gradients and gentle, directional lighting
+- A single clear hero subject, beautifully composed and centered, with generous breathing room
+- Clean, minimal background (subtle gradient or soft solid) — no clutter, no patterns, no borders
+- High craft: polished surfaces, soft cast shadows, refined details, premium "Apple-keynote" finish
+- Conceptually unmistakable — a learner should grasp the meaning of "${params.term}" in under a second, without any text
 
-The image should help a student instantly grasp the concept of "${params.term}" without needing words.`;
+Strict constraints:
+- NO text, NO letters, NO words, NO numbers, NO labels, NO captions anywhere in the image
+- NO real people, NO faces, NO celebrities, NO public figures
+- NO religious symbols, NO political imagery, NO weapons, NO violence, NO drugs, NO NSFW content
+- Safe and appropriate for students of all ages
+- Square 1:1 composition, centered subject, suitable as a flashcard hero image`;
 
   try {
     const resp = await fetch(
@@ -292,7 +153,7 @@ The image should help a student instantly grasp the concept of "${params.term}" 
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash-image", // Nano Banana — cheapest
+          model: "google/gemini-2.5-flash-image", // Nano Banana
           messages: [{ role: "user", content: prompt }],
           modalities: ["image", "text"],
         }),
@@ -315,8 +176,7 @@ The image should help a student instantly grasp the concept of "${params.term}" 
 
 // ---------------------------------------------------------------------------
 // Storage helper — persist AI base64 images to Supabase Storage so the
-// cached URL stays small and CDN-served (we don't want to store
-// multi-hundred-KB base64 in a TEXT column).
+// cached URL stays small and CDN-served.
 // ---------------------------------------------------------------------------
 const STORAGE_BUCKET = "flashcard-images";
 
@@ -328,7 +188,6 @@ async function uploadAiImage(
   dataUrl: string,
 ): Promise<string | null> {
   try {
-    // dataUrl: "data:image/png;base64,...."
     const match = dataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
     if (!match) return null;
     const [, mime, b64] = match;
@@ -370,16 +229,13 @@ Deno.serve(async (req) => {
     const partOfSpeech: string | null = body.partOfSpeech
       ? String(body.partOfSpeech)
       : null;
+
     // Server-verified gating for AI generation. The client passes the
     // `vocabWordId` (a row id from `public.vocab_words`). We verify the row
     // exists AND belongs to an active, admin-curated `vocab_sets` row.
-    // Only then can we spend AI credits to generate a new image.
-    //
-    // Why server-verified? `vocab_sets`/`vocab_words` are insert/update
-    // restricted to admins via RLS, so the *existence* of a vocab_words row
-    // is itself proof of admin approval. We never trust a client-supplied
-    // "allow" boolean — that would be trivially spoofed by calling the
-    // edge function directly.
+    // Only then can we spend AI credits to generate a new image for an
+    // admin-curated card. User-added words still get AI generation, but
+    // are rate-limited via the cache (one shot per word/sense).
     const vocabWordId: string | null = typeof body.vocabWordId === "string"
       ? body.vocabWordId
       : null;
@@ -391,7 +247,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Hard safety gate
     if (violatesPolicy(term, definition, example, partOfSpeech)) {
       return new Response(
         JSON.stringify({ url: null, source: "none", reason: "policy" }),
@@ -405,10 +260,8 @@ Deno.serve(async (req) => {
       auth: { persistSession: false },
     });
 
-    // Verify the word actually belongs to an active admin-curated set
-    // before allowing AI generation. UUID format check first to avoid
-    // querying with junk input.
-    let allowAiGeneration = false;
+    // Treat admin-curated words as fully approved for AI generation.
+    let isAdminCurated = false;
     if (vocabWordId && /^[0-9a-f-]{32,36}$/i.test(vocabWordId)) {
       const { data: vw } = await admin
         .from("vocab_words")
@@ -422,16 +275,14 @@ Deno.serve(async (req) => {
         // deno-lint-ignore no-explicit-any
         (vw as any).vocab_sets?.is_active === true
       ) {
-        allowAiGeneration = true;
+        isAdminCurated = true;
       }
     }
 
     const fingerprint = definitionFingerprint(definition);
     const wordLc = term.toLowerCase();
 
-    // 1) Cache lookup — always try, regardless of allowAiGeneration. If an
-    //    admin set has already paid to generate an image for this sense,
-    //    user-added words for the same sense get it for free.
+    // 1) Cache lookup — always try first.
     const { data: cached } = await admin
       .from("vocabulary_images")
       .select("image_url, source")
@@ -439,10 +290,10 @@ Deno.serve(async (req) => {
       .eq("definition_fingerprint", fingerprint)
       .maybeSingle();
 
-    if (cached) {
+    if (cached && cached.image_url && cached.source === "ai") {
       return new Response(
         JSON.stringify({
-          url: cached.image_url ?? null,
+          url: cached.image_url,
           source: cached.source,
           cached: true,
         }),
@@ -450,29 +301,19 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 2) Wikipedia (free, allowed for everyone)
-    const concept = conceptPhrase(definition);
-    let imageUrl: string | null = null;
-    let source: "wikipedia" | "ai" | "none" = "none";
-
-    if (concept) {
-      const defWords = new Set(
-        cleanDefinition(definition)
-          .toLowerCase()
-          .split(/[^a-z'-]+/)
-          .filter((w) => w.length > 2 && !STOPWORDS.has(w)),
+    // If we have a cached "none" miss for an admin word, respect it.
+    if (cached && !cached.image_url && isAdminCurated) {
+      return new Response(
+        JSON.stringify({ url: null, source: "none", cached: true }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
-      const wiki = await tryWikipedia(term, concept, defWords);
-      if (wiki) {
-        imageUrl = wiki;
-        source = "wikipedia";
-      }
     }
 
-    // 3) AI generation — only for admin-curated sets (allowAiGeneration).
-    //    User-added words skip this entirely; they fall back to emoji on the
-    //    client side.
-    if (!imageUrl && allowAiGeneration && definition.length >= 8) {
+    // 2) AI generation — every word gets a custom illustration.
+    let imageUrl: string | null = null;
+    let source: "ai" | "none" = "none";
+
+    if (definition.length >= 4 || term.length >= 2) {
       const aiData = await generateAiImage({
         term,
         partOfSpeech,
@@ -488,13 +329,12 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 4) Persist results.
+    // 3) Persist results.
     //    - For admin sets: cache anything (including misses) so we don't
-    //      retry expensive lookups.
-    //    - For user-added words: only cache POSITIVE Wikipedia hits. Never
-    //      write a "none" row — otherwise that row would block a future
-    //      admin-set lookup from generating an AI image for the same sense.
-    if (allowAiGeneration || imageUrl) {
+    //      retry expensive lookups for the same sense.
+    //    - For user-added words: only cache successful AI results so a
+    //      transient generation failure doesn't permanently block a retry.
+    if (isAdminCurated || imageUrl) {
       await admin.from("vocabulary_images").upsert(
         {
           word: wordLc,
