@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, PenLine, Calculator, Orbit, Hexagon, Play, Search, Sparkles, Plus, Check, Volume2, MoreHorizontal } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, PenLine, Calculator, Orbit, Hexagon, Play, Search, Sparkles, Plus, Check, Volume2, MoreHorizontal, Brain } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
@@ -32,6 +32,7 @@ const WIDGETS: WidgetEntry[] = [
   { type: 'notes', icon: FileText, title: 'Eslatma', desc: 'Yozib boring', tone: 'sky', group: 'Asosiy' },
   { type: 'tasks', icon: CheckSquare, title: 'Vazifalar', desc: 'To-do ro\'yxat', tone: 'emerald', group: 'Asosiy' },
   { type: 'pomodoro', icon: Timer, title: 'Pomodoro', desc: 'Fokus taymer', tone: 'rose', group: 'Asosiy' },
+  { type: 'focus', icon: Brain, title: 'Fokus rejimi', desc: 'Pomodoro + binaural & lofi', tone: 'violet', group: 'Asosiy' },
   { type: 'sticky-note', icon: StickyNote, title: 'Stiker', desc: 'Rangli yozuvlar', tone: 'amber', group: 'Asosiy' },
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i', tone: 'indigo', group: 'Asosiy' },
 
@@ -250,6 +251,7 @@ const LONG_DESC: Partial<Record<WidgetType, string>> = {
   notes: 'Boy matn muharriri bilan eslatma yarating. Sarlavha, ro\'yxat va matn formatlash mavjud.',
   tasks: 'Tezkor to-do ro\'yxati. Bajarilgan vazifalarni belgilang va kuzatib boring.',
   pomodoro: '25-daqiqali fokus taymer. Tanaffus va sessiya hisoblagichi.',
+  focus: 'Fokus rejimi: Pomodoro taymer, binaural beat (alpha/beta/theta/delta) va lofi musiqa bir joyda.',
   'sticky-note': 'Rangli yopishtir-stiker. Doskaga ranglar bilan tartiblang.',
   text: 'Erkin matn yorlig\'i. Sarlavha yoki izoh yozish uchun.',
   youtube: 'YouTube video yoki playlist embed. Ko\'rilgan vaqt avtomatik saqlanadi.',
@@ -306,6 +308,19 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
           <div className="absolute text-center">
             <div className="text-xl font-bold tabular-nums text-foreground">12:34</div>
             <div className="text-[9px] uppercase tracking-wider text-muted-foreground">Fokus</div>
+          </div>
+        </div>
+      );
+    case 'focus':
+      return (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <svg viewBox="0 0 100 100" className="h-24 w-24 -rotate-90">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="6" />
+            <circle cx="50" cy="50" r="42" fill="none" className={tone.icon.replace('text-', 'stroke-')} strokeWidth="6" strokeLinecap="round" strokeDasharray="220 264" />
+          </svg>
+          <div className="absolute text-center">
+            <Brain className={`h-5 w-5 mx-auto ${tone.icon}`} />
+            <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Fokus + Lofi</div>
           </div>
         </div>
       );

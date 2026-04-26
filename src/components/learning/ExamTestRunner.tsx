@@ -15,8 +15,10 @@ import {
   RotateCcw,
   BookOpen,
   Highlighter,
+  Brain,
 } from "lucide-react";
 import { SelectableTextSurface } from "./SelectableTextSurface";
+import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { toast } from "sonner";
@@ -46,6 +48,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
   const [highlightMode, setHighlightMode] = useState(false);
+  const [focusOpen, setFocusOpen] = useState(false);
   
   const { mutate: saveResult, isPending } = useSaveMockTestResult();
 
@@ -224,6 +227,16 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               <span className="text-sm font-medium hidden sm:block truncate">{passage.title}</span>
             </div>
             <div className="flex items-center gap-1">
+              <Button
+                variant={focusOpen ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setFocusOpen(!focusOpen)}
+                title="Fokus rejimi"
+                className="gap-1.5"
+              >
+                <Brain className="h-4 w-4" />
+                <span className="hidden sm:inline text-xs">Fokus</span>
+              </Button>
               {passage.exam_type !== "ielts_writing" && (
                 <Button
                   variant={highlightMode ? "default" : "ghost"}
@@ -413,6 +426,9 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Focus mode (Pomodoro + binaural / lofi) */}
+      {focusOpen && <FocusToolFloating onClose={() => setFocusOpen(false)} />}
     </div>
   );
 }

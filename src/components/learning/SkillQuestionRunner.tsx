@@ -19,8 +19,10 @@ import {
   Highlighter,
   LayoutGrid,
   FunctionSquare,
+  Brain,
 } from "lucide-react";
 import { DesmosCalculator } from "./DesmosCalculator";
+import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useAuth } from "@/lib/auth";
@@ -118,6 +120,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const [desmosOpen, setDesmosOpen] = useState(false);
+  const [focusOpen, setFocusOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const aiChatEndRef = useRef<HTMLDivElement>(null);
 
@@ -521,6 +524,18 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 {current.difficulty}
               </span>
             )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setFocusOpen((p) => !p)}
+              className={cn(
+                "rounded-full h-8 w-8",
+                focusOpen && "bg-violet-500/15 text-violet-600 dark:text-violet-400 hover:bg-violet-500/20"
+              )}
+              title="Fokus rejimi"
+            >
+              <Brain className="h-3.5 w-3.5" />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -1033,6 +1048,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
       {isMath && (
         <DesmosCalculator open={desmosOpen} onClose={() => setDesmosOpen(false)} />
       )}
+
+      {/* Focus mode (Pomodoro + binaural / lofi) */}
+      {focusOpen && <FocusToolFloating onClose={() => setFocusOpen(false)} />}
     </div>
   );
 }

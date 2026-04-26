@@ -9,6 +9,7 @@ const LazyTasks = lazy(() => import('@/components/board/widgets/TasksWidget').th
 const LazyStickyNote = lazy(() => import('@/components/board/widgets/StickyNoteWidget').then(m => ({ default: m.StickyNoteWidget })));
 const LazyTextLabel = lazy(() => import('@/components/board/widgets/TextLabelWidget').then(m => ({ default: m.TextLabelWidget })));
 const LazyPomodoro = lazy(() => import('@/components/board/widgets/PomodoroWidget').then(m => ({ default: m.PomodoroWidget })));
+const LazyFocus = lazy(() => import('@/components/board/widgets/FocusWidget').then(m => ({ default: m.FocusWidget })));
 const LazySATTest = lazy(() => import('@/components/board/widgets/SATTestWidget').then(m => ({ default: m.SATTestWidget })));
 const LazyPdfViewer = lazy(() => import('@/components/board/widgets/PdfViewerWidget').then(m => ({ default: m.PdfViewerWidget })));
 
@@ -35,6 +36,7 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'sticky-note': LazyStickyNote,
   'text': LazyTextLabel,
   'pomodoro': LazyPomodoro,
+  'focus': LazyFocus,
   'sat-test': LazySATTest,
   'pdf': LazyPdfViewer,
   'ai-tutor': LazyAITutor,
