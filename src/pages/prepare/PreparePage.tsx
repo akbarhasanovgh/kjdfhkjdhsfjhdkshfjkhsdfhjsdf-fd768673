@@ -153,6 +153,6 @@ export default function PreparePage() {
           )}
         </div>
       </div>
-    </Layout>
+    </SidebarLayout>
   );
 }
