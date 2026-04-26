@@ -14,13 +14,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useState, useEffect } from "react";
 import {
   Loader2, Check, Award, User, MapPin, GraduationCap, Target, FileText, Save, Pencil,
-  Crown, Sparkles, BookOpen, Globe, ChevronRight, Presentation, Play, Mail
+  Crown, Sparkles, BookOpen, Globe, ChevronRight, Presentation, Play, Mail, LogOut
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { ReferralSection } from "@/components/profile/ReferralSection";
 
@@ -76,11 +76,17 @@ const fadeIn = {
 };
 
 export default function Profile() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { profile, isLoading, updateProfile } = useProfile();
   useUserBadges();
   const { tier } = useSubscription();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/auth");
+  };
 
   useAutoAwardBadges();
 
@@ -244,17 +250,18 @@ export default function Profile() {
                     </div>
                   </div>
 
-                  {/* Edit Button */}
-                  <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                    <SheetTrigger asChild>
-                      <Button
-                        size="sm"
-                        className="rounded-full h-10 px-5 text-sm font-medium bg-foreground text-background hover:bg-foreground/90 shrink-0"
-                      >
-                        <Pencil className="h-3.5 w-3.5 mr-1.5" />
-                        Tahrirlash
-                      </Button>
-                    </SheetTrigger>
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                      <SheetTrigger asChild>
+                        <Button
+                          size="sm"
+                          className="rounded-full h-10 px-5 text-sm font-medium bg-foreground text-background hover:bg-foreground/90"
+                        >
+                          <Pencil className="h-3.5 w-3.5 mr-1.5" />
+                          Tahrirlash
+                        </Button>
+                      </SheetTrigger>
                     <SheetContent className="w-full sm:max-w-lg p-0 overflow-hidden border-l border-border/60">
                       <SheetHeader className="px-6 py-5 border-b border-border/60">
                         <SheetTitle className="text-lg font-semibold tracking-tight flex items-center gap-2">
@@ -362,6 +369,17 @@ export default function Profile() {
                       </ScrollArea>
                     </SheetContent>
                   </Sheet>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleSignOut}
+                      className="rounded-full h-10 px-5 text-sm font-medium border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                    >
+                      <LogOut className="h-3.5 w-3.5 mr-1.5" />
+                      Chiqish
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Quick links */}
