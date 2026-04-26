@@ -98,7 +98,7 @@ const basePlans = [
   },
   {
     key: "premium" as const,
-    name: "Premium",
+    name: "Scholar",
     description: "Ambitsiyali talabalar uchun",
     basePrice: 50000,
     currency: "SO'M",
