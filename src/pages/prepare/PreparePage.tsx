@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Layout } from "@/components/Layout";
+import { SidebarLayout } from "@/components/SidebarLayout";
 import { useRootCategories } from "@/hooks/usePrep";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
