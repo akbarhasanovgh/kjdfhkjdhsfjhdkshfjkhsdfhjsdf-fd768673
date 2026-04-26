@@ -48,7 +48,7 @@ export function SubscriptionGuard({
             )}
           </div>
           <CardTitle className="text-lg">
-            {requiredTier === "elite" ? "Elite" : "Premium"} funksiya
+            {requiredTier === "elite" ? "Ivy" : "Scholar"} funksiya
           </CardTitle>
           <CardDescription>
             SAT, IELTS dan 2000dan ortiq testlar uchun obuna oling!
