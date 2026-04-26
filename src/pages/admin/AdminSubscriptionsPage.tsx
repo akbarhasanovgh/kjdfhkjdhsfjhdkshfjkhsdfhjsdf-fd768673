@@ -175,8 +175,8 @@ export default function AdminSubscriptionsPage() {
             <SelectContent>
               <SelectItem value="all">All Tiers</SelectItem>
               <SelectItem value="free">Free</SelectItem>
-              <SelectItem value="premium">Premium</SelectItem>
-              <SelectItem value="elite">Elite</SelectItem>
+              <SelectItem value="premium">Scholar</SelectItem>
+              <SelectItem value="elite">Ivy</SelectItem>
             </SelectContent>
           </Select>
         </div>
