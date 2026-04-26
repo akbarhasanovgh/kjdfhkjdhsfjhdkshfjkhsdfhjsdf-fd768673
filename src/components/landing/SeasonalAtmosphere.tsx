@@ -28,7 +28,7 @@ export function SeasonalAtmosphere({
   className,
   intensity = "cinematic",
 }: SeasonalAtmosphereProps) {
-  const theme = useMemo(() => getSeasonTheme(), []);
+  const { theme } = useSeasonOverride();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const subtle = intensity === "subtle";
 
