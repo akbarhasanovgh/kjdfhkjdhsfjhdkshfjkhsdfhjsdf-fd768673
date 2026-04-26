@@ -12,6 +12,7 @@ export interface SATQuestionAttempt {
   correct_answer: number;
   is_correct: boolean;
   attempts_count: number;
+  is_marked: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -93,6 +94,62 @@ export function useSaveSATAttempt() {
 
       if (error) throw error;
       return result as SATQuestionAttempt;
+    },
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["sat-attempts", user?.id, vars.exam_type] });
+    },
+  });
+}
+
+/**
+ * Toggle the "marked for review" (belgilangan) flag on a question.
+ * Creates a row if none exists yet so users can bookmark before answering.
+ */
+export function useToggleSATMark() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: {
+      question_id: string;
+      exam_type: string;
+      domain?: string | null;
+      is_marked: boolean;
+      // fallbacks used only when no attempt row exists yet
+      correct_answer: number;
+    }) => {
+      if (!user) throw new Error("Not authenticated");
+
+      const { data: existing } = await supabase
+        .from("sat_question_attempts")
+        .select("id, is_marked")
+        .eq("user_id", user.id)
+        .eq("question_id", data.question_id)
+        .maybeSingle();
+
+      if (existing) {
+        const { error } = await supabase
+          .from("sat_question_attempts")
+          .update({ is_marked: data.is_marked })
+          .eq("id", existing.id);
+        if (error) throw error;
+      } else {
+        // Insert a placeholder row so the bookmark survives even before answering.
+        // selected_answer = -1 sentinel; is_correct=false; attempts_count=0
+        const { error } = await supabase.from("sat_question_attempts").insert({
+          user_id: user.id,
+          question_id: data.question_id,
+          exam_type: data.exam_type,
+          domain: data.domain ?? null,
+          selected_answer: -1,
+          correct_answer: data.correct_answer,
+          is_correct: false,
+          attempts_count: 0,
+          is_marked: data.is_marked,
+        });
+        if (error) throw error;
+      }
+      return { question_id: data.question_id, is_marked: data.is_marked };
     },
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["sat-attempts", user?.id, vars.exam_type] });

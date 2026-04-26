@@ -2043,6 +2043,7 @@ export type Database = {
           exam_type: string
           id: string
           is_correct: boolean
+          is_marked: boolean
           question_id: string
           selected_answer: number
           updated_at: string
@@ -2056,6 +2057,7 @@ export type Database = {
           exam_type: string
           id?: string
           is_correct: boolean
+          is_marked?: boolean
           question_id: string
           selected_answer: number
           updated_at?: string
@@ -2069,6 +2071,7 @@ export type Database = {
           exam_type?: string
           id?: string
           is_correct?: boolean
+          is_marked?: boolean
           question_id?: string
           selected_answer?: number
           updated_at?: string

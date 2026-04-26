@@ -25,7 +25,7 @@ import { DesmosCalculator } from "./DesmosCalculator";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
-import { useSATAttempts, useSaveSATAttempt } from "@/hooks/useSATAttempts";
+import { useSATAttempts, useSaveSATAttempt, useToggleSATMark } from "@/hooks/useSATAttempts";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
@@ -143,12 +143,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
   const { mutate: saveResult } = useSaveMockTestResult();
   const { mutate: saveAttempt } = useSaveSATAttempt();
+  const { mutate: toggleMarkRemote } = useToggleSATMark();
 
   const examTypeKey = examType === "sat-math" ? "sat-math" : "sat-english";
   const questionIds = questions.map((q) => q.id);
   const { data: savedAttempts = {} } = useSATAttempts(examTypeKey, questionIds);
 
-  // Hydrate from saved attempts: only fill `answers` if the saved attempt was correct.
+  // Hydrate from saved attempts: fill `answers` for correct ones, attempt counts, and marked set.
   // We never restore `selectedOption` — revisits start clean so user can re-analyze.
   useEffect(() => {
     if (!savedAttempts || Object.keys(savedAttempts).length === 0) return;
@@ -169,6 +170,14 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         if (att && next[idx] === undefined) {
           next[idx] = att.attempts_count;
         }
+      });
+      return next;
+    });
+    setMarked((prev) => {
+      const next = new Set(prev);
+      questions.forEach((q, idx) => {
+        const att = savedAttempts[q.id];
+        if (att?.is_marked) next.add(idx);
       });
       return next;
     });
@@ -269,11 +278,22 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   }, [currentIndex]);
 
   const toggleMark = () => {
+    if (!current) return;
+    const willMark = !marked.has(currentIndex);
     setMarked((prev) => {
       const s = new Set(prev);
-      s.has(currentIndex) ? s.delete(currentIndex) : s.add(currentIndex);
+      willMark ? s.add(currentIndex) : s.delete(currentIndex);
       return s;
     });
+    if (user) {
+      toggleMarkRemote({
+        question_id: current.id,
+        exam_type: examTypeKey,
+        domain,
+        is_marked: willMark,
+        correct_answer: current.correct_answer,
+      });
+    }
   };
 
   const jumpTo = (idx: number) => {
@@ -370,8 +390,16 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
     const solved = answers[idx] !== undefined;
     const triedWrong = (wrongTried[idx]?.size ?? 0) > 0;
     const totalAttempts = attemptCounts[idx] ?? 0;
+    const isMarked = marked.has(idx);
     const ring = isCurrent ? "ring-2 ring-offset-2 ring-offset-background" : "";
 
+    // Marked (belgilangan) takes top priority — distinct violet so users instantly find bookmarks
+    if (isMarked) {
+      return cn(
+        "bg-violet-500/15 text-violet-600 dark:text-violet-300 ring-1 ring-violet-500/40",
+        ring
+      );
+    }
     if (solved) {
       // Correct on first try → green; correct after wrong attempts → yellow
       const firstTry = totalAttempts <= 1 && !triedWrong;
@@ -388,8 +416,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
       return "bg-secondary/60 text-muted-foreground";
     }
     if (isCurrent) return "bg-foreground text-background";
-    if (marked.has(idx))
-      return "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30";
     return "bg-secondary/60 text-muted-foreground hover:bg-secondary";
   };
 
@@ -675,25 +701,34 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             className="border-b border-border/60 bg-card/90 backdrop-blur-xl overflow-hidden sticky top-14 z-10"
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-5 py-4">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2 gap-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Savollar
                 </p>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground flex-wrap">
-                  <span className="flex items-center gap-1.5">
+                <div className="flex items-center gap-x-3 gap-y-1.5 text-[10px] text-muted-foreground flex-wrap justify-end">
+                  <span className="flex items-center gap-1.5" title="Birinchi urinishda to'g'ri">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" /> To'g'ri
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5" title="Bir nechta urinishdan keyin to'g'ri">
                     <span className="w-2 h-2 rounded-full bg-amber-500" /> Urinish bilan
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5" title="Hali to'g'ri javob topilmagan">
                     <span className="w-2 h-2 rounded-full bg-rose-500" /> Noto'g'ri
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span
+                    className="flex items-center gap-1.5"
+                    title="Keyinroq qaytib ko'rib chiqish uchun belgilangan savollar"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-violet-500" /> Belgilangan
+                  </span>
+                  <span className="flex items-center gap-1.5" title="Hozir ochilgan savol">
                     <span className="w-2 h-2 rounded-full bg-foreground" /> Joriy
                   </span>
                 </div>
               </div>
+              <p className="text-[10px] text-muted-foreground/80 mb-3 leading-relaxed">
+                <span className="text-violet-600 dark:text-violet-300 font-medium">Belgilangan</span> — bookmark tugmasi bilan keyinroq qaytib ko'rish uchun ajratib qo'yilgan savollar (qurilmalar orasida saqlanadi).
+              </p>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
                 {questions.map((_, idx) => (
                   <button
