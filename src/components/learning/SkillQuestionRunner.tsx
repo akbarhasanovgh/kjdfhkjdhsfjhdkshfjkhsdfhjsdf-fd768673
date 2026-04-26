@@ -662,12 +662,15 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Savollar
                 </p>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-3 text-[10px] text-muted-foreground flex-wrap">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-sky-500" /> Javob
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> To'g'ri
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Belgilangan
+                    <span className="w-2 h-2 rounded-full bg-amber-500" /> Urinish bilan
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" /> Noto'g'ri
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-foreground" /> Joriy
