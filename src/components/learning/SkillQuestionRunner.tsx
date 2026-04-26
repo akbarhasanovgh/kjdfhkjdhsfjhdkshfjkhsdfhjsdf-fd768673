@@ -319,7 +319,8 @@ ${current.passage_text ? `Passage: ${current.passage_text.substring(0, 500)}...`
 Question: ${current.question_text}
 Options: ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join(" | ")}
 Correct answer: ${String.fromCharCode(65 + current.correct_answer)}) ${current.options[current.correct_answer]}
-${checkedQuestions.has(currentIndex) && selectedOption !== null ? `Student's answer: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
+${selectedOption !== null ? `Student's current selection: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
+${(wrongTried[currentIndex]?.size ?? 0) > 0 ? `Student previously tried (incorrect): ${Array.from(wrongTried[currentIndex]).map(i => String.fromCharCode(65 + i)).join(", ")}` : ""}
 
 IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
 
