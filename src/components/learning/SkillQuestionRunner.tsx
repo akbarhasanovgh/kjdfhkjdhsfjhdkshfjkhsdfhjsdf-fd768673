@@ -701,25 +701,34 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             className="border-b border-border/60 bg-card/90 backdrop-blur-xl overflow-hidden sticky top-14 z-10"
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-5 py-4">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2 gap-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Savollar
                 </p>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground flex-wrap">
-                  <span className="flex items-center gap-1.5">
+                <div className="flex items-center gap-x-3 gap-y-1.5 text-[10px] text-muted-foreground flex-wrap justify-end">
+                  <span className="flex items-center gap-1.5" title="Birinchi urinishda to'g'ri">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" /> To'g'ri
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5" title="Bir nechta urinishdan keyin to'g'ri">
                     <span className="w-2 h-2 rounded-full bg-amber-500" /> Urinish bilan
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5" title="Hali to'g'ri javob topilmagan">
                     <span className="w-2 h-2 rounded-full bg-rose-500" /> Noto'g'ri
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span
+                    className="flex items-center gap-1.5"
+                    title="Keyinroq qaytib ko'rib chiqish uchun belgilangan savollar"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-violet-500" /> Belgilangan
+                  </span>
+                  <span className="flex items-center gap-1.5" title="Hozir ochilgan savol">
                     <span className="w-2 h-2 rounded-full bg-foreground" /> Joriy
                   </span>
                 </div>
               </div>
+              <p className="text-[10px] text-muted-foreground/80 mb-3 leading-relaxed">
+                <span className="text-violet-600 dark:text-violet-300 font-medium">Belgilangan</span> — bookmark tugmasi bilan keyinroq qaytib ko'rish uchun ajratib qo'yilgan savollar (qurilmalar orasida saqlanadi).
+              </p>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
                 {questions.map((_, idx) => (
                   <button
