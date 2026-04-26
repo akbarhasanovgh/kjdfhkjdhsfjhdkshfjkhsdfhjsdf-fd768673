@@ -66,25 +66,25 @@ const UniversityCard = memo(function UniversityCard({
 
           {/* Stats Grid */}
           <div className="grid grid-cols-2 gap-3 text-sm">
-            {uni.sat_min &&
+            {!!uni.sat_min && uni.sat_min > 0 &&
             <div className="bg-secondary p-3 border-2 border-foreground/10">
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">SAT Min</p>
                 <p className="font-black text-lg">{uni.sat_min}+</p>
               </div>
             }
-            {uni.ielts_min &&
+            {!!uni.ielts_min && uni.ielts_min > 0 &&
             <div className="bg-secondary p-3 border-2 border-foreground/10">
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">IELTS</p>
                 <p className="font-black text-lg">{uni.ielts_min}+</p>
               </div>
             }
-            {uni.acceptance_rate &&
+            {!!uni.acceptance_rate && uni.acceptance_rate > 0 &&
             <div className="bg-secondary p-3 border-2 border-foreground/10">
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">​QABUL  </p>
                 <p className="font-black text-lg">{uni.acceptance_rate}%</p>
               </div>
             }
-            {uni.tuition_usd &&
+            {!!uni.tuition_usd && uni.tuition_usd > 0 &&
             <div className="bg-secondary p-3 border-2 border-foreground/10">
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">TO'LOV</p>
                 <p className="font-black text-lg">${(uni.tuition_usd / 1000).toFixed(0)}K</p>
