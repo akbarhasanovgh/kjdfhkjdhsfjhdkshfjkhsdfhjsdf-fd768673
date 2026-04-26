@@ -255,6 +255,12 @@ Deno.serve(async (req) => {
       ? body.vocabWordId
       : null;
 
+    // GLOBAL KILL SWITCH — generation is paused to control AI spend.
+    // Cached images are still served to everyone. Only the admin pre-gen
+    // tool may bypass this by passing { allowGenerate: true }.
+    const GENERATION_ENABLED = false;
+    const allowGenerate = body.allowGenerate === true;
+
     if (!term) {
       return new Response(
         JSON.stringify({ url: null, source: "none", reason: "no_term" }),
@@ -325,6 +331,14 @@ Deno.serve(async (req) => {
     // No negative caching — if a previous attempt failed (image_url IS NULL),
     // we always retry. Failures are usually transient (rate limit, timeout,
     // model returning text-only). The client also dedupes via INFLIGHT map.
+
+    // KILL SWITCH — block all new generation unless admin pre-gen opted in.
+    if (!GENERATION_ENABLED && !allowGenerate) {
+      return new Response(
+        JSON.stringify({ url: null, source: "none", reason: "generation_disabled" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
 
     // 2) Concurrency lock — prevent two parallel calls (different users

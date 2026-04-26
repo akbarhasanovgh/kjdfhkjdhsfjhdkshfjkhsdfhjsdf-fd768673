@@ -141,6 +141,7 @@ export function PreGenerateImagesButton({ setId, setName, className }: Props) {
                 example: w.example_sentence,
                 partOfSpeech: w.part_of_speech,
                 vocabWordId: w.id,
+                allowGenerate: true,
               },
             });
 
