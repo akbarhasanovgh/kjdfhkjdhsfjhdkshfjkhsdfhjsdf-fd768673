@@ -4,11 +4,11 @@ import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useCreateNotebook } from "@/hooks/useNotebooks";
+
 
 import { useState, useRef, useEffect } from "react";
 import {
-  Bot, Send, Loader2, Lock, Bookmark, ArrowUpRight, GraduationCap, Crown,
+  Bot, Send, Loader2, ArrowUpRight, GraduationCap, Crown,
   Award, Activity, PenSquare, Plus, Check, BookOpen,
 } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
