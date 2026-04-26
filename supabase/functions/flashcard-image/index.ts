@@ -409,13 +409,7 @@ Deno.serve(async (req) => {
       }
     }
 
-          definition_fingerprint: fingerprint,
-          image_url: imageUrl,
-          source: imageUrl ? source : "none",
-        },
-        { onConflict: "word,definition_fingerprint" },
-      );
-    }
+
 
     return new Response(
       JSON.stringify({ url: imageUrl, source, cached: false }),
