@@ -2325,6 +2325,7 @@ export type Database = {
           created_at: string
           deadline_date: string
           expected_result: string | null
+          expected_score: string | null
           id: string
           kind: string
           note: string | null
@@ -2336,6 +2337,7 @@ export type Database = {
           created_at?: string
           deadline_date: string
           expected_result?: string | null
+          expected_score?: string | null
           id?: string
           kind?: string
           note?: string | null
@@ -2347,6 +2349,7 @@ export type Database = {
           created_at?: string
           deadline_date?: string
           expected_result?: string | null
+          expected_score?: string | null
           id?: string
           kind?: string
           note?: string | null
