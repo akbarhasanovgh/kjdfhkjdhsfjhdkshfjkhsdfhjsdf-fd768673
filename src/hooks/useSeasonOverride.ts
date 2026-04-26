@@ -91,7 +91,7 @@ function seasonAnchorMonth(season: Season): number {
 export async function setSeasonOverride(value: SeasonOverride) {
   const { error } = await supabase
     .from("app_settings")
-    .update({ value: JSON.stringify(value) as unknown as object, updated_at: new Date().toISOString() })
+    .update({ value, updated_at: new Date().toISOString() })
     .eq("key", SETTING_KEY);
   if (error) throw error;
 }
