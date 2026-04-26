@@ -9,13 +9,13 @@
  */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { detectSeason, getSeasonTheme, type Season, type SeasonTheme } from "@/lib/season";
+import { detectSeason, getSeasonThemeBySeason, type Season, type SeasonTheme } from "@/lib/season";
 
 export type SeasonOverride = "auto" | Season;
 
 const SETTING_KEY = "season_override";
 
-function parseOverride(raw: unknown): SeasonOverride {
+export function parseSeasonOverride(raw: unknown): SeasonOverride {
   // Realtime sometimes hands jsonb back as the raw JSON text
   // (e.g. `"winter"` *with* surrounding quotes) instead of the parsed value.
   // Normalize both shapes.
@@ -33,7 +33,7 @@ function parseOverride(raw: unknown): SeasonOverride {
       }
     }
   }
-  if (v === "winter" || v === "spring" || v === "summer" || v === "autumn") return v;
+  if (v === "auto" || v === "winter" || v === "spring" || v === "summer" || v === "autumn") return v;
   return "auto";
 }
 
@@ -56,7 +56,7 @@ export function useSeasonOverride(): {
         .eq("key", SETTING_KEY)
         .maybeSingle();
       if (!mounted) return;
-      setOverride(parseOverride(data?.value));
+      setOverride(parseSeasonOverride(data?.value));
       setLoading(false);
     };
 
@@ -69,10 +69,12 @@ export function useSeasonOverride(): {
         { event: "*", schema: "public", table: "app_settings", filter: `key=eq.${SETTING_KEY}` },
         (payload) => {
           const next = (payload.new as { value?: unknown } | null)?.value;
-          setOverride(parseOverride(next));
+          setOverride(parseSeasonOverride(next));
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") fetchNow();
+      });
 
     // Safety net: re-sync whenever the tab becomes visible again.
     const onVisible = () => {
@@ -88,13 +90,7 @@ export function useSeasonOverride(): {
   }, []);
 
   const effectiveSeason: Season = override === "auto" ? detectSeason() : override;
-  const theme = getSeasonTheme(
-    override === "auto"
-      ? new Date()
-      : // Construct a sentinel date in the middle of the chosen season so
-        // getSeasonTheme returns the right palette without us re-implementing it.
-        new Date(seasonAnchorMonth(override), 15),
-  );
+  const theme = getSeasonThemeBySeason(effectiveSeason);
 
   return { override, effectiveSeason, theme, loading };
 }
@@ -114,9 +110,11 @@ function seasonAnchorMonth(season: Season): number {
 
 /** Admin-only mutation. RLS will reject this for non-admins. */
 export async function setSeasonOverride(value: SeasonOverride) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("app_settings")
-    .update({ value, updated_at: new Date().toISOString() })
-    .eq("key", SETTING_KEY);
+    .upsert({ key: SETTING_KEY, value, updated_at: new Date().toISOString() }, { onConflict: "key" })
+    .select("value")
+    .single();
   if (error) throw error;
+  return parseSeasonOverride(data?.value);
 }
