@@ -19,7 +19,7 @@ import { useLocation, Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { WikiPanel, type WikiTarget } from "@/components/advisor/WikiPanel";
-import { StreamedText } from "@/components/advisor/StreamedText";
+import { StreamedText, ThinkingTicker } from "@/components/advisor/StreamedText";
 import { ThinkingOrbs } from "@/components/advisor/ThinkingOrbs";
 import {
   Popover, PopoverContent, PopoverTrigger,
@@ -376,6 +376,15 @@ export default function Advisor() {
       */}
       <div className="relative h-[calc(100dvh-3.5rem)] flex flex-col bg-background overflow-hidden">
         {isLoading && <ThinkingOrbs />}
+        <ThinkingTicker
+          active={isLoading}
+          charCount={
+            messages[messages.length - 1]?.role === "assistant"
+              ? messages[messages.length - 1].content.length
+              : 0
+          }
+          label={language === "en" ? "Thinking" : "O'ylayapti"}
+        />
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
             // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
