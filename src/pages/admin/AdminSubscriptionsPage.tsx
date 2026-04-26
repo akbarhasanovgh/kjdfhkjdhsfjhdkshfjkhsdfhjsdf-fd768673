@@ -146,7 +146,7 @@ export default function AdminSubscriptionsPage() {
           <Card className="border-purple-500/30">
             <CardContent className="pt-6 text-center">
               <p className="text-3xl font-bold text-purple-500">{tierCounts.premium}</p>
-              <p className="text-sm text-muted-foreground">Premium Users</p>
+              <p className="text-sm text-muted-foreground">Scholar Users</p>
             </CardContent>
           </Card>
           <Card className="border-amber-500/30">
