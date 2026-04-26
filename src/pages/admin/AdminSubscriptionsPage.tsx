@@ -272,7 +272,7 @@ export default function AdminSubscriptionsPage() {
                   <SelectItem value="premium">
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-3 w-3 text-purple-500" />
-                      Premium
+                      Scholar
                     </div>
                   </SelectItem>
                   <SelectItem value="elite">
