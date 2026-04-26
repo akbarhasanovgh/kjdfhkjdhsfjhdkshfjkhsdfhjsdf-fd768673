@@ -111,14 +111,14 @@ export default function AdminSubscriptionsPage() {
         return (
           <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0">
             <Crown className="h-3 w-3 mr-1" />
-            Elite
+            Ivy
           </Badge>
         );
       case "premium":
         return (
           <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0">
             <Sparkles className="h-3 w-3 mr-1" />
-            Premium
+            Scholar
           </Badge>
         );
       default:
@@ -146,13 +146,13 @@ export default function AdminSubscriptionsPage() {
           <Card className="border-purple-500/30">
             <CardContent className="pt-6 text-center">
               <p className="text-3xl font-bold text-purple-500">{tierCounts.premium}</p>
-              <p className="text-sm text-muted-foreground">Premium Users</p>
+              <p className="text-sm text-muted-foreground">Scholar Users</p>
             </CardContent>
           </Card>
           <Card className="border-amber-500/30">
             <CardContent className="pt-6 text-center">
               <p className="text-3xl font-bold text-amber-500">{tierCounts.elite}</p>
-              <p className="text-sm text-muted-foreground">Elite Users</p>
+              <p className="text-sm text-muted-foreground">Ivy Users</p>
             </CardContent>
           </Card>
         </div>
@@ -175,8 +175,8 @@ export default function AdminSubscriptionsPage() {
             <SelectContent>
               <SelectItem value="all">All Tiers</SelectItem>
               <SelectItem value="free">Free</SelectItem>
-              <SelectItem value="premium">Premium</SelectItem>
-              <SelectItem value="elite">Elite</SelectItem>
+              <SelectItem value="premium">Scholar</SelectItem>
+              <SelectItem value="elite">Ivy</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -272,13 +272,13 @@ export default function AdminSubscriptionsPage() {
                   <SelectItem value="premium">
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-3 w-3 text-purple-500" />
-                      Premium
+                      Scholar
                     </div>
                   </SelectItem>
                   <SelectItem value="elite">
                     <div className="flex items-center gap-2">
                       <Crown className="h-3 w-3 text-amber-500" />
-                      Elite
+                      Ivy
                     </div>
                   </SelectItem>
                 </SelectContent>

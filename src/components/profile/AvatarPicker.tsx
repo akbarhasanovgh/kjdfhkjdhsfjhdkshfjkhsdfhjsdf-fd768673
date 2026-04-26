@@ -11,7 +11,7 @@ interface AvatarPickerProps {
 }
 
 const TIER_ORDER: Record<string, number> = { free: 0, premium: 1, elite: 2 };
-const TIER_LABELS: Record<string, string> = { free: "Bepul", premium: "Premium", elite: "Elite" };
+const TIER_LABELS: Record<string, string> = { free: "Bepul", premium: "Scholar", elite: "Ivy" };
 const TIER_COLORS: Record<string, string> = {
   free: "bg-green-brand",
   premium: "bg-coral",

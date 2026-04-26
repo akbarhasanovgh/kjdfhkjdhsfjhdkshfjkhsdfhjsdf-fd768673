@@ -48,7 +48,7 @@ export function SubscriptionGuard({
             )}
           </div>
           <CardTitle className="text-lg">
-            {requiredTier === "elite" ? "Elite" : "Premium"} funksiya
+            {requiredTier === "elite" ? "Ivy" : "Scholar"} funksiya
           </CardTitle>
           <CardDescription>
             SAT, IELTS dan 2000dan ortiq testlar uchun obuna oling!
@@ -136,7 +136,7 @@ export function TierBadge() {
     return (
       <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0">
         <Crown className="h-3 w-3 mr-1" />
-        Elite
+        Ivy
       </Badge>
     );
   }
@@ -145,7 +145,7 @@ export function TierBadge() {
     return (
       <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0">
         <Sparkles className="h-3 w-3 mr-1" />
-        Premium
+        Scholar
       </Badge>
     );
   }

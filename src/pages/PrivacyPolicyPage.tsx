@@ -164,7 +164,7 @@ export default function PrivacyPolicyPage() {
               <li>Profil ma'lumotlaringiz va yozgan so'rovingiz AI modeliga yuboriladi</li>
               <li>AI javoblari qayta ishlash uchun ishonchli uchinchi tomon provayderlariga uzatiladi</li>
               <li>AI suhbat tarixi faqat siz uchun ko'rinadi</li>
-              <li>Barcha AI so'rovlar oylik limit bilan cheklanadi (Free: 10, Premium: 50, Elite: 100)</li>
+              <li>Barcha AI so'rovlar oylik limit bilan cheklanadi (Free: 10, Scholar: 50, Ivy: 100)</li>
             </ul>
             <div className="rounded-2xl bg-muted/40 border border-border/60 p-4 mt-2">
               <p className="text-xs">

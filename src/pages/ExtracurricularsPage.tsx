@@ -71,7 +71,7 @@ export default function ExtracurricularsPage() {
 
   const handleGetAIAdvice = (activityName: string, activityDescription: string | null, difficulty: string | null, impactLevel: string | null, timeCommitment: string | null) => {
     if (!isPremium) {
-      toast.error("AI maslahat olish uchun Premium yoki Elite rejaga o'ting!");
+      toast.error("AI maslahat olish uchun Scholar yoki Ivy rejaga o'ting!");
       return;
     }
     const userVisibleMessage = `"${activityName}" faoliyatini boshlashda yordam bering`;
@@ -344,8 +344,8 @@ Format the university recommendations clearly with the university name, match re
                             {tier === "free" 
                               ? "Ko'proq imkoniyatlar uchun obuna oling!" 
                               : tier === "premium" 
-                                ? "Premium: oyiga 3 ta" 
-                                : "Elite: oyiga 10 ta"}
+                                ? "Scholar: oyiga 3 ta" 
+                                : "Ivy: oyiga 10 ta"}
                           </p>
                         </div>
                       </div>

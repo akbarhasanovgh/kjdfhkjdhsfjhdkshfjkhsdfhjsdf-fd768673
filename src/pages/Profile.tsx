@@ -151,7 +151,7 @@ export default function Profile() {
     );
   }
 
-  const tierLabel = tier === "elite" ? "Elite" : tier === "premium" ? "Premium" : "Bepul";
+  const tierLabel = tier === "elite" ? "Ivy" : tier === "premium" ? "Scholar" : "Bepul";
 
   const quickLinks = [
     { to: "/learning/board", icon: Presentation, label: "Doska" },

@@ -145,7 +145,7 @@ export default function MockTestsPage() {
             <Lock className="h-7 w-7 text-rose-500" />
           </div>
           <DialogTitle className="text-xl font-semibold tracking-tight">
-            Premium yoki Elite kerak
+            Scholar yoki Ivy kerak
           </DialogTitle>
           <DialogDescription className="text-muted-foreground text-sm leading-relaxed">
             SAT va IELTS testlarini yechish uchun obuna bo'ling. 2000+ savollar kutmoqda.

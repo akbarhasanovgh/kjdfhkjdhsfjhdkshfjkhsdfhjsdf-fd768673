@@ -46,8 +46,8 @@ const ROUTE_COPY: Record<string, { title: string; tagline: string; perks: string
   },
   "/pricing": {
     title: "Obuna rejalari",
-    tagline: "Premium va Elite imkoniyatlarini ko'ring.",
-    perks: ["Cheksiz AI so'rovlar", "Premium kurslar", "Promo kodlar"],
+    tagline: "Scholar va Ivy imkoniyatlarini ko'ring.",
+    perks: ["Cheksiz AI so'rovlar", "Scholar kurslar", "Promo kodlar"],
   },
 };
 

@@ -162,8 +162,8 @@ export default function TermsOfServicePage() {
             <div className="space-y-1 rounded-2xl bg-muted/30 p-4 mt-2">
               {[
                 ["Free (Bepul)", "10 ta AI so'rov, 3 ta doska, boshlang'ich darslar, cheklangan mock testlar"],
-                ["Premium", "50 ta AI so'rov, 10 ta doska, barcha darslar, to'liq mock testlar, insho tahlili"],
-                ["Elite", "100 ta AI so'rov, 30 ta doska, eksklyuziv materiallar, ustuvor qo'llab-quvvatlash"],
+                ["Scholar", "50 ta AI so'rov, 10 ta doska, barcha darslar, to'liq mock testlar, insho tahlili"],
+                ["Ivy", "100 ta AI so'rov, 30 ta doska, eksklyuziv materiallar, ustuvor qo'llab-quvvatlash"],
               ].map(([name, desc]) => (
                 <div key={name} className="flex flex-col sm:flex-row gap-1 sm:gap-3 py-2 border-b border-border/30 last:border-0">
                   <span className="font-semibold text-foreground sm:min-w-[140px] shrink-0 text-sm">{name}</span>
@@ -186,7 +186,7 @@ export default function TermsOfServicePage() {
             <p>Platforma IELTS, SAT, DTM va AP imtihonlariga bosqichma-bosqich tayyorgarlik materiallarini taqdim etadi. Materiallar matnli darslar va mashq testlaridan iborat.</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Boshlang'ich darslar barcha foydalanuvchilar uchun bepul</li>
-              <li>Ilg'or materiallar Premium va Elite obunachilarga ochiq</li>
+              <li>Ilg'or materiallar Scholar va Ivy obunachilarga ochiq</li>
               <li>O'quv jarayoni avtomatik kuzatiladi va progress saqlanadi</li>
               <li>Tayyorgarlik materiallari axborot maqsadida taqdim etiladi — rasmiy imtihon natijalariga kafolat berilmaydi</li>
             </ul>
@@ -203,7 +203,7 @@ export default function TermsOfServicePage() {
             <p>Web Embed widgeti faqat <strong>ruxsat etilgan domenlar</strong>dagi saytlarni embed qilishga ruxsat beradi (Google Docs, Canva, YouTube, Khan Academy, GeoGebra, Desmos, PhET va boshqalar). Boshqa saytlar texnik jihatdan bloklangan.</p>
 
             <h3 className="font-semibold text-foreground mt-4">6.4 Doska limiti</h3>
-            <p>Oylik doska yaratish limiti obuna rejangizga bog'liq (Free: 3, Premium: 10, Elite: 30). Limitlar har oy boshida qayta tiklanadi.</p>
+            <p>Oylik doska yaratish limiti obuna rejangizga bog'liq (Free: 3, Scholar: 10, Ivy: 30). Limitlar har oy boshida qayta tiklanadi.</p>
           </Section>
 
           <Section num="7" title="Foydalanuvchi kontenti va intellektual mulk">

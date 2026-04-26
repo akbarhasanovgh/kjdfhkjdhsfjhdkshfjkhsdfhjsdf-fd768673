@@ -168,8 +168,8 @@ export default function BoardDashboard() {
             {!canCreate && (
               <div className="mt-4 px-4 py-3 rounded-xl bg-destructive/5 border border-destructive/20 text-sm text-destructive">
                 <span className="font-semibold">Oylik limit tugadi.</span>{' '}
-                {tier === 'free' ? 'Premium obunaga o\'ting (10 ta doska/oy).' :
-                 tier === 'premium' ? 'Elite obunaga o\'ting (30 ta doska/oy).' :
+                {tier === 'free' ? 'Scholar obunaga o\'ting (10 ta doska/oy).' :
+                 tier === 'premium' ? 'Ivy obunaga o\'ting (30 ta doska/oy).' :
                  'Keyingi oy yangilanadi.'}
               </div>
             )}

@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 
 const TIER_OPTIONS = [
   { value: "free", label: "Bepul", color: "bg-green-brand" },
-  { value: "premium", label: "Premium", color: "bg-coral" },
-  { value: "elite", label: "Elite", color: "bg-yellow-brand" },
+  { value: "premium", label: "Scholar", color: "bg-coral" },
+  { value: "elite", label: "Ivy", color: "bg-yellow-brand" },
 ];
 
 export default function AdminAvatarsPage() {
