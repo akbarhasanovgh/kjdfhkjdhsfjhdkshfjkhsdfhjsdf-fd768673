@@ -213,7 +213,7 @@ export default function MockTestsPage() {
                 <Loader2
                   className={cn(
                     "h-7 w-7 animate-spin",
-                    cbTest === "math" ? "text-rose-500" : "text-sky-500"
+                    cbTest === "math" ? "text-orange-500" : "text-sky-500"
                   )}
                 />
               </div>
