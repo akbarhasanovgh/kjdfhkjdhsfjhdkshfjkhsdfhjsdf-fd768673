@@ -99,6 +99,8 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
+        <SeasonOverrideCard />
+
         <Card>
           <CardHeader>
             <CardTitle>Recent Users</CardTitle>
