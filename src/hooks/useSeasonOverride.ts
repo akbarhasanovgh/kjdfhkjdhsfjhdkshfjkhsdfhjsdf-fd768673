@@ -49,16 +49,18 @@ export function useSeasonOverride(): {
   useEffect(() => {
     let mounted = true;
 
-    supabase
-      .from("app_settings")
-      .select("value")
-      .eq("key", SETTING_KEY)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!mounted) return;
-        setOverride(parseOverride(data?.value));
-        setLoading(false);
-      });
+    const fetchNow = async () => {
+      const { data } = await supabase
+        .from("app_settings")
+        .select("value")
+        .eq("key", SETTING_KEY)
+        .maybeSingle();
+      if (!mounted) return;
+      setOverride(parseOverride(data?.value));
+      setLoading(false);
+    };
+
+    fetchNow();
 
     const channel = supabase
       .channel("app-settings-season")
@@ -72,9 +74,16 @@ export function useSeasonOverride(): {
       )
       .subscribe();
 
+    // Safety net: re-sync whenever the tab becomes visible again.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") fetchNow();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       mounted = false;
       supabase.removeChannel(channel);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
