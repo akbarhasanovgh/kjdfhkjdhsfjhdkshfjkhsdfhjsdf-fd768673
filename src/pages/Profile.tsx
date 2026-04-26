@@ -381,7 +381,7 @@ export default function Profile() {
                           variant="outline"
                           title="Chiqish"
                           aria-label="Chiqish"
-                          className="rounded-full h-9 w-9 border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                          className="rounded-full h-9 w-9 border-border/60 text-foreground/80 transition-colors hover:!bg-destructive hover:!text-destructive-foreground hover:!border-destructive"
                         >
                           <LogOut className="h-3.5 w-3.5" />
                         </Button>
