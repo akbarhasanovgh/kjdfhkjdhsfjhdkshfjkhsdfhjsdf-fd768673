@@ -120,13 +120,12 @@ export function AppSidebar() {
               className={cn(
                 "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
                 "transition-all duration-200",
-                tone.bg,
-                active && "ring-1 ring-inset",
-                active && tone.ring
+                active ? "bg-background/80" : tone.bg,
+                active && "ring-1 ring-inset ring-background/30"
               )}
             >
               <item.icon
-                className={cn("h-[18px] w-[18px]", tone.icon)}
+                className={cn("h-[18px] w-[18px]", active ? "text-foreground" : tone.icon)}
                 strokeWidth={2.2}
               />
             </div>
