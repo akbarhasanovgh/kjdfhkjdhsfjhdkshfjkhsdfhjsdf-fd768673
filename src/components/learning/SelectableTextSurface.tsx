@@ -35,29 +35,28 @@ interface SelectableTextSurfaceProps {
   disableVocab?: boolean;
 }
 
-// Saved-highlight tones match the native browser selection color exactly,
-// so released highlights look identical to the live selection drag state.
+// Saved highlights sit behind the text so the marker color does not tint the glyphs.
 const COLOR_STYLES: Record<HighlightColor, { fill: string; ring: string; chip: string; label: string }> = {
   yellow: {
-    fill: "bg-yellow-300/70 dark:bg-yellow-300/60",
+    fill: "bg-yellow-300 dark:bg-yellow-300",
     ring: "ring-yellow-500/50",
     chip: "bg-yellow-300",
     label: "Sariq",
   },
   pink: {
-    fill: "bg-pink-300/70 dark:bg-pink-300/55",
+    fill: "bg-pink-300 dark:bg-pink-300",
     ring: "ring-pink-500/50",
     chip: "bg-pink-300",
     label: "Pushti",
   },
   green: {
-    fill: "bg-emerald-300/70 dark:bg-emerald-300/55",
+    fill: "bg-emerald-300 dark:bg-emerald-300",
     ring: "ring-emerald-500/50",
     chip: "bg-emerald-300",
     label: "Yashil",
   },
   blue: {
-    fill: "bg-sky-300/70 dark:bg-sky-300/55",
+    fill: "bg-sky-300 dark:bg-sky-300",
     ring: "ring-sky-500/50",
     chip: "bg-sky-300",
     label: "Ko'k",
@@ -280,7 +279,7 @@ export function SelectableTextSurface({
     <div
       ref={containerRef}
       className={cn(
-        "relative",
+        "relative isolate",
         highlightEnabled && "cursor-text [&_*]:!cursor-text selection:bg-yellow-300/70",
         className
       )}
@@ -289,7 +288,7 @@ export function SelectableTextSurface({
 
       {/* Highlight overlay rects */}
       {highlights.length > 0 && (
-        <div className="absolute inset-0 z-10 pointer-events-none">
+        <div className="absolute inset-0 z-[-1] pointer-events-none">
           {highlights.map((h) =>
             h.rects.map((rect, index) => (
               <button
@@ -297,7 +296,7 @@ export function SelectableTextSurface({
                 type="button"
                 aria-label="Highlightni boshqarish"
                 className={cn(
-                  "absolute rounded-[2px] transition-all pointer-events-auto",
+                  "absolute rounded-[2px] transition-all pointer-events-auto opacity-70",
                   COLOR_STYLES[h.color].fill,
                   "hover:ring-2",
                   COLOR_STYLES[h.color].ring,
