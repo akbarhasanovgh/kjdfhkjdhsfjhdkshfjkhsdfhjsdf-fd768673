@@ -262,8 +262,10 @@ export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
     return;
   }
   void fetchOnce(key, ctx).then((result) => {
-    MEM_CACHE.set(key, result);
-    writeSessionCache(key, result);
-    if (result) prewarmImage(result);
+    if (result) {
+      MEM_CACHE.set(key, result);
+      writeSessionCache(key, result);
+      prewarmImage(result);
+    }
   });
 }
