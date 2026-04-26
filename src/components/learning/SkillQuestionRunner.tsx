@@ -726,9 +726,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   </span>
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground/80 mb-3 leading-relaxed">
-                <span className="text-violet-600 dark:text-violet-300 font-medium">Belgilangan</span> — bookmark tugmasi bilan keyinroq qaytib ko'rish uchun ajratib qo'yilgan savollar (qurilmalar orasida saqlanadi).
-              </p>
+              <div className="mb-3" />
               <div className="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1.5">
                 {questions.map((_, idx) => (
                   <button
