@@ -374,16 +374,36 @@ export default function Profile() {
                     </SheetContent>
                   </Sheet>
 
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={handleSignOut}
-                      title="Chiqish"
-                      aria-label="Chiqish"
-                      className="rounded-full h-9 w-9 border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          title="Chiqish"
+                          aria-label="Chiqish"
+                          className="rounded-full h-9 w-9 border-border/60 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Hisobdan chiqasizmi?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Siz hisobingizdan chiqmoqchisiz. Davom etishni xohlaysizmi?
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Bekor qilish</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={handleSignOut}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Chiqish
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
 
