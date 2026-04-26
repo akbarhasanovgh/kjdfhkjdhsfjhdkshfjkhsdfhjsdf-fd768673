@@ -184,7 +184,7 @@ function MiniQuestionRunner({
             </div>
           )}
           {current?.svg_content && (
-            <div className="flex justify-center p-2 bg-secondary border border-foreground/10" dangerouslySetInnerHTML={{ __html: current.svg_content }} />
+            <div className="cb-diagram" dangerouslySetInnerHTML={{ __html: current.svg_content }} />
           )}
           <p className="text-sm font-bold"><MathBlock text={current?.question_text || ""} /></p>
           <div className="space-y-1.5">
