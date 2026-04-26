@@ -367,9 +367,9 @@ function AddTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md rounded-3xl border border-border/60">
         <DialogHeader>
-          <DialogTitle className="tracking-tight">Yangi vazifa</DialogTitle>
+          <DialogTitle className="tracking-tight text-lg font-semibold">Yangi vazifa</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -384,6 +384,7 @@ function AddTaskDialog({
               maxLength={140}
               autoFocus
               required
+              className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
             />
           </div>
 
@@ -398,6 +399,7 @@ function AddTaskDialog({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
+                className="h-11 rounded-2xl border border-border/60 bg-secondary/30 focus-visible:border-foreground/40 focus-visible:shadow-none hover:border-border text-sm"
               />
             </div>
             <div className="space-y-1.5">
@@ -405,8 +407,8 @@ function AddTaskDialog({
                 Muhimlik
               </Label>
               <Select value={priority} onValueChange={(v) => setPriority(v as any)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectTrigger className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+                <SelectContent className="rounded-2xl">
                   <SelectItem value="low">Past</SelectItem>
                   <SelectItem value="medium">O'rta</SelectItem>
                   <SelectItem value="high">Yuqori</SelectItem>
@@ -420,8 +422,8 @@ function AddTaskDialog({
               <Repeat className="w-3 h-3" /> Takrorlash
             </Label>
             <Select value={recurrence} onValueChange={(v) => setRecurrence(v as Recurrence)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="h-11 rounded-2xl border border-border/60 bg-secondary/30 hover:border-border"><SelectValue /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 <SelectItem value="none">Bir martalik</SelectItem>
                 <SelectItem value="daily">Har kuni</SelectItem>
                 <SelectItem value="every_other_day">Kun ora</SelectItem>
@@ -435,13 +437,21 @@ function AddTaskDialog({
             )}
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <DialogFooter className="gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-10 px-4 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
               Bekor qilish
-            </Button>
-            <Button type="submit" disabled={create.isPending || !title.trim()}>
+            </button>
+            <button
+              type="submit"
+              disabled={create.isPending || !title.trim()}
+              className="h-10 px-5 rounded-full text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {create.isPending ? "Saqlanmoqda…" : "Qo'shish"}
-            </Button>
+            </button>
           </DialogFooter>
         </form>
       </DialogContent>
