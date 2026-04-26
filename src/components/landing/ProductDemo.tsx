@@ -426,18 +426,26 @@ function SelectGroup({
 }
 
 function ScoreInput({
-  label, value, onChange, placeholder, max, step,
-}: { label: string; value: string; onChange: (v: string) => void; placeholder: string; max: number; step?: string }) {
+  kind, label, value, onChange, placeholder,
+}: { kind: "sat" | "ielts" | "toefl"; label: string; value: string; onChange: (v: string) => void; placeholder: string }) {
+  const sanitize = kind === "sat" ? sanitizeSatInput : kind === "ielts" ? sanitizeIeltsInput : sanitizeToeflInput;
+  const normalize = kind === "sat" ? normalizeSatScore : kind === "ielts" ? normalizeIeltsScore : normalizeToeflScore;
+  const hint = kind === "sat" ? "400–1600" : kind === "ielts" ? "0–9" : "0–120";
   return (
     <div>
-      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">{label}</div>
+      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 flex items-baseline justify-between">
+        <span>{label}</span>
+        <span className="text-[10px] text-muted-foreground/70 normal-case tracking-normal">{hint}</span>
+      </div>
       <input
-        type="number"
-        inputMode="decimal"
+        type="text"
+        inputMode={kind === "ielts" ? "decimal" : "numeric"}
         value={value}
-        max={max}
-        step={step}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange(sanitize(e.target.value))}
+        onBlur={() => {
+          const n = normalize(value);
+          onChange(n === null ? "" : String(n));
+        }}
         placeholder={placeholder}
         className="w-full rounded-2xl bg-background/60 border border-border/60 px-4 py-3 text-base font-medium focus:outline-none focus:border-foreground/40 transition-colors"
       />
