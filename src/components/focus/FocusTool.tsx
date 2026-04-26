@@ -270,7 +270,7 @@ function FocusInner({ compact, onCollapse, onClose, dragHandleProps }: FocusInne
             ) : (
               <div className="flex items-center gap-1.5 text-[9px] text-amber-600 dark:text-amber-400 px-0.5">
                 <Headphones className="h-2.5 w-2.5 shrink-0" />
-                <span className="font-medium">Quloqchin taqing — bitta quloqchin samara bermaydi</span>
+                <span className="font-medium">Quloqchin taqing , quloqchinsiz samara bermaydi!</span>
               </div>
             )}
 
