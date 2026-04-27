@@ -14,6 +14,7 @@ import { Menu, Search, Sun, Moon, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
 import { AnnouncementsBell } from "./AnnouncementsBell";
+import { ProfileMenu } from "./ProfileMenu";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -169,31 +170,9 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
                 </Tooltip>
               )}
 
-              {/* Profile avatar — top right, links to profile */}
+              {/* Profile avatar — hover/click for menu */}
               {user ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => navigate("/profile")}
-                      className={cn(
-                        "ml-0.5 h-9 w-9 rounded-full overflow-hidden",
-                        "ring-1 ring-border/60 hover:ring-foreground/30",
-                        "transition-all duration-200 active:scale-95"
-                      )}
-                      aria-label="Profil"
-                    >
-                      <Avatar className="h-9 w-9">
-                        {profile?.avatar_url ? (
-                          <AvatarImage src={profile.avatar_url} alt={profileName} />
-                        ) : null}
-                        <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold text-[13px]">
-                          {profileInitial}
-                        </AvatarFallback>
-                      </Avatar>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">{profileName}</TooltipContent>
-                </Tooltip>
+                <ProfileMenu />
               ) : (
                 <Link to="/auth">
                   <Button
