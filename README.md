@@ -1,73 +1,140 @@
-# Welcome to your Lovable project
+# EduPath
 
-## Project info
+> AI-powered SAT, IELTS, AP, and DTM preparation platform for Uzbek students.
+> Built with Lovable, hosted on Lovable Cloud.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+🌐 **Live**: [edupath.uz](https://edupath.uz)
+🎨 **Lovable Project**: [lovable.dev](https://lovable.dev)
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## ✨ What is EduPath?
 
-**Use Lovable**
+EduPath helps Uzbek students prepare for international university admissions through:
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- 🎯 **SAT / IELTS / AP / DTM mock tests** with authentic College Board questions
+- 🤖 **AI Ustoz** — personalized AI tutor for Q&A, essay review, and roadmaps
+- 📚 **Vocabulary trainer** with SRS (SM-2 algorithm) and contextual word saving
+- 🖼️ **Whiteboard (DOSKA)** — infinite canvas with 22+ educational widgets (Desmos, GeoGebra, PhET, Periodic Table, Wikipedia, PDF viewer, AI tutor, and more)
+- 🌍 **Explore Hub** — universities, scholarships, and extracurricular ideas database
+- 📊 **Portfolio Builder** with public profile pages
+- 🎓 **Course library** for IELTS, SAT, AP, and Math
 
-Changes made via Lovable will be committed automatically to this repo.
+---
 
-**Use your preferred IDE**
+## 🎨 Design Identity
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+EduPath uses a refined **Apple / OnePrep-inspired** visual language:
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **Surfaces**: Glassmorphic cards (`bg-card/60 backdrop-blur-xl`, `rounded-3xl`)
+- **Buttons**: Pill-shaped (`rounded-full`), restrained shadows
+- **Typography**: Inter throughout, tight tracking (`-0.04em`) on display sizes
+- **Color**: Pure black/white base + coral/orange accent (`hsl(25 95% 53%)`)
+- **Gradient text**: `from-primary to-violet-500` for headline emphasis
+- **Motion**: Apple ease-out `cubic-bezier(0.22, 1, 0.36, 1)`, soft spring physics
+- **Seasonal atmosphere**: Falling petals (spring), leaves (autumn), snow (winter), sunrays (summer) on `/home`
+- **Dark mode**: Grok-inspired deep black (`hsl(0 0% 4%)`)
 
-Follow these steps:
+> See `mem://design/style/edupath-identity-v3` for the full design system reference.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+---
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## 🛠️ Tech Stack
 
-# Step 3: Install the necessary dependencies.
-npm i
+- **Framework**: React 18 + Vite 5 + TypeScript 5
+- **Styling**: Tailwind CSS v3, shadcn/ui, Framer Motion
+- **Backend**: Lovable Cloud (Supabase under the hood)
+  - PostgreSQL with Row-Level Security
+  - Edge Functions for AI proxying, College Board integration, IELTS generation
+  - Auth (email + Google) with strict allowlist
+  - Realtime subscriptions
+- **AI**: Lovable AI Gateway
+  - Gemini 2.5 Pro → IELTS Reading/Listening, complex reasoning
+  - Gemini 2.5 Flash → AI Tutor, Mock Test explanations
+  - Gemini 2.5 Flash Lite → simple queries
+  - GPT-5 → IELTS Writing evaluation
+- **External integrations**: College Board API (SAT questions, cached globally), MyMemory (translations), YouTube IFrame API
+- **i18n**: react-i18next, **Uzbek-only** (strict policy — no English fallback)
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+---
+
+## 🌍 Localization
+
+The platform is **strictly Uzbek**. AI responses, UI strings, and admin-managed content are all in Uzbek. Core pages use hardcoded strings to prevent "flash of English" on load.
+
+> See `mem://product/strict-uzbek-localization`
+
+---
+
+## 💳 Subscription Tiers
+
+| Tier | Price (UZS/mo) | AI Requests/mo |
+|------|----------------|----------------|
+| Free | 0 | 3 |
+| Premium | 50,000 | 50 |
+| Elite | 85,000 | 100 |
+
+Mock tests are **unlimited** for all tiers. Promocodes apply percent discounts dynamically.
+
+---
+
+## 🗂️ Project Structure
+
+```
+src/
+├── pages/           # Route components (Landing, Dashboard, Learning hub, Admin, etc.)
+├── components/      # Shared UI (board widgets, learning runners, landing sections)
+├── hooks/           # Data hooks (useCollegeBoard, useMockTests, useProfile, ...)
+├── lib/             # Auth, utilities, season theme, board helpers
+├── integrations/    # Supabase client + generated types (auto-managed)
+└── i18n/            # Uzbek locale
+
+supabase/
+├── functions/       # Edge functions (ai-tutor, collegeboard-proxy, generate-ielts-test, ...)
+└── migrations/      # SQL schema migrations
 ```
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 🚀 Development
 
-**Use GitHub Codespaces**
+```sh
+# Install
+npm i
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+# Run dev server (port 8080 via Vite)
+npm run dev
 
-## What technologies are used for this project?
+# Type check + build
+npm run build
 
-This project is built with:
+# Tests
+npx vitest run
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Edge functions deploy automatically on push — no manual deployment needed.
 
-## How can I deploy this project?
+---
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## 🔐 Security Highlights
 
-## Can I connect a custom domain to my Lovable project?
+- **RLS everywhere** — all user-scoped tables enforce row-level security
+- **User roles** in separate `user_roles` table with `has_role()` security-definer function (no role escalation)
+- **AI usage** tracked server-side via `increment_usage` RPC (cannot be bypassed client-side)
+- **Email allowlist** restricts signups to trusted providers
+- **Source protection**: F12, right-click, and Ctrl+U blocked in production
 
-Yes, you can!
+---
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 📚 Memory & Documentation
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Project decisions, conventions, and feature specs live in `mem://` files. Always-in-context memories include:
+- Design identity (`mem://design/style/edupath-identity-v3`)
+- Microinteraction vocabulary (`mem://design/motion/microinteraction-vocabulary`)
+- AI model orchestration, security policies, decommissioned features, and ~80 more.
+
+---
+
+## 📜 License
+
+Proprietary. All rights reserved © EduPath.
