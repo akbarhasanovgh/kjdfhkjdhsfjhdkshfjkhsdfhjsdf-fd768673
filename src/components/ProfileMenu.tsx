@@ -46,6 +46,23 @@ export function ProfileMenu() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
+  const [monthlyCount, setMonthlyCount] = useState<number | null>(null);
+
+  const remaining = monthlyCount === null ? null : Math.max(0, FEEDBACK_MONTHLY_LIMIT - monthlyCount);
+  const limitReached = remaining !== null && remaining <= 0;
+
+  // Load monthly count whenever the dialog opens
+  useEffect(() => {
+    if (!feedbackOpen || !user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.rpc("get_my_monthly_feedback_count");
+      if (!cancelled && !error) setMonthlyCount(typeof data === "number" ? data : 0);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [feedbackOpen, user]);
 
   if (!user) return null;
 
