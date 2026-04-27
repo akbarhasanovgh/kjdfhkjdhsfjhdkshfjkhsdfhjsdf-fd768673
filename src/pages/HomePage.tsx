@@ -28,6 +28,7 @@ import { useProfile } from "@/hooks/useProfile";
 
 import { useUniversities, type University } from "@/hooks/useUniversities";
 import { useUniversityImage } from "@/hooks/useUniversityImage";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTodos, useCreateTodo, useUpdateTodo, useDeleteTodo, type Recurrence } from "@/hooks/useTodos";
 import { useHabits, useHabitLogs, useToggleHabitLog, useCreateHabit } from "@/hooks/useHabits";
 import { useProductivityLimits } from "@/hooks/useProductivityLimits";
