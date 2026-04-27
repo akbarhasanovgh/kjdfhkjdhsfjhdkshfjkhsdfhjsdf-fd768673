@@ -27,6 +27,8 @@ import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 
 import { useUniversities, type University } from "@/hooks/useUniversities";
+import { useUniversityImage } from "@/hooks/useUniversityImage";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTodos, useCreateTodo, useUpdateTodo, useDeleteTodo, type Recurrence } from "@/hooks/useTodos";
 import { useHabits, useHabitLogs, useToggleHabitLog, useCreateHabit } from "@/hooks/useHabits";
 import { useProductivityLimits } from "@/hooks/useProductivityLimits";
@@ -57,6 +59,74 @@ const MAX_GOALS = 3;
 // Renders up to 3 picked universities as a single hero (1 large + up to 2
 // small) with a Wikipedia-sourced campus image. Falls back to a clean
 // gradient + initial when an image isn't available.
+function GoalTile({
+  u,
+  large,
+  onRemove,
+}: {
+  u: University;
+  large: boolean;
+  onRemove: (id: string) => void;
+}) {
+  // Cached at the React Query level → survives navigation and never refetches
+  // for the lifetime of the session. Edge function is hit at most once per uni.
+  const { data: img } = useUniversityImage(u.id, u.name);
+
+  return (
+    <div
+      className={cn(
+        "group relative overflow-hidden rounded-3xl bg-secondary/50 border border-border/60",
+        large ? "h-56 sm:h-64" : "h-[7.25rem] sm:h-[7.75rem]"
+      )}
+    >
+      {img ? (
+        <img
+          src={img}
+          alt={`${u.name} kampus`}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-violet-500/10 to-rose-500/15 flex items-center justify-center">
+          <span className="text-4xl font-bold tracking-tight text-foreground/60">
+            {u.name.charAt(0)}
+          </span>
+        </div>
+      )}
+      {/* dark scrim for legibility */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+      {/* remove button */}
+      <button
+        type="button"
+        onClick={() => onRemove(u.id)}
+        aria-label="Olib tashlash"
+        className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur text-white flex items-center justify-center transition-colors"
+      >
+        <X className="w-3.5 h-3.5" strokeWidth={2.4} />
+      </button>
+      {/* meta */}
+      <div className={cn("absolute inset-x-0 bottom-0 p-3", large && "p-5")}>
+        <div className={cn("font-bold tracking-tight text-white drop-shadow", large ? "text-xl sm:text-2xl" : "text-sm")}>
+          {u.name}
+        </div>
+        {large && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-white/85">
+            {u.country && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="w-3 h-3" /> {u.country}
+              </span>
+            )}
+            {u.ranking && <span>#{u.ranking} reyting</span>}
+            {u.sat_min && <span>SAT {u.sat_min}+</span>}
+            {u.ielts_min && <span>IELTS {u.ielts_min}+</span>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function GoalHero({
   goals,
   onPick,
@@ -66,28 +136,6 @@ function GoalHero({
   onPick: () => void;
   onRemove: (id: string) => void;
 }) {
-  // images keyed by university id
-  const [images, setImages] = useState<Record<string, string | null>>({});
-
-  useEffect(() => {
-    let cancelled = false;
-    goals.forEach(async (u) => {
-      if (images[u.id] !== undefined) return;
-      try {
-        const { data } = await supabase.functions.invoke("university-images", {
-          body: { topicName: u.name, topicType: "university" },
-        });
-        if (!cancelled) {
-          setImages((prev) => ({ ...prev, [u.id]: data?.images?.[0] ?? null }));
-        }
-      } catch {
-        if (!cancelled) setImages((prev) => ({ ...prev, [u.id]: null }));
-      }
-    });
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goals.map((g) => g.id).join(",")]);
-
   if (goals.length === 0) {
     return (
       <button
@@ -120,71 +168,16 @@ function GoalHero({
 
   // Render 1 hero + up to 2 sidekicks
   const [primary, ...rest] = goals;
-  const Tile = ({ u, large }: { u: University; large: boolean }) => {
-    const img = images[u.id];
-    return (
-      <div
-        className={cn(
-          "group relative overflow-hidden rounded-3xl bg-secondary/50 border border-border/60",
-          large ? "h-56 sm:h-64" : "h-[7.25rem] sm:h-[7.75rem]"
-        )}
-      >
-        {img ? (
-          <img
-            src={img}
-            alt={`${u.name} kampus`}
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-violet-500/10 to-rose-500/15 flex items-center justify-center">
-            <span className="text-4xl font-bold tracking-tight text-foreground/60">
-              {u.name.charAt(0)}
-            </span>
-          </div>
-        )}
-        {/* dark scrim for legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-        {/* remove button */}
-        <button
-          type="button"
-          onClick={() => onRemove(u.id)}
-          aria-label="Olib tashlash"
-          className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur text-white flex items-center justify-center transition-colors"
-        >
-          <X className="w-3.5 h-3.5" strokeWidth={2.4} />
-        </button>
-        {/* meta */}
-        <div className={cn("absolute inset-x-0 bottom-0 p-3", large && "p-5")}>
-          <div className={cn("font-bold tracking-tight text-white drop-shadow", large ? "text-xl sm:text-2xl" : "text-sm")}>
-            {u.name}
-          </div>
-          {large && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-white/85">
-              {u.country && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3 h-3" /> {u.country}
-                </span>
-              )}
-              {u.ranking && <span>#{u.ranking} reyting</span>}
-              {u.sat_min && <span>SAT {u.sat_min}+</span>}
-              {u.ielts_min && <span>IELTS {u.ielts_min}+</span>}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div className={cn(rest.length > 0 ? "sm:col-span-2" : "sm:col-span-3")}>
-        <Tile u={primary} large />
+        <GoalTile u={primary} large onRemove={onRemove} />
       </div>
       {rest.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:col-span-1">
           {rest.map((u) => (
-            <Tile key={u.id} u={u} large={false} />
+            <GoalTile key={u.id} u={u} large={false} onRemove={onRemove} />
           ))}
           {goals.length < MAX_GOALS && (
             <button
@@ -215,6 +208,7 @@ function UniversityPickerDialog({
   onConfirm: (ids: string[]) => void;
 }) {
   const { data: universities, isLoading } = useUniversities();
+  const queryClient = useQueryClient();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<string[]>(selectedIds);
   useEffect(() => { setPicked(selectedIds); }, [selectedIds, open]);
@@ -234,6 +228,21 @@ function UniversityPickerDialog({
       if (prev.length >= MAX_GOALS) {
         toast.error(`Eng ko'pi bilan ${MAX_GOALS} ta universitet tanlash mumkin.`);
         return prev;
+      }
+      // Warm the image cache the moment the user picks — by the time the
+      // dialog closes the hero image is already there, no flash.
+      const uni = universities?.find((x) => x.id === id);
+      if (uni) {
+        queryClient.prefetchQuery({
+          queryKey: ["university-image", id],
+          staleTime: Infinity,
+          queryFn: async (): Promise<string | null> => {
+            const { data } = await supabase.functions.invoke("university-images", {
+              body: { topicName: uni.name, topicType: "university" },
+            });
+            return data?.images?.[0] ?? null;
+          },
+        });
       }
       return [...prev, id];
     });
