@@ -195,6 +195,11 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     setQuestionElapsed(0);
   }, [currentIndex]);
 
+  // Persist current index to parent (so URL/refresh keeps the user's place).
+  useEffect(() => {
+    onIndexChange?.(currentIndex);
+  }, [currentIndex, onIndexChange]);
+
   useEffect(() => {
     timerRef.current = setInterval(() => {
       setQuestionElapsed(Math.floor((Date.now() - questionStartTime) / 1000));
