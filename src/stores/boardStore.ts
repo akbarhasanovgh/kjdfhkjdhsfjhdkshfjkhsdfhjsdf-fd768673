@@ -1,8 +1,86 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage, StateStorage } from 'zustand/middleware';
 import { Board, BoardPage, WidgetInstance, WidgetType, DrawingStroke, CanvasShape, TaskItem, ShapeType } from '@/types/board';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+/**
+ * Quota-safe localStorage wrapper.
+ * Boards (especially with many drawing strokes) easily exceed the 5MB
+ * localStorage quota. Strokes / shapes are also persisted to the cloud via
+ * useBoardSync, so on QuotaExceededError we progressively shed the largest
+ * non-essential slices and silently retry. As a last resort we simply skip
+ * the write — the in-memory state stays intact and the next cloud sync will
+ * preserve the data.
+ */
+const safeBoardStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      return localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  removeItem: (name) => {
+    try {
+      localStorage.removeItem(name);
+    } catch {
+      /* noop */
+    }
+  },
+  setItem: (name, value) => {
+    const tryWrite = (payload: string): boolean => {
+      try {
+        localStorage.setItem(name, payload);
+        return true;
+      } catch (err: any) {
+        const isQuota =
+          err?.name === 'QuotaExceededError' ||
+          err?.code === 22 ||
+          err?.code === 1014;
+        if (!isQuota) {
+          console.warn('[boardStore] persist write failed:', err);
+          return true; // not a quota issue — give up but don't crash
+        }
+        return false;
+      }
+    };
+
+    if (tryWrite(value)) return;
+
+    // Tier 1: drop drawing strokes + canvas shapes (cloud-synced).
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed?.state) {
+        parsed.state.drawingStrokes = [];
+        parsed.state.canvasShapes = [];
+        if (tryWrite(JSON.stringify(parsed))) {
+          console.warn('[boardStore] localStorage quota hit — dropped strokes/shapes from local cache (still safe in cloud).');
+          return;
+        }
+
+        // Tier 2: also drop widgets (still safe in cloud).
+        parsed.state.widgets = [];
+        parsed.state.notes = {};
+        parsed.state.tasks = [];
+        if (tryWrite(JSON.stringify(parsed))) {
+          console.warn('[boardStore] localStorage quota hit — only board metadata persisted locally.');
+          return;
+        }
+      }
+    } catch {
+      /* fall through */
+    }
+
+    // Tier 3: clear the slot so future writes have room.
+    try {
+      localStorage.removeItem(name);
+    } catch {
+      /* noop */
+    }
+    console.warn('[boardStore] localStorage quota exhausted — skipping local persist (cloud sync will recover state).');
+  },
+};
 
 const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'youtube': { w: 560, h: 400 },
@@ -465,6 +543,7 @@ export const useBoardStore = create<BoardState>()(
     }),
     {
       name: 'edupath-boards',
+      storage: createJSONStorage(() => safeBoardStorage),
       partialize: (state) => {
         // Don't persist undo/redo stacks
         const { _undoStack, _redoStack, ...rest } = state;
