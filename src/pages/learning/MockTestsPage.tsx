@@ -322,6 +322,8 @@ export default function MockTestsPage() {
         skill={cbDomainName}
         questions={cbQuestions}
         onExit={exitCB}
+        initialIndex={Math.min(urlQuestionIdx, cbQuestions.length - 1)}
+        onIndexChange={handleQuestionIndexChange}
       />
     );
   }
