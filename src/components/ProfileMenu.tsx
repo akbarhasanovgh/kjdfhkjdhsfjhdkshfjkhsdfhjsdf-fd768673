@@ -272,12 +272,42 @@ export function ProfileMenu() {
               Platformani yaxshilashga yordam bering. Taklif yoki muammoni yozing.
             </DialogDescription>
           </DialogHeader>
-          <Textarea
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Sizning fikringiz..."
-            className="min-h-[140px] rounded-xl resize-none"
-          />
+
+          {limitReached ? (
+            <div className="rounded-xl border border-border/60 bg-muted/40 p-4 text-sm space-y-3">
+              <p className="font-medium">
+                Bu oy uchun {FEEDBACK_MONTHLY_LIMIT}/10 fikr-mulohaza limiti tugadi.
+              </p>
+              <p className="text-muted-foreground">
+                Iltimos, keyingi oygacha kutib turing yoki bevosita Telegram orqali qo'llab-quvvatlash xizmatiga yozing.
+              </p>
+            </div>
+          ) : (
+            <>
+              <Textarea
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                placeholder="Sizning fikringiz..."
+                maxLength={4000}
+                className="min-h-[140px] rounded-xl resize-none"
+              />
+              <div className="flex items-center justify-between text-[12px] text-muted-foreground -mt-1">
+                <a
+                  href={TELEGRAM_SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  Telegram qo'llab-quvvatlash
+                </a>
+                {remaining !== null && (
+                  <span>{remaining}/{FEEDBACK_MONTHLY_LIMIT} qoldi (bu oy)</span>
+                )}
+              </div>
+            </>
+          )}
+
           <DialogFooter>
             <Button
               variant="outline"
@@ -286,13 +316,23 @@ export function ProfileMenu() {
             >
               Bekor qilish
             </Button>
-            <Button
-              onClick={submitFeedback}
-              disabled={sending}
-              className="rounded-full"
-            >
-              Yuborish
-            </Button>
+            {limitReached ? (
+              <Button
+                onClick={() => window.open(TELEGRAM_SUPPORT_URL, "_blank", "noopener,noreferrer")}
+                className="rounded-full"
+              >
+                <Send className="h-4 w-4 mr-1.5" />
+                Telegram'ga o'tish
+              </Button>
+            ) : (
+              <Button
+                onClick={submitFeedback}
+                disabled={sending || feedback.trim().length < 3}
+                className="rounded-full"
+              >
+                {sending ? "Yuborilmoqda..." : "Yuborish"}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
