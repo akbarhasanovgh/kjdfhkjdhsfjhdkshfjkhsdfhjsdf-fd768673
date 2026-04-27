@@ -234,9 +234,11 @@ export default function MockTestsPage() {
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
   const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
-  const [cbCount, setCbCount] = useState<CountOption>(25);
-  const [cbRandomize, setCbRandomize] = useState<boolean>(true);
+  const [cbCount, setCbCount] = useState<CountOption>(null); // default: Hammasi
+  const [cbRandomize, setCbRandomize] = useState<boolean>(false); // default: off
   const [cbHideAttempted, setCbHideAttempted] = useState<boolean>(false);
+  /** Selected skill codes per domain (primaryClassCd → set of skill ids) */
+  const [cbSelectedSkills, setCbSelectedSkills] = useState<Record<string, string[]>>({});
 
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
   const {
