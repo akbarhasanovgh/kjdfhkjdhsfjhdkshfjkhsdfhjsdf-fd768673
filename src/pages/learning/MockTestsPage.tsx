@@ -18,6 +18,8 @@ import {
   Languages,
   Headphones,
   Shuffle,
+  Check,
+  Play,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
