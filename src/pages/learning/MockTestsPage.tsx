@@ -19,7 +19,7 @@ import {
   Headphones,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useSubscription } from "@/hooks/useSubscription";
+
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
