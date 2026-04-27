@@ -471,7 +471,16 @@ export default function MockTestsPage() {
           </div>
 
           <div className="max-w-5xl mx-auto px-6 py-8">
-            <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
+            <FiltersBar
+              difficulty={cbDifficulty}
+              onDifficultyChange={setCbDifficulty}
+              count={cbCount}
+              onCountChange={setCbCount}
+              randomize={cbRandomize}
+              onRandomizeChange={setCbRandomize}
+              hideAttempted={cbHideAttempted}
+              onHideAttemptedChange={setCbHideAttempted}
+            />
 
             {cbLookupLoading ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">
