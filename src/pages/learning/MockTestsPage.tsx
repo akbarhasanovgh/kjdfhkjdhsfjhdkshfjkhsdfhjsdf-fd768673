@@ -17,10 +17,12 @@ import {
   Calculator,
   Languages,
   Headphones,
+  Shuffle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
+import { useAttemptedQuestionIds } from "@/hooks/useSATAttempts";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -31,64 +33,177 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 
 type DifficultyFilter = "E" | "M" | "H" | null;
+type CountOption = 10 | 25 | 50 | null; // null = all
 
-function DifficultyChip({
+function Chip({
   active,
   onClick,
-  label,
+  children,
   tone,
 }: {
   active: boolean;
   onClick: () => void;
-  label: string;
-  tone: string;
+  children: React.ReactNode;
+  tone?: string;
 }) {
   return (
     <button
       onClick={onClick}
       className={cn(
-        "h-9 px-4 rounded-full text-xs font-semibold tracking-wide transition-all duration-200",
+        "h-9 px-3.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-200",
         "border backdrop-blur-sm",
         active
-          ? `${tone} border-transparent shadow-sm`
+          ? `${tone ?? "bg-foreground text-background"} border-transparent shadow-sm`
           : "bg-secondary/60 text-muted-foreground border-border/60 hover:bg-secondary hover:text-foreground"
       )}
     >
-      {label}
+      {children}
     </button>
   );
 }
 
-function DifficultyFilterBar({
-  value,
-  onChange,
+function ToggleRow({
+  label,
+  description,
+  checked,
+  onCheckedChange,
+  icon: Icon,
 }: {
-  value: DifficultyFilter;
-  onChange: (v: DifficultyFilter) => void;
+  label: string;
+  description?: string;
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+  icon: typeof Filter;
 }) {
-  const options: { label: string; code: DifficultyFilter; tone: string }[] = [
+  return (
+    <button
+      onClick={() => onCheckedChange(!checked)}
+      className={cn(
+        "flex items-center gap-3 h-11 px-3.5 pr-2 rounded-full",
+        "border backdrop-blur-sm transition-all",
+        checked
+          ? "bg-foreground/[0.05] border-foreground/30"
+          : "bg-secondary/60 border-border/60 hover:border-border"
+      )}
+    >
+      <div
+        className={cn(
+          "h-7 w-7 rounded-full flex items-center justify-center shrink-0",
+          checked ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+        )}
+      >
+        <Icon className="h-3.5 w-3.5" strokeWidth={2.4} />
+      </div>
+      <div className="flex flex-col items-start min-w-0">
+        <span className="text-[12.5px] font-semibold tracking-tight leading-none">
+          {label}
+        </span>
+        {description && (
+          <span className="text-[10.5px] text-muted-foreground mt-0.5 leading-none truncate max-w-[160px]">
+            {description}
+          </span>
+        )}
+      </div>
+      <Switch
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        onClick={(e) => e.stopPropagation()}
+        className="ml-1"
+      />
+    </button>
+  );
+}
+
+function FiltersBar({
+  difficulty,
+  onDifficultyChange,
+  count,
+  onCountChange,
+  randomize,
+  onRandomizeChange,
+  hideAttempted,
+  onHideAttemptedChange,
+}: {
+  difficulty: DifficultyFilter;
+  onDifficultyChange: (v: DifficultyFilter) => void;
+  count: CountOption;
+  onCountChange: (v: CountOption) => void;
+  randomize: boolean;
+  onRandomizeChange: (v: boolean) => void;
+  hideAttempted: boolean;
+  onHideAttemptedChange: (v: boolean) => void;
+}) {
+  const difficultyOptions: { label: string; code: DifficultyFilter; tone: string }[] = [
     { label: "Barchasi", code: null, tone: "bg-foreground text-background" },
     { label: "Oson", code: "E", tone: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30" },
     { label: "O'rta", code: "M", tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30" },
     { label: "Qiyin", code: "H", tone: "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30" },
   ];
+
+  const countOptions: { label: string; value: CountOption }[] = [
+    { label: "10", value: 10 },
+    { label: "25", value: 25 },
+    { label: "50", value: 50 },
+    { label: "Hammasi", value: null },
+  ];
+
   return (
-    <div className="flex items-center gap-2 mb-6 flex-wrap">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mr-1">
-        <Filter className="h-3.5 w-3.5" />
-        Daraja
+    <div className="mb-6 space-y-4">
+      {/* Difficulty */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mr-1 w-20 shrink-0">
+          <Filter className="h-3.5 w-3.5" />
+          Daraja
+        </div>
+        {difficultyOptions.map((opt) => (
+          <Chip
+            key={opt.label}
+            active={difficulty === opt.code}
+            onClick={() => onDifficultyChange(opt.code)}
+            tone={opt.tone}
+          >
+            {opt.label}
+          </Chip>
+        ))}
       </div>
-      {options.map((opt) => (
-        <DifficultyChip
-          key={opt.label}
-          label={opt.label}
-          active={value === opt.code}
-          onClick={() => onChange(opt.code)}
-          tone={opt.tone}
+
+      {/* Count */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mr-1 w-20 shrink-0">
+          <BookOpen className="h-3.5 w-3.5" />
+          Soni
+        </div>
+        {countOptions.map((opt) => (
+          <Chip
+            key={opt.label}
+            active={count === opt.value}
+            onClick={() => onCountChange(opt.value)}
+          >
+            {opt.label}
+          </Chip>
+        ))}
+      </div>
+
+      {/* Toggles */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <ToggleRow
+          label="Aralashtirish"
+          description="Tasodifiy tartib"
+          checked={randomize}
+          onCheckedChange={onRandomizeChange}
+          icon={Shuffle}
         />
-      ))}
+        <ToggleRow
+          label="Yangi savollar"
+          description="Yechmaganlarni ko'rsatish"
+          checked={hideAttempted}
+          onCheckedChange={onHideAttemptedChange}
+          icon={Sparkles}
+        />
+      </div>
     </div>
   );
 }
@@ -111,6 +226,9 @@ export default function MockTestsPage() {
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
   const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
+  const [cbCount, setCbCount] = useState<CountOption>(25);
+  const [cbRandomize, setCbRandomize] = useState<boolean>(true);
+  const [cbHideAttempted, setCbHideAttempted] = useState<boolean>(false);
 
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
   const {
@@ -120,10 +238,19 @@ export default function MockTestsPage() {
     reset: cbReset,
   } = useCBQuestionsWithProgress();
 
+  // Track attempted IDs per active exam type for the "Hide attempted" filter
+  const activeExamType =
+    view === "cb-math" ? "sat-math" : view === "cb-english" ? "sat" : "sat";
+  const { data: attemptedIds = [] } = useAttemptedQuestionIds(activeExamType);
+
   const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
     setCbTest(test);
     setCbDomainName(domainName);
-    cbFetch(test, domainId, cbDifficulty);
+    cbFetch(test, domainId, cbDifficulty, {
+      excludeIds: cbHideAttempted ? attemptedIds : undefined,
+      randomize: cbRandomize,
+      limit: cbCount ?? undefined,
+    });
   };
 
   const exitCB = () => {
@@ -344,7 +471,16 @@ export default function MockTestsPage() {
           </div>
 
           <div className="max-w-5xl mx-auto px-6 py-8">
-            <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
+            <FiltersBar
+              difficulty={cbDifficulty}
+              onDifficultyChange={setCbDifficulty}
+              count={cbCount}
+              onCountChange={setCbCount}
+              randomize={cbRandomize}
+              onRandomizeChange={setCbRandomize}
+              hideAttempted={cbHideAttempted}
+              onHideAttemptedChange={setCbHideAttempted}
+            />
 
             {cbLookupLoading ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">

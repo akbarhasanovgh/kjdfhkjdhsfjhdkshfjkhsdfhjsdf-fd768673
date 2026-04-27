@@ -43,6 +43,31 @@ export function useSATAttempts(examType: string, questionIds: string[]) {
   });
 }
 
+/**
+ * Returns the set of question IDs the user has already attempted (selected an
+ * answer for) within a given exam type. Used to power the "Hide previously
+ * attempted" filter so users see fresh questions on each session.
+ */
+export function useAttemptedQuestionIds(examType: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["sat-attempted-ids", user?.id, examType],
+    queryFn: async () => {
+      if (!user) return [] as string[];
+      const { data, error } = await supabase
+        .from("sat_question_attempts")
+        .select("question_id")
+        .eq("user_id", user.id)
+        .eq("exam_type", examType)
+        .gte("selected_answer", 0); // -1 sentinel rows = bookmarked but unanswered
+      if (error) throw error;
+      return (data ?? []).map((r) => r.question_id);
+    },
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+}
+
 export function useSaveSATAttempt() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
