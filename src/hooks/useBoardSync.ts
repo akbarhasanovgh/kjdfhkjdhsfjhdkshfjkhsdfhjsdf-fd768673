@@ -230,6 +230,9 @@ export function useBoardSync() {
 
           lastHashRef.current[cloud.board_id] = cloudHash;
         }
+
+        // Always mark as synced — local already matches cloud (or was just replaced).
+        lastSyncedRef.current[cloud.board_id] = payload.board.updatedAt;
       }
 
       // Also push local-only boards to cloud
