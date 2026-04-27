@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import {
   useNotebooks,
   useNotebook,
@@ -292,9 +293,10 @@ export default function NotebookPage() {
   if (!id) {
     return (
       <SidebarLayout>
-        <div className="min-h-[calc(100vh-3.5rem)]">
+        <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+          <SeasonalBackdrop />
           {/* Hero */}
-          <div className="relative overflow-hidden border-b border-border/60">
+          <div className="relative">
             <div className="absolute -top-32 -left-24 w-[420px] h-[420px] rounded-full bg-amber-500/30 blur-3xl opacity-30" />
             <div className="absolute -top-20 right-12 w-[320px] h-[320px] rounded-full bg-pink-500/25 blur-3xl opacity-30" />
             <div className="absolute top-10 left-1/2 w-[280px] h-[280px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
