@@ -34,7 +34,7 @@ const UniversityCard = memo(function UniversityCard({
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="flex items-start gap-3 min-w-0 flex-1">
               <UniversityLogo
-                website={uni.website}
+                logoUrl={uni.logo_url}
                 name={uni.name}
                 className="h-10 w-10 mt-0.5"
               />
