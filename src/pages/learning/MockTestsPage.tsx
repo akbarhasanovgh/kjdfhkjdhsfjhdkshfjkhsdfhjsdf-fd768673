@@ -253,14 +253,34 @@ export default function MockTestsPage() {
     view === "cb-math" ? "sat-math" : view === "cb-english" ? "sat" : "sat";
   const { data: attemptedIds = [] } = useAttemptedQuestionIds(activeExamType);
 
-  const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
+  const startCBDomain = (
+    test: "rw" | "math",
+    domainId: string,
+    domainName: string,
+    skillCds?: string[]
+  ) => {
     setCbTest(test);
     setCbDomainName(domainName);
     cbFetch(test, domainId, cbDifficulty, {
+      skillCds: skillCds && skillCds.length > 0 ? skillCds : undefined,
       excludeIds: cbHideAttempted ? attemptedIds : undefined,
       randomize: cbRandomize,
       limit: cbCount ?? undefined,
     });
+  };
+
+  const toggleSkill = (domainId: string, skillId: string) => {
+    setCbSelectedSkills((prev) => {
+      const current = prev[domainId] ?? [];
+      const next = current.includes(skillId)
+        ? current.filter((s) => s !== skillId)
+        : [...current, skillId];
+      return { ...prev, [domainId]: next };
+    });
+  };
+
+  const clearDomainSkills = (domainId: string) => {
+    setCbSelectedSkills((prev) => ({ ...prev, [domainId]: [] }));
   };
 
   const exitCB = () => {
