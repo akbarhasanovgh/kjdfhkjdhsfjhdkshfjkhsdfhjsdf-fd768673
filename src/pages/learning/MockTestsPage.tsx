@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -19,10 +19,10 @@ import {
   Headphones,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useSubscription } from "@/hooks/useSubscription";
+
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -104,13 +104,45 @@ export default function MockTestsPage() {
       "SAT Reading, Writing, Math va IELTS bo'yicha bepul mock testlar. Natijalaringizni kuzating va takomillashtiring.",
     keywords: "SAT mock test, IELTS practice test, SAT reading, SAT math, test practice, mashq test",
   });
-  const { canAccessMockTests } = useSubscription();
   const navigate = useNavigate();
-  const [view, setView] = useState<ExamView>("home");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // ── URL-driven state (survives refresh & deep-links) ──
+  const urlView = (searchParams.get("view") as ExamView) || "home";
+  const urlTest = searchParams.get("test") as "rw" | "math" | null;
+  const urlDomainId = searchParams.get("domainId");
+  const urlDomainName = searchParams.get("domainName") || "";
+  const urlDifficulty = (searchParams.get("difficulty") as DifficultyFilter) || null;
+  const urlQuestionIdx = parseInt(searchParams.get("q") || "0", 10) || 0;
+
   const [showPremiumDialog, setShowPremiumDialog] = useState(false);
-  const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
-  const [cbDomainName, setCbDomainName] = useState<string>("");
-  const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
+
+  const view: ExamView = urlView;
+  const cbTest = urlTest;
+  const cbDomainName = urlDomainName;
+  const cbDifficulty = urlDifficulty;
+
+  const setView = (v: ExamView) => {
+    const next = new URLSearchParams(searchParams);
+    if (v === "home") {
+      next.delete("view");
+    } else {
+      next.set("view", v);
+    }
+    // leaving a domain detail clears any active test
+    next.delete("test");
+    next.delete("domainId");
+    next.delete("domainName");
+    next.delete("q");
+    setSearchParams(next, { replace: false });
+  };
+
+  const setCbDifficulty = (d: DifficultyFilter) => {
+    const next = new URLSearchParams(searchParams);
+    if (d) next.set("difficulty", d);
+    else next.delete("difficulty");
+    setSearchParams(next, { replace: true });
+  };
 
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
   const {
@@ -121,16 +153,55 @@ export default function MockTestsPage() {
   } = useCBQuestionsWithProgress();
 
   const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
-    setCbTest(test);
-    setCbDomainName(domainName);
+    const next = new URLSearchParams(searchParams);
+    next.set("test", test);
+    next.set("domainId", domainId);
+    next.set("domainName", domainName);
+    next.delete("q");
+    setSearchParams(next, { replace: false });
     cbFetch(test, domainId, cbDifficulty);
   };
 
   const exitCB = () => {
-    setCbTest(null);
-    setCbDomainName("");
+    const next = new URLSearchParams(searchParams);
+    next.delete("test");
+    next.delete("domainId");
+    next.delete("domainName");
+    next.delete("q");
+    setSearchParams(next, { replace: false });
     cbReset();
   };
+
+  // Persist current question index to the URL so refresh keeps the place.
+  const handleQuestionIndexChange = useCallback(
+    (idx: number) => {
+      const next = new URLSearchParams(window.location.search);
+      if (idx > 0) next.set("q", String(idx));
+      else next.delete("q");
+      setSearchParams(next, { replace: true });
+    },
+    [setSearchParams]
+  );
+
+  // ── Auto-resume on refresh: if URL has an active test but no questions yet, fetch them. ──
+  const fetchedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!urlTest || !urlDomainId) {
+      fetchedRef.current = null;
+      return;
+    }
+    const key = `${urlTest}:${urlDomainId}:${urlDifficulty || ""}`;
+    if (fetchedRef.current === key) return;
+    if (cbProgress.phase === "listing" || cbProgress.phase === "details") return;
+    if (cbProgress.phase === "done" && cbQuestions.length > 0) {
+      fetchedRef.current = key;
+      return;
+    }
+    fetchedRef.current = key;
+    cbFetch(urlTest, urlDomainId, urlDifficulty);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlTest, urlDomainId, urlDifficulty]);
+
 
   const cbIsLoading = cbProgress.phase === "listing" || cbProgress.phase === "details";
   const cbIsDone = cbProgress.phase === "done";
@@ -251,6 +322,8 @@ export default function MockTestsPage() {
         skill={cbDomainName}
         questions={cbQuestions}
         onExit={exitCB}
+        initialIndex={Math.min(urlQuestionIdx, cbQuestions.length - 1)}
+        onIndexChange={handleQuestionIndexChange}
       />
     );
   }
