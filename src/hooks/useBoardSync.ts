@@ -4,6 +4,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { encodeBoardPayload, decodeBoardPayload, quickHash } from '@/lib/boardCompression';
 
+/**
+ * Module-level guards (survive component remounts within the same SPA session).
+ * Without these, navigating away from /learning/board and back would trigger
+ * another full cloud fetch + setState, replacing the boards array reference and
+ * remounting every BoardCard — which looks like the page is "flickering /
+ * reloading" to the user.
+ */
+const sessionLoadedForUser = new Set<string>();
+const sessionLastSynced: Record<string, string> = {}; // boardId -> updatedAt
+const sessionLastHash: Record<string, string> = {}; // boardId -> payload hash
+
 interface BoardCloudPayload {
   board: {
     id: string;
@@ -35,10 +46,11 @@ interface BoardCloudPayload {
 export function useBoardSync() {
   const { user } = useAuth();
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSyncedRef = useRef<Record<string, string>>({}); // boardId -> updatedAt
-  const lastHashRef = useRef<Record<string, string>>({}); // boardId -> payload hash (skip identical syncs)
+  // Per-session (module-level) — survives component remounts so navigating
+  // back to the dashboard doesn't trigger another full cloud refetch + replace.
+  const lastSyncedRef = useRef(sessionLastSynced); // boardId -> updatedAt
+  const lastHashRef = useRef(sessionLastHash); // boardId -> payload hash
   const isSyncingRef = useRef(false);
-  const initialLoadDoneRef = useRef(false);
 
   // Collect data for a specific board from the store
   const collectBoardData = useCallback((boardId: string): BoardCloudPayload | null => {
@@ -141,10 +153,10 @@ export function useBoardSync() {
     }
   }, [user]);
 
-  // Load cloud data and merge with local (on mount)
+  // Load cloud data and merge with local (on mount — once per user per session)
   const loadFromCloud = useCallback(async () => {
-    if (!user || initialLoadDoneRef.current) return;
-    initialLoadDoneRef.current = true;
+    if (!user || sessionLoadedForUser.has(user.id)) return;
+    sessionLoadedForUser.add(user.id);
 
     try {
       const { data: cloudBoards, error } = await supabase
@@ -167,34 +179,59 @@ export function useBoardSync() {
 
         // Cloud is newer or local doesn't exist — restore from cloud
         if (!localBoard || cloudTime > localTime) {
-          hasChanges = true;
+          // Skip the state replacement entirely if the cloud payload is
+          // byte-identical to what we already have locally. This prevents
+          // re-mounting all BoardCards (and replaying their entrance
+          // animations) every time the user navigates back to /learning/board.
+          const cloudHash = quickHash(payload);
+          const localHash = localBoard ? quickHash({
+            board: {
+              id: localBoard.id,
+              title: localBoard.title,
+              createdAt: localBoard.createdAt,
+              updatedAt: localBoard.updatedAt,
+              pages: localBoard.pages,
+            },
+            widgets: state.widgets.filter(w => w.boardId === cloud.board_id),
+            strokes: state.drawingStrokes.filter(s => s.boardId === cloud.board_id),
+            shapes: state.canvasShapes.filter(s => s.boardId === cloud.board_id),
+            notes: Object.fromEntries(
+              Object.entries(state.notes).filter(([key]) =>
+                state.widgets.some(w => w.id === key && w.boardId === cloud.board_id)
+              )
+            ),
+            tasks: state.tasks.filter(t => t.boardId === cloud.board_id),
+          }) : null;
 
-          useBoardStore.setState(s => {
-            // Remove existing local data for this board
-            const filteredWidgets = s.widgets.filter(w => w.boardId !== cloud.board_id);
-            const filteredStrokes = s.drawingStrokes.filter(d => d.boardId !== cloud.board_id);
-            const filteredShapes = s.canvasShapes.filter(sh => sh.boardId !== cloud.board_id);
-            const filteredTasks = s.tasks.filter(t => t.boardId !== cloud.board_id);
-            const filteredBoards = s.boards.filter(b => b.id !== cloud.board_id);
+          if (localHash !== cloudHash) {
+            hasChanges = true;
+            useBoardStore.setState(s => {
+              const filteredWidgets = s.widgets.filter(w => w.boardId !== cloud.board_id);
+              const filteredStrokes = s.drawingStrokes.filter(d => d.boardId !== cloud.board_id);
+              const filteredShapes = s.canvasShapes.filter(sh => sh.boardId !== cloud.board_id);
+              const filteredTasks = s.tasks.filter(t => t.boardId !== cloud.board_id);
+              const filteredBoards = s.boards.filter(b => b.id !== cloud.board_id);
 
-            // Remove old note keys for this board's widgets
-            const oldWidgetIds = new Set(s.widgets.filter(w => w.boardId === cloud.board_id).map(w => w.id));
-            const filteredNotes = Object.fromEntries(
-              Object.entries(s.notes).filter(([key]) => !oldWidgetIds.has(key))
-            );
+              const oldWidgetIds = new Set(s.widgets.filter(w => w.boardId === cloud.board_id).map(w => w.id));
+              const filteredNotes = Object.fromEntries(
+                Object.entries(s.notes).filter(([key]) => !oldWidgetIds.has(key))
+              );
 
-            return {
-              boards: [payload.board as any, ...filteredBoards],
-              widgets: [...filteredWidgets, ...(payload.widgets || [])],
-              drawingStrokes: [...filteredStrokes, ...(payload.strokes || [])],
-              canvasShapes: [...filteredShapes, ...(payload.shapes || [])],
-              tasks: [...filteredTasks, ...(payload.tasks || [])],
-              notes: { ...filteredNotes, ...(payload.notes || {}) },
-            };
-          });
+              return {
+                boards: [payload.board as any, ...filteredBoards],
+                widgets: [...filteredWidgets, ...(payload.widgets || [])],
+                drawingStrokes: [...filteredStrokes, ...(payload.strokes || [])],
+                canvasShapes: [...filteredShapes, ...(payload.shapes || [])],
+                tasks: [...filteredTasks, ...(payload.tasks || [])],
+                notes: { ...filteredNotes, ...(payload.notes || {}) },
+              };
+            });
+          }
+
+          lastHashRef.current[cloud.board_id] = cloudHash;
         }
 
-        // Mark as synced
+        // Always mark as synced — local already matches cloud (or was just replaced).
         lastSyncedRef.current[cloud.board_id] = payload.board.updatedAt;
       }
 
