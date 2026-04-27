@@ -337,7 +337,7 @@ export default function MockTestsPage() {
         : rawErr || "Noma'lum xatolik yuz berdi.";
     const handleRetry = () => {
       fetchedRef.current = null;
-      cbFetch(cbTest, cbDomainId!, cbDifficulty);
+      if (urlTest && urlDomainId) cbFetch(urlTest, urlDomainId, urlDifficulty);
     };
     return (
       <SidebarLayout>
