@@ -653,7 +653,15 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
   }, [activeTool, screenToCanvas, shapeSettings, ensureCanvasSize]);
 
   const handleDrawingPointerMove = useCallback((e: React.PointerEvent) => {
+    // CRITICAL: Verify the primary button is still pressed. If pointerup/cancel
+    // happened outside our handler (lost capture, OS gesture, tab switch), the
+    // isDrawing flag could be stale → causing ghost lines while hovering.
     if (isDrawing.current) {
+      if (e.buttons === 0) {
+        // Pointer is no longer pressed — finish the stroke cleanly.
+        handleDrawingPointerUp();
+        return;
+      }
       // Use coalesced events for maximum point capture
       const events = (e.nativeEvent as PointerEvent).getCoalescedEvents?.() ?? [e.nativeEvent as PointerEvent];
       for (const evt of events) {
@@ -665,6 +673,10 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
       // Paint IMMEDIATELY — no rAF delay for lowest possible latency
       paintLiveStrokeIncremental();
     } else if (isShaping.current) {
+      if (e.buttons === 0) {
+        handleDrawingPointerUp();
+        return;
+      }
       const pos = screenToCanvas(e.clientX, e.clientY);
       setCurrentShape(prev => prev ? { ...prev, x2: pos.x, y2: pos.y } : null);
     }
@@ -1378,6 +1390,18 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
           onPointerUp={(e) => {
             if ((penMode || classroomMode) && e.pointerType === 'touch') return;
             handleDrawingPointerUp();
+          }}
+          onPointerCancel={() => {
+            // OS/browser cancelled the pointer (gesture, modal, lost focus).
+            // Always reset the drawing state so we don't ghost-draw on next move.
+            handleDrawingPointerUp();
+          }}
+          onPointerLeave={(e) => {
+            // If the user releases outside the canvas, the up event may never
+            // reach us. If buttons are no longer pressed, end the stroke.
+            if (e.buttons === 0 && (isDrawing.current || isShaping.current)) {
+              handleDrawingPointerUp();
+            }
           }}
         />
       )}
