@@ -2,14 +2,18 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Trash2 } from "lucide-react";
+import { FileQuestion, Users, TrendingUp, Trophy, Sparkles, Trash2, Database, Loader2 } from "lucide-react";
 import { allTests } from "@/data/mockTestQuestions";
 import { useAllExamPassagesAdmin } from "@/hooks/useExamPassages";
+import { useCBLookup, prefetchCBDomainToCache } from "@/hooks/useCollegeBoard";
 import { toast } from "sonner";
+import { useState } from "react";
+
 
 interface MockTestResult {
   id: string;
