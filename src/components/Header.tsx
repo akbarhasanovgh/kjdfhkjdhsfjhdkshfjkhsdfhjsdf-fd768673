@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { LogOut, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
+import { AnnouncementsBell } from "@/components/AnnouncementsBell";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 export function Header() {
