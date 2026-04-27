@@ -179,35 +179,57 @@ export function useBoardSync() {
 
         // Cloud is newer or local doesn't exist — restore from cloud
         if (!localBoard || cloudTime > localTime) {
-          hasChanges = true;
+          // Skip the state replacement entirely if the cloud payload is
+          // byte-identical to what we already have locally. This prevents
+          // re-mounting all BoardCards (and replaying their entrance
+          // animations) every time the user navigates back to /learning/board.
+          const cloudHash = quickHash(payload);
+          const localHash = localBoard ? quickHash({
+            board: {
+              id: localBoard.id,
+              title: localBoard.title,
+              createdAt: localBoard.createdAt,
+              updatedAt: localBoard.updatedAt,
+              pages: localBoard.pages,
+            },
+            widgets: state.widgets.filter(w => w.boardId === cloud.board_id),
+            strokes: state.drawingStrokes.filter(s => s.boardId === cloud.board_id),
+            shapes: state.canvasShapes.filter(s => s.boardId === cloud.board_id),
+            notes: Object.fromEntries(
+              Object.entries(state.notes).filter(([key]) =>
+                state.widgets.some(w => w.id === key && w.boardId === cloud.board_id)
+              )
+            ),
+            tasks: state.tasks.filter(t => t.boardId === cloud.board_id),
+          }) : null;
 
-          useBoardStore.setState(s => {
-            // Remove existing local data for this board
-            const filteredWidgets = s.widgets.filter(w => w.boardId !== cloud.board_id);
-            const filteredStrokes = s.drawingStrokes.filter(d => d.boardId !== cloud.board_id);
-            const filteredShapes = s.canvasShapes.filter(sh => sh.boardId !== cloud.board_id);
-            const filteredTasks = s.tasks.filter(t => t.boardId !== cloud.board_id);
-            const filteredBoards = s.boards.filter(b => b.id !== cloud.board_id);
+          if (localHash !== cloudHash) {
+            hasChanges = true;
+            useBoardStore.setState(s => {
+              const filteredWidgets = s.widgets.filter(w => w.boardId !== cloud.board_id);
+              const filteredStrokes = s.drawingStrokes.filter(d => d.boardId !== cloud.board_id);
+              const filteredShapes = s.canvasShapes.filter(sh => sh.boardId !== cloud.board_id);
+              const filteredTasks = s.tasks.filter(t => t.boardId !== cloud.board_id);
+              const filteredBoards = s.boards.filter(b => b.id !== cloud.board_id);
 
-            // Remove old note keys for this board's widgets
-            const oldWidgetIds = new Set(s.widgets.filter(w => w.boardId === cloud.board_id).map(w => w.id));
-            const filteredNotes = Object.fromEntries(
-              Object.entries(s.notes).filter(([key]) => !oldWidgetIds.has(key))
-            );
+              const oldWidgetIds = new Set(s.widgets.filter(w => w.boardId === cloud.board_id).map(w => w.id));
+              const filteredNotes = Object.fromEntries(
+                Object.entries(s.notes).filter(([key]) => !oldWidgetIds.has(key))
+              );
 
-            return {
-              boards: [payload.board as any, ...filteredBoards],
-              widgets: [...filteredWidgets, ...(payload.widgets || [])],
-              drawingStrokes: [...filteredStrokes, ...(payload.strokes || [])],
-              canvasShapes: [...filteredShapes, ...(payload.shapes || [])],
-              tasks: [...filteredTasks, ...(payload.tasks || [])],
-              notes: { ...filteredNotes, ...(payload.notes || {}) },
-            };
-          });
+              return {
+                boards: [payload.board as any, ...filteredBoards],
+                widgets: [...filteredWidgets, ...(payload.widgets || [])],
+                drawingStrokes: [...filteredStrokes, ...(payload.strokes || [])],
+                canvasShapes: [...filteredShapes, ...(payload.shapes || [])],
+                tasks: [...filteredTasks, ...(payload.tasks || [])],
+                notes: { ...filteredNotes, ...(payload.notes || {}) },
+              };
+            });
+          }
+
+          lastHashRef.current[cloud.board_id] = cloudHash;
         }
-
-        // Mark as synced
-        lastSyncedRef.current[cloud.board_id] = payload.board.updatedAt;
       }
 
       // Also push local-only boards to cloud
