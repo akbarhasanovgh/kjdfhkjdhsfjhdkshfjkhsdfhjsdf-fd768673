@@ -153,10 +153,10 @@ export function useBoardSync() {
     }
   }, [user]);
 
-  // Load cloud data and merge with local (on mount)
+  // Load cloud data and merge with local (on mount — once per user per session)
   const loadFromCloud = useCallback(async () => {
-    if (!user || initialLoadDoneRef.current) return;
-    initialLoadDoneRef.current = true;
+    if (!user || sessionLoadedForUser.has(user.id)) return;
+    sessionLoadedForUser.add(user.id);
 
     try {
       const { data: cloudBoards, error } = await supabase
