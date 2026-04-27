@@ -18,8 +18,6 @@ import {
   Languages,
   Headphones,
   Shuffle,
-  Check,
-  Play,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -81,18 +79,10 @@ function ToggleRow({
   icon: typeof Filter;
 }) {
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
       onClick={() => onCheckedChange(!checked)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onCheckedChange(!checked);
-        }
-      }}
       className={cn(
-        "flex items-center gap-3 h-11 px-3.5 pr-2 rounded-full cursor-pointer select-none",
+        "flex items-center gap-3 h-11 px-3.5 pr-2 rounded-full",
         "border backdrop-blur-sm transition-all",
         checked
           ? "bg-foreground/[0.05] border-foreground/30"
@@ -123,7 +113,7 @@ function ToggleRow({
         onClick={(e) => e.stopPropagation()}
         className="ml-1"
       />
-    </div>
+    </button>
   );
 }
 
@@ -236,11 +226,9 @@ export default function MockTestsPage() {
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
   const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
-  const [cbCount, setCbCount] = useState<CountOption>(null); // default: Hammasi
-  const [cbRandomize, setCbRandomize] = useState<boolean>(false); // default: off
+  const [cbCount, setCbCount] = useState<CountOption>(25);
+  const [cbRandomize, setCbRandomize] = useState<boolean>(true);
   const [cbHideAttempted, setCbHideAttempted] = useState<boolean>(false);
-  /** Selected skill codes per domain (primaryClassCd → set of skill ids) */
-  const [cbSelectedSkills, setCbSelectedSkills] = useState<Record<string, string[]>>({});
 
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
   const {
@@ -255,34 +243,14 @@ export default function MockTestsPage() {
     view === "cb-math" ? "sat-math" : view === "cb-english" ? "sat" : "sat";
   const { data: attemptedIds = [] } = useAttemptedQuestionIds(activeExamType);
 
-  const startCBDomain = (
-    test: "rw" | "math",
-    domainId: string,
-    domainName: string,
-    skillCds?: string[]
-  ) => {
+  const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
     setCbTest(test);
     setCbDomainName(domainName);
     cbFetch(test, domainId, cbDifficulty, {
-      skillCds: skillCds && skillCds.length > 0 ? skillCds : undefined,
       excludeIds: cbHideAttempted ? attemptedIds : undefined,
       randomize: cbRandomize,
       limit: cbCount ?? undefined,
     });
-  };
-
-  const toggleSkill = (domainId: string, skillId: string) => {
-    setCbSelectedSkills((prev) => {
-      const current = prev[domainId] ?? [];
-      const next = current.includes(skillId)
-        ? current.filter((s) => s !== skillId)
-        : [...current, skillId];
-      return { ...prev, [domainId]: next };
-    });
-  };
-
-  const clearDomainSkills = (domainId: string) => {
-    setCbSelectedSkills((prev) => ({ ...prev, [domainId]: [] }));
   };
 
   const exitCB = () => {
@@ -521,151 +489,75 @@ export default function MockTestsPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {domains.map((domain, di) => {
-                  const selected = cbSelectedSkills[domain.primaryClassCd] ?? [];
-                  const allSelected =
-                    selected.length === 0 || selected.length === domain.skill.length;
-                  const startLabel = allSelected
-                    ? `Hammasi · ${domain.text}`
-                    : `${selected.length} ta tanlangan · Boshlash`;
-                  const startSubLabel = allSelected
-                    ? "Boshlash"
-                    : `${domain.text}`;
-                  return (
-                    <motion.div
-                      key={domain.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: di * 0.04, duration: 0.3 }}
-                      className="rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl overflow-hidden hover:border-border transition-colors"
-                    >
-                      <div className="px-5 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={cn(
-                              "w-9 h-9 rounded-xl flex items-center justify-center ring-1 shrink-0",
-                              accentBg,
-                              accentRing
-                            )}
-                          >
-                            <span className={cn("text-xs font-semibold", accentText)}>
-                              {di + 1}
-                            </span>
-                          </div>
-                          <h3 className="text-base font-semibold tracking-tight truncate">
-                            {domain.text}
-                          </h3>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {selected.length > 0 && (
-                            <button
-                              onClick={() => clearDomainSkills(domain.primaryClassCd)}
-                              className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                              Tozalash
-                            </button>
+                {domains.map((domain, di) => (
+                  <motion.div
+                    key={domain.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: di * 0.04, duration: 0.3 }}
+                    className="group rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl overflow-hidden hover:border-border transition-colors"
+                  >
+                    <div className="px-5 sm:px-6 pt-5 pb-3 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={cn(
+                            "w-9 h-9 rounded-xl flex items-center justify-center ring-1",
+                            accentBg,
+                            accentRing
                           )}
-                          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-                            {selected.length > 0
-                              ? `${selected.length}/${domain.skill.length}`
-                              : `${domain.skill.length} skills`}
+                        >
+                          <span className={cn("text-xs font-semibold", accentText)}>
+                            {di + 1}
                           </span>
                         </div>
+                        <h3 className="text-base font-semibold tracking-tight">
+                          {domain.text}
+                        </h3>
                       </div>
-                      <div className="divide-y divide-border/50">
-                        {domain.skill.map((skill) => {
-                          const isSelected = selected.includes(skill.id);
-                          return (
-                            <div
-                              key={skill.id}
-                              role="checkbox"
-                              aria-checked={isSelected}
-                              tabIndex={0}
-                              onClick={() => toggleSkill(domain.primaryClassCd, skill.id)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  toggleSkill(domain.primaryClassCd, skill.id);
-                                }
-                              }}
-                              className={cn(
-                                "w-full flex items-center justify-between gap-3 py-3.5 px-5 sm:px-6 cursor-pointer select-none",
-                                "transition-colors text-left",
-                                isSelected
-                                  ? "bg-secondary/50"
-                                  : "hover:bg-secondary/30"
-                              )}
-                            >
-                              <span className="text-sm text-foreground/90 truncate">
-                                {skill.text}
-                              </span>
-                              <div
-                                className={cn(
-                                  "h-5 w-5 rounded-md flex items-center justify-center shrink-0 transition-all",
-                                  isSelected
-                                    ? cn(accentBg.replace("/10", "/90"), "text-white")
-                                    : "border border-border"
-                                )}
-                                style={
-                                  isSelected
-                                    ? {
-                                        backgroundColor: isMath ? "rgb(249 115 22)" : "rgb(14 165 233)",
-                                      }
-                                    : undefined
-                                }
-                              >
-                                {isSelected && (
-                                  <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
+                      <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                        {domain.skill.length} skills
+                      </span>
+                    </div>
+                    <div className="divide-y divide-border/50">
+                      {domain.skill.map((skill) => (
                         <button
+                          key={skill.id}
                           onClick={() =>
                             startCBDomain(
                               isMath ? "math" : "rw",
                               domain.primaryClassCd,
-                              allSelected
-                                ? domain.text
-                                : `${domain.text} (${selected.length} skill)`,
-                              allSelected ? undefined : selected
+                              `${domain.text} — ${skill.text}`
                             )
                           }
-                          className={cn(
-                            "w-full flex items-center justify-between gap-3 py-4 px-5 sm:px-6 transition-colors text-left",
-                            "border-t border-border/60",
-                            isMath ? "hover:bg-orange-500/5" : "hover:bg-sky-500/5"
-                          )}
+                          className="w-full flex items-center justify-between py-3.5 px-5 sm:px-6 hover:bg-secondary/40 transition-colors text-left"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div
-                              className={cn(
-                                "h-7 w-7 rounded-full flex items-center justify-center shrink-0",
-                                accentBg
-                              )}
-                            >
-                              <Play
-                                className={cn("h-3.5 w-3.5 ml-0.5", accentText)}
-                                strokeWidth={2.6}
-                                fill="currentColor"
-                              />
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                              <span className={cn("text-sm font-semibold truncate", accentText)}>
-                                {startLabel}
-                              </span>
-                              <span className="text-[11px] text-muted-foreground truncate">
-                                {startSubLabel}
-                              </span>
-                            </div>
-                          </div>
-                          <ChevronRight className={cn("h-4 w-4 shrink-0", accentText)} />
+                          <span className="text-sm text-foreground/90">{skill.text}</span>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                         </button>
-                      </div>
-                    </motion.div>
-                  );
-                })}
+                      ))}
+                      <button
+                        onClick={() =>
+                          startCBDomain(
+                            isMath ? "math" : "rw",
+                            domain.primaryClassCd,
+                            domain.text
+                          )
+                        }
+                        className={cn(
+                          "w-full flex items-center justify-between py-3.5 px-5 sm:px-6 transition-colors text-left",
+                          isMath
+                            ? "hover:bg-orange-500/5"
+                            : "hover:bg-sky-500/5"
+                        )}
+                      >
+                        <span className={cn("text-sm font-semibold", accentText)}>
+                          Hammasi · {domain.text}
+                        </span>
+                        <ChevronRight className={cn("h-4 w-4", accentText)} />
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
             )}
           </div>
