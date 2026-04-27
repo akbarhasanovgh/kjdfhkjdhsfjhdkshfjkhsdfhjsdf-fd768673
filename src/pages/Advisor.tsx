@@ -330,7 +330,7 @@ export default function Advisor() {
                   <img
                     src={edupathLogo}
                     alt="EduPath"
-                    className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95"
+                    className="w-12 h-12 sm:w-14 sm:h-14 object-contain mb-7 sm:mb-8 opacity-95 dark:invert"
                   />
                   <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.03em] text-foreground text-center leading-[1.1]">
                     {language === "en" ? "What shall we learn today?" : "Bugun nimani o'rganamiz?"}
