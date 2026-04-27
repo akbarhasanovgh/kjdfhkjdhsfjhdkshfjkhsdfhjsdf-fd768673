@@ -301,21 +301,38 @@ function mapDifficulty(code?: string): string {
 
 const proxyUrl = () => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/collegeboard-proxy`;
 
-async function proxyFetch(action: string, body?: unknown) {
-  const res = await fetch(`${proxyUrl()}?action=${action}`, {
-    method: body ? "POST" : "GET",
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      "Content-Type": "application/json",
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    const err = await res.text().catch(() => "");
-    throw new Error(`Proxy error ${res.status}: ${err.substring(0, 200)}`);
+async function proxyFetch(action: string, body?: unknown, retries = 2): Promise<any> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`${proxyUrl()}?action=${action}`, {
+        method: body ? "POST" : "GET",
+        headers: {
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) {
+        const err = await res.text().catch(() => "");
+        throw new Error(`Proxy error ${res.status}: ${err.substring(0, 200)}`);
+      }
+      return await res.json();
+    } catch (err) {
+      lastErr = err;
+      // Retry only on network failures (TypeError) or 5xx
+      const msg = err instanceof Error ? err.message : String(err);
+      const transient =
+        err instanceof TypeError ||
+        msg.includes("Failed to fetch") ||
+        /Proxy error 5\d\d/.test(msg);
+      if (!transient || attempt === retries) break;
+      // Exponential backoff: 400ms, 1200ms
+      await new Promise((r) => setTimeout(r, 400 * Math.pow(3, attempt)));
+    }
   }
-  return res.json();
+  throw lastErr;
 }
 
 // Normalize a detailed CB question into our format
