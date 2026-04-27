@@ -522,35 +522,49 @@ export function useCBQuestionsWithProgress() {
 
     const cacheKey = `cb-cache:${test}:${domainCds}:${difficulty || "all"}`;
 
-    // Step 0a: try localStorage cache for instant restore on refresh
+    // Step 0a: try IndexedDB cache for instant restore on refresh.
+    // IndexedDB easily holds the largest Math domains (~2-3MB each), so cache hits
+    // stay reliable even after browser restarts.
     try {
-      const local = localStorage.getItem(cacheKey);
+      const local = await idbGet<CachedEntry | NormalizedQuestion[]>(cacheKey, cbStore);
       if (local) {
-        const parsed = JSON.parse(local) as NormalizedQuestion[];
+        // Support both new {questions, cachedAt} format and legacy bare-array format
+        const isLegacy = Array.isArray(local);
+        const parsed = isLegacy ? (local as NormalizedQuestion[]) : (local as CachedEntry).questions;
+        const cachedAt = isLegacy ? 0 : (local as CachedEntry).cachedAt;
+
         if (Array.isArray(parsed) && parsed.length > 0) {
           setQuestions(parsed);
           setProgress({ phase: "done", total: parsed.length, loaded: parsed.length });
-          // Continue to background-refresh from DB cache to keep up to date,
-          // but don't block UI. If DB has more, we'll update silently.
-          (async () => {
-            try {
-              const res = await proxyFetch<{ questions: NormalizedQuestion[] }>(
-                "cache-read",
-                { test, domain_cd: domainCds, difficulty: difficulty || null }
-              );
-              if (res?.questions?.length && res.questions.length > parsed.length) {
-                setQuestions(res.questions);
-                try { localStorage.setItem(cacheKey, JSON.stringify(res.questions)); } catch { /* quota */ }
-              }
-            } catch { /* ignore */ }
-          })();
+
+          // Only background-refresh if cache is older than 24h. This collapses
+          // millions of redundant edge function calls into a small trickle.
+          const isStale = Date.now() - cachedAt > CACHE_FRESHNESS_MS;
+          if (isStale) {
+            (async () => {
+              try {
+                const res = await proxyFetch<{ questions: NormalizedQuestion[] }>(
+                  "cache-read",
+                  { test, domain_cd: domainCds, difficulty: difficulty || null }
+                );
+                if (res?.questions?.length && res.questions.length >= parsed.length) {
+                  setQuestions(res.questions);
+                  await idbSet(cacheKey, { questions: res.questions, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
+                } else {
+                  // Same payload — just bump the freshness timestamp
+                  await idbSet(cacheKey, { questions: parsed, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
+                }
+              } catch { /* ignore — fresh local copy is fine */ }
+            })();
+          }
           return;
         }
       }
     } catch { /* ignore */ }
 
     try {
-      // Step 0b: try DB cache
+      // Step 0b: try DB cache (served via Supabase edge with CDN caching headers,
+      // so the second user in any region gets a free CDN-edge hit).
       try {
         const cached = await proxyFetch<{ questions: NormalizedQuestion[] }>(
           "cache-read",
@@ -559,7 +573,7 @@ export function useCBQuestionsWithProgress() {
         if (cached?.questions?.length) {
           setQuestions(cached.questions);
           setProgress({ phase: "done", total: cached.questions.length, loaded: cached.questions.length });
-          try { localStorage.setItem(cacheKey, JSON.stringify(cached.questions)); } catch { /* quota */ }
+          await idbSet(cacheKey, { questions: cached.questions, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
           return;
         }
       } catch (e) {
