@@ -426,8 +426,53 @@ export function useCBQuestionsWithProgress() {
     setQuestions([]);
     setProgress({ phase: "listing", total: 0, loaded: 0 });
 
+    const cacheKey = `cb-cache:${test}:${domainCds}:${difficulty || "all"}`;
+
+    // Step 0a: try localStorage cache for instant restore on refresh
     try {
-      // Step 1: Get question list
+      const local = localStorage.getItem(cacheKey);
+      if (local) {
+        const parsed = JSON.parse(local) as NormalizedQuestion[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setQuestions(parsed);
+          setProgress({ phase: "done", total: parsed.length, loaded: parsed.length });
+          // Continue to background-refresh from DB cache to keep up to date,
+          // but don't block UI. If DB has more, we'll update silently.
+          (async () => {
+            try {
+              const res = await proxyFetch<{ questions: NormalizedQuestion[] }>(
+                "cache-read",
+                { test, domain_cd: domainCds, difficulty: difficulty || null }
+              );
+              if (res?.questions?.length && res.questions.length > parsed.length) {
+                setQuestions(res.questions);
+                try { localStorage.setItem(cacheKey, JSON.stringify(res.questions)); } catch { /* quota */ }
+              }
+            } catch { /* ignore */ }
+          })();
+          return;
+        }
+      }
+    } catch { /* ignore */ }
+
+    try {
+      // Step 0b: try DB cache
+      try {
+        const cached = await proxyFetch<{ questions: NormalizedQuestion[] }>(
+          "cache-read",
+          { test, domain_cd: domainCds, difficulty: difficulty || null }
+        );
+        if (cached?.questions?.length) {
+          setQuestions(cached.questions);
+          setProgress({ phase: "done", total: cached.questions.length, loaded: cached.questions.length });
+          try { localStorage.setItem(cacheKey, JSON.stringify(cached.questions)); } catch { /* quota */ }
+          return;
+        }
+      } catch (e) {
+        console.warn("CB cache read failed, falling back to live API:", e);
+      }
+
+      // Step 1: Get question list from CB
       const listBody = {
         asmtEventId,
         test: test === "math" ? 2 : 1,
@@ -458,7 +503,14 @@ export function useCBQuestionsWithProgress() {
 
       // Step 2: Fetch details in batches with progress
       const allResults: NormalizedQuestion[] = [];
-      
+      const cacheRows: Array<{
+        external_id: string;
+        ibn?: string | null;
+        difficulty?: string | null;
+        payload: NormalizedQuestion;
+        list_meta: CBQuestionListItem;
+      }> = [];
+
       for (let i = 0; i < questionList.length; i += BATCH_SIZE) {
         if (abortRef.current) break;
 
@@ -473,7 +525,16 @@ export function useCBQuestionsWithProgress() {
 
           for (let j = 0; j < batch.length; j++) {
             const normalized = normalizeDetail(details[j] as CBQuestionDetail | null, batch[j]);
-            if (normalized) allResults.push(normalized);
+            if (normalized) {
+              allResults.push(normalized);
+              cacheRows.push({
+                external_id: batch[j].external_id,
+                ibn: batch[j].ibn || null,
+                difficulty: batch[j].difficulty || null,
+                payload: normalized,
+                list_meta: batch[j],
+              });
+            }
           }
         } catch (err) {
           console.warn("Batch failed, skipping:", err);
@@ -486,8 +547,27 @@ export function useCBQuestionsWithProgress() {
 
       setQuestions([...allResults]);
       setProgress({ phase: "done", total, loaded: total });
+
+      // Step 3: write-through to DB cache + localStorage (fire and forget)
+      try { localStorage.setItem(cacheKey, JSON.stringify(allResults)); } catch { /* quota */ }
+      if (cacheRows.length > 0) {
+        proxyFetch("cache-write", { test, domain_cd: domainCds, items: cacheRows })
+          .catch((e) => console.warn("CB cache write failed:", e));
+      }
     } catch (err) {
       console.error("CB fetch error:", err);
+      // Last-ditch fallback: serve stale localStorage if present
+      try {
+        const local = localStorage.getItem(cacheKey);
+        if (local) {
+          const parsed = JSON.parse(local) as NormalizedQuestion[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setQuestions(parsed);
+            setProgress({ phase: "done", total: parsed.length, loaded: parsed.length });
+            return;
+          }
+        }
+      } catch { /* ignore */ }
       setProgress({ phase: "error", total: 0, loaded: 0, error: String(err) });
     }
   }, []);
