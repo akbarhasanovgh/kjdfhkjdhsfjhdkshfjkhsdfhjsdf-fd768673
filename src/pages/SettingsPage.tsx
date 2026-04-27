@@ -168,6 +168,7 @@ export default function SettingsPage() {
             </div>
           </div>
         </section>
+        </div>
       </div>
     </SidebarLayout>
   );
