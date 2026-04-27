@@ -1,4 +1,5 @@
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,9 @@ export default function SettingsPage() {
 
   return (
     <SidebarLayout>
-      <div className="container mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
+      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+        <SeasonalBackdrop />
+        <div className="relative z-10 container mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -165,6 +168,7 @@ export default function SettingsPage() {
             </div>
           </div>
         </section>
+        </div>
       </div>
     </SidebarLayout>
   );

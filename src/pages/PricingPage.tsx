@@ -1,4 +1,5 @@
 import { Layout } from "@/components/Layout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -169,6 +170,7 @@ export default function PricingPage() {
   return (
     <Layout>
       <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+        <SeasonalBackdrop />
         {/* Ambient background glows */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />

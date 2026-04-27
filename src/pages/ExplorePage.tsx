@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion, AnimatePresence } from "framer-motion";
 import { Building2, Award, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,8 @@ export default function ExplorePage() {
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen bg-background">
+      <div className="relative min-h-screen bg-background overflow-hidden">
+        <SeasonalBackdrop />
         {/* Hero header — soft, layered, Apple-style */}
         <div className="relative overflow-hidden">
           {/* Ambient background */}

@@ -1,4 +1,5 @@
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useProfile } from "@/hooks/useProfile";
 import { useUserBadges } from "@/hooks/useBadges";
 
@@ -174,6 +175,8 @@ export default function Profile() {
   return (
     <SidebarLayout>
       <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+        {/* Seasonal ambient layer — petals/leaves/snow per device season */}
+        <SeasonalBackdrop />
         {/* Ambient background glows */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />
