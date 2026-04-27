@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
   Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, CreditCard,
-  Languages, Library, Megaphone
+  Languages, Library, Megaphone, MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -38,6 +38,7 @@ const adminNavItems = [
   { title: "Badges", url: "/admin/badges", icon: Award },
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
   { title: "Announcements", url: "/admin/announcements", icon: Megaphone },
+  { title: "User Feedback", url: "/admin/feedback", icon: MessageSquare },
 ];
 
 interface AdminLayoutProps {
