@@ -85,6 +85,9 @@ const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 // Pricing page
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 
+// Settings
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+
 // Interactive pages
 const InteractivePage = lazy(() => import("./pages/InteractivePage"));
 
@@ -204,6 +207,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
       <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/settings" element={<ProtectedRoute><SuspenseWrapper><SettingsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Portfolio */}
       <Route path="/portfolio" element={<ProtectedRoute><SuspenseWrapper><PortfolioBuilderPage /></SuspenseWrapper></ProtectedRoute>} />
