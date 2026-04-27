@@ -237,27 +237,46 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // ── AUTH GATE — JWT required (cost protection: bots cannot trigger AI gen)
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ error: "Authentication required" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false },
+    });
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsErr } = await userClient.auth.getClaims(token);
+    if (claimsErr || !claimsData?.claims?.sub) {
+      return new Response(
+        JSON.stringify({ error: "Invalid authentication" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    const userId = claimsData.claims.sub as string;
+
     const body = await req.json().catch(() => ({}));
-    const term: string = (body.term ?? "").toString().trim();
-    const definition: string = (body.definition ?? "").toString().trim();
-    const example: string | null = body.example ? String(body.example) : null;
+    const term: string = (body.term ?? "").toString().trim().slice(0, 80);
+    const definition: string = (body.definition ?? "").toString().trim().slice(0, 500);
+    const example: string | null = body.example ? String(body.example).slice(0, 500) : null;
     const partOfSpeech: string | null = body.partOfSpeech
-      ? String(body.partOfSpeech)
+      ? String(body.partOfSpeech).slice(0, 30)
       : null;
 
-    // Server-verified gating for AI generation. The client passes the
-    // `vocabWordId` (a row id from `public.vocab_words`). We verify the row
-    // exists AND belongs to an active, admin-curated `vocab_sets` row.
-    // Only then can we spend AI credits to generate a new image for an
-    // admin-curated card. User-added words still get AI generation, but
-    // are rate-limited via the cache (one shot per word/sense).
     const vocabWordId: string | null = typeof body.vocabWordId === "string"
       ? body.vocabWordId
       : null;
 
     // GLOBAL KILL SWITCH — generation is paused to control AI spend.
-    // Cached images are still served to everyone. Only the admin pre-gen
-    // tool may bypass this by passing { allowGenerate: true }.
     const GENERATION_ENABLED = false;
     const allowGenerate = body.allowGenerate === true;
 
@@ -275,8 +294,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false },
     });
