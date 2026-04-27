@@ -1391,6 +1391,18 @@ export function WindowManager({ hiddenUI = false, classroomMode = false }: { hid
             if ((penMode || classroomMode) && e.pointerType === 'touch') return;
             handleDrawingPointerUp();
           }}
+          onPointerCancel={() => {
+            // OS/browser cancelled the pointer (gesture, modal, lost focus).
+            // Always reset the drawing state so we don't ghost-draw on next move.
+            handleDrawingPointerUp();
+          }}
+          onPointerLeave={(e) => {
+            // If the user releases outside the canvas, the up event may never
+            // reach us. If buttons are no longer pressed, end the stroke.
+            if (e.buttons === 0 && (isDrawing.current || isShaping.current)) {
+              handleDrawingPointerUp();
+            }
+          }}
         />
       )}
 
