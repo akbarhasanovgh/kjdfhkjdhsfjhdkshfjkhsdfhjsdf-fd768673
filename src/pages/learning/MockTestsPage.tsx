@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
+import { useCBLookup, useCBQuestionsWithProgress, type CBDomain } from "@/hooks/useCollegeBoard";
 import { useAttemptedQuestionIds } from "@/hooks/useSATAttempts";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate } from "react-router-dom";
