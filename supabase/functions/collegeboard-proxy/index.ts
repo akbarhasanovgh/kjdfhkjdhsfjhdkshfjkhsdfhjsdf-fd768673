@@ -193,9 +193,13 @@ serve(async (req) => {
         });
       }
 
-      const rows = items
-        .filter((i) => i && i.external_id && i.payload)
-        .map((i) => ({
+      const nowIso = new Date().toISOString();
+      const dedupMap = new Map<string, Record<string, unknown>>();
+      for (const i of items) {
+        if (!i || !i.external_id || !i.payload) continue;
+        const key = `${test}::${domain_cd}::${i.external_id}`;
+        // Last one wins (overwrites earlier duplicates in same batch)
+        dedupMap.set(key, {
           test,
           domain_cd,
           external_id: i.external_id,
@@ -203,14 +207,27 @@ serve(async (req) => {
           difficulty: i.difficulty ?? null,
           payload: i.payload,
           list_meta: i.list_meta ?? null,
-          fetched_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }));
+          fetched_at: nowIso,
+          updated_at: nowIso,
+        });
+      }
+      const rows = Array.from(dedupMap.values());
 
-      const { error } = await admin
-        .from("cb_cached_questions")
-        .upsert(rows, { onConflict: "test,domain_cd,external_id" });
-      if (error) throw new Error(`Cache write failed: ${error.message}`);
+      if (rows.length === 0) {
+        return new Response(JSON.stringify({ inserted: 0 }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Chunk to avoid huge payloads
+      const chunkSize = 200;
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize);
+        const { error } = await admin
+          .from("cb_cached_questions")
+          .upsert(chunk, { onConflict: "test,domain_cd,external_id", ignoreDuplicates: false });
+        if (error) throw new Error(`Cache write failed: ${error.message}`);
+      }
 
       return new Response(JSON.stringify({ inserted: rows.length }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
