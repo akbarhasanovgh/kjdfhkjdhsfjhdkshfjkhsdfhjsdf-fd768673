@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Card, CardContent } from "@/components/ui/card";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion } from "framer-motion";
-import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles, BookOpen, Presentation, Play, Flame } from "lucide-react";
+import { ClipboardCheck, Notebook, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
