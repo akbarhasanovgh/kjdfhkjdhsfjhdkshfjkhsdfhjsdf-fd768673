@@ -543,6 +543,7 @@ export const useBoardStore = create<BoardState>()(
     }),
     {
       name: 'edupath-boards',
+      storage: createJSONStorage(() => safeBoardStorage),
       partialize: (state) => {
         // Don't persist undo/redo stacks
         const { _undoStack, _redoStack, ...rest } = state;
