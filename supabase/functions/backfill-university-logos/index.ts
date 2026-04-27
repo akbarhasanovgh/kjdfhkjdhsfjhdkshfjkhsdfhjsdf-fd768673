@@ -32,13 +32,56 @@ function extractDomain(website: string | null | undefined): string | null {
   }
 }
 
+// Hash of the generic Google "globe" placeholder served when a domain has no favicon.
+// Computed once per cold start and reused for all rows.
+let GOOGLE_GLOBE_HASHES: Set<string> | null = null;
+
+async function sha256(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function loadGoogleGlobeHashes(): Promise<Set<string>> {
+  if (GOOGLE_GLOBE_HASHES) return GOOGLE_GLOBE_HASHES;
+  const set = new Set<string>();
+  // Probe a handful of guaranteed-no-favicon domains at the requested sizes —
+  // each returns the same generic globe; we hash it so we can skip later.
+  const probes = [
+    "fakeuniversity99999xyz.invalid",
+    "nonexistent-test-domain-abc123.org",
+  ];
+  for (const probe of probes) {
+    for (const sz of [128, 256]) {
+      try {
+        const r = await fetch(
+          `https://www.google.com/s2/favicons?domain=${probe}&sz=${sz}`,
+          { signal: AbortSignal.timeout(5000) },
+        );
+        if (!r.ok) continue;
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (buf.byteLength > 0) set.add(await sha256(buf));
+      } catch { /* ignore */ }
+    }
+  }
+  GOOGLE_GLOBE_HASHES = set;
+  return set;
+}
+
 async function fetchLogoBytes(
   domain: string,
-): Promise<{ bytes: Uint8Array; contentType: string; source: "clearbit" | "google" } | null> {
-  const sources: Array<{ url: string; source: "clearbit" | "google" }> = [
+): Promise<
+  | { bytes: Uint8Array; contentType: string; source: "clearbit" | "duckduckgo" | "google" }
+  | null
+> {
+  const sources: Array<{ url: string; source: "clearbit" | "duckduckgo" | "google" }> = [
     { url: `https://logo.clearbit.com/${domain}?size=${LOGO_SIZE}`, source: "clearbit" },
+    { url: `https://icons.duckduckgo.com/ip3/${domain}.ico`, source: "duckduckgo" },
     { url: `https://www.google.com/s2/favicons?domain=${domain}&sz=${LOGO_SIZE}`, source: "google" },
   ];
+
+  const globeHashes = await loadGoogleGlobeHashes();
 
   for (const { url, source } of sources) {
     try {
@@ -47,14 +90,16 @@ async function fetchLogoBytes(
         redirect: "follow",
         signal: AbortSignal.timeout(10_000),
       });
-      if (!r.ok) continue;
+      if (!r.ok) continue; // DuckDuckGo returns proper 404 when missing
       const contentType = r.headers.get("content-type") ?? "image/png";
-      // Reject obvious non-images (e.g. HTML 404 pages)
       if (!/^image\//i.test(contentType)) continue;
       const buf = new Uint8Array(await r.arrayBuffer());
       if (buf.byteLength === 0 || buf.byteLength > MAX_BYTES) continue;
-      // Reject Google's tiny generic globe fallback (~1.2KB or smaller, often empty)
-      if (source === "google" && buf.byteLength < 600) continue;
+      // Skip Google's generic globe placeholder
+      if (source === "google") {
+        const h = await sha256(buf);
+        if (globeHashes.has(h)) continue;
+      }
       return { bytes: buf, contentType, source };
     } catch {
       // network/timeout — try next source
