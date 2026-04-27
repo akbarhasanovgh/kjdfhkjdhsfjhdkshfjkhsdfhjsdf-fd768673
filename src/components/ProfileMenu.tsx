@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,8 +21,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useResponsive } from "@/hooks/useResponsive";
-import { Settings, MessageSquare, FileText, Crown, LogOut } from "lucide-react";
+import { Settings, MessageSquare, FileText, Crown, LogOut, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+
+const FEEDBACK_MONTHLY_LIMIT = 10;
+const TELEGRAM_SUPPORT_URL = "https://t.me/edupath_support";
 
 interface MenuItem {
   to?: string;
