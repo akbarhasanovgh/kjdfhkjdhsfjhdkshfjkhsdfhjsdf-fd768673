@@ -88,7 +88,7 @@ async function fetchLogoBytes(
       const r = await fetch(url, {
         headers: { "User-Agent": "EduPath/1.0 (+https://edupath.uz)" },
         redirect: "follow",
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(6_000),
       });
       if (!r.ok) continue; // DuckDuckGo returns proper 404 when missing
       const contentType = r.headers.get("content-type") ?? "image/png";
