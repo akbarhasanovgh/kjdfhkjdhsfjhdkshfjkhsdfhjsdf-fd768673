@@ -320,18 +320,50 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function proxyFetch<T = unknown>(action: string, body?: unknown, maxRetries = 3): Promise<T> {
   let lastErr: unknown = null;
+
+  // CDN-cacheable read: send as GET with query params so the response can be
+  // cached at the Supabase edge (s-maxage=3600). POSTs are never cached by CDNs.
+  const isCacheableRead =
+    action === "cache-read" &&
+    body &&
+    typeof body === "object" &&
+    "test" in (body as Record<string, unknown>) &&
+    "domain_cd" in (body as Record<string, unknown>);
+
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);
-      const res = await fetch(`${proxyUrl()}?action=${action}`, {
-        method: body ? "POST" : "GET",
+
+      let url: string;
+      let method: "GET" | "POST";
+      let reqBody: string | undefined;
+
+      if (isCacheableRead) {
+        const b = body as { test: string; domain_cd: string; difficulty?: string | null };
+        const params = new URLSearchParams({
+          action,
+          test: b.test,
+          domain_cd: b.domain_cd,
+        });
+        if (b.difficulty) params.set("difficulty", b.difficulty);
+        url = `${proxyUrl()}?${params.toString()}`;
+        method = "GET";
+        reqBody = undefined;
+      } else {
+        url = `${proxyUrl()}?action=${action}`;
+        method = body ? "POST" : "GET";
+        reqBody = body ? JSON.stringify(body) : undefined;
+      }
+
+      const res = await fetch(url, {
+        method,
         headers: {
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           "Content-Type": "application/json",
         },
-        body: body ? JSON.stringify(body) : undefined,
+        body: reqBody,
         signal: controller.signal,
       }).finally(() => clearTimeout(timeout));
 
