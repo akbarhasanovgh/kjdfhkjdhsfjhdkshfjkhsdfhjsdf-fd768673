@@ -92,6 +92,21 @@ serve(async (req) => {
       );
     }
 
+    // Word count cap — prevent abuse via huge essays (cost protection)
+    const wordCount = essayText.trim().split(/\s+/).filter(Boolean).length;
+    if (wordCount > 2000) {
+      return new Response(
+        JSON.stringify({ error: `Insho juda uzun (${wordCount} so'z). Maksimal 2000 so'z. Iltimos, qisqartiring.` }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    if (essayText.length > 20000) {
+      return new Response(
+        JSON.stringify({ error: "Insho hajmi juda katta (max 20000 belgi)." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
