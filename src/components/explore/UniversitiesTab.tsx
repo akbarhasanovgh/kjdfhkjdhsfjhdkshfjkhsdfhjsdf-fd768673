@@ -12,7 +12,7 @@ import { Search, ExternalLink, MapPin, Building2, Sparkles, ArrowUpRight, Trophy
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
-import { UniversityLogo } from "@/components/explore/UniversityLogo";
+import { EntityLogo } from "@/components/explore/EntityLogo";
 
 const UniversityCard = memo(function UniversityCard({
   uni, index, onGetRoadmap, t,
@@ -33,9 +33,10 @@ const UniversityCard = memo(function UniversityCard({
           {/* Header */}
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="flex items-start gap-3 min-w-0 flex-1">
-              <UniversityLogo
+              <EntityLogo
                 logoUrl={uni.logo_url}
                 name={uni.name}
+                variant="university"
                 className="h-10 w-10 mt-0.5"
               />
               <div className="min-w-0 flex-1">
