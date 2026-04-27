@@ -222,12 +222,92 @@ export default function AdminMockTestsPage() {
           </Card>
         </div>
 
+        {/* CB DB Cache */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Database className="h-5 w-5" />
+                  College Board savollari keshi
+                </CardTitle>
+                <CardDescription>
+                  Barcha SAT R&W va Math domenlari uchun savollarni bizning bazamizga yuklash. Bu API so'rovlarini kamaytiradi va sahifa yuklanishini tezlashtiradi.
+                </CardDescription>
+              </div>
+              <Button
+                onClick={handlePrefetchAllCB}
+                disabled={prefetching || !cbLookup}
+                size="lg"
+              >
+                {prefetching ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Yuklanmoqda...
+                  </>
+                ) : (
+                  <>
+                    <Database className="h-4 w-4 mr-2" />
+                    Hammasini keshlash
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+              <div className="rounded-lg border bg-muted/30 p-3">
+                <div className="text-xs text-muted-foreground">Jami keshda</div>
+                <div className="text-2xl font-bold">{cbCacheStats?.total ?? "-"}</div>
+              </div>
+              <div className="rounded-lg border bg-muted/30 p-3">
+                <div className="text-xs text-muted-foreground">Domenlar</div>
+                <div className="text-2xl font-bold">{cbCacheStats?.byDomain?.size ?? "-"}</div>
+              </div>
+              <div className="rounded-lg border bg-muted/30 p-3">
+                <div className="text-xs text-muted-foreground">R&W domenlari</div>
+                <div className="text-2xl font-bold">
+                  {cbLookup?.lookupData?.domain?.["R&W"]?.length ?? "-"}
+                </div>
+              </div>
+              <div className="rounded-lg border bg-muted/30 p-3">
+                <div className="text-xs text-muted-foreground">Math domenlari</div>
+                <div className="text-2xl font-bold">
+                  {cbLookup?.lookupData?.domain?.Math?.length ?? "-"}
+                </div>
+              </div>
+            </div>
+
+            {prefetching && (
+              <div className="space-y-2 rounded-lg border bg-card p-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium truncate">{prefetchProgress.domainName}</span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {prefetchProgress.domainIdx} / {prefetchProgress.domainTotal}
+                  </span>
+                </div>
+                <Progress
+                  value={
+                    prefetchProgress.qTotal > 0
+                      ? (prefetchProgress.qLoaded / prefetchProgress.qTotal) * 100
+                      : 0
+                  }
+                />
+                <div className="text-xs text-muted-foreground tabular-nums">
+                  {prefetchProgress.qLoaded} / {prefetchProgress.qTotal} savol
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Generated Passages */}
         <Card>
           <CardHeader>
             <CardTitle>Generated Exam Passages</CardTitle>
             <CardDescription>{examPassageCount} passages in the database</CardDescription>
           </CardHeader>
+
           <CardContent className="p-0">
             {passagesLoading ? (
               <div className="p-8 text-center text-muted-foreground">Loading...</div>
