@@ -77,19 +77,6 @@ export default function IELTSPracticePage() {
                 <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
                   Cambridge uslubida mashq qiling va strategiyalarni o'rganing
                 </p>
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {[
-                    { icon: Target, label: "Cambridge uslubida" },
-                    { icon: Clock, label: "Real vaqt limiti" },
-                    { icon: Sparkles, label: "AI baholash" },
-                  ].map((item) => (
-                    <div key={item.label} className="inline-flex items-center gap-1.5 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-2.5 py-1">
-                      <item.icon className={cn("h-3 w-3", ROSE.icon)} />
-                      <span className="text-[11px] font-medium text-foreground/75">{item.label}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </div>

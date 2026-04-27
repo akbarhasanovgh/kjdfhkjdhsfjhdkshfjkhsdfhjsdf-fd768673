@@ -68,19 +68,6 @@ export default function PreparePage() {
               <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
                 IELTS, SAT, DTM va AP imtihonlariga noldan boshlab professional darajagacha — bir joyda tayyorlaning.
               </p>
-
-              <div className="mt-6 flex flex-wrap gap-2">
-                {[
-                  { icon: Target, label: "Real test formati" },
-                  { icon: Clock, label: "Vaqt limiti" },
-                  { icon: Sparkles, label: "AI baholash" },
-                ].map((item) => (
-                  <div key={item.label} className="inline-flex items-center gap-1.5 rounded-full bg-card/50 backdrop-blur-xl border border-border/50 px-2.5 py-1">
-                    <item.icon className="h-3 w-3 text-indigo-500" />
-                    <span className="text-[11px] font-medium text-foreground/75">{item.label}</span>
-                  </div>
-                ))}
-              </div>
             </motion.div>
           </div>
         </div>
