@@ -105,10 +105,16 @@ interface SkillQuestionRunnerProps {
   skill: string;
   questions: NormalizedQuestion[];
   onExit: () => void;
+  /** Optional starting question index (used to restore the user's place after refresh). */
+  initialIndex?: number;
+  /** Optional callback fired whenever the active question index changes — used to persist place to URL. */
+  onIndexChange?: (idx: number) => void;
 }
 
-export function SkillQuestionRunner({ examType, domain, skill, questions, onExit }: SkillQuestionRunnerProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export function SkillQuestionRunner({ examType, domain, skill, questions, onExit, initialIndex = 0, onIndexChange }: SkillQuestionRunnerProps) {
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    Math.max(0, Math.min(initialIndex, Math.max(0, questions.length - 1)))
+  );
   // ── HISTORY (drives the question grid panel — persists across revisits) ──
   // answers: only stores the FINAL (correct) answer index per question
   const [answers, setAnswers] = useState<Record<number, number>>({});
