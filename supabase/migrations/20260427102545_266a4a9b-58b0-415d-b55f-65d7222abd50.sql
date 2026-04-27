@@ -1,0 +1,1 @@
+ALTER TABLE public.board_cloud_data ALTER COLUMN version TYPE bigint;
