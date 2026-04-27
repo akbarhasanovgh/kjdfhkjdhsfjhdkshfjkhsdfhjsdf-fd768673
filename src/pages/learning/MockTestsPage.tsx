@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
@@ -392,7 +391,6 @@ export default function MockTestsPage() {
       <SidebarLayout>
         {premiumDialog}
         <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
-          <SeasonalBackdrop />
           {/* Hero */}
           <div className="relative">
             {/* ambient glows */}
@@ -579,7 +577,6 @@ export default function MockTestsPage() {
     <SidebarLayout>
       {premiumDialog}
       <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
-        <SeasonalBackdrop />
         {/* Hero */}
         <div className="relative">
           <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/30 blur-3xl opacity-30" />

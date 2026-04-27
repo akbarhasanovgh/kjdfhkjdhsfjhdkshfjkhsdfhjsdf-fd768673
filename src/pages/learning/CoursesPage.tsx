@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSEO } from "@/hooks/useSEO";
 import { useBoardStore } from "@/stores/boardStore";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
@@ -132,7 +131,6 @@ export default function CoursesPage() {
     return (
       <SidebarLayout>
         <div className="relative min-h-screen overflow-hidden">
-          <SeasonalBackdrop />
           {/* Header */}
           <div className="relative">
             <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[120px] pointer-events-none" />
@@ -338,7 +336,6 @@ export default function CoursesPage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-screen overflow-hidden">
-        <SeasonalBackdrop />
         {/* Hero */}
         <div className="relative">
           <div className="absolute -top-40 -right-32 w-[600px] h-[600px] rounded-full bg-accent/10 blur-[140px] pointer-events-none" />
