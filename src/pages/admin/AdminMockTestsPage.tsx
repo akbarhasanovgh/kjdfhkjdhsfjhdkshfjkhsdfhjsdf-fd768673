@@ -31,8 +31,97 @@ interface MockTestResult {
 export default function AdminMockTestsPage() {
   const queryClient = useQueryClient();
   const { data: examPassages, isLoading: passagesLoading } = useAllExamPassagesAdmin();
+  const { data: cbLookup } = useCBLookup();
+
+  // CB DB cache stats
+  const { data: cbCacheStats, refetch: refetchCacheStats } = useQuery({
+    queryKey: ["cb-cache-stats"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cb_cached_questions")
+        .select("test, domain_cd");
+      if (error) throw error;
+      const total = data?.length || 0;
+      const byDomain = new Map<string, number>();
+      (data || []).forEach((r) => {
+        const key = `${r.test}::${r.domain_cd}`;
+        byDomain.set(key, (byDomain.get(key) || 0) + 1);
+      });
+      return { total, byDomain };
+    },
+  });
+
+  // CB prefetch state
+  const [prefetching, setPrefetching] = useState(false);
+  const [prefetchProgress, setPrefetchProgress] = useState({
+    domainIdx: 0,
+    domainTotal: 0,
+    domainName: "",
+    qLoaded: 0,
+    qTotal: 0,
+    cachedSoFar: 0,
+  });
+
+  const handlePrefetchAllCB = async () => {
+    if (!cbLookup?.lookupData?.domain) {
+      toast.error("Lookup data not loaded yet");
+      return;
+    }
+    const rwDomains = cbLookup.lookupData.domain["R&W"] || [];
+    const mathDomains = cbLookup.lookupData.domain.Math || [];
+    const all: { test: "rw" | "math"; cd: string; name: string }[] = [
+      ...rwDomains.map((d) => ({ test: "rw" as const, cd: d.primaryClassCd, name: `R&W: ${d.text}` })),
+      ...mathDomains.map((d) => ({ test: "math" as const, cd: d.primaryClassCd, name: `Math: ${d.text}` })),
+    ];
+
+    setPrefetching(true);
+    let totalCached = 0;
+    try {
+      for (let i = 0; i < all.length; i++) {
+        const d = all[i];
+        setPrefetchProgress({
+          domainIdx: i + 1,
+          domainTotal: all.length,
+          domainName: d.name,
+          qLoaded: 0,
+          qTotal: 0,
+          cachedSoFar: totalCached,
+        });
+        try {
+          const r = await prefetchCBDomainToCache(d.test, d.cd, 99, (loaded, total) => {
+            setPrefetchProgress((p) => ({ ...p, qLoaded: loaded, qTotal: total }));
+          });
+          totalCached += r.cached || r.skipped;
+          if (r.skipped > 0) {
+            toast.message(`${d.name}: already cached (${r.skipped})`);
+          } else {
+            toast.success(`${d.name}: ${r.cached}/${r.fetched} cached`);
+          }
+        } catch (err) {
+          console.error(`Failed for ${d.name}:`, err);
+          toast.error(`${d.name} failed: ${String(err).substring(0, 80)}`);
+        }
+      }
+      toast.success(`Done. ${totalCached} questions in cache.`);
+    } finally {
+      setPrefetching(false);
+      refetchCacheStats();
+    }
+  };
 
   const { data: results, isLoading } = useQuery({
+    queryKey: ["admin-mock-test-results"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("mock_test_results")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data as MockTestResult[];
+    },
+  });
+
     queryKey: ["admin-mock-test-results"],
     queryFn: async () => {
       const { data, error } = await supabase
