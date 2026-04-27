@@ -1983,6 +1983,30 @@ export type Database = {
           },
         ]
       }
+      promocode_attempts: {
+        Row: {
+          attempted_code: string
+          created_at: string
+          id: string
+          success: boolean
+          user_id: string
+        }
+        Insert: {
+          attempted_code: string
+          created_at?: string
+          id?: string
+          success?: boolean
+          user_id: string
+        }
+        Update: {
+          attempted_code?: string
+          created_at?: string
+          id?: string
+          success?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       promocodes: {
         Row: {
           code: string

@@ -13,7 +13,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.collegeboard-proxy]
-verify_jwt = false
+verify_jwt = true
 
 [functions.essay-analyze]
 verify_jwt = false
@@ -28,10 +28,10 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.university-images]
-verify_jwt = false
+verify_jwt = true
 
 [functions.wiki]
-verify_jwt = false
+verify_jwt = true
 
 [functions.flashcard-image]
-verify_jwt = false
+verify_jwt = true
