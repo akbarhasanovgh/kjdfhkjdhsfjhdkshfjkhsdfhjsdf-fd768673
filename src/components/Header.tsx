@@ -4,14 +4,15 @@ import { useAuth } from "@/lib/auth";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { motion } from "framer-motion";
-import { LogOut, Sun, Moon } from "lucide-react";
+import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import { AnnouncementsBell } from "@/components/AnnouncementsBell";
+import { ProfileMenu } from "@/components/ProfileMenu";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 export function Header() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { prefetchOnHover } = usePrefetch();
   const pt = usePT("nav");
   const { theme, toggleTheme } = useTheme();
@@ -67,14 +68,7 @@ export function Header() {
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={signOut}
-                className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-destructive"
-              >
-                <LogOut className="w-4 h-4" />
-              </Button>
+              <ProfileMenu />
             </>
           ) : (
             <>
@@ -116,14 +110,7 @@ export function Header() {
           </Button>
 
           {user ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={signOut}
-              className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-destructive"
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
+            <ProfileMenu />
           ) : (
             <Link to="/auth?mode=signup">
               <Button className="h-9 px-4 rounded-full text-xs font-semibold shadow-lg shadow-primary/20">
