@@ -330,15 +330,29 @@ export default function MockTestsPage() {
 
   // CB error
   if (cbTest && cbProgress.phase === "error") {
+    const rawErr = cbProgress.error || "";
+    const friendly =
+      /Failed to fetch|NetworkError|aborted|Proxy error 5|503|temporarily unavailable/i.test(rawErr)
+        ? "Server vaqtincha javob bermayapti. Iltimos, biroz kutib qayta urinib ko'ring."
+        : rawErr || "Noma'lum xatolik yuz berdi.";
+    const handleRetry = () => {
+      fetchedRef.current = null;
+      if (urlTest && urlDomainId) cbFetch(urlTest, urlDomainId, urlDifficulty);
+    };
     return (
       <SidebarLayout>
         <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-6">
           <div className="text-center max-w-sm">
             <p className="font-semibold text-lg mb-2 text-rose-500">Xatolik yuz berdi</p>
-            <p className="text-sm text-muted-foreground mb-5">{cbProgress.error}</p>
-            <Button onClick={exitCB} variant="outline" className="rounded-full">
-              <ArrowLeft className="h-4 w-4 mr-2" /> Ortga
-            </Button>
+            <p className="text-sm text-muted-foreground mb-5">{friendly}</p>
+            <div className="flex items-center justify-center gap-2">
+              <Button onClick={handleRetry} className="rounded-full">
+                <Loader2 className="h-4 w-4 mr-2" /> Qayta urinib ko'rish
+              </Button>
+              <Button onClick={exitCB} variant="outline" className="rounded-full">
+                <ArrowLeft className="h-4 w-4 mr-2" /> Ortga
+              </Button>
+            </div>
           </div>
         </div>
       </SidebarLayout>

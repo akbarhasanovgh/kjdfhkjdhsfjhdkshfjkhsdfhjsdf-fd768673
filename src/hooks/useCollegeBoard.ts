@@ -301,21 +301,47 @@ function mapDifficulty(code?: string): string {
 
 const proxyUrl = () => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/collegeboard-proxy`;
 
-async function proxyFetch(action: string, body?: unknown) {
-  const res = await fetch(`${proxyUrl()}?action=${action}`, {
-    method: body ? "POST" : "GET",
-    headers: {
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      "Content-Type": "application/json",
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    const err = await res.text().catch(() => "");
-    throw new Error(`Proxy error ${res.status}: ${err.substring(0, 200)}`);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function proxyFetch<T = unknown>(action: string, body?: unknown, maxRetries = 3): Promise<T> {
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      const res = await fetch(`${proxyUrl()}?action=${action}`, {
+        method: body ? "POST" : "GET",
+        headers: {
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timeout));
+
+      if (res.ok) return res.json();
+
+      // Retry on transient server errors
+      if (res.status >= 500 && res.status < 600 && attempt < maxRetries) {
+        await sleep(500 * Math.pow(2, attempt) + Math.random() * 250);
+        continue;
+      }
+      const err = await res.text().catch(() => "");
+      throw new Error(`Proxy error ${res.status}: ${err.substring(0, 200)}`);
+    } catch (e) {
+      lastErr = e;
+      // Network errors / aborts → retry
+      const msg = e instanceof Error ? e.message : String(e);
+      const isNetwork = msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("aborted") || msg.includes("network");
+      if (attempt < maxRetries && (isNetwork || msg.includes("Proxy error 5"))) {
+        await sleep(500 * Math.pow(2, attempt) + Math.random() * 250);
+        continue;
+      }
+      throw e;
+    }
   }
-  return res.json();
+  throw lastErr instanceof Error ? lastErr : new Error("Tarmoq xatosi. Iltimos, qayta urinib ko'ring.");
 }
 
 // Normalize a detailed CB question into our format
