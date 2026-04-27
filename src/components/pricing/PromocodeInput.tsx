@@ -6,6 +6,7 @@ import { useActivatePromocode } from "@/hooks/usePromocodes";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { triggerSeasonalBurst } from "@/lib/seasonalBurst";
 
 // IMPORTANT: keep Shell defined OUTSIDE the component. Defining it inside
 // would create a new component identity on every render, which would unmount
@@ -46,6 +47,23 @@ export function PromocodeInput() {
           : result.tier || null
       );
       setShowSuccess(true);
+      // 🌸 Two seasonal petals tumble out of the input — left + right edges.
+      const inputEl = inputRef.current;
+      if (inputEl) {
+        const r = inputEl.getBoundingClientRect();
+        triggerSeasonalBurst({
+          x: r.left + r.width * 0.25,
+          y: r.top + r.height * 0.5,
+          count: 1,
+          spread: 0.25,
+        });
+        triggerSeasonalBurst({
+          x: r.left + r.width * 0.75,
+          y: r.top + r.height * 0.5,
+          count: 1,
+          spread: 0.25,
+        });
+      }
       if (inputRef.current) inputRef.current.value = "";
       setHasValue(false);
       setTimeout(() => {
