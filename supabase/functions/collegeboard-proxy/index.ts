@@ -168,7 +168,16 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({ questions: (data || []).map((r) => r.payload) }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        {
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            // CDN edge caching: first request in a region populates the edge cache,
+            // subsequent users get a free CDN hit (~20ms, zero DB cost).
+            // Stale-while-revalidate keeps responses instant even during refresh.
+            "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        }
       );
     }
 
