@@ -221,6 +221,48 @@ export type Database = {
         }
         Relationships: []
       }
+      cb_cached_questions: {
+        Row: {
+          created_at: string
+          difficulty: string | null
+          domain_cd: string
+          external_id: string
+          fetched_at: string
+          ibn: string | null
+          id: string
+          list_meta: Json | null
+          payload: Json
+          test: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          difficulty?: string | null
+          domain_cd: string
+          external_id: string
+          fetched_at?: string
+          ibn?: string | null
+          id?: string
+          list_meta?: Json | null
+          payload: Json
+          test: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          difficulty?: string | null
+          domain_cd?: string
+          external_id?: string
+          fetched_at?: string
+          ibn?: string | null
+          id?: string
+          list_meta?: Json | null
+          payload?: Json
+          test?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           created_at: string

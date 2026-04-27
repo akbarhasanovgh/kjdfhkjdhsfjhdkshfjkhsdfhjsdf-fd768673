@@ -1,9 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const admin = SUPABASE_URL && SERVICE_ROLE_KEY
+  ? createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+  : null;
 
 const CB_BASE = "https://qbank-api.collegeboard.org/msreportingquestionbank-prod/questionbank";
 
@@ -136,6 +143,76 @@ serve(async (req) => {
       if (!detail) throw new Error("Failed to fetch question detail");
 
       return new Response(JSON.stringify(detail), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── CACHE-READ: read normalized questions cached in our DB ──
+    if (action === "cache-read") {
+      if (!admin) throw new Error("Cache unavailable: missing service role");
+      const body = await req.json();
+      const test: string = body.test;
+      const domain_cd: string = body.domain_cd;
+      const difficulty: string | null = body.difficulty || null;
+      if (!test || !domain_cd) throw new Error("test and domain_cd are required");
+
+      let q = admin
+        .from("cb_cached_questions")
+        .select("payload, difficulty, external_id")
+        .eq("test", test)
+        .eq("domain_cd", domain_cd);
+      if (difficulty) q = q.eq("difficulty", difficulty);
+
+      const { data, error } = await q.limit(2000);
+      if (error) throw new Error(`Cache read failed: ${error.message}`);
+
+      return new Response(
+        JSON.stringify({ questions: (data || []).map((r) => r.payload) }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── CACHE-WRITE: upsert normalized questions returned by the client ──
+    if (action === "cache-write") {
+      if (!admin) throw new Error("Cache unavailable: missing service role");
+      const body = await req.json();
+      const test: string = body.test;
+      const domain_cd: string = body.domain_cd;
+      const items: Array<{
+        external_id: string;
+        ibn?: string | null;
+        difficulty?: string | null;
+        payload: Record<string, unknown>;
+        list_meta?: Record<string, unknown> | null;
+      }> = body.items || [];
+
+      if (!test || !domain_cd) throw new Error("test and domain_cd are required");
+      if (items.length === 0) {
+        return new Response(JSON.stringify({ inserted: 0 }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const rows = items
+        .filter((i) => i && i.external_id && i.payload)
+        .map((i) => ({
+          test,
+          domain_cd,
+          external_id: i.external_id,
+          ibn: i.ibn ?? null,
+          difficulty: i.difficulty ?? null,
+          payload: i.payload,
+          list_meta: i.list_meta ?? null,
+          fetched_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }));
+
+      const { error } = await admin
+        .from("cb_cached_questions")
+        .upsert(rows, { onConflict: "test,domain_cd,external_id" });
+      if (error) throw new Error(`Cache write failed: ${error.message}`);
+
+      return new Response(JSON.stringify({ inserted: rows.length }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
