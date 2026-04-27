@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Menu, Search, Sun, Moon, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
+import { AnnouncementsBell } from "./AnnouncementsBell";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -113,6 +114,9 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
 
             {/* Right cluster — pushed to the edge */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+              {/* Announcements */}
+              {user && <AnnouncementsBell />}
+
               {/* Theme toggle */}
               <Tooltip>
                 <TooltipTrigger asChild>
