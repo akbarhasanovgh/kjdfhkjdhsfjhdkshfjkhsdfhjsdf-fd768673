@@ -147,7 +147,76 @@ serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ error: "Unknown action" }), {
+    // ── CACHE-READ: read normalized questions cached in our DB ──
+    if (action === "cache-read") {
+      if (!admin) throw new Error("Cache unavailable: missing service role");
+      const body = await req.json();
+      const test: string = body.test;
+      const domain_cd: string = body.domain_cd;
+      const difficulty: string | null = body.difficulty || null;
+      if (!test || !domain_cd) throw new Error("test and domain_cd are required");
+
+      let q = admin
+        .from("cb_cached_questions")
+        .select("payload, difficulty, external_id")
+        .eq("test", test)
+        .eq("domain_cd", domain_cd);
+      if (difficulty) q = q.eq("difficulty", difficulty);
+
+      const { data, error } = await q.limit(2000);
+      if (error) throw new Error(`Cache read failed: ${error.message}`);
+
+      return new Response(
+        JSON.stringify({ questions: (data || []).map((r) => r.payload) }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── CACHE-WRITE: upsert normalized questions returned by the client ──
+    if (action === "cache-write") {
+      if (!admin) throw new Error("Cache unavailable: missing service role");
+      const body = await req.json();
+      const test: string = body.test;
+      const domain_cd: string = body.domain_cd;
+      const items: Array<{
+        external_id: string;
+        ibn?: string | null;
+        difficulty?: string | null;
+        payload: Record<string, unknown>;
+        list_meta?: Record<string, unknown> | null;
+      }> = body.items || [];
+
+      if (!test || !domain_cd) throw new Error("test and domain_cd are required");
+      if (items.length === 0) {
+        return new Response(JSON.stringify({ inserted: 0 }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const rows = items
+        .filter((i) => i && i.external_id && i.payload)
+        .map((i) => ({
+          test,
+          domain_cd,
+          external_id: i.external_id,
+          ibn: i.ibn ?? null,
+          difficulty: i.difficulty ?? null,
+          payload: i.payload,
+          list_meta: i.list_meta ?? null,
+          fetched_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }));
+
+      const { error } = await admin
+        .from("cb_cached_questions")
+        .upsert(rows, { onConflict: "test,domain_cd,external_id" });
+      if (error) throw new Error(`Cache write failed: ${error.message}`);
+
+      return new Response(JSON.stringify({ inserted: rows.length }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
