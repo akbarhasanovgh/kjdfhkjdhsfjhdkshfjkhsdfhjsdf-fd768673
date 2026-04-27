@@ -226,6 +226,9 @@ export default function MockTestsPage() {
   const [cbTest, setCbTest] = useState<"rw" | "math" | null>(null);
   const [cbDomainName, setCbDomainName] = useState<string>("");
   const [cbDifficulty, setCbDifficulty] = useState<DifficultyFilter>(null);
+  const [cbCount, setCbCount] = useState<CountOption>(25);
+  const [cbRandomize, setCbRandomize] = useState<boolean>(true);
+  const [cbHideAttempted, setCbHideAttempted] = useState<boolean>(false);
 
   const { data: cbLookup, isLoading: cbLookupLoading } = useCBLookup();
   const {
@@ -235,10 +238,19 @@ export default function MockTestsPage() {
     reset: cbReset,
   } = useCBQuestionsWithProgress();
 
+  // Track attempted IDs per active exam type for the "Hide attempted" filter
+  const activeExamType =
+    view === "cb-math" ? "sat-math" : view === "cb-english" ? "sat" : "sat";
+  const { data: attemptedIds = [] } = useAttemptedQuestionIds(activeExamType);
+
   const startCBDomain = (test: "rw" | "math", domainId: string, domainName: string) => {
     setCbTest(test);
     setCbDomainName(domainName);
-    cbFetch(test, domainId, cbDifficulty);
+    cbFetch(test, domainId, cbDifficulty, {
+      excludeIds: cbHideAttempted ? attemptedIds : undefined,
+      randomize: cbRandomize,
+      limit: cbCount ?? undefined,
+    });
   };
 
   const exitCB = () => {
