@@ -357,6 +357,20 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Per-user usage gating (only when actually about to generate; cache hits already returned above).
+    if (!allowGenerate) {
+      const { data: canUse } = await admin.rpc("check_usage_limit", {
+        target_user_id: userId,
+        limit_type: "ai_requests",
+      });
+      if (canUse === false) {
+        return new Response(
+          JSON.stringify({ url: null, source: "none", reason: "limit_exceeded" }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
+
 
     // 2) Concurrency lock — prevent two parallel calls (different users
     //    opening the same word at the same moment) from both spending AI
