@@ -408,6 +408,85 @@ export interface CBFetchProgress {
 const BATCH_SIZE = 30; // Questions per batch-details call
 
 /**
+ * Standalone helper: fetch ALL questions for one domain from CB and upsert
+ * them into the DB cache. Used by the admin "prefetch all" tool.
+ */
+export async function prefetchCBDomainToCache(
+  test: "rw" | "math",
+  domainCd: string,
+  asmtEventId: number = 99,
+  onProgress?: (loaded: number, total: number) => void
+): Promise<{ fetched: number; cached: number; skipped: number }> {
+  // 1. Skip if already cached
+  try {
+    const existing = await proxyFetch<{ questions: NormalizedQuestion[] }>(
+      "cache-read",
+      { test, domain_cd: domainCd, difficulty: null }
+    );
+    if (existing?.questions?.length && existing.questions.length > 0) {
+      return { fetched: 0, cached: existing.questions.length, skipped: existing.questions.length };
+    }
+  } catch { /* keep going */ }
+
+  // 2. List from CB
+  const listBody = {
+    asmtEventId,
+    test: test === "math" ? 2 : 1,
+    domain: domainCd,
+  };
+  const list: CBQuestionListItem[] = await proxyFetch("get-questions", listBody);
+  if (!Array.isArray(list) || list.length === 0) {
+    return { fetched: 0, cached: 0, skipped: 0 };
+  }
+
+  const cacheRows: Array<{
+    external_id: string;
+    ibn?: string | null;
+    difficulty?: string | null;
+    payload: NormalizedQuestion;
+    list_meta: CBQuestionListItem;
+  }> = [];
+  const total = list.length;
+  let loaded = 0;
+
+  for (let i = 0; i < list.length; i += BATCH_SIZE) {
+    const batch = list.slice(i, i + BATCH_SIZE);
+    const items = batch.map((q) => ({
+      external_id: q.external_id,
+      ibn: q.ibn || undefined,
+    }));
+
+    try {
+      const details: (CBQuestionDetail | null)[] = await proxyFetch("batch-details", { items });
+      for (let j = 0; j < batch.length; j++) {
+        const normalized = normalizeDetail(details[j] as CBQuestionDetail | null, batch[j]);
+        if (normalized) {
+          cacheRows.push({
+            external_id: batch[j].external_id,
+            ibn: batch[j].ibn || null,
+            difficulty: batch[j].difficulty || null,
+            payload: normalized,
+            list_meta: batch[j],
+          });
+        }
+      }
+    } catch (err) {
+      console.warn(`Batch failed for ${test}/${domainCd}:`, err);
+    }
+
+    loaded = Math.min(i + BATCH_SIZE, total);
+    onProgress?.(loaded, total);
+  }
+
+  if (cacheRows.length > 0) {
+    await proxyFetch("cache-write", { test, domain_cd: domainCd, items: cacheRows });
+  }
+
+  return { fetched: total, cached: cacheRows.length, skipped: 0 };
+}
+
+
+/**
  * Fetch ALL questions from College Board with progress reporting.
  * Returns state + trigger function instead of useQuery, to allow progress updates.
  */
