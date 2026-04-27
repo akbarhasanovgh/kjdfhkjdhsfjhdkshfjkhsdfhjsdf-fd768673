@@ -1,0 +1,268 @@
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { useProfile } from "@/hooks/useProfile";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useResponsive } from "@/hooks/useResponsive";
+import { Settings, MessageSquare, FileText, Crown, LogOut } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface MenuItem {
+  to?: string;
+  onClick?: () => void;
+  icon: typeof Settings;
+  label: string;
+  tone: string;
+  iconBg: string;
+}
+
+export function ProfileMenu() {
+  const { user, signOut } = useAuth();
+  const { profile } = useProfile();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { isMobile } = useResponsive();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [sending, setSending] = useState(false);
+
+  if (!user) return null;
+
+  const profileName = profile?.full_name || user.email?.split("@")[0] || "Foydalanuvchi";
+  const profileInitial = profileName.charAt(0).toUpperCase();
+
+  const items: MenuItem[] = [
+    {
+      to: "/settings",
+      icon: Settings,
+      label: "Sozlamalar",
+      tone: "text-sky-600 dark:text-sky-400",
+      iconBg: "bg-sky-500/10",
+    },
+    {
+      onClick: () => setFeedbackOpen(true),
+      icon: MessageSquare,
+      label: "Fikr bildirish",
+      tone: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-violet-500/10",
+    },
+    {
+      to: "/portfolio",
+      icon: FileText,
+      label: "Portfolio",
+      tone: "text-emerald-600 dark:text-emerald-400",
+      iconBg: "bg-emerald-500/10",
+    },
+    {
+      to: "/pricing",
+      icon: Crown,
+      label: "Obuna",
+      tone: "text-amber-600 dark:text-amber-400",
+      iconBg: "bg-amber-500/10",
+    },
+  ];
+
+  const submitFeedback = async () => {
+    if (feedback.trim().length < 3) {
+      toast({ title: "Iltimos, fikringizni yozing", variant: "destructive" });
+      return;
+    }
+    setSending(true);
+    try {
+      // Open default email client with prefilled feedback
+      const subject = encodeURIComponent("EduPath fikr-mulohaza");
+      const body = encodeURIComponent(
+        `Foydalanuvchi: ${profileName} (${user.email})\n\n${feedback}`
+      );
+      window.location.href = `mailto:edupath.uzb@gmail.com?subject=${subject}&body=${body}`;
+      toast({ title: "Rahmat!", description: "Fikringiz yuborildi." });
+      setFeedback("");
+      setFeedbackOpen(false);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const Trigger = (
+    <button
+      onClick={() => navigate("/profile")}
+      className={cn(
+        "ml-0.5 h-9 w-9 rounded-full overflow-hidden",
+        "ring-1 ring-border/60 hover:ring-foreground/30",
+        "transition-all duration-200 active:scale-95"
+      )}
+      aria-label="Profil"
+    >
+      <Avatar className="h-9 w-9">
+        {profile?.avatar_url ? (
+          <AvatarImage src={profile.avatar_url} alt={profileName} />
+        ) : null}
+        <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold text-[13px]">
+          {profileInitial}
+        </AvatarFallback>
+      </Avatar>
+    </button>
+  );
+
+  const MenuPanel = (
+    <div className="w-72 p-2">
+      {/* Header — user identity */}
+      <Link
+        to="/profile"
+        className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-foreground/[0.04] transition-colors"
+      >
+        <Avatar className="h-10 w-10">
+          {profile?.avatar_url ? (
+            <AvatarImage src={profile.avatar_url} alt={profileName} />
+          ) : null}
+          <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
+            {profileInitial}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <div className="text-[14px] font-semibold tracking-tight truncate">
+            {profileName}
+          </div>
+          <div className="text-[12px] text-muted-foreground truncate">
+            {user.email}
+          </div>
+        </div>
+      </Link>
+
+      <div className="my-1.5 h-px bg-border/60" />
+
+      {/* Menu items */}
+      <div className="space-y-0.5">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const content = (
+            <>
+              <div
+                className={cn(
+                  "h-8 w-8 rounded-lg flex items-center justify-center shrink-0",
+                  item.iconBg
+                )}
+              >
+                <Icon className={cn("h-4 w-4", item.tone)} strokeWidth={2.2} />
+              </div>
+              <span className="text-[13.5px] font-medium tracking-tight">
+                {item.label}
+              </span>
+            </>
+          );
+          const className =
+            "flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.05] transition-colors w-full text-left";
+
+          if (item.to) {
+            return (
+              <Link key={item.label} to={item.to} className={className}>
+                {content}
+              </Link>
+            );
+          }
+          return (
+            <button
+              key={item.label}
+              onClick={item.onClick}
+              className={className}
+            >
+              {content}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="my-1.5 h-px bg-border/60" />
+
+      <button
+        onClick={() => signOut()}
+        className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-destructive/10 transition-colors w-full text-left text-destructive"
+      >
+        <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-destructive/10">
+          <LogOut className="h-4 w-4" strokeWidth={2.2} />
+        </div>
+        <span className="text-[13.5px] font-medium tracking-tight">
+          Chiqish
+        </span>
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      {isMobile ? (
+        <Popover>
+          <PopoverTrigger asChild>{Trigger}</PopoverTrigger>
+          <PopoverContent
+            align="end"
+            sideOffset={8}
+            className="p-0 rounded-2xl border-border/60 shadow-2xl"
+          >
+            {MenuPanel}
+          </PopoverContent>
+        </Popover>
+      ) : (
+        <HoverCard openDelay={120} closeDelay={150}>
+          <HoverCardTrigger asChild>{Trigger}</HoverCardTrigger>
+          <HoverCardContent
+            align="end"
+            sideOffset={8}
+            className="p-0 rounded-2xl border-border/60 shadow-2xl"
+          >
+            {MenuPanel}
+          </HoverCardContent>
+        </HoverCard>
+      )}
+
+      <Dialog open={feedbackOpen} onOpenChange={setFeedbackOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Fikr bildirish</DialogTitle>
+            <DialogDescription>
+              Platformani yaxshilashga yordam bering. Taklif yoki muammoni yozing.
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            placeholder="Sizning fikringiz..."
+            className="min-h-[140px] rounded-xl resize-none"
+          />
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setFeedbackOpen(false)}
+              className="rounded-full"
+            >
+              Bekor qilish
+            </Button>
+            <Button
+              onClick={submitFeedback}
+              disabled={sending}
+              className="rounded-full"
+            >
+              Yuborish
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
