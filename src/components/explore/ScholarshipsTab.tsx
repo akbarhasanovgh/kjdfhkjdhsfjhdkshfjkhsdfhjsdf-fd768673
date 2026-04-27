@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { EntityLogo } from "@/components/explore/EntityLogo";
 
 interface Scholarship {
   id: string;
@@ -26,6 +27,7 @@ interface Scholarship {
   eligibility: string[] | null;
   is_recurring: boolean | null;
   link: string | null;
+  logo_url: string | null;
 }
 
 export default function ScholarshipsTab() {
@@ -160,11 +162,19 @@ QOIDALAR:
                   <div className="relative p-5 sm:p-6 flex flex-col h-full">
                     {/* Header */}
                     <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-lg font-semibold tracking-tight leading-snug line-clamp-2 text-foreground">
-                          {scholarship.name}
-                        </h3>
-                        <p className="text-sm text-muted-foreground mt-1 truncate">{scholarship.provider}</p>
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <EntityLogo
+                          logoUrl={scholarship.logo_url}
+                          name={scholarship.name}
+                          variant="scholarship"
+                          className="h-10 w-10 mt-0.5"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-lg font-semibold tracking-tight leading-snug line-clamp-2 text-foreground">
+                            {scholarship.name}
+                          </h3>
+                          <p className="text-sm text-muted-foreground mt-1 truncate">{scholarship.provider}</p>
+                        </div>
                       </div>
                       <button
                         onClick={() => handleSave(scholarship.id)}

@@ -1,28 +1,30 @@
 import { useState, memo } from "react";
-import { Building2 } from "lucide-react";
+import { Building2, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface UniversityLogoProps {
+interface EntityLogoProps {
   logoUrl: string | null | undefined;
   name: string;
   className?: string;
+  /** Fallback icon variant */
+  variant?: "university" | "scholarship";
 }
 
 /**
- * Circular university logo. Renders the permanent CDN URL stored in
- * `universities.logo_url` (backfilled once via the
- * `backfill-university-logos` edge function). Falls back to a clean
- * Building icon if the row hasn't been backfilled yet or the image fails
- * to load.
+ * Circular logo for universities or scholarships. Renders the permanent CDN
+ * URL stored on the row. Falls back to a clean lucide icon if the row hasn't
+ * been backfilled yet or the image fails to load.
  */
-export const UniversityLogo = memo(function UniversityLogo({
+export const EntityLogo = memo(function EntityLogo({
   logoUrl,
   name,
   className,
-}: UniversityLogoProps) {
+  variant = "university",
+}: EntityLogoProps) {
   const [errored, setErrored] = useState(false);
 
   if (!logoUrl || errored) {
+    const FallbackIcon = variant === "scholarship" ? Award : Building2;
     return (
       <div
         className={cn(
@@ -31,7 +33,7 @@ export const UniversityLogo = memo(function UniversityLogo({
         )}
         aria-hidden
       >
-        <Building2 className="h-1/2 w-1/2" strokeWidth={2} />
+        <FallbackIcon className="h-1/2 w-1/2" strokeWidth={2} />
       </div>
     );
   }
