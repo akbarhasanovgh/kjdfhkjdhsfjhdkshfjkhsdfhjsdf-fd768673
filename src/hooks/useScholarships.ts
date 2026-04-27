@@ -15,6 +15,7 @@ export interface Scholarship {
   majors: string[] | null;
   link: string | null;
   is_recurring: boolean | null;
+  logo_url: string | null;
 }
 
 export function useScholarships(filters?: {
