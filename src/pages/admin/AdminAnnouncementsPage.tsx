@@ -27,8 +27,8 @@ interface BlogOption {
 }
 
 /**
- * Inline image upload that targets the `portfolio-media` public bucket
- * (the only public bucket reliably available in this project).
+ * Inline image upload that targets the public `announcements` bucket
+ * (admin-only write, public read — see migration).
  */
 function AnnouncementImageField({
   value,
@@ -51,14 +51,14 @@ function AnnouncementImageField({
     setUploading(true);
     try {
       const ext = file.name.split(".").pop() || "jpg";
-      const path = `announcements/${Date.now()}-${Math.random()
+      const path = `${Date.now()}-${Math.random()
         .toString(36)
         .slice(2, 8)}.${ext}`;
       const { error } = await supabase.storage
-        .from("portfolio-media")
+        .from("announcements")
         .upload(path, file, { cacheControl: "3600", upsert: false });
       if (error) throw error;
-      const { data } = supabase.storage.from("portfolio-media").getPublicUrl(path);
+      const { data } = supabase.storage.from("announcements").getPublicUrl(path);
       onChange(data.publicUrl);
       toast.success("Rasm yuklandi");
     } catch (err: unknown) {
