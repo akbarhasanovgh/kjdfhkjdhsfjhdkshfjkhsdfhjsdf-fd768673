@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
+import { triggerSeasonalBurst } from "@/lib/seasonalBurst";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
@@ -251,6 +252,23 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       // Live: lock current attempt
       setLiveSolved(true);
       setCheckResult("correct");
+
+      // 🌸 Seasonal celebration — burst petals/leaves/snow/sunrays from the
+      // correct option. Wait one frame so the option's "correct" styling is
+      // already applied (looks more cohesive). Honors prefers-reduced-motion.
+      const idx = selectedOption;
+      requestAnimationFrame(() => {
+        const btn = document.querySelector<HTMLElement>(
+          `[data-option-idx="${idx}"]`,
+        );
+        const badge = btn?.querySelector<HTMLElement>("[data-option-badge]");
+        triggerSeasonalBurst({
+          from: badge ?? btn,
+          count: 6,
+          spread: 0.55,
+          ttl: 950,
+        });
+      });
     } else {
       // History: remember wrong choice across sessions
       setWrongTried((prev) => {
@@ -884,6 +902,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             return (
                               <button
                                 key={idx}
+                                data-option-idx={idx}
                                 onClick={() => handleSelectOption(idx)}
                                 disabled={disabled}
                                 className={cn(
@@ -893,6 +912,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                                 )}
                               >
                                 <div
+                                  data-option-badge="true"
                                   className={cn(
                                     "w-7 h-7 rounded-full border flex items-center justify-center font-semibold text-xs shrink-0 transition-all",
                                     badge
