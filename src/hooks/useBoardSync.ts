@@ -4,6 +4,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { encodeBoardPayload, decodeBoardPayload, quickHash } from '@/lib/boardCompression';
 
+/**
+ * Module-level guards (survive component remounts within the same SPA session).
+ * Without these, navigating away from /learning/board and back would trigger
+ * another full cloud fetch + setState, replacing the boards array reference and
+ * remounting every BoardCard — which looks like the page is "flickering /
+ * reloading" to the user.
+ */
+const sessionLoadedForUser = new Set<string>();
+const sessionLastSynced: Record<string, string> = {}; // boardId -> updatedAt
+const sessionLastHash: Record<string, string> = {}; // boardId -> payload hash
+
 interface BoardCloudPayload {
   board: {
     id: string;
