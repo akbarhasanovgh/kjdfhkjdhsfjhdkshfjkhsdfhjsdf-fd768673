@@ -117,6 +117,7 @@ export function AppSidebar() {
           >
             {/* Colored icon tile — always colored, even when inactive */}
             <div
+              data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
               className={cn(
                 "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
                 "transition-all duration-200",
