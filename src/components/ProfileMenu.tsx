@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,8 +21,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useResponsive } from "@/hooks/useResponsive";
-import { Settings, MessageSquare, FileText, Crown, LogOut } from "lucide-react";
+import { Settings, MessageSquare, FileText, Crown, LogOut, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+
+const FEEDBACK_MONTHLY_LIMIT = 10;
+const TELEGRAM_SUPPORT_URL = "https://t.me/edupath_support";
 
 interface MenuItem {
   to?: string;
@@ -42,6 +46,23 @@ export function ProfileMenu() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
+  const [monthlyCount, setMonthlyCount] = useState<number | null>(null);
+
+  const remaining = monthlyCount === null ? null : Math.max(0, FEEDBACK_MONTHLY_LIMIT - monthlyCount);
+  const limitReached = remaining !== null && remaining <= 0;
+
+  // Load monthly count whenever the dialog opens
+  useEffect(() => {
+    if (!feedbackOpen || !user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.rpc("get_my_monthly_feedback_count");
+      if (!cancelled && !error) setMonthlyCount(typeof data === "number" ? data : 0);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [feedbackOpen, user]);
 
   if (!user) return null;
 
@@ -84,17 +105,29 @@ export function ProfileMenu() {
       toast({ title: "Iltimos, fikringizni yozing", variant: "destructive" });
       return;
     }
+    if (limitReached) {
+      window.open(TELEGRAM_SUPPORT_URL, "_blank", "noopener,noreferrer");
+      return;
+    }
     setSending(true);
     try {
-      // Open default email client with prefilled feedback
-      const subject = encodeURIComponent("EduPath fikr-mulohaza");
-      const body = encodeURIComponent(
-        `Foydalanuvchi: ${profileName} (${user.email})\n\n${feedback}`
-      );
-      window.location.href = `mailto:edupath.uzb@gmail.com?subject=${subject}&body=${body}`;
-      toast({ title: "Rahmat!", description: "Fikringiz yuborildi." });
+      const { error } = await supabase.from("user_feedback").insert({
+        user_id: user.id,
+        user_email: user.email ?? null,
+        user_name: profileName,
+        message: feedback.trim().slice(0, 4000),
+      });
+      if (error) throw error;
+      toast({ title: "Rahmat!", description: "Fikringiz yuborildi. Tez orada javob beramiz." });
       setFeedback("");
+      setMonthlyCount((c) => (c ?? 0) + 1);
       setFeedbackOpen(false);
+    } catch (e: any) {
+      toast({
+        title: "Yuborib bo'lmadi",
+        description: e?.message ?? "Qayta urinib ko'ring",
+        variant: "destructive",
+      });
     } finally {
       setSending(false);
     }
@@ -239,12 +272,42 @@ export function ProfileMenu() {
               Platformani yaxshilashga yordam bering. Taklif yoki muammoni yozing.
             </DialogDescription>
           </DialogHeader>
-          <Textarea
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Sizning fikringiz..."
-            className="min-h-[140px] rounded-xl resize-none"
-          />
+
+          {limitReached ? (
+            <div className="rounded-xl border border-border/60 bg-muted/40 p-4 text-sm space-y-3">
+              <p className="font-medium">
+                Bu oy uchun {FEEDBACK_MONTHLY_LIMIT}/10 fikr-mulohaza limiti tugadi.
+              </p>
+              <p className="text-muted-foreground">
+                Iltimos, keyingi oygacha kutib turing yoki bevosita Telegram orqali qo'llab-quvvatlash xizmatiga yozing.
+              </p>
+            </div>
+          ) : (
+            <>
+              <Textarea
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                placeholder="Sizning fikringiz..."
+                maxLength={4000}
+                className="min-h-[140px] rounded-xl resize-none"
+              />
+              <div className="flex items-center justify-between text-[12px] text-muted-foreground -mt-1">
+                <a
+                  href={TELEGRAM_SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  Telegram qo'llab-quvvatlash
+                </a>
+                {remaining !== null && (
+                  <span>{remaining}/{FEEDBACK_MONTHLY_LIMIT} qoldi (bu oy)</span>
+                )}
+              </div>
+            </>
+          )}
+
           <DialogFooter>
             <Button
               variant="outline"
@@ -253,13 +316,23 @@ export function ProfileMenu() {
             >
               Bekor qilish
             </Button>
-            <Button
-              onClick={submitFeedback}
-              disabled={sending}
-              className="rounded-full"
-            >
-              Yuborish
-            </Button>
+            {limitReached ? (
+              <Button
+                onClick={() => window.open(TELEGRAM_SUPPORT_URL, "_blank", "noopener,noreferrer")}
+                className="rounded-full"
+              >
+                <Send className="h-4 w-4 mr-1.5" />
+                Telegram'ga o'tish
+              </Button>
+            ) : (
+              <Button
+                onClick={submitFeedback}
+                disabled={sending || feedback.trim().length < 3}
+                className="rounded-full"
+              >
+                {sending ? "Yuborilmoqda..." : "Yuborish"}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

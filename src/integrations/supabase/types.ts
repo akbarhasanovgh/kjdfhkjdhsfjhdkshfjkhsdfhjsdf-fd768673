@@ -2448,6 +2448,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_feedback: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          user_email: string | null
+          user_id: string
+          user_name: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          user_email?: string | null
+          user_id: string
+          user_name?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          user_email?: string | null
+          user_id?: string
+          user_name?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2929,6 +2962,7 @@ export type Database = {
         Returns: boolean
       }
       cleanup_old_board_documents: { Args: never; Returns: number }
+      get_my_monthly_feedback_count: { Args: never; Returns: number }
       get_productivity_limits: {
         Args: { target_user_id: string }
         Returns: {
