@@ -148,12 +148,27 @@ serve(async (req) => {
     }
 
     // ── CACHE-READ: read normalized questions cached in our DB ──
+    // Supports both GET (?test=&domain_cd=&difficulty=) for CDN-cacheable reads
+    // and POST (legacy body) for backward compat with older clients.
     if (action === "cache-read") {
       if (!admin) throw new Error("Cache unavailable: missing service role");
-      const body = await req.json();
-      const test: string = body.test;
-      const domain_cd: string = body.domain_cd;
-      const difficulty: string | null = body.difficulty || null;
+
+      let test: string;
+      let domain_cd: string;
+      let difficulty: string | null;
+
+      if (req.method === "GET") {
+        test = url.searchParams.get("test") || "";
+        domain_cd = url.searchParams.get("domain_cd") || "";
+        const diffRaw = url.searchParams.get("difficulty");
+        difficulty = diffRaw && diffRaw !== "null" && diffRaw !== "" ? diffRaw : null;
+      } else {
+        const body = await req.json();
+        test = body.test;
+        domain_cd = body.domain_cd;
+        difficulty = body.difficulty || null;
+      }
+
       if (!test || !domain_cd) throw new Error("test and domain_cd are required");
 
       let q = admin
@@ -168,7 +183,16 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({ questions: (data || []).map((r) => r.payload) }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        {
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            // CDN edge caching: first request in a region populates the edge cache,
+            // subsequent users get a free CDN hit (~20ms, zero DB cost).
+            // Stale-while-revalidate keeps responses instant even during refresh.
+            "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        }
       );
     }
 

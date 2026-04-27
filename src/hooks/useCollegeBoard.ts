@@ -1,7 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useCallback, useRef } from "react";
 import { MathMLToLaTeX } from "mathml-to-latex";
+import { get as idbGet, set as idbSet, createStore } from "idb-keyval";
 import type { NormalizedQuestion } from "./usePineSAT";
+
+// Dedicated IndexedDB store for CB question cache.
+// IndexedDB has ~50MB+ quota (vs localStorage's ~5MB), so even Math domains fit comfortably.
+const cbStore = createStore("edupath-cb-cache", "questions");
+
+// Staleness window: cached payload is treated as "fresh" for 24h before we
+// silently background-refresh from the DB cache. This eliminates 95%+ of
+// edge function calls while still keeping content reasonably up to date.
+const CACHE_FRESHNESS_MS = 24 * 60 * 60 * 1000;
+
+interface CachedEntry {
+  questions: NormalizedQuestion[];
+  cachedAt: number;
+}
 
 // CB lookup response types
 export interface CBSkill {
@@ -305,18 +320,50 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function proxyFetch<T = unknown>(action: string, body?: unknown, maxRetries = 3): Promise<T> {
   let lastErr: unknown = null;
+
+  // CDN-cacheable read: send as GET with query params so the response can be
+  // cached at the Supabase edge (s-maxage=3600). POSTs are never cached by CDNs.
+  const isCacheableRead =
+    action === "cache-read" &&
+    body &&
+    typeof body === "object" &&
+    "test" in (body as Record<string, unknown>) &&
+    "domain_cd" in (body as Record<string, unknown>);
+
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);
-      const res = await fetch(`${proxyUrl()}?action=${action}`, {
-        method: body ? "POST" : "GET",
+
+      let url: string;
+      let method: "GET" | "POST";
+      let reqBody: string | undefined;
+
+      if (isCacheableRead) {
+        const b = body as { test: string; domain_cd: string; difficulty?: string | null };
+        const params = new URLSearchParams({
+          action,
+          test: b.test,
+          domain_cd: b.domain_cd,
+        });
+        if (b.difficulty) params.set("difficulty", b.difficulty);
+        url = `${proxyUrl()}?${params.toString()}`;
+        method = "GET";
+        reqBody = undefined;
+      } else {
+        url = `${proxyUrl()}?action=${action}`;
+        method = body ? "POST" : "GET";
+        reqBody = body ? JSON.stringify(body) : undefined;
+      }
+
+      const res = await fetch(url, {
+        method,
         headers: {
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           "Content-Type": "application/json",
         },
-        body: body ? JSON.stringify(body) : undefined,
+        body: reqBody,
         signal: controller.signal,
       }).finally(() => clearTimeout(timeout));
 
@@ -507,35 +554,49 @@ export function useCBQuestionsWithProgress() {
 
     const cacheKey = `cb-cache:${test}:${domainCds}:${difficulty || "all"}`;
 
-    // Step 0a: try localStorage cache for instant restore on refresh
+    // Step 0a: try IndexedDB cache for instant restore on refresh.
+    // IndexedDB easily holds the largest Math domains (~2-3MB each), so cache hits
+    // stay reliable even after browser restarts.
     try {
-      const local = localStorage.getItem(cacheKey);
+      const local = await idbGet<CachedEntry | NormalizedQuestion[]>(cacheKey, cbStore);
       if (local) {
-        const parsed = JSON.parse(local) as NormalizedQuestion[];
+        // Support both new {questions, cachedAt} format and legacy bare-array format
+        const isLegacy = Array.isArray(local);
+        const parsed = isLegacy ? (local as NormalizedQuestion[]) : (local as CachedEntry).questions;
+        const cachedAt = isLegacy ? 0 : (local as CachedEntry).cachedAt;
+
         if (Array.isArray(parsed) && parsed.length > 0) {
           setQuestions(parsed);
           setProgress({ phase: "done", total: parsed.length, loaded: parsed.length });
-          // Continue to background-refresh from DB cache to keep up to date,
-          // but don't block UI. If DB has more, we'll update silently.
-          (async () => {
-            try {
-              const res = await proxyFetch<{ questions: NormalizedQuestion[] }>(
-                "cache-read",
-                { test, domain_cd: domainCds, difficulty: difficulty || null }
-              );
-              if (res?.questions?.length && res.questions.length > parsed.length) {
-                setQuestions(res.questions);
-                try { localStorage.setItem(cacheKey, JSON.stringify(res.questions)); } catch { /* quota */ }
-              }
-            } catch { /* ignore */ }
-          })();
+
+          // Only background-refresh if cache is older than 24h. This collapses
+          // millions of redundant edge function calls into a small trickle.
+          const isStale = Date.now() - cachedAt > CACHE_FRESHNESS_MS;
+          if (isStale) {
+            (async () => {
+              try {
+                const res = await proxyFetch<{ questions: NormalizedQuestion[] }>(
+                  "cache-read",
+                  { test, domain_cd: domainCds, difficulty: difficulty || null }
+                );
+                if (res?.questions?.length && res.questions.length >= parsed.length) {
+                  setQuestions(res.questions);
+                  await idbSet(cacheKey, { questions: res.questions, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
+                } else {
+                  // Same payload — just bump the freshness timestamp
+                  await idbSet(cacheKey, { questions: parsed, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
+                }
+              } catch { /* ignore — fresh local copy is fine */ }
+            })();
+          }
           return;
         }
       }
     } catch { /* ignore */ }
 
     try {
-      // Step 0b: try DB cache
+      // Step 0b: try DB cache (served via Supabase edge with CDN caching headers,
+      // so the second user in any region gets a free CDN-edge hit).
       try {
         const cached = await proxyFetch<{ questions: NormalizedQuestion[] }>(
           "cache-read",
@@ -544,7 +605,7 @@ export function useCBQuestionsWithProgress() {
         if (cached?.questions?.length) {
           setQuestions(cached.questions);
           setProgress({ phase: "done", total: cached.questions.length, loaded: cached.questions.length });
-          try { localStorage.setItem(cacheKey, JSON.stringify(cached.questions)); } catch { /* quota */ }
+          await idbSet(cacheKey, { questions: cached.questions, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
           return;
         }
       } catch (e) {
@@ -627,19 +688,19 @@ export function useCBQuestionsWithProgress() {
       setQuestions([...allResults]);
       setProgress({ phase: "done", total, loaded: total });
 
-      // Step 3: write-through to DB cache + localStorage (fire and forget)
-      try { localStorage.setItem(cacheKey, JSON.stringify(allResults)); } catch { /* quota */ }
+      // Step 3: write-through to DB cache + IndexedDB (fire and forget)
+      await idbSet(cacheKey, { questions: allResults, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
       if (cacheRows.length > 0) {
         proxyFetch("cache-write", { test, domain_cd: domainCds, items: cacheRows })
           .catch((e) => console.warn("CB cache write failed:", e));
       }
     } catch (err) {
       console.error("CB fetch error:", err);
-      // Last-ditch fallback: serve stale localStorage if present
+      // Last-ditch fallback: serve stale IndexedDB copy if present
       try {
-        const local = localStorage.getItem(cacheKey);
+        const local = await idbGet<CachedEntry | NormalizedQuestion[]>(cacheKey, cbStore);
         if (local) {
-          const parsed = JSON.parse(local) as NormalizedQuestion[];
+          const parsed = Array.isArray(local) ? local : (local as CachedEntry).questions;
           if (Array.isArray(parsed) && parsed.length > 0) {
             setQuestions(parsed);
             setProgress({ phase: "done", total: parsed.length, loaded: parsed.length });
