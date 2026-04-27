@@ -122,17 +122,6 @@ export default function AdminMockTestsPage() {
     },
   });
 
-    queryKey: ["admin-mock-test-results"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("mock_test_results")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return data as MockTestResult[];
-    },
-  });
 
   const { data: profiles } = useQuery({
     queryKey: ["admin-profiles-for-tests"],
