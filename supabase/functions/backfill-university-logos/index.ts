@@ -177,20 +177,22 @@ Deno.serve(async (req) => {
   let failed = 0;
   const failures: Array<{ id: string; name: string; reason: string }> = [];
 
-  for (const uni of rows ?? []) {
+  type Row = { id: string; name: string; website: string | null; logo_url: string | null };
+
+  async function processOne(uni: Row): Promise<void> {
     processed++;
     const domain = extractDomain(uni.website);
     if (!domain) {
       skipped++;
       failures.push({ id: uni.id, name: uni.name, reason: "no domain" });
-      continue;
+      return;
     }
 
     const fetched = await fetchLogoBytes(domain);
     if (!fetched) {
       failed++;
       failures.push({ id: uni.id, name: uni.name, reason: `no logo for ${domain}` });
-      continue;
+      return;
     }
 
     const ext = extensionFor(fetched.contentType);
@@ -206,7 +208,7 @@ Deno.serve(async (req) => {
     if (upErr) {
       failed++;
       failures.push({ id: uni.id, name: uni.name, reason: `upload: ${upErr.message}` });
-      continue;
+      return;
     }
 
     const { data: pub } = admin.storage.from(BUCKET).getPublicUrl(objectPath);
@@ -219,10 +221,19 @@ Deno.serve(async (req) => {
     if (updErr) {
       failed++;
       failures.push({ id: uni.id, name: uni.name, reason: `db update: ${updErr.message}` });
-      continue;
+      return;
     }
 
     uploaded++;
+  }
+
+  // Process in parallel batches — keeps the function under the platform timeout
+  // while staying nice to the upstream logo APIs.
+  const CONCURRENCY = 8;
+  const allRows = (rows ?? []) as Row[];
+  for (let i = 0; i < allRows.length; i += CONCURRENCY) {
+    const batch = allRows.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map(processOne));
   }
 
   return new Response(
