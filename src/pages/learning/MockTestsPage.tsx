@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
+import { useCBLookup, useCBQuestionsWithProgress, type CBDomain } from "@/hooks/useCollegeBoard";
 import { useAttemptedQuestionIds } from "@/hooks/useSATAttempts";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate } from "react-router-dom";
@@ -566,185 +566,188 @@ export default function MockTestsPage() {
     );
   }
 
-  // ── Home view ──
-  const examCards = [
-    {
-      key: "english" as const,
-      title: "SAT English",
-      subtitle: "Reading & Writing",
-      desc: "Official College Board savollar bilan tinglash, tahlil va grammatika.",
-      Icon: Languages,
-      tone: {
-        bg: "bg-sky-500/10",
-        ring: "ring-sky-500/20",
-        text: "text-sky-500",
-        glow: "bg-sky-500/30",
-      },
-      domains: cbLookup?.lookupData?.domain?.["R&W"] || [],
-      onClick: () => setView("cb-english"),
-      enabled: true,
-    },
-    {
-      key: "math" as const,
-      title: "SAT Math",
-      subtitle: "Algebra · Geometry · Stats",
-      desc: "Real College Board math savollari — barcha mavzular bo'yicha mashq.",
-      Icon: Calculator,
-      tone: {
-        bg: "bg-orange-500/10",
-        ring: "ring-orange-500/20",
-        text: "text-orange-500",
-        glow: "bg-orange-500/30",
-      },
-      domains: cbLookup?.lookupData?.domain?.Math || [],
-      onClick: () => setView("cb-math"),
-      enabled: true,
-    },
-    {
-      key: "ielts" as const,
-      title: "IELTS",
-      subtitle: "International English Test",
-      desc: "Reading, Writing va Listening bo'limlari tez orada.",
-      Icon: Headphones,
-      tone: {
-        bg: "bg-violet-500/10",
-        ring: "ring-violet-500/20",
-        text: "text-violet-500",
-        glow: "bg-violet-500/30",
-      },
-      domains: [
-        { id: "r", text: "Reading", skill: [] },
-        { id: "w", text: "Writing", skill: [] },
-        { id: "l", text: "Listening", skill: [] },
-      ] as any,
-      onClick: () => {},
-      enabled: false,
-    },
-  ];
+  // ── Home view (Slack-inspired Question Bank layout) ──
+  const rwDomains = cbLookup?.lookupData?.domain?.["R&W"] || [];
+  const mathDomains = cbLookup?.lookupData?.domain?.Math || [];
+
+  const SubjectColumn = ({
+    title,
+    domains,
+    test,
+    gradient,
+    Icon,
+  }: {
+    title: string;
+    domains: CBDomain[];
+    test: "rw" | "math";
+    gradient: string;
+    Icon: typeof Languages;
+  }) => (
+    <div className="space-y-3">
+      {/* Header banner */}
+      <motion.button
+        type="button"
+        onClick={() => setView(test === "math" ? "cb-math" : "cb-english")}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className={cn(
+          "group relative w-full text-left rounded-2xl overflow-hidden p-5 sm:p-6",
+          "transition-all duration-300 hover:scale-[1.01]",
+          gradient
+        )}
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_60%)]" />
+        <div className="relative flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 ring-1 ring-white/20">
+              <Icon className="h-5 w-5 text-white" strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight truncate">
+                {title}
+              </h2>
+              <p className="text-xs sm:text-sm font-medium text-white/80 mt-0.5">
+                {domains.reduce((acc, d) => acc + (d.skill?.length || 0), 0)} ko'nikma
+              </p>
+            </div>
+          </div>
+          <span className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white text-foreground text-xs font-semibold shadow-sm group-hover:gap-2.5 transition-all">
+            Barchasini ko'rish
+            <ChevronRight className="h-3.5 w-3.5" />
+          </span>
+        </div>
+      </motion.button>
+
+      {/* Domain cards */}
+      <div className="space-y-3">
+        {domains.map((domain, di) => (
+          <motion.div
+            key={domain.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 + di * 0.04, duration: 0.3 }}
+            className="rounded-2xl border border-border/60 bg-card/70 backdrop-blur-sm overflow-hidden hover:border-border transition-colors"
+          >
+            <button
+              onClick={() =>
+                startCBDomain(test, domain.primaryClassCd, domain.text)
+              }
+              className="w-full flex items-center justify-between px-4 sm:px-5 py-3.5 hover:bg-secondary/40 transition-colors text-left"
+            >
+              <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
+                {domain.text}
+              </h3>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {domain.skill.length} ko'nikma
+              </span>
+            </button>
+            <div className="px-2 pb-2 space-y-0.5">
+              {domain.skill.map((skill) => (
+                <button
+                  key={skill.id}
+                  onClick={() =>
+                    startCBDomain(
+                      test,
+                      domain.primaryClassCd,
+                      `${domain.text} — ${skill.text}`
+                    )
+                  }
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-secondary/60 transition-colors text-left group/skill"
+                >
+                  <span className="text-sm text-foreground/85 truncate pr-2">
+                    {skill.text}
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/0 group-hover/skill:text-muted-foreground transition-colors shrink-0" />
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <SidebarLayout>
       {premiumDialog}
       <div className="min-h-[calc(100vh-4rem)]">
-        {/* Hero */}
-        <div className="relative overflow-hidden border-b border-border/60">
-          <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/30 blur-3xl opacity-30" />
-          <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/30 blur-3xl opacity-30" />
-          <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
-
-          <div className="relative max-w-6xl mx-auto px-6 py-12 md:py-16">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="max-w-2xl"
-            >
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05] mb-3">
-                Testlar
+        {/* Compact hero */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex items-center gap-3 mb-2"
+          >
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-violet-500 flex items-center justify-center shadow-md">
+              <BookOpen className="h-5 w-5 text-white" strokeWidth={2.4} />
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                Savollar banki
               </h1>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
-                Natijalaringizni o'stirish uchun testlardan foydalaning!
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Mavzular bo'yicha mashq qiling — Official College Board
               </p>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </div>
 
-        {/* Exam cards */}
-        <div className="max-w-6xl mx-auto px-6 py-10">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {examCards.map((card, idx) => {
-              const { Icon } = card;
-              return (
-                <motion.button
-                  key={card.key}
-                  type="button"
-                  onClick={card.onClick}
-                  disabled={!card.enabled}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 + idx * 0.06, duration: 0.35 }}
-                  className={cn(
-                    "group relative text-left rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden p-6",
-                    "transition-all duration-300",
-                    card.enabled
-                      ? "hover:-translate-y-1 hover:border-border hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.15)] cursor-pointer"
-                      : "opacity-60 cursor-not-allowed"
-                  )}
-                >
-                  {/* ambient glow */}
-                  <div
-                    className={cn(
-                      "absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-40 transition-opacity",
-                      card.tone.glow,
-                      card.enabled && "group-hover:opacity-70"
-                    )}
-                  />
+        {/* Filters */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-4">
+          <FiltersBar
+            difficulty={cbDifficulty}
+            onDifficultyChange={setCbDifficulty}
+            count={cbCount}
+            onCountChange={setCbCount}
+            randomize={cbRandomize}
+            onRandomizeChange={setCbRandomize}
+            hideAttempted={cbHideAttempted}
+            onHideAttemptedChange={setCbHideAttempted}
+          />
+        </div>
 
-                  <div className="relative">
-                    <div className="flex items-start justify-between mb-5">
-                      <div
-                        className={cn(
-                          "w-12 h-12 rounded-2xl flex items-center justify-center ring-1",
-                          card.tone.bg,
-                          card.tone.ring
-                        )}
-                      >
-                        <Icon className={cn("h-6 w-6", card.tone.text)} strokeWidth={2.2} />
-                      </div>
-                      {card.enabled ? (
-                        <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-secondary/70 border border-border/60 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          <GraduationCap className="h-3 w-3" /> Official
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-secondary/70 border border-border/60 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Tez kunda
-                        </span>
-                      )}
-                    </div>
+        {/* Two-column subject layout */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+          {cbLookupLoading ? (
+            <div className="flex items-center justify-center py-20 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+              <span className="text-sm font-medium">Yuklanmoqda…</span>
+            </div>
+          ) : (
+            <div className="grid gap-5 lg:grid-cols-2">
+              <SubjectColumn
+                title="Reading & Writing"
+                domains={rwDomains}
+                test="rw"
+                Icon={Languages}
+                gradient="bg-gradient-to-br from-fuchsia-600 via-purple-600 to-violet-700"
+              />
+              <SubjectColumn
+                title="Math"
+                domains={mathDomains}
+                test="math"
+                Icon={Calculator}
+                gradient="bg-gradient-to-br from-sky-500 via-cyan-500 to-blue-600"
+              />
+            </div>
+          )}
 
-                    <h3 className="text-2xl font-semibold tracking-tight mb-1">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">
-                      {card.subtitle}
-                    </p>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-5">
-                      {card.desc}
-                    </p>
-
-                    <div className="space-y-1.5 mb-5">
-                      {card.domains.slice(0, 4).map((d: any) => (
-                        <div
-                          key={d.id}
-                          className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-secondary/40"
-                        >
-                          <span className="text-foreground/80 truncate pr-2">{d.text}</span>
-                          {card.enabled && d.skill?.length ? (
-                            <span className="text-muted-foreground tabular-nums shrink-0">
-                              {d.skill.length} skills
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground shrink-0">—</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-
-                    {card.enabled && (
-                      <div
-                        className={cn(
-                          "flex items-center justify-between text-sm font-semibold",
-                          card.tone.text
-                        )}
-                      >
-                        <span>Boshlash</span>
-                        <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </div>
-                    )}
-                  </div>
-                </motion.button>
-              );
-            })}
+          {/* IELTS coming soon footnote */}
+          <div className="mt-6 rounded-2xl border border-dashed border-border/60 bg-card/40 p-4 sm:p-5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/10 ring-1 ring-violet-500/20 flex items-center justify-center shrink-0">
+              <Headphones className="h-5 w-5 text-violet-500" strokeWidth={2.2} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold tracking-tight">IELTS</p>
+              <p className="text-xs text-muted-foreground">
+                Reading, Writing va Listening bo'limlari tez kunda
+              </p>
+            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground bg-secondary/70 border border-border/60 px-2.5 h-6 rounded-full inline-flex items-center">
+              Tez kunda
+            </span>
           </div>
         </div>
       </div>
