@@ -902,6 +902,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                             return (
                               <button
                                 key={idx}
+                                data-option-idx={idx}
                                 onClick={() => handleSelectOption(idx)}
                                 disabled={disabled}
                                 className={cn(
@@ -911,6 +912,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                                 )}
                               >
                                 <div
+                                  data-option-badge="true"
                                   className={cn(
                                     "w-7 h-7 rounded-full border flex items-center justify-center font-semibold text-xs shrink-0 transition-all",
                                     badge
