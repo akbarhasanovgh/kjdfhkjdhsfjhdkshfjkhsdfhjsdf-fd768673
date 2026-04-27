@@ -58,6 +58,7 @@ export function Header() {
                   </Button>
                 </Link>
               ))}
+              <AnnouncementsBell />
               <Button
                 variant="ghost"
                 size="icon"
