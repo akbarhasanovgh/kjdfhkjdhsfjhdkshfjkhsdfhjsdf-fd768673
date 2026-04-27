@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Card, CardContent } from "@/components/ui/card";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion } from "framer-motion";
-import { GraduationCap, ClipboardCheck, Notebook, ChevronRight, Sparkles, BookOpen, Presentation, Play, Flame } from "lucide-react";
+import { ClipboardCheck, Notebook, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -24,116 +24,122 @@ export default function LearnPage() {
       description: "YouTube playlistlardan tuzilgan video darslar",
       icon: Play,
       to: "/learning/courses",
-      color: "bg-blue-brand",
-      accent: "border-blue-brand",
+      tone: { bg: "bg-sky-500/10", ring: "ring-sky-500/20", text: "text-sky-500", glow: "bg-sky-500/30" },
     },
     {
       title: pt("tests", "Testlar"),
       description: "SAT, IELTS va boshqa testlarga tayyorlaning",
       icon: ClipboardCheck,
       to: "/learning/mock-tests",
-      color: "bg-coral",
-      accent: "border-coral",
+      tone: { bg: "bg-orange-500/10", ring: "ring-orange-500/20", text: "text-orange-500", glow: "bg-orange-500/30" },
     },
     {
       title: "Insho",
       description: "Yozuvlar, eslatmalar va o'quv materiallari",
       icon: Notebook,
       to: "/learning/notebook",
-      color: "bg-accent",
-      accent: "border-accent",
+      tone: { bg: "bg-violet-500/10", ring: "ring-violet-500/20", text: "text-violet-500", glow: "bg-violet-500/30" },
     },
     {
       title: "Doska",
       description: "Interaktiv o'quv doskangizni yarating",
       icon: Presentation,
       to: "/learning/board",
-      color: "bg-yellow-brand",
-      accent: "border-yellow-brand",
+      tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", text: "text-amber-500", glow: "bg-amber-500/30" },
     },
     {
       title: "Tayyorgarlik",
       description: "IELTS, SAT, DTM, AP darslari va mashqlar",
       icon: Flame,
       to: "/prepare",
-      color: "bg-pink-brand",
-      accent: "border-pink-brand",
+      tone: { bg: "bg-rose-500/10", ring: "ring-rose-500/20", text: "text-rose-500", glow: "bg-rose-500/30" },
     },
   ];
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen">
-        {/* Header */}
-        <div className="border-b-2 border-foreground bg-accent text-white">
-          <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
+      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+        <SeasonalBackdrop />
+
+        {/* Hero — Apple/OnePrep style, no rectangle card */}
+        <div className="relative overflow-hidden">
+          <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/20 blur-3xl opacity-40 pointer-events-none" />
+          <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/20 blur-3xl opacity-40 pointer-events-none" />
+          <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/15 blur-3xl opacity-40 pointer-events-none" />
+
+          <div className="relative max-w-6xl mx-auto px-6 py-12 md:py-16">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-2xl"
             >
-              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
-                </div>
-              </div>
-              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05] mb-3">
                 {pt("title", t("nav.learning"))}
               </h1>
-              <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
-                {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz")}
+              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
+                {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz bir joyda.")}
               </p>
             </motion.div>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-yellow-brand flex items-center justify-center shrink-0">
-              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
-            </div>
-            <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">
-              O'quv vositalari
-            </h2>
-          </div>
+        {/* Section grid */}
+        <div className="relative max-w-6xl mx-auto px-6 pb-16">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {sections.map((section, i) => {
+              const { Icon } = { Icon: section.icon };
+              return (
+                <motion.div
+                  key={section.to}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 + i * 0.06, duration: 0.35 }}
+                >
+                  <Link
+                    to={section.to}
+                    className={cn(
+                      "group relative block text-left rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden p-6 h-full",
+                      "transition-all duration-300",
+                      "hover:-translate-y-1 hover:border-border hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.15)]"
+                    )}
+                  >
+                    {/* ambient glow */}
+                    <div
+                      className={cn(
+                        "absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-40 transition-opacity group-hover:opacity-70",
+                        section.tone.glow
+                      )}
+                    />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-            {sections.map((section, i) => (
-              <motion.div
-                key={section.to}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -6 }}
-              >
-                <Link to={section.to}>
-                  <Card className={cn(
-                    "overflow-hidden hover:shadow-brutal transition-all duration-300 group cursor-pointer h-full",
-                    "border-2 border-foreground"
-                  )}>
-                    <CardContent className="p-6 sm:p-8">
-                      <div className={cn(
-                        "w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-4 sm:mb-6",
-                        section.color
-                      )}>
-                        <section.icon className="h-7 w-7 sm:h-8 sm:w-8 text-white" />
+                    <div className="relative flex flex-col h-full">
+                      <div className="flex items-start justify-between mb-5">
+                        <div
+                          className={cn(
+                            "w-12 h-12 rounded-2xl flex items-center justify-center ring-1",
+                            section.tone.bg,
+                            section.tone.ring
+                          )}
+                        >
+                          <Icon className={cn("h-6 w-6", section.tone.text)} strokeWidth={2.2} />
+                        </div>
+                        <ArrowUpRight
+                          className="h-5 w-5 text-muted-foreground/60 transition-all duration-200 group-hover:text-foreground group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          strokeWidth={2.2}
+                        />
                       </div>
-                      <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight mb-2 group-hover:text-blue-brand transition-colors">
+
+                      <h3 className="text-2xl font-semibold tracking-tight mb-1.5">
                         {section.title}
                       </h3>
-                      <p className="text-sm text-muted-foreground mb-4">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {section.description}
                       </p>
-                      <div className="flex items-center text-sm font-bold uppercase tracking-wide text-muted-foreground group-hover:text-foreground transition-colors">
-                        Boshlash
-                        <ChevronRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </motion.div>
-            ))}
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </div>

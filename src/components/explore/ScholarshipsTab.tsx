@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, ArrowUpRight, Sparkles } from "lucide-react";
+import { SeasonalIcon } from "@/components/SeasonalIcon";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -234,7 +235,7 @@ QOIDALAR:
                         onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
                         className="group/btn inline-flex items-center justify-center gap-2 h-10 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
                       >
-                        <Sparkles className="h-4 w-4" strokeWidth={2.2} />
+                        <SeasonalIcon className="h-4 w-4 transition-transform duration-300 group-hover/btn:rotate-[18deg]" strokeWidth={2.2} />
                         <span>Maslahat olish</span>
                         <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" strokeWidth={2.2} />
                       </button>
