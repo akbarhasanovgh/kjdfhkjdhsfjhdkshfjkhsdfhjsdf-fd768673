@@ -46,10 +46,11 @@ interface BoardCloudPayload {
 export function useBoardSync() {
   const { user } = useAuth();
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSyncedRef = useRef<Record<string, string>>({}); // boardId -> updatedAt
-  const lastHashRef = useRef<Record<string, string>>({}); // boardId -> payload hash (skip identical syncs)
+  // Per-session (module-level) — survives component remounts so navigating
+  // back to the dashboard doesn't trigger another full cloud refetch + replace.
+  const lastSyncedRef = useRef(sessionLastSynced); // boardId -> updatedAt
+  const lastHashRef = useRef(sessionLastHash); // boardId -> payload hash
   const isSyncingRef = useRef(false);
-  const initialLoadDoneRef = useRef(false);
 
   // Collect data for a specific board from the store
   const collectBoardData = useCallback((boardId: string): BoardCloudPayload | null => {
