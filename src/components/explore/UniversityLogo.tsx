@@ -1,32 +1,28 @@
 import { useState, memo } from "react";
 import { Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getUniversityLogo } from "@/lib/universityLogo";
 
 interface UniversityLogoProps {
-  website: string | null | undefined;
+  logoUrl: string | null | undefined;
   name: string;
   className?: string;
-  size?: number;
 }
 
 /**
- * Circular university logo. Pulls the verified, real logo from the
- * university's own domain via Clearbit, falls back to a high-res favicon,
- * and finally to a clean building icon if the domain is missing or both
- * sources 404.
+ * Circular university logo. Renders the permanent CDN URL stored in
+ * `universities.logo_url` (backfilled once via the
+ * `backfill-university-logos` edge function). Falls back to a clean
+ * Building icon if the row hasn't been backfilled yet or the image fails
+ * to load.
  */
 export const UniversityLogo = memo(function UniversityLogo({
-  website,
+  logoUrl,
   name,
   className,
-  size = 128,
 }: UniversityLogoProps) {
-  const logo = getUniversityLogo(website, size);
-  // 0 = clearbit, 1 = google favicon, 2 = icon fallback
-  const [stage, setStage] = useState<0 | 1 | 2>(logo ? 0 : 2);
+  const [errored, setErrored] = useState(false);
 
-  if (!logo || stage === 2) {
+  if (!logoUrl || errored) {
     return (
       <div
         className={cn(
@@ -40,15 +36,13 @@ export const UniversityLogo = memo(function UniversityLogo({
     );
   }
 
-  const src = stage === 0 ? logo.primary : logo.fallback;
-
   return (
     <img
-      src={src}
+      src={logoUrl}
       alt={`${name} logo`}
       loading="lazy"
       decoding="async"
-      onError={() => setStage((s) => (s === 0 ? 1 : 2))}
+      onError={() => setErrored(true)}
       className={cn(
         "rounded-full object-contain bg-white shrink-0 ring-1 ring-border/40 p-0.5",
         className,
