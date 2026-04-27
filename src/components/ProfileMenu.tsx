@@ -105,17 +105,29 @@ export function ProfileMenu() {
       toast({ title: "Iltimos, fikringizni yozing", variant: "destructive" });
       return;
     }
+    if (limitReached) {
+      window.open(TELEGRAM_SUPPORT_URL, "_blank", "noopener,noreferrer");
+      return;
+    }
     setSending(true);
     try {
-      // Open default email client with prefilled feedback
-      const subject = encodeURIComponent("EduPath fikr-mulohaza");
-      const body = encodeURIComponent(
-        `Foydalanuvchi: ${profileName} (${user.email})\n\n${feedback}`
-      );
-      window.location.href = `mailto:edupath.uzb@gmail.com?subject=${subject}&body=${body}`;
-      toast({ title: "Rahmat!", description: "Fikringiz yuborildi." });
+      const { error } = await supabase.from("user_feedback").insert({
+        user_id: user.id,
+        user_email: user.email ?? null,
+        user_name: profileName,
+        message: feedback.trim().slice(0, 4000),
+      });
+      if (error) throw error;
+      toast({ title: "Rahmat!", description: "Fikringiz yuborildi. Tez orada javob beramiz." });
       setFeedback("");
+      setMonthlyCount((c) => (c ?? 0) + 1);
       setFeedbackOpen(false);
+    } catch (e: any) {
+      toast({
+        title: "Yuborib bo'lmadi",
+        description: e?.message ?? "Qayta urinib ko'ring",
+        variant: "destructive",
+      });
     } finally {
       setSending(false);
     }
