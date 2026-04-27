@@ -33,12 +33,11 @@ export default function ExplorePage() {
 
   return (
     <SidebarLayout>
-      <div className="relative min-h-screen bg-background overflow-hidden">
+      <div className="relative min-h-screen overflow-hidden">
         <SeasonalBackdrop />
         {/* Hero header — soft, layered, Apple-style */}
-        <div className="relative overflow-hidden">
-          {/* Ambient background */}
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/40 via-background to-background" />
+        <div className="relative">
+          {/* Soft ambient glows only — no opaque wash, so the seasonal backdrop bleeds through */}
           <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
           <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
