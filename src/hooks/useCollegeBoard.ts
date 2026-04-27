@@ -656,19 +656,19 @@ export function useCBQuestionsWithProgress() {
       setQuestions([...allResults]);
       setProgress({ phase: "done", total, loaded: total });
 
-      // Step 3: write-through to DB cache + localStorage (fire and forget)
-      try { localStorage.setItem(cacheKey, JSON.stringify(allResults)); } catch { /* quota */ }
+      // Step 3: write-through to DB cache + IndexedDB (fire and forget)
+      await idbSet(cacheKey, { questions: allResults, cachedAt: Date.now() } satisfies CachedEntry, cbStore).catch(() => {});
       if (cacheRows.length > 0) {
         proxyFetch("cache-write", { test, domain_cd: domainCds, items: cacheRows })
           .catch((e) => console.warn("CB cache write failed:", e));
       }
     } catch (err) {
       console.error("CB fetch error:", err);
-      // Last-ditch fallback: serve stale localStorage if present
+      // Last-ditch fallback: serve stale IndexedDB copy if present
       try {
-        const local = localStorage.getItem(cacheKey);
+        const local = await idbGet<CachedEntry | NormalizedQuestion[]>(cacheKey, cbStore);
         if (local) {
-          const parsed = JSON.parse(local) as NormalizedQuestion[];
+          const parsed = Array.isArray(local) ? local : (local as CachedEntry).questions;
           if (Array.isArray(parsed) && parsed.length > 0) {
             setQuestions(parsed);
             setProgress({ phase: "done", total: parsed.length, loaded: parsed.length });
