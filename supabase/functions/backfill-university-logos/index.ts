@@ -69,13 +69,68 @@ async function loadGoogleGlobeHashes(): Promise<Set<string>> {
   return set;
 }
 
+// Final fallback: fetch the homepage and pull the favicon URL out of the HTML.
+// Works for any reachable site that declares an icon, regardless of what the
+// third-party logo APIs know.
+async function favIconFromHomepage(websiteUrl: string): Promise<{ url: string } | null> {
+  try {
+    const r = await fetch(websiteUrl, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (compatible; EduPathBot/1.0; +https://edupath.uz)",
+        "Accept": "text/html,application/xhtml+xml",
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(7_000),
+    });
+    if (!r.ok) return null;
+    const html = (await r.text()).slice(0, 60_000); // only need <head>
+
+    // Look for <link rel="icon|shortcut icon|apple-touch-icon" href="...">
+    const linkRe =
+      /<link[^>]+rel=["']?(?:shortcut icon|icon|apple-touch-icon|mask-icon)["']?[^>]*>/gi;
+    const hrefRe = /href=["']([^"']+)["']/i;
+    const sizesRe = /sizes=["']([^"']+)["']/i;
+
+    const candidates: Array<{ href: string; size: number }> = [];
+    for (const m of html.matchAll(linkRe)) {
+      const tag = m[0];
+      const hrefMatch = tag.match(hrefRe);
+      if (!hrefMatch) continue;
+      const sizesMatch = tag.match(sizesRe);
+      let size = 16;
+      if (sizesMatch) {
+        const n = parseInt(sizesMatch[1].split("x")[0], 10);
+        if (!Number.isNaN(n)) size = n;
+      }
+      // apple-touch-icon is usually the highest quality, force its score
+      if (/apple-touch-icon/i.test(tag)) size = Math.max(size, 180);
+      candidates.push({ href: hrefMatch[1], size });
+    }
+    if (candidates.length === 0) return null;
+    // Pick the biggest declared icon
+    candidates.sort((a, b) => b.size - a.size);
+    const href = candidates[0].href;
+    const absolute = new URL(href, websiteUrl).toString();
+    return { url: absolute };
+  } catch {
+    return null;
+  }
+}
+
 async function fetchLogoBytes(
   domain: string,
+  websiteUrl: string | null,
 ): Promise<
-  | { bytes: Uint8Array; contentType: string; source: "clearbit" | "duckduckgo" | "google" }
+  | {
+      bytes: Uint8Array;
+      contentType: string;
+      source: "clearbit" | "duckduckgo" | "google" | "homepage";
+    }
   | null
 > {
-  const sources: Array<{ url: string; source: "clearbit" | "duckduckgo" | "google" }> = [
+  type Source = "clearbit" | "duckduckgo" | "google" | "homepage";
+  const sources: Array<{ url: string; source: Source }> = [
     { url: `https://logo.clearbit.com/${domain}?size=${LOGO_SIZE}`, source: "clearbit" },
     { url: `https://icons.duckduckgo.com/ip3/${domain}.ico`, source: "duckduckgo" },
     { url: `https://www.google.com/s2/favicons?domain=${domain}&sz=${LOGO_SIZE}`, source: "google" },
@@ -83,28 +138,42 @@ async function fetchLogoBytes(
 
   const globeHashes = await loadGoogleGlobeHashes();
 
-  for (const { url, source } of sources) {
+  const tryUrl = async (url: string, source: Source) => {
     try {
       const r = await fetch(url, {
         headers: { "User-Agent": "EduPath/1.0 (+https://edupath.uz)" },
         redirect: "follow",
         signal: AbortSignal.timeout(6_000),
       });
-      if (!r.ok) continue; // DuckDuckGo returns proper 404 when missing
+      if (!r.ok) return null;
       const contentType = r.headers.get("content-type") ?? "image/png";
-      if (!/^image\//i.test(contentType)) continue;
+      if (!/^image\//i.test(contentType)) return null;
       const buf = new Uint8Array(await r.arrayBuffer());
-      if (buf.byteLength === 0 || buf.byteLength > MAX_BYTES) continue;
-      // Skip Google's generic globe placeholder
+      if (buf.byteLength === 0 || buf.byteLength > MAX_BYTES) return null;
       if (source === "google") {
         const h = await sha256(buf);
-        if (globeHashes.has(h)) continue;
+        if (globeHashes.has(h)) return null;
       }
       return { bytes: buf, contentType, source };
     } catch {
-      // network/timeout — try next source
+      return null;
+    }
+  };
+
+  for (const { url, source } of sources) {
+    const hit = await tryUrl(url, source);
+    if (hit) return hit;
+  }
+
+  // Final fallback: scrape the university's own homepage
+  if (websiteUrl) {
+    const fav = await favIconFromHomepage(websiteUrl);
+    if (fav) {
+      const hit = await tryUrl(fav.url, "homepage");
+      if (hit) return hit;
     }
   }
+
   return null;
 }
 
