@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSEO } from "@/hooks/useSEO";
 import { useBoardStore } from "@/stores/boardStore";
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
@@ -130,10 +131,10 @@ export default function CoursesPage() {
   if (selectedCourse) {
     return (
       <SidebarLayout>
-        <div className="min-h-screen bg-background">
+        <div className="relative min-h-screen overflow-hidden">
+          <SeasonalBackdrop />
           {/* Header */}
-          <div className="relative overflow-hidden border-b border-border/50">
-            <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 via-background to-background" />
+          <div className="relative">
             <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[120px] pointer-events-none" />
             <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
 
@@ -336,10 +337,10 @@ export default function CoursesPage() {
      ───────────────────────────────────── */
   return (
     <SidebarLayout>
-      <div className="min-h-screen bg-background">
+      <div className="relative min-h-screen overflow-hidden">
+        <SeasonalBackdrop />
         {/* Hero */}
-        <div className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 via-background to-background" />
+        <div className="relative">
           <div className="absolute -top-40 -right-32 w-[600px] h-[600px] rounded-full bg-accent/10 blur-[140px] pointer-events-none" />
           <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
 

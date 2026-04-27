@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
@@ -390,9 +391,10 @@ export default function MockTestsPage() {
     return (
       <SidebarLayout>
         {premiumDialog}
-        <div className="min-h-[calc(100vh-4rem)]">
+        <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
+          <SeasonalBackdrop />
           {/* Hero */}
-          <div className="relative overflow-hidden border-b border-border/60">
+          <div className="relative">
             {/* ambient glows */}
             <div
               className={cn(
@@ -576,9 +578,10 @@ export default function MockTestsPage() {
   return (
     <SidebarLayout>
       {premiumDialog}
-      <div className="min-h-[calc(100vh-4rem)]">
+      <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
+        <SeasonalBackdrop />
         {/* Hero */}
-        <div className="relative overflow-hidden border-b border-border/60">
+        <div className="relative">
           <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/30 blur-3xl opacity-30" />
           <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/30 blur-3xl opacity-30" />
           <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />

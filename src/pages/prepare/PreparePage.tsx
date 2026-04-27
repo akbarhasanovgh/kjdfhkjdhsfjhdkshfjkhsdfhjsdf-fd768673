@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useRootCategories } from "@/hooks/usePrep";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,8 @@ export default function PreparePage() {
 
   return (
     <SidebarLayout>
-      <div className="min-h-screen bg-background">
+      <div className="relative min-h-screen overflow-hidden">
+        <SeasonalBackdrop />
         {/* Hero with ambient glow */}
         <div className="relative overflow-hidden">
           <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[500px] w-[900px] rounded-full blur-3xl opacity-60 bg-gradient-to-br from-indigo-500/30 via-sky-500/20 to-transparent" />
