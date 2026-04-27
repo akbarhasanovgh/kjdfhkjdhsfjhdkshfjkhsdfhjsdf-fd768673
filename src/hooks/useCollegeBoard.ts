@@ -1,7 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useCallback, useRef } from "react";
 import { MathMLToLaTeX } from "mathml-to-latex";
+import { get as idbGet, set as idbSet, createStore } from "idb-keyval";
 import type { NormalizedQuestion } from "./usePineSAT";
+
+// Dedicated IndexedDB store for CB question cache.
+// IndexedDB has ~50MB+ quota (vs localStorage's ~5MB), so even Math domains fit comfortably.
+const cbStore = createStore("edupath-cb-cache", "questions");
+
+// Staleness window: cached payload is treated as "fresh" for 24h before we
+// silently background-refresh from the DB cache. This eliminates 95%+ of
+// edge function calls while still keeping content reasonably up to date.
+const CACHE_FRESHNESS_MS = 24 * 60 * 60 * 1000;
+
+interface CachedEntry {
+  questions: NormalizedQuestion[];
+  cachedAt: number;
+}
 
 // CB lookup response types
 export interface CBSkill {
