@@ -21,6 +21,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
+import { useAttemptedQuestionIds } from "@/hooks/useSATAttempts";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 
 type DifficultyFilter = "E" | "M" | "H" | null;
 
