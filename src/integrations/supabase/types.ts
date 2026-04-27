@@ -2206,6 +2206,7 @@ export type Database = {
           id: string
           is_recurring: boolean | null
           link: string | null
+          logo_url: string | null
           majors: string[] | null
           name: string
           provider: string
@@ -2221,6 +2222,7 @@ export type Database = {
           id?: string
           is_recurring?: boolean | null
           link?: string | null
+          logo_url?: string | null
           majors?: string[] | null
           name: string
           provider: string
@@ -2236,6 +2238,7 @@ export type Database = {
           id?: string
           is_recurring?: boolean | null
           link?: string | null
+          logo_url?: string | null
           majors?: string[] | null
           name?: string
           provider?: string
