@@ -5,6 +5,7 @@ import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocab
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { triggerSeasonalBurst, bounceElement } from "@/lib/seasonalBurst";
 
 interface WordSavePopupProps {
   /** The container element to listen for text selection */
@@ -100,6 +101,21 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
       });
 
       setSaved(true);
+
+      // 🌸 One seasonal petal arcs from the popup toward the sidebar
+      // Vocabulary icon, which then bounces once to "catch" it.
+      const popupEl = popupRef.current;
+      const vocabIcon = document.querySelector<HTMLElement>('[data-vocab-icon="true"]');
+      if (popupEl) {
+        triggerSeasonalBurst({
+          from: popupEl,
+          to: vocabIcon,
+          count: 1,
+          ttl: 1100,
+        });
+      }
+      if (vocabIcon) bounceElement(vocabIcon, 850); // bounce as the petal arrives
+
       setTimeout(() => setVisible(false), 1200);
     } catch {
       // Error handled by the mutation hook
