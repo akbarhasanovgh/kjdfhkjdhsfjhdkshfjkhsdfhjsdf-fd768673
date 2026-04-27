@@ -79,10 +79,18 @@ function ToggleRow({
   icon: typeof Filter;
 }) {
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onCheckedChange(!checked)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onCheckedChange(!checked);
+        }
+      }}
       className={cn(
-        "flex items-center gap-3 h-11 px-3.5 pr-2 rounded-full",
+        "flex items-center gap-3 h-11 px-3.5 pr-2 rounded-full cursor-pointer select-none",
         "border backdrop-blur-sm transition-all",
         checked
           ? "bg-foreground/[0.05] border-foreground/30"
@@ -113,7 +121,7 @@ function ToggleRow({
         onClick={(e) => e.stopPropagation()}
         className="ml-1"
       />
-    </button>
+    </div>
   );
 }
 
