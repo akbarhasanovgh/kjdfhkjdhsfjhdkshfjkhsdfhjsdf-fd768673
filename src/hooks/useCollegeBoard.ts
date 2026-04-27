@@ -385,17 +385,6 @@ const BATCH_SIZE = 30; // Questions per batch-details call
  * Fetch ALL questions from College Board with progress reporting.
  * Returns state + trigger function instead of useQuery, to allow progress updates.
  */
-export interface CBFetchOptions {
-  /** Skill codes to keep — if empty/undefined, keep all */
-  skillCds?: string[];
-  /** Hide question IDs already attempted by the user */
-  excludeIds?: string[];
-  /** Shuffle order before fetching details */
-  randomize?: boolean;
-  /** Cap the number of questions */
-  limit?: number;
-}
-
 export function useCBQuestionsWithProgress() {
   const [questions, setQuestions] = useState<NormalizedQuestion[]>([]);
   const [progress, setProgress] = useState<CBFetchProgress>({ phase: "idle", total: 0, loaded: 0 });
@@ -405,7 +394,6 @@ export function useCBQuestionsWithProgress() {
     test: "rw" | "math",
     domainCds: string,
     difficulty: string | null = null,
-    options: CBFetchOptions = {},
     asmtEventId: number = 99
   ) => {
     abortRef.current = false;
@@ -427,33 +415,11 @@ export function useCBQuestionsWithProgress() {
         return;
       }
 
-      // Apply filters in order
+      // Filter by difficulty if specified
       if (difficulty) {
         questionList = questionList.filter(
           (q) => q.difficulty?.toUpperCase() === difficulty.toUpperCase()
         );
-      }
-
-      if (options.skillCds && options.skillCds.length > 0) {
-        const skillSet = new Set(options.skillCds);
-        questionList = questionList.filter((q) => q.skill_cd && skillSet.has(q.skill_cd));
-      }
-
-      if (options.excludeIds && options.excludeIds.length > 0) {
-        const excludeSet = new Set(options.excludeIds);
-        questionList = questionList.filter((q) => !excludeSet.has(q.external_id));
-      }
-
-      if (options.randomize) {
-        // Fisher–Yates shuffle
-        for (let i = questionList.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [questionList[i], questionList[j]] = [questionList[j], questionList[i]];
-        }
-      }
-
-      if (options.limit && options.limit > 0 && questionList.length > options.limit) {
-        questionList = questionList.slice(0, options.limit);
       }
 
       if (questionList.length === 0) {
