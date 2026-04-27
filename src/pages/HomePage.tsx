@@ -207,6 +207,7 @@ function UniversityPickerDialog({
   onConfirm: (ids: string[]) => void;
 }) {
   const { data: universities, isLoading } = useUniversities();
+  const queryClient = useQueryClient();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<string[]>(selectedIds);
   useEffect(() => { setPicked(selectedIds); }, [selectedIds, open]);
@@ -226,6 +227,21 @@ function UniversityPickerDialog({
       if (prev.length >= MAX_GOALS) {
         toast.error(`Eng ko'pi bilan ${MAX_GOALS} ta universitet tanlash mumkin.`);
         return prev;
+      }
+      // Warm the image cache the moment the user picks — by the time the
+      // dialog closes the hero image is already there, no flash.
+      const uni = universities?.find((x) => x.id === id);
+      if (uni) {
+        queryClient.prefetchQuery({
+          queryKey: ["university-image", id],
+          staleTime: Infinity,
+          queryFn: async (): Promise<string | null> => {
+            const { data } = await supabase.functions.invoke("university-images", {
+              body: { topicName: uni.name, topicType: "university" },
+            });
+            return data?.images?.[0] ?? null;
+          },
+        });
       }
       return [...prev, id];
     });
