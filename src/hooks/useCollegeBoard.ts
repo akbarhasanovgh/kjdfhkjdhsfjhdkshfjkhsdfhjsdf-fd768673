@@ -303,7 +303,7 @@ const proxyUrl = () => `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/colleg
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function proxyFetch(action: string, body?: unknown, maxRetries = 3): Promise<unknown> {
+async function proxyFetch<T = unknown>(action: string, body?: unknown, maxRetries = 3): Promise<T> {
   let lastErr: unknown = null;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
