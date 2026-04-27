@@ -257,7 +257,7 @@ Deno.serve(async (req) => {
       return;
     }
 
-    const fetched = await fetchLogoBytes(domain);
+    const fetched = await fetchLogoBytes(domain, uni.website);
     if (!fetched) {
       failed++;
       failures.push({ id: uni.id, name: uni.name, reason: `no logo for ${domain}` });
