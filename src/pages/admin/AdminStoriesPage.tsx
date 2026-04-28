@@ -1,0 +1,291 @@
+// AdminStoriesPage — generate, preview, edit, publish AI stories.
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus } from "lucide-react";
+
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { AiStory, StoryGloss } from "@/hooks/useAiStories";
+
+interface Draft {
+  title: string;
+  body: string;
+  glosses: StoryGloss[];
+  word_count: number;
+  reading_time_seconds: number;
+}
+
+export default function AdminStoriesPage() {
+  const qc = useQueryClient();
+  const [examType, setExamType] = useState<"sat" | "ielts" | "general">("sat");
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
+  const [vibe, setVibe] = useState("cinematic");
+  const [wordsText, setWordsText] = useState("");
+  const [coverUrl, setCoverUrl] = useState("");
+  const [memeGifUrl, setMemeGifUrl] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+
+  const { data: stories } = useQuery({
+    queryKey: ["admin-ai-stories"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ai_stories")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as AiStory[];
+    },
+  });
+
+  async function handleGenerate() {
+    const words = wordsText
+      .split(/[\s,]+/)
+      .map((w) => w.trim().toLowerCase())
+      .filter(Boolean);
+    if (words.length < 3) {
+      toast.error("Kamida 3 ta so'z kiriting");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<Draft>(
+        "generate-story",
+        { body: { examType, difficulty, vibe, words } },
+      );
+      if (error) throw error;
+      if (!data?.body) throw new Error("Bo'sh javob");
+      setDraft(data);
+      setEditorOpen(true);
+      toast.success("Hikoya tayyor — ko'rib chiqing");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Generatsiya xatoligi");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  async function handlePublish(publish: boolean) {
+    if (!draft) return;
+    const { error } = await supabase.from("ai_stories").insert({
+      title: draft.title,
+      body: draft.body,
+      glosses: draft.glosses as never,
+      word_count: draft.word_count,
+      reading_time_seconds: draft.reading_time_seconds,
+      exam_type: examType,
+      difficulty,
+      vibe,
+      cover_image_url: coverUrl || null,
+      meme_gif_url: memeGifUrl || null,
+      is_published: publish,
+      published_at: publish ? new Date().toISOString() : null,
+    });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(publish ? "Nashr qilindi" : "Qoralama saqlandi");
+    setDraft(null);
+    setEditorOpen(false);
+    setCoverUrl("");
+    setMemeGifUrl("");
+    qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
+    qc.invalidateQueries({ queryKey: ["ai-stories"] });
+  }
+
+  async function togglePublish(s: AiStory) {
+    const { error } = await supabase
+      .from("ai_stories")
+      .update({
+        is_published: !s.is_published,
+        published_at: !s.is_published ? new Date().toISOString() : null,
+      })
+      .eq("id", s.id);
+    if (error) toast.error(error.message);
+    else qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
+  }
+
+  async function deleteStory(id: string) {
+    if (!confirm("O'chirilsinmi?")) return;
+    const { error } = await supabase.from("ai_stories").delete().eq("id", id);
+    if (error) toast.error(error.message);
+    else qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
+  }
+
+  return (
+    <AdminLayout title="AI Stories">
+      <div className="space-y-6 max-w-5xl">
+        {/* Generator */}
+        <Card className="p-6 space-y-4">
+          <h2 className="text-lg font-semibold">Yangi hikoya yaratish</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <Label>Imtihon turi</Label>
+              <Select value={examType} onValueChange={(v) => setExamType(v as "sat" | "ielts" | "general")}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sat">SAT</SelectItem>
+                  <SelectItem value="ielts">IELTS</SelectItem>
+                  <SelectItem value="general">Umumiy</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Daraja</Label>
+              <Select value={difficulty} onValueChange={(v) => setDifficulty(v as "easy" | "medium" | "hard")}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="easy">Easy</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="hard">Hard</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Uslub</Label>
+              <Select value={vibe} onValueChange={setVibe}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cinematic">Cinematic</SelectItem>
+                  <SelectItem value="memes">Memes</SelectItem>
+                  <SelectItem value="casual">Casual</SelectItem>
+                  <SelectItem value="mystery">Mystery</SelectItem>
+                  <SelectItem value="romance">Romance</SelectItem>
+                  <SelectItem value="sci_fi">Sci-Fi</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label>Maqsadli so'zlar (vergul yoki bo'sh joy bilan, 3-12 ta)</Label>
+            <Textarea
+              value={wordsText}
+              onChange={(e) => setWordsText(e.target.value)}
+              placeholder="ephemeral, ubiquitous, candid, lucid, eloquent..."
+              rows={3}
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              So'zlar bizning vocab_words bazamizda bo'lishi shart.
+            </p>
+          </div>
+          <Button onClick={handleGenerate} disabled={generating} className="rounded-full">
+            {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+            Hikoya yaratish
+          </Button>
+        </Card>
+
+        {/* List */}
+        <Card className="p-6">
+          <h2 className="text-lg font-semibold mb-4">Mavjud hikoyalar ({stories?.length ?? 0})</h2>
+          <div className="space-y-2">
+            {(stories ?? []).map((s) => (
+              <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl border bg-card">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-medium truncate">{s.title}</span>
+                    <Badge variant="outline" className="text-[10px]">{s.exam_type}</Badge>
+                    <Badge variant="outline" className="text-[10px]">{s.difficulty}</Badge>
+                    {s.is_published ? (
+                      <Badge className="text-[10px] bg-emerald-500/15 text-emerald-700 border-0">Published</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-[10px]">Draft</Badge>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {s.word_count} so'z · {(s.glosses ?? []).length} ta gloss · {s.view_count} ko'rish
+                  </p>
+                </div>
+                <Button size="sm" variant="ghost" onClick={() => togglePublish(s)}>
+                  {s.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => deleteStory(s.id)}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+            {(stories?.length ?? 0) === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-6">
+                Hozircha hikoyalar yo'q. Birinchisini yarating!
+              </p>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* Draft preview / publish dialog */}
+      <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Hikoyani ko'rib chiqing</DialogTitle>
+          </DialogHeader>
+          {draft && (
+            <div className="space-y-4">
+              <div>
+                <Label>Sarlavha</Label>
+                <Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              </div>
+              <div>
+                <Label>Cover rasm URL (ixtiyoriy)</Label>
+                <Input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="https://..." />
+              </div>
+              {vibe === "memes" && (
+                <div>
+                  <Label>GIPHY URL (ixtiyoriy)</Label>
+                  <Input value={memeGifUrl} onChange={(e) => setMemeGifUrl(e.target.value)} placeholder="https://media.giphy.com/..." />
+                </div>
+              )}
+              <div>
+                <Label>Hikoya matni</Label>
+                <Textarea
+                  value={draft.body}
+                  onChange={(e) => setDraft({
+                    ...draft,
+                    body: e.target.value,
+                    word_count: e.target.value.trim().split(/\s+/).length,
+                  })}
+                  rows={14}
+                  className="font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  {draft.word_count} so'z · ~{Math.round(draft.reading_time_seconds / 60)} daqiqa
+                </p>
+              </div>
+              <div>
+                <Label>So'zlar ({draft.glosses.length})</Label>
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {draft.glosses.map((g) => (
+                    <Badge key={g.word} variant="outline" className="text-xs">
+                      {g.word} → {g.translation_uz}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-2 justify-end pt-2">
+                <Button variant="outline" onClick={() => handlePublish(false)} className="rounded-full">
+                  Qoralama saqlash
+                </Button>
+                <Button onClick={() => handlePublish(true)} className="rounded-full">
+                  <Plus className="h-4 w-4 mr-1" /> Nashr qilish
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </AdminLayout>
+  );
+}
