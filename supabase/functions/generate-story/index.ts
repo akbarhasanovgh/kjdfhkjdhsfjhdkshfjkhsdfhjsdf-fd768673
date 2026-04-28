@@ -332,7 +332,7 @@ Do NOT write definitions, translations, IPA, or examples. The server already has
       const lemma = tw.word.toLowerCase();
       // word-boundary match with optional common English suffixes
       const re = new RegExp(
-        `\b${lemma.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:s|es|ed|d|ing|ly|er|est)?\b`,
+        `\\b${lemma.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:s|es|ed|d|ing|ly|er|est)?\\b`,
         "g",
       );
       const matches = bodyLc.match(re);
