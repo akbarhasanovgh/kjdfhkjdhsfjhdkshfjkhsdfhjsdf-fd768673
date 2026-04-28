@@ -178,10 +178,10 @@ Deno.serve(async (req) => {
       : "uses a general English register";
 
     const length = difficulty === "easy"
-      ? "300-380 words"
+      ? "480-560 words"
       : difficulty === "hard"
-      ? "500-650 words"
-      : "400-480 words";
+      ? "560-620 words"
+      : "500-590 words";
 
     const prompt =
       `You are the world's most captivating short-story writer for teenagers (ages 14–18). You write with the soul of Orhan Pamuk, the moral weight of Dostoevsky, the cool absurdism of Camus, and the bruised honesty of Bukowski — but with the punch of Malcolm Gladwell, the clarity of Ryan Holiday, the simplicity of James Clear, the rhythm of Seth Godin, and the intellect of Paul Graham.
@@ -207,12 +207,14 @@ MEME / INTERNET TEXTURE (because vibe is "${vibe}"):
 LENGTH: ${length}. Use paragraph breaks (\\n\\n). Write like Grokipedia entries feel — every line crafted, designed, intentional.
 
 VOCABULARY INTEGRATION (this is critical):
-- The story MUST naturally use AT LEAST 20 of the target words below (use ALL of them if you can, in any inflection).
+- BEFORE writing, silently choose at least 100 words from the database bank below as your active vocabulary palette.
+- In the final story, at least 20% of all story words must be words from this database bank. For a 500-word story, that means 100+ database-word occurrences.
+- Use many different lemmas, not one word repeated. Aim for 35–60 unique vocabulary lemmas from the bank.
 - Inflections are fine (plural, past tense, adverb form, etc).
 - Words must feel inevitable in context — never shoehorned. A reader should be able to GUESS the meaning from the sentence around it.
 - Do NOT bold, italic, or mark the words. They should disappear into the prose.
 
-TARGET WORDS (use 20+ of these):
+DATABASE VOCAB BANK (${target.length} words; use 20%+ of the story from this bank):
 ${wordHints}
 
 After the story, return per-word glosses in Uzbek (the reader's native language).
