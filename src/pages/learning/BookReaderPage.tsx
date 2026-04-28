@@ -33,7 +33,10 @@ export default function BookReaderPage() {
   const { data: progress } = useBookProgress(id);
   const saveProgress = useSaveBookProgress();
 
-  useSEO({ title: book?.title ? `${book.title} — Kitoblar` : "Kitob" });
+  useSEO({
+    title: book?.title ? `${book.title} — Kitoblar` : "Kitob",
+    description: book?.description || "EduPath kitob o'qish — belgilang, lug'atga qo'shing, bot bilan suhbatlashing.",
+  });
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

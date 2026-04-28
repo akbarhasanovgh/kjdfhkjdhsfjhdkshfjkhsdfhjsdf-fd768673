@@ -11,6 +11,7 @@ import {
   
   Presentation,
   BookMarked,
+  BookOpen,
   Flame,
   Home,
   ArrowUpRight,
@@ -88,6 +89,7 @@ export function AppSidebar() {
     
     { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
+    { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
     { title: "Eksperimentlar",                 url: "/learning/experiments", icon: FlaskConical, tone: "purple" },
   ];
 
