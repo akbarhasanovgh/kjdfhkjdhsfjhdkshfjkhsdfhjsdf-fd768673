@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AiStory, StoryGloss } from "@/hooks/useAiStories";
+import { StoryImporter } from "@/components/admin/StoryImporter";
 
 interface Draft {
   title: string;
