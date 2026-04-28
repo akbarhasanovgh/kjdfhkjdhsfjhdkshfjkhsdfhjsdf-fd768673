@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
     }
 
     // Cap to requested count (max 12) to keep prompts compact.
-    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 12 : count);
+    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 30 : count);
 
     // ── PROMPT
     const wordHints = target.map((w, i) =>
