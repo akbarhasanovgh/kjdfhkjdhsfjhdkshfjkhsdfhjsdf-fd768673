@@ -364,15 +364,15 @@ export default function AdminStoriesPage() {
           </div>
           <div>
             <div className="flex items-center justify-between gap-3 flex-wrap mb-1.5">
-              <Label className="mb-0">Maqsadli so'zlar (3-12 ta)</Label>
+              <Label className="mb-0">Maqsadli so'zlar (20-140 ta)</Label>
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
-                  min={3}
-                  max={12}
+                  min={20}
+                  max={140}
                   value={autoCount}
-                  onChange={(e) => setAutoCount(Math.max(3, Math.min(12, Number(e.target.value) || 8)))}
-                  className="h-8 w-16 text-center"
+                  onChange={(e) => setAutoCount(Math.max(20, Math.min(140, Number(e.target.value) || 120)))}
+                  className="h-8 w-20 text-center"
                 />
                 <Button
                   type="button"
