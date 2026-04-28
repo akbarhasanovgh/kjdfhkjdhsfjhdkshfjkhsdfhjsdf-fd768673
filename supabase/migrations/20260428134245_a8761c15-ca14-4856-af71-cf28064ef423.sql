@@ -1,0 +1,1 @@
+-- See /tmp/insert_story.sql for full payload (loaded via shell)
