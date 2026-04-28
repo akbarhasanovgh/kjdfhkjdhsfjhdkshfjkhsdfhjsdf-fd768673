@@ -530,6 +530,12 @@ export default function AdminStoriesPage() {
           )}
         </Card>
 
+        {/* Import pasted / uploaded stories */}
+        <StoryImporter
+          defaultExam={examType}
+          defaultDifficulty={difficulty}
+          defaultVibe={vibe}
+        />
 
         {/* List */}
         <Card className="p-6">
