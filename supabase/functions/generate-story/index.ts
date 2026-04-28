@@ -1,0 +1,326 @@
+// generate-story — admin-only edge function that drafts an AI story for the
+// "Eksperimentlar" hub. Cost is paid ONCE per story by the admin who clicks
+// generate, then every user reads it for free (no per-user AI cost).
+//
+// Pipeline:
+//   1. Auth gate: caller must be admin (RLS-mirrored check via has_role).
+//   2. Pick target words (admin sends an array OR we sample from vocab_words).
+//   3. Gemini 2.5 Pro writes a 250-450 word story that naturally weaves in
+//      every target word at least once. Returns story body + per-word glosses
+//      (definition, Uzbek translation, IPA, example sentence).
+//   4. We DO NOT generate images here — the user-side reader looks up
+//      vocabulary_images cache for each word; if a flashcard image already
+//      exists, the hover popover shows it for free. Otherwise text only.
+//
+// The function only DRAFTS — admin reviews and presses Publish in the UI.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+interface Gloss {
+  word: string;
+  definition_en: string;
+  translation_uz: string;
+  ipa: string;
+  example: string;
+  vocab_word_id?: string | null;
+  image_url?: string | null;
+  audio_url?: string | null;
+}
+
+interface DraftResponse {
+  body: string;
+  glosses: Gloss[];
+  title: string;
+  word_count: number;
+  reading_time_seconds: number;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // ── AUTH: admin only
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false },
+    });
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsErr } = await userClient.auth
+      .getClaims(token);
+    if (claimsErr || !claimsData?.claims?.sub) {
+      return new Response(JSON.stringify({ error: "Invalid auth" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = claimsData.claims.sub as string;
+
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false },
+    });
+
+    // Check admin role server-side
+    const { data: adminCheck } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!adminCheck) {
+      return new Response(JSON.stringify({ error: "Admin only" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── INPUT
+    const body = await req.json().catch(() => ({}));
+    const examType: "sat" | "ielts" | "general" = body.examType ?? "sat";
+    const difficulty: "easy" | "medium" | "hard" = body.difficulty ?? "medium";
+    const vibe: string = body.vibe ?? "cinematic";
+    const targetWordsInput: string[] = Array.isArray(body.words)
+      ? body.words.filter((w: unknown) => typeof w === "string" && w.length > 1)
+        .slice(0, 20)
+      : [];
+    const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
+
+    // Fetch vocab rows for the chosen words / sets
+    let vocabQuery = admin
+      .from("vocab_words")
+      .select(
+        "id, word, definition, example_sentence, part_of_speech, set_id",
+      );
+
+    if (targetWordsInput.length > 0) {
+      vocabQuery = vocabQuery.in(
+        "word",
+        targetWordsInput.map((w) => w.toLowerCase()),
+      );
+    } else if (setIds.length > 0) {
+      vocabQuery = vocabQuery.in("set_id", setIds).limit(12);
+    } else {
+      return new Response(
+        JSON.stringify({ error: "Provide words[] or setIds[]" }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    const { data: vocabRows, error: vocabErr } = await vocabQuery;
+    if (vocabErr) throw vocabErr;
+    if (!vocabRows || vocabRows.length === 0) {
+      return new Response(JSON.stringify({ error: "No words found" }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Cap to 12 to keep prompts compact
+    const target = vocabRows.slice(0, 12);
+
+    // ── PROMPT
+    const wordHints = target.map((w, i) =>
+      `${i + 1}. "${w.word}" (${w.part_of_speech ?? "?"}) — ${w.definition ?? "—"}`
+    ).join("\n");
+
+    const vibeBrief: Record<string, string> = {
+      cinematic:
+        "feels like a short film scene — vivid sensory detail, atmospheric pacing",
+      memes:
+        "fun, internet-culture flavored, light and meme-aware (without breaking immersion)",
+      casual: "warm, conversational, slice-of-life",
+      mystery: "intriguing, suspenseful, with a small hook at the end",
+      romance: "tender, emotionally observant, no explicit content",
+      sci_fi: "near-future, imaginative, grounded sci-fi",
+    };
+
+    const examBrief = examType === "sat"
+      ? "uses an SAT-appropriate register (academic but accessible)"
+      : examType === "ielts"
+      ? "uses an IELTS reading register (slightly formal, clear)"
+      : "uses a general English register";
+
+    const length = difficulty === "easy"
+      ? "220-280 words"
+      : difficulty === "hard"
+      ? "380-450 words"
+      : "300-360 words";
+
+    const prompt =
+      `You are an expert ESL story writer. Write ONE engaging short story in English that ${examBrief} and ${vibeBrief[vibe] ?? vibeBrief.cinematic}.
+
+LENGTH: ${length}.
+
+THE STORY MUST naturally weave in EVERY ONE of these target vocabulary words at least once, in a way that helps the reader infer meaning from context. Use each word in its base form OR a natural inflection (plural, past tense, etc — that's fine). Don't shoehorn them; make the prose flow.
+
+TARGET WORDS:
+${wordHints}
+
+After the story, return per-word glosses in Uzbek (the reader's native language).
+
+Output STRICT JSON only, no prose, no markdown, matching this shape:
+{
+  "title": "short evocative title (max 60 chars, no quotes)",
+  "body": "the full story as a single string with normal paragraph breaks (\\n\\n between paragraphs)",
+  "glosses": [
+    {
+      "word": "exact lemma as listed above",
+      "definition_en": "concise English definition (under 18 words)",
+      "translation_uz": "best Uzbek translation (1-3 words)",
+      "ipa": "/IPA pronunciation/",
+      "example": "ONE short example sentence using the word"
+    }
+  ]
+}`;
+
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+
+    const aiResp = await fetch(
+      "https://ai.gateway.lovable.dev/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-pro",
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a meticulous ESL story writer. Always return strict valid JSON, no markdown fences.",
+            },
+            { role: "user", content: prompt },
+          ],
+          response_format: { type: "json_object" },
+        }),
+      },
+    );
+
+    if (!aiResp.ok) {
+      const t = await aiResp.text();
+      console.error("AI gateway error", aiResp.status, t);
+      if (aiResp.status === 429) {
+        return new Response(
+          JSON.stringify({ error: "Rate limited, try again shortly" }),
+          {
+            status: 429,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
+      if (aiResp.status === 402) {
+        return new Response(
+          JSON.stringify({ error: "AI credits exhausted" }),
+          {
+            status: 402,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+      }
+      throw new Error(`AI ${aiResp.status}`);
+    }
+
+    const aiData = await aiResp.json();
+    const raw = aiData?.choices?.[0]?.message?.content ?? "{}";
+    let parsed: { title?: string; body?: string; glosses?: Gloss[] };
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      // Strip ```json fences if model added them
+      const cleaned = raw.replace(/^```json\n?|\n?```$/g, "").trim();
+      parsed = JSON.parse(cleaned);
+    }
+
+    if (!parsed.body || !parsed.title) {
+      throw new Error("AI returned malformed story");
+    }
+
+    // ── ENRICH glosses with vocab_word_id + cached flashcard images
+    const wordById = new Map(target.map((w) => [w.word.toLowerCase(), w]));
+    const enrichedGlosses: Gloss[] = [];
+
+    const aiGlosses = Array.isArray(parsed.glosses) ? parsed.glosses : [];
+    for (const g of aiGlosses) {
+      const wordLc = (g.word ?? "").toLowerCase().trim();
+      if (!wordLc) continue;
+      const vw = wordById.get(wordLc);
+
+      // Try to find a cached flashcard image for this exact word (any sense)
+      let imageUrl: string | null = null;
+      const { data: cachedImg } = await admin
+        .from("vocabulary_images")
+        .select("image_url, source")
+        .eq("word", wordLc)
+        .eq("source", "ai")
+        .not("image_url", "is", null)
+        .limit(1)
+        .maybeSingle();
+      if (cachedImg?.image_url) imageUrl = cachedImg.image_url;
+
+      enrichedGlosses.push({
+        word: wordLc,
+        definition_en: String(g.definition_en ?? "").slice(0, 200),
+        translation_uz: String(g.translation_uz ?? "").slice(0, 80),
+        ipa: String(g.ipa ?? "").slice(0, 60),
+        example: String(g.example ?? "").slice(0, 240),
+        vocab_word_id: vw?.id ?? null,
+        image_url: imageUrl,
+        audio_url: null, // browser TTS handles this — no storage cost
+      });
+    }
+
+    const wordCount = parsed.body.trim().split(/\s+/).length;
+    const readingTime = Math.max(30, Math.round((wordCount / 200) * 60));
+
+    const result: DraftResponse = {
+      title: parsed.title.slice(0, 80),
+      body: parsed.body,
+      glosses: enrichedGlosses,
+      word_count: wordCount,
+      reading_time_seconds: readingTime,
+    };
+
+    return new Response(JSON.stringify(result), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("generate-story error:", e);
+    return new Response(
+      JSON.stringify({
+        error: e instanceof Error ? e.message : "Unknown error",
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
+  }
+});

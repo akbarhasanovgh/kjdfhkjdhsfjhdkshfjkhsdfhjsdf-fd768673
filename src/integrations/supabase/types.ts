@@ -14,6 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_stories: {
+        Row: {
+          body: string
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          difficulty: string
+          exam_type: string
+          glosses: Json
+          id: string
+          is_published: boolean
+          meme_gif_url: string | null
+          published_at: string | null
+          reading_time_seconds: number
+          slug: string | null
+          title: string
+          updated_at: string
+          vibe: string
+          view_count: number
+          word_count: number
+        }
+        Insert: {
+          body: string
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          difficulty?: string
+          exam_type: string
+          glosses?: Json
+          id?: string
+          is_published?: boolean
+          meme_gif_url?: string | null
+          published_at?: string | null
+          reading_time_seconds?: number
+          slug?: string | null
+          title: string
+          updated_at?: string
+          vibe?: string
+          view_count?: number
+          word_count?: number
+        }
+        Update: {
+          body?: string
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          difficulty?: string
+          exam_type?: string
+          glosses?: Json
+          id?: string
+          is_published?: boolean
+          meme_gif_url?: string | null
+          published_at?: string | null
+          reading_time_seconds?: number
+          slug?: string | null
+          title?: string
+          updated_at?: string
+          vibe?: string
+          view_count?: number
+          word_count?: number
+        }
+        Relationships: []
+      }
+      ai_story_views: {
+        Row: {
+          completed: boolean
+          created_at: string
+          id: string
+          scroll_pct: number
+          story_id: string
+          updated_at: string
+          user_id: string
+          words_learned: string[]
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          scroll_pct?: number
+          story_id: string
+          updated_at?: string
+          user_id: string
+          words_learned?: string[]
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          scroll_pct?: number
+          story_id?: string
+          updated_at?: string
+          user_id?: string
+          words_learned?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_story_views_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "ai_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           blog_post_id: string | null
@@ -3018,6 +3122,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_story_view: {
+        Args: { target_story_id: string }
+        Returns: undefined
       }
       increment_usage: {
         Args: { limit_type: string; target_user_id: string }
