@@ -88,6 +88,7 @@ export function AppSidebar() {
     { title: pt("notebook", "Insho"),          url: "/learning/notebook",    icon: FileEdit,     tone: "amber" },
     { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
+    { title: "Eksperimentlar",                 url: "/learning/experiments", icon: FlaskConical, tone: "purple" },
   ];
 
   const prepareItems: NavItem[] = [
