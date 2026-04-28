@@ -325,6 +325,113 @@ export type Database = {
         }
         Relationships: []
       }
+      book_progress: {
+        Row: {
+          book_id: string
+          completed: boolean
+          created_at: string
+          highlights: Json
+          id: string
+          last_page: number
+          notes: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          completed?: boolean
+          created_at?: string
+          highlights?: Json
+          id?: string
+          last_page?: number
+          notes?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          book_id?: string
+          completed?: boolean
+          created_at?: string
+          highlights?: Json
+          id?: string
+          last_page?: number
+          notes?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_progress_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      books: {
+        Row: {
+          author: string | null
+          category: string
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          difficulty: string
+          file_size_bytes: number | null
+          id: string
+          is_published: boolean
+          order_index: number
+          page_count: number | null
+          pdf_url: string
+          published_at: string | null
+          storage_path: string | null
+          title: string
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          author?: string | null
+          category?: string
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          difficulty?: string
+          file_size_bytes?: number | null
+          id?: string
+          is_published?: boolean
+          order_index?: number
+          page_count?: number | null
+          pdf_url: string
+          published_at?: string | null
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          author?: string | null
+          category?: string
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          difficulty?: string
+          file_size_bytes?: number | null
+          id?: string
+          is_published?: boolean
+          order_index?: number
+          page_count?: number | null
+          pdf_url?: string
+          published_at?: string | null
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
       cb_cached_questions: {
         Row: {
           created_at: string
