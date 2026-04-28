@@ -184,9 +184,11 @@ Deno.serve(async (req) => {
     const target = [...pinnedRows, ...randomRows].slice(0, count);
 
     // ── PROMPT
+    const activeWords = target.slice(0, 100).map((w) => w.word.toLowerCase());
     const wordHints = target.map((w, i) =>
       `${i + 1}. "${w.word}" (${w.part_of_speech ?? "?"}) — ${w.definition ?? "—"}`
     ).join("\n");
+    const activeWordList = activeWords.join(", ");
 
     const vibeBrief: Record<string, string> = {
       cinematic:
@@ -235,14 +237,17 @@ MEME / INTERNET TEXTURE (because vibe is "${vibe}"):
 LENGTH: ${length}. Use paragraph breaks (\\n\\n). Write like Grokipedia entries feel — every line crafted, designed, intentional.
 
 VOCABULARY INTEGRATION (this is critical):
-- BEFORE writing, silently choose at least 100 words from the database bank below as your active vocabulary palette.
-- In the final story, at least 20% of all story words must be words from this database bank. For a 500-word story, that means 100+ database-word occurrences.
-- Use many different lemmas, not one word repeated. Aim for 35–60 unique vocabulary lemmas from the bank.
-- Inflections are fine (plural, past tense, adverb form, etc).
+- Use the ACTIVE VOCABULARY SPINE below as hard constraints, not inspiration.
+- The final story must contain at least 100 exact database-word occurrences. For a 500-word story, that is 20%+.
+- Use 55–80 unique vocabulary lemmas from the active spine. Repeat natural words when needed, but never spam one word.
+- Use exact lemmas when possible. Inflections are allowed only if they sound natural.
 - Words must feel inevitable in context — never shoehorned. A reader should be able to GUESS the meaning from the sentence around it.
 - Do NOT bold, italic, or mark the words. They should disappear into the prose.
 
-DATABASE VOCAB BANK (${target.length} words; use 20%+ of the story from this bank):
+ACTIVE VOCABULARY SPINE (use these exact words throughout the story; aim for 100+ total occurrences):
+${activeWordList}
+
+Full database context (${target.length} words):
 ${wordHints}
 
 Output STRICT JSON only, no prose, no markdown, matching this shape:
@@ -266,7 +271,7 @@ Do NOT write definitions, translations, IPA, or examples. The server already has
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
+          model: "openai/gpt-5-mini",
           messages: [
             {
               role: "system",
@@ -276,7 +281,7 @@ Do NOT write definitions, translations, IPA, or examples. The server already has
             { role: "user", content: prompt },
           ],
           response_format: { type: "json_object" },
-          max_tokens: 2600,
+          max_tokens: 3200,
         }),
       },
     );
