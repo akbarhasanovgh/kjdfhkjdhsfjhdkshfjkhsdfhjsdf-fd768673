@@ -56,7 +56,7 @@ export default function AdminStoriesPage() {
   const [coverUrl, setCoverUrl] = useState(persisted.coverUrl ?? "");
   const [memeGifUrl, setMemeGifUrl] = useState(persisted.memeGifUrl ?? "");
   const [generating, setGenerating] = useState(false);
-  const [autoCount, setAutoCount] = useState(8);
+  const [autoCount, setAutoCount] = useState(120);
   const [pickingRandom, setPickingRandom] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(persisted.draft ?? null);
   const [editorOpen, setEditorOpen] = useState(!!persisted.draft);
@@ -153,10 +153,6 @@ export default function AdminStoriesPage() {
       .split(/[\s,]+/)
       .map((w) => w.trim().toLowerCase())
       .filter(Boolean);
-    if (words.length > 0 && words.length < 3) {
-      toast.error("Kamida 3 ta so'z kiriting yoki maydonni bo'sh qoldiring — bazadan avtomatik tanlanadi");
-      return;
-    }
     setGenerating(true);
     try {
       const { data, error } = await supabase.functions.invoke<Draft>(
@@ -184,7 +180,7 @@ export default function AdminStoriesPage() {
    */
   async function handleBatchGenerate(total = 10) {
     if (batchRunning) return;
-    const CONCURRENCY = 4;
+    const CONCURRENCY = 3;
     const MAX_ATTEMPTS = 3;
     setBatchRunning(true);
     setBatchDone(0);
@@ -200,16 +196,12 @@ export default function AdminStoriesPage() {
         try {
           const { data, error } = await supabase.functions.invoke<Draft>(
             "generate-story",
-            { body: { examType, difficulty, vibe, words: [], count: 22 } },
+            { body: { examType, difficulty, vibe, words: [], count: 120 } },
           );
           if (error) {
-            const ctx = (error as { context?: { body?: string } }).context;
-            const isRetryable = ctx?.body?.includes("retryable") ||
-              error.message?.includes("coverage") ||
-              error.message?.includes("Vocabulary");
-            if (isRetryable && attempt < MAX_ATTEMPTS) {
+            if (attempt < MAX_ATTEMPTS) {
               log(`#${index + 1}: qayta urinish (${attempt}/${MAX_ATTEMPTS})`);
-              await new Promise((r) => setTimeout(r, 800));
+              await new Promise((r) => setTimeout(r, 900));
               continue;
             }
             throw error;
@@ -244,27 +236,32 @@ export default function AdminStoriesPage() {
 
     let succeeded = 0;
     let failed = 0;
-    for (let start = 0; start < total; start += CONCURRENCY) {
-      const slice = Array.from(
-        { length: Math.min(CONCURRENCY, total - start) },
-        (_, k) => start + k,
-      );
-      const results = await Promise.all(slice.map((i) => generateOne(i)));
-      for (const ok of results) {
-        if (ok) succeeded++;
-        else failed++;
-        setBatchDone((d) => d + 1);
+    try {
+      for (let start = 0; start < total; start += CONCURRENCY) {
+        const slice = Array.from(
+          { length: Math.min(CONCURRENCY, total - start) },
+          (_, k) => start + k,
+        );
+        const results = await Promise.allSettled(slice.map((i) => generateOne(i)));
+        for (const res of results) {
+          const ok = res.status === "fulfilled" && res.value;
+          if (ok) succeeded++;
+          else failed++;
+          setBatchDone((d) => d + 1);
+        }
+        setBatchFailed(failed);
+        qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
       }
-      setBatchFailed(failed);
-      qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
-    }
-
-    setBatchRunning(false);
-    qc.invalidateQueries({ queryKey: ["ai-stories"] });
-    if (failed === 0) {
-      toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
-    } else {
-      toast.warning(`${succeeded} ta tayyor, ${failed} ta xato. Qayta urinib ko'ring.`);
+    } catch (e) {
+      log(`✗ umumiy xato: ${e instanceof Error ? e.message.slice(0, 80) : "noma'lum"}`);
+      toast.error("Batch generatsiya to'xtadi, lekin sahifa refresh bo'lmaydi");
+    } finally {
+      setBatchRunning(false);
+      qc.invalidateQueries({ queryKey: ["ai-stories"] });
+      if (succeeded > 0 || failed > 0) {
+        if (failed === 0) toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
+        else toast.warning(`${succeeded} ta tayyor, ${failed} ta xato. Qayta urinib ko'ring.`);
+      }
     }
   }
 
@@ -363,15 +360,15 @@ export default function AdminStoriesPage() {
           </div>
           <div>
             <div className="flex items-center justify-between gap-3 flex-wrap mb-1.5">
-              <Label className="mb-0">Maqsadli so'zlar (3-12 ta)</Label>
+              <Label className="mb-0">Maqsadli so'zlar (20-140 ta)</Label>
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
-                  min={3}
-                  max={12}
+                  min={20}
+                  max={140}
                   value={autoCount}
-                  onChange={(e) => setAutoCount(Math.max(3, Math.min(12, Number(e.target.value) || 8)))}
-                  className="h-8 w-16 text-center"
+                  onChange={(e) => setAutoCount(Math.max(20, Math.min(140, Number(e.target.value) || 120)))}
+                  className="h-8 w-20 text-center"
                 />
                 <Button
                   type="button"
@@ -399,11 +396,12 @@ export default function AdminStoriesPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={handleGenerate} disabled={generating || batchRunning} className="rounded-full">
+            <Button type="button" onClick={handleGenerate} disabled={generating || batchRunning} className="rounded-full">
               {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
               Hikoya yaratish
             </Button>
             <Button
+              type="button"
               onClick={() => handleBatchGenerate(10)}
               disabled={generating || batchRunning}
               variant="outline"

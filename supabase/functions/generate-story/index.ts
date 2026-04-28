@@ -102,10 +102,10 @@ Deno.serve(async (req) => {
     const vibe: string = body.vibe ?? "cinematic";
     const targetWordsInput: string[] = Array.isArray(body.words)
       ? body.words.filter((w: unknown) => typeof w === "string" && w.length > 1)
-        .slice(0, 30)
+        .slice(0, 140)
       : [];
     const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
-    const count = Math.max(3, Math.min(25, Number(body.count) || 22));
+    const count = Math.max(100, Math.min(140, Number(body.count) || 120));
 
     // Fetch vocab rows for the chosen words / sets
     let vocabQuery = admin
@@ -133,11 +133,36 @@ Deno.serve(async (req) => {
         const activeSetIds = (sets ?? []).map((set) => set.id).filter(Boolean);
         if (activeSetIds.length > 0) vocabQuery = vocabQuery.in("set_id", activeSetIds);
       }
-      vocabQuery = vocabQuery.eq("difficulty", difficulty).limit(count * 12);
+      vocabQuery = vocabQuery.eq("difficulty", difficulty).limit(Math.max(count * 3, 180));
     }
 
-    const { data: vocabRows, error: vocabErr } = await vocabQuery;
+    let { data: vocabRows, error: vocabErr } = await vocabQuery;
     if (vocabErr) throw vocabErr;
+    if (!vocabRows || vocabRows.length < count) {
+      const existingRows = vocabRows ?? [];
+      const existingWords = new Set(existingRows.map((row) => row.word.toLowerCase()));
+      let fallbackQuery = admin
+        .from("vocab_words")
+        .select("id, word, definition, example_sentence, part_of_speech, set_id")
+        .limit(Math.max(count * 3, 180));
+      const dbExam = examType === "sat" ? "SAT" : examType === "ielts" ? "IELTS" : null;
+      if (dbExam) {
+        const { data: sets, error: setsErr } = await admin
+          .from("vocab_sets")
+          .select("id")
+          .eq("exam_type", dbExam)
+          .eq("is_active", true);
+        if (setsErr) throw setsErr;
+        const activeSetIds = (sets ?? []).map((set) => set.id).filter(Boolean);
+        if (activeSetIds.length > 0) fallbackQuery = fallbackQuery.in("set_id", activeSetIds);
+      }
+      const { data: fallbackRows, error: fallbackErr } = await fallbackQuery;
+      if (fallbackErr) throw fallbackErr;
+      vocabRows = [
+        ...existingRows,
+        ...((fallbackRows ?? []).filter((row) => !existingWords.has(row.word.toLowerCase()))),
+      ];
+    }
     if (!vocabRows || vocabRows.length === 0) {
       return new Response(JSON.stringify({ error: "No words found" }), {
         status: 404,
@@ -151,8 +176,12 @@ Deno.serve(async (req) => {
       [shuffledRows[i], shuffledRows[j]] = [shuffledRows[j], shuffledRows[i]];
     }
 
-    // Cap to requested count (max 12) to keep prompts compact.
-    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 30 : count);
+    // The AI must see a large vocab bank before writing. If the admin typed
+    // manual words, pin them first, then fill the rest from the random bank.
+    const inputWordSet = new Set(targetWordsInput.map((w) => w.toLowerCase()));
+    const pinnedRows = shuffledRows.filter((row) => inputWordSet.has(row.word.toLowerCase()));
+    const randomRows = shuffledRows.filter((row) => !inputWordSet.has(row.word.toLowerCase()));
+    const target = [...pinnedRows, ...randomRows].slice(0, count);
 
     // ── PROMPT
     const wordHints = target.map((w, i) =>
@@ -177,10 +206,10 @@ Deno.serve(async (req) => {
       : "uses a general English register";
 
     const length = difficulty === "easy"
-      ? "300-380 words"
+      ? "480-560 words"
       : difficulty === "hard"
-      ? "500-650 words"
-      : "400-480 words";
+      ? "560-620 words"
+      : "500-590 words";
 
     const prompt =
       `You are the world's most captivating short-story writer for teenagers (ages 14–18). You write with the soul of Orhan Pamuk, the moral weight of Dostoevsky, the cool absurdism of Camus, and the bruised honesty of Bukowski — but with the punch of Malcolm Gladwell, the clarity of Ryan Holiday, the simplicity of James Clear, the rhythm of Seth Godin, and the intellect of Paul Graham.
@@ -206,12 +235,14 @@ MEME / INTERNET TEXTURE (because vibe is "${vibe}"):
 LENGTH: ${length}. Use paragraph breaks (\\n\\n). Write like Grokipedia entries feel — every line crafted, designed, intentional.
 
 VOCABULARY INTEGRATION (this is critical):
-- The story MUST naturally use AT LEAST 20 of the target words below (use ALL of them if you can, in any inflection).
+- BEFORE writing, silently choose at least 100 words from the database bank below as your active vocabulary palette.
+- In the final story, at least 20% of all story words must be words from this database bank. For a 500-word story, that means 100+ database-word occurrences.
+- Use many different lemmas, not one word repeated. Aim for 35–60 unique vocabulary lemmas from the bank.
 - Inflections are fine (plural, past tense, adverb form, etc).
 - Words must feel inevitable in context — never shoehorned. A reader should be able to GUESS the meaning from the sentence around it.
 - Do NOT bold, italic, or mark the words. They should disappear into the prose.
 
-TARGET WORDS (use 20+ of these):
+DATABASE VOCAB BANK (${target.length} words; use 20%+ of the story from this bank):
 ${wordHints}
 
 After the story, return per-word glosses in Uzbek (the reader's native language).
