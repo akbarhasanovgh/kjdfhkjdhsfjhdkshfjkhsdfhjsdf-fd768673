@@ -1,6 +1,6 @@
 // AdminStoriesPage — generate, preview, edit, publish AI stories.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle } from "lucide-react";
 
@@ -27,19 +27,48 @@ interface Draft {
   reading_time_seconds: number;
 }
 
+const DRAFT_STORAGE_KEY = "admin-story-draft-v1";
+
+interface PersistedState {
+  draft: Draft | null;
+  examType: "sat" | "ielts" | "general";
+  difficulty: "easy" | "medium" | "hard";
+  vibe: string;
+  coverUrl: string;
+  memeGifUrl: string;
+}
+
+function loadPersisted(): Partial<PersistedState> {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+
 export default function AdminStoriesPage() {
   const qc = useQueryClient();
-  const [examType, setExamType] = useState<"sat" | "ielts" | "general">("sat");
-  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
-  const [vibe, setVibe] = useState("cinematic");
+  const persisted = loadPersisted();
+  const [examType, setExamType] = useState<"sat" | "ielts" | "general">(persisted.examType ?? "sat");
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">(persisted.difficulty ?? "medium");
+  const [vibe, setVibe] = useState(persisted.vibe ?? "cinematic");
   const [wordsText, setWordsText] = useState("");
-  const [coverUrl, setCoverUrl] = useState("");
-  const [memeGifUrl, setMemeGifUrl] = useState("");
+  const [coverUrl, setCoverUrl] = useState(persisted.coverUrl ?? "");
+  const [memeGifUrl, setMemeGifUrl] = useState(persisted.memeGifUrl ?? "");
   const [generating, setGenerating] = useState(false);
   const [autoCount, setAutoCount] = useState(8);
   const [pickingRandom, setPickingRandom] = useState(false);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [editorOpen, setEditorOpen] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(persisted.draft ?? null);
+  const [editorOpen, setEditorOpen] = useState(!!persisted.draft);
+
+  // Persist draft + form choices so accidental remounts/refreshes don't
+  // wipe a generated story (Gemini calls are slow + costly).
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+        draft, examType, difficulty, vibe, coverUrl, memeGifUrl,
+      }));
+    } catch { /* quota or private mode — ignore */ }
+  }, [draft, examType, difficulty, vibe, coverUrl, memeGifUrl]);
 
   async function pickRandomWords() {
     setPickingRandom(true);
@@ -163,6 +192,7 @@ export default function AdminStoriesPage() {
     setEditorOpen(false);
     setCoverUrl("");
     setMemeGifUrl("");
+    try { sessionStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* ignore */ }
     qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
     qc.invalidateQueries({ queryKey: ["ai-stories"] });
   }
