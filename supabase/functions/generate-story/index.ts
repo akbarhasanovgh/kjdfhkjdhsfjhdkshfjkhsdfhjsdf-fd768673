@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
         .slice(0, 140)
       : [];
     const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
-    const count = Math.max(20, Math.min(140, Number(body.count) || 120));
+    const count = Math.max(100, Math.min(140, Number(body.count) || 120));
 
     // Fetch vocab rows for the chosen words / sets
     let vocabQuery = admin
