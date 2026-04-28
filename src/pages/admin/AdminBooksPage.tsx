@@ -82,8 +82,8 @@ export default function AdminBooksPage() {
   }
 
   async function handlePdfUpload(file: File) {
-    if (file.size > 50 * 1024 * 1024) {
-      toast.error("PDF 50MB dan oshmasligi kerak");
+    if (file.size > 200 * 1024 * 1024) {
+      toast.error("PDF 200MB dan oshmasligi kerak");
       return;
     }
     setUploadingPdf(true);
