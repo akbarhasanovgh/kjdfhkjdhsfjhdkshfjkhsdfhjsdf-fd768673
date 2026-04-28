@@ -1,6 +1,6 @@
 // AdminStoriesPage — generate, preview, edit, publish AI stories.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle } from "lucide-react";
 
