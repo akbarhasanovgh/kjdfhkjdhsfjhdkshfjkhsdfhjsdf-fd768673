@@ -271,7 +271,7 @@ Do NOT write definitions, translations, IPA, or examples. The server already has
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "openai/gpt-5-mini",
+          model: "google/gemini-2.5-flash",
           messages: [
             {
               role: "system",
@@ -281,7 +281,7 @@ Do NOT write definitions, translations, IPA, or examples. The server already has
             { role: "user", content: prompt },
           ],
           response_format: { type: "json_object" },
-          max_completion_tokens: 3200,
+          max_tokens: 3200,
         }),
       },
     );
