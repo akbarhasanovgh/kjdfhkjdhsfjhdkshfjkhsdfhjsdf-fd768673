@@ -276,8 +276,9 @@ Deno.serve(async (req) => {
       ? body.vocabWordId
       : null;
 
-    // GLOBAL KILL SWITCH — generation is paused to control AI spend.
-    const GENERATION_ENABLED = false;
+    // Generation is gated by JWT auth + per-user `ai_requests` usage limit
+    // (see check_usage_limit RPC below). Admin pre-gen tool sets allowGenerate.
+    const GENERATION_ENABLED = true;
     const allowGenerate = body.allowGenerate === true;
 
     if (!term) {
