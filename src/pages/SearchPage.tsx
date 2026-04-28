@@ -6,7 +6,7 @@ import { useScholarships } from "@/hooks/useScholarships";
 
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Timer, FileText, Sparkles } from "lucide-react";
+import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Timer, FileText, Sparkles, FileEdit } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +67,7 @@ export default function SearchPage() {
   const suggestions = [
     { to: "/explore/universities", icon: Building2, label: t("search.browseUniversities"), tone: TYPE_TONE.university },
     { to: "/explore/scholarships", icon: Award, label: t("search.findScholarships"), tone: TYPE_TONE.scholarship },
+    { to: "/learning/notebook", icon: FileEdit, label: "Insho", tone: TYPE_TONE.scholarship },
     { to: "/learning/productivity", icon: Timer, label: "Mahsuldorlik", tone: TYPE_TONE.course },
     { to: "/portfolio", icon: FileText, label: "Portfolio Builder", tone: TYPE_TONE.studyhub },
   ];
