@@ -192,6 +192,7 @@ export default function AdminStoriesPage() {
     setEditorOpen(false);
     setCoverUrl("");
     setMemeGifUrl("");
+    try { sessionStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* ignore */ }
     qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
     qc.invalidateQueries({ queryKey: ["ai-stories"] });
   }
