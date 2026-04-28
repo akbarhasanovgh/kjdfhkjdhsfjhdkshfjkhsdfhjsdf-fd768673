@@ -67,6 +67,7 @@ export default function SearchPage() {
   const suggestions = [
     { to: "/explore/universities", icon: Building2, label: t("search.browseUniversities"), tone: TYPE_TONE.university },
     { to: "/explore/scholarships", icon: Award, label: t("search.findScholarships"), tone: TYPE_TONE.scholarship },
+    { to: "/learning/notebook", icon: FileEdit, label: "Insho", tone: TYPE_TONE.scholarship },
     { to: "/learning/productivity", icon: Timer, label: "Mahsuldorlik", tone: TYPE_TONE.course },
     { to: "/portfolio", icon: FileText, label: "Portfolio Builder", tone: TYPE_TONE.studyhub },
   ];
