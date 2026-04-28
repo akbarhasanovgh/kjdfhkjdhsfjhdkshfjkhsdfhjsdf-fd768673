@@ -400,11 +400,12 @@ export default function AdminStoriesPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={handleGenerate} disabled={generating || batchRunning} className="rounded-full">
+            <Button type="button" onClick={handleGenerate} disabled={generating || batchRunning} className="rounded-full">
               {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
               Hikoya yaratish
             </Button>
             <Button
+              type="button"
               onClick={() => handleBatchGenerate(10)}
               disabled={generating || batchRunning}
               variant="outline"
