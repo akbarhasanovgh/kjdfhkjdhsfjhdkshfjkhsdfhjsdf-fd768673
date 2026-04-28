@@ -12,7 +12,7 @@ import { StoryReader } from "@/components/experiments/StoryReader";
 import { useSEO } from "@/hooks/useSEO";
 
 export default function StoryViewPage() {
-  const { storyId } = useParams<{ storyId: string }>();
+  const { id: storyId } = useParams<{ id: string }>();
   const { data: story, isLoading, error } = useAiStory(storyId);
 
   useSEO({
