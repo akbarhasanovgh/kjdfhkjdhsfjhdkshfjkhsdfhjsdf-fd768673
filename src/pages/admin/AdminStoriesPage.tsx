@@ -231,7 +231,32 @@ export default function AdminStoriesPage() {
             </div>
           </div>
           <div>
-            <Label>Maqsadli so'zlar (vergul yoki bo'sh joy bilan, 3-12 ta)</Label>
+            <div className="flex items-center justify-between gap-3 flex-wrap mb-1.5">
+              <Label className="mb-0">Maqsadli so'zlar (3-12 ta)</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={3}
+                  max={12}
+                  value={autoCount}
+                  onChange={(e) => setAutoCount(Math.max(3, Math.min(12, Number(e.target.value) || 8)))}
+                  className="h-8 w-16 text-center"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={pickRandomWords}
+                  disabled={pickingRandom}
+                  className="rounded-full"
+                >
+                  {pickingRandom
+                    ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                    : <Shuffle className="h-3.5 w-3.5 mr-1.5" />}
+                  Bazadan tasodifiy tanlash
+                </Button>
+              </div>
+            </div>
             <Textarea
               value={wordsText}
               onChange={(e) => setWordsText(e.target.value)}
@@ -239,7 +264,7 @@ export default function AdminStoriesPage() {
               rows={3}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              So'zlar bizning vocab_words bazamizda bo'lishi shart.
+              Qo'lda yozing yoki "Bazadan tasodifiy tanlash" tugmasi bilan {examType.toUpperCase()} so'zlarini avtomatik oling.
             </p>
           </div>
           <Button onClick={handleGenerate} disabled={generating} className="rounded-full">
