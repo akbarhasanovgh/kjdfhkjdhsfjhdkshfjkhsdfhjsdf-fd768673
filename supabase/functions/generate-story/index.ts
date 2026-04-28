@@ -102,10 +102,10 @@ Deno.serve(async (req) => {
     const vibe: string = body.vibe ?? "cinematic";
     const targetWordsInput: string[] = Array.isArray(body.words)
       ? body.words.filter((w: unknown) => typeof w === "string" && w.length > 1)
-        .slice(0, 30)
+        .slice(0, 140)
       : [];
     const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
-    const count = Math.max(3, Math.min(25, Number(body.count) || 22));
+    const count = Math.max(20, Math.min(140, Number(body.count) || 120));
 
     // Fetch vocab rows for the chosen words / sets
     let vocabQuery = admin
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
         const activeSetIds = (sets ?? []).map((set) => set.id).filter(Boolean);
         if (activeSetIds.length > 0) vocabQuery = vocabQuery.in("set_id", activeSetIds);
       }
-      vocabQuery = vocabQuery.eq("difficulty", difficulty).limit(count * 12);
+      vocabQuery = vocabQuery.eq("difficulty", difficulty).limit(Math.max(count * 3, 180));
     }
 
     const { data: vocabRows, error: vocabErr } = await vocabQuery;
@@ -151,8 +151,9 @@ Deno.serve(async (req) => {
       [shuffledRows[i], shuffledRows[j]] = [shuffledRows[j], shuffledRows[i]];
     }
 
-    // Cap to requested count (max 12) to keep prompts compact.
-    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 30 : count);
+    // The AI must see a large vocab bank before writing. For auto-generation,
+    // send 100+ candidate words into the prompt, then validate 20% usage after.
+    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? targetWordsInput.length : count);
 
     // ── PROMPT
     const wordHints = target.map((w, i) =>
