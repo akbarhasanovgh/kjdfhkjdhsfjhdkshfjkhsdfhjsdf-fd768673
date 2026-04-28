@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
       cinematic:
         "feels like a short film scene — vivid sensory detail, atmospheric pacing",
       memes:
-        "fun, internet-culture flavored, light and meme-aware (without breaking immersion)",
+        "Gen-Z internet-poetry — Discord pings, 3 a.m. doomscrolls, half-deleted drafts, screenshots, Spotify Wrapped reveals, 'no thoughts head empty', 'we live in a society' silences. Subtle, never cringe, never explained. The meme is the texture, not the point.",
       casual: "warm, conversational, slice-of-life",
       mystery: "intriguing, suspenseful, with a small hook at the end",
       romance: "tender, emotionally observant, no explicit content",
