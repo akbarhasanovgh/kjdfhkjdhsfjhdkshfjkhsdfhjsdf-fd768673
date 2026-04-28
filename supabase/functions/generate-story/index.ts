@@ -102,10 +102,10 @@ Deno.serve(async (req) => {
     const vibe: string = body.vibe ?? "cinematic";
     const targetWordsInput: string[] = Array.isArray(body.words)
       ? body.words.filter((w: unknown) => typeof w === "string" && w.length > 1)
-        .slice(0, 20)
+        .slice(0, 30)
       : [];
     const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
-    const count = Math.max(3, Math.min(12, Number(body.count) || 8));
+    const count = Math.max(3, Math.min(25, Number(body.count) || 22));
 
     // Fetch vocab rows for the chosen words / sets
     let vocabQuery = admin
