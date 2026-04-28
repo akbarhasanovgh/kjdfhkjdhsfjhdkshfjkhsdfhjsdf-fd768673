@@ -183,6 +183,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/vocabulary" element={<ProtectedRoute><SuspenseWrapper><VocabularyPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/experiments" element={<ProtectedRoute><SuspenseWrapper><ExperimentsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/experiments/story/:id" element={<ProtectedRoute><SuspenseWrapper><StoryViewPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Prepare */}
       <Route path="/prepare" element={<SuspenseWrapper><PreparePage /></SuspenseWrapper>} />
