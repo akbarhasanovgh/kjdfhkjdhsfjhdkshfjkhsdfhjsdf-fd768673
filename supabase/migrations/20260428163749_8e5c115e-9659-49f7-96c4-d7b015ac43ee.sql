@@ -1,0 +1,1 @@
+UPDATE storage.buckets SET file_size_limit = 209715200, allowed_mime_types = ARRAY['application/pdf']::text[] WHERE id = 'books';
