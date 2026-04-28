@@ -35,3 +35,6 @@ verify_jwt = true
 
 [functions.flashcard-image]
 verify_jwt = true
+
+[functions.generate-story]
+verify_jwt = true
