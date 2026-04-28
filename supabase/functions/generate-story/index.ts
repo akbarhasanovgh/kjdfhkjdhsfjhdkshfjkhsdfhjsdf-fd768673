@@ -245,22 +245,14 @@ VOCABULARY INTEGRATION (this is critical):
 DATABASE VOCAB BANK (${target.length} words; use 20%+ of the story from this bank):
 ${wordHints}
 
-After the story, return per-word glosses in Uzbek (the reader's native language).
-
 Output STRICT JSON only, no prose, no markdown, matching this shape:
 {
   "title": "short evocative title (max 60 chars, no quotes)",
   "body": "the full story as a single string with normal paragraph breaks (\\n\\n between paragraphs)",
-  "glosses": [
-    {
-      "word": "exact lemma as listed above",
-      "definition_en": "concise English definition (under 18 words)",
-      "translation_uz": "best Uzbek translation (1-3 words)",
-      "ipa": "/IPA pronunciation/",
-      "example": "ONE short example sentence using the word"
-    }
-  ]
-}`;
+  "used_words": ["exact lemmas from the database bank that appear in the story"]
+}
+
+Do NOT write definitions, translations, IPA, or examples. The server already has those. This keeps generation fast.`;
 
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
