@@ -178,7 +178,96 @@ export default function AdminStoriesPage() {
     }
   }
 
-  async function handlePublish(publish: boolean) {
+  /**
+   * Generate N stories in batches of CONCURRENCY, auto-retry coverage / transient
+   * failures up to MAX_ATTEMPTS, save each successful story published immediately.
+   */
+  async function handleBatchGenerate(total = 10) {
+    if (batchRunning) return;
+    const CONCURRENCY = 4;
+    const MAX_ATTEMPTS = 3;
+    setBatchRunning(true);
+    setBatchDone(0);
+    setBatchFailed(0);
+    setBatchTotal(total);
+    setBatchLog([]);
+
+    const log = (msg: string) =>
+      setBatchLog((prev) => [...prev.slice(-9), msg]);
+
+    const generateOne = async (index: number): Promise<boolean> => {
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        try {
+          const { data, error } = await supabase.functions.invoke<Draft>(
+            "generate-story",
+            { body: { examType, difficulty, vibe, words: [], count: 22 } },
+          );
+          if (error) {
+            const ctx = (error as { context?: { body?: string } }).context;
+            const isRetryable = ctx?.body?.includes("retryable") ||
+              error.message?.includes("coverage") ||
+              error.message?.includes("Vocabulary");
+            if (isRetryable && attempt < MAX_ATTEMPTS) {
+              log(`#${index + 1}: qayta urinish (${attempt}/${MAX_ATTEMPTS})`);
+              await new Promise((r) => setTimeout(r, 800));
+              continue;
+            }
+            throw error;
+          }
+          if (!data?.body) throw new Error("Bo'sh javob");
+
+          const { error: insErr } = await supabase.from("ai_stories").insert({
+            title: data.title,
+            body: data.body,
+            glosses: data.glosses as never,
+            word_count: data.word_count,
+            reading_time_seconds: data.reading_time_seconds,
+            exam_type: examType,
+            difficulty,
+            vibe,
+            is_published: true,
+            published_at: new Date().toISOString(),
+          });
+          if (insErr) throw insErr;
+          log(`✓ #${index + 1}: "${data.title.slice(0, 40)}" (${data.word_count} so'z)`);
+          return true;
+        } catch (e) {
+          if (attempt >= MAX_ATTEMPTS) {
+            log(`✗ #${index + 1}: ${e instanceof Error ? e.message.slice(0, 60) : "xato"}`);
+            return false;
+          }
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      }
+      return false;
+    };
+
+    let succeeded = 0;
+    let failed = 0;
+    for (let start = 0; start < total; start += CONCURRENCY) {
+      const slice = Array.from(
+        { length: Math.min(CONCURRENCY, total - start) },
+        (_, k) => start + k,
+      );
+      const results = await Promise.all(slice.map((i) => generateOne(i)));
+      for (const ok of results) {
+        if (ok) succeeded++;
+        else failed++;
+        setBatchDone((d) => d + 1);
+      }
+      setBatchFailed(failed);
+      qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
+    }
+
+    setBatchRunning(false);
+    qc.invalidateQueries({ queryKey: ["ai-stories"] });
+    if (failed === 0) {
+      toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
+    } else {
+      toast.warning(`${succeeded} ta tayyor, ${failed} ta xato. Qayta urinib ko'ring.`);
+    }
+  }
+
     if (!draft) return;
     const { error } = await supabase.from("ai_stories").insert({
       title: draft.title,
