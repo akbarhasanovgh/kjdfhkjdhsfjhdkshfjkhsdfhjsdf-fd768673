@@ -14,7 +14,7 @@ export interface UserRole {
 }
 
 export function useUserRole() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   return useQuery({
     queryKey: ["user-role", user?.id],
@@ -29,15 +29,19 @@ export function useUserRole() {
       if (error && error.code !== "PGRST116") throw error;
       return data as UserRole | null;
     },
-    enabled: !!user,
+    enabled: !authLoading && !!user,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
 export function useIsAdmin() {
+  const { user, loading: authLoading } = useAuth();
   const { data: userRole, isLoading } = useUserRole();
   return {
     isAdmin: userRole?.role === "admin",
-    isLoading,
+    // Stay in loading while auth is initialising or while we don't yet
+    // have a definitive role answer for the signed-in user.
+    isLoading: authLoading || (!!user && (isLoading || userRole === undefined)),
   };
 }
 
