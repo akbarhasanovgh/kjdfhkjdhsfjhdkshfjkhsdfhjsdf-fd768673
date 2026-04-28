@@ -398,11 +398,49 @@ export default function AdminStoriesPage() {
               Qo'lda yozing yoki "Bazadan tasodifiy tanlash" tugmasi bilan {examType.toUpperCase()} so'zlarini avtomatik oling.
             </p>
           </div>
-          <Button onClick={handleGenerate} disabled={generating} className="rounded-full">
-            {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
-            Hikoya yaratish
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={handleGenerate} disabled={generating || batchRunning} className="rounded-full">
+              {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+              Hikoya yaratish
+            </Button>
+            <Button
+              onClick={() => handleBatchGenerate(10)}
+              disabled={generating || batchRunning}
+              variant="outline"
+              className="rounded-full"
+            >
+              {batchRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+              {batchRunning ? `Yaratilmoqda… ${batchDone}/${batchTotal}` : "10 ta hikoya (avto)"}
+            </Button>
+          </div>
+
+          {(batchRunning || batchLog.length > 0) && (
+            <div className="mt-3 space-y-2 rounded-2xl border bg-muted/30 p-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium">
+                  {batchDone}/{batchTotal} tayyor
+                  {batchFailed > 0 && (
+                    <span className="text-destructive ml-2">· {batchFailed} xato</span>
+                  )}
+                </span>
+                <span className="text-muted-foreground">
+                  Har biri 480–620 so'z · ≥20% bazadan
+                </span>
+              </div>
+              <Progress value={(batchDone / Math.max(1, batchTotal)) * 100} className="h-1.5" />
+              {batchLog.length > 0 && (
+                <div className="max-h-32 overflow-y-auto space-y-0.5 font-mono text-[11px] text-muted-foreground">
+                  {batchLog.map((line, i) => (
+                    <div key={i} className={line.startsWith("✗") ? "text-destructive" : line.startsWith("✓") ? "text-emerald-600" : ""}>
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </Card>
+
 
         {/* List */}
         <Card className="p-6">
