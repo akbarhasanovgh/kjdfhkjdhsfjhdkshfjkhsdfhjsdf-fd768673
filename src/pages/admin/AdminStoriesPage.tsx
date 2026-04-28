@@ -56,7 +56,7 @@ export default function AdminStoriesPage() {
   const [coverUrl, setCoverUrl] = useState(persisted.coverUrl ?? "");
   const [memeGifUrl, setMemeGifUrl] = useState(persisted.memeGifUrl ?? "");
   const [generating, setGenerating] = useState(false);
-  const [autoCount, setAutoCount] = useState(8);
+  const [autoCount, setAutoCount] = useState(120);
   const [pickingRandom, setPickingRandom] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(persisted.draft ?? null);
   const [editorOpen, setEditorOpen] = useState(!!persisted.draft);
@@ -184,7 +184,7 @@ export default function AdminStoriesPage() {
    */
   async function handleBatchGenerate(total = 10) {
     if (batchRunning) return;
-    const CONCURRENCY = 4;
+    const CONCURRENCY = 3;
     const MAX_ATTEMPTS = 3;
     setBatchRunning(true);
     setBatchDone(0);
@@ -200,16 +200,12 @@ export default function AdminStoriesPage() {
         try {
           const { data, error } = await supabase.functions.invoke<Draft>(
             "generate-story",
-            { body: { examType, difficulty, vibe, words: [], count: 22 } },
+            { body: { examType, difficulty, vibe, words: [], count: 120 } },
           );
           if (error) {
-            const ctx = (error as { context?: { body?: string } }).context;
-            const isRetryable = ctx?.body?.includes("retryable") ||
-              error.message?.includes("coverage") ||
-              error.message?.includes("Vocabulary");
-            if (isRetryable && attempt < MAX_ATTEMPTS) {
+            if (attempt < MAX_ATTEMPTS) {
               log(`#${index + 1}: qayta urinish (${attempt}/${MAX_ATTEMPTS})`);
-              await new Promise((r) => setTimeout(r, 800));
+              await new Promise((r) => setTimeout(r, 900));
               continue;
             }
             throw error;
