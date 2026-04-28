@@ -240,27 +240,32 @@ export default function AdminStoriesPage() {
 
     let succeeded = 0;
     let failed = 0;
-    for (let start = 0; start < total; start += CONCURRENCY) {
-      const slice = Array.from(
-        { length: Math.min(CONCURRENCY, total - start) },
-        (_, k) => start + k,
-      );
-      const results = await Promise.all(slice.map((i) => generateOne(i)));
-      for (const ok of results) {
-        if (ok) succeeded++;
-        else failed++;
-        setBatchDone((d) => d + 1);
+    try {
+      for (let start = 0; start < total; start += CONCURRENCY) {
+        const slice = Array.from(
+          { length: Math.min(CONCURRENCY, total - start) },
+          (_, k) => start + k,
+        );
+        const results = await Promise.allSettled(slice.map((i) => generateOne(i)));
+        for (const res of results) {
+          const ok = res.status === "fulfilled" && res.value;
+          if (ok) succeeded++;
+          else failed++;
+          setBatchDone((d) => d + 1);
+        }
+        setBatchFailed(failed);
+        qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
       }
-      setBatchFailed(failed);
-      qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
-    }
-
-    setBatchRunning(false);
-    qc.invalidateQueries({ queryKey: ["ai-stories"] });
-    if (failed === 0) {
-      toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
-    } else {
-      toast.warning(`${succeeded} ta tayyor, ${failed} ta xato. Qayta urinib ko'ring.`);
+    } catch (e) {
+      log(`✗ umumiy xato: ${e instanceof Error ? e.message.slice(0, 80) : "noma'lum"}`);
+      toast.error("Batch generatsiya to'xtadi, lekin sahifa refresh bo'lmaydi");
+    } finally {
+      setBatchRunning(false);
+      qc.invalidateQueries({ queryKey: ["ai-stories"] });
+      if (succeeded > 0 || failed > 0) {
+        if (failed === 0) toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
+        else toast.warning(`${succeeded} ta tayyor, ${failed} ta xato. Qayta urinib ko'ring.`);
+      }
     }
   }
 
