@@ -340,13 +340,55 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
     const wordCount = parsed.body.trim().split(/\s+/).length;
     const readingTime = Math.max(30, Math.round((wordCount / 200) * 60));
 
-    const result: DraftResponse = {
+    // ── COVERAGE CHECK: at least 20% of body's words must be target vocab.
+    // Counts occurrences (including simple inflections: +s, +es, +ed, +d, +ing).
+    const bodyLc = parsed.body.toLowerCase();
+    let coverageHits = 0;
+    const usedLemmas = new Set<string>();
+    for (const tw of target) {
+      const lemma = tw.word.toLowerCase();
+      // word-boundary match with optional common English suffixes
+      const re = new RegExp(
+        `\\b${lemma.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}(?:s|es|ed|d|ing|ly|er|est)?\\b`,
+        "g",
+      );
+      const matches = bodyLc.match(re);
+      if (matches && matches.length > 0) {
+        coverageHits += matches.length;
+        usedLemmas.add(lemma);
+      }
+    }
+    const requiredHits = Math.ceil(wordCount * 0.20);
+    const meetsCoverage = coverageHits >= requiredHits && usedLemmas.size >= Math.min(20, target.length);
+
+    const result: DraftResponse & { coverage?: unknown } = {
       title: parsed.title.slice(0, 80),
       body: parsed.body,
       glosses: enrichedGlosses,
       word_count: wordCount,
       reading_time_seconds: readingTime,
+      coverage: {
+        hits: coverageHits,
+        required: requiredHits,
+        unique_lemmas_used: usedLemmas.size,
+        target_words: target.length,
+        meets_threshold: meetsCoverage,
+      },
     };
+
+    if (!meetsCoverage) {
+      return new Response(
+        JSON.stringify({
+          error: `Vocabulary coverage too low: ${coverageHits}/${requiredHits} target-word occurrences (${usedLemmas.size}/${target.length} unique). Retry.`,
+          coverage: result.coverage,
+          retryable: true,
+        }),
+        {
+          status: 422,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
 
     return new Response(JSON.stringify(result), {
       status: 200,
