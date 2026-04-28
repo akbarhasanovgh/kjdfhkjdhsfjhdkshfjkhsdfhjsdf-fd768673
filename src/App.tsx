@@ -36,6 +36,8 @@ const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
 const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 const VocabularyPage = lazy(() => import("./pages/learning/VocabularyPage"));
+const ExperimentsPage = lazy(() => import("./pages/learning/ExperimentsPage"));
+const StoryViewPage = lazy(() => import("./pages/learning/StoryViewPage"));
 
 // Prepare pages
 const PreparePage = lazy(() => import("./pages/prepare/PreparePage"));
@@ -79,6 +81,7 @@ const AdminIELTSPage = lazy(() => import("./pages/admin/AdminIELTSPage"));
 const AdminVocabularyPage = lazy(() => import("./pages/admin/AdminVocabularyPage"));
 const AdminAnnouncementsPage = lazy(() => import("./pages/admin/AdminAnnouncementsPage"));
 const AdminFeedbackPage = lazy(() => import("./pages/admin/AdminFeedbackPage"));
+const AdminStoriesPage = lazy(() => import("./pages/admin/AdminStoriesPage"));
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
@@ -180,6 +183,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/vocabulary" element={<ProtectedRoute><SuspenseWrapper><VocabularyPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/experiments" element={<ProtectedRoute><SuspenseWrapper><ExperimentsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/experiments/story/:id" element={<ProtectedRoute><SuspenseWrapper><StoryViewPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Prepare */}
       <Route path="/prepare" element={<SuspenseWrapper><PreparePage /></SuspenseWrapper>} />
@@ -240,7 +245,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/vocabulary" element={<AdminRoute><SuspenseWrapper><AdminVocabularyPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/announcements" element={<AdminRoute><SuspenseWrapper><AdminAnnouncementsPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/feedback" element={<AdminRoute><SuspenseWrapper><AdminFeedbackPage /></SuspenseWrapper></AdminRoute>} />
-      
+      <Route path="/admin/stories" element={<AdminRoute><SuspenseWrapper><AdminStoriesPage /></SuspenseWrapper></AdminRoute>} />
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
