@@ -138,7 +138,9 @@ Deno.serve(async (req) => {
 
     let { data: vocabRows, error: vocabErr } = await vocabQuery;
     if (vocabErr) throw vocabErr;
-    if ((!vocabRows || vocabRows.length < count) && targetWordsInput.length === 0) {
+    if (!vocabRows || vocabRows.length < count) {
+      const existingRows = vocabRows ?? [];
+      const existingWords = new Set(existingRows.map((row) => row.word.toLowerCase()));
       let fallbackQuery = admin
         .from("vocab_words")
         .select("id, word, definition, example_sentence, part_of_speech, set_id")
@@ -156,7 +158,10 @@ Deno.serve(async (req) => {
       }
       const { data: fallbackRows, error: fallbackErr } = await fallbackQuery;
       if (fallbackErr) throw fallbackErr;
-      vocabRows = fallbackRows;
+      vocabRows = [
+        ...existingRows,
+        ...((fallbackRows ?? []).filter((row) => !existingWords.has(row.word.toLowerCase()))),
+      ];
     }
     if (!vocabRows || vocabRows.length === 0) {
       return new Response(JSON.stringify({ error: "No words found" }), {
@@ -171,9 +176,12 @@ Deno.serve(async (req) => {
       [shuffledRows[i], shuffledRows[j]] = [shuffledRows[j], shuffledRows[i]];
     }
 
-    // The AI must see a large vocab bank before writing. For auto-generation,
-    // send 100+ candidate words into the prompt, then validate 20% usage after.
-    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? targetWordsInput.length : count);
+    // The AI must see a large vocab bank before writing. If the admin typed
+    // manual words, pin them first, then fill the rest from the random bank.
+    const inputWordSet = new Set(targetWordsInput.map((w) => w.toLowerCase()));
+    const pinnedRows = shuffledRows.filter((row) => inputWordSet.has(row.word.toLowerCase()));
+    const randomRows = shuffledRows.filter((row) => !inputWordSet.has(row.word.toLowerCase()));
+    const target = [...pinnedRows, ...randomRows].slice(0, count);
 
     // ── PROMPT
     const wordHints = target.map((w, i) =>
