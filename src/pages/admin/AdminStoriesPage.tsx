@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle } from "lucide-react";
+import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle, Zap } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,13 @@ export default function AdminStoriesPage() {
   const [pickingRandom, setPickingRandom] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(persisted.draft ?? null);
   const [editorOpen, setEditorOpen] = useState(!!persisted.draft);
+
+  // Batch generation state
+  const [batchRunning, setBatchRunning] = useState(false);
+  const [batchDone, setBatchDone] = useState(0);
+  const [batchTotal, setBatchTotal] = useState(0);
+  const [batchFailed, setBatchFailed] = useState(0);
+  const [batchLog, setBatchLog] = useState<string[]>([]);
 
   // Persist draft + form choices so accidental remounts/refreshes don't
   // wipe a generated story (Gemini calls are slow + costly).
@@ -167,6 +175,96 @@ export default function AdminStoriesPage() {
       toast.error(e instanceof Error ? e.message : "Generatsiya xatoligi");
     } finally {
       setGenerating(false);
+    }
+  }
+
+  /**
+   * Generate N stories in batches of CONCURRENCY, auto-retry coverage / transient
+   * failures up to MAX_ATTEMPTS, save each successful story published immediately.
+   */
+  async function handleBatchGenerate(total = 10) {
+    if (batchRunning) return;
+    const CONCURRENCY = 4;
+    const MAX_ATTEMPTS = 3;
+    setBatchRunning(true);
+    setBatchDone(0);
+    setBatchFailed(0);
+    setBatchTotal(total);
+    setBatchLog([]);
+
+    const log = (msg: string) =>
+      setBatchLog((prev) => [...prev.slice(-9), msg]);
+
+    const generateOne = async (index: number): Promise<boolean> => {
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        try {
+          const { data, error } = await supabase.functions.invoke<Draft>(
+            "generate-story",
+            { body: { examType, difficulty, vibe, words: [], count: 22 } },
+          );
+          if (error) {
+            const ctx = (error as { context?: { body?: string } }).context;
+            const isRetryable = ctx?.body?.includes("retryable") ||
+              error.message?.includes("coverage") ||
+              error.message?.includes("Vocabulary");
+            if (isRetryable && attempt < MAX_ATTEMPTS) {
+              log(`#${index + 1}: qayta urinish (${attempt}/${MAX_ATTEMPTS})`);
+              await new Promise((r) => setTimeout(r, 800));
+              continue;
+            }
+            throw error;
+          }
+          if (!data?.body) throw new Error("Bo'sh javob");
+
+          const { error: insErr } = await supabase.from("ai_stories").insert({
+            title: data.title,
+            body: data.body,
+            glosses: data.glosses as never,
+            word_count: data.word_count,
+            reading_time_seconds: data.reading_time_seconds,
+            exam_type: examType,
+            difficulty,
+            vibe,
+            is_published: true,
+            published_at: new Date().toISOString(),
+          });
+          if (insErr) throw insErr;
+          log(`✓ #${index + 1}: "${data.title.slice(0, 40)}" (${data.word_count} so'z)`);
+          return true;
+        } catch (e) {
+          if (attempt >= MAX_ATTEMPTS) {
+            log(`✗ #${index + 1}: ${e instanceof Error ? e.message.slice(0, 60) : "xato"}`);
+            return false;
+          }
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      }
+      return false;
+    };
+
+    let succeeded = 0;
+    let failed = 0;
+    for (let start = 0; start < total; start += CONCURRENCY) {
+      const slice = Array.from(
+        { length: Math.min(CONCURRENCY, total - start) },
+        (_, k) => start + k,
+      );
+      const results = await Promise.all(slice.map((i) => generateOne(i)));
+      for (const ok of results) {
+        if (ok) succeeded++;
+        else failed++;
+        setBatchDone((d) => d + 1);
+      }
+      setBatchFailed(failed);
+      qc.invalidateQueries({ queryKey: ["admin-ai-stories"] });
+    }
+
+    setBatchRunning(false);
+    qc.invalidateQueries({ queryKey: ["ai-stories"] });
+    if (failed === 0) {
+      toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
+    } else {
+      toast.warning(`${succeeded} ta tayyor, ${failed} ta xato. Qayta urinib ko'ring.`);
     }
   }
 
@@ -300,11 +398,49 @@ export default function AdminStoriesPage() {
               Qo'lda yozing yoki "Bazadan tasodifiy tanlash" tugmasi bilan {examType.toUpperCase()} so'zlarini avtomatik oling.
             </p>
           </div>
-          <Button onClick={handleGenerate} disabled={generating} className="rounded-full">
-            {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
-            Hikoya yaratish
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={handleGenerate} disabled={generating || batchRunning} className="rounded-full">
+              {generating ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+              Hikoya yaratish
+            </Button>
+            <Button
+              onClick={() => handleBatchGenerate(10)}
+              disabled={generating || batchRunning}
+              variant="outline"
+              className="rounded-full"
+            >
+              {batchRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+              {batchRunning ? `Yaratilmoqda… ${batchDone}/${batchTotal}` : "10 ta hikoya (avto)"}
+            </Button>
+          </div>
+
+          {(batchRunning || batchLog.length > 0) && (
+            <div className="mt-3 space-y-2 rounded-2xl border bg-muted/30 p-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium">
+                  {batchDone}/{batchTotal} tayyor
+                  {batchFailed > 0 && (
+                    <span className="text-destructive ml-2">· {batchFailed} xato</span>
+                  )}
+                </span>
+                <span className="text-muted-foreground">
+                  Har biri 480–620 so'z · ≥20% bazadan
+                </span>
+              </div>
+              <Progress value={(batchDone / Math.max(1, batchTotal)) * 100} className="h-1.5" />
+              {batchLog.length > 0 && (
+                <div className="max-h-32 overflow-y-auto space-y-0.5 font-mono text-[11px] text-muted-foreground">
+                  {batchLog.map((line, i) => (
+                    <div key={i} className={line.startsWith("✗") ? "text-destructive" : line.startsWith("✓") ? "text-emerald-600" : ""}>
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </Card>
+
 
         {/* List */}
         <Card className="p-6">
