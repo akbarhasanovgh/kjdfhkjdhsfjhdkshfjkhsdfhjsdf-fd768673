@@ -411,8 +411,9 @@ export async function translateToUzbek(word: string): Promise<string> {
       .maybeSingle();
 
     if (cached?.uzbek_translation) {
-      sessionTranslateCache.set(w, cached.uzbek_translation);
-      return cached.uzbek_translation;
+      const decoded = decodeHtmlEntities(cached.uzbek_translation);
+      sessionTranslateCache.set(w, decoded);
+      return decoded;
     }
   } catch {
     // ignore — fall through to live API
