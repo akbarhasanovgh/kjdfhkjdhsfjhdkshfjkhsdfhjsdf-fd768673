@@ -27,6 +27,7 @@ const adminNavItems = [
   { title: "IELTS Tests", url: "/admin/ielts", icon: Languages },
   { title: "Vocabulary", url: "/admin/vocabulary", icon: Library },
   { title: "AI Stories", url: "/admin/stories", icon: FlaskConical },
+  { title: "Kitoblar (Books)", url: "/admin/books", icon: Book },
   { title: "Videos", url: "/admin/videos", icon: Video },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },
