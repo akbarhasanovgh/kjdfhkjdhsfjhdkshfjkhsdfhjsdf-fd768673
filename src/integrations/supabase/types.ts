@@ -3123,6 +3123,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      import_ai_stories: { Args: { stories: Json }; Returns: Json }
       increment_story_view: {
         Args: { target_story_id: string }
         Returns: undefined
@@ -3140,6 +3141,7 @@ export type Database = {
         Args: { new_user_id: string; referral_code_input: string }
         Returns: Json
       }
+      unaccent_safe: { Args: { s: string }; Returns: string }
     }
     Enums: {
       app_role: "user" | "admin"
