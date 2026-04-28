@@ -105,6 +105,7 @@ Deno.serve(async (req) => {
         .slice(0, 20)
       : [];
     const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
+    const count = Math.max(3, Math.min(12, Number(body.count) || 8));
 
     // Fetch vocab rows for the chosen words / sets
     let vocabQuery = admin
@@ -119,15 +120,20 @@ Deno.serve(async (req) => {
         targetWordsInput.map((w) => w.toLowerCase()),
       );
     } else if (setIds.length > 0) {
-      vocabQuery = vocabQuery.in("set_id", setIds).limit(12);
+      vocabQuery = vocabQuery.in("set_id", setIds).limit(count * 8);
     } else {
-      return new Response(
-        JSON.stringify({ error: "Provide words[] or setIds[]" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      const dbExam = examType === "sat" ? "SAT" : examType === "ielts" ? "IELTS" : null;
+      if (dbExam) {
+        const { data: sets, error: setsErr } = await admin
+          .from("vocab_sets")
+          .select("id")
+          .eq("exam_type", dbExam)
+          .eq("is_active", true);
+        if (setsErr) throw setsErr;
+        const activeSetIds = (sets ?? []).map((set) => set.id).filter(Boolean);
+        if (activeSetIds.length > 0) vocabQuery = vocabQuery.in("set_id", activeSetIds);
+      }
+      vocabQuery = vocabQuery.eq("difficulty", difficulty).limit(count * 12);
     }
 
     const { data: vocabRows, error: vocabErr } = await vocabQuery;
@@ -139,8 +145,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Cap to 12 to keep prompts compact
-    const target = vocabRows.slice(0, 12);
+    const shuffledRows = [...vocabRows];
+    for (let i = shuffledRows.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledRows[i], shuffledRows[j]] = [shuffledRows[j], shuffledRows[i]];
+    }
+
+    // Cap to requested count (max 12) to keep prompts compact.
+    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 12 : count);
 
     // ── PROMPT
     const wordHints = target.map((w, i) =>

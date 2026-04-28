@@ -145,18 +145,21 @@ export default function AdminStoriesPage() {
       .split(/[\s,]+/)
       .map((w) => w.trim().toLowerCase())
       .filter(Boolean);
-    if (words.length < 3) {
-      toast.error("Kamida 3 ta so'z kiriting");
+    if (words.length > 0 && words.length < 3) {
+      toast.error("Kamida 3 ta so'z kiriting yoki maydonni bo'sh qoldiring — bazadan avtomatik tanlanadi");
       return;
     }
     setGenerating(true);
     try {
       const { data, error } = await supabase.functions.invoke<Draft>(
         "generate-story",
-        { body: { examType, difficulty, vibe, words } },
+        { body: { examType, difficulty, vibe, words, count: autoCount } },
       );
       if (error) throw error;
       if (!data?.body) throw new Error("Bo'sh javob");
+      if (words.length === 0 && Array.isArray(data.glosses)) {
+        setWordsText(data.glosses.map((g) => g.word).join(", "));
+      }
       setDraft(data);
       setEditorOpen(true);
       toast.success("Hikoya tayyor — ko'rib chiqing");
