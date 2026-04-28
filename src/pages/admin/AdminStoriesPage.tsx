@@ -61,8 +61,12 @@ function loadBatchState(): Partial<PersistedBatchState> {
     const raw = sessionStorage.getItem(BATCH_STATE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as PersistedBatchState;
-    if (parsed.running && Date.now() - parsed.startedAt > 30 * 60 * 1000) {
-      return { ...parsed, running: false, log: [...(parsed.log ?? []), "✗ Oldingi generatsiya browser refresh sabab to'xtagan"] };
+    if (parsed.running) {
+      return {
+        ...parsed,
+        running: false,
+        log: [...(parsed.log ?? []), "✗ Generatsiya browser refresh/remount sabab to'xtadi. Qayta bosing."],
+      };
     }
     return parsed;
   } catch { return {}; }
@@ -216,11 +220,45 @@ export default function AdminStoriesPage() {
    * Generate N stories in batches of CONCURRENCY, auto-retry coverage / transient
    * failures up to MAX_ATTEMPTS, save each successful story published immediately.
    */
+  function resetBatchState() {
+    batchLockRef.current = false;
+    setBatchRunning(false);
+    setBatchDone(0);
+    setBatchFailed(0);
+    setBatchTotal(0);
+    setBatchLog([]);
+    try { sessionStorage.removeItem(BATCH_STATE_KEY); } catch { /* ignore */ }
+  }
+
+  async function invokeStoryWithTimeout(count: number): Promise<Draft> {
+    const timeoutMs = 95_000;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error("AI 95 soniyada javob bermadi — qayta uriniladi")), timeoutMs);
+    });
+
+    try {
+      const result = await Promise.race([
+        supabase.functions.invoke<Draft>(
+          "generate-story",
+          { body: { examType, difficulty, vibe, words: [], count } },
+        ),
+        timeout,
+      ]);
+      if (result.error) throw result.error;
+      if (!result.data?.body) throw new Error("Bo'sh javob");
+      return result.data;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+  }
+
   async function handleBatchGenerate(total = 10) {
     if (batchRunning || batchLockRef.current) return;
     batchLockRef.current = true;
-    const CONCURRENCY = 3;
-    const MAX_ATTEMPTS = 3;
+    const CONCURRENCY = 1;
+    const MAX_ATTEMPTS = 2;
+    const requestedWordBankSize = 110;
     setBatchRunning(true);
     setBatchDone(0);
     setBatchFailed(0);
@@ -233,19 +271,8 @@ export default function AdminStoriesPage() {
     const generateOne = async (index: number): Promise<boolean> => {
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         try {
-          const { data, error } = await supabase.functions.invoke<Draft>(
-            "generate-story",
-            { body: { examType, difficulty, vibe, words: [], count: 120 } },
-          );
-          if (error) {
-            if (attempt < MAX_ATTEMPTS) {
-              log(`#${index + 1}: qayta urinish (${attempt}/${MAX_ATTEMPTS})`);
-              await new Promise((r) => setTimeout(r, 900));
-              continue;
-            }
-            throw error;
-          }
-          if (!data?.body) throw new Error("Bo'sh javob");
+          log(`#${index + 1}: AI yozmoqda (${attempt}/${MAX_ATTEMPTS})`);
+          const data = await invokeStoryWithTimeout(requestedWordBankSize);
 
           const { error: insErr } = await supabase.from("ai_stories").insert({
             title: data.title,
@@ -480,10 +507,15 @@ export default function AdminStoriesPage() {
                   )}
                 </span>
                 <span className="text-muted-foreground">
-                  Har biri 480–620 so'z · ≥20% bazadan
+                  Har biri 480–620 so'z · ≥20% bazadan · ketma-ket yaratiladi
                 </span>
               </div>
               <Progress value={(batchDone / Math.max(1, batchTotal)) * 100} className="h-1.5" />
+              {!batchRunning && batchLog.length > 0 && (
+                <Button type="button" size="sm" variant="outline" onClick={resetBatchState} className="rounded-full">
+                  Holatni tozalash
+                </Button>
+              )}
               {batchLog.length > 0 && (
                 <div className="max-h-32 overflow-y-auto space-y-0.5 font-mono text-[11px] text-muted-foreground">
                   {batchLog.map((line, i) => (

@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     let vocabQuery = admin
       .from("vocab_words")
       .select(
-        "id, word, definition, example_sentence, part_of_speech, set_id",
+        "id, word, definition, uzbek_translation, pronunciation, example_sentence, part_of_speech, set_id",
       );
 
     if (targetWordsInput.length > 0) {
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
       const existingWords = new Set(existingRows.map((row) => row.word.toLowerCase()));
       let fallbackQuery = admin
         .from("vocab_words")
-        .select("id, word, definition, example_sentence, part_of_speech, set_id")
+        .select("id, word, definition, uzbek_translation, pronunciation, example_sentence, part_of_speech, set_id")
         .limit(Math.max(count * 3, 180));
       const dbExam = examType === "sat" ? "SAT" : examType === "ielts" ? "IELTS" : null;
       if (dbExam) {
@@ -184,9 +184,11 @@ Deno.serve(async (req) => {
     const target = [...pinnedRows, ...randomRows].slice(0, count);
 
     // ── PROMPT
+    const activeWords = target.slice(0, 100).map((w) => w.word.toLowerCase());
     const wordHints = target.map((w, i) =>
       `${i + 1}. "${w.word}" (${w.part_of_speech ?? "?"}) — ${w.definition ?? "—"}`
     ).join("\n");
+    const activeWordList = activeWords.join(", ");
 
     const vibeBrief: Record<string, string> = {
       cinematic:
@@ -235,32 +237,27 @@ MEME / INTERNET TEXTURE (because vibe is "${vibe}"):
 LENGTH: ${length}. Use paragraph breaks (\\n\\n). Write like Grokipedia entries feel — every line crafted, designed, intentional.
 
 VOCABULARY INTEGRATION (this is critical):
-- BEFORE writing, silently choose at least 100 words from the database bank below as your active vocabulary palette.
-- In the final story, at least 20% of all story words must be words from this database bank. For a 500-word story, that means 100+ database-word occurrences.
-- Use many different lemmas, not one word repeated. Aim for 35–60 unique vocabulary lemmas from the bank.
-- Inflections are fine (plural, past tense, adverb form, etc).
+- Use the ACTIVE VOCABULARY SPINE below as hard constraints, not inspiration.
+- The final story must contain at least 100 exact database-word occurrences. For a 500-word story, that is 20%+.
+- Use 55–80 unique vocabulary lemmas from the active spine. Repeat natural words when needed, but never spam one word.
+- Use exact lemmas when possible. Inflections are allowed only if they sound natural.
 - Words must feel inevitable in context — never shoehorned. A reader should be able to GUESS the meaning from the sentence around it.
 - Do NOT bold, italic, or mark the words. They should disappear into the prose.
 
-DATABASE VOCAB BANK (${target.length} words; use 20%+ of the story from this bank):
-${wordHints}
+ACTIVE VOCABULARY SPINE (use these exact words throughout the story; aim for 100+ total occurrences):
+${activeWordList}
 
-After the story, return per-word glosses in Uzbek (the reader's native language).
+Full database context (${target.length} words):
+${wordHints}
 
 Output STRICT JSON only, no prose, no markdown, matching this shape:
 {
   "title": "short evocative title (max 60 chars, no quotes)",
   "body": "the full story as a single string with normal paragraph breaks (\\n\\n between paragraphs)",
-  "glosses": [
-    {
-      "word": "exact lemma as listed above",
-      "definition_en": "concise English definition (under 18 words)",
-      "translation_uz": "best Uzbek translation (1-3 words)",
-      "ipa": "/IPA pronunciation/",
-      "example": "ONE short example sentence using the word"
-    }
-  ]
-}`;
+  "used_words": ["exact lemmas from the database bank that appear in the story"]
+}
+
+Do NOT write definitions, translations, IPA, or examples. The server already has those. This keeps generation fast.`;
 
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
@@ -274,7 +271,7 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-pro",
+          model: "google/gemini-2.5-flash",
           messages: [
             {
               role: "system",
@@ -284,6 +281,7 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
             { role: "user", content: prompt },
           ],
           response_format: { type: "json_object" },
+          max_tokens: 3200,
         }),
       },
     );
@@ -314,7 +312,7 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
 
     const aiData = await aiResp.json();
     const raw = aiData?.choices?.[0]?.message?.content ?? "{}";
-    let parsed: { title?: string; body?: string; glosses?: Gloss[] };
+    let parsed: { title?: string; body?: string; used_words?: string[]; glosses?: Gloss[] };
     try {
       parsed = JSON.parse(raw);
     } catch {
@@ -325,47 +323,6 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
 
     if (!parsed.body || !parsed.title) {
       throw new Error("AI returned malformed story");
-    }
-
-    // ── ENRICH glosses with vocab_word_id + cached flashcard images
-    const wordById = new Map(target.map((w) => [w.word.toLowerCase(), w]));
-    const enrichedGlosses: Gloss[] = [];
-
-    const aiGlosses = Array.isArray(parsed.glosses) ? parsed.glosses : [];
-    const wordsLc = aiGlosses
-      .map((g) => (g.word ?? "").toLowerCase().trim())
-      .filter(Boolean);
-
-    // Single batched lookup for ALL words at once (was N sequential queries).
-    const imageMap = new Map<string, string>();
-    if (wordsLc.length > 0) {
-      const { data: cachedImgs } = await admin
-        .from("vocabulary_images")
-        .select("word, image_url")
-        .in("word", wordsLc)
-        .eq("source", "ai")
-        .not("image_url", "is", null);
-      for (const row of cachedImgs ?? []) {
-        if (row.image_url && !imageMap.has(row.word)) {
-          imageMap.set(row.word, row.image_url);
-        }
-      }
-    }
-
-    for (const g of aiGlosses) {
-      const wordLc = (g.word ?? "").toLowerCase().trim();
-      if (!wordLc) continue;
-      const vw = wordById.get(wordLc);
-      enrichedGlosses.push({
-        word: wordLc,
-        definition_en: String(g.definition_en ?? "").slice(0, 200),
-        translation_uz: String(g.translation_uz ?? "").slice(0, 80),
-        ipa: String(g.ipa ?? "").slice(0, 60),
-        example: String(g.example ?? "").slice(0, 240),
-        vocab_word_id: vw?.id ?? null,
-        image_url: imageMap.get(wordLc) ?? null,
-        audio_url: null, // browser TTS handles this — no storage cost
-      });
     }
 
     const wordCount = parsed.body.trim().split(/\s+/).length;
@@ -380,7 +337,7 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
       const lemma = tw.word.toLowerCase();
       // word-boundary match with optional common English suffixes
       const re = new RegExp(
-        `\\b${lemma.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}(?:s|es|ed|d|ing|ly|er|est)?\\b`,
+        `\\b${lemma.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:s|es|ed|d|ing|ly|er|est)?\\b`,
         "g",
       );
       const matches = bodyLc.match(re);
@@ -391,6 +348,44 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
     }
     const requiredHits = Math.ceil(wordCount * 0.20);
     const meetsCoverage = coverageHits >= requiredHits && usedLemmas.size >= Math.min(20, target.length);
+
+    // ── ENRICH glosses locally from the database instead of asking AI to
+    // generate 100+ definitions/translations. This is much faster and steadier.
+    const wordById = new Map(target.map((w) => [w.word.toLowerCase(), w]));
+    const aiUsedWords = Array.isArray(parsed.used_words)
+      ? parsed.used_words.map((w) => String(w).toLowerCase().trim()).filter(Boolean)
+      : [];
+    const glossWords = Array.from(new Set([...aiUsedWords, ...Array.from(usedLemmas)]))
+      .filter((word) => wordById.has(word));
+
+    const imageMap = new Map<string, string>();
+    if (glossWords.length > 0) {
+      const { data: cachedImgs } = await admin
+        .from("vocabulary_images")
+        .select("word, image_url")
+        .in("word", glossWords)
+        .eq("source", "ai")
+        .not("image_url", "is", null);
+      for (const row of cachedImgs ?? []) {
+        if (row.image_url && !imageMap.has(row.word)) {
+          imageMap.set(row.word, row.image_url);
+        }
+      }
+    }
+
+    const enrichedGlosses: Gloss[] = glossWords.map((word) => {
+      const vw = wordById.get(word)!;
+      return {
+        word,
+        definition_en: String(vw.definition ?? "").slice(0, 200),
+        translation_uz: String(vw.uzbek_translation ?? "").slice(0, 80),
+        ipa: String(vw.pronunciation ?? "").slice(0, 60),
+        example: String(vw.example_sentence ?? "").slice(0, 240),
+        vocab_word_id: vw.id ?? null,
+        image_url: imageMap.get(word) ?? null,
+        audio_url: null,
+      };
+    });
 
     const result: DraftResponse & { coverage?: unknown } = {
       title: parsed.title.slice(0, 80),
