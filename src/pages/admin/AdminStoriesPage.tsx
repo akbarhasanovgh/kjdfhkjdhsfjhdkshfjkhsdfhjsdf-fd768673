@@ -61,6 +61,13 @@ export default function AdminStoriesPage() {
   const [draft, setDraft] = useState<Draft | null>(persisted.draft ?? null);
   const [editorOpen, setEditorOpen] = useState(!!persisted.draft);
 
+  // Batch generation state
+  const [batchRunning, setBatchRunning] = useState(false);
+  const [batchDone, setBatchDone] = useState(0);
+  const [batchTotal, setBatchTotal] = useState(0);
+  const [batchFailed, setBatchFailed] = useState(0);
+  const [batchLog, setBatchLog] = useState<string[]>([]);
+
   // Persist draft + form choices so accidental remounts/refreshes don't
   // wipe a generated story (Gemini calls are slow + costly).
   useEffect(() => {
