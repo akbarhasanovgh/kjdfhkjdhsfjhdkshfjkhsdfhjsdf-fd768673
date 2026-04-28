@@ -402,13 +402,23 @@ export default function AdminStoriesPage() {
             </Button>
             <Button
               type="button"
+              onClick={() => handleBatchGenerate(3)}
+              disabled={generating || batchRunning}
+              variant="outline"
+              className="rounded-full"
+            >
+              {batchRunning && batchTotal === 3 ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+              {batchRunning && batchTotal === 3 ? `Yaratilmoqda… ${batchDone}/${batchTotal}` : "3 ta hikoya"}
+            </Button>
+            <Button
+              type="button"
               onClick={() => handleBatchGenerate(10)}
               disabled={generating || batchRunning}
               variant="outline"
               className="rounded-full"
             >
-              {batchRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
-              {batchRunning ? `Yaratilmoqda… ${batchDone}/${batchTotal}` : "10 ta hikoya (avto)"}
+              {batchRunning && batchTotal === 10 ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+              {batchRunning && batchTotal === 10 ? `Yaratilmoqda… ${batchDone}/${batchTotal}` : "10 ta hikoya (avto)"}
             </Button>
           </div>
 
