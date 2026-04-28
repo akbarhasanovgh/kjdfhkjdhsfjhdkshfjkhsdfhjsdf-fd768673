@@ -289,6 +289,50 @@ function FlashcardReview({
   const [savePopoverOpen, setSavePopoverOpen] = useState(false);
   const [quickSaving, setQuickSaving] = useState(false);
 
+  // ---- All hooks must run on every render (no early returns above this block) ----
+  const safeIndex = words.length > 0 ? Math.min(index, words.length - 1) : 0;
+  const currentWord = words[safeIndex] ?? null;
+  const wordText = currentWord?.word ?? "";
+  const definition = currentWord?.definition || "";
+  const example =
+    currentWord && "example_sentence" in currentWord ? currentWord.example_sentence : null;
+  const uzbek =
+    currentWord && "uzbek_translation" in currentWord ? currentWord.uzbek_translation : null;
+  const partOfSpeech =
+    currentWord && "part_of_speech" in currentWord
+      ? (currentWord.part_of_speech as string)
+      : null;
+  const adminVocabWordId =
+    currentWord && "set_id" in currentWord ? (currentWord.id as string) : null;
+
+  const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
+    term: wordText,
+    partOfSpeech,
+    definition,
+    example,
+    vocabWordId: adminVocabWordId,
+  });
+
+  const fallbackEmoji = !imageUrl && !imageLoading && currentWord
+    ? resolveFlashcardEmoji({ term: wordText, definition, example, partOfSpeech })
+    : null;
+
+  useEffect(() => {
+    for (let i = 1; i <= 2; i++) {
+      const next = words[safeIndex + i];
+      if (!next) break;
+      prefetchFlashcardImage({
+        term: next.word,
+        partOfSpeech:
+          "part_of_speech" in next ? (next.part_of_speech as string) : null,
+        definition: next.definition || "",
+        example: "example_sentence" in next ? next.example_sentence : null,
+        vocabWordId: "set_id" in next ? (next.id as string) : null,
+      });
+    }
+  }, [safeIndex, words]);
+
+  // ---- Early returns are safe below this line ----
   if (words.length === 0) {
     return (
       <div className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-12 text-center">
@@ -354,60 +398,7 @@ function FlashcardReview({
     );
   }
 
-  const currentWord = words[index];
-  const wordText = currentWord.word;
-  const definition = currentWord.definition || "";
-  const example = "example_sentence" in currentWord ? currentWord.example_sentence : null;
-  const uzbek = "uzbek_translation" in currentWord ? currentWord.uzbek_translation : null;
-  // Context-aware image lookup: feed POS, definition and example so the
-  // resolver can pick the right *sense* of the word (e.g. apex = highest
-  // point, NOT the video game). Cached per-session.
-  const partOfSpeech =
-    "part_of_speech" in currentWord ? (currentWord.part_of_speech as string) : null;
-
-  // AI image generation is server-gated:
-  //   - Admin-curated sets (`VocabWord` — has `set_id`) → pass the row id;
-  //     server verifies it belongs to an active admin set, then allows
-  //     generation if no Wikipedia/cache hit.
-  //   - User-added words (`UserVocabWord` — has `user_id`) → no id passed,
-  //     so the server denies generation. Cached AI images created by an
-  //     admin set ARE still served for free via the shared cache.
-  const adminVocabWordId =
-    "set_id" in currentWord ? (currentWord.id as string) : null;
-
-  const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
-    term: wordText,
-    partOfSpeech,
-    definition,
-    example,
-    vocabWordId: adminVocabWordId,
-  });
-
-  // Emoji fallback — only used when the image slot is empty AND the backend
-  // is done resolving. We never show an emoji for clearly unrelated words;
-  // if no keyword matches, the slot stays text-only.
-  const fallbackEmoji = !imageUrl && !imageLoading
-    ? resolveFlashcardEmoji({ term: wordText, definition, example, partOfSpeech })
-    : null;
-
-  // Prefetch the next 2 cards' images in the background so they're already
-  // cached by the time the user advances. Idempotent and cache-aware.
-  // Carries the same gating: admin-set words pass their row id (generation
-  // allowed), user-added words don't (cache/wiki only).
-  useEffect(() => {
-    for (let i = 1; i <= 2; i++) {
-      const next = words[index + i];
-      if (!next) break;
-      prefetchFlashcardImage({
-        term: next.word,
-        partOfSpeech:
-          "part_of_speech" in next ? (next.part_of_speech as string) : null,
-        definition: next.definition || "",
-        example: "example_sentence" in next ? next.example_sentence : null,
-        vocabWordId: "set_id" in next ? (next.id as string) : null,
-      });
-    }
-  }, [index, words]);
+  if (!currentWord) return null;
 
   const handleAnswer = (correct: boolean) => {
     setResults((prev) => ({
