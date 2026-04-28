@@ -240,7 +240,7 @@ export default function AdminBooksPage() {
                     <Upload className="h-4 w-4 text-muted-foreground" />
                   )}
                   <span className="text-sm">
-                    {draft.pdf_url ? "PDF yuklandi ✓ — almashtirish" : "PDF tanlang (max 50MB)"}
+                    {draft.pdf_url ? "PDF yuklandi ✓ — almashtirish" : "PDF tanlang (max 200MB)"}
                   </span>
                   <input
                     type="file"
