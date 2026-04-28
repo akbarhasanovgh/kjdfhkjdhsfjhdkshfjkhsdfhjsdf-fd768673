@@ -1,6 +1,6 @@
 // AdminStoriesPage — generate, preview, edit, publish AI stories.
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle, Zap } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -29,6 +29,7 @@ interface Draft {
 }
 
 const DRAFT_STORAGE_KEY = "admin-story-draft-v1";
+const BATCH_STATE_KEY = "admin-story-batch-state-v1";
 
 interface PersistedState {
   draft: Draft | null;
@@ -39,6 +40,15 @@ interface PersistedState {
   memeGifUrl: string;
 }
 
+interface PersistedBatchState {
+  running: boolean;
+  done: number;
+  total: number;
+  failed: number;
+  log: string[];
+  startedAt: number;
+}
+
 function loadPersisted(): Partial<PersistedState> {
   try {
     const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
@@ -46,9 +56,23 @@ function loadPersisted(): Partial<PersistedState> {
   } catch { return {}; }
 }
 
+function loadBatchState(): Partial<PersistedBatchState> {
+  try {
+    const raw = sessionStorage.getItem(BATCH_STATE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as PersistedBatchState;
+    if (parsed.running && Date.now() - parsed.startedAt > 30 * 60 * 1000) {
+      return { ...parsed, running: false, log: [...(parsed.log ?? []), "✗ Oldingi generatsiya browser refresh sabab to'xtagan"] };
+    }
+    return parsed;
+  } catch { return {}; }
+}
+
 export default function AdminStoriesPage() {
   const qc = useQueryClient();
   const persisted = loadPersisted();
+  const persistedBatch = loadBatchState();
+  const batchLockRef = useRef(false);
   const [examType, setExamType] = useState<"sat" | "ielts" | "general">(persisted.examType ?? "sat");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">(persisted.difficulty ?? "medium");
   const [vibe, setVibe] = useState(persisted.vibe ?? "cinematic");
@@ -62,11 +86,11 @@ export default function AdminStoriesPage() {
   const [editorOpen, setEditorOpen] = useState(!!persisted.draft);
 
   // Batch generation state
-  const [batchRunning, setBatchRunning] = useState(false);
-  const [batchDone, setBatchDone] = useState(0);
-  const [batchTotal, setBatchTotal] = useState(0);
-  const [batchFailed, setBatchFailed] = useState(0);
-  const [batchLog, setBatchLog] = useState<string[]>([]);
+  const [batchRunning, setBatchRunning] = useState(!!persistedBatch.running);
+  const [batchDone, setBatchDone] = useState(persistedBatch.done ?? 0);
+  const [batchTotal, setBatchTotal] = useState(persistedBatch.total ?? 0);
+  const [batchFailed, setBatchFailed] = useState(persistedBatch.failed ?? 0);
+  const [batchLog, setBatchLog] = useState<string[]>(persistedBatch.log ?? []);
 
   // Persist draft + form choices so accidental remounts/refreshes don't
   // wipe a generated story (Gemini calls are slow + costly).
@@ -77,6 +101,19 @@ export default function AdminStoriesPage() {
       }));
     } catch { /* quota or private mode — ignore */ }
   }, [draft, examType, difficulty, vibe, coverUrl, memeGifUrl]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(BATCH_STATE_KEY, JSON.stringify({
+        running: batchRunning,
+        done: batchDone,
+        total: batchTotal,
+        failed: batchFailed,
+        log: batchLog,
+        startedAt: Date.now(),
+      }));
+    } catch { /* ignore */ }
+  }, [batchRunning, batchDone, batchTotal, batchFailed, batchLog]);
 
   async function pickRandomWords() {
     setPickingRandom(true);
@@ -138,6 +175,7 @@ export default function AdminStoriesPage() {
 
   const { data: stories } = useQuery({
     queryKey: ["admin-ai-stories"],
+    placeholderData: (previous) => previous,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ai_stories")
@@ -179,7 +217,8 @@ export default function AdminStoriesPage() {
    * failures up to MAX_ATTEMPTS, save each successful story published immediately.
    */
   async function handleBatchGenerate(total = 10) {
-    if (batchRunning) return;
+    if (batchRunning || batchLockRef.current) return;
+    batchLockRef.current = true;
     const CONCURRENCY = 3;
     const MAX_ATTEMPTS = 3;
     setBatchRunning(true);
@@ -257,6 +296,7 @@ export default function AdminStoriesPage() {
       toast.error("Batch generatsiya to'xtadi, lekin sahifa refresh bo'lmaydi");
     } finally {
       setBatchRunning(false);
+      batchLockRef.current = false;
       qc.invalidateQueries({ queryKey: ["ai-stories"] });
       if (succeeded > 0 || failed > 0) {
         if (failed === 0) toast.success(`${succeeded} ta hikoya yaratildi va nashr qilindi 🎉`);
@@ -402,7 +442,11 @@ export default function AdminStoriesPage() {
             </Button>
             <Button
               type="button"
-              onClick={() => handleBatchGenerate(3)}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                void handleBatchGenerate(3);
+              }}
               disabled={generating || batchRunning}
               variant="outline"
               className="rounded-full"
@@ -412,7 +456,11 @@ export default function AdminStoriesPage() {
             </Button>
             <Button
               type="button"
-              onClick={() => handleBatchGenerate(10)}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                void handleBatchGenerate(10);
+              }}
               disabled={generating || batchRunning}
               variant="outline"
               className="rounded-full"
@@ -471,10 +519,10 @@ export default function AdminStoriesPage() {
                     {s.word_count} so'z · {(s.glosses ?? []).length} ta gloss · {s.view_count} ko'rish
                   </p>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => togglePublish(s)}>
+                <Button type="button" size="sm" variant="ghost" onClick={() => togglePublish(s)}>
                   {s.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => deleteStory(s.id)}>
+                <Button type="button" size="sm" variant="ghost" onClick={() => deleteStory(s.id)}>
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               </div>
@@ -537,10 +585,10 @@ export default function AdminStoriesPage() {
                 </div>
               </div>
               <div className="flex gap-2 justify-end pt-2">
-                <Button variant="outline" onClick={() => handlePublish(false)} className="rounded-full">
+                <Button type="button" variant="outline" onClick={() => handlePublish(false)} className="rounded-full">
                   Qoralama saqlash
                 </Button>
-                <Button onClick={() => handlePublish(true)} className="rounded-full">
+                <Button type="button" onClick={() => handlePublish(true)} className="rounded-full">
                   <Plus className="h-4 w-4 mr-1" /> Nashr qilish
                 </Button>
               </div>
