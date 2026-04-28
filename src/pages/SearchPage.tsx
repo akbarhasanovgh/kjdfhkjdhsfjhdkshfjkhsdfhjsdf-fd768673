@@ -6,7 +6,7 @@ import { useScholarships } from "@/hooks/useScholarships";
 
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Timer, FileText, Sparkles } from "lucide-react";
+import { Search, Building2, Award, BookOpen, ArrowRight, PlayCircle, Timer, FileText, Sparkles, FileEdit } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
