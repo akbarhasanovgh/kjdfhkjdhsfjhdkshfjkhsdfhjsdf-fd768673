@@ -102,10 +102,10 @@ Deno.serve(async (req) => {
     const vibe: string = body.vibe ?? "cinematic";
     const targetWordsInput: string[] = Array.isArray(body.words)
       ? body.words.filter((w: unknown) => typeof w === "string" && w.length > 1)
-        .slice(0, 20)
+        .slice(0, 30)
       : [];
     const setIds: string[] = Array.isArray(body.setIds) ? body.setIds : [];
-    const count = Math.max(3, Math.min(12, Number(body.count) || 8));
+    const count = Math.max(3, Math.min(25, Number(body.count) || 22));
 
     // Fetch vocab rows for the chosen words / sets
     let vocabQuery = admin
@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
     }
 
     // Cap to requested count (max 12) to keep prompts compact.
-    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 12 : count);
+    const target = shuffledRows.slice(0, targetWordsInput.length > 0 ? 30 : count);
 
     // ── PROMPT
     const wordHints = target.map((w, i) =>
@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
       cinematic:
         "feels like a short film scene — vivid sensory detail, atmospheric pacing",
       memes:
-        "fun, internet-culture flavored, light and meme-aware (without breaking immersion)",
+        "Gen-Z internet-poetry — Discord pings, 3 a.m. doomscrolls, half-deleted drafts, screenshots, Spotify Wrapped reveals, 'no thoughts head empty', 'we live in a society' silences. Subtle, never cringe, never explained. The meme is the texture, not the point.",
       casual: "warm, conversational, slice-of-life",
       mystery: "intriguing, suspenseful, with a small hook at the end",
       romance: "tender, emotionally observant, no explicit content",
@@ -177,19 +177,41 @@ Deno.serve(async (req) => {
       : "uses a general English register";
 
     const length = difficulty === "easy"
-      ? "220-280 words"
+      ? "300-380 words"
       : difficulty === "hard"
-      ? "380-450 words"
-      : "300-360 words";
+      ? "500-650 words"
+      : "400-480 words";
 
     const prompt =
-      `You are an expert ESL story writer. Write ONE engaging short story in English that ${examBrief} and ${vibeBrief[vibe] ?? vibeBrief.cinematic}.
+      `You are the world's most captivating short-story writer for teenagers (ages 14–18). You write with the soul of Orhan Pamuk, the moral weight of Dostoevsky, the cool absurdism of Camus, and the bruised honesty of Bukowski — but with the punch of Malcolm Gladwell, the clarity of Ryan Holiday, the simplicity of James Clear, the rhythm of Seth Godin, and the intellect of Paul Graham.
 
-LENGTH: ${length}.
+The story ${examBrief}. Vibe: ${vibeBrief[vibe] ?? vibeBrief.cinematic}.
 
-THE STORY MUST naturally weave in EVERY ONE of these target vocabulary words at least once, in a way that helps the reader infer meaning from context. Use each word in its base form OR a natural inflection (plural, past tense, etc — that's fine). Don't shoehorn them; make the prose flow.
+ABSOLUTE RULES — non-negotiable:
+- NO fluff, NO filler, NO corporate speak, NO "digital CEO" platitudes, NO motivational poster lines.
+- Every sentence earns its place. If it's boring, it doesn't exist.
+- Show, don't tell. Concrete over abstract. Specifics > adjectives.
+  Bad: "He was nervous." Good: "His leg bounced. He checked his phone six times in two minutes."
+- Hook ruthlessly: the first sentence must STOP the scroll. Start mid-action, mid-thought, mid-collapse. No throat-clearing.
+- Write like you talk: use "you" and "I" where natural. Contractions. Short sentences create rhythm; vary length for music.
+- One idea per paragraph. White space is your ally. Let ideas breathe.
+- Cut mercilessly: "in order to" → "to". "the fact that" → delete. "very" → stronger word. "really" → delete. "that" → usually unnecessary.
+- Structure: Setup → Tension → Payoff. Each paragraph pulls the reader deeper. End strong — the last line must linger like a bruise.
+- Emotional truth. Teenagers feel everything at maximum volume — write like you remember.
 
-TARGET WORDS:
+MEME / INTERNET TEXTURE (because vibe is "${vibe}"):
+- Weave in 1–3 natural Gen-Z internet beats: a Discord ping, a 3 a.m. doomscroll, a half-deleted draft, a "no thoughts head empty" moment, a "we live in a society" silence, a Spotify Wrapped reveal, a screenshot that ruins everything. Subtle, never cringe. Never explain the meme.
+- The story can reference the internet but must be ABOUT something real: shame, longing, fathers, first love, ambition, betrayal, the quiet terror of mediocrity, the joke you laughed at to keep from crying.
+
+LENGTH: ${length}. Use paragraph breaks (\\n\\n). Write like Grokipedia entries feel — every line crafted, designed, intentional.
+
+VOCABULARY INTEGRATION (this is critical):
+- The story MUST naturally use AT LEAST 20 of the target words below (use ALL of them if you can, in any inflection).
+- Inflections are fine (plural, past tense, adverb form, etc).
+- Words must feel inevitable in context — never shoehorned. A reader should be able to GUESS the meaning from the sentence around it.
+- Do NOT bold, italic, or mark the words. They should disappear into the prose.
+
+TARGET WORDS (use 20+ of these):
 ${wordHints}
 
 After the story, return per-word glosses in Uzbek (the reader's native language).
