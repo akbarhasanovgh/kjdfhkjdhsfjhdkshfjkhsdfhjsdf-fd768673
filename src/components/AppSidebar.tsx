@@ -14,6 +14,7 @@ import {
   Flame,
   Home,
   ArrowUpRight,
+  FlaskConical,
   type LucideIcon,
 } from "lucide-react";
 import {
