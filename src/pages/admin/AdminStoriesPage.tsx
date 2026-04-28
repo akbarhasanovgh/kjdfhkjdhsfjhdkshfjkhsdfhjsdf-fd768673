@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle } from "lucide-react";
+import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle, Zap } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
