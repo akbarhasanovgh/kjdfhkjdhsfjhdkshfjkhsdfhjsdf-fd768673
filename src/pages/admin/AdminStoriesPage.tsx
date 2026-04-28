@@ -153,10 +153,6 @@ export default function AdminStoriesPage() {
       .split(/[\s,]+/)
       .map((w) => w.trim().toLowerCase())
       .filter(Boolean);
-    if (words.length > 0 && words.length < 3) {
-      toast.error("Kamida 3 ta so'z kiriting yoki maydonni bo'sh qoldiring — bazadan avtomatik tanlanadi");
-      return;
-    }
     setGenerating(true);
     try {
       const { data, error } = await supabase.functions.invoke<Draft>(
