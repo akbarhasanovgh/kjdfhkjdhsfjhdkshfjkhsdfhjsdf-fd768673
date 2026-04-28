@@ -85,7 +85,7 @@ export function AppSidebar() {
   const learningItems: NavItem[] = [
     { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play,         tone: "rose" },
     { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target,       tone: "green" },
-    { title: pt("notebook", "Insho"),          url: "/learning/notebook",    icon: FileEdit,     tone: "amber" },
+    
     { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
     { title: "Eksperimentlar",                 url: "/learning/experiments", icon: FlaskConical, tone: "purple" },
