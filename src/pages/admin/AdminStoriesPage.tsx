@@ -268,6 +268,7 @@ export default function AdminStoriesPage() {
     }
   }
 
+  async function handlePublish(publish: boolean) {
     if (!draft) return;
     const { error } = await supabase.from("ai_stories").insert({
       title: draft.title,
