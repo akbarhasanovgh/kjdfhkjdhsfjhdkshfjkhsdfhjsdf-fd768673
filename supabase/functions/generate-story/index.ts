@@ -136,8 +136,28 @@ Deno.serve(async (req) => {
       vocabQuery = vocabQuery.eq("difficulty", difficulty).limit(Math.max(count * 3, 180));
     }
 
-    const { data: vocabRows, error: vocabErr } = await vocabQuery;
+    let { data: vocabRows, error: vocabErr } = await vocabQuery;
     if (vocabErr) throw vocabErr;
+    if ((!vocabRows || vocabRows.length < count) && targetWordsInput.length === 0) {
+      let fallbackQuery = admin
+        .from("vocab_words")
+        .select("id, word, definition, example_sentence, part_of_speech, set_id")
+        .limit(Math.max(count * 3, 180));
+      const dbExam = examType === "sat" ? "SAT" : examType === "ielts" ? "IELTS" : null;
+      if (dbExam) {
+        const { data: sets, error: setsErr } = await admin
+          .from("vocab_sets")
+          .select("id")
+          .eq("exam_type", dbExam)
+          .eq("is_active", true);
+        if (setsErr) throw setsErr;
+        const activeSetIds = (sets ?? []).map((set) => set.id).filter(Boolean);
+        if (activeSetIds.length > 0) fallbackQuery = fallbackQuery.in("set_id", activeSetIds);
+      }
+      const { data: fallbackRows, error: fallbackErr } = await fallbackQuery;
+      if (fallbackErr) throw fallbackErr;
+      vocabRows = fallbackRows;
+    }
     if (!vocabRows || vocabRows.length === 0) {
       return new Response(JSON.stringify({ error: "No words found" }), {
         status: 404,
