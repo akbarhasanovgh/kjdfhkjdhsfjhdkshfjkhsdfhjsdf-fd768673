@@ -286,6 +286,30 @@ async function fetchFromDictionaryAPI(word: string): Promise<DictLookupResult | 
   }
 }
 
+/**
+ * Decode HTML entities (&#39; &amp; &quot; etc.) returned by translation/dictionary APIs.
+ * MyMemory and similar services HTML-escape apostrophes — without this, Uzbek words like
+ * "ro'yxat" arrive as "ro&#39;yxat" and render literally in the UI.
+ */
+export function decodeHtmlEntities(input: string): string {
+  if (!input) return "";
+  // Numeric entities (decimal + hex)
+  let s = input
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+  // Common named entities
+  const named: Record<string, string> = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&apos;": "'",
+    "&nbsp;": " ",
+  };
+  s = s.replace(/&(amp|lt|gt|quot|apos|nbsp);/g, (m) => named[m] ?? m);
+  return s;
+}
+
 async function fetchFromTranslateAPI(word: string): Promise<string> {
   try {
     const res = await fetch(
@@ -293,7 +317,7 @@ async function fetchFromTranslateAPI(word: string): Promise<string> {
     );
     if (!res.ok) return "";
     const data = await res.json();
-    return data?.responseData?.translatedText || "";
+    return decodeHtmlEntities(data?.responseData?.translatedText || "");
   } catch {
     return "";
   }
