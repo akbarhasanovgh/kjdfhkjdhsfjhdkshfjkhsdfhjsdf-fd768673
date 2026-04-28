@@ -36,8 +36,68 @@ export default function AdminStoriesPage() {
   const [coverUrl, setCoverUrl] = useState("");
   const [memeGifUrl, setMemeGifUrl] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [autoCount, setAutoCount] = useState(8);
+  const [pickingRandom, setPickingRandom] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+
+  async function pickRandomWords() {
+    setPickingRandom(true);
+    try {
+      // Map UI examType to DB exam_type label
+      const dbExam = examType === "sat" ? "SAT" : examType === "ielts" ? "IELTS" : null;
+
+      // Find matching set ids first (small table)
+      let setIds: string[] | null = null;
+      if (dbExam) {
+        const { data: sets, error: setErr } = await supabase
+          .from("vocab_sets")
+          .select("id")
+          .eq("exam_type", dbExam)
+          .eq("is_active", true);
+        if (setErr) throw setErr;
+        setIds = (sets ?? []).map((s) => s.id);
+        if (setIds.length === 0) {
+          toast.error(`${dbExam} bazasida so'zlar topilmadi`);
+          return;
+        }
+      }
+
+      // Pull a generous random pool then trim — avoids needing a custom RPC.
+      const POOL = 200;
+      let q = supabase.from("vocab_words").select("word, difficulty").limit(POOL);
+      if (setIds) q = q.in("set_id", setIds);
+      if (difficulty) q = q.eq("difficulty", difficulty);
+      const { data: words, error } = await q;
+      if (error) throw error;
+
+      let pool = (words ?? []).map((w) => w.word).filter(Boolean);
+      // Fallback: if difficulty filter yields too few, retry without it.
+      if (pool.length < autoCount) {
+        let q2 = supabase.from("vocab_words").select("word").limit(POOL);
+        if (setIds) q2 = q2.in("set_id", setIds);
+        const { data: words2 } = await q2;
+        pool = (words2 ?? []).map((w) => w.word).filter(Boolean);
+      }
+      if (pool.length === 0) {
+        toast.error("So'zlar topilmadi");
+        return;
+      }
+
+      // Fisher–Yates shuffle, take N
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = Array.from(new Set(pool.map((w) => w.toLowerCase()))).slice(0, autoCount);
+      setWordsText(picked.join(", "));
+      toast.success(`${picked.length} ta so'z tanlandi`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "So'zlarni olishda xatolik");
+    } finally {
+      setPickingRandom(false);
+    }
+  }
 
   const { data: stories } = useQuery({
     queryKey: ["admin-ai-stories"],
