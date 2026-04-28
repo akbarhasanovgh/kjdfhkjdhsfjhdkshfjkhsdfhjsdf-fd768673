@@ -267,23 +267,30 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
     const enrichedGlosses: Gloss[] = [];
 
     const aiGlosses = Array.isArray(parsed.glosses) ? parsed.glosses : [];
+    const wordsLc = aiGlosses
+      .map((g) => (g.word ?? "").toLowerCase().trim())
+      .filter(Boolean);
+
+    // Single batched lookup for ALL words at once (was N sequential queries).
+    const imageMap = new Map<string, string>();
+    if (wordsLc.length > 0) {
+      const { data: cachedImgs } = await admin
+        .from("vocabulary_images")
+        .select("word, image_url")
+        .in("word", wordsLc)
+        .eq("source", "ai")
+        .not("image_url", "is", null);
+      for (const row of cachedImgs ?? []) {
+        if (row.image_url && !imageMap.has(row.word)) {
+          imageMap.set(row.word, row.image_url);
+        }
+      }
+    }
+
     for (const g of aiGlosses) {
       const wordLc = (g.word ?? "").toLowerCase().trim();
       if (!wordLc) continue;
       const vw = wordById.get(wordLc);
-
-      // Try to find a cached flashcard image for this exact word (any sense)
-      let imageUrl: string | null = null;
-      const { data: cachedImg } = await admin
-        .from("vocabulary_images")
-        .select("image_url, source")
-        .eq("word", wordLc)
-        .eq("source", "ai")
-        .not("image_url", "is", null)
-        .limit(1)
-        .maybeSingle();
-      if (cachedImg?.image_url) imageUrl = cachedImg.image_url;
-
       enrichedGlosses.push({
         word: wordLc,
         definition_en: String(g.definition_en ?? "").slice(0, 200),
@@ -291,7 +298,7 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
         ipa: String(g.ipa ?? "").slice(0, 60),
         example: String(g.example ?? "").slice(0, 240),
         vocab_word_id: vw?.id ?? null,
-        image_url: imageUrl,
+        image_url: imageMap.get(wordLc) ?? null,
         audio_url: null, // browser TTS handles this — no storage cost
       });
     }
