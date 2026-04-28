@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus } from "lucide-react";
+import { Loader2, Sparkles, Trash2, Eye, EyeOff, Plus, Shuffle } from "lucide-react";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -36,8 +36,68 @@ export default function AdminStoriesPage() {
   const [coverUrl, setCoverUrl] = useState("");
   const [memeGifUrl, setMemeGifUrl] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [autoCount, setAutoCount] = useState(8);
+  const [pickingRandom, setPickingRandom] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+
+  async function pickRandomWords() {
+    setPickingRandom(true);
+    try {
+      // Map UI examType to DB exam_type label
+      const dbExam = examType === "sat" ? "SAT" : examType === "ielts" ? "IELTS" : null;
+
+      // Find matching set ids first (small table)
+      let setIds: string[] | null = null;
+      if (dbExam) {
+        const { data: sets, error: setErr } = await supabase
+          .from("vocab_sets")
+          .select("id")
+          .eq("exam_type", dbExam)
+          .eq("is_active", true);
+        if (setErr) throw setErr;
+        setIds = (sets ?? []).map((s) => s.id);
+        if (setIds.length === 0) {
+          toast.error(`${dbExam} bazasida so'zlar topilmadi`);
+          return;
+        }
+      }
+
+      // Pull a generous random pool then trim — avoids needing a custom RPC.
+      const POOL = 200;
+      let q = supabase.from("vocab_words").select("word, difficulty").limit(POOL);
+      if (setIds) q = q.in("set_id", setIds);
+      if (difficulty) q = q.eq("difficulty", difficulty);
+      const { data: words, error } = await q;
+      if (error) throw error;
+
+      let pool = (words ?? []).map((w) => w.word).filter(Boolean);
+      // Fallback: if difficulty filter yields too few, retry without it.
+      if (pool.length < autoCount) {
+        let q2 = supabase.from("vocab_words").select("word").limit(POOL);
+        if (setIds) q2 = q2.in("set_id", setIds);
+        const { data: words2 } = await q2;
+        pool = (words2 ?? []).map((w) => w.word).filter(Boolean);
+      }
+      if (pool.length === 0) {
+        toast.error("So'zlar topilmadi");
+        return;
+      }
+
+      // Fisher–Yates shuffle, take N
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = Array.from(new Set(pool.map((w) => w.toLowerCase()))).slice(0, autoCount);
+      setWordsText(picked.join(", "));
+      toast.success(`${picked.length} ta so'z tanlandi`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "So'zlarni olishda xatolik");
+    } finally {
+      setPickingRandom(false);
+    }
+  }
 
   const { data: stories } = useQuery({
     queryKey: ["admin-ai-stories"],
@@ -171,7 +231,32 @@ export default function AdminStoriesPage() {
             </div>
           </div>
           <div>
-            <Label>Maqsadli so'zlar (vergul yoki bo'sh joy bilan, 3-12 ta)</Label>
+            <div className="flex items-center justify-between gap-3 flex-wrap mb-1.5">
+              <Label className="mb-0">Maqsadli so'zlar (3-12 ta)</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={3}
+                  max={12}
+                  value={autoCount}
+                  onChange={(e) => setAutoCount(Math.max(3, Math.min(12, Number(e.target.value) || 8)))}
+                  className="h-8 w-16 text-center"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={pickRandomWords}
+                  disabled={pickingRandom}
+                  className="rounded-full"
+                >
+                  {pickingRandom
+                    ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                    : <Shuffle className="h-3.5 w-3.5 mr-1.5" />}
+                  Bazadan tasodifiy tanlash
+                </Button>
+              </div>
+            </div>
             <Textarea
               value={wordsText}
               onChange={(e) => setWordsText(e.target.value)}
@@ -179,7 +264,7 @@ export default function AdminStoriesPage() {
               rows={3}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              So'zlar bizning vocab_words bazamizda bo'lishi shart.
+              Qo'lda yozing yoki "Bazadan tasodifiy tanlash" tugmasi bilan {examType.toUpperCase()} so'zlarini avtomatik oling.
             </p>
           </div>
           <Button onClick={handleGenerate} disabled={generating} className="rounded-full">
