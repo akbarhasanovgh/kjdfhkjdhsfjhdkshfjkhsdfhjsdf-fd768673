@@ -62,7 +62,7 @@ function loadBatchState(): Partial<PersistedBatchState> {
     if (!raw) return {};
     const parsed = JSON.parse(raw) as PersistedBatchState;
     if (parsed.running && Date.now() - parsed.startedAt > 30 * 60 * 1000) {
-      return { ...parsed, running: false, log: [...(parsed.log ?? []), "✗ Oldingi generatsiya browser refresh sabab to\'xtagan"] };
+      return { ...parsed, running: false, log: [...(parsed.log ?? []), "✗ Oldingi generatsiya browser refresh sabab to'xtagan"] };
     }
     return parsed;
   } catch { return {}; }
