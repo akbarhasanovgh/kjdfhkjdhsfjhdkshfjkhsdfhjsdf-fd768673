@@ -277,21 +277,22 @@ function FlashcardReview({
   savedWordIdsByText,
   folderIdsByUserWordId,
   onQuickSaveAndAddToFolder,
+  onAnswer,
+  title,
 }: {
   words: (UserVocabWord | VocabWord)[];
   onClose: () => void;
-  /** All folders owned by the current user, used for quick-add chips. */
   folders?: VocabFolder[];
-  /** Map from lowercased word text → user_vocab_words.id (if already saved). */
   savedWordIdsByText?: Map<string, string>;
-  /** Map from user_vocab_words.id → set of folder ids it belongs to. */
   folderIdsByUserWordId?: Map<string, Set<string>>;
-  /** Save the current card's word to "Mening so'zlarim" (if needed) and
-   *  optionally toggle it in/out of a folder. Pass `null` for folderId to just save. */
   onQuickSaveAndAddToFolder?: (
     word: UserVocabWord | VocabWord,
     folderId: string | null
   ) => Promise<void>;
+  /** Fired after each answer — used to persist set-word progress. */
+  onAnswer?: (word: UserVocabWord | VocabWord, correct: boolean) => void;
+  /** Optional header shown above the deck (e.g. "SAT Must-Know · Cheksiz"). */
+  title?: string;
 }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
