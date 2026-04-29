@@ -5,6 +5,7 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { usePublishedBooks } from "@/hooks/useBooks";
 import { useSEO } from "@/hooks/useSEO";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BookPdfThumb } from "@/components/learning/BookPdfThumb";
 
 export default function BooksPage() {
   const { data: books, isLoading } = usePublishedBooks();
@@ -61,6 +62,8 @@ export default function BooksPage() {
                         loading="lazy"
                         className="w-full h-full object-cover"
                       />
+                    ) : book.pdf_url ? (
+                      <BookPdfThumb pdfUrl={book.pdf_url} alt={book.title} />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-amber-500/20 via-orange-400/15 to-rose-500/20 flex items-center justify-center">
                         <BookOpen className="h-10 w-10 text-foreground/30" />

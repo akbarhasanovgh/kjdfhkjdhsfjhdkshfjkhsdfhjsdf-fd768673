@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useBoardStore } from '@/stores/boardStore';
-import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, PenLine, Calculator, Orbit, Hexagon, Play, Search, Sparkles, Plus, Check, Volume2, MoreHorizontal, Brain } from 'lucide-react';
+import { Youtube, FileText, CheckSquare, Timer, StickyNote, Type, GraduationCap, Globe2, Atom, FlaskConical, BookA, Layers, Ruler, LineChart, PenLine, Calculator, Orbit, Hexagon, Play, Search, Sparkles, Plus, Check, Volume2, MoreHorizontal, Brain, BookOpen } from 'lucide-react';
 import { WidgetType } from '@/types/board';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
@@ -45,6 +45,7 @@ const WIDGETS: WidgetEntry[] = [
   { type: 'dictionary', icon: BookA, title: 'Lug\'at', desc: 'Tarjima va talaffuz', tone: 'emerald', group: 'O\'rganish' },
   { type: 'flashcards', icon: Layers, title: 'Flashcards', desc: 'Kartochkalar', tone: 'violet', group: 'O\'rganish' },
   { type: 'essay', icon: PenLine, title: 'Insho Tahlili', desc: 'Yozing va AI tahlil qiling', tone: 'amber', group: 'O\'rganish' },
+  { type: 'book', icon: BookOpen, title: 'Kitoblar', desc: 'Platforma kitoblarini o\'qing', tone: 'amber', group: 'O\'rganish' },
 
   { type: 'phet', icon: Atom, title: 'PhET', desc: 'Fan simulyatsiyalari', tone: 'indigo', group: 'Fan & Matematika' },
   { type: 'periodic-table', icon: FlaskConical, title: 'Davriy jadval', desc: '118 element', tone: 'rose', group: 'Fan & Matematika' },
@@ -262,6 +263,7 @@ const LONG_DESC: Partial<Record<WidgetType, string>> = {
   dictionary: 'So\'z tarjimasi, talaffuz, sinonim va misollar.',
   flashcards: 'Spaced repetition kartochkalar. O\'rganish samaradorligini oshiring.',
   essay: 'Insho yozing va AI orqali batafsil tahlil oling. Minimum 100 so\'z.',
+  book: 'Platforma kitoblarini doskaga qo\'shing va o\'qing. Doskaning o\'zida yozib boring.',
   phet: 'PhET interaktiv fan simulyatsiyalari (fizika, kimyo, matematika).',
   'periodic-table': 'Barcha 118 element batafsil ma\'lumot bilan.',
   geogebra: 'GeoGebra: grafik, geometriya, 3D va kalkulyator vositalari.',

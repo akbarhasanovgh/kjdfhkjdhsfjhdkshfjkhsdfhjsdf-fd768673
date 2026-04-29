@@ -107,6 +107,7 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'molviewer': { w: 520, h: 500 },
   'molview': { w: 580, h: 500 },
   'course': { w: 480, h: 560 },
+  'book': { w: 520, h: 640 },
 };
 
 export type BoardTheme = 'light' | 'dark';

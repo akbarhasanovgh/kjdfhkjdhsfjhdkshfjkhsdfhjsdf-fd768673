@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ArrowLeft, Highlighter, Bot, Loader2, X, Send, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import ReactMarkdown from "react-markdown";
+import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ArrowLeft, Highlighter, Loader2, Presentation, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { motion } from "framer-motion";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { useBook, useBookProgress, useSaveBookProgress, type BookHighlight } from "@/hooks/useBooks";
 import { BookSelectionPopup } from "@/components/learning/BookSelectionPopup";
-import { supabase } from "@/integrations/supabase/client";
+import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
+import { useBoardStore } from "@/stores/boardStore";
 import { useSEO } from "@/hooks/useSEO";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
@@ -24,18 +24,20 @@ const getPdfjs = async () => {
   return pdfjsLib;
 };
 
-interface BotMessage { role: "user" | "assistant"; content: string }
-
 export default function BookReaderPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: book, isLoading } = useBook(id);
   const { data: progress } = useBookProgress(id);
   const saveProgress = useSaveBookProgress();
+  const addWidget = useBoardStore((s) => s.addWidget);
+  const boards = useBoardStore((s) => s.boards);
+  const setActiveBoard = useBoardStore((s) => s.setActiveBoard);
+  const createBoard = useBoardStore((s) => s.createBoard);
 
   useSEO({
     title: book?.title ? `${book.title} — Kitoblar` : "Kitob",
-    description: book?.description || "EduPath kitob o'qish — belgilang, lug'atga qo'shing, bot bilan suhbatlashing.",
+    description: book?.description || "EduPath kitob o'qish — belgilang, lug'atga qo'shing, doskada yozing.",
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,17 +50,12 @@ export default function BookReaderPage() {
   const [scale, setScale] = useState(1.2);
   const [pageLoading, setPageLoading] = useState(true);
   const [highlightMode, setHighlightMode] = useState(false);
+  const [drawOpen, setDrawOpen] = useState(true);
 
   // Highlights are kept in local state, debounced into Supabase
   const [highlights, setHighlights] = useState<BookHighlight[]>([]);
   const debouncedHighlights = useDebounce(highlights, 1500);
   const debouncedPage = useDebounce(page, 1500);
-
-  // AI panel
-  const [botOpen, setBotOpen] = useState(false);
-  const [botMessages, setBotMessages] = useState<BotMessage[]>([]);
-  const [botInput, setBotInput] = useState("");
-  const [botLoading, setBotLoading] = useState(false);
 
   // Init from saved progress
   useEffect(() => {
@@ -140,7 +137,6 @@ export default function BookReaderPage() {
         const textContent = await pg.getTextContent();
         if (cancelled) return;
 
-        // Use the new TextLayer class (pdfjs-dist 4.x)
         const TextLayerCtor: any = (pdfjs as any).TextLayer;
         if (TextLayerCtor) {
           const tl = new TextLayerCtor({
@@ -171,12 +167,10 @@ export default function BookReaderPage() {
   // Re-apply highlights when page or list changes
   useEffect(() => {
     if (!textLayerRef.current || pageLoading) return;
-    // Wrap text on this page that matches stored highlights with a <mark>
     const layer = textLayerRef.current;
     const pageHls = highlights.filter((h) => h.page === page);
     if (pageHls.length === 0) return;
 
-    // Walk text spans and highlight matches (simple substring match)
     const spans = layer.querySelectorAll("span");
     pageHls.forEach((hl) => {
       spans.forEach((span) => {
@@ -206,56 +200,18 @@ export default function BookReaderPage() {
     [page],
   );
 
-  // ───────────────── Bot integration ─────────────────
-  const askBot = useCallback(
-    async (initialQuestion?: string, contextText?: string) => {
-      const userMessage = initialQuestion?.trim();
-      if (!userMessage) return;
-
-      const newUserMsg: BotMessage = {
-        role: "user",
-        content: contextText
-          ? `Quyidagi parchani izohlab bering yoki tushuntiring:\n\n"${contextText}"\n\n${userMessage}`
-          : userMessage,
-      };
-      const next = [...botMessages, newUserMsg];
-      setBotMessages(next);
-      setBotInput("");
-      setBotOpen(true);
-      setBotLoading(true);
-
-      try {
-        const { data, error } = await supabase.functions.invoke("ai-tutor", {
-          body: {
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Siz EduPath Bot — o'quvchiga kitob o'qishda yordam beruvchi yordamchisiz. Faqat O'zbek tilida javob bering. Markdown, ** yoki ## ishlatmang. Aniq, tushunarli va qisqa javob bering.",
-              },
-              ...next.map((m) => ({ role: m.role, content: m.content })),
-            ],
-          },
-        });
-        if (error) throw error;
-        const reply = (data?.reply || data?.content || data?.message || "Javob olinmadi").toString();
-        setBotMessages((prev) => [...prev, { role: "assistant", content: reply }]);
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Bot bilan bog'lanib bo'lmadi");
-        setBotMessages((prev) => [...prev, { role: "assistant", content: "Kechirasiz, hozir javob bera olmayapman." }]);
-      } finally {
-        setBotLoading(false);
-      }
-    },
-    [botMessages],
-  );
-
-  const handleAskBotFromSelection = useCallback(
-    (text: string) => {
-      askBot("Bu nima ma'noni anglatadi va asosiy g'oyasi nima?", text);
-    },
-    [askBot],
-  );
+  // Open this book inside a doska board as a widget
+  const openInDoska = useCallback(() => {
+    if (!book) return;
+    let boardId = boards[0]?.id;
+    if (!boardId) {
+      boardId = createBoard("Yangi doska");
+    }
+    setActiveBoard(boardId);
+    addWidget("book", { bookId: book.id });
+    toast.success("Doskaga qo'shildi");
+    navigate(`/learning/board/${boardId}`);
+  }, [book, boards, createBoard, setActiveBoard, addWidget, navigate]);
 
   if (isLoading) {
     return (
@@ -318,12 +274,22 @@ export default function BookReaderPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setBotOpen((v) => !v)}
+                onClick={() => setDrawOpen((v) => !v)}
                 className="rounded-full h-8 px-3 gap-1.5"
-                title="Bot bilan suhbat"
+                title="Daftarcha"
               >
-                <Bot className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline text-xs">Bot</span>
+                {drawOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline text-xs">Daftarcha</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={openInDoska}
+                className="rounded-full h-8 px-3 gap-1.5"
+                title="Doskada ochish"
+              >
+                <Presentation className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline text-xs">Doskada ochish</span>
               </Button>
             </div>
           </div>
@@ -374,10 +340,18 @@ export default function BookReaderPage() {
           </div>
         </div>
 
-        {/* Reader + Bot panel */}
+        {/* Reader + Drawing pane (split) */}
         <div className="flex-1 flex min-h-0">
           {/* Reader */}
-          <div className="flex-1 overflow-auto bg-muted/30 px-2 sm:px-6 py-6 relative" ref={containerRef}>
+          <motion.div
+            layout
+            transition={{ type: "spring", stiffness: 280, damping: 30 }}
+            className={cn(
+              "overflow-auto bg-muted/30 px-2 sm:px-6 py-6 relative",
+              drawOpen ? "flex-1 lg:flex-[1_1_55%]" : "flex-1"
+            )}
+            ref={containerRef}
+          >
             <div className="mx-auto relative" style={{ width: "fit-content" }}>
               {pageLoading && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -396,97 +370,34 @@ export default function BookReaderPage() {
 
             <BookSelectionPopup
               containerRef={containerRef}
-              onAskBot={handleAskBotFromSelection}
+              onAskBot={() => { /* AI bot removed from reader */ }}
               onHighlight={(t) => {
                 addHighlight(t);
                 window.getSelection()?.removeAllRanges();
               }}
               sourceContext={`${book.title} — ${page}-bet`}
             />
-          </div>
+          </motion.div>
 
-          {/* Bot side panel */}
-          <AnimatePresence>
-            {botOpen && (
-              <motion.aside
-                initial={{ x: 360, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: 360, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 28 }}
-                className="w-[360px] max-w-full border-l border-border/60 bg-card/80 backdrop-blur-xl flex flex-col shrink-0"
-              >
-                <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary to-violet-500 flex items-center justify-center">
-                      <Sparkles className="h-3.5 w-3.5 text-white" />
-                    </div>
-                    <span className="font-semibold text-sm">Bot</span>
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => setBotOpen(false)} className="h-7 w-7 p-0 rounded-full">
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                  {botMessages.length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-8 leading-relaxed">
-                      Matnni belgilab "Botdan so'rash" tugmasini bosing yoki pastdan savol yozing.
-                    </p>
-                  )}
-                  {botMessages.map((m, i) => (
-                    <div
-                      key={i}
-                      className={cn(
-                        "rounded-2xl px-3 py-2 text-[13px] leading-relaxed max-w-[90%]",
-                        m.role === "user"
-                          ? "bg-foreground text-background ml-auto"
-                          : "bg-muted text-foreground"
-                      )}
-                    >
-                      {m.role === "assistant" ? (
-                        <div className="prose prose-sm dark:prose-invert max-w-none [&_p]:my-1">
-                          <ReactMarkdown>{m.content}</ReactMarkdown>
-                        </div>
-                      ) : (
-                        <span className="whitespace-pre-wrap">{m.content}</span>
-                      )}
-                    </div>
-                  ))}
-                  {botLoading && (
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      O'ylayapti...
-                    </div>
-                  )}
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (botInput.trim()) askBot(botInput);
-                  }}
-                  className="border-t border-border/60 p-3 flex items-center gap-2"
-                >
-                  <input
-                    value={botInput}
-                    onChange={(e) => setBotInput(e.target.value)}
-                    placeholder="Savol yozing..."
-                    className="flex-1 h-9 px-3 rounded-full bg-muted border-0 text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
-                    disabled={botLoading}
-                  />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    disabled={botLoading || !botInput.trim()}
-                    className="h-9 w-9 p-0 rounded-full"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                  </Button>
-                </form>
-              </motion.aside>
-            )}
-          </AnimatePresence>
+          {/* Drawing pane */}
+          {drawOpen && (
+            <motion.aside
+              initial={{ x: 60, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+              className="hidden lg:flex w-[45%] min-w-[320px] border-l border-border/60 shrink-0"
+            >
+              <BookDrawingPane storageKey={book.id} className="w-full" />
+            </motion.aside>
+          )}
         </div>
+
+        {/* Mobile drawing drawer */}
+        {drawOpen && (
+          <div className="lg:hidden border-t border-border/60 h-[40vh] shrink-0">
+            <BookDrawingPane storageKey={book.id} className="w-full h-full" />
+          </div>
+        )}
       </div>
 
       {/* Inline styles for pdf.js text layer */}
