@@ -413,6 +413,7 @@ function FlashcardReview({
   if (!currentWord) return null;
 
   const handleAnswer = (correct: boolean) => {
+    if (currentWord) onAnswer?.(currentWord, correct);
     setResults((prev) => ({
       correct: prev.correct + (correct ? 1 : 0),
       wrong: prev.wrong + (correct ? 0 : 1),
@@ -424,6 +425,7 @@ function FlashcardReview({
       setIndex(index + 1);
     }
   };
+
 
   const progress = ((index + 1) / words.length) * 100;
 
