@@ -1326,10 +1326,32 @@ export default function VocabularyPage() {
   };
 
   const startReview = (words: (UserVocabWord | VocabWord)[]) => {
-    const shuffled = [...words].sort(() => Math.random() - 0.5).slice(0, 20);
+    // Unlimited: full shuffled deck, no .slice cap. User can stop anytime.
+    const shuffled = [...words].sort(() => Math.random() - 0.5);
     setReviewWords(shuffled);
     setReviewMode(true);
   };
+
+  // Practice an entire admin set (SAT / IELTS) directly — fetches ALL words
+  // for the set and feeds them into the unlimited flashcard runner.
+  const [practiceSetId, setPracticeSetId] = useState<string | null>(null);
+  const { data: practiceSetWords = [], isLoading: practiceSetLoading } = useVocabWords(
+    practiceSetId || undefined
+  );
+  // Trigger review once words load for the chosen set.
+  useEffect(() => {
+    if (practiceSetId && practiceSetWords.length > 0 && !reviewMode) {
+      // Prioritize words user has NOT yet marked correct.
+      const learnedSetIds = new Set(
+        setProgress.filter((p) => p.times_correct > 0).map((p) => p.vocab_word_id)
+      );
+      const notLearned = practiceSetWords.filter((w) => !learnedSetIds.has(w.id));
+      const ordered = notLearned.length > 0 ? notLearned : practiceSetWords;
+      startReview(ordered);
+      setPracticeSetId(null);
+    }
+  }, [practiceSetId, practiceSetWords, setProgress, reviewMode]);
+
 
   /* Build a folder → user words index for the per-folder flashcard CTAs. */
   const wordsByFolderId = useMemo(() => {
