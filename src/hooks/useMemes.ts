@@ -106,7 +106,7 @@ export function useUpsertMeme() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: MemeUpsert) => {
-      const payload: Record<string, unknown> = {
+      const payload = {
         title: input.title,
         theme: input.theme,
         level: input.level,
@@ -114,7 +114,7 @@ export function useUpsertMeme() {
         caption: input.caption,
         explanation: input.explanation,
         source: input.source,
-        glosses: input.glosses as unknown as object,
+        glosses: input.glosses as unknown as never,
         is_published: input.is_published,
         published_at: input.is_published ? new Date().toISOString() : null,
       };
