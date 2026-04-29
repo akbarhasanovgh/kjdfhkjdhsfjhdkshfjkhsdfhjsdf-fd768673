@@ -1087,8 +1087,13 @@ function TabPill({ active, onClick, children, count }: { active: boolean; onClic
 
 /* ===================== Main Page ===================== */
 export default function VocabularyPage() {
+  useSEO({
+    title: "Lug'at — So'z o'rganish | EduPath",
+    description:
+      "SAT va IELTS so'zlarini kartochkalar, hikoyalar va shaxsiy to'plamlar orqali o'rganing. Bir bosishda mashqni boshlang.",
+  });
+
   const { user } = useAuth();
-  const [tab, setTab] = useState<"my-words" | "word-sets" | "flashcards">("my-words");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
   const [renameFolder, setRenameFolder] = useState<VocabFolder | null>(null);
@@ -1098,6 +1103,7 @@ export default function VocabularyPage() {
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
   const [reviewWords, setReviewWords] = useState<(UserVocabWord | VocabWord)[]>([]);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const [showAllMyWords, setShowAllMyWords] = useState(false);
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
