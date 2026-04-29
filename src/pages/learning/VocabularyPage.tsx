@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,12 @@ import {
   FolderOpen,
   MoreHorizontal,
   Pencil,
+  Play,
+  Clock,
+  ChevronRight,
 } from "lucide-react";
+import { useAiStories, type AiStory } from "@/hooks/useAiStories";
+import { useSEO } from "@/hooks/useSEO";
 import {
   useUserVocabWords,
   useSaveVocabWord,
