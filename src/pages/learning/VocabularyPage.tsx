@@ -431,6 +431,13 @@ function FlashcardReview({
 
   return (
     <div className="space-y-4">
+      {title && (
+        <div className="text-center mb-1">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+            <InfinityIcon className="h-3 w-3" /> {title}
+          </span>
+        </div>
+      )}
       {/* Top bar */}
       <div className="flex items-center justify-between gap-3">
         <Button
