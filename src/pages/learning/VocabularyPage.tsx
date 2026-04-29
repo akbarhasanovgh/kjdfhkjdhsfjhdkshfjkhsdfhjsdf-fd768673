@@ -1931,58 +1931,97 @@ function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: strin
   );
 }
 
-/* ===================== Story Card (compact, integrated into Lug'at) ===================== */
-function StoryCardMini({ story, index }: { story: AiStory; index: number }) {
-  const minutes = Math.max(1, Math.round(story.reading_time_seconds / 60));
+/* ===================== Practice Picker Card (above-the-fold hero choices) ===================== */
+function PracticePickerCard({
+  variant,
+  title,
+  subtitle,
+  caption,
+  icon: Icon,
+  onPractice,
+  onBrowse,
+  loading,
+  disabled,
+  primaryLabel,
+}: {
+  variant: "sat" | "ielts" | "mine";
+  title: string;
+  subtitle: string;
+  caption: string;
+  icon: typeof BookOpen;
+  onPractice: () => void;
+  onBrowse: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  primaryLabel?: string;
+}) {
+  const styles = {
+    sat: {
+      gradient: "from-sky-500 to-indigo-600",
+      shadow: "shadow-[0_20px_50px_-22px_hsl(217_91%_60%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(217_91%_60%/0.7)]",
+      glow: "bg-sky-500/20",
+    },
+    ielts: {
+      gradient: "from-rose-500 to-orange-500",
+      shadow: "shadow-[0_20px_50px_-22px_hsl(0_84%_60%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(0_84%_60%/0.7)]",
+      glow: "bg-rose-500/20",
+    },
+    mine: {
+      gradient: "from-emerald-500 to-teal-600",
+      shadow: "shadow-[0_20px_50px_-22px_hsl(160_84%_39%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(160_84%_39%/0.7)]",
+      glow: "bg-emerald-500/20",
+    },
+  }[variant];
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={disabled ? undefined : { y: -3 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "group relative overflow-hidden rounded-3xl bg-gradient-to-br text-white p-6 transition-all duration-300",
+        styles.gradient,
+        styles.shadow,
+        disabled && "opacity-60"
+      )}
     >
-      <Link to={`/learning/vocabulary/story/${story.id}`} className="group block">
-        <div className="overflow-hidden h-full rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-emerald-500/40">
-          <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-            {story.cover_image_url ? (
-              <img
-                src={story.cover_image_url}
-                alt={story.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                loading="lazy"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-sky-500/15 flex items-center justify-center">
-                <BookOpen className="h-10 w-10 text-foreground/30" />
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            <div className="absolute top-3 left-3 flex items-center gap-1.5">
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-background/90 text-foreground backdrop-blur">
-                {story.exam_type === "sat" ? "SAT" : story.exam_type === "ielts" ? "IELTS" : "Umumiy"}
-              </span>
-            </div>
+      <div className={cn("absolute -top-12 -right-12 h-44 w-44 rounded-full blur-3xl opacity-50", styles.glow)} />
+      <div className="relative flex flex-col h-full min-h-[240px]">
+        <div className="flex items-start justify-between mb-4">
+          <div className="h-12 w-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Icon className="h-6 w-6" strokeWidth={2.2} />
           </div>
-          <div className="p-5 space-y-2.5">
-            <h3 className="text-[15px] sm:text-base font-semibold tracking-tight line-clamp-2 leading-snug text-foreground group-hover:text-emerald-500 transition-colors">
-              {story.title}
-            </h3>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                {minutes} daqiqa
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Sparkles className="h-3 w-3" />
-                {(story.glosses ?? []).length} so'z
-              </span>
-              <span className="ml-auto inline-flex items-center gap-1 text-foreground/70 group-hover:text-emerald-500 transition-colors">
-                O'qish
-                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </div>
-          </div>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+            <InfinityIcon className="h-3 w-3" /> Cheksiz
+          </span>
         </div>
-      </Link>
+        <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight">{title}</h3>
+        <p className="text-[13px] font-medium text-white/85 mt-0.5">{subtitle}</p>
+        <p className="text-xs text-white/70 mt-2 leading-relaxed">{caption}</p>
+
+        <div className="mt-auto pt-5 flex items-center gap-2">
+          <button
+            onClick={onPractice}
+            disabled={disabled || loading}
+            className="flex-1 h-10 rounded-xl bg-white text-foreground font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-white/95 transition-colors disabled:opacity-50"
+          >
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5 fill-foreground" />
+                {primaryLabel ?? "Mashqni boshlash"}
+              </>
+            )}
+          </button>
+          <button
+            onClick={onBrowse}
+            className="h-10 px-3.5 rounded-xl bg-white/15 backdrop-blur-sm text-white font-semibold text-xs hover:bg-white/25 transition-colors"
+            title="Barcha so'zlarni ko'rish"
+          >
+            Ro'yxat
+          </button>
+        </div>
+      </div>
     </motion.div>
   );
 }
