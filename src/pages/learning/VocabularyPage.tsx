@@ -1478,15 +1478,7 @@ export default function VocabularyPage() {
   const hasAnyWords = userWords.length > 0;
   const visibleMyWords = showAllMyWords ? filteredUserWords : filteredUserWords.slice(0, 6);
 
-  // Per-set "learned" counts (uses user_vocab_progress.vocab_word_id, no quota)
-  const setLearnedCount = useMemo(() => {
-    const m = new Map<string, number>();
-    // We don't have all set words in memory at once, so we just count progress
-    // rows whose vocab_word_id is in any set; the per-set badge will compute
-    // from the overall progress count divided per set after lookup.
-    // For the cards we show: total reviewed words across this user's progress.
-    return m;
-  }, [setProgress]);
+  // Total reviewed words across this user's set progress (no quota).
   const totalSetReviewed = setProgress.length;
 
   // Find SAT and IELTS sets explicitly so the hero cards have correct labels.
