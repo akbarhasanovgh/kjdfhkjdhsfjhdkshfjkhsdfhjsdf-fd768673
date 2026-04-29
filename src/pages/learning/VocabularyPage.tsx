@@ -1388,11 +1388,19 @@ export default function VocabularyPage() {
             savedWordIdsByText={userWordIdByWord}
             folderIdsByUserWordId={folderIdsByWordId}
             onQuickSaveAndAddToFolder={handleQuickSaveAndAddToFolder}
+            title={`${reviewWords.length} ta so'z · Cheksiz mashq`}
+            onAnswer={(word, correct) => {
+              // Only persist progress for admin-set words (have set_id).
+              if ("set_id" in word) {
+                upsertSetProgress.mutate({ vocabWordId: word.id, correct });
+              }
+            }}
           />
         </div>
       </SidebarLayout>
     );
   }
+
 
   /* ---------- Sub-views (kept inside Main so we don't reshape its API) ---------- */
 
