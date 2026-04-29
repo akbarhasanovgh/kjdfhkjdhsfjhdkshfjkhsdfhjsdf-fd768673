@@ -1518,6 +1518,60 @@ export type Database = {
         }
         Relationships: []
       }
+      memes: {
+        Row: {
+          caption: string
+          created_at: string
+          created_by: string | null
+          explanation: string | null
+          glosses: Json
+          id: string
+          image_url: string | null
+          is_published: boolean
+          level: string
+          published_at: string | null
+          source: string
+          theme: string
+          title: string
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          caption: string
+          created_at?: string
+          created_by?: string | null
+          explanation?: string | null
+          glosses?: Json
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          level?: string
+          published_at?: string | null
+          source?: string
+          theme?: string
+          title: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          explanation?: string | null
+          glosses?: Json
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          level?: string
+          published_at?: string | null
+          source?: string
+          theme?: string
+          title?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
       mock_test_results: {
         Row: {
           answers: Json | null
@@ -3231,6 +3285,10 @@ export type Database = {
         Returns: boolean
       }
       import_ai_stories: { Args: { stories: Json }; Returns: Json }
+      increment_meme_view: {
+        Args: { target_meme_id: string }
+        Returns: undefined
+      }
       increment_story_view: {
         Args: { target_story_id: string }
         Returns: undefined
