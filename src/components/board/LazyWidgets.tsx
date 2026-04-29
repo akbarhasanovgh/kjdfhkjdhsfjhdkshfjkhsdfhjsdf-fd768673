@@ -28,6 +28,7 @@ const LazyOPhysics = lazy(() => import('@/components/board/widgets/OPhysicsWidge
 const LazyMolViewer = lazy(() => import('@/components/board/widgets/MolViewerWidget').then(m => ({ default: m.MolViewerWidget })));
 const LazyMolView = lazy(() => import('@/components/board/widgets/MolViewWidget').then(m => ({ default: m.MolViewWidget })));
 const LazyCourse = lazy(() => import('@/components/board/widgets/CourseWidget').then(m => ({ default: m.CourseWidget })));
+const LazyBook = lazy(() => import('@/components/board/widgets/BookWidget').then(m => ({ default: m.BookWidget })));
 
 export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
   'youtube': LazyYouTube,
@@ -54,6 +55,7 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'molviewer': LazyMolViewer,
   'molview': LazyMolView,
   'course': LazyCourse,
+  'book': LazyBook,
 };
 
 export function WidgetFallback() {
