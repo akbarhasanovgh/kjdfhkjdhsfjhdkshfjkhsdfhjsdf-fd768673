@@ -1110,6 +1110,7 @@ export default function VocabularyPage() {
   const { data: setWords = [] } = useVocabWords(selectedSetId || undefined);
   const { data: folders = [] } = useVocabFolders();
   const { data: folderLinks = [] } = useVocabFolderLinks();
+  const { data: stories = [], isLoading: storiesLoading } = useAiStories({ examType: "all" });
   const deleteWord = useDeleteVocabWord();
   const toggleLearned = useToggleLearnedWord();
   const saveWord = useSaveVocabWord();
