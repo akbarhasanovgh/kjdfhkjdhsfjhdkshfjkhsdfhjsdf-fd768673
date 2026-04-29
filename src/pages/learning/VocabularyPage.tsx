@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,12 @@ import {
   FolderOpen,
   MoreHorizontal,
   Pencil,
+  Play,
+  Clock,
+  ChevronRight,
 } from "lucide-react";
+import { useAiStories, type AiStory } from "@/hooks/useAiStories";
+import { useSEO } from "@/hooks/useSEO";
 import {
   useUserVocabWords,
   useSaveVocabWord,
@@ -1081,8 +1087,13 @@ function TabPill({ active, onClick, children, count }: { active: boolean; onClic
 
 /* ===================== Main Page ===================== */
 export default function VocabularyPage() {
+  useSEO({
+    title: "Lug'at — So'z o'rganish | EduPath",
+    description:
+      "SAT va IELTS so'zlarini kartochkalar, hikoyalar va shaxsiy to'plamlar orqali o'rganing. Bir bosishda mashqni boshlang.",
+  });
+
   const { user } = useAuth();
-  const [tab, setTab] = useState<"my-words" | "word-sets" | "flashcards">("my-words");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
   const [renameFolder, setRenameFolder] = useState<VocabFolder | null>(null);
@@ -1092,12 +1103,14 @@ export default function VocabularyPage() {
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
   const [reviewWords, setReviewWords] = useState<(UserVocabWord | VocabWord)[]>([]);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const [showAllMyWords, setShowAllMyWords] = useState(false);
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
   const { data: setWords = [] } = useVocabWords(selectedSetId || undefined);
   const { data: folders = [] } = useVocabFolders();
   const { data: folderLinks = [] } = useVocabFolderLinks();
+  const { data: stories = [], isLoading: storiesLoading } = useAiStories({ examType: "all" });
   const deleteWord = useDeleteVocabWord();
   const toggleLearned = useToggleLearnedWord();
   const saveWord = useSaveVocabWord();
@@ -1343,136 +1356,334 @@ export default function VocabularyPage() {
     );
   }
 
-  return (
-    <SidebarLayout>
-      <div className="relative min-h-screen overflow-hidden">
-        {/* Ambient glow */}
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-emerald-500/10 blur-3xl" />
-          <div className="absolute -top-20 right-1/4 h-[400px] w-[400px] rounded-full bg-teal-500/10 blur-3xl" />
-        </div>
+  /* ---------- Sub-views (kept inside Main so we don't reshape its API) ---------- */
 
-        <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
-          {/* Hero */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mb-6"
-          >
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-2">
-              Lug'at
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-xl">
-              SAT/IELTS uchun so'z boyligingizni kontekst, talaffuz va kartochkalar bilan oshiring.
-            </p>
-          </motion.div>
-
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"
-          >
-            <StatTile icon={BookMarked} tone="emerald" value={totalCount} label="Jami so'zlar" />
-            <StatTile icon={CheckCircle2} tone="teal" value={learnedCount} label="O'rganilgan" />
-            <StatTile icon={Target} tone="amber" value={notLearnedWords.length} label="Takrorlash kerak" />
-            <StatTile icon={Zap} tone="violet" value={`${masteryPct}%`} label="Mahorat" />
-          </motion.div>
-
-          {/* Tabs + Add button */}
-          <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60">
-              <TabPill active={tab === "my-words"} onClick={() => setTab("my-words")} count={userWords.length}>
-                Mening so'zlarim
-              </TabPill>
-              <TabPill active={tab === "word-sets"} onClick={() => setTab("word-sets")} count={vocabSets.length}>
-                To'plamlar
-              </TabPill>
-              <TabPill active={tab === "flashcards"} onClick={() => setTab("flashcards")}>
-                Kartochkalar
-              </TabPill>
+  // SET DETAIL — when a Toplam is opened
+  if (selectedSetId) {
+    const setMeta = vocabSets.find((s) => s.id === selectedSetId);
+    return (
+      <SidebarLayout>
+        <div className="relative min-h-screen">
+          <div className="pointer-events-none absolute inset-0 -z-10">
+            <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-emerald-500/10 blur-3xl" />
+          </div>
+          <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
+            <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+              <Button
+                variant="ghost"
+                onClick={() => setSelectedSetId(null)}
+                className="h-9 px-3 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/60"
+              >
+                ← Lug'at
+              </Button>
+              <Button
+                onClick={() => startReview(setWords)}
+                disabled={setWords.length === 0}
+                className="h-11 px-5 rounded-full bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+              >
+                <Play className="h-4 w-4 mr-2 fill-white" /> Mashqni boshlash
+              </Button>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setCreateFolderOpen(true)}
-                variant="outline"
-                className="h-10 px-3 rounded-xl border-border/60 bg-card/60 hover:bg-accent/60 text-foreground font-semibold"
-              >
-                <FolderPlus className="h-4 w-4 mr-1.5 text-emerald-500" /> Jild yaratish
-              </Button>
-              <Button
-                onClick={() => setAddModalOpen(true)}
-                className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
-              >
-                <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
-              </Button>
+            {setMeta && (
+              <div className="mb-6">
+                <div className="inline-flex items-center gap-1.5 mb-2">
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-[10px] font-semibold uppercase tracking-wider text-emerald-500">
+                    {setMeta.exam_type}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {setMeta.word_count} so'z
+                  </span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground">
+                  {setMeta.name}
+                </h1>
+                {setMeta.description && (
+                  <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">{setMeta.description}</p>
+                )}
+              </div>
+            )}
+
+            <div className="grid gap-3 md:grid-cols-2">
+              {setWords.map((w) => {
+                const userId = userWordIdByWord.get(w.word.toLowerCase());
+                return (
+                  <WordCard
+                    key={w.id}
+                    word={w}
+                    isUserWord={!!userId}
+                    folders={folders}
+                    folderIdsForWord={userId ? folderIdsByWordId.get(userId) ?? new Set() : new Set()}
+                    onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                    onCreateFolder={() => setCreateFolderOpen(true)}
+                  />
+                );
+              })}
             </div>
           </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
 
-          {/* Folder bar — visible on My Words tab only */}
-          {tab === "my-words" && folders.length > 0 && (
-            <div className="mb-4">
-              <FolderBar
-                folders={folders}
-                countsByFolder={countsByFolder}
-                totalCount={userWords.length}
-                activeFolderId={activeFolderId}
-                onSelect={setActiveFolderId}
-                onRename={handleRenameFolder}
-                onDelete={handleDeleteFolder}
-              />
+  // MAIN DASHBOARD
+  // Smart "continue learning" priority: not-learned > all
+  const primaryReviewWords = notLearnedWords.length > 0 ? notLearnedWords : userWords;
+  const hasAnyWords = userWords.length > 0;
+  const visibleMyWords = showAllMyWords ? filteredUserWords : filteredUserWords.slice(0, 6);
+
+  return (
+    <SidebarLayout>
+      <div className="relative min-h-screen">
+        {/* Ambient wash — single quiet emerald glow, Apple restraint */}
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute -top-32 left-1/3 h-[520px] w-[520px] rounded-full bg-emerald-500/8 blur-3xl" />
+        </div>
+
+        <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12 space-y-10 md:space-y-12">
+          {/* ===== HERO ===== */}
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="pt-2"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
+                Lug'at
+              </span>
+              <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
+              <span className="text-[10.5px] font-medium text-muted-foreground">
+                So'z o'rganish
+              </span>
             </div>
+            <h1 className="text-[2rem] sm:text-5xl font-semibold tracking-[-0.04em] leading-[1.05] text-foreground max-w-3xl">
+              Bir kunda{" "}
+              <span className="bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
+                10 ta yangi so'z
+              </span>
+              .
+            </h1>
+            <p className="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl">
+              Kartochkalar bilan mashq qiling, hikoyalardan kontekstda o'rganing va
+              o'z to'plamlaringizni tuzing — hammasi bir joyda.
+            </p>
+
+            {/* Primary CTA card — the "high ROI" entry point */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="mt-7 grid gap-4 lg:grid-cols-[1.4fr_1fr]"
+            >
+              {/* Big "Continue learning" card */}
+              <button
+                onClick={() => hasAnyWords ? startReview(primaryReviewWords) : setAddModalOpen(true)}
+                className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-7 sm:p-8 text-left shadow-[0_20px_60px_-20px_hsl(160_84%_39%/0.55)] hover:shadow-[0_30px_80px_-20px_hsl(160_84%_39%/0.65)] transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-white/15 blur-3xl" />
+                <div className="absolute top-6 right-6 h-12 w-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                  <Play className="h-5 w-5 fill-white" />
+                </div>
+                <div className="relative">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80 mb-2">
+                    {hasAnyWords ? "Davom ettirish" : "Boshlash"}
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] mb-1.5">
+                    {hasAnyWords ? "Hoziroq mashq qilish" : "Birinchi so'zni qo'shing"}
+                  </div>
+                  <p className="text-sm sm:text-[15px] text-white/85 max-w-md">
+                    {hasAnyWords
+                      ? `${primaryReviewWords.length} ta so'z kartochkalarda — bir bosishda boshlanadi.`
+                      : "Inglizcha so'z yozing — biz tarjima, ta'rif va talaffuzni topib beramiz."}
+                  </p>
+                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold">
+                    {hasAnyWords ? "Kartochkalarni ochish" : "So'z qo'shish"}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </div>
+              </button>
+
+              {/* Stats column */}
+              <div className="grid grid-cols-2 gap-3">
+                <StatTile icon={BookMarked} tone="emerald" value={totalCount} label="Jami so'zlar" />
+                <StatTile icon={CheckCircle2} tone="teal" value={learnedCount} label="O'rganilgan" />
+                <StatTile icon={Target} tone="amber" value={notLearnedWords.length} label="Takror kerak" />
+                <StatTile icon={Zap} tone="violet" value={`${masteryPct}%`} label="Mahorat" />
+              </div>
+            </motion.div>
+          </motion.section>
+
+          {/* ===== TOPLAMLAR (high-ROI, prominent) ===== */}
+          {vocabSets.length > 0 && (
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+            >
+              <SectionHeader
+                eyebrow="Tayyor to'plamlar"
+                title="Imtihonga maxsus"
+                desc="SAT va IELTS uchun tanlangan so'zlar — kartochkalarda mashq qiling"
+              />
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {vocabSets.map((s, i) => {
+                  const tone = TONES[i % TONES.length];
+                  return (
+                    <motion.button
+                      key={s.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={() => setSelectedSetId(s.id)}
+                      className="group relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-emerald-500/40 hover:shadow-[0_20px_50px_-25px_hsl(var(--foreground)/0.25)] p-5 text-left overflow-hidden transition-all duration-300 hover:-translate-y-1"
+                    >
+                      <div className={`absolute -top-12 -right-12 h-32 w-32 rounded-full ${tone.bg} blur-2xl opacity-50 group-hover:opacity-100 transition-opacity`} />
+                      <div className="relative flex items-start justify-between mb-4">
+                        <div className={`h-11 w-11 rounded-2xl ${tone.bg} ring-1 ring-inset ${tone.ring} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                          <BookMarked className={`h-5 w-5 ${tone.icon}`} strokeWidth={2.2} />
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-full ${tone.bg} text-[10px] font-bold uppercase tracking-wider ${tone.icon}`}>
+                          {s.exam_type}
+                        </span>
+                      </div>
+                      <h3 className="relative text-[17px] font-semibold tracking-tight text-foreground mb-1.5">{s.name}</h3>
+                      {s.description && (
+                        <p className="relative text-[13px] text-muted-foreground leading-relaxed line-clamp-2 mb-4">
+                          {s.description}
+                        </p>
+                      )}
+                      <div className="relative flex items-center justify-between pt-3 border-t border-border/40">
+                        <span className="text-xs text-muted-foreground">
+                          <span className="font-bold text-foreground tabular-nums">{s.word_count}</span> ta so'z
+                        </span>
+                        <span className={`text-[13px] font-semibold ${tone.icon} flex items-center gap-1 transition-transform group-hover:translate-x-0.5`}>
+                          Boshlash <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.section>
           )}
 
-          {/* MY WORDS */}
-          {tab === "my-words" && (
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="So'z, ta'rif yoki tarjima bo'yicha qidiring..."
-                  className="h-11 pl-11 rounded-2xl bg-card/60 backdrop-blur-xl border-border/60 focus-visible:ring-emerald-500/30"
+          {/* ===== HIKOYALAR (was Eksperimentlar — now integrated) ===== */}
+          {(storiesLoading || stories.length > 0) && (
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
+              <SectionHeader
+                eyebrow="Hikoyalar"
+                title="Kontekstda o'rganing"
+                desc="So'zlar tagiga chiziq tortilgan — ustiga bosing va ta'rifni, talaffuzni, tarjimani ko'ring"
+              />
+
+              {storiesLoading ? (
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="h-64 rounded-3xl bg-muted/40 animate-pulse" />
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {stories.slice(0, 6).map((story, i) => (
+                    <StoryCardMini key={story.id} story={story} index={i} />
+                  ))}
+                </div>
+              )}
+            </motion.section>
+          )}
+
+          {/* ===== MENING SO'ZLARIM ===== */}
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+          >
+            <div className="flex items-end justify-between gap-3 mb-5 flex-wrap">
+              <div>
+                <SectionHeader
+                  eyebrow="Mening so'zlarim"
+                  title="Shaxsiy lug'atingiz"
+                  desc="Saqlagan so'zlar, jildlar va o'rganish holati"
                 />
               </div>
-
-              {userWordsLoading ? (
-                <div className="flex items-center justify-center py-16">
-                  <Loader2 className="h-6 w-6 animate-spin text-emerald-500" />
-                </div>
-              ) : filteredUserWords.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-16 text-center"
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  onClick={() => setCreateFolderOpen(true)}
+                  variant="outline"
+                  className="h-10 px-3.5 rounded-full border-border/60 bg-card/60 hover:bg-accent/60 text-foreground font-medium"
                 >
-                  <div className="h-16 w-16 mx-auto mb-5 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
-                    <BookOpen className="h-7 w-7 text-emerald-500" strokeWidth={2} />
-                  </div>
-                  <h2 className="text-lg font-bold text-foreground mb-1.5">
-                    {searchQuery ? "Hech narsa topilmadi" : "Hali so'z qo'shilmagan"}
-                  </h2>
-                  <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-5">
-                    {searchQuery
-                      ? "Boshqa so'z bilan urinib ko'ring"
-                      : "Birinchi so'zingizni qo'shing yoki SAT testlarida so'zlarni belgilab saqlang"}
-                  </p>
-                  {!searchQuery && (
-                    <Button
-                      onClick={() => setAddModalOpen(true)}
-                      className="h-10 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
-                    >
-                      <Plus className="h-4 w-4 mr-1.5" /> Birinchi so'z
-                    </Button>
-                  )}
-                </motion.div>
-              ) : (
+                  <FolderPlus className="h-4 w-4 mr-1.5 text-emerald-500" /> Jild
+                </Button>
+                <Button
+                  onClick={() => setAddModalOpen(true)}
+                  className="h-10 px-4 rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold shadow-sm"
+                >
+                  <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
+                </Button>
+              </div>
+            </div>
+
+            {/* Folder bar */}
+            {folders.length > 0 && (
+              <div className="mb-4">
+                <FolderBar
+                  folders={folders}
+                  countsByFolder={countsByFolder}
+                  totalCount={userWords.length}
+                  activeFolderId={activeFolderId}
+                  onSelect={setActiveFolderId}
+                  onRename={handleRenameFolder}
+                  onDelete={handleDeleteFolder}
+                />
+              </div>
+            )}
+
+            {/* Search */}
+            <div className="relative mb-4">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="So'z, ta'rif yoki tarjima bo'yicha qidiring..."
+                className="h-11 pl-11 rounded-2xl bg-card/60 backdrop-blur-xl border-border/60 focus-visible:ring-emerald-500/30"
+              />
+            </div>
+
+            {userWordsLoading ? (
+              <div className="flex items-center justify-center py-16">
+                <Loader2 className="h-6 w-6 animate-spin text-emerald-500" />
+              </div>
+            ) : filteredUserWords.length === 0 ? (
+              <div className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-14 text-center">
+                <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+                  <BookOpen className="h-6 w-6 text-emerald-500" strokeWidth={2} />
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-1.5">
+                  {searchQuery ? "Hech narsa topilmadi" : "Hali so'z qo'shilmagan"}
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-5">
+                  {searchQuery
+                    ? "Boshqa so'z bilan urinib ko'ring"
+                    : "Yuqoridagi to'plamlardan birini oching yoki o'z so'zingizni qo'shing"}
+                </p>
+                {!searchQuery && (
+                  <Button
+                    onClick={() => setAddModalOpen(true)}
+                    className="h-10 px-5 rounded-full bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+                  >
+                    <Plus className="h-4 w-4 mr-1.5" /> Birinchi so'z
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <>
                 <div className="grid gap-3 md:grid-cols-2">
-                  {filteredUserWords.map((w) => (
+                  {visibleMyWords.map((w) => (
                     <WordCard
                       key={w.id}
                       word={w}
@@ -1486,197 +1697,53 @@ export default function VocabularyPage() {
                     />
                   ))}
                 </div>
-              )}
-            </div>
-          )}
-
-          {/* WORD SETS */}
-          {tab === "word-sets" && (
-            <div className="space-y-4">
-              {!selectedSetId ? (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {vocabSets.map((s, i) => {
-                    const tones = TONES;
-                    const tone = tones[i % tones.length];
-                    return (
-                      <motion.button
-                        key={s.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.04 }}
-                        onClick={() => setSelectedSetId(s.id)}
-                        className="group relative rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-border hover:shadow-lg p-5 text-left overflow-hidden transition-all"
-                      >
-                        <div className={`absolute -top-12 -right-12 h-32 w-32 rounded-full ${tone.bg} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity`} />
-                        <div className="relative flex items-start justify-between mb-3">
-                          <div className={`h-10 w-10 rounded-xl ${tone.bg} ring-1 ring-inset ${tone.ring} flex items-center justify-center`}>
-                            <BookMarked className={`h-4 w-4 ${tone.icon}`} strokeWidth={2.2} />
-                          </div>
-                          <span className={`px-2 py-0.5 rounded-full ${tone.bg} text-[10px] font-semibold uppercase tracking-wider ${tone.icon}`}>
-                            {s.exam_type}
-                          </span>
-                        </div>
-                        <h3 className="text-base font-semibold text-foreground mb-1">{s.name}</h3>
-                        {s.description && (
-                          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
-                            {s.description}
-                          </p>
-                        )}
-                        <div className="flex items-center justify-between pt-3 border-t border-border/40">
-                          <span className="text-xs text-muted-foreground">
-                            <span className="font-bold text-foreground tabular-nums">{s.word_count}</span> ta so'z
-                          </span>
-                          <span className={`text-xs font-semibold ${tone.icon} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
-                            Ochish <ArrowRight className="h-3 w-3" />
-                          </span>
-                        </div>
-                      </motion.button>
-                    );
-                  })}
-
-                  {vocabSets.length === 0 && (
-                    <div className="col-span-full rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-16 text-center">
-                      <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
-                        <GraduationCap className="h-6 w-6 text-emerald-500" />
-                      </div>
-                      <p className="font-semibold text-foreground">So'z to'plamlari tez orada qo'shiladi</p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                {filteredUserWords.length > 6 && (
+                  <div className="mt-5 flex justify-center">
                     <Button
-                      variant="ghost"
-                      onClick={() => setSelectedSetId(null)}
-                      className="h-9 px-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                      onClick={() => setShowAllMyWords((v) => !v)}
+                      variant="outline"
+                      className="h-10 px-5 rounded-full border-border/60 bg-card/60 hover:bg-accent/60 font-medium"
                     >
-                      ← Orqaga
-                    </Button>
-                    <Button
-                      onClick={() => startReview(setWords)}
-                      disabled={setWords.length === 0}
-                      className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
-                    >
-                      <Sparkles className="h-4 w-4 mr-1.5" /> Kartochkalarda mashq
+                      {showAllMyWords ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${filteredUserWords.length})`}
+                      <ChevronRight className={cn("h-4 w-4 ml-1.5 transition-transform", showAllMyWords && "rotate-90")} />
                     </Button>
                   </div>
+                )}
+              </>
+            )}
+          </motion.section>
 
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {setWords.map((w) => {
-                      // Resolve user-saved counterpart for the folder chips & toggle state.
-                      const userId = userWordIdByWord.get(w.word.toLowerCase());
-                      return (
-                        <WordCard
-                          key={w.id}
-                          word={w}
-                          isUserWord={!!userId}
-                          folders={folders}
-                          folderIdsForWord={
-                            userId ? folderIdsByWordId.get(userId) ?? new Set() : new Set()
-                          }
-                          onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
-                          onCreateFolder={() => setCreateFolderOpen(true)}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* FLASHCARDS */}
-          {tab === "flashcards" && (
-            <div className="space-y-6">
-              {/* General review CTAs */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <FlashcardCTA
-                  tone="emerald"
-                  icon={RotateCcw}
-                  title="O'rganilmaganlarni takrorlash"
-                  desc="Hali bilmagan so'zlaringizni mashq qiling"
-                  count={notLearnedWords.length}
-                  onClick={() => startReview(notLearnedWords)}
-                  disabled={notLearnedWords.length === 0}
-                  primary
-                />
-                <FlashcardCTA
-                  tone="violet"
-                  icon={Star}
-                  title="Barcha so'zlarni takrorlash"
-                  desc="Lug'atingizdagi barcha so'zlardan random tanlov"
-                  count={userWords.length}
-                  onClick={() => startReview(userWords)}
-                  disabled={userWords.length === 0}
-                />
+          {/* ===== Per-folder mashq (compact) ===== */}
+          {folders.length > 0 && hasAnyWords && (
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+            >
+              <SectionHeader
+                eyebrow="Jildlar bo'yicha mashq"
+                title="Maqsadli takrorlash"
+                desc="Har bir jildni alohida kartochkalarda mashq qiling"
+              />
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {folders.map((f, i) => {
+                  const tone = TONES[i % TONES.length];
+                  const folderWords = wordsByFolderId.get(f.id) ?? [];
+                  return (
+                    <FlashcardCTA
+                      key={f.id}
+                      tone={tone.key}
+                      icon={Folder}
+                      title={f.name}
+                      desc={folderWords.length === 0 ? "Bu jildda hali so'z yo'q" : "Random tartibda mashq"}
+                      count={folderWords.length}
+                      onClick={() => startReview(folderWords)}
+                      disabled={folderWords.length === 0}
+                    />
+                  );
+                })}
               </div>
-
-              {/* Per-folder review CTAs — only render when the user has folders */}
-              {folders.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <FolderOpen className="h-4 w-4 text-emerald-500" />
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                      Jildlar bo'yicha mashq
-                    </h2>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {folders.map((f, i) => {
-                      const tone = TONES[i % TONES.length];
-                      const folderWords = wordsByFolderId.get(f.id) ?? [];
-                      return (
-                        <FlashcardCTA
-                          key={f.id}
-                          tone={tone.key}
-                          icon={Folder}
-                          title={f.name}
-                          desc={
-                            folderWords.length === 0
-                              ? "Bu jildda hali so'z yo'q"
-                              : "Shu jilddagi so'zlardan random tanlov"
-                          }
-                          count={folderWords.length}
-                          onClick={() => startReview(folderWords)}
-                          disabled={folderWords.length === 0}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* To'plam-based review CTAs */}
-              {vocabSets.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <BookMarked className="h-4 w-4 text-emerald-500" />
-                    <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                      To'plamlar
-                    </h2>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {vocabSets.map((s, i) => {
-                      const tone = TONES[(i + 2) % TONES.length];
-                      return (
-                        <FlashcardCTA
-                          key={s.id}
-                          tone={tone.key}
-                          icon={BookMarked}
-                          title={s.name}
-                          desc={`${s.exam_type} • To'plam`}
-                          count={s.word_count}
-                          onClick={() => {
-                            setSelectedSetId(s.id);
-                            setTab("word-sets");
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
+            </motion.section>
           )}
         </div>
       </div>
@@ -1713,11 +1780,7 @@ export default function VocabularyPage() {
               className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
             />
             <div className="flex items-center justify-end gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => setRenameFolder(null)}
-                className="h-10 px-4 rounded-xl"
-              >
+              <Button variant="ghost" onClick={() => setRenameFolder(null)} className="h-10 px-4 rounded-xl">
                 Bekor qilish
               </Button>
               <Button
@@ -1738,13 +1801,8 @@ export default function VocabularyPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Custom delete-folder confirmation — explains exactly what's
-          removed (only the folder + its links) and what's kept (the
-          words themselves remain in "Mening so'zlarim"). */}
-      <AlertDialog
-        open={!!deleteFolder}
-        onOpenChange={(v) => !v && setDeleteFolder(null)}
-      >
+      {/* Delete folder confirmation */}
+      <AlertDialog open={!!deleteFolder} onOpenChange={(v) => !v && setDeleteFolder(null)}>
         <AlertDialogContent className="rounded-3xl border-border/60 bg-background/95 backdrop-blur-2xl">
           <AlertDialogHeader>
             <div className="h-11 w-11 rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 flex items-center justify-center mb-2">
@@ -1761,15 +1819,14 @@ export default function VocabularyPage() {
                     <X className="h-3.5 w-3.5 mt-0.5 text-rose-500 shrink-0" />
                     <span>
                       <span className="font-semibold text-foreground">Jild</span> ro'yxatdan o'chiriladi
-                      {deleteFolder &&
-                        (countsByFolder.get(deleteFolder.id) ?? 0) > 0 && (
-                          <>
-                            {" "}
-                            <span className="font-semibold text-foreground">
-                              ({countsByFolder.get(deleteFolder.id)} ta so'z bilan bog'langan)
-                            </span>
-                          </>
-                        )}
+                      {deleteFolder && (countsByFolder.get(deleteFolder.id) ?? 0) > 0 && (
+                        <>
+                          {" "}
+                          <span className="font-semibold text-foreground">
+                            ({countsByFolder.get(deleteFolder.id)} ta so'z bilan bog'langan)
+                          </span>
+                        </>
+                      )}
                       .
                     </span>
                   </li>
@@ -1781,14 +1838,8 @@ export default function VocabularyPage() {
                       da saqlanib qoladi — faqat jildga bog'lanish uziladi.
                     </span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
-                    <span>O'rganilgan/o'qilgan holatingiz va kartochkalardagi tarix saqlanadi.</span>
-                  </li>
                 </ul>
-                <p className="text-[11px] text-muted-foreground/80 pt-1">
-                  Bu amalni qaytarib bo'lmaydi.
-                </p>
+                <p className="text-[11px] text-muted-foreground/80 pt-1">Bu amalni qaytarib bo'lmaydi.</p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -1800,13 +1851,9 @@ export default function VocabularyPage() {
               className="rounded-xl bg-rose-500 hover:bg-rose-500/90 text-white"
             >
               {deleteFolderMut.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> O'chirilmoqda
-                </>
+                <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> O'chirilmoqda</>
               ) : (
-                <>
-                  <Trash2 className="h-4 w-4 mr-2" /> O'chirish
-                </>
+                <><Trash2 className="h-4 w-4 mr-2" /> O'chirish</>
               )}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -1815,6 +1862,78 @@ export default function VocabularyPage() {
     </SidebarLayout>
   );
 }
+
+/* ===================== Section Header ===================== */
+function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: string; desc?: string }) {
+  return (
+    <div>
+      <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400 mb-1.5">
+        {eyebrow}
+      </div>
+      <h2 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-foreground leading-tight">
+        {title}
+      </h2>
+      {desc && <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">{desc}</p>}
+    </div>
+  );
+}
+
+/* ===================== Story Card (compact, integrated into Lug'at) ===================== */
+function StoryCardMini({ story, index }: { story: AiStory; index: number }) {
+  const minutes = Math.max(1, Math.round(story.reading_time_seconds / 60));
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index * 0.06, 0.4), duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <Link to={`/learning/vocabulary/story/${story.id}`} className="group block">
+        <div className="overflow-hidden h-full rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-emerald-500/40">
+          <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+            {story.cover_image_url ? (
+              <img
+                src={story.cover_image_url}
+                alt={story.title}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                loading="lazy"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-sky-500/15 flex items-center justify-center">
+                <BookOpen className="h-10 w-10 text-foreground/30" />
+              </div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+            <div className="absolute top-3 left-3 flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-background/90 text-foreground backdrop-blur">
+                {story.exam_type === "sat" ? "SAT" : story.exam_type === "ielts" ? "IELTS" : "Umumiy"}
+              </span>
+            </div>
+          </div>
+          <div className="p-5 space-y-2.5">
+            <h3 className="text-[15px] sm:text-base font-semibold tracking-tight line-clamp-2 leading-snug text-foreground group-hover:text-emerald-500 transition-colors">
+              {story.title}
+            </h3>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                {minutes} daqiqa
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="h-3 w-3" />
+                {(story.glosses ?? []).length} so'z
+              </span>
+              <span className="ml-auto inline-flex items-center gap-1 text-foreground/70 group-hover:text-emerald-500 transition-colors">
+                O'qish
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </div>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
 
 /* ===================== Helpers ===================== */
 const TONES = [

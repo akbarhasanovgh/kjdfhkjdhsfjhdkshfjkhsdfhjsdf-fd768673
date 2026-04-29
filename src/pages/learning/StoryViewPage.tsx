@@ -28,9 +28,9 @@ export default function StoryViewPage() {
     <SidebarLayout>
       <div className="max-w-3xl mx-auto px-4 pt-4 sm:pt-6">
         <Button asChild variant="ghost" size="sm" className="rounded-full -ml-2">
-          <Link to="/learning/experiments" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+          <Link to="/learning/vocabulary" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" />
-            Eksperimentlar
+            Lug'at
           </Link>
         </Button>
       </div>
@@ -52,7 +52,7 @@ export default function StoryViewPage() {
             Bu hikoya o'chirilgan yoki nashr qilinmagan bo'lishi mumkin.
           </p>
           <Button asChild className="rounded-full">
-            <Link to="/learning/experiments">Eksperimentlarga qaytish</Link>
+            <Link to="/learning/vocabulary">Lug'atga qaytish</Link>
           </Button>
         </div>
       ) : (

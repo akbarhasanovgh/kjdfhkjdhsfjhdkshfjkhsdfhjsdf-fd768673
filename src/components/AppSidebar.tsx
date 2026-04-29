@@ -15,7 +15,6 @@ import {
   Flame,
   Home,
   ArrowUpRight,
-  FlaskConical,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -90,7 +89,6 @@ export function AppSidebar() {
     { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
     { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
-    { title: "Eksperimentlar",                 url: "/learning/experiments", icon: FlaskConical, tone: "purple" },
   ];
 
   const prepareItems: NavItem[] = [
