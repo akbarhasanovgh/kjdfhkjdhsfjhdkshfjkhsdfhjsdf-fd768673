@@ -36,6 +36,7 @@ const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
 const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 const VocabularyPage = lazy(() => import("./pages/learning/VocabularyPage"));
+const StoriesPage = lazy(() => import("./pages/learning/StoriesPage"));
 const StoryViewPage = lazy(() => import("./pages/learning/StoryViewPage"));
 const BooksPage = lazy(() => import("./pages/learning/BooksPage"));
 const BookReaderPage = lazy(() => import("./pages/learning/BookReaderPage"));
@@ -185,10 +186,12 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/vocabulary" element={<ProtectedRoute><SuspenseWrapper><VocabularyPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/stories" element={<ProtectedRoute><SuspenseWrapper><StoriesPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/vocabulary/story/:id" element={<ProtectedRoute><SuspenseWrapper><StoryViewPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/stories/:id" element={<ProtectedRoute><SuspenseWrapper><StoryViewPage /></SuspenseWrapper></ProtectedRoute>} />
       {/* Legacy /learning/experiments → merged into Lug'at (vocabulary) */}
-      <Route path="/learning/experiments" element={<Navigate to="/learning/vocabulary" replace />} />
-      <Route path="/learning/experiments/story/:id" element={<Navigate to="/learning/vocabulary" replace />} />
+      <Route path="/learning/experiments" element={<Navigate to="/learning/stories" replace />} />
+      <Route path="/learning/experiments/story/:id" element={<Navigate to="/learning/stories" replace />} />
       <Route path="/learning/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
       <Route path="/learning/books/:id" element={<ProtectedRoute><SuspenseWrapper><BookReaderPage /></SuspenseWrapper></ProtectedRoute>} />
       
