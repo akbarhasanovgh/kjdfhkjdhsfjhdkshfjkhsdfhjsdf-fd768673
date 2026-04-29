@@ -1491,7 +1491,6 @@ export default function VocabularyPage() {
 
   // Find SAT and IELTS sets explicitly so the hero cards have correct labels.
   const satSet = vocabSets.find((s) => s.exam_type === "SAT");
-  const ielts­Set = undefined; // suppressed naming
   const ieltsSet = vocabSets.find((s) => s.exam_type === "IELTS");
   const otherSets = vocabSets.filter(
     (s) => s.exam_type !== "SAT" && s.exam_type !== "IELTS"
