@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -16,6 +16,7 @@ import {
   Loader2,
   BookMarked,
   GraduationCap,
+  Languages,
   Sparkles,
   ArrowRight,
   X,
@@ -30,8 +31,12 @@ import {
   Play,
   Clock,
   ChevronRight,
+  Infinity as InfinityIcon,
 } from "lucide-react";
-import { useAiStories, type AiStory } from "@/hooks/useAiStories";
+import {
+  useSetWordProgress,
+  useUpsertSetWordProgress,
+} from "@/hooks/useVocabSetProgress";
 import { useSEO } from "@/hooks/useSEO";
 import {
   useUserVocabWords,
