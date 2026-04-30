@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useBoardStore } from "@/stores/boardStore";
 import { Button } from "@/components/ui/button";
-import SpeakingSimulator from "@/components/learning/SpeakingSimulator";
 
 type TabMode = "practice" | "learn";
 
@@ -205,13 +204,6 @@ function PracticeContent({
   return (
     <motion.div key={section.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
       <SectionHeader icon={Icon} title={section.title} description={section.description} />
-
-      {/* Speaking section: AI Simulator instead of test list */}
-      {section.key === "speaking" && (
-        <div className="mb-5">
-          <SpeakingSimulator />
-        </div>
-      )}
 
       {/* Stats */}
       {attempts && attempts.length > 0 && (
