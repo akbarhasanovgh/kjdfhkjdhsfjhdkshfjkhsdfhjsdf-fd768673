@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { useDiscoverFeed, type DiscoverItem } from "@/hooks/useDiscoverFeed";
+import { useDiscoverFeed, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
 import { WordPopover } from "@/components/experiments/WordPopover";
 import { WordSavePopup } from "@/components/learning/WordSavePopup";
 import type { StoryGloss } from "@/hooks/useAiStories";
@@ -124,15 +124,73 @@ function FeedCard({ item, onOpen }: { item: DiscoverItem; onOpen: () => void }) 
   );
 }
 
-// ─── Reader (full content sheet) ────────────────────────────────────────────
+// ─── Reader (Medium-style article: structured sections + inline images) ────
+function ArticleSection({
+  section,
+  glosses,
+}: {
+  section: DiscoverSection;
+  glosses: StoryGloss[];
+}) {
+  if (section.type === "heading") {
+    if (section.level === 2) {
+      return (
+        <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight mt-8 mb-2">
+          {section.text}
+        </h2>
+      );
+    }
+    return (
+      <h3 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] leading-tight mt-6 mb-1.5">
+        {section.text}
+      </h3>
+    );
+  }
+  if (section.type === "image") {
+    return (
+      <figure className="my-6 -mx-2 sm:mx-0">
+        <img
+          src={section.src}
+          alt={section.caption}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-auto rounded-2xl bg-muted object-cover max-h-[70vh]"
+        />
+        {section.caption && (
+          <figcaption className="text-[12.5px] text-muted-foreground italic text-center mt-2 px-3">
+            {section.caption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+  // paragraph
+  return (
+    <p className="text-[17px] sm:text-[18px] leading-[1.75] tracking-[-0.003em] text-foreground/90 my-4 first:mt-0">
+      <GlossedText text={section.text} glosses={glosses} />
+    </p>
+  );
+}
+
 function ItemReader({ item, onClose }: { item: DiscoverItem; onClose: () => void }) {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const sections =
+    item.sections && item.sections.length > 0
+      ? item.sections
+      : ([{ type: "paragraph", text: item.body }] as DiscoverSection[]);
+
+  // Estimate read time from total paragraph words
+  const wordCount = sections.reduce(
+    (n, s) => (s.type === "paragraph" ? n + s.text.split(/\s+/).length : n),
+    0,
+  );
+  const readMin = Math.max(1, Math.round(wordCount / 220));
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-2xl p-0 overflow-y-auto bg-background"
+        className="w-full sm:max-w-3xl p-0 overflow-y-auto bg-background"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3 backdrop-blur-xl bg-background/85 border-b border-border/60">
           <div className="flex items-center gap-2 min-w-0">
@@ -140,7 +198,7 @@ function ItemReader({ item, onClose }: { item: DiscoverItem; onClose: () => void
               {item.source_label}
             </Badge>
             <span className="text-xs text-muted-foreground truncate">
-              {item.hashtags.slice(0, 2).join(" ")}
+              {readMin} min · {wordCount.toLocaleString()} so'z
             </span>
           </div>
           <Button variant="ghost" size="icon" className="rounded-full" onClick={onClose}>
@@ -153,43 +211,43 @@ function ItemReader({ item, onClose }: { item: DiscoverItem; onClose: () => void
             <img
               src={item.image}
               alt={item.title}
-              className="w-full h-auto max-h-[60vh] object-contain"
+              className="w-full h-auto max-h-[60vh] object-cover"
             />
           </div>
         )}
 
-        <article className="px-5 sm:px-7 py-6 space-y-5">
-          <header className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight">
+        <article className="px-5 sm:px-10 py-8 max-w-2xl mx-auto">
+          <header className="space-y-3 mb-6">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1]">
               {item.title}
             </h1>
             {item.summary && (
-              <p className="text-sm text-muted-foreground italic">{item.summary}</p>
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+                {item.summary}
+              </p>
             )}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {item.hashtags.map((t) => (
+                <Badge key={t} variant="secondary" className="rounded-full text-[11px] font-normal">
+                  {t}
+                </Badge>
+              ))}
+            </div>
           </header>
 
           <div
             ref={bodyRef}
-            className={cn(
-              "relative text-[16px] leading-[1.7] tracking-[-0.005em] text-foreground",
-              "selection:bg-primary/20",
-            )}
+            className="relative selection:bg-primary/20"
           >
-            <GlossedText text={item.body} glosses={item.glosses} />
-            {/* Free word-selection save */}
+            {sections.map((sec, i) => (
+              <ArticleSection key={i} section={sec} glosses={item.glosses} />
+            ))}
+            {/* Free word-selection save (works across all paragraphs) */}
             <WordSavePopup containerRef={bodyRef} source="discover" sourceContext={item.title} />
           </div>
 
-          <div className="flex flex-wrap gap-1.5 pt-2">
-            {item.hashtags.map((t) => (
-              <Badge key={t} variant="secondary" className="rounded-full text-[11px]">
-                {t}
-              </Badge>
-            ))}
-          </div>
-
-          <div className="rounded-2xl bg-muted/50 border border-border/50 p-4">
-            <p className="text-[12.5px] text-muted-foreground">
+          <div className="rounded-2xl bg-muted/50 border border-border/50 p-4 mt-10">
+            <p className="text-[12.5px] text-muted-foreground leading-relaxed">
               💡 <span className="font-semibold text-foreground">Maslahat:</span>{" "}
               Istalgan so'zni belgilang — Lug'atga saqlash tugmasi chiqadi. Tagi chizilgan so'zlar — siz uchun mos vocab so'zlari.
             </p>
