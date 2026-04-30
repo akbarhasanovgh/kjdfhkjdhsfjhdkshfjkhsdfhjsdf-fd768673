@@ -522,6 +522,53 @@ export type Database = {
         }
         Relationships: []
       }
+      cinema_videos: {
+        Row: {
+          cinema_id: string
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          order_index: number
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          youtube_video_id: string
+        }
+        Insert: {
+          cinema_id: string
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          order_index?: number
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          youtube_video_id: string
+        }
+        Update: {
+          cinema_id?: string
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          order_index?: number
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          youtube_video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cinema_videos_cinema_id_fkey"
+            columns: ["cinema_id"]
+            isOneToOne: false
+            referencedRelation: "cinema_clips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           created_at: string
@@ -1764,9 +1811,56 @@ export type Database = {
         }
         Relationships: []
       }
+      podcast_episodes: {
+        Row: {
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          order_index: number
+          podcast_id: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          youtube_video_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          order_index?: number
+          podcast_id: string
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          youtube_video_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          order_index?: number
+          podcast_id?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          youtube_video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podcast_episodes_podcast_id_fkey"
+            columns: ["podcast_id"]
+            isOneToOne: false
+            referencedRelation: "podcasts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       podcasts: {
         Row: {
-          audio_url: string
+          audio_url: string | null
           category: string | null
           created_at: string
           created_by: string | null
@@ -1781,7 +1875,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          audio_url: string
+          audio_url?: string | null
           category?: string | null
           created_at?: string
           created_by?: string | null
@@ -1796,7 +1890,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          audio_url?: string
+          audio_url?: string | null
           category?: string | null
           created_at?: string
           created_by?: string | null
