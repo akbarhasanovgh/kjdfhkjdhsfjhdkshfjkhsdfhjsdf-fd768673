@@ -4,7 +4,8 @@
 // button powered by the browser's free Web Speech API.
 
 import { memo, useCallback, useState } from "react";
-import { Volume2, BookmarkPlus, Check } from "lucide-react";
+import { Volume2, BookmarkPlus, Check, ImageIcon } from "lucide-react";
+import { useFlashcardImage } from "@/hooks/useFlashcardImage";
 import {
   HoverCard,
   HoverCardContent,
@@ -50,19 +51,33 @@ const PopoverBody = memo(function PopoverBody({
   isLearned: boolean;
   onMarkLearned: () => void;
 }) {
+  // Lazy: PopoverBody only mounts when the user opens the popover, so this
+  // call doesn't fire for every underlined word in the story.
+  const { url: fetchedImage, loading: imageLoading } = useFlashcardImage({
+    term: gloss.word,
+    definition: gloss.definition_en,
+    example: gloss.example,
+    vocabWordId: gloss.vocab_word_id ?? null,
+  });
+  const imageUrl = gloss.image_url || fetchedImage;
+
   return (
     <div className="space-y-3">
-      {gloss.image_url && (
+      {imageUrl ? (
         <div className="relative -mx-4 -mt-4 aspect-[16/9] overflow-hidden rounded-t-xl bg-muted">
           <img
-            src={gloss.image_url}
+            src={imageUrl}
             alt={gloss.word}
             className="w-full h-full object-cover"
             loading="lazy"
             decoding="async"
           />
         </div>
-      )}
+      ) : imageLoading ? (
+        <div className="relative -mx-4 -mt-4 aspect-[16/9] overflow-hidden rounded-t-xl bg-muted flex items-center justify-center">
+          <ImageIcon className="h-6 w-6 text-muted-foreground/40 animate-pulse" />
+        </div>
+      ) : null}
 
       <div className="space-y-1">
         <div className="flex items-baseline gap-2 flex-wrap">
