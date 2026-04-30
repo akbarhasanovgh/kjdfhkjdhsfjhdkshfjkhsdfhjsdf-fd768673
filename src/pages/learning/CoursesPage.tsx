@@ -51,7 +51,7 @@ interface Podcast {
   id: string;
   title: string;
   description: string | null;
-  audio_url: string;
+  audio_url: string | null;
   subtitle_text: string | null;
   category: string | null;
   thumbnail_url: string | null;
