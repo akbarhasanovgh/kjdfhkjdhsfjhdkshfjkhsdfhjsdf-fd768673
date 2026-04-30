@@ -92,6 +92,8 @@ export default function CoursesPage() {
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [selectedPodcastId, setSelectedPodcastId] = useState<string | null>(null);
+  const [selectedCinemaId, setSelectedCinemaId] = useState<string | null>(null);
 
   useSEO({
     title: "Video kurslar – bepul online ta'lim",
