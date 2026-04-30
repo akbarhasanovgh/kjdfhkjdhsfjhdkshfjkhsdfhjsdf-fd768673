@@ -15,7 +15,6 @@ import {
   Sparkles,
   Flame,
   Home,
-  BarChart3,
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
@@ -80,7 +79,6 @@ export function AppSidebar() {
   /* Group definitions — matches OnePrep's PRACTICE / PROGRESS / COLLEGE pattern */
   const mainItems: NavItem[] = [
     { title: "Uy", url: "/home", icon: Home, tone: "amber" as ToneKey },
-    { title: "Statistika",                     url: "/stats",     icon: BarChart3, tone: "green" as ToneKey },
     { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass, tone: "cyan" },
     { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,     tone: "purple" },
   ];

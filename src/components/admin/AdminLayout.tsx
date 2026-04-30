@@ -6,7 +6,8 @@ import {
   LayoutDashboard, Users, Building2, BookOpen, Lightbulb, 
   Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, CreditCard,
-  Languages, Library, Megaphone, MessageSquare, FlaskConical
+  Languages, Library, Megaphone, MessageSquare, FlaskConical,
+  Headphones, Film
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -29,6 +30,8 @@ const adminNavItems = [
   { title: "AI Stories", url: "/admin/stories", icon: FlaskConical },
   { title: "Memlar", url: "/admin/memes", icon: FlaskConical },
   { title: "Kitoblar (Books)", url: "/admin/books", icon: Book },
+  { title: "Podkastlar", url: "/admin/podcasts", icon: Headphones },
+  { title: "Kino", url: "/admin/cinema", icon: Film },
   { title: "Videos", url: "/admin/videos", icon: Video },
   { title: "Extracurriculars", url: "/admin/extracurriculars", icon: Lightbulb },
   { title: "Scholarships", url: "/admin/scholarships", icon: DollarSign },

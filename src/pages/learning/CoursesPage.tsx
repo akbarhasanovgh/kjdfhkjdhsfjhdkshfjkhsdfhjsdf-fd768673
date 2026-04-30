@@ -18,8 +18,12 @@ import {
   GraduationCap,
   PlayCircle,
   Users,
+  Headphones,
+  Film,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PodcastPlayer } from "@/components/learning/PodcastPlayer";
+import { CinemaPlayer } from "@/components/learning/CinemaPlayer";
 
 interface LearningCourse {
   id: string;
@@ -43,12 +47,40 @@ interface LearningVideo {
   order_index: number;
 }
 
+interface Podcast {
+  id: string;
+  title: string;
+  description: string | null;
+  audio_url: string;
+  subtitle_text: string | null;
+  category: string | null;
+  thumbnail_url: string | null;
+  duration: string | null;
+}
+
+interface CinemaClip {
+  id: string;
+  title: string;
+  description: string | null;
+  youtube_video_id: string;
+  subtitle_text: string | null;
+  category: string | null;
+  thumbnail_url: string | null;
+  duration: string | null;
+  level: string | null;
+}
+
+const PODCAST_KEY = "__podcast";
+const CINEMA_KEY = "__cinema";
+
 const categories = [
   { key: "all", label: "Barchasi" },
   { key: "IELTS Prep", label: "IELTS" },
   { key: "SAT Prep", label: "SAT" },
   { key: "AP Prep", label: "AP" },
   { key: "Math", label: "Matematika" },
+  { key: PODCAST_KEY, label: "Podkastlar", tone: "podcast" as const },
+  { key: CINEMA_KEY, label: "Kino", tone: "cinema" as const },
 ];
 
 export default function CoursesPage() {
@@ -60,6 +92,8 @@ export default function CoursesPage() {
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [selectedPodcastId, setSelectedPodcastId] = useState<string | null>(null);
+  const [selectedCinemaId, setSelectedCinemaId] = useState<string | null>(null);
 
   useSEO({
     title: "Video kurslar – bepul online ta'lim",
@@ -96,6 +130,39 @@ export default function CoursesPage() {
     },
     enabled: !!selectedCourse,
   });
+
+  const { data: podcasts } = useQuery({
+    queryKey: ["podcasts_published"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("podcasts")
+        .select("id,title,description,audio_url,subtitle_text,category,thumbnail_url,duration")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Podcast[];
+    },
+    enabled: activeCategory === PODCAST_KEY,
+  });
+
+  const { data: cinemaClips } = useQuery({
+    queryKey: ["cinema_clips_published"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cinema_clips")
+        .select("id,title,description,youtube_video_id,subtitle_text,category,thumbnail_url,duration,level")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as CinemaClip[];
+    },
+    enabled: activeCategory === CINEMA_KEY,
+  });
+
+  const selectedPodcast = podcasts?.find((p) => p.id === selectedPodcastId);
+  const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
 
   const handleOpenInDoska = (course: LearningCourse) => {
     const boardId = createBoard(course.title);
@@ -386,30 +453,55 @@ export default function CoursesPage() {
             >
               {categories.map((cat) => {
                 const isActive = activeCategory === cat.key;
-                const count = categoryCount(cat.key);
+                const count =
+                  cat.key === PODCAST_KEY
+                    ? podcasts?.length ?? 0
+                    : cat.key === CINEMA_KEY
+                    ? cinemaClips?.length ?? 0
+                    : categoryCount(cat.key);
+                const isPodcast = cat.key === PODCAST_KEY;
+                const isCinema = cat.key === CINEMA_KEY;
+                const Icon = isPodcast ? Headphones : isCinema ? Film : null;
                 return (
                   <button
                     key={cat.key}
-                    onClick={() => setActiveCategory(cat.key)}
+                    onClick={() => {
+                      setActiveCategory(cat.key);
+                      setSelectedPodcastId(null);
+                      setSelectedCinemaId(null);
+                    }}
                     className={cn(
                       "relative inline-flex items-center gap-2 h-9 px-4 rounded-full text-xs font-medium tracking-tight transition-colors",
                       isActive
-                        ? "text-background"
+                        ? isPodcast
+                          ? "text-white bg-violet-600 border border-violet-600"
+                          : isCinema
+                          ? "text-white bg-rose-600 border border-rose-600"
+                          : "text-background"
+                        : isPodcast
+                        ? "text-violet-700 dark:text-violet-300 bg-violet-500/10 hover:bg-violet-500/15 border border-violet-500/30"
+                        : isCinema
+                        ? "text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30"
                         : "text-foreground/70 hover:text-foreground bg-card/60 backdrop-blur-sm border border-border/50"
                     )}
                   >
-                    {isActive && (
+                    {isActive && !isPodcast && !isCinema && (
                       <motion.div
                         layoutId="coursesCatPill"
                         className="absolute inset-0 rounded-full bg-foreground"
                         transition={{ type: "spring", stiffness: 500, damping: 38 }}
                       />
                     )}
+                    {Icon && <Icon className="relative z-10 h-3.5 w-3.5" strokeWidth={2.4} />}
                     <span className="relative z-10">{cat.label}</span>
                     <span
                       className={cn(
                         "relative z-10 tabular-nums text-[10px] font-semibold",
-                        isActive ? "text-background/70" : "text-muted-foreground"
+                        isActive
+                          ? isPodcast || isCinema
+                            ? "text-white/80"
+                            : "text-background/70"
+                          : "text-muted-foreground"
                       )}
                     >
                       {count}
@@ -423,6 +515,142 @@ export default function CoursesPage() {
 
         {/* Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pb-14">
+          {/* PODCASTS */}
+          {activeCategory === PODCAST_KEY && (
+            <div className="space-y-6">
+              {selectedPodcast ? (
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setSelectedPodcastId(null)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
+                    Barcha podkastlar
+                  </button>
+                  <PodcastPlayer
+                    audioUrl={selectedPodcast.audio_url}
+                    title={selectedPodcast.title}
+                    description={selectedPodcast.description}
+                    subtitleText={selectedPodcast.subtitle_text}
+                  />
+                </div>
+              ) : !podcasts?.length ? (
+                <div className="text-center py-16 text-sm text-muted-foreground">
+                  Hozircha podkastlar yo'q. Tez orada qo'shiladi.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {podcasts.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setSelectedPodcastId(p.id)}
+                      className="group text-left rounded-3xl overflow-hidden bg-gradient-to-br from-violet-500/10 via-purple-500/5 to-fuchsia-500/10 backdrop-blur-sm border border-violet-500/20 hover:border-violet-500/40 hover:shadow-[0_16px_40px_-16px_hsl(270_70%_50%/0.3)] hover:-translate-y-1 transition-all duration-300"
+                    >
+                      <div className="relative aspect-video overflow-hidden bg-violet-500/10">
+                        {p.thumbnail_url ? (
+                          <img src={p.thumbnail_url} alt={p.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Headphones className="h-10 w-10 text-violet-500/60" strokeWidth={1.6} />
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-4 sm:p-5">
+                        {p.category && (
+                          <span className="text-[10px] font-semibold tracking-wider text-violet-700 dark:text-violet-300 uppercase">
+                            {p.category}
+                          </span>
+                        )}
+                        <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 line-clamp-2 leading-snug">
+                          {p.title}
+                        </h3>
+                        {p.duration && (
+                          <p className="text-[11px] text-muted-foreground mt-2 inline-flex items-center gap-1 font-medium">
+                            <Clock className="h-3 w-3" strokeWidth={2.4} />
+                            {p.duration}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* CINEMA */}
+          {activeCategory === CINEMA_KEY && (
+            <div className="space-y-6">
+              {selectedCinema ? (
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setSelectedCinemaId(null)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
+                    Barcha kinolar
+                  </button>
+                  <CinemaPlayer
+                    youtubeVideoId={selectedCinema.youtube_video_id}
+                    title={selectedCinema.title}
+                    description={selectedCinema.description}
+                    subtitleText={selectedCinema.subtitle_text}
+                  />
+                </div>
+              ) : !cinemaClips?.length ? (
+                <div className="text-center py-16 text-sm text-muted-foreground">
+                  Hozircha kino kliplari yo'q. Tez orada qo'shiladi.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {cinemaClips.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => setSelectedCinemaId(c.id)}
+                      className="group text-left rounded-3xl overflow-hidden bg-gradient-to-br from-rose-500/10 via-orange-500/5 to-amber-500/10 backdrop-blur-sm border border-rose-500/20 hover:border-rose-500/40 hover:shadow-[0_16px_40px_-16px_hsl(350_70%_50%/0.3)] hover:-translate-y-1 transition-all duration-300"
+                    >
+                      <div className="relative aspect-video overflow-hidden bg-rose-500/10">
+                        {c.thumbnail_url ? (
+                          <img src={c.thumbnail_url} alt={c.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        ) : (
+                          <img
+                            src={`https://img.youtube.com/vi/${c.youtube_video_id}/hqdefault.jpg`}
+                            alt={c.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/15 transition-colors duration-300 flex items-center justify-center">
+                          <div className="w-12 h-12 rounded-full bg-rose-500/95 flex items-center justify-center scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 shadow-[0_8px_24px_-4px_hsl(350_70%_50%/0.5)]">
+                            <Play className="h-5 w-5 text-white fill-current ml-0.5" />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="p-4 sm:p-5">
+                        {c.category && (
+                          <span className="text-[10px] font-semibold tracking-wider text-rose-700 dark:text-rose-300 uppercase">
+                            {c.category}
+                          </span>
+                        )}
+                        <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 line-clamp-2 leading-snug">
+                          {c.title}
+                        </h3>
+                        {c.duration && (
+                          <p className="text-[11px] text-muted-foreground mt-2 inline-flex items-center gap-1 font-medium">
+                            <Clock className="h-3 w-3" strokeWidth={2.4} />
+                            {c.duration}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* COURSES (default) */}
+          {activeCategory !== PODCAST_KEY && activeCategory !== CINEMA_KEY && <>
           {/* Featured card */}
           {featuredCourse && activeCategory === "all" && !searchQuery && (
             <motion.button
@@ -601,6 +829,7 @@ export default function CoursesPage() {
               </motion.div>
             </AnimatePresence>
           )}
+          </>}
         </div>
       </div>
     </SidebarLayout>

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 type TableName = "universities" | "courses" | "blog_posts" | "badges" | 
   "videos" | "notifications" | "extracurricular_categories" | "extracurricular_ideas" | 
   "majors" | "scholarships" | "learning_courses" | "learning_videos" | 
-  "mock_test_results" | "announcements";
+  "mock_test_results" | "announcements" | "podcasts" | "cinema_clips";
 
 // Generic admin CRUD hook factory
 export function useAdminCrud<T extends { id: string }>(tableName: TableName) {

@@ -474,6 +474,54 @@ export type Database = {
         }
         Relationships: []
       }
+      cinema_clips: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          duration: string | null
+          id: string
+          is_published: boolean
+          level: string | null
+          subtitle_text: string | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          youtube_video_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_published?: boolean
+          level?: string | null
+          subtitle_text?: string | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          youtube_video_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_published?: boolean
+          level?: string | null
+          subtitle_text?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          youtube_video_id?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           created_at: string
@@ -1712,6 +1760,54 @@ export type Database = {
           id?: string
           page?: string
           text_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      podcasts: {
+        Row: {
+          audio_url: string
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          duration: string | null
+          id: string
+          is_published: boolean
+          language: string | null
+          subtitle_text: string | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audio_url: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_published?: boolean
+          language?: string | null
+          subtitle_text?: string | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audio_url?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_published?: boolean
+          language?: string | null
+          subtitle_text?: string | null
+          thumbnail_url?: string | null
+          title?: string
           updated_at?: string
         }
         Relationships: []
