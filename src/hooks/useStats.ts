@@ -127,8 +127,8 @@ export function useStats() {
     queryKey: ["user-stats", user?.id],
     enabled: !!user,
     staleTime: 5 * 60_000,
-    queryFn: async () => {
-      if (!user) return EMPTY;
+    queryFn: async (): Promise<{ attempts: SATAttemptRow[]; vocabProgress: VocabProgressRow[]; mocks: MockResultRow[] }> => {
+      if (!user) return { attempts: [], vocabProgress: [], mocks: [] };
 
       // 365-day cut-off — anything older isn't shown on the heatmap or KPIs.
       const cutoff = new Date();
