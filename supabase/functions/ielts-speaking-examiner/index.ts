@@ -6,7 +6,10 @@
 //     -> { bandOverall, fluency, lexical, grammar, pronunciation, feedback, strengths[], improvements[] }
 //
 // Uses Lovable AI Gateway (free Gemini access). No external API key required.
-import { corsHeaders } from '@supabase/supabase-js/cors';
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+};
 
 const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
