@@ -34,6 +34,7 @@ import { useHabits, useHabitLogs, useToggleHabitLog, useCreateHabit } from "@/ho
 import { useProductivityLimits } from "@/hooks/useProductivityLimits";
 import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
+import { HomeStatsSummary } from "@/components/stats/HomeStatsSummary";
 import { cn } from "@/lib/utils";
 import {
   Target, Plus, X, Flame, Sparkles, ArrowUpRight, Loader2,
@@ -999,6 +1000,11 @@ export default function HomePage() {
               onPick={() => setPickerOpen(true)}
               onRemove={removeGoal}
             />
+          </section>
+
+          {/* Stats summary — links to /stats for the full deep-dive */}
+          <section className="mb-6">
+            <HomeStatsSummary />
           </section>
 
           {/* Countdown to next deadline */}
