@@ -97,6 +97,9 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 // Settings
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
+// Stats
+const StatsPage = lazy(() => import("./pages/StatsPage"));
+
 // Interactive pages
 const InteractivePage = lazy(() => import("./pages/InteractivePage"));
 
@@ -163,6 +166,7 @@ const AppRoutes = memo(function AppRoutes() {
       
       {/* Home (Uy) — personal dashboard */}
       <Route path="/home" element={<SuspenseWrapper><HomePage /></SuspenseWrapper>} />
+      <Route path="/stats" element={<ProtectedRoute><SuspenseWrapper><StatsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Explore */}
       <Route path="/explore" element={<SuspenseWrapper><ExplorePage /></SuspenseWrapper>} />
