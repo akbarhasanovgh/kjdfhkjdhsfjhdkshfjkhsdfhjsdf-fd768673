@@ -410,7 +410,7 @@ export default function StatsPage() {
                 ))}
                 {filteredErrors.length > 50 && (
                   <li className="text-center text-xs text-muted-foreground pt-2">
-                    Yana {filteredErrors.length - 50} ta xato — filtrni torайтиринг
+                    Yana {filteredErrors.length - 50} ta xato — filtrni toraytiring
                   </li>
                 )}
               </ul>
