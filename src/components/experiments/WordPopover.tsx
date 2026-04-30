@@ -4,7 +4,8 @@
 // button powered by the browser's free Web Speech API.
 
 import { memo, useCallback, useState } from "react";
-import { Volume2, BookmarkPlus, Check } from "lucide-react";
+import { Volume2, BookmarkPlus, Check, ImageIcon } from "lucide-react";
+import { useFlashcardImage } from "@/hooks/useFlashcardImage";
 import {
   HoverCard,
   HoverCardContent,
