@@ -131,6 +131,39 @@ export default function CoursesPage() {
     enabled: !!selectedCourse,
   });
 
+  const { data: podcasts } = useQuery({
+    queryKey: ["podcasts_published"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("podcasts")
+        .select("id,title,description,audio_url,subtitle_text,category,thumbnail_url,duration")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Podcast[];
+    },
+    enabled: activeCategory === PODCAST_KEY,
+  });
+
+  const { data: cinemaClips } = useQuery({
+    queryKey: ["cinema_clips_published"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cinema_clips")
+        .select("id,title,description,youtube_video_id,subtitle_text,category,thumbnail_url,duration,level")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as CinemaClip[];
+    },
+    enabled: activeCategory === CINEMA_KEY,
+  });
+
+  const selectedPodcast = podcasts?.find((p) => p.id === selectedPodcastId);
+  const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
+
   const handleOpenInDoska = (course: LearningCourse) => {
     const boardId = createBoard(course.title);
     setActiveBoard(boardId);
