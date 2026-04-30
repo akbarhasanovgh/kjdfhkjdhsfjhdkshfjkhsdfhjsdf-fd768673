@@ -829,6 +829,7 @@ export default function CoursesPage() {
               </motion.div>
             </AnimatePresence>
           )}
+          </>}
         </div>
       </div>
     </SidebarLayout>
