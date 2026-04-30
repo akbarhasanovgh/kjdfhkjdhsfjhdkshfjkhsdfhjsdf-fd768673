@@ -528,10 +528,11 @@ export default function CoursesPage() {
                     Barcha podkastlar
                   </button>
                   <PodcastPlayer
-                    audioUrl={selectedPodcast.audio_url}
+                    podcastId={selectedPodcast.id}
                     title={selectedPodcast.title}
                     description={selectedPodcast.description}
                     subtitleText={selectedPodcast.subtitle_text}
+                    audioUrl={selectedPodcast.audio_url}
                   />
                 </div>
               ) : !podcasts?.length ? (
@@ -591,10 +592,11 @@ export default function CoursesPage() {
                     Barcha kinolar
                   </button>
                   <CinemaPlayer
-                    youtubeVideoId={selectedCinema.youtube_video_id}
+                    cinemaId={selectedCinema.id}
                     title={selectedCinema.title}
                     description={selectedCinema.description}
                     subtitleText={selectedCinema.subtitle_text}
+                    fallbackVideoId={selectedCinema.youtube_video_id}
                   />
                 </div>
               ) : !cinemaClips?.length ? (
