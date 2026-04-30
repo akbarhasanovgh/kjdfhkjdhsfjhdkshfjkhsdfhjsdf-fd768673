@@ -87,6 +87,8 @@ const AdminFeedbackPage = lazy(() => import("./pages/admin/AdminFeedbackPage"));
 const AdminStoriesPage = lazy(() => import("./pages/admin/AdminStoriesPage"));
 const AdminMemesPage = lazy(() => import("./pages/admin/AdminMemesPage"));
 const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
+const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastsPage"));
+const AdminCinemaPage = lazy(() => import("./pages/admin/AdminCinemaPage"));
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
@@ -264,6 +266,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/stories" element={<AdminRoute><SuspenseWrapper><AdminStoriesPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/memes" element={<AdminRoute><SuspenseWrapper><AdminMemesPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/books" element={<AdminRoute><SuspenseWrapper><AdminBooksPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/podcasts" element={<AdminRoute><SuspenseWrapper><AdminPodcastsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/cinema" element={<AdminRoute><SuspenseWrapper><AdminCinemaPage /></SuspenseWrapper></AdminRoute>} />
 
       <Route path="*" element={<NotFound />} />
     </Routes>
