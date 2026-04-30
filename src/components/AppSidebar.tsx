@@ -15,6 +15,7 @@ import {
   Sparkles,
   Flame,
   Home,
+  BarChart3,
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
