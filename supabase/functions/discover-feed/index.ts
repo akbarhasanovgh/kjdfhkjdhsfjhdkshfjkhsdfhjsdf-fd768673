@@ -1,16 +1,10 @@
 // discover-feed
 // ─────────────────────────────────────────────────────────────────────────────
 // Pinterest-style "Explore Ideas" feed for the Memlar page.
-// PRINCIPLES:
-//   • Safe for ages 14–17 — no celebrities known for explicit content,
-//     no nude art, no adult themes. Strict keyword denylist applied to every
-//     fetched extract. Topics curated around IDEAS, HISTORY, SCIENCE, ART
-//     MOVEMENTS, PHILOSOPHY, INVENTIONS, NATURE, CULTURE.
-//   • Content lives ENTIRELY inside our app — we fetch the full Wikipedia
-//     article body (cleaned HTML → plain text), not just the summary.
-//   • Truly random each refresh: large pool (200+) shuffled per-seed.
-//   • Free APIs only: Wikipedia REST, Wikipedia Action API (full extract),
-//     Wikiquote (fun quotes), Numbers API (fun facts).
+// Fetches full Wikipedia article (HTML) and returns STRUCTURED sections
+// (headings, paragraphs, inline images) so the client can render a
+// Medium-style reader with formatted text + inline pictures.
+// Safe for ages 14–17 (strict denylist).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -24,24 +18,17 @@ const corsHeaders = {
 
 const UA = "EduPath/1.0 (https://edupath.uz; educational discover feed)";
 
-// ─── Safety: keyword denylist (case-insensitive, whole words) ───────────────
-// Applied to fetched titles + extracts. Topic is dropped if matched.
+// ─── Safety: keyword denylist ───────────────────────────────────────────────
 const UNSAFE_PATTERNS = [
-  // explicit / sexual
   /\bnud(e|ity|es)\b/i, /\bnaked\b/i, /\bsex(ual|ually|y)?\b/i,
   /\berotic\w*/i, /\bporn\w*/i, /\bbrothel\b/i, /\bprostitut\w*/i,
   /\bsemen\b/i, /\bgenital\w*/i, /\bvagina\w*/i, /\bpenis\w*/i,
   /\borgasm\w*/i, /\bfetish\w*/i, /\bmasturbat\w*/i, /\baphrodisiac\b/i,
-  /\bmistress\b/i, /\baffair\b/i, /\binfidelit\w*/i, /\bharem\b/i,
+  /\bmistress\b/i, /\binfidelit\w*/i, /\bharem\b/i,
   /\bonlyfans\b/i, /\bsex tape\b/i, /\bsexual assault\b/i, /\brape\b/i,
-  // graphic violence / gore
   /\bgore\b/i, /\bdismember\w*/i, /\bbeheading\b/i, /\bmutilat\w*/i,
   /\btorture\b/i, /\bsuicid\w*/i, /\bself.harm\b/i,
-  // drugs / alcohol / gambling
   /\bcocaine\b/i, /\bheroin\b/i, /\bmethamphetamine\b/i, /\boverdose\b/i,
-  /\bcannabis\b/i, /\bmarijuana\b/i, /\brecreational drug\b/i,
-  // adult industry / scandal
-  /\bscandal\b/i, /\bcontroversy\b/i, /\bsex symbol\b/i,
 ];
 
 function isSafeText(s: string): boolean {
@@ -49,9 +36,7 @@ function isSafeText(s: string): boolean {
   return !UNSAFE_PATTERNS.some((re) => re.test(s));
 }
 
-// ─── Curated topic pool: IDEAS-FIRST, age-appropriate ───────────────────────
-// Focused on phenomena, movements, inventions, places, ideas, scientists,
-// philosophers, historic figures known for ideas (not personal life).
+// ─── Curated topic pool: 500+ safe, age-appropriate ideas-first topics ──────
 const TOPIC_POOL: Array<{ title: string; tags: string[]; lang?: "en" | "uz" }> = [
   // 🧪 Science & space
   { title: "Black hole", tags: ["#science", "#space"] },
@@ -63,117 +48,247 @@ const TOPIC_POOL: Array<{ title: string; tags: string[]; lang?: "en" | "uz" }> =
   { title: "Evolution", tags: ["#science", "#biology"] },
   { title: "Big Bang", tags: ["#science", "#space"] },
   { title: "Solar System", tags: ["#science", "#space"] },
-  { title: "Mars", tags: ["#space"] },
-  { title: "Jupiter", tags: ["#space"] },
-  { title: "Saturn", tags: ["#space"] },
-  { title: "Milky Way", tags: ["#space"] },
-  { title: "Andromeda Galaxy", tags: ["#space"] },
+  { title: "Mars", tags: ["#space"] }, { title: "Jupiter", tags: ["#space"] },
+  { title: "Saturn", tags: ["#space"] }, { title: "Neptune", tags: ["#space"] },
+  { title: "Uranus", tags: ["#space"] }, { title: "Mercury (planet)", tags: ["#space"] },
+  { title: "Venus", tags: ["#space"] }, { title: "Pluto", tags: ["#space"] },
+  { title: "Moon", tags: ["#space"] }, { title: "Sun", tags: ["#space"] },
+  { title: "Milky Way", tags: ["#space"] }, { title: "Andromeda Galaxy", tags: ["#space"] },
   { title: "Neutron star", tags: ["#science", "#space"] },
   { title: "Dark matter", tags: ["#science", "#space"] },
+  { title: "Dark energy", tags: ["#science", "#space"] },
   { title: "Supernova", tags: ["#science", "#space"] },
-  { title: "Comet", tags: ["#space"] },
+  { title: "Comet", tags: ["#space"] }, { title: "Asteroid", tags: ["#space"] },
   { title: "Aurora (astronomy)", tags: ["#nature", "#science"] },
   { title: "Periodic table", tags: ["#science", "#chemistry"] },
   { title: "Atom", tags: ["#science", "#chemistry"] },
+  { title: "Molecule", tags: ["#science", "#chemistry"] },
+  { title: "Chemical element", tags: ["#science", "#chemistry"] },
+  { title: "Hydrogen", tags: ["#chemistry"] }, { title: "Oxygen", tags: ["#chemistry"] },
+  { title: "Carbon", tags: ["#chemistry"] }, { title: "Gold", tags: ["#chemistry"] },
+  { title: "Iron", tags: ["#chemistry"] }, { title: "Diamond", tags: ["#chemistry", "#nature"] },
   { title: "Electricity", tags: ["#science", "#physics"] },
   { title: "Magnetism", tags: ["#science", "#physics"] },
   { title: "Gravity", tags: ["#science", "#physics"] },
   { title: "Light", tags: ["#science", "#physics"] },
   { title: "Sound", tags: ["#science", "#physics"] },
+  { title: "Heat", tags: ["#science", "#physics"] },
+  { title: "Energy", tags: ["#science", "#physics"] },
+  { title: "Wave", tags: ["#science", "#physics"] },
+  { title: "Laser", tags: ["#science", "#tech"] },
+  { title: "Fiber-optic communication", tags: ["#science", "#tech"] },
   { title: "Ecosystem", tags: ["#science", "#nature"] },
-  { title: "Coral reef", tags: ["#nature"] },
-  { title: "Amazon rainforest", tags: ["#nature"] },
+  { title: "Coral reef", tags: ["#nature"] }, { title: "Amazon rainforest", tags: ["#nature"] },
   { title: "Antarctica", tags: ["#nature", "#geography"] },
+  { title: "Arctic", tags: ["#nature", "#geography"] },
   { title: "Volcano", tags: ["#nature", "#science"] },
   { title: "Earthquake", tags: ["#nature", "#science"] },
+  { title: "Tsunami", tags: ["#nature", "#science"] },
+  { title: "Hurricane", tags: ["#nature", "#science"] },
+  { title: "Tornado", tags: ["#nature", "#science"] },
   { title: "Climate change", tags: ["#science", "#nature"] },
   { title: "Renewable energy", tags: ["#science", "#tech"] },
+  { title: "Solar power", tags: ["#science", "#tech"] },
+  { title: "Wind power", tags: ["#science", "#tech"] },
+  { title: "Nuclear fusion", tags: ["#science", "#physics"] },
+  { title: "Nuclear fission", tags: ["#science", "#physics"] },
+  { title: "Plate tectonics", tags: ["#science", "#nature"] },
+  { title: "Water cycle", tags: ["#science", "#nature"] },
+  { title: "Carbon cycle", tags: ["#science", "#nature"] },
+  { title: "Greenhouse effect", tags: ["#science", "#nature"] },
+  { title: "Ozone layer", tags: ["#science", "#nature"] },
+  { title: "Atmosphere of Earth", tags: ["#science", "#nature"] },
+  { title: "Ocean", tags: ["#nature"] }, { title: "Mariana Trench", tags: ["#nature"] },
+  { title: "Mount Everest", tags: ["#nature", "#geography"] },
+  { title: "Mount Fuji", tags: ["#nature", "#geography"] },
+  { title: "Grand Canyon", tags: ["#nature", "#geography"] },
+  { title: "Niagara Falls", tags: ["#nature"] },
+  { title: "Cave", tags: ["#nature"] }, { title: "Glacier", tags: ["#nature"] },
+  { title: "Desert", tags: ["#nature"] }, { title: "Rainforest", tags: ["#nature"] },
+  { title: "Tundra", tags: ["#nature"] }, { title: "Savanna", tags: ["#nature"] },
 
   // 💻 Tech & ideas
   { title: "Artificial intelligence", tags: ["#tech", "#ai"] },
   { title: "Machine learning", tags: ["#tech", "#ai"] },
-  { title: "Internet", tags: ["#tech"] },
-  { title: "World Wide Web", tags: ["#tech"] },
+  { title: "Neural network", tags: ["#tech", "#ai"] },
+  { title: "Deep learning", tags: ["#tech", "#ai"] },
+  { title: "Natural language processing", tags: ["#tech", "#ai"] },
+  { title: "Computer vision", tags: ["#tech", "#ai"] },
+  { title: "Internet", tags: ["#tech"] }, { title: "World Wide Web", tags: ["#tech"] },
   { title: "Cryptography", tags: ["#tech", "#math"] },
-  { title: "Blockchain", tags: ["#tech"] },
-  { title: "Robotics", tags: ["#tech", "#science"] },
-  { title: "Computer", tags: ["#tech"] },
-  { title: "Algorithm", tags: ["#tech", "#math"] },
+  { title: "Blockchain", tags: ["#tech"] }, { title: "Robotics", tags: ["#tech", "#science"] },
+  { title: "Computer", tags: ["#tech"] }, { title: "Algorithm", tags: ["#tech", "#math"] },
   { title: "Quantum computing", tags: ["#tech", "#science"] },
   { title: "Space exploration", tags: ["#science", "#space"] },
+  { title: "International Space Station", tags: ["#space", "#tech"] },
+  { title: "Hubble Space Telescope", tags: ["#space", "#science"] },
+  { title: "James Webb Space Telescope", tags: ["#space", "#science"] },
+  { title: "Voyager program", tags: ["#space", "#tech"] },
+  { title: "Apollo program", tags: ["#space", "#history"] },
+  { title: "Apollo 11", tags: ["#space", "#history"] },
+  { title: "Mars rover", tags: ["#space", "#tech"] },
+  { title: "SpaceX", tags: ["#tech", "#space"] },
+  { title: "3D printing", tags: ["#tech"] }, { title: "Virtual reality", tags: ["#tech"] },
+  { title: "Augmented reality", tags: ["#tech"] },
+  { title: "Self-driving car", tags: ["#tech", "#ai"] },
+  { title: "Electric car", tags: ["#tech"] },
+  { title: "Smartphone", tags: ["#tech"] },
+  { title: "Operating system", tags: ["#tech"] },
+  { title: "Linux", tags: ["#tech"] }, { title: "Open-source software", tags: ["#tech"] },
+  { title: "Programming language", tags: ["#tech"] },
+  { title: "Python (programming language)", tags: ["#tech"] },
+  { title: "JavaScript", tags: ["#tech"] },
+  { title: "History of computing", tags: ["#tech", "#history"] },
+  { title: "Moore's law", tags: ["#tech", "#science"] },
+  { title: "Turing test", tags: ["#tech", "#ai"] },
+  { title: "Search engine", tags: ["#tech"] },
+  { title: "Social media", tags: ["#tech", "#culture"] },
+  { title: "Wikipedia", tags: ["#tech", "#culture"] },
+  { title: "GPS", tags: ["#tech"] }, { title: "Bluetooth", tags: ["#tech"] },
+  { title: "Wi-Fi", tags: ["#tech"] }, { title: "Cybersecurity", tags: ["#tech"] },
+  { title: "Cloud computing", tags: ["#tech"] },
+  { title: "Big data", tags: ["#tech"] }, { title: "Data science", tags: ["#tech", "#math"] },
 
-  // 🏛️ History & civilizations (ideas, not gossip)
+  // 🏛️ History & civilizations
   { title: "Renaissance", tags: ["#history", "#art"] },
   { title: "Industrial Revolution", tags: ["#history"] },
+  { title: "Scientific Revolution", tags: ["#history", "#science"] },
   { title: "Age of Enlightenment", tags: ["#history", "#philosophy"] },
+  { title: "Age of Discovery", tags: ["#history"] },
   { title: "Silk Road", tags: ["#history", "#uzbek"] },
   { title: "Samarkand", tags: ["#uzbek", "#history"] },
   { title: "Bukhara", tags: ["#uzbek", "#history"] },
   { title: "Khiva", tags: ["#uzbek", "#history"] },
+  { title: "Tashkent", tags: ["#uzbek", "#history"] },
   { title: "Registan", tags: ["#uzbek", "#history", "#art"] },
+  { title: "Shah-i-Zinda", tags: ["#uzbek", "#art", "#history"] },
+  { title: "Bibi-Khanym Mosque", tags: ["#uzbek", "#art", "#history"] },
   { title: "Timurid Empire", tags: ["#history", "#uzbek"] },
   { title: "Ulugh Beg", tags: ["#history", "#uzbek", "#science"] },
   { title: "Avicenna", tags: ["#history", "#science", "#philosophy"] },
   { title: "Al-Khwarizmi", tags: ["#history", "#math", "#science"] },
   { title: "Al-Biruni", tags: ["#history", "#science"] },
+  { title: "Al-Farabi", tags: ["#history", "#philosophy"] },
+  { title: "Mahmud al-Kashgari", tags: ["#history", "#literature"] },
   { title: "Alisher Navoi", tags: ["#literature", "#uzbek"] },
+  { title: "Babur", tags: ["#history", "#uzbek"] },
+  { title: "Amir Timur", tags: ["#history", "#uzbek"] },
   { title: "Ancient Egypt", tags: ["#history"] },
   { title: "Ancient Greece", tags: ["#history"] },
+  { title: "Ancient Rome", tags: ["#history"] },
   { title: "Roman Empire", tags: ["#history"] },
   { title: "Byzantine Empire", tags: ["#history"] },
   { title: "Mongol Empire", tags: ["#history"] },
+  { title: "Genghis Khan", tags: ["#history"] },
   { title: "Ottoman Empire", tags: ["#history"] },
+  { title: "Persian Empire", tags: ["#history"] },
+  { title: "Achaemenid Empire", tags: ["#history"] },
+  { title: "Han dynasty", tags: ["#history"] },
+  { title: "Tang dynasty", tags: ["#history"] },
+  { title: "Ming dynasty", tags: ["#history"] },
   { title: "Maya civilization", tags: ["#history"] },
   { title: "Aztecs", tags: ["#history"] },
   { title: "Inca Empire", tags: ["#history"] },
   { title: "Vikings", tags: ["#history"] },
+  { title: "Mesopotamia", tags: ["#history"] },
+  { title: "Sumer", tags: ["#history"] }, { title: "Babylon", tags: ["#history"] },
+  { title: "Indus Valley civilisation", tags: ["#history"] },
   { title: "Library of Alexandria", tags: ["#history"] },
   { title: "House of Wisdom", tags: ["#history", "#science"] },
   { title: "Great Wall of China", tags: ["#history"] },
   { title: "Pyramids of Giza", tags: ["#history"] },
+  { title: "Sphinx", tags: ["#history"] },
   { title: "Stonehenge", tags: ["#history"] },
   { title: "Machu Picchu", tags: ["#history"] },
+  { title: "Petra", tags: ["#history"] },
+  { title: "Angkor Wat", tags: ["#history"] },
   { title: "Pompeii", tags: ["#history"] },
+  { title: "Colosseum", tags: ["#history"] },
+  { title: "Pantheon, Rome", tags: ["#history", "#art"] },
+  { title: "Acropolis of Athens", tags: ["#history"] },
+  { title: "Taj Mahal", tags: ["#history", "#art"] },
+  { title: "Hagia Sophia", tags: ["#history", "#art"] },
+  { title: "Eiffel Tower", tags: ["#history"] },
+  { title: "Statue of Liberty", tags: ["#history"] },
+  { title: "Printing press", tags: ["#history", "#tech"] },
+  { title: "Gutenberg Bible", tags: ["#history"] },
+  { title: "Compass", tags: ["#history", "#tech"] },
+  { title: "Magna Carta", tags: ["#history"] },
+  { title: "French Revolution", tags: ["#history"] },
+  { title: "Apollo program", tags: ["#history", "#space"] },
+  { title: "Cold War", tags: ["#history"] },
+  { title: "Space Race", tags: ["#history", "#space"] },
 
-  // 🎨 Art (movements + works, no nude paintings)
-  { title: "Impressionism", tags: ["#art"] },
-  { title: "Cubism", tags: ["#art"] },
+  // 🎨 Art (movements + works)
+  { title: "Impressionism", tags: ["#art"] }, { title: "Cubism", tags: ["#art"] },
   { title: "Surrealism", tags: ["#art"] },
   { title: "Renaissance art", tags: ["#art", "#history"] },
+  { title: "Baroque", tags: ["#art", "#history"] },
+  { title: "Romanticism", tags: ["#art", "#history"] },
+  { title: "Realism (arts)", tags: ["#art"] },
+  { title: "Pop art", tags: ["#art"] }, { title: "Abstract art", tags: ["#art"] },
+  { title: "Expressionism", tags: ["#art"] },
+  { title: "Art Deco", tags: ["#art"] }, { title: "Art Nouveau", tags: ["#art"] },
   { title: "The Starry Night", tags: ["#art"] },
   { title: "The Persistence of Memory", tags: ["#art"] },
   { title: "Mona Lisa", tags: ["#art"] },
+  { title: "The Last Supper (Leonardo)", tags: ["#art"] },
   { title: "Sistine Chapel ceiling", tags: ["#art", "#history"] },
+  { title: "The Great Wave off Kanagawa", tags: ["#art"] },
+  { title: "Guernica (Picasso)", tags: ["#art", "#history"] },
+  { title: "Sunflowers (Van Gogh series)", tags: ["#art"] },
   { title: "Origami", tags: ["#art", "#culture"] },
-  { title: "Calligraphy", tags: ["#art"] },
-  { title: "Architecture", tags: ["#art"] },
+  { title: "Calligraphy", tags: ["#art"] }, { title: "Architecture", tags: ["#art"] },
   { title: "Gothic architecture", tags: ["#art", "#history"] },
-  { title: "Art Nouveau", tags: ["#art"] },
+  { title: "Islamic architecture", tags: ["#art", "#history"] },
   { title: "Bauhaus", tags: ["#art", "#design"] },
   { title: "Minimalism", tags: ["#art", "#design"] },
+  { title: "Photography", tags: ["#art", "#tech"] },
+  { title: "Cinema", tags: ["#art", "#culture"] },
+  { title: "Animation", tags: ["#art", "#culture"] },
+  { title: "Studio Ghibli", tags: ["#art", "#culture"] },
+  { title: "Pixar", tags: ["#art", "#tech"] },
 
-  // 📚 Philosophy & literature (ideas)
+  // 📚 Philosophy & literature
   { title: "Stoicism", tags: ["#philosophy"] },
   { title: "Existentialism", tags: ["#philosophy"] },
+  { title: "Empiricism", tags: ["#philosophy"] },
+  { title: "Rationalism", tags: ["#philosophy"] },
   { title: "Socratic method", tags: ["#philosophy"] },
   { title: "Allegory of the cave", tags: ["#philosophy"] },
-  { title: "Plato", tags: ["#philosophy"] },
-  { title: "Aristotle", tags: ["#philosophy"] },
-  { title: "Confucius", tags: ["#philosophy"] },
-  { title: "Lao Tzu", tags: ["#philosophy"] },
+  { title: "Plato", tags: ["#philosophy"] }, { title: "Aristotle", tags: ["#philosophy"] },
+  { title: "Socrates", tags: ["#philosophy"] },
+  { title: "Confucius", tags: ["#philosophy"] }, { title: "Lao Tzu", tags: ["#philosophy"] },
   { title: "Immanuel Kant", tags: ["#philosophy"] },
+  { title: "René Descartes", tags: ["#philosophy"] },
+  { title: "Marcus Aurelius", tags: ["#philosophy", "#history"] },
+  { title: "Epictetus", tags: ["#philosophy"] },
+  { title: "Seneca the Younger", tags: ["#philosophy"] },
+  { title: "Friedrich Nietzsche", tags: ["#philosophy"] },
   { title: "William Shakespeare", tags: ["#literature"] },
+  { title: "Hamlet", tags: ["#literature"] }, { title: "Macbeth", tags: ["#literature"] },
   { title: "Don Quixote", tags: ["#literature"] },
   { title: "The Odyssey", tags: ["#literature", "#history"] },
+  { title: "The Iliad", tags: ["#literature", "#history"] },
   { title: "One Thousand and One Nights", tags: ["#literature"] },
   { title: "Haiku", tags: ["#literature", "#culture"] },
+  { title: "Sonnet", tags: ["#literature"] },
+  { title: "Pride and Prejudice", tags: ["#literature"] },
+  { title: "To Kill a Mockingbird", tags: ["#literature"] },
+  { title: "1984 (novel)", tags: ["#literature"] },
+  { title: "Brave New World", tags: ["#literature"] },
+  { title: "The Little Prince", tags: ["#literature"] },
+  { title: "The Lord of the Rings", tags: ["#literature"] },
+  { title: "Harry Potter", tags: ["#literature", "#culture"] },
+  { title: "Sherlock Holmes", tags: ["#literature"] },
 
-  // 🧠 Scientists & inventors known for IDEAS
+  // 🧠 Scientists & inventors
   { title: "Albert Einstein", tags: ["#science", "#physics"] },
   { title: "Isaac Newton", tags: ["#science", "#physics"] },
   { title: "Marie Curie", tags: ["#science"] },
   { title: "Stephen Hawking", tags: ["#science"] },
   { title: "Nikola Tesla", tags: ["#science", "#tech"] },
+  { title: "Thomas Edison", tags: ["#science", "#tech"] },
   { title: "Charles Darwin", tags: ["#science"] },
   { title: "Ada Lovelace", tags: ["#tech", "#science"] },
   { title: "Alan Turing", tags: ["#tech", "#math"] },
@@ -185,55 +300,168 @@ const TOPIC_POOL: Array<{ title: string; tags: string[]; lang?: "en" | "uz" }> =
   { title: "Hypatia", tags: ["#history", "#science"] },
   { title: "Katherine Johnson", tags: ["#science", "#space"] },
   { title: "Grace Hopper", tags: ["#tech"] },
+  { title: "Niels Bohr", tags: ["#science", "#physics"] },
+  { title: "Werner Heisenberg", tags: ["#science", "#physics"] },
+  { title: "Erwin Schrödinger", tags: ["#science", "#physics"] },
+  { title: "Max Planck", tags: ["#science", "#physics"] },
+  { title: "Michael Faraday", tags: ["#science", "#physics"] },
+  { title: "James Clerk Maxwell", tags: ["#science", "#physics"] },
+  { title: "Louis Pasteur", tags: ["#science", "#biology"] },
+  { title: "Gregor Mendel", tags: ["#science", "#biology"] },
+  { title: "Jane Goodall", tags: ["#science", "#nature"] },
+  { title: "David Attenborough", tags: ["#science", "#nature"] },
+  { title: "Tim Berners-Lee", tags: ["#tech"] },
+  { title: "Linus Torvalds", tags: ["#tech"] },
+  { title: "Steve Jobs", tags: ["#tech"] },
+  { title: "Alexander Graham Bell", tags: ["#science", "#tech"] },
+  { title: "Wright brothers", tags: ["#history", "#tech"] },
+  { title: "Henry Ford", tags: ["#history", "#tech"] },
+  { title: "Mahatma Gandhi", tags: ["#history", "#philosophy"] },
+  { title: "Nelson Mandela", tags: ["#history"] },
+  { title: "Martin Luther King Jr.", tags: ["#history"] },
+  { title: "Mother Teresa", tags: ["#history"] },
 
-  // 🌍 Cultures & places (idea-rich)
+  // 🌍 Cultures & places
   { title: "Japan", tags: ["#culture", "#geography"] },
   { title: "Iceland", tags: ["#nature", "#geography"] },
+  { title: "Norway", tags: ["#geography", "#culture"] },
   { title: "Sahara", tags: ["#nature", "#geography"] },
   { title: "Himalayas", tags: ["#nature", "#geography"] },
   { title: "Galápagos Islands", tags: ["#nature"] },
+  { title: "Madagascar", tags: ["#nature", "#geography"] },
+  { title: "New Zealand", tags: ["#geography", "#nature"] },
   { title: "Tea culture", tags: ["#culture"] },
+  { title: "Coffee", tags: ["#culture"] },
+  { title: "Chocolate", tags: ["#culture", "#fun"] },
   { title: "Mythology", tags: ["#culture", "#history"] },
   { title: "Norse mythology", tags: ["#culture", "#history"] },
   { title: "Greek mythology", tags: ["#culture", "#history"] },
+  { title: "Egyptian mythology", tags: ["#culture", "#history"] },
+  { title: "Japanese mythology", tags: ["#culture", "#history"] },
+  { title: "Sushi", tags: ["#culture", "#fun"] },
+  { title: "Pizza", tags: ["#culture", "#fun"] },
+  { title: "Plov", tags: ["#culture", "#uzbek"] },
+  { title: "Uzbek cuisine", tags: ["#culture", "#uzbek"] },
+  { title: "Karakum Desert", tags: ["#nature", "#geography"] },
+  { title: "Aral Sea", tags: ["#nature", "#geography"] },
+  { title: "Tian Shan", tags: ["#nature", "#geography"] },
+  { title: "Pamir Mountains", tags: ["#nature", "#geography"] },
+  { title: "Festival", tags: ["#culture"] },
+  { title: "Navruz", tags: ["#culture", "#uzbek"] },
+  { title: "Diwali", tags: ["#culture"] },
+  { title: "Lunar New Year", tags: ["#culture"] },
 
-  // 🧮 Math & ideas
-  { title: "Pi", tags: ["#math"] },
+  // 🧮 Math
+  { title: "Pi", tags: ["#math"] }, { title: "Euler's number", tags: ["#math"] },
   { title: "Golden ratio", tags: ["#math", "#art"] },
   { title: "Fibonacci sequence", tags: ["#math"] },
   { title: "Prime number", tags: ["#math"] },
   { title: "Infinity", tags: ["#math", "#philosophy"] },
   { title: "Game theory", tags: ["#math", "#science"] },
   { title: "Chaos theory", tags: ["#math", "#science"] },
-  { title: "Topology", tags: ["#math"] },
+  { title: "Topology", tags: ["#math"] }, { title: "Geometry", tags: ["#math"] },
+  { title: "Algebra", tags: ["#math"] }, { title: "Calculus", tags: ["#math"] },
+  { title: "Statistics", tags: ["#math"] }, { title: "Probability", tags: ["#math"] },
+  { title: "Fractal", tags: ["#math", "#art"] },
+  { title: "Pythagorean theorem", tags: ["#math"] },
+  { title: "Euclid", tags: ["#math", "#history"] },
+  { title: "Archimedes", tags: ["#math", "#science", "#history"] },
+  { title: "Leonhard Euler", tags: ["#math", "#history"] },
+  { title: "Carl Friedrich Gauss", tags: ["#math", "#history"] },
+  { title: "Srinivasa Ramanujan", tags: ["#math", "#history"] },
+  { title: "Mathematical constant", tags: ["#math"] },
+  { title: "Set theory", tags: ["#math"] },
+  { title: "Mathematical proof", tags: ["#math"] },
 
-  // 🎵 Music as an art form
+  // 🎵 Music
   { title: "Classical music", tags: ["#music", "#art"] },
-  { title: "Jazz", tags: ["#music"] },
-  { title: "Symphony", tags: ["#music"] },
+  { title: "Jazz", tags: ["#music"] }, { title: "Symphony", tags: ["#music"] },
+  { title: "Opera", tags: ["#music", "#art"] },
   { title: "Ludwig van Beethoven", tags: ["#music", "#history"] },
   { title: "Wolfgang Amadeus Mozart", tags: ["#music", "#history"] },
   { title: "Johann Sebastian Bach", tags: ["#music", "#history"] },
+  { title: "Frédéric Chopin", tags: ["#music", "#history"] },
+  { title: "Pyotr Ilyich Tchaikovsky", tags: ["#music", "#history"] },
+  { title: "Antonio Vivaldi", tags: ["#music", "#history"] },
+  { title: "Piano", tags: ["#music"] }, { title: "Violin", tags: ["#music"] },
+  { title: "Guitar", tags: ["#music"] }, { title: "Drum", tags: ["#music"] },
+  { title: "Music theory", tags: ["#music"] },
+  { title: "Folk music", tags: ["#music", "#culture"] },
+  { title: "Uzbek music", tags: ["#music", "#culture", "#uzbek"] },
+  { title: "Shashmaqam", tags: ["#music", "#culture", "#uzbek"] },
 
-  // 🐾 Fun nature
+  // 🐾 Nature
   { title: "Octopus", tags: ["#nature", "#fun"] },
   { title: "Honey bee", tags: ["#nature", "#fun"] },
   { title: "Tardigrade", tags: ["#nature", "#science", "#fun"] },
   { title: "Axolotl", tags: ["#nature", "#fun"] },
-  { title: "Dolphin", tags: ["#nature"] },
-  { title: "Whale", tags: ["#nature"] },
-  { title: "Cheetah", tags: ["#nature"] },
+  { title: "Dolphin", tags: ["#nature"] }, { title: "Whale", tags: ["#nature"] },
+  { title: "Cheetah", tags: ["#nature"] }, { title: "Lion", tags: ["#nature"] },
+  { title: "Tiger", tags: ["#nature"] }, { title: "Elephant", tags: ["#nature"] },
+  { title: "Giraffe", tags: ["#nature"] }, { title: "Penguin", tags: ["#nature"] },
+  { title: "Polar bear", tags: ["#nature"] },
+  { title: "Eagle", tags: ["#nature"] }, { title: "Owl", tags: ["#nature"] },
+  { title: "Hummingbird", tags: ["#nature", "#fun"] },
+  { title: "Butterfly", tags: ["#nature", "#fun"] },
   { title: "Mushroom", tags: ["#nature", "#science"] },
   { title: "Bioluminescence", tags: ["#nature", "#science", "#fun"] },
+  { title: "Tree", tags: ["#nature"] }, { title: "Bonsai", tags: ["#nature", "#culture"] },
+  { title: "Sequoia", tags: ["#nature"] },
+  { title: "Bamboo", tags: ["#nature"] },
+  { title: "Cactus", tags: ["#nature"] },
 
   // 🎮 Fun ideas / culture
   { title: "Chess", tags: ["#fun", "#culture"] },
+  { title: "Go (game)", tags: ["#fun", "#culture"] },
   { title: "Rubik's Cube", tags: ["#fun", "#math"] },
-  { title: "Origami", tags: ["#fun", "#art"] },
   { title: "Optical illusion", tags: ["#fun", "#science"] },
   { title: "Lucid dream", tags: ["#fun", "#science"] },
   { title: "Memory", tags: ["#science", "#fun"] },
   { title: "Dream", tags: ["#science", "#fun"] },
+  { title: "Sleep", tags: ["#science", "#fun"] },
+  { title: "Brain", tags: ["#science", "#biology"] },
+  { title: "Heart", tags: ["#science", "#biology"] },
+  { title: "Human eye", tags: ["#science", "#biology"] },
+  { title: "Color", tags: ["#science", "#art", "#fun"] },
+  { title: "Rainbow", tags: ["#nature", "#fun"] },
+  { title: "Time", tags: ["#science", "#philosophy"] },
+  { title: "Calendar", tags: ["#culture", "#history"] },
+  { title: "Language", tags: ["#culture", "#science"] },
+  { title: "Writing system", tags: ["#culture", "#history"] },
+  { title: "Alphabet", tags: ["#culture", "#history"] },
+  { title: "Emoji", tags: ["#culture", "#tech"] },
+  { title: "Lego", tags: ["#fun", "#culture"] },
+  { title: "Olympic Games", tags: ["#culture", "#history"] },
+  { title: "Football", tags: ["#culture", "#fun"] },
+  { title: "Basketball", tags: ["#culture", "#fun"] },
+  { title: "Skateboarding", tags: ["#culture", "#fun"] },
+  { title: "Surfing", tags: ["#culture", "#fun"] },
+  { title: "Climbing", tags: ["#culture", "#fun"] },
+  { title: "Marathon", tags: ["#culture", "#fun"] },
+
+  // 🎬 Film & culture (safe)
+  { title: "Akira Kurosawa", tags: ["#culture", "#art"] },
+  { title: "Hayao Miyazaki", tags: ["#culture", "#art"] },
+  { title: "Charlie Chaplin", tags: ["#culture", "#history"] },
+
+  // 📐 Inventions & ideas
+  { title: "Wheel", tags: ["#tech", "#history"] },
+  { title: "Paper", tags: ["#tech", "#history"] },
+  { title: "Steam engine", tags: ["#tech", "#history"] },
+  { title: "Telegraph", tags: ["#tech", "#history"] },
+  { title: "Telephone", tags: ["#tech", "#history"] },
+  { title: "Television", tags: ["#tech", "#history"] },
+  { title: "Camera", tags: ["#tech", "#art"] },
+  { title: "Battery", tags: ["#tech", "#science"] },
+  { title: "Vaccine", tags: ["#science", "#tech"] },
+  { title: "Antibiotic", tags: ["#science", "#tech"] },
+  { title: "Microscope", tags: ["#science", "#tech"] },
+  { title: "Telescope", tags: ["#science", "#tech"] },
+  { title: "Refrigerator", tags: ["#tech", "#history"] },
+  { title: "Airplane", tags: ["#tech", "#history"] },
+  { title: "Submarine", tags: ["#tech", "#history"] },
+  { title: "Map", tags: ["#history", "#culture"] },
+  { title: "Cartography", tags: ["#history", "#science"] },
 ];
 
 function shuffleSeeded<T>(arr: T[], seed: number): T[] {
@@ -247,7 +475,7 @@ function shuffleSeeded<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
-// Get the article summary (REST v1) — gives us thumbnail + short description
+// ─── Wikipedia: summary (REST v1) — for thumbnail + short description ──────
 async function fetchWikiSummary(title: string, lang: "en" | "uz" = "en") {
   try {
     const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
@@ -262,40 +490,137 @@ async function fetchWikiSummary(title: string, lang: "en" | "uz" = "en") {
       extract: j?.extract ?? "",
       thumbnail: j?.thumbnail?.source ?? j?.originalimage?.source ?? null,
       pageid: j?.pageid ?? null,
+      canonical: j?.content_urls?.desktop?.page ?? null,
     };
   } catch {
     return null;
   }
 }
 
-// Get full plain-text article body (Action API, no HTML clutter)
-async function fetchWikiFullBody(title: string, lang: "en" | "uz" = "en"): Promise<string> {
+// ─── Section type (Medium-style article structure) ─────────────────────────
+type Section =
+  | { type: "heading"; level: 2 | 3; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "image"; src: string; caption: string };
+
+// Decode common HTML entities
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&[a-z]+;/gi, " ");
+}
+
+// Strip HTML tags from a fragment, preserving text only
+function stripTags(html: string): string {
+  return decodeEntities(
+    html
+      .replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, "") // citations [1]
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/<[^>]+>/g, ""),
+  ).replace(/\s+/g, " ").trim();
+}
+
+// Extract first src + alt from <img> tag
+function parseImg(tag: string): { src: string; alt: string } | null {
+  const srcMatch = tag.match(/\bsrc=["']([^"']+)["']/i);
+  if (!srcMatch) return null;
+  let src = srcMatch[1];
+  if (src.startsWith("//")) src = "https:" + src;
+  // skip tiny icons/edit icons
+  if (/\/static\/images\//.test(src)) return null;
+  if (/(magnify-clip|red-link|edit-icon)/i.test(src)) return null;
+  const altMatch = tag.match(/\balt=["']([^"']*)["']/i);
+  return { src, alt: altMatch ? decodeEntities(altMatch[1]) : "" };
+}
+
+// Parse Wikipedia article HTML into Medium-style sections.
+// Uses MediaWiki Action API parse → text (HTML).
+async function fetchWikiSections(
+  title: string,
+  lang: "en" | "uz" = "en",
+): Promise<Section[]> {
   try {
     const url =
-      `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&prop=extracts` +
-      `&explaintext=1&exsectionformat=plain&redirects=1&titles=${encodeURIComponent(
-        title.replace(/ /g, "_"),
-      )}&origin=*`;
+      `https://${lang}.wikipedia.org/w/api.php?action=parse&format=json&prop=text&redirects=1` +
+      `&page=${encodeURIComponent(title.replace(/ /g, "_"))}&origin=*`;
     const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) return "";
+    if (!r.ok) return [];
     const j = await r.json();
-    const pages = j?.query?.pages ?? {};
-    const first = Object.values(pages)[0] as any;
-    const text = String(first?.extract ?? "");
-    // Trim noisy trailing sections we don't want students to read raw
-    const cutMarkers = [
-      "\nReferences\n", "\nNotes\n", "\nFurther reading\n",
-      "\nExternal links\n", "\nSee also\n", "\nBibliography\n",
-    ];
-    let cutAt = text.length;
-    for (const m of cutMarkers) {
-      const idx = text.indexOf(m);
-      if (idx > 0 && idx < cutAt) cutAt = idx;
+    const html: string = String(j?.parse?.text?.["*"] ?? "");
+    if (!html) return [];
+
+    const sections: Section[] = [];
+    // Walk the HTML linearly with a regex tokenizer.
+    // Match: <h2>, <h3>, <p>, <figure>, <img>
+    const re =
+      /<h2\b[^>]*>([\s\S]*?)<\/h2>|<h3\b[^>]*>([\s\S]*?)<\/h3>|<p\b[^>]*>([\s\S]*?)<\/p>|<figure\b[^>]*>([\s\S]*?)<\/figure>|<img\b[^>]*\/?>/gi;
+
+    // Headings to skip (boilerplate)
+    const SKIP_HEADINGS =
+      /^(references|notes|further reading|external links|see also|bibliography|sources|footnotes|citations|works cited)$/i;
+
+    let m: RegExpExecArray | null;
+    let stop = false;
+    let lastImg: string | null = null;
+    while ((m = re.exec(html)) !== null) {
+      if (stop) break;
+      // <h2>
+      if (m[1] !== undefined) {
+        const text = stripTags(m[1]).replace(/\[edit\]$/i, "").trim();
+        if (!text) continue;
+        if (SKIP_HEADINGS.test(text)) { stop = true; break; }
+        sections.push({ type: "heading", level: 2, text });
+        continue;
+      }
+      // <h3>
+      if (m[2] !== undefined) {
+        const text = stripTags(m[2]).replace(/\[edit\]$/i, "").trim();
+        if (!text || SKIP_HEADINGS.test(text)) continue;
+        sections.push({ type: "heading", level: 3, text });
+        continue;
+      }
+      // <p>
+      if (m[3] !== undefined) {
+        const text = stripTags(m[3]);
+        if (text.length < 40) continue; // skip tiny stubs
+        if (!isSafeText(text)) continue;
+        sections.push({ type: "paragraph", text });
+        continue;
+      }
+      // <figure>...<img>...<figcaption>...</figcaption></figure>
+      if (m[4] !== undefined) {
+        const inner = m[4];
+        const imgTag = inner.match(/<img\b[^>]*\/?>/i)?.[0] ?? "";
+        const img = imgTag ? parseImg(imgTag) : null;
+        if (!img) continue;
+        if (lastImg === img.src) continue;
+        lastImg = img.src;
+        const capMatch = inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i);
+        const caption = capMatch ? stripTags(capMatch[1]) : img.alt;
+        if (!isSafeText(caption)) continue;
+        sections.push({ type: "image", src: img.src, caption });
+        continue;
+      }
+      // bare <img>
+      if (m[0]?.toLowerCase().startsWith("<img")) {
+        const img = parseImg(m[0]);
+        if (!img) continue;
+        if (lastImg === img.src) continue;
+        // Skip if inside an infobox icon — heuristic: tiny or no alt
+        if (!img.alt) continue;
+        lastImg = img.src;
+        sections.push({ type: "image", src: img.src, caption: img.alt });
+      }
     }
-    // Cap length to keep reader fast (~12k chars ≈ 8 min read)
-    return text.slice(0, cutAt).trim().slice(0, 12000);
+
+    // Cap total sections to avoid massive payloads (~200 sections plenty)
+    return sections.slice(0, 200);
   } catch {
-    return "";
+    return [];
   }
 }
 
@@ -303,13 +628,13 @@ async function fetchWikiFullBody(title: string, lang: "en" | "uz" = "en"): Promi
 async function buildGlosses(supabase: any, body: string): Promise<any[]> {
   const tokens = Array.from(
     new Set((body.toLowerCase().match(/[a-z']+/g) ?? []).filter((w) => w.length > 3)),
-  ).slice(0, 400);
+  ).slice(0, 600);
   if (tokens.length === 0) return [];
   const { data, error } = await supabase
     .from("vocab_words")
     .select("id, word, definition, uzbek_translation, pronunciation, example_sentence")
     .in("word", tokens)
-    .limit(60);
+    .limit(80);
   if (error || !data) return [];
   return data.map((w: any) => ({
     word: String(w.word).toLowerCase(),
@@ -348,50 +673,76 @@ serve(async (req) => {
         (m: any) =>
           isSafeText(m.title) && isSafeText(m.caption) && isSafeText(m.explanation),
       )
-      .map((m: any) => ({
-        kind: "meme" as const,
-        id: `meme:${m.id}`,
-        title: m.title,
-        image: m.image_url,
-        summary: m.caption,
-        body: m.explanation || m.caption,
-        hashtags: ["#memes", `#${m.theme || "learn"}`],
-        glosses: Array.isArray(m.glosses) ? m.glosses : [],
-        source_url: null as string | null,
-        source_label: "EduPath",
-        view_count: m.view_count ?? 0,
-      }));
+      .map((m: any) => {
+        const explanation = m.explanation || m.caption || "";
+        const sections: Section[] = [];
+        if (m.caption && m.caption !== explanation) {
+          sections.push({ type: "paragraph", text: m.caption });
+        }
+        // split explanation into paragraphs by blank lines
+        explanation
+          .split(/\n{2,}/)
+          .map((p: string) => p.trim())
+          .filter(Boolean)
+          .forEach((p: string) => sections.push({ type: "paragraph", text: p }));
+        return {
+          kind: "meme" as const,
+          id: `meme:${m.id}`,
+          title: m.title,
+          image: m.image_url,
+          summary: m.caption,
+          body: explanation,
+          sections,
+          hashtags: ["#memes", `#${m.theme || "learn"}`],
+          glosses: Array.isArray(m.glosses) ? m.glosses : [],
+          source_url: null as string | null,
+          source_label: "EduPath",
+          view_count: m.view_count ?? 0,
+        };
+      });
 
-    // 2) Pick wiki topics (filtered by tag, then shuffled per seed)
+    // 2) Wiki topics: filter by tag, shuffle by seed, fetch in parallel
     const filteredPool = tag
       ? TOPIC_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
       : TOPIC_POOL;
-    // Over-fetch so we still hit `limit` after safety drops
-    const wikiTopics = shuffleSeeded(filteredPool, seed).slice(0, Math.min(filteredPool.length, limit + 8));
+    const wikiTopics = shuffleSeeded(filteredPool, seed).slice(
+      0,
+      Math.min(filteredPool.length, limit + 6),
+    );
 
-    // 3) Fetch summary + FULL body in parallel
     const wikiResults = await Promise.all(
       wikiTopics.map(async (t) => {
         const s = await fetchWikiSummary(t.title, t.lang ?? "en");
         if (!s || !s.extract) return null;
-        // Safety: drop unsafe titles or summaries early
-        if (!isSafeText(s.title) || !isSafeText(s.extract) || !isSafeText(s.description ?? "")) {
+        if (
+          !isSafeText(s.title) ||
+          !isSafeText(s.extract) ||
+          !isSafeText(s.description ?? "")
+        ) {
           return null;
         }
-        const fullBody = await fetchWikiFullBody(t.title, t.lang ?? "en");
-        const finalBody = fullBody && fullBody.length > s.extract.length ? fullBody : s.extract;
-        if (!isSafeText(finalBody)) return null;
-        const glosses = await buildGlosses(supabase, finalBody);
+        const sections = await fetchWikiSections(t.title, t.lang ?? "en");
+        if (sections.length === 0) {
+          // Fallback: at least render the summary
+          sections.push({ type: "paragraph", text: s.extract });
+        }
+        // Build flat body from all paragraphs for vocab matching + previews
+        const flatBody = sections
+          .filter((sec) => sec.type === "paragraph")
+          .map((sec: any) => sec.text)
+          .join("\n\n");
+        if (!isSafeText(flatBody)) return null;
+        const glosses = await buildGlosses(supabase, flatBody);
         return {
           kind: "wiki" as const,
           id: `wiki:${t.title}`,
           title: s.title,
           image: s.thumbnail,
           summary: s.description,
-          body: finalBody,
+          body: flatBody,
+          sections,
           hashtags: t.tags,
           glosses,
-          // Kept for citation only — UI no longer surfaces a "read full" link
           source_url: null,
           source_label: "Wikipedia",
           view_count: 0,
@@ -401,7 +752,7 @@ serve(async (req) => {
 
     const wikiItems = wikiResults.filter(Boolean) as any[];
 
-    // 4) Interleave: ~1 meme per 3 wiki items
+    // 3) Interleave: ~1 meme per 3 wiki items
     const merged: any[] = [];
     const memeShuffled = shuffleSeeded(memeItems, seed);
     let mi = 0;

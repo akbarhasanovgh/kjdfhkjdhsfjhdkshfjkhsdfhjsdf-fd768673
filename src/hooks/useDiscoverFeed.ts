@@ -5,6 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { StoryGloss } from "@/hooks/useAiStories";
 
+export type DiscoverSection =
+  | { type: "heading"; level: 2 | 3; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "image"; src: string; caption: string };
+
 export interface DiscoverItem {
   kind: "meme" | "wiki";
   id: string;
@@ -12,6 +17,7 @@ export interface DiscoverItem {
   image: string | null;
   summary: string | null;
   body: string;
+  sections: DiscoverSection[];
   hashtags: string[];
   glosses: StoryGloss[];
   source_url: string | null;
