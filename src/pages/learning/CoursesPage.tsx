@@ -18,8 +18,12 @@ import {
   GraduationCap,
   PlayCircle,
   Users,
+  Headphones,
+  Film,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PodcastPlayer } from "@/components/learning/PodcastPlayer";
+import { CinemaPlayer } from "@/components/learning/CinemaPlayer";
 
 interface LearningCourse {
   id: string;
@@ -43,12 +47,40 @@ interface LearningVideo {
   order_index: number;
 }
 
+interface Podcast {
+  id: string;
+  title: string;
+  description: string | null;
+  audio_url: string;
+  subtitle_text: string | null;
+  category: string | null;
+  thumbnail_url: string | null;
+  duration: string | null;
+}
+
+interface CinemaClip {
+  id: string;
+  title: string;
+  description: string | null;
+  youtube_video_id: string;
+  subtitle_text: string | null;
+  category: string | null;
+  thumbnail_url: string | null;
+  duration: string | null;
+  level: string | null;
+}
+
+const PODCAST_KEY = "__podcast";
+const CINEMA_KEY = "__cinema";
+
 const categories = [
   { key: "all", label: "Barchasi" },
   { key: "IELTS Prep", label: "IELTS" },
   { key: "SAT Prep", label: "SAT" },
   { key: "AP Prep", label: "AP" },
   { key: "Math", label: "Matematika" },
+  { key: PODCAST_KEY, label: "Podkastlar", tone: "podcast" as const },
+  { key: CINEMA_KEY, label: "Kino", tone: "cinema" as const },
 ];
 
 export default function CoursesPage() {
