@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, ExternalLink, RefreshCw, Sparkles, X, Loader2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, X, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
@@ -187,18 +187,6 @@ function ItemReader({ item, onClose }: { item: DiscoverItem; onClose: () => void
               </Badge>
             ))}
           </div>
-
-          {item.source_url && (
-            <a
-              href={item.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[13px] text-primary font-medium hover:underline"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              To'liq o'qish ({item.source_label})
-            </a>
-          )}
 
           <div className="rounded-2xl bg-muted/50 border border-border/50 p-4">
             <p className="text-[12.5px] text-muted-foreground">
