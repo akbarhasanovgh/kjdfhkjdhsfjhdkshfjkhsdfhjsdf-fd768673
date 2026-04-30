@@ -453,30 +453,55 @@ export default function CoursesPage() {
             >
               {categories.map((cat) => {
                 const isActive = activeCategory === cat.key;
-                const count = categoryCount(cat.key);
+                const count =
+                  cat.key === PODCAST_KEY
+                    ? podcasts?.length ?? 0
+                    : cat.key === CINEMA_KEY
+                    ? cinemaClips?.length ?? 0
+                    : categoryCount(cat.key);
+                const isPodcast = cat.key === PODCAST_KEY;
+                const isCinema = cat.key === CINEMA_KEY;
+                const Icon = isPodcast ? Headphones : isCinema ? Film : null;
                 return (
                   <button
                     key={cat.key}
-                    onClick={() => setActiveCategory(cat.key)}
+                    onClick={() => {
+                      setActiveCategory(cat.key);
+                      setSelectedPodcastId(null);
+                      setSelectedCinemaId(null);
+                    }}
                     className={cn(
                       "relative inline-flex items-center gap-2 h-9 px-4 rounded-full text-xs font-medium tracking-tight transition-colors",
                       isActive
-                        ? "text-background"
+                        ? isPodcast
+                          ? "text-white bg-violet-600 border border-violet-600"
+                          : isCinema
+                          ? "text-white bg-rose-600 border border-rose-600"
+                          : "text-background"
+                        : isPodcast
+                        ? "text-violet-700 dark:text-violet-300 bg-violet-500/10 hover:bg-violet-500/15 border border-violet-500/30"
+                        : isCinema
+                        ? "text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30"
                         : "text-foreground/70 hover:text-foreground bg-card/60 backdrop-blur-sm border border-border/50"
                     )}
                   >
-                    {isActive && (
+                    {isActive && !isPodcast && !isCinema && (
                       <motion.div
                         layoutId="coursesCatPill"
                         className="absolute inset-0 rounded-full bg-foreground"
                         transition={{ type: "spring", stiffness: 500, damping: 38 }}
                       />
                     )}
+                    {Icon && <Icon className="relative z-10 h-3.5 w-3.5" strokeWidth={2.4} />}
                     <span className="relative z-10">{cat.label}</span>
                     <span
                       className={cn(
                         "relative z-10 tabular-nums text-[10px] font-semibold",
-                        isActive ? "text-background/70" : "text-muted-foreground"
+                        isActive
+                          ? isPodcast || isCinema
+                            ? "text-white/80"
+                            : "text-background/70"
+                          : "text-muted-foreground"
                       )}
                     >
                       {count}
