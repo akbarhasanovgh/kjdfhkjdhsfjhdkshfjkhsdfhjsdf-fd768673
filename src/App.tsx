@@ -22,6 +22,7 @@ import NotFound from "./pages/NotFound";
 // Dashboard merged into Profile
 const Profile = lazy(() => import("./pages/Profile"));
 const Advisor = lazy(() => import("./pages/Advisor"));
+const AiHistoryPage = lazy(() => import("./pages/AiHistoryPage"));
 
 // Explore page (merged)
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
@@ -183,6 +184,7 @@ const AppRoutes = memo(function AppRoutes() {
       
       {/* Tools */}
       <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/advisor/history" element={<ProtectedRoute><SuspenseWrapper><AiHistoryPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Learning */}
       <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
