@@ -16,6 +16,7 @@ import {
   Flame,
   Home,
   ArrowUpRight,
+  MessageSquare,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -79,8 +80,9 @@ export function AppSidebar() {
   /* Group definitions — matches OnePrep's PRACTICE / PROGRESS / COLLEGE pattern */
   const mainItems: NavItem[] = [
     { title: "Uy", url: "/home", icon: Home, tone: "amber" as ToneKey },
-    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass, tone: "cyan" },
-    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,     tone: "purple" },
+    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass,        tone: "cyan" },
+    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,            tone: "purple" },
+    { title: "Suhbatlar tarixi",               url: "/advisor/history", icon: MessageSquare, tone: "indigo" },
   ];
 
   const learningItems: NavItem[] = [
