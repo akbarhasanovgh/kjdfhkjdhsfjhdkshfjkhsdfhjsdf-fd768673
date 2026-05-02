@@ -90,7 +90,10 @@ export default function Advisor() {
     description: "AI yordamida universitetga topshirish, test tayyorgarlik va karyera bo'yicha shaxsiy maslahat oling.",
     keywords: "AI maslahatchi, universitetga topshirish maslahat, college counselor, AI advisor",
   });
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return window.localStorage.getItem("advisor:draft") ?? "";
+  });
   const { user } = useAuth();
   const { canPerformAction, getLimits, isPremium, tier } = useSubscription();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -129,6 +132,11 @@ export default function Advisor() {
     const saved = window.localStorage.getItem("advisor:lang");
     return saved === "en" ? "en" : "uz";
   });
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("advisor:draft", input);
+    }
+  }, [input]);
   useEffect(() => {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("advisor:lang", language);
@@ -304,6 +312,7 @@ export default function Advisor() {
         [assistantIndex]: { kind: "search", query },
       }));
       setInput("");
+      if (typeof window !== "undefined") window.localStorage.removeItem("advisor:draft");
       return;
     }
 
@@ -317,6 +326,7 @@ export default function Advisor() {
     const assistantIndex = messages.length + 1;
     sendMessage(raw, undefined, undefined, undefined, language);
     setInput("");
+    if (typeof window !== "undefined") window.localStorage.removeItem("advisor:draft");
     // Fire enrichment in parallel — never blocks the chat
     enrichQuestion(raw, assistantIndex);
   };
