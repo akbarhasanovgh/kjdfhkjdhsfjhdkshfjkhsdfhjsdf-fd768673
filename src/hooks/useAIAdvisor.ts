@@ -314,7 +314,8 @@ export function useAIAdvisor(profile: Profile | null) {
 
   const clearMessages = useCallback(() => {
     setMessages([]);
-  }, []);
+    setActiveConversationId(null);
+  }, [setActiveConversationId]);
 
   // Append a fully-formed user/assistant message pair WITHOUT calling the AI.
   // Used for slash commands (e.g. /wiki) that resolve client-side via a
