@@ -981,6 +981,11 @@ export default function HomePage() {
             </p>
           </header>
 
+          {/* Daily inspirational quote — one shared quote per day, auto-rotates */}
+          <section className="mb-6">
+            <DailyQuoteCard />
+          </section>
+
           {/* Goal hero */}
           <section className="mb-6">
             <div className="flex items-center justify-between mb-3 px-1">
