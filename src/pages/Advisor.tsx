@@ -4,12 +4,13 @@ import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useAiConversations, type AiConversation } from "@/hooks/useAiConversations";
 
 
 import { useState, useRef, useEffect } from "react";
 import {
   Bot, Send, Loader2, Lock, ArrowUpRight, GraduationCap, Crown,
-  Award, Activity, PenSquare, Plus, Check, BookOpen,
+  Award, Activity, PenSquare, Plus, Check, BookOpen, Clock3,
 } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 
@@ -24,6 +25,9 @@ import { ThinkingOrbs } from "@/components/advisor/ThinkingOrbs";
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Sheet, SheetContent, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 
 function formatAIResponse(content: string): string {
   return content
@@ -70,7 +74,16 @@ const LANGUAGE_LABEL: Record<"uz" | "en", string> = {
 export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
-  const { messages, isLoading, sendMessage, appendCommandTurn } = useAIAdvisor(profile);
+  const {
+    messages,
+    isLoading,
+    isHydrating,
+    activeConversationId,
+    sendMessage,
+    appendCommandTurn,
+    loadConversation,
+  } = useAIAdvisor(profile);
+  const { data: advisorConversations = [], isLoading: historyLoading } = useAiConversations("advisor");
 
   useSEO({
     title: "AI Ustoz – shaxsiy maslahatchi",
@@ -88,6 +101,7 @@ export default function Advisor() {
   const location = useLocation();
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   
   const [topicImages, setTopicImages] = useState<{
     name: string;
@@ -194,7 +208,7 @@ export default function Advisor() {
       hiddenContext?: string;
     } | null;
 
-    if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
+    if (state && !hasProcessedInitialPrompt.current && !isLoading && !isHydrating && messages.length === 0) {
       hasProcessedInitialPrompt.current = true;
 
       // Resolve topic for image fetch — supports university (legacy), scholarship, activity
@@ -218,7 +232,7 @@ export default function Advisor() {
 
       window.history.replaceState({}, document.title);
     }
-  }, [location.state, sendMessage, isLoading, messages.length]);
+  }, [location.state, sendMessage, isLoading, isHydrating, messages.length]);
 
   // Track manual scroll: detach autoscroll when the user moves away from
   // the bottom; re-attach when they return within ~80px of the bottom.
