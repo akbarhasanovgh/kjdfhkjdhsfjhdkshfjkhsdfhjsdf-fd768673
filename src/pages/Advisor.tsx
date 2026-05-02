@@ -4,12 +4,13 @@ import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useAiConversations, type AiConversation } from "@/hooks/useAiConversations";
 
 
 import { useState, useRef, useEffect } from "react";
 import {
   Bot, Send, Loader2, Lock, ArrowUpRight, GraduationCap, Crown,
-  Award, Activity, PenSquare, Plus, Check, BookOpen,
+  Award, Activity, PenSquare, Plus, Check, BookOpen, Clock3,
 } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 
@@ -24,6 +25,9 @@ import { ThinkingOrbs } from "@/components/advisor/ThinkingOrbs";
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Sheet, SheetContent, SheetHeader, SheetTitle,
+} from "@/components/ui/sheet";
 
 function formatAIResponse(content: string): string {
   return content
@@ -70,14 +74,27 @@ const LANGUAGE_LABEL: Record<"uz" | "en", string> = {
 export default function Advisor() {
   const { t } = useTranslation();
   const { profile } = useProfile();
-  const { messages, isLoading, sendMessage, appendCommandTurn } = useAIAdvisor(profile);
+  const {
+    messages,
+    isLoading,
+    isHydrating,
+    activeConversationId,
+    sendMessage,
+    appendCommandTurn,
+    loadConversation,
+    clearMessages,
+  } = useAIAdvisor(profile);
+  const { data: advisorConversations = [], isLoading: historyLoading } = useAiConversations("advisor");
 
   useSEO({
     title: "AI Ustoz – shaxsiy maslahatchi",
     description: "AI yordamida universitetga topshirish, test tayyorgarlik va karyera bo'yicha shaxsiy maslahat oling.",
     keywords: "AI maslahatchi, universitetga topshirish maslahat, college counselor, AI advisor",
   });
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return window.localStorage.getItem("advisor:draft") ?? "";
+  });
   const { user } = useAuth();
   const { canPerformAction, getLimits, isPremium, tier } = useSubscription();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -88,6 +105,7 @@ export default function Advisor() {
   const location = useLocation();
   const navigate = useNavigate();
   const hasProcessedInitialPrompt = useRef(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   
   const [topicImages, setTopicImages] = useState<{
     name: string;
@@ -115,6 +133,11 @@ export default function Advisor() {
     const saved = window.localStorage.getItem("advisor:lang");
     return saved === "en" ? "en" : "uz";
   });
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("advisor:draft", input);
+    }
+  }, [input]);
   useEffect(() => {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("advisor:lang", language);
@@ -194,7 +217,7 @@ export default function Advisor() {
       hiddenContext?: string;
     } | null;
 
-    if (state && !hasProcessedInitialPrompt.current && !isLoading && messages.length === 0) {
+    if (state && !hasProcessedInitialPrompt.current && !isLoading && !isHydrating) {
       hasProcessedInitialPrompt.current = true;
 
       // Resolve topic for image fetch — supports university (legacy), scholarship, activity
@@ -218,7 +241,7 @@ export default function Advisor() {
 
       window.history.replaceState({}, document.title);
     }
-  }, [location.state, sendMessage, isLoading, messages.length]);
+  }, [location.state, sendMessage, isLoading, isHydrating, messages.length]);
 
   // Track manual scroll: detach autoscroll when the user moves away from
   // the bottom; re-attach when they return within ~80px of the bottom.
@@ -284,12 +307,13 @@ export default function Advisor() {
         language === "en"
           ? `Wikipedia results for "${query}":`
           : `"${query}" bo'yicha Wikipedia natijalari:`;
-      const assistantIndex = appendCommandTurn(displayText, ackText);
+      const assistantIndex = await appendCommandTurn(displayText, ackText);
       setWikiTargets((prev) => ({
         ...prev,
         [assistantIndex]: { kind: "search", query },
       }));
       setInput("");
+      if (typeof window !== "undefined") window.localStorage.removeItem("advisor:draft");
       return;
     }
 
@@ -303,6 +327,7 @@ export default function Advisor() {
     const assistantIndex = messages.length + 1;
     sendMessage(raw, undefined, undefined, undefined, language);
     setInput("");
+    if (typeof window !== "undefined") window.localStorage.removeItem("advisor:draft");
     // Fire enrichment in parallel — never blocks the chat
     enrichQuestion(raw, assistantIndex);
   };
@@ -321,6 +346,15 @@ export default function Advisor() {
       */}
       <div className="relative h-[calc(100dvh-3.5rem)] flex flex-col bg-background overflow-hidden">
         {isLoading && <ThinkingOrbs />}
+        <button
+          type="button"
+          onClick={() => setHistoryOpen(true)}
+          aria-label="Suhbatlar tarixi"
+          title="Suhbatlar tarixi"
+          className="absolute right-4 top-4 z-20 h-10 w-10 rounded-full bg-card/80 backdrop-blur-xl border border-border/70 text-muted-foreground hover:text-foreground hover:bg-card transition-colors flex items-center justify-center shadow-sm"
+        >
+          <Clock3 className="h-[18px] w-[18px]" strokeWidth={2.3} />
+        </button>
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
             // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
@@ -652,7 +686,142 @@ export default function Advisor() {
           )}
         </div>
       </div>
+
+      <AdvisorHistorySheet
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        conversations={advisorConversations}
+        isLoading={historyLoading}
+        activeConversationId={activeConversationId}
+        onSelect={async (conversationId) => {
+          await loadConversation(conversationId);
+          setTopicImages(null);
+          setMessageEnrichments({});
+          setWikiTargets({});
+          setHistoryOpen(false);
+        }}
+        onNewChat={() => {
+          clearMessages();
+          setTopicImages(null);
+          setMessageEnrichments({});
+          setWikiTargets({});
+          setHistoryOpen(false);
+        }}
+      />
     </SidebarLayout>
+  );
+}
+
+function AdvisorHistorySheet({
+  open,
+  onOpenChange,
+  conversations,
+  isLoading,
+  activeConversationId,
+  onSelect,
+  onNewChat,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  conversations: AiConversation[];
+  isLoading: boolean;
+  activeConversationId: string | null;
+  onSelect: (conversationId: string) => void | Promise<void>;
+  onNewChat: () => void;
+}) {
+  const formatDate = (value: string) => {
+    try {
+      return new Intl.DateTimeFormat("uz-UZ", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(value));
+    } catch {
+      return "";
+    }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col">
+        <SheetHeader className="px-5 py-4 border-b border-border/60">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <SheetTitle className="text-left text-[15px] font-semibold tracking-tight">
+                Suhbatlar tarixi
+              </SheetTitle>
+              <p className="text-left text-[12px] text-muted-foreground tracking-tight mt-1">
+                AI Ustozdagi saqlangan suhbatlaringiz
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onNewChat}
+              className="shrink-0 h-8 px-3 rounded-full bg-foreground text-background text-[12px] font-semibold tracking-tight hover:bg-foreground/90 transition-colors"
+            >
+              Yangi
+            </button>
+          </div>
+        </SheetHeader>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-16">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : conversations.length === 0 ? (
+            <div className="py-16 text-center">
+              <div className="mx-auto mb-4 h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <Clock3 className="h-5 w-5" strokeWidth={2.3} />
+              </div>
+              <div className="text-sm font-semibold tracking-tight text-foreground">
+                Hali suhbat yo'q
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Birinchi savolingizdan keyin bu yerda ko'rinadi.
+              </p>
+            </div>
+          ) : (
+            conversations.map((conversation) => {
+              const active = conversation.id === activeConversationId;
+              return (
+                <button
+                  key={conversation.id}
+                  type="button"
+                  onClick={() => onSelect(conversation.id)}
+                  className={cn(
+                    "w-full text-left rounded-2xl border p-3.5 transition-colors",
+                    active
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-card text-foreground border-border/60 hover:border-foreground/35 hover:bg-secondary/40"
+                  )}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={cn(
+                        "mt-0.5 h-8 w-8 shrink-0 rounded-xl flex items-center justify-center",
+                        active ? "bg-background/20" : "bg-primary/10 text-primary"
+                      )}
+                    >
+                      <Bot className={cn("h-4 w-4", active ? "text-background" : "text-primary")} strokeWidth={2.3} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-semibold tracking-tight truncate">
+                        {conversation.title || "AI Ustoz suhbati"}
+                      </span>
+                      <span className={cn("mt-1 block text-[12px]", active ? "text-background/70" : "text-muted-foreground")}>
+                        {formatDate(conversation.updated_at)}
+                      </span>
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
