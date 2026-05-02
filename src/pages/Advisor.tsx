@@ -216,7 +216,7 @@ export default function Advisor() {
       hiddenContext?: string;
     } | null;
 
-    if (state && !hasProcessedInitialPrompt.current && !isLoading && !isHydrating && messages.length === 0) {
+    if (state && !hasProcessedInitialPrompt.current && !isLoading && !isHydrating) {
       hasProcessedInitialPrompt.current = true;
 
       // Resolve topic for image fetch — supports university (legacy), scholarship, activity
