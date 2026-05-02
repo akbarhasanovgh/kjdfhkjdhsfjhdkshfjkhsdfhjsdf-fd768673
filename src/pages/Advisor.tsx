@@ -82,6 +82,7 @@ export default function Advisor() {
     sendMessage,
     appendCommandTurn,
     loadConversation,
+    clearMessages,
   } = useAIAdvisor(profile);
   const { data: advisorConversations = [], isLoading: historyLoading } = useAiConversations("advisor");
 
@@ -699,6 +700,13 @@ export default function Advisor() {
           setWikiTargets({});
           setHistoryOpen(false);
         }}
+        onNewChat={() => {
+          clearMessages();
+          setTopicImages(null);
+          setMessageEnrichments({});
+          setWikiTargets({});
+          setHistoryOpen(false);
+        }}
       />
     </SidebarLayout>
   );
@@ -711,6 +719,7 @@ function AdvisorHistorySheet({
   isLoading,
   activeConversationId,
   onSelect,
+  onNewChat,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -718,6 +727,7 @@ function AdvisorHistorySheet({
   isLoading: boolean;
   activeConversationId: string | null;
   onSelect: (conversationId: string) => void | Promise<void>;
+  onNewChat: () => void;
 }) {
   const formatDate = (value: string) => {
     try {
@@ -736,12 +746,23 @@ function AdvisorHistorySheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col">
         <SheetHeader className="px-5 py-4 border-b border-border/60">
-          <SheetTitle className="text-left text-[15px] font-semibold tracking-tight">
-            Suhbatlar tarixi
-          </SheetTitle>
-          <p className="text-left text-[12px] text-muted-foreground tracking-tight">
-            AI Ustozdagi saqlangan suhbatlaringiz
-          </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <SheetTitle className="text-left text-[15px] font-semibold tracking-tight">
+                Suhbatlar tarixi
+              </SheetTitle>
+              <p className="text-left text-[12px] text-muted-foreground tracking-tight mt-1">
+                AI Ustozdagi saqlangan suhbatlaringiz
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onNewChat}
+              className="shrink-0 h-8 px-3 rounded-full bg-foreground text-background text-[12px] font-semibold tracking-tight hover:bg-foreground/90 transition-colors"
+            >
+              Yangi
+            </button>
+          </div>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
