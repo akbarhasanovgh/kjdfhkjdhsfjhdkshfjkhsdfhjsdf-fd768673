@@ -298,7 +298,7 @@ export default function Advisor() {
         language === "en"
           ? `Wikipedia results for "${query}":`
           : `"${query}" bo'yicha Wikipedia natijalari:`;
-      const assistantIndex = appendCommandTurn(displayText, ackText);
+      const assistantIndex = await appendCommandTurn(displayText, ackText);
       setWikiTargets((prev) => ({
         ...prev,
         [assistantIndex]: { kind: "search", query },
@@ -335,6 +335,15 @@ export default function Advisor() {
       */}
       <div className="relative h-[calc(100dvh-3.5rem)] flex flex-col bg-background overflow-hidden">
         {isLoading && <ThinkingOrbs />}
+        <button
+          type="button"
+          onClick={() => setHistoryOpen(true)}
+          aria-label="Suhbatlar tarixi"
+          title="Suhbatlar tarixi"
+          className="absolute right-4 top-4 z-20 h-10 w-10 rounded-full bg-card/80 backdrop-blur-xl border border-border/70 text-muted-foreground hover:text-foreground hover:bg-card transition-colors flex items-center justify-center shadow-sm"
+        >
+          <Clock3 className="h-4.5 w-4.5" strokeWidth={2.3} />
+        </button>
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
             // ═══════════════ EMPTY STATE — hero centered, composer pinned ═══════════════
@@ -666,6 +675,21 @@ export default function Advisor() {
           )}
         </div>
       </div>
+
+      <AdvisorHistorySheet
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        conversations={advisorConversations}
+        isLoading={historyLoading}
+        activeConversationId={activeConversationId}
+        onSelect={async (conversationId) => {
+          await loadConversation(conversationId);
+          setTopicImages(null);
+          setMessageEnrichments({});
+          setWikiTargets({});
+          setHistoryOpen(false);
+        }}
+      />
     </SidebarLayout>
   );
 }
