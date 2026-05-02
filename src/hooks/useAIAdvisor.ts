@@ -313,6 +313,7 @@ export function useAIAdvisor(profile: Profile | null) {
   }, [ensureConversation, profile, queryClient, saveMessage]);
 
   const clearMessages = useCallback(() => {
+    messagesRef.current = [];
     setMessages([]);
     setActiveConversationId(null);
   }, [setActiveConversationId]);
