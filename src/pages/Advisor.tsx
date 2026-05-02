@@ -342,7 +342,7 @@ export default function Advisor() {
           title="Suhbatlar tarixi"
           className="absolute right-4 top-4 z-20 h-10 w-10 rounded-full bg-card/80 backdrop-blur-xl border border-border/70 text-muted-foreground hover:text-foreground hover:bg-card transition-colors flex items-center justify-center shadow-sm"
         >
-          <Clock3 className="h-4.5 w-4.5" strokeWidth={2.3} />
+          <Clock3 className="h-[18px] w-[18px]" strokeWidth={2.3} />
         </button>
         <div className="relative z-10 flex-1 flex flex-col w-full max-w-3xl mx-auto px-5 sm:px-8 min-h-0">
           {isEmpty ? (
@@ -691,6 +691,106 @@ export default function Advisor() {
         }}
       />
     </SidebarLayout>
+  );
+}
+
+function AdvisorHistorySheet({
+  open,
+  onOpenChange,
+  conversations,
+  isLoading,
+  activeConversationId,
+  onSelect,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  conversations: AiConversation[];
+  isLoading: boolean;
+  activeConversationId: string | null;
+  onSelect: (conversationId: string) => void | Promise<void>;
+}) {
+  const formatDate = (value: string) => {
+    try {
+      return new Intl.DateTimeFormat("uz-UZ", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(value));
+    } catch {
+      return "";
+    }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col">
+        <SheetHeader className="px-5 py-4 border-b border-border/60">
+          <SheetTitle className="text-left text-[15px] font-semibold tracking-tight">
+            Suhbatlar tarixi
+          </SheetTitle>
+          <p className="text-left text-[12px] text-muted-foreground tracking-tight">
+            AI Ustozdagi saqlangan suhbatlaringiz
+          </p>
+        </SheetHeader>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-16">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : conversations.length === 0 ? (
+            <div className="py-16 text-center">
+              <div className="mx-auto mb-4 h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <Clock3 className="h-5 w-5" strokeWidth={2.3} />
+              </div>
+              <div className="text-sm font-semibold tracking-tight text-foreground">
+                Hali suhbat yo'q
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Birinchi savolingizdan keyin bu yerda ko'rinadi.
+              </p>
+            </div>
+          ) : (
+            conversations.map((conversation) => {
+              const active = conversation.id === activeConversationId;
+              return (
+                <button
+                  key={conversation.id}
+                  type="button"
+                  onClick={() => onSelect(conversation.id)}
+                  className={cn(
+                    "w-full text-left rounded-2xl border p-3.5 transition-colors",
+                    active
+                      ? "bg-foreground text-background border-foreground"
+                      : "bg-card text-foreground border-border/60 hover:border-foreground/35 hover:bg-secondary/40"
+                  )}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={cn(
+                        "mt-0.5 h-8 w-8 shrink-0 rounded-xl flex items-center justify-center",
+                        active ? "bg-background/20" : "bg-primary/10 text-primary"
+                      )}
+                    >
+                      <Bot className={cn("h-4 w-4", active ? "text-background" : "text-primary")} strokeWidth={2.3} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-semibold tracking-tight truncate">
+                        {conversation.title || "AI Ustoz suhbati"}
+                      </span>
+                      <span className={cn("mt-1 block text-[12px]", active ? "text-background/70" : "text-muted-foreground")}>
+                        {formatDate(conversation.updated_at)}
+                      </span>
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
