@@ -756,6 +756,33 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_quotes: {
+        Row: {
+          author: string
+          content: string
+          created_at: string
+          id: string
+          quote_date: string
+          source: string
+        }
+        Insert: {
+          author: string
+          content: string
+          created_at?: string
+          id?: string
+          quote_date: string
+          source?: string
+        }
+        Update: {
+          author?: string
+          content?: string
+          created_at?: string
+          id?: string
+          quote_date?: string
+          source?: string
+        }
+        Relationships: []
+      }
       dictionary_cache: {
         Row: {
           audio_url: string | null
