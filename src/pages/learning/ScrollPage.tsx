@@ -326,9 +326,34 @@ function WikiArticle({ item }: { item: DiscoverItem }) {
       </div>
     </article>
   );
+
+// Lazy wrapper: if the stub has no body yet (titles mode), fetch full article.
+function WikiArticleLazy({ stub }: { stub: DiscoverItem }) {
+  const needsFetch = !stub.body || stub.body.length < 20;
+  const title = needsFetch ? stub.title : null;
+  const detailQ = useDiscoverDetail(title);
+  if (!needsFetch) return <WikiArticle item={stub} />;
+  if (detailQ.isLoading) {
+    return (
+      <div className="max-w-2xl space-y-4 animate-pulse">
+        <div className="aspect-video w-full rounded-2xl bg-muted" />
+        <div className="h-8 w-3/4 rounded-md bg-muted" />
+        <div className="h-4 w-full rounded bg-muted" />
+        <div className="h-4 w-5/6 rounded bg-muted" />
+        <div className="h-4 w-4/6 rounded bg-muted" />
+      </div>
+    );
+  }
+  if (!detailQ.data) {
+    return (
+      <div className="max-w-2xl py-10 text-center text-muted-foreground">
+        Maqolani yuklab bo'lmadi.
+      </div>
+    );
+  }
+  return <WikiArticle item={detailQ.data} />;
 }
 
-// ─── Watch view: big player + Up next list ──────────────────────────────────
 function WatchView({
   active,
   related,
