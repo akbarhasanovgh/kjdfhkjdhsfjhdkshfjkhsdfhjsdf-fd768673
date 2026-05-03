@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown } from "lucide-react";
+import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown, Swords } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
