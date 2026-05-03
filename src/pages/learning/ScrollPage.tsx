@@ -548,21 +548,35 @@ export default function ScrollPage() {
     return () => { links.forEach((l) => { try { document.head.removeChild(l); } catch {} }); };
   }, []);
 
-  // Keyboard arrow-key scrolling on the nearest scrollable ancestor.
+  // Keyboard arrow-key scrolling. The virtualized grid creates its OWN inner
+  // scroll container (a descendant), so we search downwards first, then walk
+  // up to the SidebarLayout's main scroller as a fallback.
   useEffect(() => {
     const findScroller = (): HTMLElement | Window => {
-      let el: HTMLElement | null = rootRef.current;
-      while (el) {
-        const s = window.getComputedStyle(el);
-        if ((s.overflowY === "auto" || s.overflowY === "scroll") &&
-            el.scrollHeight > el.clientHeight) return el;
-        el = el.parentElement;
+      const root = rootRef.current;
+      if (root) {
+        // Look for a scrollable descendant (react-window grid).
+        const candidates = root.querySelectorAll<HTMLElement>("*");
+        for (const el of candidates) {
+          const s = window.getComputedStyle(el);
+          if ((s.overflowY === "auto" || s.overflowY === "scroll") &&
+              el.scrollHeight > el.clientHeight) return el;
+        }
+        // Walk up to find a scrollable ancestor.
+        let el: HTMLElement | null = root.parentElement;
+        while (el) {
+          const s = window.getComputedStyle(el);
+          if ((s.overflowY === "auto" || s.overflowY === "scroll") &&
+              el.scrollHeight > el.clientHeight) return el;
+          el = el.parentElement;
+        }
       }
       return window;
     };
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(e.key)) return;
       const scroller = findScroller();
       const viewport = scroller === window
         ? window.innerHeight
@@ -572,7 +586,6 @@ export default function ScrollPage() {
       else if (e.key === "ArrowUp") dy = -80;
       else if (e.key === "PageDown" || e.key === " ") dy = viewport * 0.9;
       else if (e.key === "PageUp") dy = -viewport * 0.9;
-      else return;
       e.preventDefault();
       scroller.scrollBy({ top: dy, behavior: "smooth" });
     };
