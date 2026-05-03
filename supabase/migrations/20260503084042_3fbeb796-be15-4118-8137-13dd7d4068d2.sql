@@ -1,0 +1,1 @@
+UPDATE public.ai_stories SET cover_image_url='https://wmaywhxsjafwezabjnnr.supabase.co/storage/v1/object/public/flashcard-images/story-covers/4b594c65-fire-map.png' WHERE id='4b594c65-5569-4fb8-8c90-80985386fbb8';
