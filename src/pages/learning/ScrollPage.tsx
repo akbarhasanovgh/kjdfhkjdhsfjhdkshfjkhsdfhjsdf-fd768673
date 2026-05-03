@@ -5,8 +5,8 @@
 //   inline images, vocab-glossed underlined words, and free single-word save.
 // - No social counters (likes, views, comments). Pure consumption.
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Grid, type CellComponentProps } from "react-window";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Grid, type CellComponentProps, type GridImperativeAPI } from "react-window";
 import { ArrowLeft, Sparkles, Play, BookOpen, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -168,11 +168,13 @@ function ItemCard({
       >
         {thumb ? (
           <img
+            key={thumb}
             src={thumb}
             alt=""
-            loading="lazy"
+            loading="eager"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
           !thumbLoading && (
@@ -184,7 +186,7 @@ function ItemCard({
         {/* Type badge */}
         <span
           className={cn(
-            "absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 h-5 rounded-md text-[10px] font-bold uppercase tracking-wider backdrop-blur",
+            "absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 h-5 rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm",
             isReel ? "bg-black/65 text-white" : "bg-white/90 text-black",
           )}
         >
