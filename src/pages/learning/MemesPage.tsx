@@ -302,12 +302,11 @@ function ReelCard({ reel, onOpen }: { reel: Reel; onOpen: () => void }) {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export default function MemesPage() {
-  const [activeTab, setActiveTab] = useState<"memes" | "reels" | "wiki">("memes");
+  const [activeTab, setActiveTab] = useState<"reels" | "wiki">("reels");
   const [tag, setTag] = useState<string | null>(null);
   const [seed, setSeed] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [openReelId, setOpenReelId] = useState<string | null>(null);
-  const [openWikiId, setOpenWikiId] = useState<string | null>(null);
+  const [openReelIdx, setOpenReelIdx] = useState<number | null>(null);
 
   const { data, isLoading, isFetching, refetch } = useDiscoverFeed({ tag, seed });
   const items = data?.items ?? [];
@@ -315,9 +314,7 @@ export default function MemesPage() {
   const openItem = items.find((i) => i.id === openId) ?? null;
 
   const reelsQuery = useReels();
-  const wikiQuery = useWikiArticles();
-  const openReel = reelsQuery.data?.find((r) => r.id === openReelId) ?? null;
-  const openWiki = wikiQuery.data?.find((w) => w.id === openWikiId) ?? null;
+  const reels = reelsQuery.data ?? [];
 
   return (
     <SidebarLayout>
@@ -330,11 +327,11 @@ export default function MemesPage() {
                   <Link to="/home"><ArrowLeft className="h-4 w-4" /></Link>
                 </Button>
                 <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em]">Memlar</h1>
-                  <p className="text-xs text-muted-foreground truncate">Mem, reels va Wikipedia bilan o'rgan</p>
+                  <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em]">Reels</h1>
+                  <p className="text-xs text-muted-foreground truncate">Qisqa kliplar va bilim</p>
                 </div>
               </div>
-              {activeTab === "memes" && (
+              {activeTab === "wiki" && (
                 <Button variant="ghost" size="sm" className="rounded-full gap-1.5"
                   onClick={() => { setSeed((s) => s + 1); refetch(); }} disabled={isFetching}>
                   <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
@@ -345,13 +342,12 @@ export default function MemesPage() {
 
             <div className="max-w-6xl mx-auto px-4 sm:px-8 pb-3">
               <TabsList className="rounded-full bg-muted/60 p-1 h-auto">
-                <TabsTrigger value="memes" className="rounded-full px-4 py-1.5 text-[13px]">Memlar</TabsTrigger>
                 <TabsTrigger value="reels" className="rounded-full px-4 py-1.5 text-[13px]">Reels</TabsTrigger>
-                <TabsTrigger value="wiki" className="rounded-full px-4 py-1.5 text-[13px]">Wikipedia</TabsTrigger>
+                <TabsTrigger value="wiki" className="rounded-full px-4 py-1.5 text-[13px]">Wiki</TabsTrigger>
               </TabsList>
             </div>
 
-            {activeTab === "memes" && tags.length > 0 && (
+            {activeTab === "wiki" && tags.length > 0 && (
               <ScrollArea className="w-full">
                 <div className="flex gap-2 px-4 sm:px-8 pb-3 max-w-6xl mx-auto">
                   <Button size="sm" variant={tag === null ? "default" : "outline"} className="rounded-full shrink-0 h-8 text-[12px]" onClick={() => setTag(null)}>Barchasi</Button>
@@ -365,7 +361,17 @@ export default function MemesPage() {
           </header>
 
           <main className="max-w-6xl mx-auto px-4 sm:px-8 py-6">
-            <TabsContent value="memes" className="mt-0">
+            <TabsContent value="reels" className="mt-0">
+              {reelsQuery.isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
+              {!reelsQuery.isLoading && reels.length === 0 && (<EmptyState text="Hozircha reels yo'q. Tez kunda yangi kliplar qo'shiladi." emoji="🎬" />)}
+              {reels.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {reels.map((r, idx) => (<ReelCard key={r.id} reel={r} onOpen={() => setOpenReelIdx(idx)} />))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="wiki" className="mt-0">
               {isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
               {!isLoading && items.length === 0 && (<EmptyState text="Hozircha kontent yo'q" />)}
               {items.length > 0 && (
@@ -374,32 +380,13 @@ export default function MemesPage() {
                 </div>
               )}
             </TabsContent>
-
-            <TabsContent value="reels" className="mt-0">
-              {reelsQuery.isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
-              {!reelsQuery.isLoading && (reelsQuery.data?.length ?? 0) === 0 && (<EmptyState text="Hozircha reels yo'q. Tez kunda yangi kliplar qo'shiladi." emoji="🎬" />)}
-              {(reelsQuery.data?.length ?? 0) > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {reelsQuery.data!.map((r) => (<ReelCard key={r.id} reel={r} onOpen={() => setOpenReelId(r.id)} />))}
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="wiki" className="mt-0">
-              {wikiQuery.isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
-              {!wikiQuery.isLoading && (wikiQuery.data?.length ?? 0) === 0 && (<EmptyState text="Hozircha maqolalar yo'q." emoji="📚" />)}
-              {(wikiQuery.data?.length ?? 0) > 0 && (
-                <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
-                  {wikiQuery.data!.map((a) => (<WikiCard key={a.id} article={a} onOpen={() => setOpenWikiId(a.id)} />))}
-                </div>
-              )}
-            </TabsContent>
           </main>
         </Tabs>
 
         {openItem && <ItemReader item={openItem} onClose={() => setOpenId(null)} />}
-        {openReel && <ReelPlayer reel={openReel} onClose={() => setOpenReelId(null)} />}
-        {openWiki && <WikiArticleReader article={openWiki} onClose={() => setOpenWikiId(null)} />}
+        {openReelIdx !== null && reels.length > 0 && (
+          <ReelsFeed reels={reels} initialIndex={openReelIdx} onClose={() => setOpenReelIdx(null)} />
+        )}
       </div>
     </SidebarLayout>
   );
