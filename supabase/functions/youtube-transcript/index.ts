@@ -39,56 +39,77 @@ function parseXml(xml: string): Caption[] {
   return out;
 }
 
-interface Track { lang: string; name: string; kind: string }
+interface CaptionTrack {
+  baseUrl: string;
+  languageCode: string;
+  kind?: string; // "asr" for auto-generated
+  name?: { simpleText?: string };
+}
 
-function parseListXml(xml: string): Track[] {
-  const tracks: Track[] = [];
-  const re = /<track[^>]+>/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(xml)) !== null) {
-    const tag = m[0];
-    const lang = (tag.match(/lang_code="([^"]+)"/) || [])[1] || "";
-    const name = (tag.match(/name="([^"]*)"/) || [])[1] || "";
-    const kind = (tag.match(/kind="([^"]*)"/) || [])[1] || "";
-    if (lang) tracks.push({ lang, name, kind });
-  }
-  return tracks;
+function parseJson3(json: string): Caption[] {
+  try {
+    const data = JSON.parse(json);
+    const events = data.events || [];
+    const out: Caption[] = [];
+    for (const ev of events) {
+      if (!ev.segs) continue;
+      const text = decodeHtml(ev.segs.map((s: { utf8?: string }) => s.utf8 || "").join(""));
+      if (!text) continue;
+      out.push({
+        start: (ev.tStartMs || 0) / 1000,
+        dur: (ev.dDurationMs || 2000) / 1000,
+        text,
+      });
+    }
+    return out;
+  } catch { return []; }
 }
 
 async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
-  // 1) List available tracks
-  const listRes = await fetch(`https://video.google.com/timedtext?type=list&v=${videoId}`);
-  const listXml = await listRes.text();
-  const tracks = parseListXml(listXml);
+  // Fetch the watch page to extract ytInitialPlayerResponse → captionTracks
+  const watchRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=en`, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9",
+    },
+  });
+  if (!watchRes.ok) return null;
+  const html = await watchRes.text();
 
-  const preferred = ["en", "en-US", "en-GB", "en-CA", "uz"];
-  const candidates: Array<{ lang: string; name: string }> = [];
-  for (const p of preferred) {
-    const t = tracks.find((x) => x.lang === p);
-    if (t) candidates.push({ lang: t.lang, name: t.name });
-  }
-  for (const t of tracks) {
-    if (!candidates.find((c) => c.lang === t.lang)) candidates.push({ lang: t.lang, name: t.name });
-  }
-  // Always also try plain en + asr fallbacks
-  candidates.push({ lang: "en", name: "" });
+  // Extract ytInitialPlayerResponse JSON
+  const m = html.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var|<\/script>)/s);
+  if (!m) return null;
+  let player: { captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } } };
+  try { player = JSON.parse(m[1]); } catch { return null; }
 
-  for (const c of candidates) {
-    const url = `https://video.google.com/timedtext?lang=${encodeURIComponent(c.lang)}${c.name ? `&name=${encodeURIComponent(c.name)}` : ""}&v=${videoId}`;
+  const tracks = player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+  if (tracks.length === 0) return null;
+
+  // Prefer manual EN/UZ, then any manual, then auto-generated
+  const score = (t: CaptionTrack): number => {
+    let s = 0;
+    if (t.kind !== "asr") s += 100; // manual > auto
+    if (t.languageCode?.startsWith("en")) s += 10;
+    if (t.languageCode === "uz") s += 5;
+    return s;
+  };
+  const sorted = [...tracks].sort((a, b) => score(b) - score(a));
+
+  for (const track of sorted) {
+    // Request json3 format for easier parsing
+    const url = track.baseUrl + "&fmt=json3";
     const r = await fetch(url);
     if (!r.ok) continue;
-    const xml = await r.text();
-    const caps = parseXml(xml);
-    if (caps.length > 0) return { captions: caps, language: c.lang };
-  }
-
-  // Auto-generated (ASR) fallback
-  for (const lang of ["en", "uz", "ru"]) {
-    const r = await fetch(`https://video.google.com/timedtext?lang=${lang}&v=${videoId}&kind=asr`);
-    if (!r.ok) continue;
-    const xml = await r.text();
-    const caps = parseXml(xml);
-    if (caps.length > 0) return { captions: caps, language: lang };
+    const body = await r.text();
+    const caps = parseJson3(body);
+    if (caps.length > 0) return { captions: caps, language: track.languageCode };
+    // Fallback: try without fmt (XML)
+    const r2 = await fetch(track.baseUrl);
+    if (r2.ok) {
+      const xml = await r2.text();
+      const caps2 = parseXml(xml);
+      if (caps2.length > 0) return { captions: caps2, language: track.languageCode };
+    }
   }
   return null;
 }
