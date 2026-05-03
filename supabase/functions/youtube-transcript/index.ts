@@ -39,57 +39,162 @@ function parseXml(xml: string): Caption[] {
   return out;
 }
 
-interface Track { lang: string; name: string; kind: string }
+interface CaptionTrack {
+  baseUrl: string;
+  languageCode: string;
+  kind?: string; // "asr" for auto-generated
+  name?: { simpleText?: string };
+}
 
-function parseListXml(xml: string): Track[] {
-  const tracks: Track[] = [];
-  const re = /<track[^>]+>/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(xml)) !== null) {
-    const tag = m[0];
-    const lang = (tag.match(/lang_code="([^"]+)"/) || [])[1] || "";
-    const name = (tag.match(/name="([^"]*)"/) || [])[1] || "";
-    const kind = (tag.match(/kind="([^"]*)"/) || [])[1] || "";
-    if (lang) tracks.push({ lang, name, kind });
+function parseJson3(json: string): Caption[] {
+  try {
+    const data = JSON.parse(json);
+    const events = data.events || [];
+    const out: Caption[] = [];
+    for (const ev of events) {
+      if (!ev.segs) continue;
+      const text = decodeHtml(ev.segs.map((s: { utf8?: string }) => s.utf8 || "").join(""));
+      if (!text) continue;
+      out.push({
+        start: (ev.tStartMs || 0) / 1000,
+        dur: (ev.dDurationMs || 2000) / 1000,
+        text,
+      });
+    }
+    return out;
+  } catch { return []; }
+}
+
+type PlayerResponse = {
+  captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
+  playabilityStatus?: { status?: string; reason?: string };
+};
+
+async function tryInnerTubeTV(videoId: string): Promise<CaptionTrack[] | null> {
+  // TVHTML5_SIMPLY_EMBEDDED_PLAYER works without auth and returns captionTracks.
+  const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      context: {
+        client: {
+          clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
+          clientVersion: "2.0",
+          hl: "en", gl: "US",
+          clientScreen: "EMBED",
+        },
+        thirdParty: { embedUrl: "https://www.youtube.com/" },
+      },
+      videoId,
+      contentCheckOk: true,
+      racyCheckOk: true,
+    }),
+  });
+  if (!r.ok) { console.error("tv innertube status:", r.status); return null; }
+  const data = await r.json() as PlayerResponse;
+  const tracks = data.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+  console.log("tv innertube tracks:", tracks.length, "status:", data.playabilityStatus?.status);
+  return tracks.length > 0 ? tracks : null;
+}
+
+async function tryWatchPage(videoId: string): Promise<CaptionTrack[] | null> {
+  const r = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=en&bpctr=9999999999&has_verified=1`, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+000; SOCS=CAI; PREF=hl=en&tz=UTC",
+    },
+  });
+  if (!r.ok) return null;
+  const html = await r.text();
+  const m = html.match(/"captionTracks":\s*(\[[^\]]+\])/);
+  if (!m) { console.error("watch: no captionTracks (len=", html.length, ")"); return null; }
+  try {
+    return JSON.parse(m[1].replace(/\\u0026/g, "&")) as CaptionTrack[];
+  } catch { return null; }
+}
+
+function parseVtt(vtt: string): Caption[] {
+  const out: Caption[] = [];
+  const blocks = vtt.split(/\n\n+/);
+  const tsRe = /(\d+):(\d{2}):(\d{2})\.(\d{3})\s*-->\s*(\d+):(\d{2}):(\d{2})\.(\d{3})/;
+  for (const b of blocks) {
+    const lines = b.split("\n").filter((l) => l && !/^WEBVTT/i.test(l));
+    const tsLine = lines.find((l) => tsRe.test(l));
+    if (!tsLine) continue;
+    const m = tsLine.match(tsRe)!;
+    const start = +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000;
+    const end = +m[5] * 3600 + +m[6] * 60 + +m[7] + +m[8] / 1000;
+    const text = decodeHtml(lines.filter((l) => l !== tsLine).join(" ").replace(/<[^>]+>/g, ""));
+    if (text) out.push({ start, dur: Math.max(0.5, end - start), text });
   }
-  return tracks;
+  return out;
+}
+
+const INVIDIOUS_HOSTS = [
+  "https://inv.nadeko.net",
+  "https://invidious.nerdvpn.de",
+  "https://invidious.privacyredirect.com",
+  "https://yewtu.be",
+];
+
+async function tryInvidious(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
+  for (const host of INVIDIOUS_HOSTS) {
+    try {
+      const listRes = await fetch(`${host}/api/v1/captions/${videoId}`, { signal: AbortSignal.timeout(8000) });
+      if (!listRes.ok) continue;
+      const list = await listRes.json() as { captions?: Array<{ url: string; languageCode: string; label: string }> };
+      const caps = list.captions ?? [];
+      if (caps.length === 0) continue;
+      const sorted = [...caps].sort((a, b) =>
+        (b.languageCode?.startsWith("en") ? 1 : 0) - (a.languageCode?.startsWith("en") ? 1 : 0)
+      );
+      for (const c of sorted) {
+        const vttRes = await fetch(`${host}${c.url}`, { signal: AbortSignal.timeout(8000) });
+        if (!vttRes.ok) continue;
+        const vtt = await vttRes.text();
+        if (!vtt.trim()) continue;
+        const parsed = parseVtt(vtt);
+        if (parsed.length > 0) return { captions: parsed, language: c.languageCode };
+      }
+    } catch { /* try next host */ }
+  }
+  return null;
 }
 
 async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
-  // 1) List available tracks
-  const listRes = await fetch(`https://video.google.com/timedtext?type=list&v=${videoId}`);
-  const listXml = await listRes.text();
-  const tracks = parseListXml(listXml);
+  // Strategy chain: TV InnerTube → watch HTML → Invidious mirrors (VTT).
+  let tracks = await tryInnerTubeTV(videoId);
+  if (!tracks || tracks.length === 0) tracks = await tryWatchPage(videoId);
 
-  const preferred = ["en", "en-US", "en-GB", "en-CA", "uz"];
-  const candidates: Array<{ lang: string; name: string }> = [];
-  for (const p of preferred) {
-    const t = tracks.find((x) => x.lang === p);
-    if (t) candidates.push({ lang: t.lang, name: t.name });
+  if (tracks && tracks.length > 0) {
+    const score = (t: CaptionTrack): number => {
+      let s = 0;
+      if (t.kind !== "asr") s += 100;
+      if (t.languageCode?.startsWith("en")) s += 10;
+      if (t.languageCode === "uz") s += 5;
+      return s;
+    };
+    const sorted = [...tracks].sort((a, b) => score(b) - score(a));
+    for (const track of sorted) {
+      const baseUrl = track.baseUrl.replace(/\\u0026/g, "&").replace(/\\\//g, "/");
+      const r = await fetch(baseUrl + "&fmt=json3");
+      if (r.ok) {
+        const caps = parseJson3(await r.text());
+        if (caps.length > 0) return { captions: caps, language: track.languageCode };
+      }
+      const r2 = await fetch(baseUrl);
+      if (r2.ok) {
+        const caps2 = parseXml(await r2.text());
+        if (caps2.length > 0) return { captions: caps2, language: track.languageCode };
+      }
+    }
   }
-  for (const t of tracks) {
-    if (!candidates.find((c) => c.lang === t.lang)) candidates.push({ lang: t.lang, name: t.name });
-  }
-  // Always also try plain en + asr fallbacks
-  candidates.push({ lang: "en", name: "" });
 
-  for (const c of candidates) {
-    const url = `https://video.google.com/timedtext?lang=${encodeURIComponent(c.lang)}${c.name ? `&name=${encodeURIComponent(c.name)}` : ""}&v=${videoId}`;
-    const r = await fetch(url);
-    if (!r.ok) continue;
-    const xml = await r.text();
-    const caps = parseXml(xml);
-    if (caps.length > 0) return { captions: caps, language: c.lang };
-  }
+  // Final fallback: public Invidious mirrors return VTT directly.
+  const inv = await tryInvidious(videoId);
+  if (inv) return inv;
 
-  // Auto-generated (ASR) fallback
-  for (const lang of ["en", "uz", "ru"]) {
-    const r = await fetch(`https://video.google.com/timedtext?lang=${lang}&v=${videoId}&kind=asr`);
-    if (!r.ok) continue;
-    const xml = await r.text();
-    const caps = parseXml(xml);
-    if (caps.length > 0) return { captions: caps, language: lang };
-  }
   return null;
 }
 
