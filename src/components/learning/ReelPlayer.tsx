@@ -173,7 +173,7 @@ export function ReelPlayer({ reel, onClose }: { reel: Reel; onClose: () => void 
         pronunciation: lookup?.pronunciation || undefined,
         example_sentence: lookup?.example || undefined,
         part_of_speech: lookup?.part_of_speech || undefined,
-        difficulty_level: 2,
+        difficulty: "medium",
         source: "reel",
         source_context: reel.title,
       });
