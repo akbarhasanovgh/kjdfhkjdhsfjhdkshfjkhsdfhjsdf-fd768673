@@ -365,16 +365,32 @@ function Lobby() {
             SAT Battle 1v1
           </span>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em]">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.04em]">
           Bilim{" "}
           <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
             jangi
           </span>
         </h1>
-        <p className="mt-3 text-[15px] text-muted-foreground max-w-2xl leading-relaxed">
+        <p className="mt-3 text-sm sm:text-[15px] text-muted-foreground max-w-2xl leading-relaxed">
           Do'st bilan kod orqali yoki tasodifiy raqib bilan o'ynang. Bir xil
           savollar — kim ko'p to'g'ri javob bersa, g'olib bo'ladi.
         </p>
+
+        {/* One-click random matchmaking */}
+        <div className="mt-5">
+          <Button
+            onClick={randomMatch}
+            disabled={matchmaking || creating}
+            size="lg"
+            className="rounded-full gap-2 px-6 shadow-md hover:shadow-lg"
+          >
+            {matchmaking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Swords className="h-4 w-4" />}
+            Tasodifiy raqib topish
+          </Button>
+          <span className="ml-3 text-xs text-muted-foreground hidden sm:inline">
+            ({section === "ENGLISH" ? "English" : "Math"})
+          </span>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
