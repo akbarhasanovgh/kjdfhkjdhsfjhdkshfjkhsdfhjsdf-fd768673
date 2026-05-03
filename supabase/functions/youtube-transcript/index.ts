@@ -114,34 +114,87 @@ async function tryWatchPage(videoId: string): Promise<CaptionTrack[] | null> {
   } catch { return null; }
 }
 
+function parseVtt(vtt: string): Caption[] {
+  const out: Caption[] = [];
+  const blocks = vtt.split(/\n\n+/);
+  const tsRe = /(\d+):(\d{2}):(\d{2})\.(\d{3})\s*-->\s*(\d+):(\d{2}):(\d{2})\.(\d{3})/;
+  for (const b of blocks) {
+    const lines = b.split("\n").filter((l) => l && !/^WEBVTT/i.test(l));
+    const tsLine = lines.find((l) => tsRe.test(l));
+    if (!tsLine) continue;
+    const m = tsLine.match(tsRe)!;
+    const start = +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000;
+    const end = +m[5] * 3600 + +m[6] * 60 + +m[7] + +m[8] / 1000;
+    const text = decodeHtml(lines.filter((l) => l !== tsLine).join(" ").replace(/<[^>]+>/g, ""));
+    if (text) out.push({ start, dur: Math.max(0.5, end - start), text });
+  }
+  return out;
+}
+
+const INVIDIOUS_HOSTS = [
+  "https://inv.nadeko.net",
+  "https://invidious.nerdvpn.de",
+  "https://invidious.privacyredirect.com",
+  "https://yewtu.be",
+];
+
+async function tryInvidious(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
+  for (const host of INVIDIOUS_HOSTS) {
+    try {
+      const listRes = await fetch(`${host}/api/v1/captions/${videoId}`, { signal: AbortSignal.timeout(8000) });
+      if (!listRes.ok) continue;
+      const list = await listRes.json() as { captions?: Array<{ url: string; languageCode: string; label: string }> };
+      const caps = list.captions ?? [];
+      if (caps.length === 0) continue;
+      const sorted = [...caps].sort((a, b) =>
+        (b.languageCode?.startsWith("en") ? 1 : 0) - (a.languageCode?.startsWith("en") ? 1 : 0)
+      );
+      for (const c of sorted) {
+        const vttRes = await fetch(`${host}${c.url}`, { signal: AbortSignal.timeout(8000) });
+        if (!vttRes.ok) continue;
+        const vtt = await vttRes.text();
+        if (!vtt.trim()) continue;
+        const parsed = parseVtt(vtt);
+        if (parsed.length > 0) return { captions: parsed, language: c.languageCode };
+      }
+    } catch { /* try next host */ }
+  }
+  return null;
+}
+
 async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
-  // Try TV embedded InnerTube first (most reliable from server IPs), then watch HTML.
+  // Strategy chain: TV InnerTube → watch HTML → Invidious mirrors (VTT).
   let tracks = await tryInnerTubeTV(videoId);
   if (!tracks || tracks.length === 0) tracks = await tryWatchPage(videoId);
-  if (!tracks || tracks.length === 0) return null;
 
-  const score = (t: CaptionTrack): number => {
-    let s = 0;
-    if (t.kind !== "asr") s += 100;
-    if (t.languageCode?.startsWith("en")) s += 10;
-    if (t.languageCode === "uz") s += 5;
-    return s;
-  };
-  const sorted = [...tracks].sort((a, b) => score(b) - score(a));
-
-  for (const track of sorted) {
-    const baseUrl = track.baseUrl.replace(/\\u0026/g, "&").replace(/\\\//g, "/");
-    const r = await fetch(baseUrl + "&fmt=json3");
-    if (r.ok) {
-      const caps = parseJson3(await r.text());
-      if (caps.length > 0) return { captions: caps, language: track.languageCode };
-    }
-    const r2 = await fetch(baseUrl);
-    if (r2.ok) {
-      const caps2 = parseXml(await r2.text());
-      if (caps2.length > 0) return { captions: caps2, language: track.languageCode };
+  if (tracks && tracks.length > 0) {
+    const score = (t: CaptionTrack): number => {
+      let s = 0;
+      if (t.kind !== "asr") s += 100;
+      if (t.languageCode?.startsWith("en")) s += 10;
+      if (t.languageCode === "uz") s += 5;
+      return s;
+    };
+    const sorted = [...tracks].sort((a, b) => score(b) - score(a));
+    for (const track of sorted) {
+      const baseUrl = track.baseUrl.replace(/\\u0026/g, "&").replace(/\\\//g, "/");
+      const r = await fetch(baseUrl + "&fmt=json3");
+      if (r.ok) {
+        const caps = parseJson3(await r.text());
+        if (caps.length > 0) return { captions: caps, language: track.languageCode };
+      }
+      const r2 = await fetch(baseUrl);
+      if (r2.ok) {
+        const caps2 = parseXml(await r2.text());
+        if (caps2.length > 0) return { captions: caps2, language: track.languageCode };
+      }
     }
   }
+
+  // Final fallback: public Invidious mirrors return VTT directly.
+  const inv = await tryInvidious(videoId);
+  if (inv) return inv;
+
   return null;
 }
 
