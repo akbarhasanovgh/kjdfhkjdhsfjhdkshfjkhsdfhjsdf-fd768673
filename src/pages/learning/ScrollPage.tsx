@@ -788,10 +788,10 @@ function VirtualGrid({
     return m;
   }, [thumbsQ.data]);
 
-  const Cell = ({ columnIndex, rowIndex, style }: CellComponentProps) => {
+  const Cell = forwardRef<HTMLDivElement, CellComponentProps>(({ columnIndex, rowIndex, style, ariaAttributes }, ref) => {
     const idx = rowIndex * columnCount + columnIndex;
     const it = items[idx];
-    if (!it) return <div style={style} />;
+    if (!it) return <div ref={ref} style={style} {...ariaAttributes} />;
     const isLastCol = columnIndex === columnCount - 1;
     const isLastRow = rowIndex === rowCount - 1;
     const cellPad: React.CSSProperties = {
@@ -807,7 +807,7 @@ function VirtualGrid({
       isWiki && !it.wiki?.image && !ov && (thumbsQ.isLoading || thumbsQ.isFetching) &&
       visibleTitles.includes(t ?? "");
     return (
-      <div style={cellPad}>
+      <div ref={ref} style={cellPad} {...ariaAttributes}>
         <ItemCard
           item={it}
           thumbOverride={ov?.image ?? undefined}
@@ -817,12 +817,14 @@ function VirtualGrid({
         />
       </div>
     );
-  };
+  });
+  Cell.displayName = "ScrollGridCell";
 
   return (
     <div ref={wrapRef} className="flex-1 min-h-0" style={{ paddingLeft: PAD_X, paddingRight: PAD_X, paddingTop: 20 }}>
       {width > 0 && height > 0 && (
         <Grid
+          gridRef={gridRef}
           cellComponent={Cell}
           cellProps={{}}
           columnCount={columnCount}
