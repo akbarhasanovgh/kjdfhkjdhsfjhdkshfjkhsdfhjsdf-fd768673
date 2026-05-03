@@ -244,6 +244,7 @@ export function useToggleLearnedWord() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
     },
   });
 }
