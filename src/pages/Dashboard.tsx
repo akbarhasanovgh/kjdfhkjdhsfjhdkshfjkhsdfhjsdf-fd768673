@@ -290,6 +290,15 @@ export default function Dashboard() {
             </motion.div>
           </div>
 
+          {/* SAT Battle history + stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.32, duration: 0.3 }}
+          >
+            <SATBattleHistoryCard />
+          </motion.div>
+
           {/* Achievements Board */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
