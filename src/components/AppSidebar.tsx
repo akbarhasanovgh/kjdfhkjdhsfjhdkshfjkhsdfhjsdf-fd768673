@@ -15,6 +15,7 @@ import {
   Sparkles,
   Flame,
   Home,
+  Gamepad2,
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
@@ -92,6 +93,7 @@ export function AppSidebar() {
     { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
     { title: "Memlar",                         url: "/learning/memes",       icon: Sparkles,     tone: "orange" as ToneKey },
     { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
+    { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
   ];
 
   const prepareItems: NavItem[] = [
