@@ -162,10 +162,14 @@ Deno.serve(async (req) => {
     ]);
 
     if (!transcript) {
+      // Return 200 so client can still use metadata; surface a warning instead of error.
       return new Response(JSON.stringify({
-        error: "Subtitr topilmadi. Bu video uchun captionslar yoq.",
-        videoId, ...meta,
-      }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        videoId,
+        captions: [],
+        language: null,
+        warning: "Subtitr topilmadi. Bu video uchun captionslar yoq.",
+        ...meta,
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     return new Response(JSON.stringify({
