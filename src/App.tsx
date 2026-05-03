@@ -110,6 +110,7 @@ const InteractivePage = lazy(() => import("./pages/InteractivePage"));
 // Games
 const GamesHubPage = lazy(() => import("./pages/games/GamesHubPage"));
 const MemoryMatchPage = lazy(() => import("./pages/games/MemoryMatchPage"));
+const FortuneWheelPage = lazy(() => import("./pages/games/FortuneWheelPage"));
 
 // Portfolio
 const PortfolioBuilderPage = lazy(() => import("./pages/PortfolioBuilderPage"));
@@ -232,6 +233,7 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Games */}
       <Route path="/games" element={<SuspenseWrapper><GamesHubPage /></SuspenseWrapper>} />
       <Route path="/games/memory-match" element={<ProtectedRoute><SuspenseWrapper><MemoryMatchPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/games/fortune-wheel" element={<SuspenseWrapper><FortuneWheelPage /></SuspenseWrapper>} />
       
       
       {/* Legal */}

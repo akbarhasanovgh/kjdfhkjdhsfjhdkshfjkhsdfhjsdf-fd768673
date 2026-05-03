@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target } from "lucide-react";
+import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3 } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,14 @@ const GAMES: Game[] = [
     description: "Inglizcha va o'zbekcha so'zlarni juftlab toping. Xotirangizni mashq qiling.",
     icon: Layers,
     tone: "from-violet-500/15 via-fuchsia-500/10 to-pink-500/15",
+    available: true,
+  },
+  {
+    slug: "fortune-wheel",
+    title: "Omad G'ildiragi",
+    description: "Tasodifiy tanlov uchun aylanuvchi g'ildirak. Ismlar yoki variantlarni kiriting.",
+    icon: Disc3,
+    tone: "from-rose-500/15 via-orange-500/10 to-amber-500/15",
     available: true,
   },
   {
