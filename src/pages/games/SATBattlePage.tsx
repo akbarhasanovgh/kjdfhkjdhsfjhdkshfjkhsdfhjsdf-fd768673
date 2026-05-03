@@ -299,6 +299,56 @@ function Lobby() {
     }
   };
 
+  // Auto-match: try the freshest open room matching section; if none, create a public one.
+  const randomMatch = async () => {
+    if (!user) {
+      toast({ title: "Tizimga kiring", variant: "destructive" });
+      return;
+    }
+    setMatchmaking(true);
+    try {
+      const { data: candidates } = await supabase
+        .from("sat_battles")
+        .select("*")
+        .eq("status", "waiting")
+        .eq("is_public", true)
+        .eq("section", section)
+        .is("opponent_id", null)
+        .neq("host_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (candidates && candidates.length > 0) {
+        // Try them in order; first successful conditional update wins.
+        for (const c of candidates) {
+          const { data: upd, error } = await supabase
+            .from("sat_battles")
+            .update({
+              opponent_id: user.id,
+              opponent_name: displayName,
+              status: "active",
+              started_at: new Date().toISOString(),
+            })
+            .eq("id", c.id)
+            .eq("status", "waiting")
+            .is("opponent_id", null)
+            .select()
+            .maybeSingle();
+          if (!error && upd) {
+            navigate(`/games/sat-battle?id=${upd.id}`);
+            return;
+          }
+        }
+      }
+      // Nothing to join — create our own public room and wait.
+      await createRoom(true);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Xatolik";
+      toast({ title: msg, variant: "destructive" });
+    } finally {
+      setMatchmaking(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <button
