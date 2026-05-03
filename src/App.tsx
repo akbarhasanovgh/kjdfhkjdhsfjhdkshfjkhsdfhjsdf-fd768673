@@ -84,6 +84,7 @@ const AdminIELTSPage = lazy(() => import("./pages/admin/AdminIELTSPage"));
 const AdminVocabularyPage = lazy(() => import("./pages/admin/AdminVocabularyPage"));
 const AdminAnnouncementsPage = lazy(() => import("./pages/admin/AdminAnnouncementsPage"));
 const AdminFeedbackPage = lazy(() => import("./pages/admin/AdminFeedbackPage"));
+const AdminQuestionReportsPage = lazy(() => import("./pages/admin/AdminQuestionReportsPage"));
 const AdminStoriesPage = lazy(() => import("./pages/admin/AdminStoriesPage"));
 const AdminMemesPage = lazy(() => import("./pages/admin/AdminMemesPage"));
 const AdminReelsPage = lazy(() => import("./pages/admin/AdminReelsPage"));
