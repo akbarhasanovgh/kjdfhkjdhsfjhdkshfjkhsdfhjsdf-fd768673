@@ -29,6 +29,8 @@ const adminNavItems = [
   { title: "Vocabulary", url: "/admin/vocabulary", icon: Library },
   { title: "AI Stories", url: "/admin/stories", icon: FlaskConical },
   { title: "Memlar", url: "/admin/memes", icon: FlaskConical },
+  { title: "Reels", url: "/admin/reels", icon: Film },
+  { title: "Wikipedia", url: "/admin/wiki", icon: Book },
   { title: "Kitoblar (Books)", url: "/admin/books", icon: Book },
   { title: "Podkastlar", url: "/admin/podcasts", icon: Headphones },
   { title: "Kino", url: "/admin/cinema", icon: Film },
