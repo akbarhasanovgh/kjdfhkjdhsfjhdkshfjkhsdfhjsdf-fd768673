@@ -1487,8 +1487,8 @@ serve(async (req) => {
 
     // 2) Wiki topics: filter by tag, shuffle by seed, fetch in parallel
     const filteredPool = tag
-      ? TOPIC_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
-      : TOPIC_POOL;
+      ? DEDUPED_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
+      : DEDUPED_POOL;
     const wikiTopics = shuffleSeeded(filteredPool, seed).slice(
       0,
       Math.min(filteredPool.length, limit + 6),
