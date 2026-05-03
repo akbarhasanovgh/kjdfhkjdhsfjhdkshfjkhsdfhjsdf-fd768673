@@ -48,6 +48,14 @@ const GAMES: Game[] = [
     available: true,
   },
   {
+    slug: "sat-battle",
+    title: "SAT Battle 1v1",
+    description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
+    icon: Swords,
+    tone: "from-primary/20 via-violet-500/10 to-fuchsia-500/15",
+    available: true,
+  },
+  {
     slug: "chess",
     title: "Shaxmat",
     description: "Online o'ynang, AI ga qarshi sinang, vazifalar va o'rgatish rejimlari.",
