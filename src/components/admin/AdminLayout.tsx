@@ -47,6 +47,7 @@ const adminNavItems = [
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
   { title: "Announcements", url: "/admin/announcements", icon: Megaphone },
   { title: "User Feedback", url: "/admin/feedback", icon: MessageSquare },
+  { title: "Test hisobotlari", url: "/admin/question-reports", icon: Flag },
 ];
 
 interface AdminLayoutProps {
