@@ -169,7 +169,6 @@ function ItemCard({
       >
         {thumb ? (
           <img
-            key={thumb}
             src={thumb}
             alt=""
             loading="eager"
@@ -750,6 +749,7 @@ function VirtualGrid({
   onOpen: (key: string) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const warmedImagesRef = useRef<Set<string>>(new Set());
   const gridRef = useCallback((api: GridImperativeAPI | null) => {
     onScrollerReady?.(api?.element ?? null);
   }, [onScrollerReady]);
@@ -827,6 +827,8 @@ function VirtualGrid({
           const url =
             it.reel.thumbnail_url ??
             `https://i.ytimg.com/vi/${it.reel.youtube_video_id}/hqdefault.jpg`;
+          if (warmedImagesRef.current.has(url)) continue;
+          warmedImagesRef.current.add(url);
           const img = new Image();
           img.decoding = "async";
           img.src = url;
