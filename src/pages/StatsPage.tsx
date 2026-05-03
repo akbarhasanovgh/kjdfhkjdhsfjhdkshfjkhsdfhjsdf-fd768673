@@ -244,6 +244,15 @@ export default function StatsPage() {
               <div className="grid grid-cols-2 gap-3 mb-5">
                 <div className="rounded-2xl bg-violet-500/5 border border-violet-500/15 p-4">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    Saqlangan so'zlar
+                  </div>
+                  <div className="text-2xl font-semibold tracking-tight mt-1">{stats.vocabSaved}</div>
+                  <div className="text-[11px] text-muted-foreground mt-1">
+                    {stats.vocabSavedToday ? `Bugun: +${stats.vocabSavedToday}` : `${stats.vocabLearned} o'rganilgan`}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-primary/5 border border-primary/15 p-4">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Flashcard takrorlash
                   </div>
                   <div className="text-2xl font-semibold tracking-tight mt-1">{stats.vocabReviewed}</div>
@@ -251,7 +260,7 @@ export default function StatsPage() {
                     {stats.vocabReviewed ? `${Math.round(stats.vocabAccuracy * 100)}% to'g'ri` : "boshlash uchun bosing"}
                   </div>
                 </div>
-                <div className="rounded-2xl bg-emerald-500/5 border border-emerald-500/15 p-4">
+                <div className="rounded-2xl bg-emerald-500/5 border border-emerald-500/15 p-4 col-span-2">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Mock testlar
                   </div>
