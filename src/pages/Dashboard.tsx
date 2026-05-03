@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { AchievementsBoard } from "@/components/dashboard/AchievementsBoard";
+import { SATBattleHistoryCard } from "@/components/dashboard/SATBattleHistoryCard";
 import { useAutoAwardBadges } from "@/hooks/useAutoAwardBadges";
 import { 
   GraduationCap, 
