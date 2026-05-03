@@ -83,3 +83,27 @@ export function useDiscoverDetail(title: string | null) {
     staleTime: 30 * 60 * 1000,
   });
 }
+
+// Batch lightweight thumbnails (image + short description) for cards in the
+// viewport. Used by the virtualized grid as the user scrolls.
+export interface DiscoverThumb {
+  title: string;
+  image: string | null;
+  summary: string | null;
+}
+export function useDiscoverThumbs(titles: string[]) {
+  const key = titles.slice().sort().join("|");
+  return useQuery({
+    queryKey: ["discover-thumbs", key],
+    enabled: titles.length > 0,
+    queryFn: async (): Promise<DiscoverThumb[]> => {
+      const { data, error } = await supabase.functions.invoke("discover-feed", {
+        body: { mode: "summary", titles },
+      });
+      if (error) throw error;
+      return (data?.items ?? []) as DiscoverThumb[];
+    },
+    staleTime: 60 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+  });
+}
