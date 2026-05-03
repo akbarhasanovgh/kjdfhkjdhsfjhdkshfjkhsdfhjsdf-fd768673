@@ -97,6 +97,12 @@ export interface StatsResult {
   recentMocks: MockResultRow[];
 }
 
+interface SavedVocabRow {
+  id: string;
+  is_learned: boolean | null;
+  created_at: string;
+}
+
 const EMPTY: StatsResult = {
   totalQuestions: 0,
   questionsToday: 0,
@@ -106,6 +112,9 @@ const EMPTY: StatsResult = {
   markedCount: 0,
   vocabReviewed: 0,
   vocabAccuracy: 0,
+  vocabSaved: 0,
+  vocabSavedToday: 0,
+  vocabLearned: 0,
   mockCount: 0,
   wrongQuestions: [],
   neverCorrected: [],
