@@ -680,6 +680,13 @@ export default function ScrollPage() {
       if (!activeKey && gridScrollerRef.current) return gridScrollerRef.current;
       const root = rootRef.current;
       if (root) {
+        const reader = root.querySelector<HTMLElement>('[data-scroll-reader="true"]');
+        if (reader) {
+          const s = window.getComputedStyle(reader);
+          if ((s.overflowY === "auto" || s.overflowY === "scroll") && reader.scrollHeight > reader.clientHeight) {
+            return reader;
+          }
+        }
         let el: HTMLElement | null = root.parentElement;
         while (el) {
           const s = window.getComputedStyle(el);
