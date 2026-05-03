@@ -2599,6 +2599,63 @@ export type Database = {
         }
         Relationships: []
       }
+      reels: {
+        Row: {
+          captions: Json
+          created_at: string
+          created_by: string | null
+          description: string | null
+          duration_seconds: number | null
+          id: string
+          is_published: boolean
+          language: string
+          level: string
+          source_url: string | null
+          theme: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          view_count: number
+          youtube_video_id: string
+        }
+        Insert: {
+          captions?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_published?: boolean
+          language?: string
+          level?: string
+          source_url?: string | null
+          theme?: string
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          view_count?: number
+          youtube_video_id: string
+        }
+        Update: {
+          captions?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_published?: boolean
+          language?: string
+          level?: string
+          source_url?: string | null
+          theme?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          view_count?: number
+          youtube_video_id?: string
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           created_at: string
@@ -3521,6 +3578,54 @@ export type Database = {
         }
         Relationships: []
       }
+      wiki_articles: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          hashtags: string[]
+          id: string
+          image_url: string | null
+          is_published: boolean
+          language: string
+          source_url: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          hashtags?: string[]
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          language?: string
+          source_url?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          hashtags?: string[]
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          language?: string
+          source_url?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -3574,6 +3679,10 @@ export type Database = {
         Args: { target_meme_id: string }
         Returns: undefined
       }
+      increment_reel_view: {
+        Args: { target_reel_id: string }
+        Returns: undefined
+      }
       increment_story_view: {
         Args: { target_story_id: string }
         Returns: undefined
@@ -3581,6 +3690,10 @@ export type Database = {
       increment_usage: {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
+      }
+      increment_wiki_article_view: {
+        Args: { target_article_id: string }
+        Returns: undefined
       }
       is_admin: { Args: never; Returns: boolean }
       is_allowed_email_domain: {
