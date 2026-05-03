@@ -466,15 +466,14 @@ function WatchView({
 }
 
 // ─── Page ───────────────────────────────────────────────────────────────────
-type Filter = "all" | "reel" | "wiki";
+type Filter = "reel" | "wiki";
 const FILTERS: { id: Filter; label: string; icon: any }[] = [
-  { id: "all", label: "Barchasi", icon: Sparkles },
   { id: "reel", label: "Videolar", icon: Play },
   { id: "wiki", label: "Maqolalar", icon: BookOpen },
 ];
 
 export default function ScrollPage() {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("reel");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -516,7 +515,7 @@ export default function ScrollPage() {
 
   const items = useMemo(() => {
     const all = buildFeed(reelsQ.data ?? [], wikiQ.data?.items ?? []);
-    return filter === "all" ? all : all.filter((n) => n.kind === filter);
+    return all.filter((n) => n.kind === filter);
   }, [filter, reelsQ.data, wikiQ.data]);
 
   const active = useMemo(
