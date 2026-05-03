@@ -6,12 +6,19 @@
 // - No social counters (likes, views, comments). Pure consumption.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Grid, type CellComponentProps } from "react-window";
 import { ArrowLeft, Sparkles, Play, BookOpen, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useReels, type Reel } from "@/hooks/useReels";
-import { useDiscoverTitles, useDiscoverDetail, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
+import {
+  useDiscoverTitles,
+  useDiscoverDetail,
+  useDiscoverThumbs,
+  type DiscoverItem,
+  type DiscoverSection,
+} from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
 import { WordPopover } from "@/components/experiments/WordPopover";
 import { WordSavePopup } from "@/components/learning/WordSavePopup";
