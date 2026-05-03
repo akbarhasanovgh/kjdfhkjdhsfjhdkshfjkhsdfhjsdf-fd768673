@@ -11,7 +11,7 @@ import {
   Sparkles,
   Search,
   ArrowRight,
-  Eye,
+  
   Flame,
 } from "lucide-react";
 
