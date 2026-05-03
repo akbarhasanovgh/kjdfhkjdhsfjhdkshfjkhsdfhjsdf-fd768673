@@ -66,44 +66,37 @@ function parseJson3(json: string): Caption[] {
 }
 
 async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
-  // Use YouTube's internal InnerTube API (no key, no rate limits, no consent walls).
-  // The ANDROID client returns captionTracks reliably for server-side IPs.
-  const innertubeBody = {
-    context: {
-      client: {
-        clientName: "ANDROID",
-        clientVersion: "19.09.37",
-        androidSdkVersion: 30,
-        hl: "en",
-        gl: "US",
-        userAgent: "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
-      },
+  // Strategy: scrape watch page → extract captionTracks JSON → fetch json3 transcript.
+  // CONSENT cookie bypasses EU consent wall; UA mimics a real browser.
+  const watchRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=en&bpctr=9999999999&has_verified=1`, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Accept": "text/html,application/xhtml+xml",
+      "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+000; SOCS=CAI; PREF=hl=en&tz=UTC",
     },
-    videoId,
-  };
+  });
+  if (!watchRes.ok) {
+    console.error("watch page status:", watchRes.status);
+    return null;
+  }
+  const html = await watchRes.text();
 
-  const ytRes = await fetch(
-    "https://www.youtube.com/youtubei/v1/player?key=AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
-        "X-YouTube-Client-Name": "3",
-        "X-YouTube-Client-Version": "19.09.37",
-      },
-      body: JSON.stringify(innertubeBody),
-    },
-  );
-  if (!ytRes.ok) return null;
-  const player = await ytRes.json() as {
-    captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
-  };
-
-  const tracks = player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+  // Robust extraction: captionTracks array directly (works regardless of surrounding JSON shape)
+  const m = html.match(/"captionTracks":\s*(\[[^\]]+\])/);
+  if (!m) {
+    console.error("no captionTracks in HTML, length:", html.length, "hasPlayer:", html.includes("ytInitialPlayerResponse"));
+    return null;
+  }
+  let tracks: CaptionTrack[];
+  try {
+    tracks = JSON.parse(m[1].replace(/\\u0026/g, "&"));
+  } catch (e) {
+    console.error("parse captionTracks failed:", (e as Error).message);
+    return null;
+  }
   if (tracks.length === 0) return null;
 
-  // Prefer manual EN/UZ, then any manual, then auto-generated
   const score = (t: CaptionTrack): number => {
     let s = 0;
     if (t.kind !== "asr") s += 100;
@@ -114,13 +107,14 @@ async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; 
   const sorted = [...tracks].sort((a, b) => score(b) - score(a));
 
   for (const track of sorted) {
-    const url = track.baseUrl + "&fmt=json3";
+    const baseUrl = track.baseUrl.replace(/\\u0026/g, "&").replace(/\\\//g, "/");
+    const url = baseUrl + "&fmt=json3";
     const r = await fetch(url);
     if (!r.ok) continue;
     const body = await r.text();
     const caps = parseJson3(body);
     if (caps.length > 0) return { captions: caps, language: track.languageCode };
-    const r2 = await fetch(track.baseUrl);
+    const r2 = await fetch(baseUrl);
     if (r2.ok) {
       const xml = await r2.text();
       const caps2 = parseXml(xml);
