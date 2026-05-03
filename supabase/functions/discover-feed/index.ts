@@ -602,6 +602,531 @@ const TOPIC_POOL: Array<{ title: string; tags: string[]; lang?: "en" | "uz" }> =
   { title: "Hoover Dam", tags: ["#tech", "#history"] },
   { title: "Golden Gate Bridge", tags: ["#tech", "#culture"] },
   { title: "Statue of Liberty", tags: ["#culture", "#history"] },
+
+  // ─── Massive expansion: 500+ more curated, safe, age-appropriate topics ───
+  // 🚀 Space & cosmology
+  { title: "Exoplanet", tags: ["#space", "#science"] },
+  { title: "Kepler-186f", tags: ["#space"] }, { title: "Proxima Centauri", tags: ["#space"] },
+  { title: "Alpha Centauri", tags: ["#space"] }, { title: "Sirius", tags: ["#space"] },
+  { title: "Betelgeuse", tags: ["#space"] }, { title: "Polaris", tags: ["#space"] },
+  { title: "Orion (constellation)", tags: ["#space"] },
+  { title: "Constellation", tags: ["#space"] }, { title: "Zodiac", tags: ["#space", "#culture"] },
+  { title: "Light-year", tags: ["#space", "#science"] },
+  { title: "Parsec", tags: ["#space"] }, { title: "Cosmic microwave background", tags: ["#space", "#science"] },
+  { title: "Event horizon", tags: ["#space", "#physics"] },
+  { title: "Wormhole", tags: ["#space", "#physics"] },
+  { title: "Multiverse", tags: ["#space", "#physics"] },
+  { title: "String theory", tags: ["#science", "#physics"] },
+  { title: "Standard Model", tags: ["#science", "#physics"] },
+  { title: "Higgs boson", tags: ["#science", "#physics"] },
+  { title: "Particle accelerator", tags: ["#science", "#tech"] },
+  { title: "CERN", tags: ["#science", "#tech"] },
+  { title: "Large Hadron Collider", tags: ["#science", "#tech"] },
+  { title: "Antimatter", tags: ["#science", "#physics"] },
+  { title: "Plasma (physics)", tags: ["#science", "#physics"] },
+  { title: "Pulsar", tags: ["#space"] }, { title: "Quasar", tags: ["#space"] },
+  { title: "White dwarf", tags: ["#space"] }, { title: "Red giant", tags: ["#space"] },
+  { title: "Solar flare", tags: ["#space"] }, { title: "Solar eclipse", tags: ["#space", "#nature"] },
+  { title: "Lunar eclipse", tags: ["#space", "#nature"] },
+  { title: "Meteor shower", tags: ["#space", "#nature"] },
+  { title: "Halley's Comet", tags: ["#space"] },
+  { title: "Voyager 1", tags: ["#space", "#tech"] }, { title: "Voyager 2", tags: ["#space", "#tech"] },
+  { title: "Curiosity (rover)", tags: ["#space", "#tech"] },
+  { title: "Perseverance (rover)", tags: ["#space", "#tech"] },
+  { title: "Ingenuity (helicopter)", tags: ["#space", "#tech"] },
+  { title: "Cassini–Huygens", tags: ["#space", "#tech"] },
+  { title: "New Horizons", tags: ["#space", "#tech"] },
+  { title: "Sputnik 1", tags: ["#space", "#history"] },
+  { title: "Yuri Gagarin", tags: ["#space", "#history"] },
+  { title: "Neil Armstrong", tags: ["#space", "#history"] },
+  { title: "Buzz Aldrin", tags: ["#space", "#history"] },
+  { title: "Sally Ride", tags: ["#space", "#history"] },
+  { title: "Valentina Tereshkova", tags: ["#space", "#history"] },
+  { title: "Astronomical unit", tags: ["#space", "#science"] },
+  { title: "Habitable zone", tags: ["#space", "#science"] },
+  { title: "Astrobiology", tags: ["#space", "#science"] },
+  { title: "Drake equation", tags: ["#space", "#science"] },
+  { title: "Fermi paradox", tags: ["#space", "#philosophy"] },
+
+  // 🌍 Earth science & geology
+  { title: "Mineral", tags: ["#science", "#nature"] },
+  { title: "Crystal", tags: ["#science", "#nature"] },
+  { title: "Quartz", tags: ["#science", "#nature"] },
+  { title: "Rock cycle", tags: ["#science", "#nature"] },
+  { title: "Fossil fuel", tags: ["#science", "#nature"] },
+  { title: "Geology", tags: ["#science"] }, { title: "Geyser", tags: ["#nature"] },
+  { title: "Hot spring", tags: ["#nature"] }, { title: "Cenote", tags: ["#nature"] },
+  { title: "Iceberg", tags: ["#nature"] }, { title: "Permafrost", tags: ["#nature", "#science"] },
+  { title: "Aurora borealis", tags: ["#nature"] }, { title: "Aurora australis", tags: ["#nature"] },
+  { title: "Cloud", tags: ["#nature", "#science"] },
+  { title: "Lightning", tags: ["#nature", "#science"] },
+  { title: "Thunderstorm", tags: ["#nature"] },
+  { title: "Monsoon", tags: ["#nature"] }, { title: "El Niño", tags: ["#nature"] },
+  { title: "Jet stream", tags: ["#nature", "#science"] },
+  { title: "Continental drift", tags: ["#science"] },
+  { title: "Pangaea", tags: ["#science", "#history"] },
+  { title: "Geological time scale", tags: ["#science"] },
+  { title: "Cambrian explosion", tags: ["#science"] },
+  { title: "Mass extinction", tags: ["#science"] },
+  { title: "Ice age", tags: ["#science"] },
+  { title: "Earth's magnetic field", tags: ["#science", "#nature"] },
+  { title: "Mantle (geology)", tags: ["#science"] },
+  { title: "Earth's core", tags: ["#science"] },
+
+  // 🌱 Biology & life
+  { title: "Cell (biology)", tags: ["#science", "#biology"] },
+  { title: "Mitochondrion", tags: ["#science", "#biology"] },
+  { title: "Genetics", tags: ["#science", "#biology"] },
+  { title: "Gene", tags: ["#science", "#biology"] },
+  { title: "Genome", tags: ["#science", "#biology"] },
+  { title: "Human genome", tags: ["#science", "#biology"] },
+  { title: "Stem cell", tags: ["#science", "#biology"] },
+  { title: "Protein", tags: ["#science", "#biology"] },
+  { title: "Enzyme", tags: ["#science", "#biology"] },
+  { title: "Virus", tags: ["#science", "#biology"] },
+  { title: "Bacteria", tags: ["#science", "#biology"] },
+  { title: "Fungus", tags: ["#science", "#biology"] },
+  { title: "Plant", tags: ["#science", "#biology", "#nature"] },
+  { title: "Tree of life (biology)", tags: ["#science", "#biology"] },
+  { title: "Symbiosis", tags: ["#science", "#nature"] },
+  { title: "Food chain", tags: ["#science", "#nature"] },
+  { title: "Biodiversity", tags: ["#science", "#nature"] },
+  { title: "Conservation biology", tags: ["#science", "#nature"] },
+  { title: "Pollination", tags: ["#science", "#nature"] },
+  { title: "Migration (ecology)", tags: ["#science", "#nature"] },
+  { title: "Camouflage", tags: ["#science", "#nature"] },
+  { title: "Mimicry", tags: ["#science", "#nature"] },
+  { title: "Hibernation", tags: ["#science", "#nature"] },
+  { title: "Metamorphosis", tags: ["#science", "#nature"] },
+  { title: "Coevolution", tags: ["#science", "#biology"] },
+
+  // 🦒 Animals (more)
+  { title: "Red panda", tags: ["#nature"] }, { title: "Giant panda", tags: ["#nature"] },
+  { title: "Koala", tags: ["#nature"] }, { title: "Kangaroo", tags: ["#nature"] },
+  { title: "Sloth", tags: ["#nature"] }, { title: "Capybara", tags: ["#nature"] },
+  { title: "Platypus", tags: ["#nature"] }, { title: "Echidna", tags: ["#nature"] },
+  { title: "Snow leopard", tags: ["#nature"] }, { title: "Jaguar", tags: ["#nature"] },
+  { title: "Leopard", tags: ["#nature"] }, { title: "Lynx", tags: ["#nature"] },
+  { title: "Fennec fox", tags: ["#nature"] }, { title: "Arctic fox", tags: ["#nature"] },
+  { title: "Reindeer", tags: ["#nature"] }, { title: "Bison", tags: ["#nature"] },
+  { title: "Moose", tags: ["#nature"] }, { title: "Manatee", tags: ["#nature"] },
+  { title: "Sea otter", tags: ["#nature"] }, { title: "Beluga whale", tags: ["#nature"] },
+  { title: "Narwhal", tags: ["#nature"] }, { title: "Orca", tags: ["#nature"] },
+  { title: "Manta ray", tags: ["#nature"] }, { title: "Whale shark", tags: ["#nature"] },
+  { title: "Seahorse", tags: ["#nature"] }, { title: "Pufferfish", tags: ["#nature"] },
+  { title: "Anglerfish", tags: ["#nature"] }, { title: "Cuttlefish", tags: ["#nature"] },
+  { title: "Mantis shrimp", tags: ["#nature"] }, { title: "Praying mantis", tags: ["#nature"] },
+  { title: "Dragonfly", tags: ["#nature"] }, { title: "Firefly", tags: ["#nature"] },
+  { title: "Ladybug", tags: ["#nature"] }, { title: "Stick insect", tags: ["#nature"] },
+  { title: "Peacock", tags: ["#nature"] }, { title: "Flamingo", tags: ["#nature"] },
+  { title: "Kingfisher", tags: ["#nature"] }, { title: "Albatross", tags: ["#nature"] },
+  { title: "Toucan", tags: ["#nature"] }, { title: "Macaw", tags: ["#nature"] },
+  { title: "Komodo dragon", tags: ["#nature"] }, { title: "Galápagos tortoise", tags: ["#nature"] },
+  { title: "Chameleon", tags: ["#nature"] }, { title: "Gecko", tags: ["#nature"] },
+  { title: "Horseshoe crab", tags: ["#nature"] },
+  { title: "Bald eagle", tags: ["#nature"] },
+
+  // 🦖 Dinosaurs & paleontology
+  { title: "Triceratops", tags: ["#science", "#history"] },
+  { title: "Stegosaurus", tags: ["#science", "#history"] },
+  { title: "Velociraptor", tags: ["#science", "#history"] },
+  { title: "Brachiosaurus", tags: ["#science", "#history"] },
+  { title: "Pterosaur", tags: ["#science", "#history"] },
+  { title: "Spinosaurus", tags: ["#science", "#history"] },
+  { title: "Mammoth", tags: ["#science", "#history"] },
+  { title: "Saber-toothed cat", tags: ["#science", "#history"] },
+  { title: "Archaeopteryx", tags: ["#science", "#history"] },
+  { title: "Trilobite", tags: ["#science", "#history"] },
+  { title: "Chicxulub crater", tags: ["#science", "#history"] },
+
+  // 💻 Computing & tech (more)
+  { title: "Algorithmic complexity", tags: ["#tech", "#math"] },
+  { title: "Binary number", tags: ["#tech", "#math"] },
+  { title: "Boolean algebra", tags: ["#tech", "#math"] },
+  { title: "Logic gate", tags: ["#tech", "#science"] },
+  { title: "Transistor", tags: ["#tech", "#science"] },
+  { title: "Integrated circuit", tags: ["#tech"] },
+  { title: "Microprocessor", tags: ["#tech"] },
+  { title: "ENIAC", tags: ["#tech", "#history"] },
+  { title: "Difference engine", tags: ["#tech", "#history"] },
+  { title: "Charles Babbage", tags: ["#tech", "#history"] },
+  { title: "Compiler", tags: ["#tech"] }, { title: "Operating system kernel", tags: ["#tech"] },
+  { title: "HTTP", tags: ["#tech"] }, { title: "TCP/IP", tags: ["#tech"] },
+  { title: "DNS", tags: ["#tech"] }, { title: "URL", tags: ["#tech"] },
+  { title: "HTML", tags: ["#tech"] }, { title: "CSS", tags: ["#tech"] },
+  { title: "Git", tags: ["#tech"] }, { title: "GitHub", tags: ["#tech"] },
+  { title: "API", tags: ["#tech"] }, { title: "Database", tags: ["#tech"] },
+  { title: "SQL", tags: ["#tech"] }, { title: "Encryption", tags: ["#tech", "#math"] },
+  { title: "Public-key cryptography", tags: ["#tech", "#math"] },
+  { title: "RSA (cryptosystem)", tags: ["#tech", "#math"] },
+  { title: "Open source", tags: ["#tech", "#culture"] },
+  { title: "Internet of things", tags: ["#tech"] },
+  { title: "Smart home", tags: ["#tech"] },
+  { title: "Drone", tags: ["#tech"] }, { title: "CubeSat", tags: ["#tech", "#space"] },
+  { title: "Brain–computer interface", tags: ["#tech", "#science"] },
+  { title: "Augmented intelligence", tags: ["#tech", "#ai"] },
+  { title: "GPT (model)", tags: ["#tech", "#ai"] },
+  { title: "Transformer (machine learning model)", tags: ["#tech", "#ai"] },
+  { title: "Reinforcement learning", tags: ["#tech", "#ai"] },
+  { title: "Computer graphics", tags: ["#tech", "#art"] },
+  { title: "Ray tracing (graphics)", tags: ["#tech", "#art"] },
+  { title: "Video game", tags: ["#tech", "#fun"] },
+  { title: "History of video games", tags: ["#tech", "#culture"] },
+  { title: "Esports", tags: ["#culture", "#fun"] },
+
+  // 🏛️ History (more, safe)
+  { title: "Hammurabi", tags: ["#history"] }, { title: "Code of Hammurabi", tags: ["#history"] },
+  { title: "Hatshepsut", tags: ["#history"] }, { title: "Cleopatra", tags: ["#history"] },
+  { title: "Tutankhamun", tags: ["#history"] }, { title: "Ramses II", tags: ["#history"] },
+  { title: "Alexander the Great", tags: ["#history"] },
+  { title: "Julius Caesar", tags: ["#history"] }, { title: "Augustus", tags: ["#history"] },
+  { title: "Constantine the Great", tags: ["#history"] },
+  { title: "Charlemagne", tags: ["#history"] },
+  { title: "Joan of Arc", tags: ["#history"] },
+  { title: "Marco Polo", tags: ["#history"] },
+  { title: "Ibn Battuta", tags: ["#history"] }, { title: "Zheng He", tags: ["#history"] },
+  { title: "Christopher Columbus", tags: ["#history"] },
+  { title: "Ferdinand Magellan", tags: ["#history"] },
+  { title: "James Cook", tags: ["#history"] },
+  { title: "Roald Amundsen", tags: ["#history"] },
+  { title: "Ernest Shackleton", tags: ["#history"] },
+  { title: "Amelia Earhart", tags: ["#history"] },
+  { title: "Neolithic Revolution", tags: ["#history"] },
+  { title: "Bronze Age", tags: ["#history"] }, { title: "Iron Age", tags: ["#history"] },
+  { title: "Hellenistic period", tags: ["#history"] },
+  { title: "Pax Romana", tags: ["#history"] },
+  { title: "Tang dynasty culture", tags: ["#history", "#culture"] },
+  { title: "Heian period", tags: ["#history", "#culture"] },
+  { title: "Meiji Restoration", tags: ["#history"] },
+  { title: "Renaissance humanism", tags: ["#history", "#philosophy"] },
+  { title: "Reformation", tags: ["#history"] },
+  { title: "Age of Sail", tags: ["#history"] },
+  { title: "Underground Railroad", tags: ["#history"] },
+  { title: "Suffragette", tags: ["#history"] },
+  { title: "Women's suffrage", tags: ["#history"] },
+  { title: "Civil rights movement", tags: ["#history"] },
+  { title: "Moon landing", tags: ["#history", "#space"] },
+
+  // 🇺🇿 Uzbek/Central Asian heritage (more)
+  { title: "Andijan", tags: ["#uzbek", "#geography"] },
+  { title: "Fergana Valley", tags: ["#uzbek", "#geography"] },
+  { title: "Nukus", tags: ["#uzbek", "#geography"] },
+  { title: "Khorezm Region", tags: ["#uzbek", "#geography"] },
+  { title: "Surxondaryo Region", tags: ["#uzbek", "#geography"] },
+  { title: "Zarafshan River", tags: ["#uzbek", "#nature"] },
+  { title: "Amu Darya", tags: ["#uzbek", "#nature"] },
+  { title: "Syr Darya", tags: ["#uzbek", "#nature"] },
+  { title: "Chimgan", tags: ["#uzbek", "#nature"] },
+  { title: "Kyzylkum Desert", tags: ["#uzbek", "#nature"] },
+  { title: "Termez", tags: ["#uzbek", "#history"] },
+  { title: "Shahrisabz", tags: ["#uzbek", "#history"] },
+  { title: "Ak-Saray Palace", tags: ["#uzbek", "#history", "#art"] },
+  { title: "Po-i-Kalyan", tags: ["#uzbek", "#history", "#art"] },
+  { title: "Ark of Bukhara", tags: ["#uzbek", "#history"] },
+  { title: "Mausoleum of Khoja Ahmed Yasawi", tags: ["#history", "#art"] },
+  { title: "Itchan Kala", tags: ["#uzbek", "#history"] },
+  { title: "Karakalpakstan", tags: ["#uzbek", "#geography"] },
+  { title: "Uzbek language", tags: ["#uzbek", "#culture"] },
+  { title: "Central Asia", tags: ["#geography", "#history"] },
+  { title: "Turkic peoples", tags: ["#history", "#culture"] },
+  { title: "Sogdia", tags: ["#history", "#uzbek"] },
+  { title: "Khwarazmian dynasty", tags: ["#history", "#uzbek"] },
+  { title: "Sufism", tags: ["#philosophy", "#culture"] },
+  { title: "Doppi", tags: ["#uzbek", "#culture"] },
+  { title: "Suzani", tags: ["#uzbek", "#art", "#culture"] },
+  { title: "Atlas (textile)", tags: ["#uzbek", "#art"] },
+  { title: "Lagman", tags: ["#uzbek", "#culture"] },
+  { title: "Manti", tags: ["#uzbek", "#culture"] },
+  { title: "Shashlik", tags: ["#uzbek", "#culture"] },
+
+  // 🎨 Art (more)
+  { title: "Claude Monet", tags: ["#art"] }, { title: "Pierre-Auguste Renoir", tags: ["#art"] },
+  { title: "Paul Cézanne", tags: ["#art"] }, { title: "Edgar Degas", tags: ["#art"] },
+  { title: "Henri Matisse", tags: ["#art"] }, { title: "Wassily Kandinsky", tags: ["#art"] },
+  { title: "Piet Mondrian", tags: ["#art"] }, { title: "Salvador Dalí", tags: ["#art"] },
+  { title: "Andy Warhol", tags: ["#art"] }, { title: "Georgia O'Keeffe", tags: ["#art"] },
+  { title: "Yayoi Kusama", tags: ["#art"] }, { title: "Banksy", tags: ["#art", "#culture"] },
+  { title: "Sandro Botticelli", tags: ["#art", "#history"] },
+  { title: "Raphael", tags: ["#art", "#history"] }, { title: "Caravaggio", tags: ["#art", "#history"] },
+  { title: "Rembrandt", tags: ["#art", "#history"] }, { title: "Johannes Vermeer", tags: ["#art", "#history"] },
+  { title: "Edward Hopper", tags: ["#art"] }, { title: "Jackson Pollock", tags: ["#art"] },
+  { title: "Color theory", tags: ["#art", "#science"] },
+  { title: "Perspective (graphical)", tags: ["#art", "#math"] },
+  { title: "Mosaic", tags: ["#art", "#history"] },
+  { title: "Tessellation", tags: ["#art", "#math"] },
+  { title: "M. C. Escher", tags: ["#art", "#math"] },
+  { title: "Ukiyo-e", tags: ["#art", "#culture"] },
+  { title: "Ikebana", tags: ["#art", "#culture"] },
+
+  // 📚 Literature (more, safe)
+  { title: "Jane Austen", tags: ["#literature"] },
+  { title: "Charles Dickens", tags: ["#literature"] },
+  { title: "Mark Twain", tags: ["#literature"] },
+  { title: "Leo Tolstoy", tags: ["#literature"] },
+  { title: "Fyodor Dostoevsky", tags: ["#literature"] },
+  { title: "Anton Chekhov", tags: ["#literature"] },
+  { title: "Victor Hugo", tags: ["#literature"] },
+  { title: "Jules Verne", tags: ["#literature"] },
+  { title: "H. G. Wells", tags: ["#literature"] },
+  { title: "Isaac Asimov", tags: ["#literature"] },
+  { title: "Arthur C. Clarke", tags: ["#literature"] },
+  { title: "Ursula K. Le Guin", tags: ["#literature"] },
+  { title: "Ray Bradbury", tags: ["#literature"] },
+  { title: "J. R. R. Tolkien", tags: ["#literature"] },
+  { title: "C. S. Lewis", tags: ["#literature"] },
+  { title: "Roald Dahl", tags: ["#literature"] },
+  { title: "Beowulf", tags: ["#literature", "#history"] },
+  { title: "The Canterbury Tales", tags: ["#literature", "#history"] },
+  { title: "The Divine Comedy", tags: ["#literature", "#history"] },
+  { title: "Epic of Gilgamesh", tags: ["#literature", "#history"] },
+  { title: "Mahabharata", tags: ["#literature", "#culture"] },
+  { title: "Ramayana", tags: ["#literature", "#culture"] },
+  { title: "Tale of Genji", tags: ["#literature", "#culture"] },
+  { title: "Journey to the West", tags: ["#literature", "#culture"] },
+
+  // 🧠 Philosophy & psychology (more)
+  { title: "Categorical imperative", tags: ["#philosophy"] },
+  { title: "Utilitarianism", tags: ["#philosophy"] },
+  { title: "Logic", tags: ["#philosophy", "#math"] },
+  { title: "Epistemology", tags: ["#philosophy"] },
+  { title: "Metaphysics", tags: ["#philosophy"] },
+  { title: "Ethics", tags: ["#philosophy"] },
+  { title: "Aesthetics", tags: ["#philosophy", "#art"] },
+  { title: "Buddhism", tags: ["#philosophy", "#culture"] },
+  { title: "Taoism", tags: ["#philosophy", "#culture"] },
+  { title: "Zen", tags: ["#philosophy", "#culture"] },
+  { title: "Hannah Arendt", tags: ["#philosophy"] },
+  { title: "Simone de Beauvoir", tags: ["#philosophy"] },
+  { title: "Cognitive science", tags: ["#science", "#psychology"] },
+  { title: "Neuroplasticity", tags: ["#science", "#psychology"] },
+  { title: "Dunning–Kruger effect", tags: ["#psychology"] },
+  { title: "Confirmation bias", tags: ["#psychology"] },
+  { title: "Placebo", tags: ["#science", "#psychology"] },
+  { title: "Flow (psychology)", tags: ["#psychology"] },
+  { title: "Maslow's hierarchy of needs", tags: ["#psychology"] },
+  { title: "Big Five personality traits", tags: ["#psychology"] },
+
+  // 🎵 Music (more)
+  { title: "Blues", tags: ["#music", "#culture"] },
+  { title: "Rock music", tags: ["#music", "#culture"] },
+  { title: "Hip hop music", tags: ["#music", "#culture"] },
+  { title: "Electronic music", tags: ["#music", "#culture"] },
+  { title: "Beatles", tags: ["#music", "#culture"] },
+  { title: "Queen (band)", tags: ["#music", "#culture"] },
+  { title: "Bob Dylan", tags: ["#music", "#culture"] },
+  { title: "Johann Strauss II", tags: ["#music", "#history"] },
+  { title: "Igor Stravinsky", tags: ["#music", "#history"] },
+  { title: "Sergei Rachmaninoff", tags: ["#music", "#history"] },
+  { title: "Hans Zimmer", tags: ["#music"] },
+  { title: "Ennio Morricone", tags: ["#music"] },
+  { title: "Joe Hisaishi", tags: ["#music"] },
+  { title: "Orchestra", tags: ["#music"] }, { title: "Choir", tags: ["#music"] },
+  { title: "Music notation", tags: ["#music"] },
+  { title: "Dutar", tags: ["#music", "#uzbek"] }, { title: "Doira", tags: ["#music", "#uzbek"] },
+  { title: "Rubab (instrument)", tags: ["#music", "#uzbek"] },
+
+  // 🍃 Nature & ecology (more)
+  { title: "Wetland", tags: ["#nature"] }, { title: "Mangrove", tags: ["#nature"] },
+  { title: "Boreal forest", tags: ["#nature"] }, { title: "Coral bleaching", tags: ["#nature"] },
+  { title: "Pollination crisis", tags: ["#nature"] },
+  { title: "Wildfire", tags: ["#nature"] }, { title: "Drought", tags: ["#nature"] },
+  { title: "Flood", tags: ["#nature"] },
+  { title: "National park", tags: ["#nature"] },
+  { title: "Yellowstone National Park", tags: ["#nature"] },
+  { title: "Yosemite National Park", tags: ["#nature"] },
+  { title: "Serengeti", tags: ["#nature"] },
+  { title: "Plitvice Lakes National Park", tags: ["#nature"] },
+  { title: "Banff National Park", tags: ["#nature"] },
+  { title: "Salar de Uyuni", tags: ["#nature"] },
+  { title: "Victoria Falls", tags: ["#nature"] },
+  { title: "Iguazu Falls", tags: ["#nature"] },
+  { title: "Lake Titicaca", tags: ["#nature"] },
+  { title: "Galápagos National Park", tags: ["#nature"] },
+
+  // 🌐 World cultures (more, safe)
+  { title: "Origami crane", tags: ["#culture", "#art"] },
+  { title: "Tea ceremony", tags: ["#culture", "#art"] },
+  { title: "Kintsugi", tags: ["#culture", "#art"] },
+  { title: "Wabi-sabi", tags: ["#culture", "#philosophy"] },
+  { title: "Hygge", tags: ["#culture"] },
+  { title: "Carnival", tags: ["#culture"] },
+  { title: "Holi", tags: ["#culture"] },
+  { title: "Ramadan", tags: ["#culture"] },
+  { title: "Hanukkah", tags: ["#culture"] },
+  { title: "Day of the Dead", tags: ["#culture"] },
+  { title: "Chinese New Year", tags: ["#culture"] },
+  { title: "Mid-Autumn Festival", tags: ["#culture"] },
+  { title: "Sakura", tags: ["#culture", "#nature"] },
+  { title: "Maasai people", tags: ["#culture"] },
+  { title: "Inuit", tags: ["#culture"] },
+  { title: "Sámi people", tags: ["#culture"] },
+  { title: "Bedouin", tags: ["#culture"] },
+  { title: "Mongolia", tags: ["#geography", "#culture"] },
+  { title: "Bhutan", tags: ["#geography", "#culture"] },
+  { title: "Nepal", tags: ["#geography", "#culture"] },
+  { title: "Vietnam", tags: ["#geography", "#culture"] },
+  { title: "Indonesia", tags: ["#geography", "#culture"] },
+  { title: "Philippines", tags: ["#geography", "#culture"] },
+  { title: "Thailand", tags: ["#geography", "#culture"] },
+  { title: "Morocco", tags: ["#geography", "#culture"] },
+  { title: "Ethiopia", tags: ["#geography", "#culture"] },
+  { title: "Kenya", tags: ["#geography", "#culture"] },
+  { title: "South Africa", tags: ["#geography", "#culture"] },
+  { title: "Argentina", tags: ["#geography", "#culture"] },
+  { title: "Chile", tags: ["#geography", "#culture"] },
+  { title: "Cuba", tags: ["#geography", "#culture"] },
+  { title: "Ireland", tags: ["#geography", "#culture"] },
+  { title: "Scotland", tags: ["#geography", "#culture"] },
+  { title: "Portugal", tags: ["#geography", "#culture"] },
+  { title: "Netherlands", tags: ["#geography", "#culture"] },
+  { title: "Sweden", tags: ["#geography", "#culture"] },
+  { title: "Denmark", tags: ["#geography", "#culture"] },
+  { title: "Estonia", tags: ["#geography", "#culture"] },
+
+  // 🧮 Math (more)
+  { title: "Number theory", tags: ["#math"] },
+  { title: "Linear algebra", tags: ["#math"] },
+  { title: "Differential equation", tags: ["#math"] },
+  { title: "Graph theory", tags: ["#math"] },
+  { title: "Mathematical induction", tags: ["#math"] },
+  { title: "Logarithm", tags: ["#math"] },
+  { title: "Trigonometry", tags: ["#math"] },
+  { title: "Conic section", tags: ["#math"] },
+  { title: "Möbius strip", tags: ["#math"] },
+  { title: "Klein bottle", tags: ["#math"] },
+  { title: "Four color theorem", tags: ["#math"] },
+  { title: "Fermat's Last Theorem", tags: ["#math", "#history"] },
+  { title: "Riemann hypothesis", tags: ["#math"] },
+  { title: "Mandelbrot set", tags: ["#math", "#art"] },
+  { title: "Sieve of Eratosthenes", tags: ["#math", "#history"] },
+  { title: "Tower of Hanoi", tags: ["#math", "#fun"] },
+  { title: "Knot theory", tags: ["#math"] },
+  { title: "Hilbert's hotel", tags: ["#math", "#philosophy"] },
+
+  // 🩺 Health & body (more, age-appropriate)
+  { title: "Vitamin", tags: ["#health"] }, { title: "Protein (nutrient)", tags: ["#health"] },
+  { title: "Carbohydrate", tags: ["#health"] }, { title: "Hydration", tags: ["#health"] },
+  { title: "Cardiovascular fitness", tags: ["#health"] },
+  { title: "Yoga", tags: ["#health", "#culture"] },
+  { title: "Pilates", tags: ["#health"] },
+  { title: "Running", tags: ["#health", "#fun"] },
+  { title: "Cycling", tags: ["#health", "#fun"] },
+  { title: "Swimming", tags: ["#health", "#fun"] },
+  { title: "Hiking", tags: ["#health", "#fun", "#nature"] },
+  { title: "Posture", tags: ["#health"] },
+  { title: "Sleep cycle", tags: ["#health", "#science"] },
+  { title: "Circadian rhythm", tags: ["#health", "#science"] },
+  { title: "Microbiota", tags: ["#health", "#science"] },
+  { title: "Immunization", tags: ["#health", "#science"] },
+  { title: "First aid", tags: ["#health"] },
+  { title: "Heart rate", tags: ["#health", "#science"] },
+
+  // 🚀 Engineering & invention (more)
+  { title: "Bridge engineering", tags: ["#tech"] },
+  { title: "Skyscraper", tags: ["#tech", "#culture"] },
+  { title: "Empire State Building", tags: ["#tech", "#culture"] },
+  { title: "Sydney Opera House", tags: ["#tech", "#art"] },
+  { title: "Sagrada Família", tags: ["#tech", "#art"] },
+  { title: "Tower of London", tags: ["#history", "#culture"] },
+  { title: "Petronas Towers", tags: ["#tech", "#culture"] },
+  { title: "International Linear Collider", tags: ["#tech", "#science"] },
+  { title: "Maglev", tags: ["#tech"] }, { title: "High-speed rail", tags: ["#tech"] },
+  { title: "Shinkansen", tags: ["#tech", "#culture"] },
+  { title: "Concorde", tags: ["#tech", "#history"] },
+  { title: "Boeing 747", tags: ["#tech", "#history"] },
+  { title: "Hyperloop", tags: ["#tech"] },
+  { title: "Smart material", tags: ["#tech", "#science"] },
+  { title: "Nanotechnology", tags: ["#tech", "#science"] },
+  { title: "Graphene", tags: ["#tech", "#science"] },
+  { title: "Carbon nanotube", tags: ["#tech", "#science"] },
+  { title: "Solar panel", tags: ["#tech", "#science"] },
+  { title: "Wind turbine", tags: ["#tech", "#science"] },
+  { title: "Hydroelectricity", tags: ["#tech", "#science"] },
+  { title: "Geothermal energy", tags: ["#tech", "#science"] },
+
+  // 🎲 Games, puzzles, fun ideas
+  { title: "Sudoku", tags: ["#fun", "#math"] },
+  { title: "Crossword", tags: ["#fun", "#culture"] },
+  { title: "Magic square", tags: ["#fun", "#math"] },
+  { title: "Tangram", tags: ["#fun", "#math"] },
+  { title: "Origami tessellations", tags: ["#fun", "#math", "#art"] },
+  { title: "Card game", tags: ["#fun", "#culture"] },
+  { title: "Board game", tags: ["#fun", "#culture"] },
+  { title: "Backgammon", tags: ["#fun", "#culture"] },
+  { title: "Mahjong", tags: ["#fun", "#culture"] },
+  { title: "Speedcubing", tags: ["#fun", "#math"] },
+  { title: "Mnemonic", tags: ["#fun", "#psychology"] },
+  { title: "Memory champion", tags: ["#fun", "#psychology"] },
+
+  // 🌌 Mind-bending ideas
+  { title: "Schrödinger's cat", tags: ["#science", "#philosophy"] },
+  { title: "Twin paradox", tags: ["#science", "#philosophy"] },
+  { title: "Ship of Theseus", tags: ["#philosophy"] },
+  { title: "Trolley problem", tags: ["#philosophy"] },
+  { title: "Plato's Republic", tags: ["#philosophy", "#history"] },
+  { title: "Butterfly effect", tags: ["#science", "#math"] },
+  { title: "Heisenberg uncertainty principle", tags: ["#science", "#physics"] },
+  { title: "Speed of light", tags: ["#science", "#physics"] },
+  { title: "Time dilation", tags: ["#science", "#physics"] },
+  { title: "Spacetime", tags: ["#science", "#physics"] },
+  { title: "Relativity of simultaneity", tags: ["#science", "#physics"] },
+
+  // 🌎 Languages & writing
+  { title: "Japanese language", tags: ["#culture"] },
+  { title: "Mandarin Chinese", tags: ["#culture"] },
+  { title: "Arabic", tags: ["#culture"] }, { title: "Spanish language", tags: ["#culture"] },
+  { title: "French language", tags: ["#culture"] },
+  { title: "German language", tags: ["#culture"] },
+  { title: "Russian language", tags: ["#culture"] },
+  { title: "Korean language", tags: ["#culture"] },
+  { title: "Hindi", tags: ["#culture"] }, { title: "Swahili", tags: ["#culture"] },
+  { title: "Hieroglyph", tags: ["#culture", "#history"] },
+  { title: "Cuneiform", tags: ["#culture", "#history"] },
+  { title: "Latin", tags: ["#culture", "#history"] },
+  { title: "Sanskrit", tags: ["#culture", "#history"] },
+  { title: "Cyrillic script", tags: ["#culture"] },
+  { title: "Pictograph", tags: ["#culture"] },
+
+  // 🪙 Economics & ideas (intro-level)
+  { title: "Money", tags: ["#culture", "#history"] },
+  { title: "Barter", tags: ["#culture", "#history"] },
+  { title: "Coin", tags: ["#culture", "#history"] },
+  { title: "Stock market", tags: ["#culture"] },
+  { title: "Supply and demand", tags: ["#culture"] },
+  { title: "Inflation", tags: ["#culture"] },
+  { title: "Bank", tags: ["#culture"] },
+  { title: "Cryptocurrency", tags: ["#tech", "#culture"] },
+  { title: "Bitcoin", tags: ["#tech", "#culture"] },
+
+  // 🧪 Famous experiments
+  { title: "Double-slit experiment", tags: ["#science", "#physics"] },
+  { title: "Michelson–Morley experiment", tags: ["#science", "#physics"] },
+  { title: "Millikan oil drop experiment", tags: ["#science", "#physics"] },
+  { title: "Pavlov's dog", tags: ["#science", "#psychology"] },
+  { title: "Stanford marshmallow experiment", tags: ["#psychology"] },
+  { title: "Wright Flyer", tags: ["#tech", "#history"] },
+
+  // 🪄 Modern wonders & quirky knowledge
+  { title: "Self-healing material", tags: ["#tech", "#science"] },
+  { title: "Spider silk", tags: ["#science", "#nature"] },
+  { title: "Gecko (adhesion)", tags: ["#science", "#nature"] },
+  { title: "Lotus effect", tags: ["#science", "#nature"] },
+  { title: "Biomimicry", tags: ["#science", "#tech"] },
+  { title: "Foley artist", tags: ["#culture", "#art"] },
+  { title: "Stop motion", tags: ["#culture", "#art"] },
+  { title: "Claymation", tags: ["#culture", "#art"] },
+  { title: "Origami robotics", tags: ["#tech", "#art"] },
+  { title: "Soft robotics", tags: ["#tech", "#science"] },
+  { title: "Echolocation", tags: ["#science", "#nature"] },
+  { title: "Bioluminescent algae", tags: ["#science", "#nature"] },
+
+  // 🛸 Aviation & exploration
+  { title: "Hot air balloon", tags: ["#tech", "#history"] },
+  { title: "Airship", tags: ["#tech", "#history"] },
+  { title: "Helicopter", tags: ["#tech"] },
+  { title: "Glider (aircraft)", tags: ["#tech", "#fun"] },
+  { title: "Bathysphere", tags: ["#tech", "#history"] },
+  { title: "Deep-sea exploration", tags: ["#science", "#nature"] },
 ];
 
 function shuffleSeeded<T>(arr: T[], seed: number): T[] {
@@ -613,6 +1138,29 @@ function shuffleSeeded<T>(arr: T[], seed: number): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+// Dedupe TOPIC_POOL by title — the static array has some intentional repeats.
+const DEDUPED_POOL: typeof TOPIC_POOL = (() => {
+  const seen = new Set<string>();
+  const out: typeof TOPIC_POOL = [];
+  for (const t of TOPIC_POOL) {
+    const key = t.title.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(t);
+  }
+  return out;
+})();
+
+// Lightweight thumbnail summary fetcher (just image + short description)
+async function fetchThumbOnly(title: string, lang: "en" | "uz" = "en") {
+  const s = await fetchWikiSummary(title, lang);
+  if (!s) return { image: null, summary: null };
+  if (!isSafeText(s.title) || !isSafeText(s.extract) || !isSafeText(s.description ?? "")) {
+    return { image: null, summary: null };
+  }
+  return { image: s.thumbnail, summary: s.description ?? null };
 }
 
 // ─── Wikipedia: summary (REST v1) — for thumbnail + short description ──────
@@ -807,8 +1355,8 @@ serve(async (req) => {
     // ─── MODE: titles — return ALL topics as lightweight stubs (instant) ───
     if (mode === "titles") {
       const filtered = tag
-        ? TOPIC_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
-        : TOPIC_POOL;
+        ? DEDUPED_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
+        : DEDUPED_POOL;
       const items = filtered.map((t) => ({
         kind: "wiki" as const,
         id: `wiki:${t.title}`,
@@ -824,16 +1372,45 @@ serve(async (req) => {
         view_count: 0,
         lang: t.lang ?? "en",
       }));
-      const allTags = Array.from(new Set(TOPIC_POOL.flatMap((t) => t.tags))).sort();
+      const allTags = Array.from(new Set(DEDUPED_POOL.flatMap((t) => t.tags))).sort();
       return new Response(
         JSON.stringify({ items, tags: allTags }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
+    // ─── MODE: summary — batch-fetch just thumbnails + short descriptions ──
+    // Used by the grid to lazily fill in card images as the user scrolls.
+    if (mode === "summary") {
+      const titles: string[] = Array.isArray(body?.titles)
+        ? body.titles.filter((t: any) => typeof t === "string").slice(0, 24)
+        : [];
+      if (titles.length === 0) {
+        return new Response(JSON.stringify({ items: [] }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const items = await Promise.all(
+        titles.map(async (title) => {
+          const topic = DEDUPED_POOL.find((t) => t.title === title);
+          const lang = (topic?.lang ?? "en") as "en" | "uz";
+          const { image, summary } = await fetchThumbOnly(title, lang);
+          return { title, image, summary };
+        }),
+      );
+      return new Response(JSON.stringify({ items }), {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          // Cache thumbs at the edge for an hour to avoid hammering Wikipedia.
+          "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        },
+      });
+    }
+
     // ─── MODE: detail — fetch a single full Wikipedia article ──────────────
     if (mode === "detail" && detailTitle) {
-      const topic = TOPIC_POOL.find((t) => t.title === detailTitle);
+      const topic = DEDUPED_POOL.find((t) => t.title === detailTitle);
       const lang = (topic?.lang ?? "en") as "en" | "uz";
       const s = await fetchWikiSummary(detailTitle, lang);
       if (!s || !s.extract || !isSafeText(s.title) || !isSafeText(s.extract)) {
@@ -910,8 +1487,8 @@ serve(async (req) => {
 
     // 2) Wiki topics: filter by tag, shuffle by seed, fetch in parallel
     const filteredPool = tag
-      ? TOPIC_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
-      : TOPIC_POOL;
+      ? DEDUPED_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
+      : DEDUPED_POOL;
     const wikiTopics = shuffleSeeded(filteredPool, seed).slice(
       0,
       Math.min(filteredPool.length, limit + 6),
