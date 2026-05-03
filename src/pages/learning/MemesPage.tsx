@@ -410,35 +410,27 @@ export default function MemesPage() {
   return (
     <SidebarLayout>
       <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/30">
-        {/* Header */}
-        <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/80 border-b border-border/60">
-          <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <Button asChild variant="ghost" size="icon" className="rounded-full shrink-0">
-                <Link to="/home"><ArrowLeft className="h-4 w-4" /></Link>
-              </Button>
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em]">Memlar</h1>
-                <p className="text-xs text-muted-foreground truncate">
-                  Mem, reels va Wikipedia bilan o'rgan
-                </p>
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+          <header className="sticky top-0 z-30 backdrop-blur-xl bg-background/80 border-b border-border/60">
+            <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Button asChild variant="ghost" size="icon" className="rounded-full shrink-0">
+                  <Link to="/home"><ArrowLeft className="h-4 w-4" /></Link>
+                </Button>
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em]">Memlar</h1>
+                  <p className="text-xs text-muted-foreground truncate">Mem, reels va Wikipedia bilan o'rgan</p>
+                </div>
               </div>
+              {activeTab === "memes" && (
+                <Button variant="ghost" size="sm" className="rounded-full gap-1.5"
+                  onClick={() => { setSeed((s) => s + 1); refetch(); }} disabled={isFetching}>
+                  <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
+                  <span className="hidden sm:inline">Yangilash</span>
+                </Button>
+              )}
             </div>
-            {activeTab === "memes" && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full gap-1.5"
-                onClick={() => { setSeed((s) => s + 1); refetch(); }}
-                disabled={isFetching}
-              >
-                <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
-                <span className="hidden sm:inline">Yangilash</span>
-              </Button>
-            )}
-          </div>
 
-          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
             <div className="max-w-6xl mx-auto px-4 sm:px-8 pb-3">
               <TabsList className="rounded-full bg-muted/60 p-1 h-auto">
                 <TabsTrigger value="memes" className="rounded-full px-4 py-1.5 text-[13px]">Memlar</TabsTrigger>
@@ -452,64 +444,46 @@ export default function MemesPage() {
                 <div className="flex gap-2 px-4 sm:px-8 pb-3 max-w-6xl mx-auto">
                   <Button size="sm" variant={tag === null ? "default" : "outline"} className="rounded-full shrink-0 h-8 text-[12px]" onClick={() => setTag(null)}>Barchasi</Button>
                   {tags.map((t) => (
-                    <Button key={t} size="sm" variant={tag === t ? "default" : "outline"} className="rounded-full shrink-0 h-8 text-[12px]" onClick={() => setTag(tag === t ? null : t)}>
-                      {t}
-                    </Button>
+                    <Button key={t} size="sm" variant={tag === t ? "default" : "outline"} className="rounded-full shrink-0 h-8 text-[12px]" onClick={() => setTag(tag === t ? null : t)}>{t}</Button>
                   ))}
                 </div>
                 <ScrollBar orientation="horizontal" />
               </ScrollArea>
             )}
+          </header>
 
-            <main className="max-w-6xl mx-auto px-4 sm:px-8 py-6">
-              <TabsContent value="memes" className="mt-0">
-                {isLoading && (
-                  <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
-                )}
-                {!isLoading && items.length === 0 && (
-                  <EmptyState text="Hozircha kontent yo'q" />
-                )}
-                {items.length > 0 && (
-                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
-                    {items.map((it) => (<FeedCard key={it.id} item={it} onOpen={() => setOpenId(it.id)} />))}
-                  </div>
-                )}
-              </TabsContent>
+          <main className="max-w-6xl mx-auto px-4 sm:px-8 py-6">
+            <TabsContent value="memes" className="mt-0">
+              {isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
+              {!isLoading && items.length === 0 && (<EmptyState text="Hozircha kontent yo'q" />)}
+              {items.length > 0 && (
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
+                  {items.map((it) => (<FeedCard key={it.id} item={it} onOpen={() => setOpenId(it.id)} />))}
+                </div>
+              )}
+            </TabsContent>
 
-              <TabsContent value="reels" className="mt-0">
-                {reelsQuery.isLoading && (
-                  <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
-                )}
-                {!reelsQuery.isLoading && (reelsQuery.data?.length ?? 0) === 0 && (
-                  <EmptyState text="Hozircha reels yo'q. Tez kunda yangi kliplar qo'shiladi." emoji="🎬" />
-                )}
-                {(reelsQuery.data?.length ?? 0) > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {reelsQuery.data!.map((r) => (
-                      <ReelCard key={r.id} reel={r} onOpen={() => setOpenReelId(r.id)} />
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
+            <TabsContent value="reels" className="mt-0">
+              {reelsQuery.isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
+              {!reelsQuery.isLoading && (reelsQuery.data?.length ?? 0) === 0 && (<EmptyState text="Hozircha reels yo'q. Tez kunda yangi kliplar qo'shiladi." emoji="🎬" />)}
+              {(reelsQuery.data?.length ?? 0) > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {reelsQuery.data!.map((r) => (<ReelCard key={r.id} reel={r} onOpen={() => setOpenReelId(r.id)} />))}
+                </div>
+              )}
+            </TabsContent>
 
-              <TabsContent value="wiki" className="mt-0">
-                {wikiQuery.isLoading && (
-                  <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
-                )}
-                {!wikiQuery.isLoading && (wikiQuery.data?.length ?? 0) === 0 && (
-                  <EmptyState text="Hozircha maqolalar yo'q." emoji="📚" />
-                )}
-                {(wikiQuery.data?.length ?? 0) > 0 && (
-                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
-                    {wikiQuery.data!.map((a) => (
-                      <WikiCard key={a.id} article={a} onOpen={() => setOpenWikiId(a.id)} />
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
-            </main>
-          </Tabs>
-        </header>
+            <TabsContent value="wiki" className="mt-0">
+              {wikiQuery.isLoading && (<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>)}
+              {!wikiQuery.isLoading && (wikiQuery.data?.length ?? 0) === 0 && (<EmptyState text="Hozircha maqolalar yo'q." emoji="📚" />)}
+              {(wikiQuery.data?.length ?? 0) > 0 && (
+                <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
+                  {wikiQuery.data!.map((a) => (<WikiCard key={a.id} article={a} onOpen={() => setOpenWikiId(a.id)} />))}
+                </div>
+              )}
+            </TabsContent>
+          </main>
+        </Tabs>
 
         {openItem && <ItemReader item={openItem} onClose={() => setOpenId(null)} />}
         {openReel && <ReelPlayer reel={openReel} onClose={() => setOpenReelId(null)} />}
