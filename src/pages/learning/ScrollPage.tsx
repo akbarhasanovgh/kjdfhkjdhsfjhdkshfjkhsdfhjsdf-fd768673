@@ -215,6 +215,61 @@ function ItemCard({
   );
 }
 
+type ScrollGridCellProps = {
+  items: FeedItem[];
+  columnCount: number;
+  rowCount: number;
+  gapX: number;
+  gapY: number;
+  thumbMap: Map<string, { image: string | null; summary: string | null }>;
+  thumbLoadingTitles: Set<string>;
+  onOpen: (key: string) => void;
+};
+
+const ScrollGridCellBase = forwardRef<HTMLDivElement, CellComponentProps<ScrollGridCellProps>>(({
+  columnIndex,
+  rowIndex,
+  style,
+  ariaAttributes,
+  items,
+  columnCount,
+  rowCount,
+  gapX,
+  gapY,
+  thumbMap,
+  thumbLoadingTitles,
+  onOpen,
+}, ref) => {
+  const idx = rowIndex * columnCount + columnIndex;
+  const it = items[idx];
+  if (!it) return <div ref={ref} style={style} {...ariaAttributes} />;
+
+  const isWiki = it.kind === "wiki";
+  const title = isWiki ? it.wiki?.title : undefined;
+  const override = title ? thumbMap.get(title) : undefined;
+  const isLoading = Boolean(isWiki && title && !it.wiki?.image && !override && thumbLoadingTitles.has(title));
+  const cellPad: CSSProperties = {
+    ...style,
+    paddingRight: columnIndex === columnCount - 1 ? 0 : gapX,
+    paddingBottom: rowIndex === rowCount - 1 ? 0 : gapY,
+    boxSizing: "border-box",
+  };
+
+  return (
+    <div ref={ref} style={cellPad} {...ariaAttributes}>
+      <ItemCard
+        item={it}
+        thumbOverride={override?.image ?? undefined}
+        summaryOverride={override?.summary ?? undefined}
+        thumbLoading={isLoading}
+        onOpen={() => onOpen(it.key)}
+      />
+    </div>
+  );
+});
+ScrollGridCellBase.displayName = "ScrollGridCell";
+const ScrollGridCell = ScrollGridCellBase as unknown as (props: CellComponentProps<ScrollGridCellProps>) => ReactElement | null;
+
 // ─── Wiki article (full structured body + glosses + word-save) ──────────────
 function WikiArticle({ item }: { item: DiscoverItem }) {
   const bodyRef = useRef<HTMLDivElement>(null);
