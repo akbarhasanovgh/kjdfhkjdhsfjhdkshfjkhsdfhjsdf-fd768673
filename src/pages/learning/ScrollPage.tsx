@@ -466,9 +466,8 @@ function WatchView({
 }
 
 // ─── Page ───────────────────────────────────────────────────────────────────
-type Filter = "all" | "reel" | "wiki";
+type Filter = "reel" | "wiki";
 const FILTERS: { id: Filter; label: string; icon: any }[] = [
-  { id: "all", label: "Barchasi", icon: Sparkles },
   { id: "reel", label: "Videolar", icon: Play },
   { id: "wiki", label: "Maqolalar", icon: BookOpen },
 ];
