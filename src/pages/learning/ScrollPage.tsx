@@ -5,8 +5,9 @@
 //   inline images, vocab-glossed underlined words, and free single-word save.
 // - No social counters (likes, views, comments). Pure consumption.
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Grid, type CellComponentProps } from "react-window";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import { Grid, type CellComponentProps, type GridImperativeAPI } from "react-window";
 import { ArrowLeft, Sparkles, Play, BookOpen, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -170,9 +171,10 @@ function ItemCard({
           <img
             src={thumb}
             alt=""
-            loading="lazy"
+            loading="eager"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
           !thumbLoading && (
@@ -184,7 +186,7 @@ function ItemCard({
         {/* Type badge */}
         <span
           className={cn(
-            "absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 h-5 rounded-md text-[10px] font-bold uppercase tracking-wider backdrop-blur",
+            "absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 h-5 rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm",
             isReel ? "bg-black/65 text-white" : "bg-white/90 text-black",
           )}
         >
@@ -211,6 +213,61 @@ function ItemCard({
     </button>
   );
 }
+
+type ScrollGridCellProps = {
+  items: FeedItem[];
+  columnCount: number;
+  rowCount: number;
+  gapX: number;
+  gapY: number;
+  thumbMap: Map<string, { image: string | null; summary: string | null }>;
+  thumbLoadingTitles: Set<string>;
+  onOpen: (key: string) => void;
+};
+
+const ScrollGridCellBase = forwardRef<HTMLDivElement, CellComponentProps<ScrollGridCellProps>>(({
+  columnIndex,
+  rowIndex,
+  style,
+  ariaAttributes,
+  items,
+  columnCount,
+  rowCount,
+  gapX,
+  gapY,
+  thumbMap,
+  thumbLoadingTitles,
+  onOpen,
+}, ref) => {
+  const idx = rowIndex * columnCount + columnIndex;
+  const it = items[idx];
+  if (!it) return <div ref={ref} style={style} {...ariaAttributes} />;
+
+  const isWiki = it.kind === "wiki";
+  const title = isWiki ? it.wiki?.title : undefined;
+  const override = title ? thumbMap.get(title) : undefined;
+  const isLoading = Boolean(isWiki && title && !it.wiki?.image && !override && thumbLoadingTitles.has(title));
+  const cellPad: CSSProperties = {
+    ...style,
+    paddingRight: columnIndex === columnCount - 1 ? 0 : gapX,
+    paddingBottom: rowIndex === rowCount - 1 ? 0 : gapY,
+    boxSizing: "border-box",
+  };
+
+  return (
+    <div ref={ref} style={cellPad} {...ariaAttributes}>
+      <ItemCard
+        item={it}
+        thumbOverride={override?.image ?? undefined}
+        summaryOverride={override?.summary ?? undefined}
+        thumbLoading={isLoading}
+        onOpen={() => onOpen(it.key)}
+      />
+    </div>
+  );
+});
+ScrollGridCellBase.displayName = "ScrollGridCell";
+const ScrollGridCell = ScrollGridCellBase as unknown as (props: CellComponentProps<ScrollGridCellProps>) => ReactElement | null;
 
 // ─── Wiki article (full structured body + glosses + word-save) ──────────────
 function WikiArticle({ item }: { item: DiscoverItem }) {
@@ -511,10 +568,12 @@ export default function ScrollPage() {
   const [filter, setFilter] = useState<Filter>("reel");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const gridScrollerRef = useRef<HTMLDivElement | null>(null);
 
   // Walk up to find the nearest scrollable ancestor (SidebarLayout's main),
   // and reset its scroll to top. Also reset window for safety.
   const scrollContainerToTop = () => {
+    gridScrollerRef.current?.scrollTo({ top: 0, behavior: "auto" });
     let el: HTMLElement | null = rootRef.current;
     while (el) {
       const style = window.getComputedStyle(el);
@@ -548,21 +607,14 @@ export default function ScrollPage() {
     return () => { links.forEach((l) => { try { document.head.removeChild(l); } catch {} }); };
   }, []);
 
-  // Keyboard arrow-key scrolling. The virtualized grid creates its OWN inner
-  // scroll container (a descendant), so we search downwards first, then walk
-  // up to the SidebarLayout's main scroller as a fallback.
+  // Keyboard arrow-key scrolling. Use the Grid's real scroll element directly;
+  // DOM-wide descendant searches and smooth animation fight react-window and
+  // cause jank/flicker while cells are recycled.
   useEffect(() => {
     const findScroller = (): HTMLElement | Window => {
+      if (!activeKey && gridScrollerRef.current) return gridScrollerRef.current;
       const root = rootRef.current;
       if (root) {
-        // Look for a scrollable descendant (react-window grid).
-        const candidates = root.querySelectorAll<HTMLElement>("*");
-        for (const el of candidates) {
-          const s = window.getComputedStyle(el);
-          if ((s.overflowY === "auto" || s.overflowY === "scroll") &&
-              el.scrollHeight > el.clientHeight) return el;
-        }
-        // Walk up to find a scrollable ancestor.
         let el: HTMLElement | null = root.parentElement;
         while (el) {
           const s = window.getComputedStyle(el);
@@ -587,11 +639,11 @@ export default function ScrollPage() {
       else if (e.key === "PageDown" || e.key === " ") dy = viewport * 0.9;
       else if (e.key === "PageUp") dy = -viewport * 0.9;
       e.preventDefault();
-      scroller.scrollBy({ top: dy, behavior: "smooth" });
+      scroller.scrollBy({ top: dy, behavior: "auto" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [activeKey]);
 
   const items = useMemo(() => {
     const all = buildFeed(reelsQ.data ?? [], wikiQ.data?.items ?? []);
@@ -671,6 +723,7 @@ export default function ScrollPage() {
         ) : (
           <VirtualGrid
             items={items}
+            onScrollerReady={(el) => { gridScrollerRef.current = el; }}
             onOpen={(key) => {
               setActiveKey(key);
               scrollContainerToTop();
@@ -688,12 +741,18 @@ export default function ScrollPage() {
 // batched `useDiscoverThumbs` hook — images pop in as the user scrolls.
 function VirtualGrid({
   items,
+  onScrollerReady,
   onOpen,
 }: {
   items: FeedItem[];
+  onScrollerReady?: (el: HTMLDivElement | null) => void;
   onOpen: (key: string) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const warmedImagesRef = useRef<Set<string>>(new Set());
+  const gridRef = useCallback((api: GridImperativeAPI | null) => {
+    onScrollerReady?.(api?.element ?? null);
+  }, [onScrollerReady]);
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const [visibleRange, setVisibleRange] = useState<{ start: number; stop: number }>({
@@ -768,6 +827,8 @@ function VirtualGrid({
           const url =
             it.reel.thumbnail_url ??
             `https://i.ytimg.com/vi/${it.reel.youtube_video_id}/hqdefault.jpg`;
+          if (warmedImagesRef.current.has(url)) continue;
+          warmedImagesRef.current.add(url);
           const img = new Image();
           img.decoding = "async";
           img.src = url;
@@ -785,43 +846,28 @@ function VirtualGrid({
     return m;
   }, [thumbsQ.data]);
 
-  const Cell = ({ columnIndex, rowIndex, style }: CellComponentProps) => {
-    const idx = rowIndex * columnCount + columnIndex;
-    const it = items[idx];
-    if (!it) return <div style={style} />;
-    const isLastCol = columnIndex === columnCount - 1;
-    const isLastRow = rowIndex === rowCount - 1;
-    const cellPad: React.CSSProperties = {
-      ...style,
-      paddingRight: isLastCol ? 0 : GAP_X,
-      paddingBottom: isLastRow ? 0 : GAP_Y,
-      boxSizing: "border-box",
-    };
-    const isWiki = it.kind === "wiki";
-    const t = isWiki ? it.wiki?.title : undefined;
-    const ov = t ? thumbMap.get(t) : undefined;
-    const isLoading =
-      isWiki && !it.wiki?.image && !ov && (thumbsQ.isLoading || thumbsQ.isFetching) &&
-      visibleTitles.includes(t ?? "");
-    return (
-      <div style={cellPad}>
-        <ItemCard
-          item={it}
-          thumbOverride={ov?.image ?? undefined}
-          summaryOverride={ov?.summary ?? undefined}
-          thumbLoading={isLoading}
-          onOpen={() => onOpen(it.key)}
-        />
-      </div>
-    );
-  };
+  const thumbLoadingTitles = useMemo(
+    () => new Set((thumbsQ.isLoading || thumbsQ.isFetching) ? visibleTitles : []),
+    [thumbsQ.isLoading, thumbsQ.isFetching, visibleTitles],
+  );
+  const cellProps = useMemo<ScrollGridCellProps>(() => ({
+    items,
+    columnCount,
+    rowCount,
+    gapX: GAP_X,
+    gapY: GAP_Y,
+    thumbMap,
+    thumbLoadingTitles,
+    onOpen,
+  }), [items, columnCount, rowCount, thumbMap, thumbLoadingTitles, onOpen]);
 
   return (
     <div ref={wrapRef} className="flex-1 min-h-0" style={{ paddingLeft: PAD_X, paddingRight: PAD_X, paddingTop: 20 }}>
       {width > 0 && height > 0 && (
         <Grid
-          cellComponent={Cell}
-          cellProps={{}}
+          gridRef={gridRef}
+          cellComponent={ScrollGridCell}
+          cellProps={cellProps}
           columnCount={columnCount}
           rowCount={rowCount}
           columnWidth={colWidth + (columnCount > 1 ? 0 : 0)}
