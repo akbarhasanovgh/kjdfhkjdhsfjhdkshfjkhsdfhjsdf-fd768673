@@ -8,7 +8,7 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactElement } from "react";
 import { Grid, type CellComponentProps, type GridImperativeAPI } from "react-window";
-import { ArrowLeft, Sparkles, Play, BookOpen, ExternalLink } from "lucide-react";
+import { ArrowLeft, Play, BookOpen, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -711,7 +711,8 @@ export default function ScrollPage() {
       else if (e.key === "PageDown" || e.key === " ") dy = viewport * 0.9;
       else if (e.key === "PageUp") dy = -viewport * 0.9;
       e.preventDefault();
-      scroller.scrollBy({ top: dy, behavior: "auto" });
+      const behavior = scroller !== window && (scroller as HTMLElement).dataset.scrollReader === "true" ? "smooth" : "auto";
+      scroller.scrollBy({ top: dy, behavior });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
