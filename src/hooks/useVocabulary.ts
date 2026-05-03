@@ -199,6 +199,7 @@ export function useSaveVocabWord() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
       queryClient.invalidateQueries({ queryKey: ["usage"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
       toast.success("So'z saqlandi!");
     },
     onError: (error: Error) => {
