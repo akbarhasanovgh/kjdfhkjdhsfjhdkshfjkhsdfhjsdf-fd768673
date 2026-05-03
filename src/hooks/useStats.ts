@@ -266,6 +266,9 @@ export function useStats() {
     const vocabReviewed = vocabProgress.reduce((s, r) => s + (r.times_reviewed || 0), 0);
     const vocabCorrect = vocabProgress.reduce((s, r) => s + (r.times_correct || 0), 0);
     const vocabAccuracy = vocabReviewed ? vocabCorrect / vocabReviewed : 0;
+    const vocabSaved = savedVocab.length;
+    const vocabSavedToday = savedVocab.filter((w) => ymd(new Date(w.created_at)) === todayStr).length;
+    const vocabLearned = savedVocab.filter((w) => w.is_learned).length;
 
     return {
       totalQuestions: total,
@@ -276,6 +279,9 @@ export function useStats() {
       markedCount,
       vocabReviewed,
       vocabAccuracy,
+      vocabSaved,
+      vocabSavedToday,
+      vocabLearned,
       mockCount: mocks.length,
       wrongQuestions,
       neverCorrected,
