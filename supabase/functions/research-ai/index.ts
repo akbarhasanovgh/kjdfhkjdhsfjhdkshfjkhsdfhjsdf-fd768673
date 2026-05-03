@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -142,156 +143,11 @@ ${truncatedExtract}
 
 Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`;
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  const response = await callAIGateway({
       model: "google/gemini-2.5-flash-lite",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: question },
       ],
       stream: true,
-    }),
-  });
-
-  if (!response.ok) {
-    if (response.status === 429) {
-      return new Response(JSON.stringify({ error: "Rate limit exceeded." }), {
-        status: 429, headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
-    if (response.status === 402) {
-      return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-        status: 402, headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
-    const errorText = await response.text();
-    console.error("AI gateway error:", response.status, errorText);
-    return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
-      status: 500, headers: { ...headers, "Content-Type": "application/json" },
-    });
-  }
-
-  await onSuccess?.();
-
-  return new Response(response.body, {
-    headers: { ...headers, "Content-Type": "text/event-stream" },
-  });
-}
-
-async function handleCompare(
-  apiKey: string,
-  articles: { title: string; snippet: string }[],
-  headers: Record<string, string>,
-  onSuccess?: () => Promise<void>
-) {
-  if (!articles || articles.length < 2) {
-    return new Response(
-      JSON.stringify({ error: "At least 2 articles are required for comparison" }),
-      { status: 400, headers: { ...headers, "Content-Type": "application/json" } }
-    );
-  }
-
-  // COST: Truncate snippets to 1000 chars each (was 2000)
-  const articlesText = articles
-    .map((a, i) => `${i + 1}. "${a.title}": ${a.snippet?.slice(0, 1000) || "No content"}`)
-    .join("\n\n");
-
-  // Compressed prompt
-  const systemPrompt = `Tadqiqot tahlilchi. Maqolalarni solishtir. O'ZBEK TILIDA javob ber.
-
-${articlesText}
-
-Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
-
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash-lite",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: `Compare these ${articles.length} articles.` },
-      ],
-      stream: true,
-    }),
-  });
-
-  if (!response.ok) {
-    if (response.status === 429) {
-      return new Response(JSON.stringify({ error: "Rate limit exceeded." }), {
-        status: 429, headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
-    if (response.status === 402) {
-      return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-        status: 402, headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
-    const errorText = await response.text();
-    console.error("AI gateway error:", response.status, errorText);
-    return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), {
-      status: 500, headers: { ...headers, "Content-Type": "application/json" },
-    });
-  }
-
-  await onSuccess?.();
-
-  return new Response(response.body, {
-    headers: { ...headers, "Content-Type": "text/event-stream" },
-  });
-}
-
-async function handleYouTubeSearch(query: string, headers: Record<string, string>) {
-  const YOUTUBE_API_KEY = Deno.env.get("YOUTUBE_API_KEY");
-  if (!YOUTUBE_API_KEY) {
-    return new Response(
-      JSON.stringify({ error: "YouTube API key not configured", videos: [] }),
-      { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
-    );
-  }
-
-  try {
-    // COST: Reduced maxResults from 6 to 4 (saves YouTube API quota)
-    const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(
-      query + " educational explained"
-    )}&type=video&maxResults=4&videoDuration=medium&relevanceLanguage=en&key=${YOUTUBE_API_KEY}`;
-
-    const response = await fetch(searchUrl);
-    if (!response.ok) {
-      console.error("YouTube API error:", response.status);
-      return new Response(
-        JSON.stringify({ videos: [], error: "YouTube search failed" }),
-        { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
-      );
-    }
-
-    const data = await response.json();
-    const videos = (data.items || []).map((item: any) => ({
-      videoId: item.id.videoId,
-      title: item.snippet.title,
-      description: item.snippet.description,
-      thumbnail: item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url,
-      channelTitle: item.snippet.channelTitle,
-      publishedAt: item.snippet.publishedAt,
-    }));
-
-    return new Response(
-      JSON.stringify({ videos }),
-      { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
-    );
-  } catch (error) {
-    console.error("YouTube search error:", error);
-    return new Response(
-      JSON.stringify({ videos: [], error: "YouTube search failed" }),
-      { status: 200, headers: { ...headers, "Content-Type": "application/json" } }
-    );
-  }
-}
+    })
