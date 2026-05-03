@@ -156,6 +156,7 @@ export function useToggleSATMark() {
     },
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["sat-attempts", user?.id, vars.exam_type] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats", user?.id] });
     },
   });
 }
