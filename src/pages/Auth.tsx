@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Loader2, Mail, Lock, User, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { isAllowedEmailDomain } from "@/lib/emailAllowlist";
+import { isExplicitName, isReasonableName } from "@/lib/profanityFilter";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { TelegramLoginButton } from "@/components/auth/TelegramLoginButton";
 
