@@ -542,56 +542,120 @@ export type Database = {
         }
         Relationships: []
       }
+      chess_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          game_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          game_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          game_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chess_chat_messages_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "chess_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chess_games: {
         Row: {
           black_id: string | null
           black_name: string | null
+          black_time_ms: number
           created_at: string
+          draw_offer_by: string | null
           fen: string
           id: string
+          increment_seconds: number
+          initial_seconds: number
           is_public: boolean
           last_move_at: string
           moves: Json
+          rematch_game_id: string | null
+          rematch_offer_by: string | null
           result: string | null
           room_code: string | null
           status: string
+          turn_started_at: string | null
           updated_at: string
           white_id: string | null
           white_name: string | null
+          white_time_ms: number
         }
         Insert: {
           black_id?: string | null
           black_name?: string | null
+          black_time_ms?: number
           created_at?: string
+          draw_offer_by?: string | null
           fen?: string
           id?: string
+          increment_seconds?: number
+          initial_seconds?: number
           is_public?: boolean
           last_move_at?: string
           moves?: Json
+          rematch_game_id?: string | null
+          rematch_offer_by?: string | null
           result?: string | null
           room_code?: string | null
           status?: string
+          turn_started_at?: string | null
           updated_at?: string
           white_id?: string | null
           white_name?: string | null
+          white_time_ms?: number
         }
         Update: {
           black_id?: string | null
           black_name?: string | null
+          black_time_ms?: number
           created_at?: string
+          draw_offer_by?: string | null
           fen?: string
           id?: string
+          increment_seconds?: number
+          initial_seconds?: number
           is_public?: boolean
           last_move_at?: string
           moves?: Json
+          rematch_game_id?: string | null
+          rematch_offer_by?: string | null
           result?: string | null
           room_code?: string | null
           status?: string
+          turn_started_at?: string | null
           updated_at?: string
           white_id?: string | null
           white_name?: string | null
+          white_time_ms?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chess_games_rematch_game_id_fkey"
+            columns: ["rematch_game_id"]
+            isOneToOne: false
+            referencedRelation: "chess_games"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cinema_clips: {
         Row: {
