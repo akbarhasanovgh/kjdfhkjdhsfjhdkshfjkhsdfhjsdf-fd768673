@@ -686,12 +686,17 @@ export default function ScrollPage() {
 // batched `useDiscoverThumbs` hook — images pop in as the user scrolls.
 function VirtualGrid({
   items,
+  onScrollerReady,
   onOpen,
 }: {
   items: FeedItem[];
+  onScrollerReady?: (el: HTMLDivElement | null) => void;
   onOpen: (key: string) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const gridRef = useCallback((api: GridImperativeAPI | null) => {
+    onScrollerReady?.(api?.element ?? null);
+  }, [onScrollerReady]);
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const [visibleRange, setVisibleRange] = useState<{ start: number; stop: number }>({
