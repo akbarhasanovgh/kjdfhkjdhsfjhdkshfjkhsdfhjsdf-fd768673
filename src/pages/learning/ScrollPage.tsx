@@ -513,10 +513,12 @@ export default function ScrollPage() {
   const [filter, setFilter] = useState<Filter>("reel");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const gridScrollerRef = useRef<HTMLDivElement | null>(null);
 
   // Walk up to find the nearest scrollable ancestor (SidebarLayout's main),
   // and reset its scroll to top. Also reset window for safety.
   const scrollContainerToTop = () => {
+    gridScrollerRef.current?.scrollTo({ top: 0, behavior: "auto" });
     let el: HTMLElement | null = rootRef.current;
     while (el) {
       const style = window.getComputedStyle(el);
@@ -550,21 +552,14 @@ export default function ScrollPage() {
     return () => { links.forEach((l) => { try { document.head.removeChild(l); } catch {} }); };
   }, []);
 
-  // Keyboard arrow-key scrolling. The virtualized grid creates its OWN inner
-  // scroll container (a descendant), so we search downwards first, then walk
-  // up to the SidebarLayout's main scroller as a fallback.
+  // Keyboard arrow-key scrolling. Use the Grid's real scroll element directly;
+  // DOM-wide descendant searches and smooth animation fight react-window and
+  // cause jank/flicker while cells are recycled.
   useEffect(() => {
     const findScroller = (): HTMLElement | Window => {
+      if (!activeKey && gridScrollerRef.current) return gridScrollerRef.current;
       const root = rootRef.current;
       if (root) {
-        // Look for a scrollable descendant (react-window grid).
-        const candidates = root.querySelectorAll<HTMLElement>("*");
-        for (const el of candidates) {
-          const s = window.getComputedStyle(el);
-          if ((s.overflowY === "auto" || s.overflowY === "scroll") &&
-              el.scrollHeight > el.clientHeight) return el;
-        }
-        // Walk up to find a scrollable ancestor.
         let el: HTMLElement | null = root.parentElement;
         while (el) {
           const s = window.getComputedStyle(el);
@@ -589,11 +584,11 @@ export default function ScrollPage() {
       else if (e.key === "PageDown" || e.key === " ") dy = viewport * 0.9;
       else if (e.key === "PageUp") dy = -viewport * 0.9;
       e.preventDefault();
-      scroller.scrollBy({ top: dy, behavior: "smooth" });
+      scroller.scrollBy({ top: dy, behavior: "auto" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [activeKey]);
 
   const items = useMemo(() => {
     const all = buildFeed(reelsQ.data ?? [], wikiQ.data?.items ?? []);
@@ -673,6 +668,7 @@ export default function ScrollPage() {
         ) : (
           <VirtualGrid
             items={items}
+            onScrollerReady={(el) => { gridScrollerRef.current = el; }}
             onOpen={(key) => {
               setActiveKey(key);
               scrollContainerToTop();
