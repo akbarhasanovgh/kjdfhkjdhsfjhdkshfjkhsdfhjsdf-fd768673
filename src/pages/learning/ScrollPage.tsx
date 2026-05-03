@@ -788,7 +788,7 @@ function VirtualGrid({
     return m;
   }, [thumbsQ.data]);
 
-  const Cell = forwardRef<HTMLDivElement, CellComponentProps>(({ columnIndex, rowIndex, style, ariaAttributes }, ref) => {
+  const CellBase = forwardRef<HTMLDivElement, CellComponentProps>(({ columnIndex, rowIndex, style, ariaAttributes }, ref) => {
     const idx = rowIndex * columnCount + columnIndex;
     const it = items[idx];
     if (!it) return <div ref={ref} style={style} {...ariaAttributes} />;
@@ -818,7 +818,8 @@ function VirtualGrid({
       </div>
     );
   });
-  Cell.displayName = "ScrollGridCell";
+  CellBase.displayName = "ScrollGridCell";
+  const Cell = CellBase as unknown as (props: CellComponentProps) => React.ReactElement | null;
 
   return (
     <div ref={wrapRef} className="flex-1 min-h-0" style={{ paddingLeft: PAD_X, paddingRight: PAD_X, paddingTop: 20 }}>
