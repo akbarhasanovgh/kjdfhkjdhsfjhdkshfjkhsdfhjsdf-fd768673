@@ -570,11 +570,20 @@ export default function ScrollPage() {
     [items, active],
   );
 
-  const loading = reelsQ.isLoading && wikiQ.isLoading;
+  const loading = filter === "reel" ? reelsQ.isLoading : wikiQ.isLoading;
+
+  // Switching the category should never leave the user trapped in an open
+  // article/video that belongs to the previous filter.
+  const switchFilter = (next: Filter) => {
+    if (next === filter) return;
+    setActiveKey(null);
+    setFilter(next);
+    scrollContainerToTop();
+  };
 
   return (
     <SidebarLayout>
-      <div ref={rootRef} className="bg-background min-h-full">
+      <div ref={rootRef} className="bg-background min-h-full flex flex-col">
         {/* Sticky category bar (YouTube-like) */}
         {!active && (
           <div className="sticky top-0 z-20 bg-background/85 backdrop-blur-xl border-b border-border/40">
@@ -582,7 +591,7 @@ export default function ScrollPage() {
               {FILTERS.map((f) => (
                 <button
                   key={f.id}
-                  onClick={() => setFilter(f.id)}
+                  onClick={() => switchFilter(f.id)}
                   className={cn(
                     "shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 h-8 text-[12.5px] font-semibold transition-all",
                     filter === f.id
@@ -623,22 +632,147 @@ export default function ScrollPage() {
             }}
           />
         ) : (
-          <div className="px-3 sm:px-6 lg:px-8 py-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
-              {items.map((it) => (
-                <ItemCard
-                  key={it.key}
-                  item={it}
-                  onOpen={() => {
-                    setActiveKey(it.key);
-                    scrollContainerToTop();
-                  }}
-                />
-              ))}
-            </div>
-          </div>
+          <VirtualGrid
+            items={items}
+            onOpen={(key) => {
+              setActiveKey(key);
+              scrollContainerToTop();
+            }}
+          />
         )}
       </div>
     </SidebarLayout>
+  );
+}
+
+// ─── Virtualized responsive grid ─────────────────────────────────────────────
+// Uses react-window <Grid> so 1000+ articles render at 60fps.
+// Lazily fetches Wikipedia thumbnails for the rows currently in view via the
+// batched `useDiscoverThumbs` hook — images pop in as the user scrolls.
+function VirtualGrid({
+  items,
+  onOpen,
+}: {
+  items: FeedItem[];
+  onOpen: (key: string) => void;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
+  const [visibleRange, setVisibleRange] = useState<{ start: number; stop: number }>({
+    start: 0,
+    stop: 0,
+  });
+
+  // Track the wrapper's size so the grid sizes correctly.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const rect = el.getBoundingClientRect();
+      setWidth(rect.width);
+      // Use the viewport height for a roomy scroll area.
+      const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+      setHeight(Math.max(400, vh - rect.top - 16));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Responsive column count.
+  const columnCount = useMemo(() => {
+    if (width >= 1280) return 4;
+    if (width >= 1024) return 3;
+    if (width >= 640) return 2;
+    return 1;
+  }, [width]);
+
+  const GAP_X = 16;
+  const GAP_Y = 28;
+  const PAD_X = 16;
+  const innerW = Math.max(0, width - PAD_X * 2);
+  const colWidth = columnCount > 0
+    ? (innerW - GAP_X * (columnCount - 1)) / columnCount
+    : innerW;
+  // Aspect-video thumbnail (9/16 of column width) + ~64px for title block.
+  const rowHeight = Math.round((colWidth * 9) / 16) + 64 + GAP_Y;
+  const rowCount = Math.ceil(items.length / columnCount);
+
+  // Collect wiki titles in the currently rendered window so we can batch-fetch
+  // their thumbnails. Add overscan so neighbour rows preload too.
+  const overscan = 2;
+  const visibleTitles = useMemo(() => {
+    const startRow = Math.max(0, visibleRange.start - overscan);
+    const stopRow = Math.min(rowCount - 1, visibleRange.stop + overscan);
+    const out: string[] = [];
+    for (let r = startRow; r <= stopRow; r++) {
+      for (let c = 0; c < columnCount; c++) {
+        const it = items[r * columnCount + c];
+        if (it?.kind === "wiki" && it.wiki && !it.wiki.image) out.push(it.wiki.title);
+      }
+    }
+    return out;
+  }, [items, columnCount, rowCount, visibleRange]);
+
+  const thumbsQ = useDiscoverThumbs(visibleTitles);
+  const thumbMap = useMemo(() => {
+    const m = new Map<string, { image: string | null; summary: string | null }>();
+    for (const t of thumbsQ.data ?? []) {
+      m.set(t.title, { image: t.image, summary: t.summary });
+    }
+    return m;
+  }, [thumbsQ.data]);
+
+  const Cell = ({ columnIndex, rowIndex, style }: CellComponentProps) => {
+    const idx = rowIndex * columnCount + columnIndex;
+    const it = items[idx];
+    if (!it) return <div style={style} />;
+    const isLastCol = columnIndex === columnCount - 1;
+    const isLastRow = rowIndex === rowCount - 1;
+    const cellPad: React.CSSProperties = {
+      ...style,
+      paddingRight: isLastCol ? 0 : GAP_X,
+      paddingBottom: isLastRow ? 0 : GAP_Y,
+      boxSizing: "border-box",
+    };
+    const isWiki = it.kind === "wiki";
+    const t = isWiki ? it.wiki?.title : undefined;
+    const ov = t ? thumbMap.get(t) : undefined;
+    const isLoading =
+      isWiki && !it.wiki?.image && !ov && (thumbsQ.isLoading || thumbsQ.isFetching) &&
+      visibleTitles.includes(t ?? "");
+    return (
+      <div style={cellPad}>
+        <ItemCard
+          item={it}
+          thumbOverride={ov?.image ?? undefined}
+          summaryOverride={ov?.summary ?? undefined}
+          thumbLoading={isLoading}
+          onOpen={() => onOpen(it.key)}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <div ref={wrapRef} className="flex-1 min-h-0" style={{ paddingLeft: PAD_X, paddingRight: PAD_X, paddingTop: 20 }}>
+      {width > 0 && height > 0 && (
+        <Grid
+          cellComponent={Cell}
+          cellProps={{}}
+          columnCount={columnCount}
+          rowCount={rowCount}
+          columnWidth={colWidth + (columnCount > 1 ? 0 : 0)}
+          rowHeight={rowHeight}
+          defaultHeight={height}
+          defaultWidth={innerW}
+          overscanCount={2}
+          style={{ width: innerW, height }}
+          onCellsRendered={({ rowStartIndex, rowStopIndex }) => {
+            setVisibleRange({ start: rowStartIndex, stop: rowStopIndex });
+          }}
+        />
+      )}
+    </div>
   );
 }
