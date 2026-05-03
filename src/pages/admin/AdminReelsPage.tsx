@@ -61,10 +61,11 @@ function ReelDialog({
         thumbnail_url: t.thumbnail || `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg`,
         duration_seconds: t.duration ?? f.duration_seconds,
         captions: t.captions,
-        language: t.language,
+        language: t.language ?? "en",
         source_url: url.trim(),
       }));
-      toast.success(`${t.captions.length} subtitr olindi (${t.language})`);
+      if (t.warning) toast.warning(t.warning);
+      else toast.success(`${t.captions.length} subtitr olindi (${t.language})`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Subtitr olib bo'lmadi");
     } finally { setFetching(false); }
