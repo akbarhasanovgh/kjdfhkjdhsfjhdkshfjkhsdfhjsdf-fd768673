@@ -139,15 +139,15 @@ export function useStats() {
     queryKey: ["user-stats", user?.id],
     enabled: !!user,
     staleTime: 5 * 60_000,
-    queryFn: async (): Promise<{ attempts: SATAttemptRow[]; vocabProgress: VocabProgressRow[]; mocks: MockResultRow[] }> => {
-      if (!user) return { attempts: [], vocabProgress: [], mocks: [] };
+    queryFn: async (): Promise<{ attempts: SATAttemptRow[]; vocabProgress: VocabProgressRow[]; mocks: MockResultRow[]; savedVocab: SavedVocabRow[] }> => {
+      if (!user) return { attempts: [], vocabProgress: [], mocks: [], savedVocab: [] };
 
       // 365-day cut-off — anything older isn't shown on the heatmap or KPIs.
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - 365);
       const cutoffISO = cutoff.toISOString();
 
-      const [attempts, vocabProgress, mocks] = await Promise.all([
+      const [attempts, vocabProgress, mocks, savedVocab] = await Promise.all([
         fetchAllPages<SATAttemptRow>((from, to) =>
           supabase
             .from("sat_question_attempts")
@@ -173,15 +173,22 @@ export function useStats() {
             .order("created_at", { ascending: false })
             .range(from, to)
         ),
+        fetchAllPages<SavedVocabRow>((from, to) =>
+          supabase
+            .from("user_vocab_words")
+            .select("id, is_learned, created_at")
+            .eq("user_id", user.id)
+            .range(from, to)
+        ),
       ]);
 
-      return { attempts, vocabProgress, mocks } as const;
+      return { attempts, vocabProgress, mocks, savedVocab } as const;
     },
   });
 
   const stats = useMemo<StatsResult>(() => {
     if (!query.data) return EMPTY;
-    const { attempts, vocabProgress, mocks } = query.data;
+    const { attempts, vocabProgress, mocks, savedVocab } = query.data;
 
     /* ── KPIs ────────────────────────────────────────────────────────────── */
     // Skip placeholder rows used only to bookmark before answering.
