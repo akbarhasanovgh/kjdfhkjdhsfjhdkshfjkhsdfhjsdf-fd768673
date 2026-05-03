@@ -1,10 +1,8 @@
-// useReels — fetch published reels (short YouTube clips with synced captions)
-// and admin CRUD with YouTube URL → captions auto-fetch.
+// useReels — fetch published reels (short YouTube clips) and admin CRUD.
+// Captions are handled natively by YouTube's embedded player on the user side.
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-
-export interface Caption { start: number; dur: number; text: string }
 
 export interface Reel {
   id: string;
@@ -16,7 +14,6 @@ export interface Reel {
   theme: string;
   level: string;
   language: string;
-  captions: Caption[];
   source_url: string | null;
   view_count: number;
   is_published: boolean;
@@ -54,31 +51,24 @@ export function useAdminReels() {
   });
 }
 
-export interface FetchedTranscript {
+export interface FetchedMeta {
   videoId: string;
-  captions: Caption[];
-  language: string | null;
   title?: string;
   duration?: number;
   thumbnail?: string;
-  warning?: string;
 }
 
-export async function fetchYoutubeTranscript(videoUrl: string): Promise<FetchedTranscript> {
+export async function fetchYoutubeMeta(videoUrl: string): Promise<FetchedMeta> {
   const { data, error } = await supabase.functions.invoke("youtube-transcript", {
     body: { videoUrl },
   });
   if (error) throw error;
-  // Only throw on hard errors — missing captions returns a warning + metadata.
   if (data?.error && !data?.videoId) throw new Error(data.error);
   return {
     videoId: data.videoId,
-    captions: data.captions ?? [],
-    language: data.language ?? null,
     title: data.title,
     duration: data.duration,
     thumbnail: data.thumbnail,
-    warning: data.warning,
   };
 }
 
@@ -92,7 +82,6 @@ export interface ReelUpsert {
   theme?: string;
   level?: string;
   language?: string;
-  captions: Caption[];
   source_url?: string | null;
   is_published: boolean;
 }
@@ -104,7 +93,7 @@ export function useUpsertReel() {
       const { data: { user } } = await supabase.auth.getUser();
       const payload = {
         ...input,
-        captions: input.captions as unknown as never,
+        captions: [] as unknown as never, // legacy column, send empty
         created_by: user?.id,
       };
       const q = input.id
