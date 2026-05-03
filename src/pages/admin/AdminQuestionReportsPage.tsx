@@ -180,6 +180,20 @@ export default function AdminQuestionReportsPage() {
                     </div>
                   )}
 
+                  {r.screenshot_path && <ReportScreenshot path={r.screenshot_path} />}
+
+                  {r.rendered_html && (
+                    <details className="rounded-xl border border-border bg-muted/30 p-3 text-xs">
+                      <summary className="cursor-pointer font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">
+                        Render holati (HTML)
+                      </summary>
+                      <div
+                        className="mt-3 p-3 bg-background rounded-lg overflow-auto max-h-[500px]"
+                        dangerouslySetInnerHTML={{ __html: r.rendered_html }}
+                      />
+                    </details>
+                  )}
+
                   {/* Question rendering — exactly what the user saw */}
                   <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
                     <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">
