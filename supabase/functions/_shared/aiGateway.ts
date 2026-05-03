@@ -40,8 +40,12 @@ export async function callAIGateway(body: AIRequestBody): Promise<Response> {
   const LLM7_KEY = Deno.env.get("LLM7_API_KEY");
   const LOVABLE_KEY = Deno.env.get("LOVABLE_API_KEY");
 
-  // Try LLM7 first
+  // Try LLM7 first (with hard timeout so we fall back fast)
   if (LLM7_KEY) {
+    const controller = new AbortController();
+    // Streaming requests get a longer cap; non-streaming a tighter one
+    const timeoutMs = body.stream ? 60_000 : 25_000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const llm7Body = { ...body, model: mapToLlm7Model(body.model) };
       const resp = await fetch(LLM7_URL, {
@@ -51,17 +55,21 @@ export async function callAIGateway(body: AIRequestBody): Promise<Response> {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(llm7Body),
+        signal: controller.signal,
       });
 
-      // Use LLM7 response if it succeeded
-      if (resp.ok) return resp;
+      if (resp.ok) {
+        // Clear timer once we have a successful response (stream will be consumed by caller)
+        clearTimeout(timer);
+        return resp;
+      }
 
-      // On rate-limit/server errors, fall through to Lovable AI
       console.warn(`[aiGateway] LLM7 returned ${resp.status}, falling back to Lovable AI`);
-      // consume body so connection can be released
       try { await resp.text(); } catch { /* ignore */ }
     } catch (e) {
-      console.warn("[aiGateway] LLM7 fetch failed, falling back to Lovable AI:", e);
+      console.warn("[aiGateway] LLM7 fetch failed/timeout, falling back to Lovable AI:", (e as Error)?.message);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
