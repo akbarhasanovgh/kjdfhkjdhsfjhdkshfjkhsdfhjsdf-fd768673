@@ -1,7 +1,9 @@
 // ScrollPage — YouTube-like browse + watch UI inside the sidebar layout.
 // - Browse: category chips + responsive grid of thumbnails (reels & wiki).
 // - Watch: large player on the left, "Up next" rail of related items on the right.
-// No social actions (like/save/share/comment) — pure consumption.
+// - Wiki articles render as a full Medium-style article with section structure,
+//   inline images, vocab-glossed underlined words, and free single-word save.
+// - No social counters (likes, views, comments). Pure consumption.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Sparkles, Play, BookOpen, ExternalLink } from "lucide-react";
@@ -9,8 +11,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useReels, type Reel } from "@/hooks/useReels";
-import { useDiscoverFeed, type DiscoverItem } from "@/hooks/useDiscoverFeed";
+import { useDiscoverFeed, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
+import { WordPopover } from "@/components/experiments/WordPopover";
+import { WordSavePopup } from "@/components/learning/WordSavePopup";
+import type { StoryGloss } from "@/hooks/useAiStories";
 
 type Kind = "reel" | "wiki";
 interface FeedItem {
@@ -37,11 +42,78 @@ function fmtDuration(sec?: number | null) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-function fmtViews(n?: number | null) {
-  if (!n || n <= 0) return "0 ko'rishlar";
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} mln ko'rishlar`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)} ming ko'rishlar`;
-  return `${n} ko'rishlar`;
+// ─── Vocab gloss matcher (mirrors MemesPage / StoryReader) ──────────────────
+function buildLemmaMap(glosses: StoryGloss[]) {
+  const map = new Map<string, StoryGloss>();
+  for (const g of glosses ?? []) {
+    if (!g?.word) continue;
+    const w = g.word.toLowerCase();
+    map.set(w, g);
+    const variants = [
+      `${w}s`, `${w}es`, `${w}ed`, `${w}d`, `${w}ing`,
+      w.endsWith("y") ? `${w.slice(0, -1)}ies` : null,
+      w.endsWith("y") ? `${w.slice(0, -1)}ied` : null,
+      w.endsWith("e") ? `${w.slice(0, -1)}ing` : null,
+    ].filter(Boolean) as string[];
+    for (const v of variants) if (!map.has(v)) map.set(v, g);
+  }
+  return map;
+}
+
+function tokenize(text: string) {
+  return text.split(/(\s+|[.,;:!?"'()\[\]\u2014\u2013\u2026])/g).filter(Boolean);
+}
+
+function GlossedText({
+  text,
+  lemmaMap,
+  learned,
+  onLearn,
+}: {
+  text: string;
+  lemmaMap: Map<string, StoryGloss>;
+  learned: Set<string>;
+  onLearn: (w: string) => void;
+}) {
+  return (
+    <>
+      {tokenize(text).map((tok, i) => {
+        const lc = tok.toLowerCase().replace(/[.,;:!?"'()\[\]\u2014\u2013\u2026]/g, "");
+        const gloss = lemmaMap.get(lc);
+        if (gloss) {
+          return (
+            <WordPopover
+              key={i}
+              display={tok}
+              gloss={gloss}
+              isLearned={learned.has(gloss.word)}
+              onMarkLearned={onLearn}
+            />
+          );
+        }
+        return <span key={i}>{tok}</span>;
+      })}
+    </>
+  );
+}
+
+// ─── Skeletons ──────────────────────────────────────────────────────────────
+function ThumbSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 animate-pulse">
+      <div className="aspect-video rounded-2xl bg-muted" />
+      <div className="space-y-2 px-0.5">
+        <div className="h-3.5 rounded-full bg-muted w-[85%]" />
+        <div className="h-3 rounded-full bg-muted/70 w-[55%]" />
+      </div>
+    </div>
+  );
+}
+
+function PlayerSkeleton() {
+  return (
+    <div className="aspect-video w-full rounded-2xl bg-muted animate-pulse" />
+  );
 }
 
 // ─── Thumbnail card ─────────────────────────────────────────────────────────
@@ -64,13 +136,14 @@ function ItemCard({
   const title = isReel ? r?.title : w?.title;
   const subtitle = isReel ? "EduPath" : w?.source_label ?? "Wikipedia";
   const dur = isReel ? fmtDuration(r?.duration_seconds) : null;
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
     <button
       onClick={onOpen}
       className={cn(
         "group text-left flex flex-col gap-2 sm:gap-3",
-        size === "sm" && "flex-row gap-3"
+        size === "sm" && "flex-row gap-3",
       )}
     >
       <div
@@ -84,12 +157,20 @@ function ItemCard({
             src={thumb}
             alt=""
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            decoding="async"
+            onLoad={() => setImgLoaded(true)}
+            className={cn(
+              "absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.03]",
+              !imgLoaded && "opacity-0",
+            )}
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-muted-foreground">
             <BookOpen className="h-6 w-6" />
           </div>
+        )}
+        {!imgLoaded && thumb && (
+          <div className="absolute inset-0 bg-muted animate-pulse" />
         )}
         {/* Type badge */}
         <span
@@ -117,13 +198,133 @@ function ItemCard({
           {title}
         </h3>
         <p className="mt-1 text-[12.5px] text-muted-foreground line-clamp-1">{subtitle}</p>
-        {isReel && (
-          <p className="text-[12px] text-muted-foreground/80 line-clamp-1">
-            {fmtViews(r?.view_count)}
-          </p>
-        )}
       </div>
     </button>
+  );
+}
+
+// ─── Wiki article (full structured body + glosses + word-save) ──────────────
+function WikiArticle({ item }: { item: DiscoverItem }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [learned, setLearned] = useState<Set<string>>(new Set());
+  const lemmaMap = useMemo(() => buildLemmaMap(item.glosses ?? []), [item.glosses]);
+  const onLearn = (w: string) => setLearned((p) => new Set(p).add(w));
+
+  const sections: DiscoverSection[] =
+    item.sections && item.sections.length > 0
+      ? item.sections
+      : [{ type: "paragraph", text: item.body }];
+
+  const wordCount = sections.reduce(
+    (n, s) => (s.type === "paragraph" ? n + s.text.split(/\s+/).length : n),
+    0,
+  );
+  const readMin = Math.max(1, Math.round(wordCount / 220));
+
+  return (
+    <article className="max-w-2xl">
+      {item.image && (
+        <div className="mb-6 -mx-3 sm:mx-0 overflow-hidden rounded-2xl bg-muted">
+          <img
+            src={item.image}
+            alt={item.title}
+            className="w-full h-auto max-h-[60vh] object-cover"
+          />
+        </div>
+      )}
+
+      <header className="space-y-3 mb-6">
+        <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+          <span className="font-semibold uppercase tracking-wider">{item.source_label}</span>
+          <span className="opacity-50">·</span>
+          <span>{readMin} min · {wordCount.toLocaleString()} so'z</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1]">
+          {item.title}
+        </h1>
+        {item.summary && (
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            {item.summary}
+          </p>
+        )}
+      </header>
+
+      <div ref={bodyRef} className="relative selection:bg-primary/20">
+        {sections.map((sec, i) => {
+          if (sec.type === "heading") {
+            return sec.level === 2 ? (
+              <h2
+                key={i}
+                className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight mt-8 mb-2"
+              >
+                {sec.text}
+              </h2>
+            ) : (
+              <h3
+                key={i}
+                className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] leading-tight mt-6 mb-1.5"
+              >
+                {sec.text}
+              </h3>
+            );
+          }
+          if (sec.type === "image") {
+            return (
+              <figure key={i} className="my-6 -mx-2 sm:mx-0">
+                <img
+                  src={sec.src}
+                  alt={sec.caption}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto rounded-2xl bg-muted object-cover max-h-[70vh]"
+                />
+                {sec.caption && (
+                  <figcaption className="text-[12.5px] text-muted-foreground italic text-center mt-2 px-3">
+                    {sec.caption}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          }
+          return (
+            <p
+              key={i}
+              className="text-[16.5px] sm:text-[17.5px] leading-[1.75] tracking-[-0.003em] text-foreground/90 my-4 first:mt-0"
+            >
+              <GlossedText text={sec.text} lemmaMap={lemmaMap} learned={learned} onLearn={onLearn} />
+            </p>
+          );
+        })}
+
+        {/* Free word-selection save (single word only — enforced by popup) */}
+        <WordSavePopup containerRef={bodyRef} source="discover" sourceContext={item.title} />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mt-8">
+        {item.source_url && (
+          <Button asChild size="sm" variant="outline" className="rounded-full">
+            <a href={item.source_url} target="_blank" rel="noopener noreferrer">
+              Manba <ExternalLink className="h-3.5 w-3.5 ml-1" />
+            </a>
+          </Button>
+        )}
+        {item.hashtags.slice(0, 6).map((t) => (
+          <span
+            key={t}
+            className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+
+      <div className="rounded-2xl bg-muted/50 border border-border/40 p-4 mt-8">
+        <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+          💡 <span className="font-semibold text-foreground">Maslahat:</span>{" "}
+          Tagi chizilgan so'zga bosing — tarjima, talaffuz va misol chiqadi. Boshqa istalgan so'zni belgilang — Lug'atga saqlash tugmasi paydo bo'ladi.
+        </p>
+      </div>
+    </article>
   );
 }
 
@@ -142,7 +343,8 @@ function WatchView({
   const r = active.reel;
   const w = active.wiki;
   const isReel = active.kind === "reel";
-  const [expanded, setExpanded] = useState(false);
+  const [expandedDesc, setExpandedDesc] = useState(false);
+  const [iframeReady, setIframeReady] = useState(false);
 
   // Track view once per reel.
   const viewedRef = useRef<string | null>(null);
@@ -151,8 +353,24 @@ function WatchView({
       viewedRef.current = r.id;
       supabase.rpc("increment_reel_view", { target_reel_id: r.id }).then(() => {});
     }
-    setExpanded(false);
+    setExpandedDesc(false);
+    setIframeReady(false);
   }, [active.key, isReel, r]);
+
+  // Prefetch the next reel's iframe origin & thumbnail to make it pop in fast.
+  useEffect(() => {
+    const nextReel = related.find((it) => it.kind === "reel")?.reel;
+    if (!nextReel) return;
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = "https://www.youtube.com";
+    document.head.appendChild(link);
+    const img = new Image();
+    img.src = nextReel.thumbnail_url ?? `https://i.ytimg.com/vi/${nextReel.youtube_video_id}/hqdefault.jpg`;
+    return () => {
+      try { document.head.removeChild(link); } catch {}
+    };
+  }, [related]);
 
   return (
     <div className="px-3 sm:px-6 lg:px-8 pt-4 pb-12">
@@ -172,108 +390,60 @@ function WatchView({
         <div className="min-w-0">
           {isReel && r ? (
             <div className="relative w-full overflow-hidden rounded-2xl bg-black aspect-video shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]">
+              {!iframeReady && (
+                <div className="absolute inset-0 bg-muted animate-pulse" />
+              )}
               <iframe
                 key={r.id}
                 src={`https://www.youtube.com/embed/${r.youtube_video_id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=1&hl=uz`}
                 title={r.title}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
-                className="absolute inset-0 w-full h-full"
+                onLoad={() => setIframeReady(true)}
+                className={cn(
+                  "absolute inset-0 w-full h-full transition-opacity duration-300",
+                  iframeReady ? "opacity-100" : "opacity-0",
+                )}
                 frameBorder={0}
               />
             </div>
-          ) : w ? (
-            <div className="overflow-hidden rounded-2xl bg-card border border-border/60">
-              {w.image && (
-                <div className="aspect-[16/9] overflow-hidden bg-muted">
-                  <img src={w.image} alt={w.title} className="w-full h-full object-cover" />
+          ) : null}
+
+          {/* Title + meta for video */}
+          {isReel && r && (
+            <div className="mt-4">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] leading-snug">
+                {r.title}
+              </h1>
+              <div className="mt-2 flex items-center gap-3 text-[13px] text-muted-foreground">
+                <span className="font-medium">EduPath</span>
+              </div>
+
+              {r.description && (
+                <div className="mt-4 rounded-2xl bg-muted/50 border border-border/40 p-4">
+                  <p
+                    className={cn(
+                      "text-[14px] leading-[1.65] text-foreground/90 whitespace-pre-line",
+                      !expandedDesc && "line-clamp-3",
+                    )}
+                  >
+                    {r.description}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant={expandedDesc ? "outline" : "secondary"}
+                    onClick={() => setExpandedDesc((v) => !v)}
+                    className="rounded-full h-8 text-[12.5px] mt-3"
+                  >
+                    {expandedDesc ? "Yig'ish" : "To'liq o'qish"}
+                  </Button>
                 </div>
               )}
             </div>
-          ) : null}
+          )}
 
-          {/* Title + meta */}
-          <div className="mt-4">
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] leading-snug">
-              {isReel ? r?.title : w?.title}
-            </h1>
-            <div className="mt-2 flex items-center gap-3 text-[13px] text-muted-foreground">
-              <span className="font-medium">
-                {isReel ? "EduPath" : w?.source_label ?? "Wikipedia"}
-              </span>
-              {isReel && r?.view_count != null && (
-                <>
-                  <span className="opacity-50">·</span>
-                  <span>{fmtViews(r.view_count)}</span>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Description / body card */}
-          <div className="mt-4 rounded-2xl bg-muted/50 border border-border/40 p-4">
-            {isReel ? (
-              r?.description ? (
-                <p
-                  className={cn(
-                    "text-[14px] leading-[1.65] text-foreground/90 whitespace-pre-line",
-                    !expanded && "line-clamp-3",
-                  )}
-                >
-                  {r.description}
-                </p>
-              ) : (
-                <p className="text-[13px] text-muted-foreground italic">Tavsif yo'q.</p>
-              )
-            ) : (
-              <>
-                {w?.summary && (
-                  <p className="text-[14px] text-muted-foreground leading-relaxed mb-3">
-                    {w.summary}
-                  </p>
-                )}
-                <p
-                  className={cn(
-                    "text-[14.5px] leading-[1.7] text-foreground/90 whitespace-pre-line",
-                    !expanded && "line-clamp-[6]",
-                  )}
-                >
-                  {w?.body}
-                </p>
-              </>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-              <Button
-                size="sm"
-                variant={expanded ? "outline" : "secondary"}
-                onClick={() => setExpanded((v) => !v)}
-                className="rounded-full h-8 text-[12.5px]"
-              >
-                {expanded ? "Yig'ish" : "To'liq o'qish"}
-              </Button>
-              {!isReel && w?.source_url && (
-                <Button asChild size="sm" variant="ghost" className="rounded-full h-8 text-[12.5px]">
-                  <a href={w.source_url} target="_blank" rel="noopener noreferrer">
-                    Manba <ExternalLink className="h-3.5 w-3.5 ml-1" />
-                  </a>
-                </Button>
-              )}
-            </div>
-
-            {!isReel && w?.hashtags?.length ? (
-              <div className="flex flex-wrap gap-1.5 mt-3">
-                {w.hashtags.slice(0, 6).map((t) => (
-                  <span
-                    key={t}
-                    className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
+          {/* Wiki article */}
+          {!isReel && w && <WikiArticle item={w} />}
         </div>
 
         {/* Up next column */}
@@ -309,6 +479,24 @@ export default function ScrollPage() {
 
   const reelsQ = useReels();
   const wikiQ = useDiscoverFeed({ tag: null, seed: 1 });
+
+  // Preconnect to YouTube once so the first iframe loads fast on click.
+  useEffect(() => {
+    const links: HTMLLinkElement[] = [];
+    const add = (rel: string, href: string, crossOrigin?: string) => {
+      const l = document.createElement("link");
+      l.rel = rel;
+      l.href = href;
+      if (crossOrigin) l.crossOrigin = crossOrigin;
+      document.head.appendChild(l);
+      links.push(l);
+    };
+    add("preconnect", "https://www.youtube.com");
+    add("preconnect", "https://i.ytimg.com");
+    add("preconnect", "https://s.ytimg.com");
+    add("dns-prefetch", "https://googlevideo.com");
+    return () => { links.forEach((l) => { try { document.head.removeChild(l); } catch {} }); };
+  }, []);
 
   const items = useMemo(() => {
     const all = buildFeed(reelsQ.data ?? [], wikiQ.data?.items ?? []);
@@ -353,7 +541,11 @@ export default function ScrollPage() {
         )}
 
         {loading ? (
-          <div className="py-24 text-center text-sm text-muted-foreground">Yuklanmoqda…</div>
+          <div className="px-3 sm:px-6 lg:px-8 py-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
+              {Array.from({ length: 8 }).map((_, i) => <ThumbSkeleton key={i} />)}
+            </div>
+          </div>
         ) : items.length === 0 ? (
           <div className="py-24 text-center">
             <div className="text-5xl mb-3">🌱</div>
