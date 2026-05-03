@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useReels, type Reel } from "@/hooks/useReels";
-import { useDiscoverFeed, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
+import { useDiscoverTitles, useDiscoverDetail, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
 import { WordPopover } from "@/components/experiments/WordPopover";
 import { WordSavePopup } from "@/components/learning/WordSavePopup";
