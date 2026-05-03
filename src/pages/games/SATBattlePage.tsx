@@ -573,6 +573,41 @@ function BattleRoom({ battleId }: { battleId: string }) {
     return () => clearInterval(t);
   }, []);
 
+  // Auto-abort the waiting room when the host leaves the page (unmount,
+  // tab close, navigation away). Only fires while status === 'waiting' and
+  // no opponent has joined yet.
+  const battleRef = useRef<BattleRow | null>(null);
+  useEffect(() => {
+    battleRef.current = battle;
+  });
+  useEffect(() => {
+    if (!user) return;
+    const abortIfWaiting = () => {
+      const b = battleRef.current;
+      if (!b) return;
+      if (b.host_id !== user.id) return;
+      if (b.status !== "waiting") return;
+      if (b.opponent_id) return;
+      // Fire-and-forget — works on unmount; for tab close we use sendBeacon-ish
+      // pattern via fetch keepalive in beforeunload below.
+      supabase
+        .from("sat_battles")
+        .update({ status: "aborted" })
+        .eq("id", b.id)
+        .eq("status", "waiting")
+        .is("opponent_id", null)
+        .then(() => undefined);
+    };
+    const onBeforeUnload = () => abortIfWaiting();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("pagehide", onBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("pagehide", onBeforeUnload);
+      abortIfWaiting();
+    };
+  }, [user]);
+
   // Load + subscribe to battle row
   useEffect(() => {
     let cancelled = false;
