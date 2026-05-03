@@ -149,6 +149,22 @@ function ReelDialog({
               </p>
             )}
           </div>
+          <div className="rounded-2xl border border-dashed border-border p-3 space-y-2 bg-muted/30">
+            <Label className="text-xs">VTT / SRT subtitr (qo'lda paste)</Label>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              YouTube'dan auto-captions olib bo'lmasa: <a href="https://downsub.com" target="_blank" rel="noreferrer" className="underline">downsub.com</a> orqali yuklab oling va matnni shu yerga joylashtiring.
+            </p>
+            <Textarea
+              rows={4}
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              placeholder={"WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nSubtitr matni..."}
+              className="font-mono text-xs"
+            />
+            <Button type="button" size="sm" variant="outline" onClick={handleImportPaste} disabled={!pasteText.trim()} className="gap-1.5">
+              <Wand2 className="h-3 w-3" /> Subtitrlarni import qilish
+            </Button>
+          </div>
           <div>
             <Label>Sarlavha</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
