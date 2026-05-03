@@ -1140,6 +1140,29 @@ function shuffleSeeded<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
+// Dedupe TOPIC_POOL by title — the static array has some intentional repeats.
+const DEDUPED_POOL: typeof TOPIC_POOL = (() => {
+  const seen = new Set<string>();
+  const out: typeof TOPIC_POOL = [];
+  for (const t of TOPIC_POOL) {
+    const key = t.title.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(t);
+  }
+  return out;
+})();
+
+// Lightweight thumbnail summary fetcher (just image + short description)
+async function fetchThumbOnly(title: string, lang: "en" | "uz" = "en") {
+  const s = await fetchWikiSummary(title, lang);
+  if (!s) return { image: null, summary: null };
+  if (!isSafeText(s.title) || !isSafeText(s.extract) || !isSafeText(s.description ?? "")) {
+    return { image: null, summary: null };
+  }
+  return { image: s.thumbnail, summary: s.description ?? null };
+}
+
 // ─── Wikipedia: summary (REST v1) — for thumbnail + short description ──────
 async function fetchWikiSummary(title: string, lang: "en" | "uz" = "en") {
   try {
