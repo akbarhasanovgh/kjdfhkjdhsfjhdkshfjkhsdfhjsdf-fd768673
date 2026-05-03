@@ -443,7 +443,7 @@ function WatchView({
           )}
 
           {/* Wiki article */}
-          {!isReel && w && <WikiArticle item={w} />}
+          {!isReel && w && <WikiArticleLazy stub={w} />}
         </div>
 
         {/* Up next column */}
