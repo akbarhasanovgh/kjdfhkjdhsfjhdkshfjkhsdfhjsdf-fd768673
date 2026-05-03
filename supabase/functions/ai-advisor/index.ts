@@ -226,20 +226,13 @@ ${profileContext}`;
 
     const truncatedMessages = truncateMessages(messages, 4);
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...truncatedMessages,
-        ],
-        stream: true,
-      }),
+    const response = await callAIGateway({
+      model: "google/gemini-2.5-flash-lite",
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...truncatedMessages,
+      ],
+      stream: true,
     });
 
     if (!response.ok) {
