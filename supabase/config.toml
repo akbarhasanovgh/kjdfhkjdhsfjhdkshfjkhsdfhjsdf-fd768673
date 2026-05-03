@@ -47,3 +47,6 @@ verify_jwt = true
 
 [functions.generate-crossword]
 verify_jwt = false
+
+[functions.scroll-facts]
+verify_jwt = false
