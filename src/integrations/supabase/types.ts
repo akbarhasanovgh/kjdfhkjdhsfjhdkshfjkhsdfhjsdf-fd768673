@@ -542,6 +542,57 @@ export type Database = {
         }
         Relationships: []
       }
+      chess_games: {
+        Row: {
+          black_id: string | null
+          black_name: string | null
+          created_at: string
+          fen: string
+          id: string
+          is_public: boolean
+          last_move_at: string
+          moves: Json
+          result: string | null
+          room_code: string | null
+          status: string
+          updated_at: string
+          white_id: string | null
+          white_name: string | null
+        }
+        Insert: {
+          black_id?: string | null
+          black_name?: string | null
+          created_at?: string
+          fen?: string
+          id?: string
+          is_public?: boolean
+          last_move_at?: string
+          moves?: Json
+          result?: string | null
+          room_code?: string | null
+          status?: string
+          updated_at?: string
+          white_id?: string | null
+          white_name?: string | null
+        }
+        Update: {
+          black_id?: string | null
+          black_name?: string | null
+          created_at?: string
+          fen?: string
+          id?: string
+          is_public?: boolean
+          last_move_at?: string
+          moves?: Json
+          result?: string | null
+          room_code?: string | null
+          status?: string
+          updated_at?: string
+          white_id?: string | null
+          white_name?: string | null
+        }
+        Relationships: []
+      }
       cinema_clips: {
         Row: {
           category: string | null
@@ -3641,6 +3692,7 @@ export type Database = {
         Returns: boolean
       }
       cleanup_old_board_documents: { Args: never; Returns: number }
+      cleanup_stale_chess_games: { Args: never; Returns: number }
       get_my_monthly_feedback_count: { Args: never; Returns: number }
       get_productivity_limits: {
         Args: { target_user_id: string }
