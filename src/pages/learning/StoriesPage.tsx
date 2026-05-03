@@ -11,7 +11,7 @@ import {
   Sparkles,
   Search,
   ArrowRight,
-  Eye,
+  
   Flame,
 } from "lucide-react";
 
@@ -264,12 +264,6 @@ function StoryCard({ story }: { story: AiStory }) {
             <Sparkles className="w-3.5 h-3.5" />
             {story.word_count} so'z
           </span>
-          {story.view_count > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Eye className="w-3.5 h-3.5" />
-              {story.view_count}
-            </span>
-          )}
         </div>
       </div>
     </Link>
