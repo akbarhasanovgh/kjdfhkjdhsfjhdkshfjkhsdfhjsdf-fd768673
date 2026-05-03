@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -142,20 +143,13 @@ ${truncatedExtract}
 
 Aniq, faktlarga asoslangan javob ber. Maqoladan tashqari bo'lsa ham yordam ber.`;
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash-lite",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: question },
-      ],
-      stream: true,
-    }),
+  const response = await callAIGateway({
+    model: "google/gemini-2.5-flash-lite",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: question },
+    ],
+    stream: true,
   });
 
   if (!response.ok) {
@@ -208,20 +202,13 @@ ${articlesText}
 
 Qisqacha: 1) O'xshashliklar 2) Farqlar 3) Bog'lanishlar 4) Xulosa`;
 
-  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash-lite",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: `Compare these ${articles.length} articles.` },
-      ],
-      stream: true,
-    }),
+  const response = await callAIGateway({
+    model: "google/gemini-2.5-flash-lite",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: `Compare these ${articles.length} articles.` },
+    ],
+    stream: true,
   });
 
   if (!response.ok) {

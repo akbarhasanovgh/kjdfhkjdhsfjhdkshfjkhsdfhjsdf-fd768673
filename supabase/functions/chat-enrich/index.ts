@@ -15,6 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -45,65 +46,58 @@ async function classify(question: string): Promise<{
   if (!apiKey) return null;
 
   try {
-    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You classify a single student question for an EduPath chat. " +
-              "Return ONLY JSON via the tool call. " +
-              "Set is_visual=true GENEROUSLY for ANY learning concept — " +
-              "academic subjects, science topics, history, geography, biology, " +
-              "physics, chemistry, math concepts, places, landmarks, universities, " +
-              "people (scientists/historical figures), animals, technology, " +
-              "phenomena, art, literature works, languages, cultures, events. " +
-              "Set is_visual=FALSE only for: greetings (hi/salom/hey), small talk, " +
-              "personal advice, essay writing help, study strategy, schedule planning, " +
-              "emotional support, definitions of single common words, yes/no questions, " +
-              "questions about the EduPath platform itself. " +
-              "When in doubt, prefer is_visual=true. " +
-              "Set suggest_whiteboard=true when an interactive workspace clearly helps " +
-              "(math problem solving, physics simulations, geometry, chemistry " +
-              "structures, step-by-step worked problems, diagrams). " +
-              "topic_en must be 2-5 English words naming a Wikipedia-searchable " +
-              "subject (lowercase, no punctuation). Prefer the most specific noun " +
-              "phrase, e.g. 'black hole', 'photosynthesis', 'french revolution', " +
-              "'pythagorean theorem', 'mitochondria'. Empty string only if not visual.",
-          },
-          { role: "user", content: question },
-        ],
-        tools: [
-          {
-            type: "function",
-            function: {
-              name: "classify",
-              description: "Classify the question for chat enrichment.",
-              parameters: {
-                type: "object",
-                properties: {
-                  topic_en: {
-                    type: "string",
-                    description:
-                      "2-5 English words naming the Wikipedia-searchable subject. Empty if not visual.",
-                  },
-                  is_visual: { type: "boolean" },
-                  suggest_whiteboard: { type: "boolean" },
+    const resp = await callAIGateway({
+      model: "google/gemini-2.5-flash-lite",
+      messages: [
+        {
+          role: "system",
+          content:
+            "You classify a single student question for an EduPath chat. " +
+            "Return ONLY JSON via the tool call. " +
+            "Set is_visual=true GENEROUSLY for ANY learning concept — " +
+            "academic subjects, science topics, history, geography, biology, " +
+            "physics, chemistry, math concepts, places, landmarks, universities, " +
+            "people (scientists/historical figures), animals, technology, " +
+            "phenomena, art, literature works, languages, cultures, events. " +
+            "Set is_visual=FALSE only for: greetings (hi/salom/hey), small talk, " +
+            "personal advice, essay writing help, study strategy, schedule planning, " +
+            "emotional support, definitions of single common words, yes/no questions, " +
+            "questions about the EduPath platform itself. " +
+            "When in doubt, prefer is_visual=true. " +
+            "Set suggest_whiteboard=true when an interactive workspace clearly helps " +
+            "(math problem solving, physics simulations, geometry, chemistry " +
+            "structures, step-by-step worked problems, diagrams). " +
+            "topic_en must be 2-5 English words naming a Wikipedia-searchable " +
+            "subject (lowercase, no punctuation). Prefer the most specific noun " +
+            "phrase, e.g. 'black hole', 'photosynthesis', 'french revolution', " +
+            "'pythagorean theorem', 'mitochondria'. Empty string only if not visual.",
+        },
+        { role: "user", content: question },
+      ],
+      tools: [
+        {
+          type: "function",
+          function: {
+            name: "classify",
+            description: "Classify the question for chat enrichment.",
+            parameters: {
+              type: "object",
+              properties: {
+                topic_en: {
+                  type: "string",
+                  description:
+                    "2-5 English words naming the Wikipedia-searchable subject. Empty if not visual.",
                 },
-                required: ["topic_en", "is_visual", "suggest_whiteboard"],
-                additionalProperties: false,
+                is_visual: { type: "boolean" },
+                suggest_whiteboard: { type: "boolean" },
               },
+              required: ["topic_en", "is_visual", "suggest_whiteboard"],
+              additionalProperties: false,
             },
           },
-        ],
-        tool_choice: { type: "function", function: { name: "classify" } },
-      }),
+        },
+      ],
+      tool_choice: { type: "function", function: { name: "classify" } },
     });
 
     if (!resp.ok) {

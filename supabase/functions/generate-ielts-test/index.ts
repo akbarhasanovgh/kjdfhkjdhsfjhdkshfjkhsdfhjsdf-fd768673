@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -87,19 +88,15 @@ serve(async (req) => {
 });
 
 async function callAIStructured(prompt: string, systemPrompt: string, apiKey: string, toolDef: any): Promise<any> {
-  const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-pro",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: prompt },
-      ],
-      tools: [{ type: "function", function: toolDef }],
-      tool_choice: { type: "function", function: { name: toolDef.name } },
-      temperature: 0.7,
-    }),
+  const resp = await callAIGateway({
+    model: "google/gemini-2.5-pro",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: prompt },
+    ],
+    tools: [{ type: "function", function: toolDef }],
+    tool_choice: { type: "function", function: { name: toolDef.name } },
+    temperature: 0.7,
   });
 
   if (!resp.ok) {
