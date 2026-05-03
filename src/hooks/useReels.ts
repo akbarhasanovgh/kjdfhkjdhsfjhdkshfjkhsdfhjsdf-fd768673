@@ -57,10 +57,11 @@ export function useAdminReels() {
 export interface FetchedTranscript {
   videoId: string;
   captions: Caption[];
-  language: string;
+  language: string | null;
   title?: string;
   duration?: number;
   thumbnail?: string;
+  warning?: string;
 }
 
 export async function fetchYoutubeTranscript(videoUrl: string): Promise<FetchedTranscript> {
@@ -68,8 +69,17 @@ export async function fetchYoutubeTranscript(videoUrl: string): Promise<FetchedT
     body: { videoUrl },
   });
   if (error) throw error;
-  if (data?.error) throw new Error(data.error);
-  return data as FetchedTranscript;
+  // Only throw on hard errors — missing captions returns a warning + metadata.
+  if (data?.error && !data?.videoId) throw new Error(data.error);
+  return {
+    videoId: data.videoId,
+    captions: data.captions ?? [],
+    language: data.language ?? null,
+    title: data.title,
+    duration: data.duration,
+    thumbnail: data.thumbnail,
+    warning: data.warning,
+  };
 }
 
 export interface ReelUpsert {
