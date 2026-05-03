@@ -77,6 +77,9 @@ export interface StatsResult {
   markedCount: number;
   vocabReviewed: number;
   vocabAccuracy: number;      // 0–1
+  vocabSaved: number;         // total saved words in user's personal vocab
+  vocabSavedToday: number;    // saved today
+  vocabLearned: number;       // marked is_learned
   mockCount: number;
 
   /* Error log */
