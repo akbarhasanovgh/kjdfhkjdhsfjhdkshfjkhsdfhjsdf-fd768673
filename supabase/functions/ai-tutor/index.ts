@@ -193,21 +193,14 @@ Remember: No question is too simple. Every question deserves a thoughtful, patie
     // Generous max_tokens for complete responses
     const maxTokens = hasImage ? 4096 : 2048;
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...apiMessages,
-        ],
-        stream: true,
-        max_completion_tokens: maxTokens,
-      }),
+    const response = await callAIGateway({
+      model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...apiMessages,
+      ],
+      stream: true,
+      max_completion_tokens: maxTokens,
     });
 
     if (!response.ok) {
