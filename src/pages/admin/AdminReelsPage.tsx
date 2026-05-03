@@ -2,7 +2,7 @@
 // Admin pastes a YouTube URL → captions fetched via youtube-transcript edge fn.
 
 import { useState } from "react";
-import { Plus, Loader2, Trash2, Pencil, Eye, EyeOff, Wand2 } from "lucide-react";
+import { Plus, Loader2, Trash2, Pencil, Eye, EyeOff, Wand2, Upload } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
