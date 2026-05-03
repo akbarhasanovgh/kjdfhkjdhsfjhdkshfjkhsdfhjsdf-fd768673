@@ -631,6 +631,7 @@ const FILTERS: { id: Filter; label: string; icon: any }[] = [
 export default function ScrollPage() {
   const [filter, setFilter] = useState<Filter>("reel");
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [recommendationSeed, setRecommendationSeed] = useState(() => Date.now().toString(36));
   const rootRef = useRef<HTMLDivElement>(null);
   const gridScrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -719,8 +720,8 @@ export default function ScrollPage() {
     [items, activeKey],
   );
   const related = useMemo(
-    () => (active ? items.filter((it) => it.key !== active.key).slice(0, 12) : []),
-    [items, active],
+    () => (active ? pickRandomRecommendations(items, active, recommendationSeed, 12) : []),
+    [items, active, recommendationSeed],
   );
 
   const loading = filter === "reel" ? reelsQ.isLoading : wikiQ.isLoading;
@@ -730,6 +731,7 @@ export default function ScrollPage() {
   const switchFilter = (next: Filter) => {
     if (next === filter) return;
     setActiveKey(null);
+    setRecommendationSeed(Date.now().toString(36));
     setFilter(next);
     scrollContainerToTop();
   };
@@ -789,6 +791,7 @@ export default function ScrollPage() {
             items={items}
             onScrollerReady={(el) => { gridScrollerRef.current = el; }}
             onOpen={(key) => {
+              setRecommendationSeed(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
               setActiveKey(key);
               scrollContainerToTop();
             }}
