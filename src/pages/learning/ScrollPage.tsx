@@ -326,6 +326,7 @@ function WikiArticle({ item }: { item: DiscoverItem }) {
       </div>
     </article>
   );
+}
 
 // Lazy wrapper: if the stub has no body yet (titles mode), fetch full article.
 function WikiArticleLazy({ stub }: { stub: DiscoverItem }) {
