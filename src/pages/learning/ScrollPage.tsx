@@ -493,7 +493,7 @@ export default function ScrollPage() {
   };
 
   const reelsQ = useReels();
-  const wikiQ = useDiscoverFeed({ tag: null, seed: 1 });
+  const wikiQ = useDiscoverTitles({ tag: null });
 
   // Preconnect to YouTube once so the first iframe loads fast on click.
   useEffect(() => {
