@@ -34,6 +34,8 @@ interface ReportRow {
   status: string;
   admin_notes: string | null;
   question_snapshot: QuestionSnapshot;
+  screenshot_path: string | null;
+  rendered_html: string | null;
   created_at: string;
 }
 
@@ -178,6 +180,20 @@ export default function AdminQuestionReportsPage() {
                     </div>
                   )}
 
+                  {r.screenshot_path && <ReportScreenshot path={r.screenshot_path} />}
+
+                  {r.rendered_html && (
+                    <details className="rounded-xl border border-border bg-muted/30 p-3 text-xs">
+                      <summary className="cursor-pointer font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">
+                        Render holati (HTML)
+                      </summary>
+                      <div
+                        className="mt-3 p-3 bg-background rounded-lg overflow-auto max-h-[500px]"
+                        dangerouslySetInnerHTML={{ __html: r.rendered_html }}
+                      />
+                    </details>
+                  )}
+
                   {/* Question rendering — exactly what the user saw */}
                   <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
                     <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">
@@ -294,5 +310,67 @@ export default function AdminQuestionReportsPage() {
         )}
       </div>
     </AdminLayout>
+  );
+}
+
+function ReportScreenshot({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    supabase.storage
+      .from("question-report-shots")
+      .createSignedUrl(path, 3600)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) setError(error.message);
+        else setUrl(data?.signedUrl ?? null);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
+
+  return (
+    <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
+      <p className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">
+        Screenshot (foydalanuvchi ko'rgani)
+      </p>
+      {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+      {error && <p className="text-xs text-rose-500">{error}</p>}
+      {url && (
+        <>
+          <button onClick={() => setOpen(true)} className="block w-full">
+            <img
+              src={url}
+              alt="Question screenshot"
+              className="w-full rounded-lg border border-border bg-background hover:opacity-90 transition-opacity cursor-zoom-in"
+              loading="lazy"
+            />
+          </button>
+          {open && (
+            <div
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6 cursor-zoom-out"
+            >
+              <img src={url} alt="Question screenshot full" className="max-w-full max-h-full rounded-lg" />
+            </div>
+          )}
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-muted-foreground hover:text-foreground underline"
+          >
+            Yangi oynada ochish
+          </a>
+        </>
+      )}
+    </div>
   );
 }
