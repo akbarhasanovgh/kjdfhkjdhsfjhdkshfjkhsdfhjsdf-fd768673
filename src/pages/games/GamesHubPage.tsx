@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown } from "lucide-react";
+import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown, Swords } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,14 @@ const GAMES: Game[] = [
     description: "AI yordamida mavzu bo'yicha krossword yarating va PDF qilib yuklab oling.",
     icon: Grid3x3,
     tone: "from-blue-500/15 via-indigo-500/10 to-violet-500/15",
+    available: true,
+  },
+  {
+    slug: "sat-battle",
+    title: "SAT Battle 1v1",
+    description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
+    icon: Swords,
+    tone: "from-primary/20 via-violet-500/10 to-fuchsia-500/15",
     available: true,
   },
   {

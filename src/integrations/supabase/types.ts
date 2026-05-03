@@ -2926,6 +2926,110 @@ export type Database = {
         }
         Relationships: []
       }
+      sat_battle_answers: {
+        Row: {
+          answered_at: string
+          battle_id: string
+          id: string
+          is_correct: boolean
+          question_index: number
+          selected_index: number | null
+          user_id: string
+        }
+        Insert: {
+          answered_at?: string
+          battle_id: string
+          id?: string
+          is_correct?: boolean
+          question_index: number
+          selected_index?: number | null
+          user_id: string
+        }
+        Update: {
+          answered_at?: string
+          battle_id?: string
+          id?: string
+          is_correct?: boolean
+          question_index?: number
+          selected_index?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sat_battle_answers_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "sat_battles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sat_battles: {
+        Row: {
+          created_at: string
+          domain: string | null
+          finished_at: string | null
+          host_id: string
+          host_name: string | null
+          id: string
+          is_public: boolean
+          num_questions: number
+          opponent_id: string | null
+          opponent_name: string | null
+          question_ids: Json
+          result: string | null
+          room_code: string
+          section: string
+          started_at: string | null
+          status: string
+          time_limit_seconds: number
+          updated_at: string
+          winner_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          domain?: string | null
+          finished_at?: string | null
+          host_id: string
+          host_name?: string | null
+          id?: string
+          is_public?: boolean
+          num_questions?: number
+          opponent_id?: string | null
+          opponent_name?: string | null
+          question_ids?: Json
+          result?: string | null
+          room_code: string
+          section: string
+          started_at?: string | null
+          status?: string
+          time_limit_seconds?: number
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          domain?: string | null
+          finished_at?: string | null
+          host_id?: string
+          host_name?: string | null
+          id?: string
+          is_public?: boolean
+          num_questions?: number
+          opponent_id?: string | null
+          opponent_name?: string | null
+          question_ids?: Json
+          result?: string | null
+          room_code?: string
+          section?: string
+          started_at?: string | null
+          status?: string
+          time_limit_seconds?: number
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
       sat_question_attempts: {
         Row: {
           attempts_count: number
@@ -3817,6 +3921,7 @@ export type Database = {
       }
       cleanup_old_board_documents: { Args: never; Returns: number }
       cleanup_stale_chess_games: { Args: never; Returns: number }
+      cleanup_stale_sat_battles: { Args: never; Returns: number }
       get_my_monthly_feedback_count: { Args: never; Returns: number }
       get_productivity_limits: {
         Args: { target_user_id: string }
