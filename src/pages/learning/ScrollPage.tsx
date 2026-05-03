@@ -795,7 +795,7 @@ function VirtualGrid({
     if (!it) return <div ref={ref} style={style} {...ariaAttributes} />;
     const isLastCol = columnIndex === columnCount - 1;
     const isLastRow = rowIndex === rowCount - 1;
-    const cellPad: React.CSSProperties = {
+    const cellPad: CSSProperties = {
       ...style,
       paddingRight: isLastCol ? 0 : GAP_X,
       paddingBottom: isLastRow ? 0 : GAP_Y,
@@ -820,7 +820,7 @@ function VirtualGrid({
     );
   });
   CellBase.displayName = "ScrollGridCell";
-  const Cell = CellBase as unknown as (props: CellComponentProps) => React.ReactElement | null;
+  const Cell = CellBase as unknown as (props: CellComponentProps) => ReactElement | null;
 
   return (
     <div ref={wrapRef} className="flex-1 min-h-0" style={{ paddingLeft: PAD_X, paddingRight: PAD_X, paddingTop: 20 }}>
