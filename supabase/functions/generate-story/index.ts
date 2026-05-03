@@ -15,6 +15,7 @@
 // The function only DRAFTS — admin reviews and presses Publish in the UI.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
