@@ -464,6 +464,23 @@ function WatchView({
     };
   }, [related]);
 
+  // Fetch thumbnails for related wiki items in the "Up next" rail.
+  const relatedWikiTitles = useMemo(
+    () => related
+      .filter((it) => it.kind === "wiki" && !it.wiki?.image && it.wiki?.title)
+      .map((it) => it.wiki!.title),
+    [related],
+  );
+  const relatedThumbsQ = useDiscoverThumbs(relatedWikiTitles);
+  const relatedThumbMap = useMemo(() => {
+    const m = new Map<string, { image: string | null; summary: string | null }>();
+    for (const t of relatedThumbsQ.data ?? []) {
+      m.set(t.title, { image: t.image, summary: t.summary });
+    }
+    return m;
+  }, [relatedThumbsQ.data]);
+  const relatedThumbsLoading = relatedThumbsQ.isLoading || relatedThumbsQ.isFetching;
+
   return (
     <div className="px-3 sm:px-6 lg:px-8 pt-4 pb-12">
       <div className="mb-4">
