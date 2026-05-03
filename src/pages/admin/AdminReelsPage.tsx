@@ -24,6 +24,39 @@ import {
 
 const LEVELS = ["easy", "medium", "hard"] as const;
 
+// Parse VTT or SRT subtitle text into Caption[].
+function parseSubtitleText(raw: string): Caption[] {
+  const text = raw.replace(/\r\n/g, "\n").trim();
+  if (!text) return [];
+  const tsRe = /(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})/;
+  const blocks = text.split(/\n\n+/);
+  const out: Caption[] = [];
+  for (const b of blocks) {
+    const lines = b.split("\n").filter((l) => l && !/^WEBVTT/i.test(l) && !/^NOTE/i.test(l));
+    const tsLine = lines.find((l) => tsRe.test(l));
+    if (!tsLine) continue;
+    const m = tsLine.match(tsRe)!;
+    const start = +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000;
+    const end   = +m[5] * 3600 + +m[6] * 60 + +m[7] + +m[8] / 1000;
+    const body = lines
+      .filter((l) => l !== tsLine && !/^\d+$/.test(l.trim()))
+      .join(" ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ").trim();
+    if (body) out.push({ start, dur: Math.max(0.5, end - start), text: body });
+  }
+  // Dedupe consecutive identical lines (YouTube auto-captions repeat).
+  const dedup: Caption[] = [];
+  for (const c of out) {
+    const prev = dedup[dedup.length - 1];
+    if (prev && prev.text === c.text) prev.dur = c.start + c.dur - prev.start;
+    else dedup.push(c);
+  }
+  return dedup;
+}
+
 function emptyForm(): ReelUpsert {
   return {
     title: "", description: "", youtube_video_id: "",
@@ -46,8 +79,17 @@ function ReelDialog({
     } : emptyForm()
   );
   const [url, setUrl] = useState(initial?.source_url ?? "");
+  const [pasteText, setPasteText] = useState("");
   const [fetching, setFetching] = useState(false);
   const upsert = useUpsertReel();
+
+  const handleImportPaste = () => {
+    const parsed = parseSubtitleText(pasteText);
+    if (parsed.length === 0) { toast.error("VTT/SRT formati noto'g'ri yoki bo'sh"); return; }
+    setForm((f) => ({ ...f, captions: parsed, language: f.language || "en" }));
+    toast.success(`${parsed.length} subtitr import qilindi`);
+    setPasteText("");
+  };
 
   const handleFetch = async () => {
     if (!url.trim()) { toast.error("YouTube URL kiriting"); return; }
@@ -106,6 +148,22 @@ function ReelDialog({
                 ✓ {form.captions.length} subtitr · {form.language} · {form.duration_seconds ? `${Math.floor(form.duration_seconds/60)}:${(form.duration_seconds%60).toString().padStart(2,"0")}` : "—"}
               </p>
             )}
+          </div>
+          <div className="rounded-2xl border border-dashed border-border p-3 space-y-2 bg-muted/30">
+            <Label className="text-xs">VTT / SRT subtitr (qo'lda paste)</Label>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              YouTube'dan auto-captions olib bo'lmasa: <a href="https://downsub.com" target="_blank" rel="noreferrer" className="underline">downsub.com</a> orqali yuklab oling va matnni shu yerga joylashtiring.
+            </p>
+            <Textarea
+              rows={4}
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              placeholder={"WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nSubtitr matni..."}
+              className="font-mono text-xs"
+            />
+            <Button type="button" size="sm" variant="outline" onClick={handleImportPaste} disabled={!pasteText.trim()} className="gap-1.5">
+              <Wand2 className="h-3 w-3" /> Subtitrlarni import qilish
+            </Button>
           </div>
           <div>
             <Label>Sarlavha</Label>
