@@ -53,7 +53,7 @@ export function useDiscoverFeed(opts?: { tag?: string | null; seed?: number }) {
 export function useDiscoverTitles(opts?: { tag?: string | null }) {
   const tag = opts?.tag ?? null;
   return useQuery({
-    queryKey: ["discover-titles", tag],
+    queryKey: ["discover-titles", "v2", tag],
     queryFn: async (): Promise<DiscoverFeed> => {
       const { data, error } = await supabase.functions.invoke("discover-feed", {
         body: { mode: "titles", tag },
