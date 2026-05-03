@@ -844,46 +844,28 @@ function VirtualGrid({
     return m;
   }, [thumbsQ.data]);
 
-  const CellBase = forwardRef<HTMLDivElement, CellComponentProps>(({ columnIndex, rowIndex, style, ariaAttributes }, ref) => {
-    const idx = rowIndex * columnCount + columnIndex;
-    const it = items[idx];
-    if (!it) return <div ref={ref} style={style} {...ariaAttributes} />;
-    const isLastCol = columnIndex === columnCount - 1;
-    const isLastRow = rowIndex === rowCount - 1;
-    const cellPad: CSSProperties = {
-      ...style,
-      paddingRight: isLastCol ? 0 : GAP_X,
-      paddingBottom: isLastRow ? 0 : GAP_Y,
-      boxSizing: "border-box",
-    };
-    const isWiki = it.kind === "wiki";
-    const t = isWiki ? it.wiki?.title : undefined;
-    const ov = t ? thumbMap.get(t) : undefined;
-    const isLoading =
-      isWiki && !it.wiki?.image && !ov && (thumbsQ.isLoading || thumbsQ.isFetching) &&
-      visibleTitles.includes(t ?? "");
-    return (
-      <div ref={ref} style={cellPad} {...ariaAttributes}>
-        <ItemCard
-          item={it}
-          thumbOverride={ov?.image ?? undefined}
-          summaryOverride={ov?.summary ?? undefined}
-          thumbLoading={isLoading}
-          onOpen={() => onOpen(it.key)}
-        />
-      </div>
-    );
-  });
-  CellBase.displayName = "ScrollGridCell";
-  const Cell = CellBase as unknown as (props: CellComponentProps) => ReactElement | null;
+  const thumbLoadingTitles = useMemo(
+    () => new Set((thumbsQ.isLoading || thumbsQ.isFetching) ? visibleTitles : []),
+    [thumbsQ.isLoading, thumbsQ.isFetching, visibleTitles],
+  );
+  const cellProps = useMemo<ScrollGridCellProps>(() => ({
+    items,
+    columnCount,
+    rowCount,
+    gapX: GAP_X,
+    gapY: GAP_Y,
+    thumbMap,
+    thumbLoadingTitles,
+    onOpen,
+  }), [items, columnCount, rowCount, thumbMap, thumbLoadingTitles, onOpen]);
 
   return (
     <div ref={wrapRef} className="flex-1 min-h-0" style={{ paddingLeft: PAD_X, paddingRight: PAD_X, paddingTop: 20 }}>
       {width > 0 && height > 0 && (
         <Grid
           gridRef={gridRef}
-          cellComponent={Cell}
-          cellProps={{}}
+          cellComponent={ScrollGridCell}
+          cellProps={cellProps}
           columnCount={columnCount}
           rowCount={rowCount}
           columnWidth={colWidth + (columnCount > 1 ? 0 : 0)}
