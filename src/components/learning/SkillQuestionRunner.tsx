@@ -141,6 +141,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const [desmosOpen, setDesmosOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const aiChatEndRef = useRef<HTMLDivElement>(null);
