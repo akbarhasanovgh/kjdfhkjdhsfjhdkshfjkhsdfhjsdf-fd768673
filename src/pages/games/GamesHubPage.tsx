@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3 } from "lucide-react";
+import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,14 @@ const GAMES: Game[] = [
     description: "Tasodifiy tanlov uchun aylanuvchi g'ildirak. Ismlar yoki variantlarni kiriting.",
     icon: Disc3,
     tone: "from-rose-500/15 via-orange-500/10 to-amber-500/15",
+    available: true,
+  },
+  {
+    slug: "flags",
+    title: "Bayroqlarni Top",
+    description: "Davlatlar bayroqlarini taning. Vaqtga qarshi qiziqarli geografiya o'yini.",
+    icon: Flag,
+    tone: "from-blue-500/15 via-sky-500/10 to-emerald-500/15",
     available: true,
   },
   {
