@@ -79,8 +79,17 @@ function ReelDialog({
     } : emptyForm()
   );
   const [url, setUrl] = useState(initial?.source_url ?? "");
+  const [pasteText, setPasteText] = useState("");
   const [fetching, setFetching] = useState(false);
   const upsert = useUpsertReel();
+
+  const handleImportPaste = () => {
+    const parsed = parseSubtitleText(pasteText);
+    if (parsed.length === 0) { toast.error("VTT/SRT formati noto'g'ri yoki bo'sh"); return; }
+    setForm((f) => ({ ...f, captions: parsed, language: f.language || "en" }));
+    toast.success(`${parsed.length} subtitr import qilindi`);
+    setPasteText("");
+  };
 
   const handleFetch = async () => {
     if (!url.trim()) { toast.error("YouTube URL kiriting"); return; }
