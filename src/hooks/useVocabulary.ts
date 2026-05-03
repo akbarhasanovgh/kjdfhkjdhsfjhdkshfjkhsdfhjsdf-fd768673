@@ -223,6 +223,7 @@ export function useDeleteVocabWord() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
       toast.success("So'z o'chirildi");
     },
   });
