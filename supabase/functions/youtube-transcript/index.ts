@@ -70,31 +70,56 @@ type PlayerResponse = {
   playabilityStatus?: { status?: string; reason?: string };
 };
 
+const INNERTUBE_CLIENTS = [
+  {
+    name: "ANDROID",
+    body: {
+      context: { client: {
+        clientName: "ANDROID", clientVersion: "19.09.37",
+        androidSdkVersion: 30, hl: "en", gl: "US",
+        userAgent: "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+      } },
+    },
+    ua: "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+  },
+  {
+    name: "IOS",
+    body: {
+      context: { client: {
+        clientName: "IOS", clientVersion: "19.09.3",
+        deviceModel: "iPhone14,3", hl: "en", gl: "US",
+      } },
+    },
+    ua: "com.google.ios.youtube/19.09.3 (iPhone14,3; U; CPU iOS 15_6 like Mac OS X)",
+  },
+  {
+    name: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
+    body: {
+      context: { client: {
+        clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", clientVersion: "2.0",
+        hl: "en", gl: "US", clientScreen: "EMBED",
+      }, thirdParty: { embedUrl: "https://www.youtube.com/" } },
+    },
+    ua: "Mozilla/5.0",
+  },
+];
+
 async function tryInnerTubeTV(videoId: string): Promise<CaptionTrack[] | null> {
-  // TVHTML5_SIMPLY_EMBEDDED_PLAYER works without auth and returns captionTracks.
-  const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      context: {
-        client: {
-          clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
-          clientVersion: "2.0",
-          hl: "en", gl: "US",
-          clientScreen: "EMBED",
-        },
-        thirdParty: { embedUrl: "https://www.youtube.com/" },
-      },
-      videoId,
-      contentCheckOk: true,
-      racyCheckOk: true,
-    }),
-  });
-  if (!r.ok) { console.error("tv innertube status:", r.status); return null; }
-  const data = await r.json() as PlayerResponse;
-  const tracks = data.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
-  console.log("tv innertube tracks:", tracks.length, "status:", data.playabilityStatus?.status);
-  return tracks.length > 0 ? tracks : null;
+  for (const c of INNERTUBE_CLIENTS) {
+    try {
+      const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": c.ua },
+        body: JSON.stringify({ ...c.body, videoId, contentCheckOk: true, racyCheckOk: true }),
+      });
+      if (!r.ok) { console.log(c.name, "status:", r.status); continue; }
+      const data = await r.json() as PlayerResponse;
+      const tracks = data.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+      console.log(c.name, "tracks:", tracks.length, "kinds:", tracks.map((t) => t.kind || "manual").join(","));
+      if (tracks.length > 0) return tracks;
+    } catch (e) { console.log(c.name, "err:", e instanceof Error ? e.message : e); }
+  }
+  return null;
 }
 
 async function tryWatchPage(videoId: string): Promise<CaptionTrack[] | null> {
