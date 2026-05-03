@@ -796,7 +796,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               {domain}
             </div>
 
-            <div className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
+            <div data-question-capture-root className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
               {/* Passage panel */}
               {current?.passage_text ? (
                 <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl flex flex-col overflow-hidden">
