@@ -473,7 +473,7 @@ const FILTERS: { id: Filter; label: string; icon: any }[] = [
 ];
 
 export default function ScrollPage() {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("reel");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
