@@ -268,11 +268,11 @@ function MoveList({ moves }: { moves: string[] }) {
       ) : (
         <div className="grid grid-cols-[auto_1fr_1fr] gap-x-3 gap-y-1 text-[13.5px] font-mono">
           {pairs.map(([w, b], i) => (
-            <>
-              <div key={`n-${i}`} className="text-muted-foreground">{i + 1}.</div>
-              <div key={`w-${i}`} className="text-foreground">{w}</div>
-              <div key={`b-${i}`} className="text-foreground">{b ?? ""}</div>
-            </>
+            <div key={`row-${i}`} className="contents">
+              <div className="text-muted-foreground">{i + 1}.</div>
+              <div className="text-foreground">{w}</div>
+              <div className="text-foreground">{b ?? ""}</div>
+            </div>
           ))}
         </div>
       )}
