@@ -97,6 +97,9 @@ export function useSaveSATAttempt() {
     },
     onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["sat-attempts", user?.id, vars.exam_type] });
+      // Stats hook caches SAT attempts for 5 min — invalidate so /stats and Home
+      // KPIs reflect the new attempt immediately.
+      queryClient.invalidateQueries({ queryKey: ["user-stats", user?.id] });
     },
   });
 }
