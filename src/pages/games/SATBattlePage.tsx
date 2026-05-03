@@ -164,8 +164,6 @@ function Lobby() {
 
   async function pickQuestionIds(): Promise<string[]> {
     // Fetch a generous pool from PineSAT (free), then random-sample N.
-    const { data: pool } = await supabase.functions.invoke("pinesat-proxy", { body: null });
-    void pool; // not used — we use the same hook URL pattern below
     const url = new URL(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pinesat-proxy`);
     url.searchParams.set("section", section);
     if (domain !== "__any__") url.searchParams.set("domain", domain);
