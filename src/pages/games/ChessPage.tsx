@@ -226,20 +226,18 @@ function BoardPanel({
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
       <div>
         <div className="rounded-3xl overflow-hidden border border-border/60 bg-card/60 backdrop-blur-xl p-3 sm:p-5">
-          <div className="aspect-square w-full max-w-[640px] mx-auto">
+          <div className="w-full max-w-[640px] mx-auto">
             <Chessboard
-              options={{
-                position: fen,
-                onPieceDrop: ({ sourceSquare, targetSquare }) => {
-                  if (!targetSquare) return false;
-                  return onDrop(sourceSquare, targetSquare);
-                },
-                boardOrientation: orientation,
-                animationDurationInMs: 200,
-                darkSquareStyle: { backgroundColor: "hsl(25 30% 55%)" },
-                lightSquareStyle: { backgroundColor: "hsl(40 50% 92%)" },
-                boardStyle: { borderRadius: "12px" },
+              position={fen}
+              onPieceDrop={(sourceSquare, targetSquare) => {
+                if (!targetSquare) return false;
+                return onDrop(sourceSquare, targetSquare);
               }}
+              boardOrientation={orientation}
+              animationDuration={200}
+              customDarkSquareStyle={{ backgroundColor: "hsl(25 30% 55%)" }}
+              customLightSquareStyle={{ backgroundColor: "hsl(40 50% 92%)" }}
+              customBoardStyle={{ borderRadius: "12px" }}
             />
           </div>
         </div>
