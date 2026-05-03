@@ -48,22 +48,6 @@ type NavItem = {
   title: string;
   url: string;
   icon: LucideIcon;
-  /** Tailwind color stem used for the icon tile, e.g. "blue", "orange", "purple". */
-  tone: ToneKey;
-};
-
-type ToneKey = "cyan" | "orange" | "purple" | "green" | "indigo" | "pink" | "amber" | "rose";
-
-/* Per-tone styles. Soft tinted bg + saturated icon. Works in light & dark. */
-const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
-  cyan:    { bg: "bg-sky-500/10",    icon: "text-sky-500",    ring: "ring-sky-500/20" },
-  orange:  { bg: "bg-orange-500/10", icon: "text-orange-500", ring: "ring-orange-500/20" },
-  purple:  { bg: "bg-violet-500/10", icon: "text-violet-500", ring: "ring-violet-500/20" },
-  green:   { bg: "bg-emerald-500/10",icon: "text-emerald-500",ring: "ring-emerald-500/20" },
-  indigo:  { bg: "bg-indigo-500/10", icon: "text-indigo-500", ring: "ring-indigo-500/20" },
-  pink:    { bg: "bg-pink-500/10",   icon: "text-pink-500",   ring: "ring-pink-500/20" },
-  amber:   { bg: "bg-amber-500/10",  icon: "text-amber-500",  ring: "ring-amber-500/20" },
-  rose:    { bg: "bg-rose-500/10",   icon: "text-rose-500",   ring: "ring-rose-500/20" },
 };
 
 export function AppSidebar() {
