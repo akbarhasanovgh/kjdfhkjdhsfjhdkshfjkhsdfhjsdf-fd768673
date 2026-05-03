@@ -24,6 +24,39 @@ import {
 
 const LEVELS = ["easy", "medium", "hard"] as const;
 
+// Parse VTT or SRT subtitle text into Caption[].
+function parseSubtitleText(raw: string): Caption[] {
+  const text = raw.replace(/\r\n/g, "\n").trim();
+  if (!text) return [];
+  const tsRe = /(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[.,](\d{3})/;
+  const blocks = text.split(/\n\n+/);
+  const out: Caption[] = [];
+  for (const b of blocks) {
+    const lines = b.split("\n").filter((l) => l && !/^WEBVTT/i.test(l) && !/^NOTE/i.test(l));
+    const tsLine = lines.find((l) => tsRe.test(l));
+    if (!tsLine) continue;
+    const m = tsLine.match(tsRe)!;
+    const start = +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000;
+    const end   = +m[5] * 3600 + +m[6] * 60 + +m[7] + +m[8] / 1000;
+    const body = lines
+      .filter((l) => l !== tsLine && !/^\d+$/.test(l.trim()))
+      .join(" ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ").trim();
+    if (body) out.push({ start, dur: Math.max(0.5, end - start), text: body });
+  }
+  // Dedupe consecutive identical lines (YouTube auto-captions repeat).
+  const dedup: Caption[] = [];
+  for (const c of out) {
+    const prev = dedup[dedup.length - 1];
+    if (prev && prev.text === c.text) prev.dur = c.start + c.dur - prev.start;
+    else dedup.push(c);
+  }
+  return dedup;
+}
+
 function emptyForm(): ReelUpsert {
   return {
     title: "", description: "", youtube_video_id: "",
