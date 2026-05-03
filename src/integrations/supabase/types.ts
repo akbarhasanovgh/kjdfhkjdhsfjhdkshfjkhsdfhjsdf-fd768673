@@ -2724,8 +2724,10 @@ export type Database = {
           question_id: string
           question_snapshot: Json
           reason: string | null
+          rendered_html: string | null
           resolved_at: string | null
           resolved_by: string | null
+          screenshot_path: string | null
           skill: string | null
           source: string
           status: string
@@ -2741,8 +2743,10 @@ export type Database = {
           question_id: string
           question_snapshot?: Json
           reason?: string | null
+          rendered_html?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          screenshot_path?: string | null
           skill?: string | null
           source?: string
           status?: string
@@ -2758,8 +2762,10 @@ export type Database = {
           question_id?: string
           question_snapshot?: Json
           reason?: string | null
+          rendered_html?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          screenshot_path?: string | null
           skill?: string | null
           source?: string
           status?: string
