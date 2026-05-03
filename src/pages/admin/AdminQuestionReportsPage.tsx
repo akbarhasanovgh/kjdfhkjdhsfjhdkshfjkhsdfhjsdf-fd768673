@@ -34,6 +34,8 @@ interface ReportRow {
   status: string;
   admin_notes: string | null;
   question_snapshot: QuestionSnapshot;
+  screenshot_path: string | null;
+  rendered_html: string | null;
   created_at: string;
 }
 
