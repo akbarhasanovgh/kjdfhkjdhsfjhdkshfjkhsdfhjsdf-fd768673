@@ -88,12 +88,12 @@ export function AppSidebar() {
     { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play,         tone: "rose" },
     { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target,       tone: "green" },
     
-    { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
     { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
     { title: "Scroll",                         url: "/learning/scroll",      icon: Sparkles,     tone: "orange" as ToneKey },
     { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
     { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
+    { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
   ];
 
   const prepareItems: NavItem[] = [

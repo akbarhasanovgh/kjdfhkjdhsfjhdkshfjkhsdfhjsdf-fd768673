@@ -698,12 +698,17 @@ function VirtualGrid({
   const rowHeight = Math.round((colWidth * 9) / 16) + 64 + GAP_Y;
   const rowCount = Math.ceil(items.length / columnCount);
 
-  // Collect wiki titles in the currently rendered window so we can batch-fetch
-  // their thumbnails. Add overscan so neighbour rows preload too.
-  const overscan = 2;
+  // Collect wiki titles in the currently rendered window + a generous lookahead
+  // so the *next* batch of thumbnails is fetched before the user scrolls to it.
+  // This makes covers appear instantly during fast scrolling.
+  const renderOverscan = 2;     // for cells about to enter viewport
+  const prefetchOverscan = 12;  // for cells well below the fold
   const visibleTitles = useMemo(() => {
-    const startRow = Math.max(0, visibleRange.start - overscan);
-    const stopRow = Math.min(rowCount - 1, visibleRange.stop + overscan);
+    const startRow = Math.max(0, visibleRange.start - renderOverscan);
+    const stopRow = Math.min(
+      rowCount - 1,
+      visibleRange.stop + renderOverscan + prefetchOverscan,
+    );
     const out: string[] = [];
     for (let r = startRow; r <= stopRow; r++) {
       for (let c = 0; c < columnCount; c++) {
@@ -712,6 +717,26 @@ function VirtualGrid({
       }
     }
     return out;
+  }, [items, columnCount, rowCount, visibleRange]);
+
+  // Warm the browser image cache for upcoming reel thumbnails so video covers
+  // pop in instantly when the user scrolls into them.
+  useEffect(() => {
+    const startRow = visibleRange.stop + 1;
+    const stopRow = Math.min(rowCount - 1, visibleRange.stop + prefetchOverscan);
+    for (let r = startRow; r <= stopRow; r++) {
+      for (let c = 0; c < columnCount; c++) {
+        const it = items[r * columnCount + c];
+        if (it?.kind === "reel" && it.reel) {
+          const url =
+            it.reel.thumbnail_url ??
+            `https://i.ytimg.com/vi/${it.reel.youtube_video_id}/hqdefault.jpg`;
+          const img = new Image();
+          img.decoding = "async";
+          img.src = url;
+        }
+      }
+    }
   }, [items, columnCount, rowCount, visibleRange]);
 
   const thumbsQ = useDiscoverThumbs(visibleTitles);
