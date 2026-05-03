@@ -769,7 +769,11 @@ function VirtualGrid({
           overscanCount={2}
           style={{ width: innerW, height }}
           onCellsRendered={({ rowStartIndex, rowStopIndex }) => {
-            setVisibleRange({ start: rowStartIndex, stop: rowStopIndex });
+            setVisibleRange((prev) =>
+              prev.start === rowStartIndex && prev.stop === rowStopIndex
+                ? prev
+                : { start: rowStartIndex, stop: rowStopIndex },
+            );
           }}
         />
       )}
