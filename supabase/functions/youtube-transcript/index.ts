@@ -70,31 +70,84 @@ type PlayerResponse = {
   playabilityStatus?: { status?: string; reason?: string };
 };
 
+// Public InnerTube API keys (well-known, embedded in YouTube clients).
+const INNERTUBE_CLIENTS = [
+  {
+    name: "ANDROID",
+    key: "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w",
+    body: { context: { client: {
+      clientName: "ANDROID", clientVersion: "19.09.37",
+      androidSdkVersion: 30, hl: "en", gl: "US",
+    } } },
+    ua: "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+  },
+  {
+    name: "IOS",
+    key: "AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc",
+    body: { context: { client: {
+      clientName: "IOS", clientVersion: "19.09.3",
+      deviceModel: "iPhone14,3", hl: "en", gl: "US",
+    } } },
+    ua: "com.google.ios.youtube/19.09.3 (iPhone14,3; U; CPU iOS 15_6 like Mac OS X)",
+  },
+  {
+    name: "WEB",
+    key: "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8",
+    body: { context: { client: {
+      clientName: "WEB", clientVersion: "2.20240726.00.00", hl: "en", gl: "US",
+    } } },
+    ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  },
+  {
+    name: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
+    key: "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8",
+    body: { context: { client: {
+      clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", clientVersion: "2.0",
+      hl: "en", gl: "US", clientScreen: "EMBED",
+    }, thirdParty: { embedUrl: "https://www.youtube.com/" } } },
+    ua: "Mozilla/5.0",
+  },
+];
+
 async function tryInnerTubeTV(videoId: string): Promise<CaptionTrack[] | null> {
-  // TVHTML5_SIMPLY_EMBEDDED_PLAYER works without auth and returns captionTracks.
-  const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      context: {
-        client: {
-          clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
-          clientVersion: "2.0",
-          hl: "en", gl: "US",
-          clientScreen: "EMBED",
-        },
-        thirdParty: { embedUrl: "https://www.youtube.com/" },
-      },
-      videoId,
-      contentCheckOk: true,
-      racyCheckOk: true,
-    }),
-  });
-  if (!r.ok) { console.error("tv innertube status:", r.status); return null; }
-  const data = await r.json() as PlayerResponse;
-  const tracks = data.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
-  console.log("tv innertube tracks:", tracks.length, "status:", data.playabilityStatus?.status);
-  return tracks.length > 0 ? tracks : null;
+  for (const c of INNERTUBE_CLIENTS) {
+    try {
+      const r = await fetch(`https://www.youtube.com/youtubei/v1/player?key=${c.key}&prettyPrint=false`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": c.ua, "Origin": "https://www.youtube.com" },
+        body: JSON.stringify({ ...c.body, videoId, contentCheckOk: true, racyCheckOk: true }),
+      });
+      if (!r.ok) { console.log(c.name, "status:", r.status); continue; }
+      const data = await r.json() as PlayerResponse;
+      const tracks = data.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+      console.log(c.name, "tracks:", tracks.length, "kinds:", tracks.map((t) => t.kind || "manual").join(","));
+      if (tracks.length > 0) return tracks;
+    } catch (e) { console.log(c.name, "err:", e instanceof Error ? e.message : e); }
+  }
+  return null;
+}
+
+// Find a balanced JSON array starting at the first `[` after a key.
+function extractJsonArray(html: string, key: string): string | null {
+  const idx = html.indexOf(key);
+  if (idx < 0) return null;
+  let i = html.indexOf("[", idx);
+  if (i < 0) return null;
+  let depth = 0, inStr = false, esc = false;
+  const start = i;
+  for (; i < html.length; i++) {
+    const ch = html[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === "\\") esc = true;
+      else if (ch === '"') inStr = false;
+    } else {
+      if (ch === '"') inStr = true;
+      else if (ch === "[") depth++;
+      else if (ch === "]") { depth--; if (depth === 0) return html.slice(start, i + 1); }
+    }
+  }
+  return null;
 }
 
 async function tryWatchPage(videoId: string): Promise<CaptionTrack[] | null> {
@@ -107,11 +160,11 @@ async function tryWatchPage(videoId: string): Promise<CaptionTrack[] | null> {
   });
   if (!r.ok) return null;
   const html = await r.text();
-  const m = html.match(/"captionTracks":\s*(\[[^\]]+\])/);
-  if (!m) { console.error("watch: no captionTracks (len=", html.length, ")"); return null; }
+  const arr = extractJsonArray(html, '"captionTracks"');
+  if (!arr) { console.log("watch: no captionTracks (len=", html.length, ")"); return null; }
   try {
-    return JSON.parse(m[1].replace(/\\u0026/g, "&")) as CaptionTrack[];
-  } catch { return null; }
+    return JSON.parse(arr.replace(/\\u0026/g, "&")) as CaptionTrack[];
+  } catch (e) { console.log("watch parse err:", e instanceof Error ? e.message : e); return null; }
 }
 
 function parseVtt(vtt: string): Caption[] {
