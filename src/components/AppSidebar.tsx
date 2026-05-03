@@ -44,10 +44,24 @@ import { cn } from "@/lib/utils";
  * - Active state = soft accent-tinted pill, accent-colored icon + text
  */
 
+type ToneKey = "cyan" | "orange" | "purple" | "green" | "indigo" | "pink" | "amber" | "rose";
+
 type NavItem = {
   title: string;
   url: string;
   icon: LucideIcon;
+  tone: ToneKey;
+};
+
+const TONE: Record<ToneKey, { bg: string; icon: string }> = {
+  cyan:    { bg: "bg-sky-500/10",     icon: "text-sky-500" },
+  orange:  { bg: "bg-orange-500/10",  icon: "text-orange-500" },
+  purple:  { bg: "bg-violet-500/10",  icon: "text-violet-500" },
+  green:   { bg: "bg-emerald-500/10", icon: "text-emerald-500" },
+  indigo:  { bg: "bg-indigo-500/10",  icon: "text-indigo-500" },
+  pink:    { bg: "bg-pink-500/10",    icon: "text-pink-500" },
+  amber:   { bg: "bg-amber-500/10",   icon: "text-amber-500" },
+  rose:    { bg: "bg-rose-500/10",    icon: "text-rose-500" },
 };
 
 export function AppSidebar() {
@@ -61,30 +75,30 @@ export function AppSidebar() {
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
 
-  /* Group definitions — matches OnePrep / ElevenLabs clean monochrome pattern */
   const mainItems: NavItem[] = [
-    { title: "Uy", url: "/home", icon: Home },
-    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass },
-    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot },
+    { title: "Uy", url: "/home", icon: Home, tone: "amber" },
+    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass, tone: "cyan" },
+    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,     tone: "purple" },
   ];
 
   const learningItems: NavItem[] = [
-    { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play },
-    { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target },
-    { title: "Doska",                          url: "/learning/board",       icon: Presentation },
-    { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked },
-    { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles },
-    { title: "Memlar",                         url: "/learning/memes",       icon: Sparkles },
-    { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen },
-    { title: "O'yinlar",                       url: "/games",                icon: Gamepad2 },
+    { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play,         tone: "rose" },
+    { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target,       tone: "green" },
+    { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
+    { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
+    { title: "Memlar",                         url: "/learning/memes",       icon: Sparkles,     tone: "orange" },
+    { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
+    { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
+    { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
   ];
 
   const prepareItems: NavItem[] = [
-    { title: "Tayyorgarlik", url: "/prepare", icon: Flame },
+    { title: "Tayyorgarlik", url: "/prepare", icon: Flame, tone: "orange" },
   ];
 
   const renderItem = (item: NavItem) => {
     const active = isActive(item.url);
+    const tone = TONE[item.tone];
 
     return (
       <SidebarMenuItem key={item.url}>
@@ -96,27 +110,32 @@ export function AppSidebar() {
         >
           <NavLink
             to={item.url}
-            data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
             className={cn(
-              "group relative flex items-center gap-3 rounded-lg px-2.5 h-9",
-              "transition-colors duration-150 ease-out",
+              "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
+              "transition-all duration-200 ease-out",
               active
-                ? "bg-foreground/[0.06] text-foreground"
-                : "text-foreground/70 hover:text-foreground hover:bg-foreground/[0.04]"
+                ? "bg-foreground text-background shadow-[0_2px_12px_-4px_hsl(var(--foreground)/0.22),0_0_0_1px_hsl(var(--foreground)/0.08)]"
+                : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
             )}
           >
-            <item.icon
+            <div
+              data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
               className={cn(
-                "h-[18px] w-[18px] shrink-0",
-                active ? "text-foreground" : "text-foreground/70"
+                "relative w-10 h-10 shrink-0 flex items-center justify-center rounded-xl",
+                "transition-all duration-200",
+                active ? "bg-background/80 ring-1 ring-inset ring-background/30" : tone.bg
               )}
-              strokeWidth={1.75}
-            />
+            >
+              <item.icon
+                className={cn("h-[20px] w-[20px]", active ? "text-foreground" : tone.icon)}
+                strokeWidth={2.2}
+              />
+            </div>
 
             {!collapsed && (
               <span
                 className={cn(
-                  "text-[13.5px] tracking-tight truncate",
+                  "text-[15px] tracking-tight truncate",
                   active ? "font-semibold" : "font-medium"
                 )}
               >
@@ -130,14 +149,14 @@ export function AppSidebar() {
   };
 
   const renderSection = (label: string | null, items: NavItem[]) => (
-    <SidebarGroup className="mb-2">
+    <SidebarGroup className="mb-1">
       {label && !collapsed && (
-        <SidebarGroupLabel className="px-2.5 mb-1 h-5 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/60">
+        <SidebarGroupLabel className="px-3 mb-1 h-6 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/70">
           {label}
         </SidebarGroupLabel>
       )}
       <SidebarGroupContent>
-        <SidebarMenu className="space-y-0.5">{items.map(renderItem)}</SidebarMenu>
+        <SidebarMenu className="space-y-1">{items.map(renderItem)}</SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
   );
