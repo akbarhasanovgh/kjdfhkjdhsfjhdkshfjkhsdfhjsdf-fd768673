@@ -299,6 +299,56 @@ function Lobby() {
     }
   };
 
+  // Auto-match: try the freshest open room matching section; if none, create a public one.
+  const randomMatch = async () => {
+    if (!user) {
+      toast({ title: "Tizimga kiring", variant: "destructive" });
+      return;
+    }
+    setMatchmaking(true);
+    try {
+      const { data: candidates } = await supabase
+        .from("sat_battles")
+        .select("*")
+        .eq("status", "waiting")
+        .eq("is_public", true)
+        .eq("section", section)
+        .is("opponent_id", null)
+        .neq("host_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (candidates && candidates.length > 0) {
+        // Try them in order; first successful conditional update wins.
+        for (const c of candidates) {
+          const { data: upd, error } = await supabase
+            .from("sat_battles")
+            .update({
+              opponent_id: user.id,
+              opponent_name: displayName,
+              status: "active",
+              started_at: new Date().toISOString(),
+            })
+            .eq("id", c.id)
+            .eq("status", "waiting")
+            .is("opponent_id", null)
+            .select()
+            .maybeSingle();
+          if (!error && upd) {
+            navigate(`/games/sat-battle?id=${upd.id}`);
+            return;
+          }
+        }
+      }
+      // Nothing to join — create our own public room and wait.
+      await createRoom(true);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Xatolik";
+      toast({ title: msg, variant: "destructive" });
+    } finally {
+      setMatchmaking(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <button
@@ -315,16 +365,32 @@ function Lobby() {
             SAT Battle 1v1
           </span>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em]">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.04em]">
           Bilim{" "}
           <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
             jangi
           </span>
         </h1>
-        <p className="mt-3 text-[15px] text-muted-foreground max-w-2xl leading-relaxed">
+        <p className="mt-3 text-sm sm:text-[15px] text-muted-foreground max-w-2xl leading-relaxed">
           Do'st bilan kod orqali yoki tasodifiy raqib bilan o'ynang. Bir xil
           savollar — kim ko'p to'g'ri javob bersa, g'olib bo'ladi.
         </p>
+
+        {/* One-click random matchmaking */}
+        <div className="mt-5">
+          <Button
+            onClick={randomMatch}
+            disabled={matchmaking || creating}
+            size="lg"
+            className="rounded-full gap-2 px-6 shadow-md hover:shadow-lg"
+          >
+            {matchmaking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Swords className="h-4 w-4" />}
+            Tasodifiy raqib topish
+          </Button>
+          <span className="ml-3 text-xs text-muted-foreground hidden sm:inline">
+            ({section === "ENGLISH" ? "English" : "Math"})
+          </span>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
