@@ -199,6 +199,7 @@ export function useSaveVocabWord() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
       queryClient.invalidateQueries({ queryKey: ["usage"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
       toast.success("So'z saqlandi!");
     },
     onError: (error: Error) => {
@@ -222,6 +223,7 @@ export function useDeleteVocabWord() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
       toast.success("So'z o'chirildi");
     },
   });
@@ -242,6 +244,7 @@ export function useToggleLearnedWord() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
+      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
     },
   });
 }

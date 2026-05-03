@@ -77,6 +77,9 @@ export interface StatsResult {
   markedCount: number;
   vocabReviewed: number;
   vocabAccuracy: number;      // 0–1
+  vocabSaved: number;         // total saved words in user's personal vocab
+  vocabSavedToday: number;    // saved today
+  vocabLearned: number;       // marked is_learned
   mockCount: number;
 
   /* Error log */
@@ -94,6 +97,12 @@ export interface StatsResult {
   recentMocks: MockResultRow[];
 }
 
+interface SavedVocabRow {
+  id: string;
+  is_learned: boolean | null;
+  created_at: string;
+}
+
 const EMPTY: StatsResult = {
   totalQuestions: 0,
   questionsToday: 0,
@@ -103,6 +112,9 @@ const EMPTY: StatsResult = {
   markedCount: 0,
   vocabReviewed: 0,
   vocabAccuracy: 0,
+  vocabSaved: 0,
+  vocabSavedToday: 0,
+  vocabLearned: 0,
   mockCount: 0,
   wrongQuestions: [],
   neverCorrected: [],
@@ -127,15 +139,15 @@ export function useStats() {
     queryKey: ["user-stats", user?.id],
     enabled: !!user,
     staleTime: 5 * 60_000,
-    queryFn: async (): Promise<{ attempts: SATAttemptRow[]; vocabProgress: VocabProgressRow[]; mocks: MockResultRow[] }> => {
-      if (!user) return { attempts: [], vocabProgress: [], mocks: [] };
+    queryFn: async (): Promise<{ attempts: SATAttemptRow[]; vocabProgress: VocabProgressRow[]; mocks: MockResultRow[]; savedVocab: SavedVocabRow[] }> => {
+      if (!user) return { attempts: [], vocabProgress: [], mocks: [], savedVocab: [] };
 
       // 365-day cut-off — anything older isn't shown on the heatmap or KPIs.
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - 365);
       const cutoffISO = cutoff.toISOString();
 
-      const [attempts, vocabProgress, mocks] = await Promise.all([
+      const [attempts, vocabProgress, mocks, savedVocab] = await Promise.all([
         fetchAllPages<SATAttemptRow>((from, to) =>
           supabase
             .from("sat_question_attempts")
@@ -161,15 +173,22 @@ export function useStats() {
             .order("created_at", { ascending: false })
             .range(from, to)
         ),
+        fetchAllPages<SavedVocabRow>((from, to) =>
+          supabase
+            .from("user_vocab_words")
+            .select("id, is_learned, created_at")
+            .eq("user_id", user.id)
+            .range(from, to)
+        ),
       ]);
 
-      return { attempts, vocabProgress, mocks } as const;
+      return { attempts, vocabProgress, mocks, savedVocab } as const;
     },
   });
 
   const stats = useMemo<StatsResult>(() => {
     if (!query.data) return EMPTY;
-    const { attempts, vocabProgress, mocks } = query.data;
+    const { attempts, vocabProgress, mocks, savedVocab } = query.data;
 
     /* ── KPIs ────────────────────────────────────────────────────────────── */
     // Skip placeholder rows used only to bookmark before answering.
@@ -247,6 +266,9 @@ export function useStats() {
     const vocabReviewed = vocabProgress.reduce((s, r) => s + (r.times_reviewed || 0), 0);
     const vocabCorrect = vocabProgress.reduce((s, r) => s + (r.times_correct || 0), 0);
     const vocabAccuracy = vocabReviewed ? vocabCorrect / vocabReviewed : 0;
+    const vocabSaved = savedVocab.length;
+    const vocabSavedToday = savedVocab.filter((w) => ymd(new Date(w.created_at)) === todayStr).length;
+    const vocabLearned = savedVocab.filter((w) => w.is_learned).length;
 
     return {
       totalQuestions: total,
@@ -257,6 +279,9 @@ export function useStats() {
       markedCount,
       vocabReviewed,
       vocabAccuracy,
+      vocabSaved,
+      vocabSavedToday,
+      vocabLearned,
       mockCount: mocks.length,
       wrongQuestions,
       neverCorrected,
