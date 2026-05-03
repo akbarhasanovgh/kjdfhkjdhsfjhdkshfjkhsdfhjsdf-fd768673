@@ -112,7 +112,7 @@ export default function SATBattlePage() {
 function Lobby() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: profile } = useProfile();
+  const { profile } = useProfile();
   const { toast } = useToast();
 
   const [section, setSection] = useState<SATSection>("ENGLISH");
@@ -482,7 +482,7 @@ function Lobby() {
 function BattleRoom({ battleId }: { battleId: string }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: profile } = useProfile();
+  const { profile } = useProfile();
   const { toast } = useToast();
 
   const [battle, setBattle] = useState<BattleRow | null>(null);
