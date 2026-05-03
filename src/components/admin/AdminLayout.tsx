@@ -7,7 +7,7 @@ import {
   Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, CreditCard,
   Languages, Library, Megaphone, MessageSquare, FlaskConical,
-  Headphones, Film
+  Headphones, Film, Flag
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -47,6 +47,7 @@ const adminNavItems = [
   { title: "Notifications", url: "/admin/notifications", icon: Bell },
   { title: "Announcements", url: "/admin/announcements", icon: Megaphone },
   { title: "User Feedback", url: "/admin/feedback", icon: MessageSquare },
+  { title: "Test hisobotlari", url: "/admin/question-reports", icon: Flag },
 ];
 
 interface AdminLayoutProps {

@@ -20,7 +20,9 @@ import {
   LayoutGrid,
   FunctionSquare,
   Brain,
+  Flag,
 } from "lucide-react";
+import { ReportQuestionDialog } from "@/components/learning/ReportQuestionDialog";
 import { DesmosCalculator } from "./DesmosCalculator";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
@@ -139,6 +141,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const [desmosOpen, setDesmosOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const aiChatEndRef = useRef<HTMLDivElement>(null);
@@ -711,6 +714,15 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 )}
               />
             </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setReportOpen(true)}
+              className="rounded-full h-8 w-8 text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10"
+              title="Savol haqida hisobot"
+            >
+              <Flag className="h-3.5 w-3.5" />
+            </Button>
             <div className="hidden sm:flex items-center gap-1.5 h-8 px-3 rounded-full bg-secondary/60 border border-border/60 text-[11px] font-medium text-muted-foreground tabular-nums">
               <Clock className="h-3 w-3" />
               {formatTime(questionElapsed)}
@@ -1218,6 +1230,15 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
       {/* Focus mode (Pomodoro + binaural / lofi) */}
       {focusOpen && <FocusToolFloating onClose={() => setFocusOpen(false)} />}
+
+      {current && (
+        <ReportQuestionDialog
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          question={current}
+          examType={examType}
+        />
+      )}
     </div>
   );
 }

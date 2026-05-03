@@ -2714,6 +2714,60 @@ export type Database = {
         }
         Relationships: []
       }
+      question_reports: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          domain: string | null
+          exam_type: string
+          id: string
+          question_id: string
+          question_snapshot: Json
+          reason: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          skill: string | null
+          source: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          domain?: string | null
+          exam_type?: string
+          id?: string
+          question_id: string
+          question_snapshot?: Json
+          reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          skill?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          domain?: string | null
+          exam_type?: string
+          id?: string
+          question_id?: string
+          question_snapshot?: Json
+          reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          skill?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       reels: {
         Row: {
           captions: Json
