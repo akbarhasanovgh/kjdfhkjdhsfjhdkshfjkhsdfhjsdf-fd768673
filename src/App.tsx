@@ -113,6 +113,7 @@ const MemoryMatchPage = lazy(() => import("./pages/games/MemoryMatchPage"));
 const FortuneWheelPage = lazy(() => import("./pages/games/FortuneWheelPage"));
 const FlagsGuessPage = lazy(() => import("./pages/games/FlagsGuessPage"));
 const CrosswordPage = lazy(() => import("./pages/games/CrosswordPage"));
+const ChessPage = lazy(() => import("./pages/games/ChessPage"));
 
 // Portfolio
 const PortfolioBuilderPage = lazy(() => import("./pages/PortfolioBuilderPage"));
@@ -238,6 +239,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/games/fortune-wheel" element={<SuspenseWrapper><FortuneWheelPage /></SuspenseWrapper>} />
       <Route path="/games/flags" element={<SuspenseWrapper><FlagsGuessPage /></SuspenseWrapper>} />
       <Route path="/games/crossword" element={<ProtectedRoute><SuspenseWrapper><CrosswordPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/games/chess" element={<SuspenseWrapper><ChessPage /></SuspenseWrapper>} />
       
       
       {/* Legal */}

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3 } from "lucide-react";
+import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,14 @@ const GAMES: Game[] = [
     description: "AI yordamida mavzu bo'yicha krossword yarating va PDF qilib yuklab oling.",
     icon: Grid3x3,
     tone: "from-blue-500/15 via-indigo-500/10 to-violet-500/15",
+    available: true,
+  },
+  {
+    slug: "chess",
+    title: "Shaxmat",
+    description: "Online o'ynang, AI ga qarshi sinang, vazifalar va o'rgatish rejimlari.",
+    icon: Crown,
+    tone: "from-amber-500/15 via-yellow-500/10 to-orange-500/15",
     available: true,
   },
   {
