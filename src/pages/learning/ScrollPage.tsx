@@ -169,13 +169,14 @@ function ItemCard({
       >
         {thumb ? (
           <img
+            key={thumb}
             src={thumb}
             alt=""
             loading="lazy"
             decoding="async"
             onLoad={() => setImgLoaded(true)}
             className={cn(
-              "absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.03]",
+              "absolute inset-0 w-full h-full object-cover transition-opacity duration-300 group-hover:scale-[1.03]",
               !imgLoaded && "opacity-0",
             )}
           />
@@ -187,7 +188,7 @@ function ItemCard({
           )
         )}
         {(thumbLoading || (!imgLoaded && thumb)) && (
-          <div className="absolute inset-0 bg-muted animate-pulse" />
+          <div className="absolute inset-0 bg-muted" />
         )}
         {/* Type badge */}
         <span
@@ -586,7 +587,7 @@ export default function ScrollPage() {
       <div ref={rootRef} className="bg-background min-h-full flex flex-col">
         {/* Sticky category bar (YouTube-like) */}
         {!active && (
-          <div className="sticky top-0 z-20 bg-background/85 backdrop-blur-xl border-b border-border/40">
+          <div className="sticky top-0 z-20 bg-background border-b border-border/40">
             <div className="px-3 sm:px-6 lg:px-8 py-3 flex gap-2 overflow-x-auto scrollbar-none">
               {FILTERS.map((f) => (
                 <button
