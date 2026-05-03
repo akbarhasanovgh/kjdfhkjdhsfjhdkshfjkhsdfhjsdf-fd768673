@@ -260,8 +260,7 @@ function ItemReader({ item, onClose }: { item: DiscoverItem; onClose: () => void
 
 // ─── Reels tab ──────────────────────────────────────────────────────────────
 import { useReels, type Reel } from "@/hooks/useReels";
-import { useWikiArticles, type WikiArticle } from "@/hooks/useWikiArticles";
-import { ReelPlayer } from "@/components/learning/ReelPlayer";
+import { ReelsFeed } from "@/components/learning/ReelPlayer";
 import { Play, Clock } from "lucide-react";
 
 function formatDuration(seconds?: number | null) {
