@@ -8,7 +8,7 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactElement } from "react";
 import { Grid, type CellComponentProps, type GridImperativeAPI } from "react-window";
-import { ArrowLeft, Sparkles, Play, BookOpen, ExternalLink } from "lucide-react";
+import { ArrowLeft, Play, BookOpen, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -41,6 +41,35 @@ function buildFeed(reels: Reel[], wiki: DiscoverItem[]): FeedItem[] {
     if (wiki[i]) out.push({ key: `w-${wiki[i].id}`, kind: "wiki", wiki: wiki[i] });
   }
   return out;
+}
+
+function hashSeed(input: string) {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seededRandom(seed: number) {
+  return () => {
+    seed += 0x6D2B79F5;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickRandomRecommendations(items: FeedItem[], active: FeedItem, seedKey: string, limit = 12) {
+  const rng = seededRandom(hashSeed(`${seedKey}:${active.key}:${items.length}`));
+  const pool = items.filter((it) => it.key !== active.key);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, limit);
 }
 
 function fmtDuration(sec?: number | null) {
@@ -432,6 +461,7 @@ function WatchView({
   onSelect: (it: FeedItem) => void;
   onBack: () => void;
 }) {
+  const contentScrollRef = useRef<HTMLDivElement>(null);
   const r = active.reel;
   const w = active.wiki;
   const isReel = active.kind === "reel";
@@ -448,6 +478,10 @@ function WatchView({
     setExpandedDesc(false);
     setIframeReady(false);
   }, [active.key, isReel, r]);
+
+  useEffect(() => {
+    contentScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [active.key]);
 
   // Prefetch the next reel's iframe origin & thumbnail to make it pop in fast.
   useEffect(() => {
@@ -482,7 +516,7 @@ function WatchView({
   const relatedThumbsLoading = relatedThumbsQ.isLoading || relatedThumbsQ.isFetching;
 
   return (
-    <div className="px-3 sm:px-6 lg:px-8 pt-4 pb-12">
+    <div className="min-h-0 px-3 sm:px-6 lg:px-8 pt-4 pb-6 lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
       <div className="mb-4">
         <Button
           variant="ghost"
@@ -494,9 +528,9 @@ function WatchView({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 lg:gap-8">
+      <div className="grid min-h-0 grid-cols-1 lg:h-[calc(100%-3rem)] lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 lg:gap-8">
         {/* Main column */}
-        <div className="min-w-0">
+        <div ref={contentScrollRef} data-scroll-reader="true" className="min-w-0 min-h-0 lg:overflow-y-auto overscroll-contain pr-1 pb-8 scroll-smooth">
           {isReel && r ? (
             <div className="relative w-full overflow-hidden rounded-2xl bg-black aspect-video shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]">
               {!iframeReady && (
@@ -556,7 +590,7 @@ function WatchView({
         </div>
 
         {/* Up next column */}
-        <aside className="min-w-0">
+        <aside className="min-w-0 min-h-0 lg:overflow-y-auto overscroll-contain pr-1 pb-8">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em] mb-3 px-0.5">
             Keyingisi
           </h2>
@@ -597,6 +631,7 @@ const FILTERS: { id: Filter; label: string; icon: any }[] = [
 export default function ScrollPage() {
   const [filter, setFilter] = useState<Filter>("reel");
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [recommendationSeed, setRecommendationSeed] = useState(() => Date.now().toString(36));
   const rootRef = useRef<HTMLDivElement>(null);
   const gridScrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -645,6 +680,13 @@ export default function ScrollPage() {
       if (!activeKey && gridScrollerRef.current) return gridScrollerRef.current;
       const root = rootRef.current;
       if (root) {
+        const reader = root.querySelector<HTMLElement>('[data-scroll-reader="true"]');
+        if (reader) {
+          const s = window.getComputedStyle(reader);
+          if ((s.overflowY === "auto" || s.overflowY === "scroll") && reader.scrollHeight > reader.clientHeight) {
+            return reader;
+          }
+        }
         let el: HTMLElement | null = root.parentElement;
         while (el) {
           const s = window.getComputedStyle(el);
@@ -669,7 +711,8 @@ export default function ScrollPage() {
       else if (e.key === "PageDown" || e.key === " ") dy = viewport * 0.9;
       else if (e.key === "PageUp") dy = -viewport * 0.9;
       e.preventDefault();
-      scroller.scrollBy({ top: dy, behavior: "auto" });
+      const behavior = scroller !== window && (scroller as HTMLElement).dataset.scrollReader === "true" ? "smooth" : "auto";
+      scroller.scrollBy({ top: dy, behavior });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -685,8 +728,8 @@ export default function ScrollPage() {
     [items, activeKey],
   );
   const related = useMemo(
-    () => (active ? items.filter((it) => it.key !== active.key).slice(0, 12) : []),
-    [items, active],
+    () => (active ? pickRandomRecommendations(items, active, recommendationSeed, 12) : []),
+    [items, active, recommendationSeed],
   );
 
   const loading = filter === "reel" ? reelsQ.isLoading : wikiQ.isLoading;
@@ -696,6 +739,7 @@ export default function ScrollPage() {
   const switchFilter = (next: Filter) => {
     if (next === filter) return;
     setActiveKey(null);
+    setRecommendationSeed(Date.now().toString(36));
     setFilter(next);
     scrollContainerToTop();
   };
@@ -755,6 +799,7 @@ export default function ScrollPage() {
             items={items}
             onScrollerReady={(el) => { gridScrollerRef.current = el; }}
             onOpen={(key) => {
+              setRecommendationSeed(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
               setActiveKey(key);
               scrollContainerToTop();
             }}
