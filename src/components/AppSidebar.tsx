@@ -34,7 +34,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+
 
 /**
  * OnePrep-inspired sidebar:
