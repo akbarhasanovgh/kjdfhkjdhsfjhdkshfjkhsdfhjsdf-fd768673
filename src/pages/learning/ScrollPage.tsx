@@ -476,6 +476,22 @@ const FILTERS: { id: Filter; label: string; icon: any }[] = [
 export default function ScrollPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Walk up to find the nearest scrollable ancestor (SidebarLayout's main),
+  // and reset its scroll to top. Also reset window for safety.
+  const scrollContainerToTop = () => {
+    let el: HTMLElement | null = rootRef.current;
+    while (el) {
+      const style = window.getComputedStyle(el);
+      const oy = style.overflowY;
+      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight) {
+        el.scrollTo({ top: 0, behavior: "auto" });
+      }
+      el = el.parentElement;
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
 
   const reelsQ = useReels();
   const wikiQ = useDiscoverFeed({ tag: null, seed: 1 });
@@ -516,7 +532,7 @@ export default function ScrollPage() {
 
   return (
     <SidebarLayout>
-      <div className="bg-background min-h-full">
+      <div ref={rootRef} className="bg-background min-h-full">
         {/* Sticky category bar (YouTube-like) */}
         {!active && (
           <div className="sticky top-0 z-20 bg-background/85 backdrop-blur-xl border-b border-border/40">
