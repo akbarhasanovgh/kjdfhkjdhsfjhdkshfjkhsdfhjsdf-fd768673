@@ -515,7 +515,7 @@ export default function ScrollPage() {
 
   const items = useMemo(() => {
     const all = buildFeed(reelsQ.data ?? [], wikiQ.data?.items ?? []);
-    return filter === "all" ? all : all.filter((n) => n.kind === filter);
+    return all.filter((n) => n.kind === filter);
   }, [filter, reelsQ.data, wikiQ.data]);
 
   const active = useMemo(
