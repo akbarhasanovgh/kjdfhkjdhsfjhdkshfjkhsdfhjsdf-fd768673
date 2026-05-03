@@ -161,9 +161,32 @@ function ReelDialog({
               placeholder={"WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nSubtitr matni..."}
               className="font-mono text-xs"
             />
-            <Button type="button" size="sm" variant="outline" onClick={handleImportPaste} disabled={!pasteText.trim()} className="gap-1.5">
-              <Wand2 className="h-3 w-3" /> Subtitrlarni import qilish
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={handleImportPaste} disabled={!pasteText.trim()} className="gap-1.5">
+                <Wand2 className="h-3 w-3" /> Matndan import
+              </Button>
+              <label className="inline-flex">
+                <input
+                  type="file"
+                  accept=".vtt,.srt,text/vtt,application/x-subrip,text/plain"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 1024 * 1024) { toast.error("Fayl juda katta (max 1MB)"); return; }
+                    const text = await file.text();
+                    const parsed = parseSubtitleText(text);
+                    if (parsed.length === 0) { toast.error("VTT/SRT formati noto'g'ri"); return; }
+                    setForm((f) => ({ ...f, captions: parsed, language: f.language || "en" }));
+                    toast.success(`${parsed.length} subtitr fayldan import qilindi`);
+                    e.target.value = "";
+                  }}
+                />
+                <Button type="button" size="sm" variant="outline" asChild className="gap-1.5 cursor-pointer">
+                  <span><Upload className="h-3 w-3" /> .srt / .vtt yuklash</span>
+                </Button>
+              </label>
+            </div>
           </div>
           <div>
             <Label>Sarlavha</Label>
