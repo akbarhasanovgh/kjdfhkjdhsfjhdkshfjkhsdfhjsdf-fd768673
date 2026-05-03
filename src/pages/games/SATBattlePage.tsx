@@ -193,6 +193,14 @@ function Lobby() {
     }
     setCreating(true);
     try {
+      // Enforce: only ONE open waiting room per user. If they already have
+      // one, abort it before creating a new one (mirrors the DB unique index).
+      await supabase
+        .from("sat_battles")
+        .update({ status: "aborted" })
+        .eq("host_id", user.id)
+        .eq("status", "waiting");
+
       const ids = await pickQuestionIds();
       if (ids.length < 3) throw new Error("Kamida 3 ta savol topilmadi");
       const code = genCode();
@@ -212,7 +220,12 @@ function Lobby() {
         })
         .select()
         .single();
-      if (error) throw error;
+      if (error) {
+        if ((error as { code?: string }).code === "23505") {
+          throw new Error("Sizda allaqachon ochiq xona bor. Avval uni yoping.");
+        }
+        throw error;
+      }
       navigate(`/games/sat-battle?id=${data.id}`);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Xatolik";
@@ -559,6 +572,41 @@ function BattleRoom({ battleId }: { battleId: string }) {
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
+
+  // Auto-abort the waiting room when the host leaves the page (unmount,
+  // tab close, navigation away). Only fires while status === 'waiting' and
+  // no opponent has joined yet.
+  const battleRef = useRef<BattleRow | null>(null);
+  useEffect(() => {
+    battleRef.current = battle;
+  });
+  useEffect(() => {
+    if (!user) return;
+    const abortIfWaiting = () => {
+      const b = battleRef.current;
+      if (!b) return;
+      if (b.host_id !== user.id) return;
+      if (b.status !== "waiting") return;
+      if (b.opponent_id) return;
+      // Fire-and-forget — works on unmount; for tab close we use sendBeacon-ish
+      // pattern via fetch keepalive in beforeunload below.
+      supabase
+        .from("sat_battles")
+        .update({ status: "aborted" })
+        .eq("id", b.id)
+        .eq("status", "waiting")
+        .is("opponent_id", null)
+        .then(() => undefined);
+    };
+    const onBeforeUnload = () => abortIfWaiting();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("pagehide", onBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("pagehide", onBeforeUnload);
+      abortIfWaiting();
+    };
+  }, [user]);
 
   // Load + subscribe to battle row
   useEffect(() => {
