@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useReels, type Reel } from "@/hooks/useReels";
-import { useDiscoverFeed, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
+import { useDiscoverTitles, useDiscoverDetail, type DiscoverItem, type DiscoverSection } from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
 import { WordPopover } from "@/components/experiments/WordPopover";
 import { WordSavePopup } from "@/components/learning/WordSavePopup";
@@ -328,7 +328,33 @@ function WikiArticle({ item }: { item: DiscoverItem }) {
   );
 }
 
-// ─── Watch view: big player + Up next list ──────────────────────────────────
+// Lazy wrapper: if the stub has no body yet (titles mode), fetch full article.
+function WikiArticleLazy({ stub }: { stub: DiscoverItem }) {
+  const needsFetch = !stub.body || stub.body.length < 20;
+  const title = needsFetch ? stub.title : null;
+  const detailQ = useDiscoverDetail(title);
+  if (!needsFetch) return <WikiArticle item={stub} />;
+  if (detailQ.isLoading) {
+    return (
+      <div className="max-w-2xl space-y-4 animate-pulse">
+        <div className="aspect-video w-full rounded-2xl bg-muted" />
+        <div className="h-8 w-3/4 rounded-md bg-muted" />
+        <div className="h-4 w-full rounded bg-muted" />
+        <div className="h-4 w-5/6 rounded bg-muted" />
+        <div className="h-4 w-4/6 rounded bg-muted" />
+      </div>
+    );
+  }
+  if (!detailQ.data) {
+    return (
+      <div className="max-w-2xl py-10 text-center text-muted-foreground">
+        Maqolani yuklab bo'lmadi.
+      </div>
+    );
+  }
+  return <WikiArticle item={detailQ.data} />;
+}
+
 function WatchView({
   active,
   related,
@@ -443,7 +469,7 @@ function WatchView({
           )}
 
           {/* Wiki article */}
-          {!isReel && w && <WikiArticle item={w} />}
+          {!isReel && w && <WikiArticleLazy stub={w} />}
         </div>
 
         {/* Up next column */}
@@ -493,7 +519,7 @@ export default function ScrollPage() {
   };
 
   const reelsQ = useReels();
-  const wikiQ = useDiscoverFeed({ tag: null, seed: 1 });
+  const wikiQ = useDiscoverTitles({ tag: null });
 
   // Preconnect to YouTube once so the first iframe loads fast on click.
   useEffect(() => {

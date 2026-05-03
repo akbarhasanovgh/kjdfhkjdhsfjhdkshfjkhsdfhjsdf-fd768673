@@ -795,11 +795,78 @@ serve(async (req) => {
     const limit = Math.max(6, Math.min(30, Number(body?.limit) || 18));
     const tag: string | null =
       body?.tag && typeof body.tag === "string" ? String(body.tag).toLowerCase() : null;
+    const mode: string = typeof body?.mode === "string" ? body.mode : "feed";
+    const detailTitle: string | null =
+      typeof body?.title === "string" && body.title ? String(body.title) : null;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
+
+    // ─── MODE: titles — return ALL topics as lightweight stubs (instant) ───
+    if (mode === "titles") {
+      const filtered = tag
+        ? TOPIC_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
+        : TOPIC_POOL;
+      const items = filtered.map((t) => ({
+        kind: "wiki" as const,
+        id: `wiki:${t.title}`,
+        title: t.title,
+        image: null,
+        summary: null,
+        body: "",
+        sections: [],
+        hashtags: t.tags,
+        glosses: [],
+        source_url: null,
+        source_label: "Wikipedia",
+        view_count: 0,
+        lang: t.lang ?? "en",
+      }));
+      const allTags = Array.from(new Set(TOPIC_POOL.flatMap((t) => t.tags))).sort();
+      return new Response(
+        JSON.stringify({ items, tags: allTags }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    // ─── MODE: detail — fetch a single full Wikipedia article ──────────────
+    if (mode === "detail" && detailTitle) {
+      const topic = TOPIC_POOL.find((t) => t.title === detailTitle);
+      const lang = (topic?.lang ?? "en") as "en" | "uz";
+      const s = await fetchWikiSummary(detailTitle, lang);
+      if (!s || !s.extract || !isSafeText(s.title) || !isSafeText(s.extract)) {
+        return new Response(JSON.stringify({ item: null }), {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const sections = await fetchWikiSections(detailTitle, lang);
+      if (sections.length === 0) sections.push({ type: "paragraph", text: s.extract });
+      const flatBody = sections
+        .filter((sec) => sec.type === "paragraph")
+        .map((sec: any) => sec.text)
+        .join("\n\n");
+      const glosses = await buildGlosses(supabase, flatBody);
+      const item = {
+        kind: "wiki" as const,
+        id: `wiki:${detailTitle}`,
+        title: s.title,
+        image: s.thumbnail,
+        summary: s.description,
+        body: flatBody,
+        sections,
+        hashtags: topic?.tags ?? [],
+        glosses,
+        source_url: s.canonical,
+        source_label: "Wikipedia",
+        view_count: 0,
+      };
+      return new Response(JSON.stringify({ item }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // 1) Admin memes (filtered for safety)
     const { data: memes } = await supabase
