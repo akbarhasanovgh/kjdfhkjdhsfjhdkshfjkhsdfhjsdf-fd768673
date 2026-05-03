@@ -34,7 +34,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+
 
 /**
  * OnePrep-inspired sidebar:
@@ -48,22 +48,6 @@ type NavItem = {
   title: string;
   url: string;
   icon: LucideIcon;
-  /** Tailwind color stem used for the icon tile, e.g. "blue", "orange", "purple". */
-  tone: ToneKey;
-};
-
-type ToneKey = "cyan" | "orange" | "purple" | "green" | "indigo" | "pink" | "amber" | "rose";
-
-/* Per-tone styles. Soft tinted bg + saturated icon. Works in light & dark. */
-const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
-  cyan:    { bg: "bg-sky-500/10",    icon: "text-sky-500",    ring: "ring-sky-500/20" },
-  orange:  { bg: "bg-orange-500/10", icon: "text-orange-500", ring: "ring-orange-500/20" },
-  purple:  { bg: "bg-violet-500/10", icon: "text-violet-500", ring: "ring-violet-500/20" },
-  green:   { bg: "bg-emerald-500/10",icon: "text-emerald-500",ring: "ring-emerald-500/20" },
-  indigo:  { bg: "bg-indigo-500/10", icon: "text-indigo-500", ring: "ring-indigo-500/20" },
-  pink:    { bg: "bg-pink-500/10",   icon: "text-pink-500",   ring: "ring-pink-500/20" },
-  amber:   { bg: "bg-amber-500/10",  icon: "text-amber-500",  ring: "ring-amber-500/20" },
-  rose:    { bg: "bg-rose-500/10",   icon: "text-rose-500",   ring: "ring-rose-500/20" },
 };
 
 export function AppSidebar() {
@@ -77,32 +61,30 @@ export function AppSidebar() {
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
 
-  /* Group definitions — matches OnePrep's PRACTICE / PROGRESS / COLLEGE pattern */
+  /* Group definitions — matches OnePrep / ElevenLabs clean monochrome pattern */
   const mainItems: NavItem[] = [
-    { title: "Uy", url: "/home", icon: Home, tone: "amber" as ToneKey },
-    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass,        tone: "cyan" },
-    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,            tone: "purple" },
+    { title: "Uy", url: "/home", icon: Home },
+    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass },
+    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot },
   ];
 
   const learningItems: NavItem[] = [
-    { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play,         tone: "rose" },
-    { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target,       tone: "green" },
-    
-    { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
-    { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
-    { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
-    { title: "Memlar",                         url: "/learning/memes",       icon: Sparkles,     tone: "orange" as ToneKey },
-    { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
-    { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
+    { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play },
+    { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target },
+    { title: "Doska",                          url: "/learning/board",       icon: Presentation },
+    { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked },
+    { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles },
+    { title: "Memlar",                         url: "/learning/memes",       icon: Sparkles },
+    { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen },
+    { title: "O'yinlar",                       url: "/games",                icon: Gamepad2 },
   ];
 
   const prepareItems: NavItem[] = [
-    { title: "Tayyorgarlik", url: "/prepare", icon: Flame, tone: "orange" },
+    { title: "Tayyorgarlik", url: "/prepare", icon: Flame },
   ];
 
   const renderItem = (item: NavItem) => {
     const active = isActive(item.url);
-    const tone = TONE[item.tone];
 
     return (
       <SidebarMenuItem key={item.url}>
@@ -114,41 +96,33 @@ export function AppSidebar() {
         >
           <NavLink
             to={item.url}
+            data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
             className={cn(
-              "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
-              "transition-all duration-200 ease-out",
+              "group relative flex items-center gap-3 rounded-lg px-2.5 h-9",
+              "transition-colors duration-150 ease-out",
               active
-                ? "bg-foreground text-background shadow-[0_2px_12px_-4px_hsl(var(--foreground)/0.22),0_0_0_1px_hsl(var(--foreground)/0.08)]"
-                : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
+                ? "bg-foreground/[0.06] text-foreground"
+                : "text-foreground/70 hover:text-foreground hover:bg-foreground/[0.04]"
             )}
           >
-            {/* Colored icon tile — always colored, even when inactive */}
-            <div
-              data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
+            <item.icon
               className={cn(
-                "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
-                "transition-all duration-200",
-                active ? "bg-background/80" : tone.bg,
-                active && "ring-1 ring-inset ring-background/30"
+                "h-[18px] w-[18px] shrink-0",
+                active ? "text-foreground" : "text-foreground/70"
               )}
-            >
-              <item.icon
-                className={cn("h-[18px] w-[18px]", active ? "text-foreground" : tone.icon)}
-                strokeWidth={2.2}
-              />
-            </div>
+              strokeWidth={1.75}
+            />
 
             {!collapsed && (
               <span
                 className={cn(
-                  "text-[14px] tracking-tight truncate",
+                  "text-[13.5px] tracking-tight truncate",
                   active ? "font-semibold" : "font-medium"
                 )}
               >
                 {item.title}
               </span>
             )}
-
           </NavLink>
         </SidebarMenuButton>
       </SidebarMenuItem>
@@ -156,9 +130,9 @@ export function AppSidebar() {
   };
 
   const renderSection = (label: string | null, items: NavItem[]) => (
-    <SidebarGroup className="mb-1">
+    <SidebarGroup className="mb-2">
       {label && !collapsed && (
-        <SidebarGroupLabel className="px-3 mb-1 h-6 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/70">
+        <SidebarGroupLabel className="px-2.5 mb-1 h-5 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/60">
           {label}
         </SidebarGroupLabel>
       )}
