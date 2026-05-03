@@ -128,10 +128,16 @@ function ItemCard({
   item,
   onOpen,
   size = "md",
+  thumbOverride,
+  summaryOverride,
+  thumbLoading,
 }: {
   item: FeedItem;
   onOpen: () => void;
   size?: "sm" | "md";
+  thumbOverride?: string | null;
+  summaryOverride?: string | null;
+  thumbLoading?: boolean;
 }) {
   const isReel = item.kind === "reel";
   const r = item.reel;
@@ -139,9 +145,11 @@ function ItemCard({
 
   const thumb = isReel
     ? r?.thumbnail_url ?? `https://i.ytimg.com/vi/${r?.youtube_video_id}/hqdefault.jpg`
-    : w?.image ?? null;
+    : (thumbOverride ?? w?.image ?? null);
   const title = isReel ? r?.title : w?.title;
-  const subtitle = isReel ? "EduPath" : w?.source_label ?? "Wikipedia";
+  const subtitle = isReel
+    ? "EduPath"
+    : (summaryOverride ?? w?.summary ?? w?.source_label ?? "Wikipedia");
   const dur = isReel ? fmtDuration(r?.duration_seconds) : null;
   const [imgLoaded, setImgLoaded] = useState(false);
 
@@ -149,7 +157,7 @@ function ItemCard({
     <button
       onClick={onOpen}
       className={cn(
-        "group text-left flex flex-col gap-2 sm:gap-3",
+        "group text-left flex flex-col gap-2 sm:gap-3 w-full",
         size === "sm" && "flex-row gap-3",
       )}
     >
@@ -172,11 +180,13 @@ function ItemCard({
             )}
           />
         ) : (
-          <div className="absolute inset-0 grid place-items-center text-muted-foreground">
-            <BookOpen className="h-6 w-6" />
-          </div>
+          !thumbLoading && (
+            <div className="absolute inset-0 grid place-items-center text-muted-foreground">
+              <BookOpen className="h-6 w-6" />
+            </div>
+          )
         )}
-        {!imgLoaded && thumb && (
+        {(thumbLoading || (!imgLoaded && thumb)) && (
           <div className="absolute inset-0 bg-muted animate-pulse" />
         )}
         {/* Type badge */}
