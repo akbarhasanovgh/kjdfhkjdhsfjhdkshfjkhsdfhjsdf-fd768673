@@ -151,7 +151,6 @@ function ItemCard({
     ? "EduPath"
     : (summaryOverride ?? w?.summary ?? w?.source_label ?? "Wikipedia");
   const dur = isReel ? fmtDuration(r?.duration_seconds) : null;
-  const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
     <button
@@ -169,16 +168,11 @@ function ItemCard({
       >
         {thumb ? (
           <img
-            key={thumb}
             src={thumb}
             alt=""
             loading="lazy"
             decoding="async"
-            onLoad={() => setImgLoaded(true)}
-            className={cn(
-              "absolute inset-0 w-full h-full object-cover transition-opacity duration-300 group-hover:scale-[1.03]",
-              !imgLoaded && "opacity-0",
-            )}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           !thumbLoading && (
@@ -186,9 +180,6 @@ function ItemCard({
               <BookOpen className="h-6 w-6" />
             </div>
           )
-        )}
-        {(thumbLoading || (!imgLoaded && thumb)) && (
-          <div className="absolute inset-0 bg-muted" />
         )}
         {/* Type badge */}
         <span
@@ -555,6 +546,38 @@ export default function ScrollPage() {
     add("preconnect", "https://s.ytimg.com");
     add("dns-prefetch", "https://googlevideo.com");
     return () => { links.forEach((l) => { try { document.head.removeChild(l); } catch {} }); };
+  }, []);
+
+  // Keyboard arrow-key scrolling on the nearest scrollable ancestor.
+  useEffect(() => {
+    const findScroller = (): HTMLElement | Window => {
+      let el: HTMLElement | null = rootRef.current;
+      while (el) {
+        const s = window.getComputedStyle(el);
+        if ((s.overflowY === "auto" || s.overflowY === "scroll") &&
+            el.scrollHeight > el.clientHeight) return el;
+        el = el.parentElement;
+      }
+      return window;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      const scroller = findScroller();
+      const viewport = scroller === window
+        ? window.innerHeight
+        : (scroller as HTMLElement).clientHeight;
+      let dy = 0;
+      if (e.key === "ArrowDown") dy = 80;
+      else if (e.key === "ArrowUp") dy = -80;
+      else if (e.key === "PageDown" || e.key === " ") dy = viewport * 0.9;
+      else if (e.key === "PageUp") dy = -viewport * 0.9;
+      else return;
+      e.preventDefault();
+      scroller.scrollBy({ top: dy, behavior: "smooth" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const items = useMemo(() => {
