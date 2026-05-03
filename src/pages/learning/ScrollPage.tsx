@@ -151,7 +151,6 @@ function ItemCard({
     ? "EduPath"
     : (summaryOverride ?? w?.summary ?? w?.source_label ?? "Wikipedia");
   const dur = isReel ? fmtDuration(r?.duration_seconds) : null;
-  const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
     <button
@@ -169,16 +168,11 @@ function ItemCard({
       >
         {thumb ? (
           <img
-            key={thumb}
             src={thumb}
             alt=""
             loading="lazy"
             decoding="async"
-            onLoad={() => setImgLoaded(true)}
-            className={cn(
-              "absolute inset-0 w-full h-full object-cover transition-opacity duration-300 group-hover:scale-[1.03]",
-              !imgLoaded && "opacity-0",
-            )}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           !thumbLoading && (
@@ -186,9 +180,6 @@ function ItemCard({
               <BookOpen className="h-6 w-6" />
             </div>
           )
-        )}
-        {(thumbLoading || (!imgLoaded && thumb)) && (
-          <div className="absolute inset-0 bg-muted" />
         )}
         {/* Type badge */}
         <span
