@@ -65,37 +65,60 @@ function parseJson3(json: string): Caption[] {
   } catch { return []; }
 }
 
-async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
-  // Strategy: scrape watch page → extract captionTracks JSON → fetch json3 transcript.
-  // CONSENT cookie bypasses EU consent wall; UA mimics a real browser.
-  const watchRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=en&bpctr=9999999999&has_verified=1`, {
+type PlayerResponse = {
+  captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
+  playabilityStatus?: { status?: string; reason?: string };
+};
+
+async function tryInnerTubeTV(videoId: string): Promise<CaptionTrack[] | null> {
+  // TVHTML5_SIMPLY_EMBEDDED_PLAYER works without auth and returns captionTracks.
+  const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      context: {
+        client: {
+          clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
+          clientVersion: "2.0",
+          hl: "en", gl: "US",
+          clientScreen: "EMBED",
+        },
+        thirdParty: { embedUrl: "https://www.youtube.com/" },
+      },
+      videoId,
+      contentCheckOk: true,
+      racyCheckOk: true,
+    }),
+  });
+  if (!r.ok) { console.error("tv innertube status:", r.status); return null; }
+  const data = await r.json() as PlayerResponse;
+  const tracks = data.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+  console.log("tv innertube tracks:", tracks.length, "status:", data.playabilityStatus?.status);
+  return tracks.length > 0 ? tracks : null;
+}
+
+async function tryWatchPage(videoId: string): Promise<CaptionTrack[] | null> {
+  const r = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=en&bpctr=9999999999&has_verified=1`, {
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       "Accept-Language": "en-US,en;q=0.9",
-      "Accept": "text/html,application/xhtml+xml",
       "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+000; SOCS=CAI; PREF=hl=en&tz=UTC",
     },
   });
-  if (!watchRes.ok) {
-    console.error("watch page status:", watchRes.status);
-    return null;
-  }
-  const html = await watchRes.text();
-
-  // Robust extraction: captionTracks array directly (works regardless of surrounding JSON shape)
+  if (!r.ok) return null;
+  const html = await r.text();
   const m = html.match(/"captionTracks":\s*(\[[^\]]+\])/);
-  if (!m) {
-    console.error("no captionTracks in HTML, length:", html.length, "hasPlayer:", html.includes("ytInitialPlayerResponse"));
-    return null;
-  }
-  let tracks: CaptionTrack[];
+  if (!m) { console.error("watch: no captionTracks (len=", html.length, ")"); return null; }
   try {
-    tracks = JSON.parse(m[1].replace(/\\u0026/g, "&"));
-  } catch (e) {
-    console.error("parse captionTracks failed:", (e as Error).message);
-    return null;
-  }
-  if (tracks.length === 0) return null;
+    return JSON.parse(m[1].replace(/\\u0026/g, "&")) as CaptionTrack[];
+  } catch { return null; }
+}
+
+async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
+  // Try TV embedded InnerTube first (most reliable from server IPs), then watch HTML.
+  let tracks = await tryInnerTubeTV(videoId);
+  if (!tracks || tracks.length === 0) tracks = await tryWatchPage(videoId);
+  if (!tracks || tracks.length === 0) return null;
 
   const score = (t: CaptionTrack): number => {
     let s = 0;
@@ -108,16 +131,14 @@ async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; 
 
   for (const track of sorted) {
     const baseUrl = track.baseUrl.replace(/\\u0026/g, "&").replace(/\\\//g, "/");
-    const url = baseUrl + "&fmt=json3";
-    const r = await fetch(url);
-    if (!r.ok) continue;
-    const body = await r.text();
-    const caps = parseJson3(body);
-    if (caps.length > 0) return { captions: caps, language: track.languageCode };
+    const r = await fetch(baseUrl + "&fmt=json3");
+    if (r.ok) {
+      const caps = parseJson3(await r.text());
+      if (caps.length > 0) return { captions: caps, language: track.languageCode };
+    }
     const r2 = await fetch(baseUrl);
     if (r2.ok) {
-      const xml = await r2.text();
-      const caps2 = parseXml(xml);
+      const caps2 = parseXml(await r2.text());
       if (caps2.length > 0) return { captions: caps2, language: track.languageCode };
     }
   }
