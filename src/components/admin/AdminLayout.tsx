@@ -7,7 +7,7 @@ import {
   Video, Award, Bell, FileText, Book, GraduationCap,
   Briefcase, DollarSign, Shield, ChevronLeft, CreditCard,
   Languages, Library, Megaphone, MessageSquare, FlaskConical,
-  Headphones, Film
+  Headphones, Film, Flag
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
