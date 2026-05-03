@@ -66,21 +66,39 @@ function parseJson3(json: string): Caption[] {
 }
 
 async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; language: string } | null> {
-  // Fetch the watch page to extract ytInitialPlayerResponse → captionTracks
-  const watchRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=en`, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-      "Accept-Language": "en-US,en;q=0.9",
+  // Use YouTube's internal InnerTube API (no key, no rate limits, no consent walls).
+  // The ANDROID client returns captionTracks reliably for server-side IPs.
+  const innertubeBody = {
+    context: {
+      client: {
+        clientName: "ANDROID",
+        clientVersion: "19.09.37",
+        androidSdkVersion: 30,
+        hl: "en",
+        gl: "US",
+        userAgent: "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+      },
     },
-  });
-  if (!watchRes.ok) return null;
-  const html = await watchRes.text();
+    videoId,
+  };
 
-  // Extract ytInitialPlayerResponse JSON
-  const m = html.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var|<\/script>)/s);
-  if (!m) return null;
-  let player: { captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } } };
-  try { player = JSON.parse(m[1]); } catch { return null; }
+  const ytRes = await fetch(
+    "https://www.youtube.com/youtubei/v1/player?key=AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+        "X-YouTube-Client-Name": "3",
+        "X-YouTube-Client-Version": "19.09.37",
+      },
+      body: JSON.stringify(innertubeBody),
+    },
+  );
+  if (!ytRes.ok) return null;
+  const player = await ytRes.json() as {
+    captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
+  };
 
   const tracks = player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
   if (tracks.length === 0) return null;
@@ -88,7 +106,7 @@ async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; 
   // Prefer manual EN/UZ, then any manual, then auto-generated
   const score = (t: CaptionTrack): number => {
     let s = 0;
-    if (t.kind !== "asr") s += 100; // manual > auto
+    if (t.kind !== "asr") s += 100;
     if (t.languageCode?.startsWith("en")) s += 10;
     if (t.languageCode === "uz") s += 5;
     return s;
@@ -96,14 +114,12 @@ async function fetchTranscript(videoId: string): Promise<{ captions: Caption[]; 
   const sorted = [...tracks].sort((a, b) => score(b) - score(a));
 
   for (const track of sorted) {
-    // Request json3 format for easier parsing
     const url = track.baseUrl + "&fmt=json3";
     const r = await fetch(url);
     if (!r.ok) continue;
     const body = await r.text();
     const caps = parseJson3(body);
     if (caps.length > 0) return { captions: caps, language: track.languageCode };
-    // Fallback: try without fmt (XML)
     const r2 = await fetch(track.baseUrl);
     if (r2.ok) {
       const xml = await r2.text();
