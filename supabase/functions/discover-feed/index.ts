@@ -1355,8 +1355,8 @@ serve(async (req) => {
     // ─── MODE: titles — return ALL topics as lightweight stubs (instant) ───
     if (mode === "titles") {
       const filtered = tag
-        ? TOPIC_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
-        : TOPIC_POOL;
+        ? DEDUPED_POOL.filter((t) => t.tags.some((x) => x.toLowerCase() === tag))
+        : DEDUPED_POOL;
       const items = filtered.map((t) => ({
         kind: "wiki" as const,
         id: `wiki:${t.title}`,
@@ -1372,16 +1372,45 @@ serve(async (req) => {
         view_count: 0,
         lang: t.lang ?? "en",
       }));
-      const allTags = Array.from(new Set(TOPIC_POOL.flatMap((t) => t.tags))).sort();
+      const allTags = Array.from(new Set(DEDUPED_POOL.flatMap((t) => t.tags))).sort();
       return new Response(
         JSON.stringify({ items, tags: allTags }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
+    // ─── MODE: summary — batch-fetch just thumbnails + short descriptions ──
+    // Used by the grid to lazily fill in card images as the user scrolls.
+    if (mode === "summary") {
+      const titles: string[] = Array.isArray(body?.titles)
+        ? body.titles.filter((t: any) => typeof t === "string").slice(0, 24)
+        : [];
+      if (titles.length === 0) {
+        return new Response(JSON.stringify({ items: [] }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const items = await Promise.all(
+        titles.map(async (title) => {
+          const topic = DEDUPED_POOL.find((t) => t.title === title);
+          const lang = (topic?.lang ?? "en") as "en" | "uz";
+          const { image, summary } = await fetchThumbOnly(title, lang);
+          return { title, image, summary };
+        }),
+      );
+      return new Response(JSON.stringify({ items }), {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          // Cache thumbs at the edge for an hour to avoid hammering Wikipedia.
+          "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        },
+      });
+    }
+
     // ─── MODE: detail — fetch a single full Wikipedia article ──────────────
     if (mode === "detail" && detailTitle) {
-      const topic = TOPIC_POOL.find((t) => t.title === detailTitle);
+      const topic = DEDUPED_POOL.find((t) => t.title === detailTitle);
       const lang = (topic?.lang ?? "en") as "en" | "uz";
       const s = await fetchWikiSummary(detailTitle, lang);
       if (!s || !s.extract || !isSafeText(s.title) || !isSafeText(s.extract)) {
