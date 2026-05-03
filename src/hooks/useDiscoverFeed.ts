@@ -48,3 +48,38 @@ export function useDiscoverFeed(opts?: { tag?: string | null; seed?: number }) {
     staleTime: 5 * 60 * 1000,
   });
 }
+
+// Returns ALL 500+ topic stubs as a lightweight catalog (no Wikipedia fetch).
+export function useDiscoverTitles(opts?: { tag?: string | null }) {
+  const tag = opts?.tag ?? null;
+  return useQuery({
+    queryKey: ["discover-titles", tag],
+    queryFn: async (): Promise<DiscoverFeed> => {
+      const { data, error } = await supabase.functions.invoke("discover-feed", {
+        body: { mode: "titles", tag },
+      });
+      if (error) throw error;
+      return {
+        items: (data?.items ?? []) as DiscoverItem[],
+        tags: (data?.tags ?? []) as string[],
+      };
+    },
+    staleTime: 60 * 60 * 1000,
+  });
+}
+
+// Fetches a single full Wikipedia article on demand.
+export function useDiscoverDetail(title: string | null) {
+  return useQuery({
+    queryKey: ["discover-detail", title],
+    enabled: !!title,
+    queryFn: async (): Promise<DiscoverItem | null> => {
+      const { data, error } = await supabase.functions.invoke("discover-feed", {
+        body: { mode: "detail", title },
+      });
+      if (error) throw error;
+      return (data?.item ?? null) as DiscoverItem | null;
+    },
+    staleTime: 30 * 60 * 1000,
+  });
+}
