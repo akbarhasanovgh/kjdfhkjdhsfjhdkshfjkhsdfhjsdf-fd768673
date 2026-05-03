@@ -32,7 +32,17 @@ export default function AuthPage() {
   const authSchema = z.object({
     email: z.string().email(t("auth.invalidEmail")),
     password: z.string().min(6, t("auth.passwordMinLength")),
-    fullName: z.string().min(2, t("auth.requiredField")).optional(),
+    fullName: z
+      .string()
+      .min(2, t("auth.requiredField"))
+      .max(60, "Ism juda uzun")
+      .refine((v) => isReasonableName(v), {
+        message: "Iltimos, haqiqiy ism kiriting",
+      })
+      .refine((v) => !isExplicitName(v), {
+        message: "Bu ism nomaqbul so'zlarni o'z ichiga oladi. Iltimos, boshqa ism kiriting.",
+      })
+      .optional(),
   });
 
   const sendVerificationCode = async (targetEmail: string) => {
