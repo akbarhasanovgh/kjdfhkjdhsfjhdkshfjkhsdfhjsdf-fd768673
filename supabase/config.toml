@@ -41,3 +41,6 @@ verify_jwt = true
 
 [functions.daily-quote]
 verify_jwt = false
+
+[functions.youtube-transcript]
+verify_jwt = true
