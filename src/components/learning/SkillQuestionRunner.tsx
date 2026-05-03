@@ -20,7 +20,9 @@ import {
   LayoutGrid,
   FunctionSquare,
   Brain,
+  Flag,
 } from "lucide-react";
+import { ReportQuestionDialog } from "@/components/learning/ReportQuestionDialog";
 import { DesmosCalculator } from "./DesmosCalculator";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { NormalizedQuestion } from "@/hooks/usePineSAT";
