@@ -4,7 +4,6 @@
 
 import { corsHeaders } from "https://esm.sh/@supabase/supabase-js@2.95.0/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
-import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -71,11 +70,48 @@ No markdown anywhere. No code blocks. Pure JSON only.`;
 
     const user = `Theme: ${THEMES_PROMPT[theme]}.\nGenerate ${count} memes.`;
 
-    const r = await callAIGateway({
+    const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: sys },
           { role: "user", content: user },
         ],
         response_format: { type: "json_object" },
-      })
+      }),
+    });
+
+    if (!r.ok) {
+      const txt = await r.text();
+      return new Response(JSON.stringify({ error: `AI gateway ${r.status}: ${txt}` }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const json = await r.json();
+    const content = json?.choices?.[0]?.message?.content ?? "{}";
+    let parsed: { memes?: unknown } = {};
+    try {
+      parsed = JSON.parse(content);
+    } catch {
+      parsed = { memes: [] };
+    }
+
+    return new Response(
+      JSON.stringify({ ok: true, theme, level, ...parsed }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Unknown error";
+    return new Response(JSON.stringify({ error: msg }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

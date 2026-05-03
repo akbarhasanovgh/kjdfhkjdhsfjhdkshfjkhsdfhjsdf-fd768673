@@ -15,7 +15,6 @@
 // The function only DRAFTS — admin reviews and presses Publish in the UI.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
-import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -260,19 +259,32 @@ Output STRICT JSON only, no prose, no markdown, matching this shape:
 
 Do NOT write definitions, translations, IPA, or examples. The server already has those. This keeps generation fast.`;
 
-    const aiResp = await callAIGateway({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a meticulous ESL story writer. Always return strict valid JSON, no markdown fences.",
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
+
+    const aiResp = await fetch(
+      "https://ai.gateway.lovable.dev/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
         },
-        { role: "user", content: prompt },
-      ],
-      response_format: { type: "json_object" },
-      max_tokens: 3200,
-    });
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a meticulous ESL story writer. Always return strict valid JSON, no markdown fences.",
+            },
+            { role: "user", content: prompt },
+          ],
+          response_format: { type: "json_object" },
+          max_tokens: 3200,
+        }),
+      },
+    );
 
     if (!aiResp.ok) {
       const t = await aiResp.text();

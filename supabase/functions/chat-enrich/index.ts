@@ -15,7 +15,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { callAIGateway } from "../_shared/aiGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,7 +45,13 @@ async function classify(question: string): Promise<{
   if (!apiKey) return null;
 
   try {
-    const resp = await callAIGateway({
+    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
         model: "google/gemini-2.5-flash-lite",
         messages: [
           {
@@ -98,4 +103,179 @@ async function classify(question: string): Promise<{
           },
         ],
         tool_choice: { type: "function", function: { name: "classify" } },
-      })
+      }),
+    });
+
+    if (!resp.ok) {
+      console.warn("[chat-enrich] classify failed", resp.status);
+      return null;
+    }
+
+    const data = await resp.json();
+    const call = data?.choices?.[0]?.message?.tool_calls?.[0];
+    if (!call?.function?.arguments) return null;
+    const args = JSON.parse(call.function.arguments);
+    return {
+      topic_en: String(args.topic_en ?? "").trim().toLowerCase(),
+      is_visual: !!args.is_visual,
+      suggest_whiteboard: !!args.suggest_whiteboard,
+    };
+  } catch (e) {
+    console.warn("[chat-enrich] classify error", e);
+    return null;
+  }
+}
+
+// ─── Fetch up to 2 images by delegating to university-images ─────────────────
+async function fetchImagesForTopic(topicEn: string, req: Request): Promise<string[]> {
+  if (!topicEn || topicEn.length < 2) return [];
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    if (!supabaseUrl) return [];
+    const auth = req.headers.get("authorization") ?? "";
+    const r = await fetch(`${supabaseUrl}/functions/v1/university-images`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: auth },
+      body: JSON.stringify({ topicName: topicEn, topicType: "activity" }),
+    });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const imgs: string[] = Array.isArray(data?.images) ? data.images : [];
+    return imgs.slice(0, 2);
+  } catch (e) {
+    console.warn("[chat-enrich] image fetch error", e);
+    return [];
+  }
+}
+
+// ─── Wikipedia article fallback — returns up to 2 link cards ─────────────────
+// Used when image fetch returns nothing OR fewer than 2 images, so we never
+// render empty space. Uses the public Wikipedia REST + search APIs (no auth).
+async function fetchArticleLinks(
+  topicEn: string,
+  limit: number,
+): Promise<Array<{ url: string; title: string; description?: string }>> {
+  if (!topicEn || topicEn.length < 2 || limit <= 0) return [];
+  try {
+    // 1) Search for matching article titles
+    const searchUrl =
+      `https://en.wikipedia.org/w/api.php?action=query&list=search` +
+      `&srsearch=${encodeURIComponent(topicEn)}&srlimit=${Math.min(limit + 2, 5)}` +
+      `&format=json&origin=*`;
+    const searchResp = await fetch(searchUrl, {
+      headers: { "User-Agent": "EduPath/1.0 (https://edupath.uz)" },
+    });
+    if (!searchResp.ok) return [];
+    const searchData = await searchResp.json();
+    const hits: Array<{ title: string }> = searchData?.query?.search ?? [];
+    if (!hits.length) return [];
+
+    // 2) Fetch summary for each hit (parallel, limit-bounded)
+    const top = hits.slice(0, limit);
+    const summaries = await Promise.all(
+      top.map(async (h) => {
+        try {
+          const sUrl =
+            `https://en.wikipedia.org/api/rest_v1/page/summary/` +
+            encodeURIComponent(h.title.replace(/ /g, "_"));
+          const sResp = await fetch(sUrl, {
+            headers: { "User-Agent": "EduPath/1.0 (https://edupath.uz)" },
+          });
+          if (!sResp.ok) {
+            return {
+              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
+              title: h.title,
+            };
+          }
+          const sData = await sResp.json();
+          return {
+            url:
+              sData?.content_urls?.desktop?.page ??
+              `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
+            title: sData?.title ?? h.title,
+            description:
+              typeof sData?.extract === "string"
+                ? sData.extract.split(". ").slice(0, 1).join(". ").slice(0, 140)
+                : undefined,
+          };
+        } catch {
+          return null;
+        }
+      }),
+    );
+
+    return summaries.filter(
+      (x): x is { url: string; title: string; description?: string } => !!x,
+    );
+  } catch (e) {
+    console.warn("[chat-enrich] article fallback error", e);
+    return [];
+  }
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { question } = await req.json();
+    if (!question || typeof question !== "string" || question.trim().length < 3) {
+      return new Response(JSON.stringify(EMPTY), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const cls = await classify(question);
+    if (!cls) {
+      return new Response(JSON.stringify(EMPTY), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const items: EnrichItem[] = [];
+
+    if (cls.is_visual && cls.topic_en) {
+      // Try images first
+      const images = await fetchImagesForTopic(cls.topic_en, req);
+      for (const url of images.slice(0, 2)) {
+        items.push({ kind: "image", url });
+      }
+
+      // Fill remaining slots (up to 2 total) with Wikipedia article cards
+      const missing = 2 - items.length;
+      if (missing > 0) {
+        const links = await fetchArticleLinks(cls.topic_en, missing);
+        for (const link of links.slice(0, missing)) {
+          items.push({ kind: "link", ...link });
+        }
+      }
+    }
+
+    const whiteboard =
+      cls.suggest_whiteboard
+        ? {
+            topic:
+              cls.topic_en && cls.topic_en.length >= 2
+                ? cls.topic_en
+                : "Yangi mavzu",
+          }
+        : null;
+
+    const result: EnrichResult = {
+      items,
+      // Backward-compat: only the image URLs
+      images: items.filter((i) => i.kind === "image").map((i) => (i as any).url),
+      whiteboard,
+    };
+
+    return new Response(JSON.stringify(result), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("[chat-enrich] fatal", e);
+    return new Response(JSON.stringify(EMPTY), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
