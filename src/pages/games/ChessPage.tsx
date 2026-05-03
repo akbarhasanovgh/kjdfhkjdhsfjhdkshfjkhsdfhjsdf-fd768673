@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Chess } from "chess.js";
-import { Chessboard } from "react-chessboard";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bot,
@@ -207,6 +206,125 @@ function BackHeader({ onBack }: { onBack: () => void }) {
 // =============================================================
 // Reusable: Board + Move list panel
 // =============================================================
+const PIECE_SYMBOLS: Record<string, string> = {
+  K: "♔",
+  Q: "♕",
+  R: "♖",
+  B: "♗",
+  N: "♘",
+  P: "♙",
+  k: "♚",
+  q: "♛",
+  r: "♜",
+  b: "♝",
+  n: "♞",
+  p: "♟",
+};
+
+function parseFenPieces(fen: string) {
+  const pieces: Record<string, string> = {};
+  const rows = fen.split(" ")[0]?.split("/") ?? [];
+  rows.forEach((row, rowIndex) => {
+    let fileIndex = 0;
+    for (const token of row) {
+      const empty = Number(token);
+      if (Number.isFinite(empty) && empty > 0) {
+        fileIndex += empty;
+        continue;
+      }
+      const square = `${"abcdefgh"[fileIndex]}${8 - rowIndex}`;
+      pieces[square] = token;
+      fileIndex += 1;
+    }
+  });
+  return pieces;
+}
+
+function ChessBoardView({
+  fen,
+  onDrop,
+  orientation,
+}: {
+  fen: string;
+  onDrop: (from: string, to: string) => boolean;
+  orientation: "white" | "black";
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const pieces = useMemo(() => parseFenPieces(fen), [fen]);
+  const files = orientation === "white" ? ["a", "b", "c", "d", "e", "f", "g", "h"] : ["h", "g", "f", "e", "d", "c", "b", "a"];
+  const ranks = orientation === "white" ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
+
+  const tryMove = (to: string) => {
+    if (!selected || selected === to) {
+      setSelected(pieces[to] ? to : null);
+      return;
+    }
+    const moved = onDrop(selected, to);
+    setSelected(moved || pieces[to] ? (moved ? null : to) : null);
+  };
+
+  return (
+    <div className="aspect-square w-full overflow-hidden rounded-2xl border border-border/60 bg-border/40 shadow-sm">
+      <div className="grid h-full w-full grid-cols-8 grid-rows-8 select-none">
+        {ranks.flatMap((rank, rankIndex) =>
+          files.map((file, fileIndex) => {
+            const square = `${file}${rank}`;
+            const piece = pieces[square];
+            const isLight = (rankIndex + fileIndex) % 2 === 0;
+            const isSelected = selected === square || dragging === square;
+            return (
+              <button
+                key={square}
+                type="button"
+                onClick={() => tryMove(square)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const from = event.dataTransfer.getData("text/plain") || dragging;
+                  if (from && from !== square) onDrop(from, square);
+                  setDragging(null);
+                  setSelected(null);
+                }}
+                className={cn(
+                  "relative flex items-center justify-center text-[clamp(28px,8vw,64px)] leading-none transition-colors",
+                  isLight ? "bg-primary/10" : "bg-primary/35",
+                  isSelected && "ring-4 ring-primary/70 ring-inset"
+                )}
+                aria-label={square}
+              >
+                <span className="absolute left-1 top-1 text-[10px] font-semibold text-foreground/45 sm:text-[11px]">
+                  {fileIndex === 0 ? rank : ""}
+                </span>
+                <span className="absolute bottom-1 right-1 text-[10px] font-semibold text-foreground/45 sm:text-[11px]">
+                  {rankIndex === 7 ? file : ""}
+                </span>
+                {piece && (
+                  <span
+                    draggable
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData("text/plain", square);
+                      setDragging(square);
+                      setSelected(square);
+                    }}
+                    onDragEnd={() => setDragging(null)}
+                    className={cn(
+                      "cursor-grab drop-shadow-[0_2px_2px_hsl(var(--background)/0.65)] active:cursor-grabbing",
+                      piece === piece.toUpperCase() ? "text-background" : "text-foreground"
+                    )}
+                  >
+                    {PIECE_SYMBOLS[piece]}
+                  </span>
+                )}
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
 function BoardPanel({
   fen,
   onDrop,
@@ -227,18 +345,7 @@ function BoardPanel({
       <div>
         <div className="rounded-3xl overflow-hidden border border-border/60 bg-card/60 backdrop-blur-xl p-3 sm:p-5">
           <div className="w-full max-w-[640px] mx-auto">
-            <Chessboard
-              position={fen}
-              onPieceDrop={(sourceSquare, targetSquare) => {
-                if (!targetSquare) return false;
-                return onDrop(sourceSquare, targetSquare);
-              }}
-              boardOrientation={orientation}
-              animationDuration={200}
-              customDarkSquareStyle={{ backgroundColor: "hsl(25 30% 55%)" }}
-              customLightSquareStyle={{ backgroundColor: "hsl(40 50% 92%)" }}
-              customBoardStyle={{ borderRadius: "12px" }}
-            />
+            <ChessBoardView fen={fen} onDrop={onDrop} orientation={orientation} />
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">{controls}</div>
