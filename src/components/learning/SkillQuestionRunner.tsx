@@ -1230,6 +1230,15 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
       {/* Focus mode (Pomodoro + binaural / lofi) */}
       {focusOpen && <FocusToolFloating onClose={() => setFocusOpen(false)} />}
+
+      {current && (
+        <ReportQuestionDialog
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          question={current}
+          examType={examType}
+        />
+      )}
     </div>
   );
 }
