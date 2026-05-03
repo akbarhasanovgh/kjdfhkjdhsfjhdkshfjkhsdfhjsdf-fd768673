@@ -516,7 +516,7 @@ function WatchView({
   const relatedThumbsLoading = relatedThumbsQ.isLoading || relatedThumbsQ.isFetching;
 
   return (
-    <div className="h-[calc(100vh-3.5rem)] min-h-0 overflow-hidden px-3 sm:px-6 lg:px-8 pt-4 pb-6">
+    <div className="min-h-0 px-3 sm:px-6 lg:px-8 pt-4 pb-6 lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
       <div className="mb-4">
         <Button
           variant="ghost"
@@ -528,9 +528,9 @@ function WatchView({
         </Button>
       </div>
 
-      <div className="grid h-[calc(100%-3rem)] min-h-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 lg:gap-8">
+      <div className="grid min-h-0 grid-cols-1 lg:h-[calc(100%-3rem)] lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 lg:gap-8">
         {/* Main column */}
-        <div ref={contentScrollRef} className="min-w-0 min-h-0 overflow-y-auto overscroll-contain pr-1 pb-8 scroll-smooth">
+        <div ref={contentScrollRef} data-scroll-reader="true" className="min-w-0 min-h-0 lg:overflow-y-auto overscroll-contain pr-1 pb-8 scroll-smooth">
           {isReel && r ? (
             <div className="relative w-full overflow-hidden rounded-2xl bg-black aspect-video shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]">
               {!iframeReady && (
@@ -590,7 +590,7 @@ function WatchView({
         </div>
 
         {/* Up next column */}
-        <aside className="min-w-0 min-h-0 overflow-y-auto overscroll-contain pr-1 pb-8">
+        <aside className="min-w-0 min-h-0 lg:overflow-y-auto overscroll-contain pr-1 pb-8">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em] mb-3 px-0.5">
             Keyingisi
           </h2>
