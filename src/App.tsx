@@ -283,6 +283,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/vocabulary" element={<AdminRoute><SuspenseWrapper><AdminVocabularyPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/announcements" element={<AdminRoute><SuspenseWrapper><AdminAnnouncementsPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/feedback" element={<AdminRoute><SuspenseWrapper><AdminFeedbackPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/question-reports" element={<AdminRoute><SuspenseWrapper><AdminQuestionReportsPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/stories" element={<AdminRoute><SuspenseWrapper><AdminStoriesPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/memes" element={<AdminRoute><SuspenseWrapper><AdminMemesPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/reels" element={<AdminRoute><SuspenseWrapper><AdminReelsPage /></SuspenseWrapper></AdminRoute>} />
