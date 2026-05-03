@@ -847,7 +847,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                   transition={{ duration: 0.18 }}
                   className="flex flex-col"
                 >
-                  <div data-question-capture className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl flex-1 flex flex-col overflow-hidden">
+                  <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl flex-1 flex flex-col overflow-hidden">
                     <div className="px-5 pt-4 pb-2 flex items-center justify-between border-b border-border/40">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                         Question {currentIndex + 1}
