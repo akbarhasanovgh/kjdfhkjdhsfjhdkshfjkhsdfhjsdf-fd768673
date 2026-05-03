@@ -88,15 +88,3 @@ export function useDeleteWikiArticle() {
   });
 }
 
-/** Fetch a Wikipedia article by URL/title via existing wiki edge function so
- * admin can quickly auto-fill the body. */
-export async function fetchWikipediaArticle(query: string): Promise<{
-  title: string; summary: string; body: string; image: string | null; source_url: string;
-}> {
-  // Reuse existing /wiki edge function which returns sections.
-  const { data, error } = await supabase.functions.invoke("wiki", {
-    body: { query },
-  });
-  if (error) throw error;
-  return data;
-}
