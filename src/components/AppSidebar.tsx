@@ -91,7 +91,7 @@ export function AppSidebar() {
     { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
     { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
-    { title: "Memlar",                         url: "/learning/memes",       icon: Sparkles,     tone: "orange" as ToneKey },
+    { title: "Scroll",                         url: "/learning/scroll",      icon: Sparkles,     tone: "orange" as ToneKey },
     { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
     { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
   ];
