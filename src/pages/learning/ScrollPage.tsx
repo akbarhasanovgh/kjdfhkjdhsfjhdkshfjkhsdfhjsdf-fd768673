@@ -561,9 +561,22 @@ function WatchView({
             Keyingisi
           </h2>
           <div className="flex flex-col gap-3">
-            {related.map((it) => (
-              <ItemCard key={it.key} item={it} size="sm" onOpen={() => onSelect(it)} />
-            ))}
+            {related.map((it) => {
+              const t = it.kind === "wiki" ? it.wiki?.title : null;
+              const override = t ? relatedThumbMap.get(t) : undefined;
+              const isLoading = Boolean(it.kind === "wiki" && t && !it.wiki?.image && !override && relatedThumbsLoading);
+              return (
+                <ItemCard
+                  key={it.key}
+                  item={it}
+                  size="sm"
+                  onOpen={() => onSelect(it)}
+                  thumbOverride={override?.image ?? null}
+                  summaryOverride={override?.summary ?? null}
+                  thumbLoading={isLoading}
+                />
+              );
+            })}
             {related.length === 0 && (
               <p className="text-[13px] text-muted-foreground">Boshqa kontent yo'q.</p>
             )}
