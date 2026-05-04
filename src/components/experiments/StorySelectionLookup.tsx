@@ -146,6 +146,22 @@ export function StorySelectionLookup({
     setUz("");
   }, [containerRef]);
 
+  // Clamp popup horizontally so it never overflows the container edges.
+  useLayoutEffect(() => {
+    if (!visible || !popupRef.current || !containerRef.current) return;
+    const popupRect = popupRef.current.getBoundingClientRect();
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const halfW = popupRect.width / 2;
+    const pad = 8;
+    const minX = halfW + pad;
+    const maxX = containerRect.width - halfW - pad;
+    if (maxX < minX) return;
+    const clamped = Math.min(Math.max(position.x, minX), maxX);
+    if (Math.abs(clamped - position.x) > 0.5) {
+      setPosition((p) => ({ ...p, x: clamped }));
+    }
+  }, [visible, expanded, position.x, containerRef]);
+
   const handleDocumentMouseDown = useCallback((e: MouseEvent) => {
     if (isInsidePopup(e.target)) return;
     reset();
