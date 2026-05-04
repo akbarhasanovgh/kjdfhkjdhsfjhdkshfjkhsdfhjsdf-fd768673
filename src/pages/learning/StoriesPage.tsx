@@ -343,6 +343,12 @@ function FeaturedStoryCard({ story }: { story: AiStory }) {
               <Sparkles className="w-3 h-3" />
               {story.word_count} so'z
             </span>
+            {story.audio_url && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">
+                <Headphones className="w-3 h-3" />
+                Audio
+              </span>
+            )}
           </div>
           <Button
             className="rounded-full h-11 px-6 w-fit group/btn"
