@@ -112,6 +112,28 @@ export default function BookReaderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedHighlights, book?.id]);
 
+  // Flush latest page to server on tab hide / unmount so we never lose it
+  const pageRef = useRef(page);
+  useEffect(() => { pageRef.current = page; }, [page]);
+  useEffect(() => {
+    if (!book?.id) return;
+    const flush = () => {
+      const p = pageRef.current;
+      if (p < 1) return;
+      if (progress && p === progress.last_page) return;
+      saveProgress.mutate({ book_id: book.id, last_page: p });
+    };
+    const onVis = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVis);
+      flush();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book?.id]);
+
   // Load PDF document
   useEffect(() => {
     if (!book?.pdf_url) return;
