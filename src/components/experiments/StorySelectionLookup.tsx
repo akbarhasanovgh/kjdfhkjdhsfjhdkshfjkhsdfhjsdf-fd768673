@@ -161,21 +161,56 @@ export function StorySelectionLookup({
     setUz("");
   }, [containerRef]);
 
-  // Clamp popup horizontally so it never overflows the container edges.
+  // Clamp popup horizontally + re-flip vertically using the ACTUAL rendered
+  // popup size. Critical when the compact pill expands into the full card —
+  // a popup that fit above the selection in compact mode (~60px tall) may
+  // overflow the container once expanded (~300px tall).
   useLayoutEffect(() => {
     if (!visible || !popupRef.current || !containerRef.current) return;
     const popupRect = popupRef.current.getBoundingClientRect();
     const containerRect = containerRef.current.getBoundingClientRect();
-    const halfW = popupRect.width / 2;
+    const container = containerRef.current as HTMLElement;
+    const scrollTop = container.scrollTop || 0;
     const pad = 8;
+
+    // Horizontal clamp
+    const halfW = popupRect.width / 2;
     const minX = halfW + pad;
     const maxX = containerRect.width - halfW - pad;
-    if (maxX < minX) return;
-    const clamped = Math.min(Math.max(position.x, minX), maxX);
-    if (Math.abs(clamped - position.x) > 0.5) {
-      setPosition((p) => ({ ...p, x: clamped }));
+    let nextX = position.x;
+    if (maxX >= minX) {
+      nextX = Math.min(Math.max(position.x, minX), maxX);
     }
-  }, [visible, expanded, position.x, containerRef]);
+
+    // Vertical re-flip based on actual height
+    const popupH = popupRect.height;
+    const anchorTopInContainer = position.y - scrollTop; // current y is top-anchor
+    const anchorBottomInContainer = position.y - scrollTop;
+    const spaceAbove = placement === "top"
+      ? anchorTopInContainer
+      : anchorTopInContainer - 16; // approx
+    const spaceBelow = containerRect.height - (placement === "bottom" ? anchorBottomInContainer : anchorBottomInContainer);
+
+    let nextPlacement = placement;
+    let nextY = position.y;
+    if (placement === "top" && spaceAbove < popupH + pad && spaceBelow > spaceAbove) {
+      nextPlacement = "bottom";
+      // anchor was at selection top - 8; flip to selection bottom + 8 (~ +24 offset)
+      nextY = position.y + 24;
+    } else if (placement === "bottom" && spaceBelow < popupH + pad && spaceAbove > spaceBelow) {
+      nextPlacement = "top";
+      nextY = position.y - 24;
+    }
+
+    if (
+      Math.abs(nextX - position.x) > 0.5 ||
+      nextPlacement !== placement ||
+      Math.abs(nextY - position.y) > 0.5
+    ) {
+      if (nextPlacement !== placement) setPlacement(nextPlacement);
+      setPosition({ x: nextX, y: nextY });
+    }
+  }, [visible, expanded, position.x, position.y, placement, containerRef]);
 
   const handleDocumentMouseDown = useCallback((e: MouseEvent) => {
     if (isInsidePopup(e.target)) return;
