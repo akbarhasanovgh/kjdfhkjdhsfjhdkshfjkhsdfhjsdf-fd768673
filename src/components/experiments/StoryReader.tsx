@@ -7,8 +7,7 @@ import { memo, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useTrackStoryView, useUpdateStoryProgress, type AiStory, type StoryGloss } from "@/hooks/useAiStories";
 import { WordPopover } from "./WordPopover";
 import { StoryAudioPlayer } from "./StoryAudioPlayer";
-import { Badge } from "@/components/ui/badge";
-import { Clock, BookOpen, Sparkles, Headphones } from "lucide-react";
+import { Headphones } from "lucide-react";
 
 interface Props {
   story: AiStory;
