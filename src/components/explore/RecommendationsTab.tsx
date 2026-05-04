@@ -961,6 +961,7 @@ export default function RecommendationsTab() {
                       setView("report");
                     }}
                     onDelete={() => del.mutate(r.id)}
+                    onReuse={() => openFormWithPrevious(r)}
                   />
                 ))}
               </div>
