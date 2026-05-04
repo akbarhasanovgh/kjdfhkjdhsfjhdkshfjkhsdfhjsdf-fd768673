@@ -369,7 +369,7 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
       <div className="py-8 flex items-center justify-end gap-3">
         <p className="text-[12px] text-muted-foreground mr-auto">O'zgarishlar saqlanmaguncha amalga oshmaydi.</p>
         <Button
-          onClick={save}
+          onClick={() => save()}
           disabled={isPending}
           className="rounded-full bg-foreground text-background hover:bg-foreground/85 px-5 h-9 text-[13px] font-medium"
         >
