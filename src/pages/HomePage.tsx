@@ -34,7 +34,7 @@ import { useHabits, useHabitLogs, useToggleHabitLog, useCreateHabit } from "@/ho
 import { useProductivityLimits } from "@/hooks/useProductivityLimits";
 import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
-import { DailyQuoteCard } from "@/components/home/DailyQuoteCard";
+
 import { HomeStatsSummary } from "@/components/stats/HomeStatsSummary";
 import { cn } from "@/lib/utils";
 import {
