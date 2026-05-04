@@ -1,35 +1,43 @@
 // StorySelectionLookup — selection-aware lookup popover for the StoryReader.
 //
-// When the user selects a single word inside the story body:
-//   1. A small "Search" pill appears above the selection.
-//   2. Clicking it fetches the dictionary definition + Uzbek translation
-//      (cached via dictionary_cache) and expands into a card showing
-//      definition, translation, example, IPA, with two actions:
-//         • "Lug'atga qo'shish" → saves to user_vocab_words
-//         • "Eshitish" → speaks the word (free Web Speech API)
-//   3. After the popup closes, the word stays *underlined* for the rest of
-//      the session via the onSessionMark callback (StoryReader paints it).
+// Flow when the user selects a word in the body:
+//   1. A compact pill appears above the selection with TWO actions:
+//        • "Lug'atga saqlash" (BookPlus icon + label) — saves directly
+//        • Search icon — expands the card with definition/translation/example
+//   2. Expanded card shows IPA, Uzbek translation, EN definition, example,
+//      vocab image (if the word is part of the admin must-know set),
+//      Listen, and Save (if not already saved).
+//   3. After lookup or save, the word stays underlined for the rest of the
+//      session via the onSessionMark callback (StoryReader paints it +
+//      persists in localStorage).
 //
-// Cost: one dictionary lookup + one translation per unique word per session
-// (both cached at the Supabase + in-memory layers from useVocabulary.ts).
+// Caching strategy:
+//   - lookupWord / translateToUzbek already use a session in-memory cache
+//     plus the shared `dictionary_cache` table in Supabase, so the same
+//     word never hits the public APIs twice across users.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Search, Loader2, BookPlus, Check, Volume2, X } from "lucide-react";
+import { Search, Loader2, BookPlus, Check, Volume2, X, ImageIcon } from "lucide-react";
 
 import { useSaveVocabWord, lookupWord, translateToUzbek, type DictLookupResult } from "@/hooks/useVocabulary";
+import { useFlashcardImage } from "@/hooks/useFlashcardImage";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { triggerSeasonalBurst, bounceElement } from "@/lib/seasonalBurst";
+import type { StoryGloss } from "@/hooks/useAiStories";
 
 interface Props {
   containerRef: React.RefObject<HTMLElement>;
   examType?: string;
   sourceContext?: string;
-  /** Called after a successful lookup so the parent can keep the word underlined. */
+  /** Called after a successful lookup/save so the parent can keep the word underlined. */
   onSessionMark?: (word: string) => void;
   /** Words this user has already saved — skips Save button if present. */
   alreadySavedSet?: Set<string>;
+  /** If the selected word is part of the curated/admin must-know set, return its gloss
+   *  so we can render the vocabulary image + richer metadata instantly. */
+  getVocabGloss?: (word: string) => StoryGloss | undefined;
 }
 
 function speak(text: string) {
@@ -43,12 +51,39 @@ function speak(text: string) {
   } catch { /* ignore */ }
 }
 
+/** Renders the vocab image lazily — only mounts after the user expands the card. */
+function VocabImage({ gloss }: { gloss: StoryGloss }) {
+  const { url, loading } = useFlashcardImage({
+    term: gloss.word,
+    definition: gloss.definition_en,
+    example: gloss.example,
+    vocabWordId: gloss.vocab_word_id ?? null,
+  });
+  const finalUrl = gloss.image_url || url;
+  if (finalUrl) {
+    return (
+      <div className="relative -mx-4 -mt-4 aspect-[16/9] overflow-hidden rounded-t-2xl bg-muted">
+        <img src={finalUrl} alt={gloss.word} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+      </div>
+    );
+  }
+  if (loading) {
+    return (
+      <div className="relative -mx-4 -mt-4 aspect-[16/9] overflow-hidden rounded-t-2xl bg-muted flex items-center justify-center">
+        <ImageIcon className="h-6 w-6 text-muted-foreground/40 animate-pulse" />
+      </div>
+    );
+  }
+  return null;
+}
+
 export function StorySelectionLookup({
   containerRef,
   examType = "ielts",
   sourceContext,
   onSessionMark,
   alreadySavedSet,
+  getVocabGloss,
 }: Props) {
   const popupRef = useRef<HTMLDivElement>(null);
   const [selectedWord, setSelectedWord] = useState("");
@@ -71,9 +106,20 @@ export function StorySelectionLookup({
     setDict(null);
     setUz("");
     setSaved(false);
+    setSelectedWord("");
   }, []);
 
-  const handleMouseUp = useCallback(() => {
+  const isInsidePopup = (target: EventTarget | null): boolean => {
+    if (!target || !popupRef.current) return false;
+    return popupRef.current.contains(target as Node);
+  };
+
+  const handleMouseUp = useCallback((e: MouseEvent | TouchEvent) => {
+    // CRITICAL: ignore mouseup that came from inside our own popup.
+    // Otherwise a click on the Save button re-triggers selection logic and
+    // collapses the expanded card back to compact mode.
+    if (isInsidePopup(e.target)) return;
+
     const selection = window.getSelection();
     if (!selection || selection.isCollapsed || !containerRef.current) return;
 
@@ -100,8 +146,8 @@ export function StorySelectionLookup({
     setUz("");
   }, [containerRef]);
 
-  const handleMouseDown = useCallback((e: MouseEvent) => {
-    if (popupRef.current && popupRef.current.contains(e.target as Node)) return;
+  const handleDocumentMouseDown = useCallback((e: MouseEvent) => {
+    if (isInsidePopup(e.target)) return;
     reset();
   }, [reset]);
 
@@ -109,30 +155,53 @@ export function StorySelectionLookup({
     const container = containerRef.current;
     if (!container) return;
     container.addEventListener("mouseup", handleMouseUp);
-    container.addEventListener("touchend", handleMouseUp);
-    document.addEventListener("mousedown", handleMouseDown);
+    container.addEventListener("touchend", handleMouseUp as EventListener);
+    document.addEventListener("mousedown", handleDocumentMouseDown);
     return () => {
       container.removeEventListener("mouseup", handleMouseUp);
-      container.removeEventListener("touchend", handleMouseUp);
-      document.removeEventListener("mousedown", handleMouseDown);
+      container.removeEventListener("touchend", handleMouseUp as EventListener);
+      document.removeEventListener("mousedown", handleDocumentMouseDown);
     };
-  }, [containerRef, handleMouseUp, handleMouseDown]);
+  }, [containerRef, handleMouseUp, handleDocumentMouseDown]);
 
   const isAlreadySaved = alreadySavedSet?.has(selectedWord) ?? false;
+  const vocabGloss = selectedWord ? getVocabGloss?.(selectedWord) : undefined;
+
+  const ensureLookup = async (): Promise<{ d: DictLookupResult | null; t: string }> => {
+    // Prefer admin curated data when available — zero API calls.
+    let d: DictLookupResult | null = dict;
+    let t = uz;
+
+    if (vocabGloss) {
+      d = d ?? {
+        definition: vocabGloss.definition_en || "",
+        part_of_speech: "",
+        example: vocabGloss.example || "",
+        pronunciation: vocabGloss.ipa || "",
+        audio_url: "",
+      };
+      t = t || vocabGloss.translation_uz || "";
+    }
+
+    if (!d?.definition || !t) {
+      const [fetchedDict, fetchedUz] = await Promise.all([
+        d?.definition ? Promise.resolve(d) : lookupWord(selectedWord),
+        t ? Promise.resolve(t) : translateToUzbek(selectedWord),
+      ]);
+      d = fetchedDict ?? d;
+      t = fetchedUz || t;
+    }
+    return { d, t };
+  };
 
   const handleLookup = async () => {
     if (!selectedWord) return;
     setLoading(true);
     setExpanded(true);
     try {
-      const [d, t] = await Promise.all([
-        lookupWord(selectedWord),
-        translateToUzbek(selectedWord),
-      ]);
+      const { d, t } = await ensureLookup();
       setDict(d);
       setUz(t);
-      // Persist the underline for the rest of the session as soon as the
-      // user has actively looked the word up.
       onSessionMark?.(selectedWord);
     } catch {
       toast.error("Tarjima topilmadi");
@@ -146,16 +215,23 @@ export function StorySelectionLookup({
       toast.error("Avval tizimga kiring");
       return;
     }
+    if (isAlreadySaved) {
+      toast.info("Bu so'z lug'atda mavjud");
+      return;
+    }
     setSaving(true);
     try {
+      // Make sure we have definition + translation before saving (cached after first lookup).
+      const { d, t } = await ensureLookup();
+
       await saveWord.mutateAsync({
         word: selectedWord,
-        definition: dict?.definition || undefined,
-        uzbek_translation: uz || undefined,
-        example_sentence: dict?.example || undefined,
-        part_of_speech: dict?.part_of_speech || undefined,
-        pronunciation: dict?.pronunciation || undefined,
-        audio_url: dict?.audio_url || undefined,
+        definition: d?.definition || undefined,
+        uzbek_translation: t || undefined,
+        example_sentence: d?.example || undefined,
+        part_of_speech: d?.part_of_speech || undefined,
+        pronunciation: d?.pronunciation || undefined,
+        audio_url: d?.audio_url || undefined,
         source: "story",
         source_context: sourceContext,
         exam_type: examType,
@@ -173,7 +249,7 @@ export function StorySelectionLookup({
 
       setTimeout(reset, 1300);
     } catch {
-      // toast handled in mutation
+      // toast handled inside the mutation
     } finally {
       setSaving(false);
     }
@@ -186,26 +262,52 @@ export function StorySelectionLookup({
       ref={popupRef}
       className="absolute z-50 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
       style={{ left: position.x, top: position.y }}
+      // Stop selection-clearing when interacting with the popup
       onMouseDown={(e) => e.stopPropagation()}
+      onMouseUp={(e) => e.stopPropagation()}
     >
       {!expanded ? (
-        // Compact: show search pill
-        <div className="rounded-full shadow-xl backdrop-blur-2xl border bg-foreground/95 border-foreground/20 flex items-center p-1">
+        // Compact: Save (label) + Search (icon only)
+        <div className="rounded-full shadow-xl backdrop-blur-2xl border bg-foreground/95 border-foreground/20 flex items-center p-1 gap-0.5">
+          <button
+            onClick={handleSave}
+            disabled={saving || saved || isAlreadySaved}
+            className={cn(
+              "h-8 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
+              saved || isAlreadySaved
+                ? "text-emerald-300"
+                : "text-background hover:bg-background/15 disabled:opacity-50"
+            )}
+          >
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : saved || isAlreadySaved ? (
+              <><Check className="h-3.5 w-3.5" strokeWidth={3} /> {isAlreadySaved ? "Lug'atda" : "Saqlandi"}</>
+            ) : (
+              <><BookPlus className="h-3.5 w-3.5" /> Lug'atga saqlash</>
+            )}
+          </button>
+          <div className="h-5 w-px bg-background/20" />
           <button
             onClick={handleLookup}
-            className="h-8 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 text-background hover:bg-background/15 transition-colors"
+            className="h-8 w-8 rounded-full inline-flex items-center justify-center text-background hover:bg-background/15 transition-colors"
+            aria-label={`"${selectedWord}" qidirish`}
+            title={`"${selectedWord}" qidirish`}
           >
             <Search className="h-3.5 w-3.5" />
-            "{selectedWord}" — qidirish
           </button>
         </div>
       ) : (
         // Expanded: full lookup card
         <div className="w-72 rounded-2xl shadow-2xl border border-border/60 bg-card/95 backdrop-blur-xl p-4 space-y-3 text-left">
+          {vocabGloss && <VocabImage gloss={vocabGloss} />}
+
           <div className="flex items-baseline gap-2 flex-wrap">
             <h4 className="text-base font-semibold tracking-tight capitalize">{selectedWord}</h4>
-            {dict?.pronunciation && (
-              <span className="text-xs text-muted-foreground font-mono">{dict.pronunciation}</span>
+            {(dict?.pronunciation || vocabGloss?.ipa) && (
+              <span className="text-xs text-muted-foreground font-mono">
+                {dict?.pronunciation || vocabGloss?.ipa}
+              </span>
             )}
             <button
               onClick={() => speak(selectedWord)}
@@ -236,13 +338,15 @@ export function StorySelectionLookup({
               ) : !uz ? (
                 <p className="text-xs text-muted-foreground">Ma'lumot topilmadi</p>
               ) : null}
-              {dict?.example && (
+              {(dict?.example || vocabGloss?.example) && (
                 <div className="rounded-xl bg-muted/50 px-3 py-2">
-                  <p className="text-xs italic text-muted-foreground leading-relaxed">"{dict.example}"</p>
+                  <p className="text-xs italic text-muted-foreground leading-relaxed">
+                    "{dict?.example || vocabGloss?.example}"
+                  </p>
                 </div>
               )}
 
-              {!isAlreadySaved && (
+              {!isAlreadySaved ? (
                 <button
                   onClick={handleSave}
                   disabled={saving || saved}
@@ -261,8 +365,7 @@ export function StorySelectionLookup({
                     <><BookPlus className="h-3.5 w-3.5" /> Lug'atga qo'shish</>
                   )}
                 </button>
-              )}
-              {isAlreadySaved && (
+              ) : (
                 <div className="w-full h-8 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 bg-muted text-muted-foreground">
                   <Check className="h-3.5 w-3.5" /> Lug'atda mavjud
                 </div>
