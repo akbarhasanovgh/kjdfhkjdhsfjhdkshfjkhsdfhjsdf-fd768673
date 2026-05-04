@@ -141,6 +141,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [aiInput, setAiInput] = useState("");
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
+  const passageLookupRef = useRef<HTMLDivElement>(null);
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
