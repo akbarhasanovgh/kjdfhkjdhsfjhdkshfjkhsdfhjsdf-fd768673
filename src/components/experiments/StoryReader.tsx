@@ -132,6 +132,19 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
 
   const paragraphs = useMemo(() => story.body.split(/\n{2,}/), [story.body]);
 
+  // Count distinct underlined headwords actually appearing in the body.
+  const totalUnderlined = useMemo(() => {
+    const seen = new Set<string>();
+    for (const para of paragraphs) {
+      for (const tok of tokenize(para)) {
+        const lc = tok.toLowerCase().replace(/[.,;:!?"'()\[\]\u2014\u2013\u2026]/g, "");
+        const g = lemmaMap.get(lc);
+        if (g) seen.add(g.word);
+      }
+    }
+    return seen.size;
+  }, [paragraphs, lemmaMap]);
+
   return (
     <article
       ref={containerRef}
@@ -245,7 +258,7 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
           <p className="text-sm text-foreground/80">
             <span className="font-semibold text-foreground">{learned.size}</span>
             {" / "}
-            <span className="text-foreground">{(story.glosses ?? []).length}</span>
+            <span className="text-foreground">{totalUnderlined}</span>
             {" "}belgilandi
           </p>
         </div>
