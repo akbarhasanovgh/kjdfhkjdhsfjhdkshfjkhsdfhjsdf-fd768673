@@ -307,9 +307,7 @@ export default function BookReaderPage() {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-xs font-medium tabular-nums min-w-[80px] text-center">
-              {page} / {totalPages || "..."}
-            </span>
+            <PageJumper page={page} totalPages={totalPages} onJump={(p) => setPage(p)} />
             <Button
               variant="ghost"
               size="sm"
