@@ -282,15 +282,29 @@ export function StorySelectionLookup({
 
   if (!visible || !selectedWord) return null;
 
+  const arrowColor = expanded ? "border-card/95" : "border-foreground/95";
+
   return (
     <div
       ref={popupRef}
-      className="absolute z-50 -translate-x-1/2 -translate-y-full animate-in fade-in-0 zoom-in-95 duration-150"
+      className={cn(
+        "absolute z-50 -translate-x-1/2 animate-in fade-in-0 zoom-in-95 duration-150",
+        placement === "top" ? "-translate-y-full" : "translate-y-0"
+      )}
       style={{ left: position.x, top: position.y }}
       // Stop selection-clearing when interacting with the popup
       onMouseDown={(e) => e.stopPropagation()}
       onMouseUp={(e) => e.stopPropagation()}
     >
+      {/* Arrow above (when popup is below the selection) */}
+      {placement === "bottom" && (
+        <div
+          className={cn(
+            "w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-b-[6px] border-l-transparent border-r-transparent",
+            arrowColor.replace("border-", "border-b-")
+          )}
+        />
+      )}
       {!expanded ? (
         // Compact: Save (label) + Search (icon only)
         <div className="rounded-full shadow-xl backdrop-blur-2xl border bg-foreground/95 border-foreground/20 flex items-center p-1 gap-0.5">
