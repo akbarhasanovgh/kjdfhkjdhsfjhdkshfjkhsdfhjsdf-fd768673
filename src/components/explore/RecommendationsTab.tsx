@@ -1027,10 +1027,12 @@ function ReportListItem({
   report,
   onOpen,
   onDelete,
+  onReuse,
 }: {
   report: RecommendationReport;
   onOpen: () => void;
   onDelete: () => void;
+  onReuse?: () => void;
 }) {
   const date = new Date(report.created_at).toLocaleDateString("uz-UZ", {
     day: "numeric",
