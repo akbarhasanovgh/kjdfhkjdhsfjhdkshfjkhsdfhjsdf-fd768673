@@ -5,8 +5,11 @@
 
 import { memo, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useTrackStoryView, useUpdateStoryProgress, type AiStory, type StoryGloss } from "@/hooks/useAiStories";
+import { useStoryVocabMatches } from "@/hooks/useStoryVocabMatches";
+import { useUserVocabWords } from "@/hooks/useVocabulary";
 import { WordPopover } from "./WordPopover";
 import { StoryAudioPlayer } from "./StoryAudioPlayer";
+import { StorySelectionLookup } from "./StorySelectionLookup";
 import { Headphones } from "lucide-react";
 
 interface Props {
@@ -46,12 +49,39 @@ function tokenize(text: string): string[] {
 }
 
 export const StoryReader = memo(function StoryReader({ story }: Props) {
-  const lemmaMap = useMemo(() => buildLemmaMap(story.glosses ?? []), [story.glosses]);
+  // Pull the admin vocab pool that matches this story's exam (e.g. IELTS).
+  // Merged with the story's curated glosses so every "must-know" word is
+  // automatically underlined, with image + definition like SAT stories.
+  const { data: examVocab = [] } = useStoryVocabMatches(story.exam_type);
+  const { data: savedWords = [] } = useUserVocabWords();
+
+  const lemmaMap = useMemo(
+    () => buildLemmaMap([...(story.glosses ?? []), ...examVocab]),
+    [story.glosses, examVocab],
+  );
+
+  const savedWordSet = useMemo(
+    () => new Set(savedWords.map((w) => w.word.toLowerCase())),
+    [savedWords],
+  );
+
   const trackView = useTrackStoryView();
   const updateProgress = useUpdateStoryProgress();
   const containerRef = useRef<HTMLDivElement>(null);
   const [learned, setLearned] = useState<Set<string>>(new Set());
+  // Words the user actively looked up via selection during this session —
+  // they stay underlined (with a lighter accent) until reload.
+  const [sessionMarked, setSessionMarked] = useState<Set<string>>(new Set());
   const [scrollPct, setScrollPct] = useState(0);
+
+  const handleSessionMark = useCallback((w: string) => {
+    setSessionMarked((prev) => {
+      if (prev.has(w)) return prev;
+      const next = new Set(prev);
+      next.add(w);
+      return next;
+    });
+  }, []);
 
   // Fire view-count once when story renders
   useEffect(() => {
@@ -101,6 +131,19 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
   }, []);
 
   const paragraphs = useMemo(() => story.body.split(/\n{2,}/), [story.body]);
+
+  // Count distinct underlined headwords actually appearing in the body.
+  const totalUnderlined = useMemo(() => {
+    const seen = new Set<string>();
+    for (const para of paragraphs) {
+      for (const tok of tokenize(para)) {
+        const lc = tok.toLowerCase().replace(/[.,;:!?"'()\[\]\u2014\u2013\u2026]/g, "");
+        const g = lemmaMap.get(lc);
+        if (g) seen.add(g.word);
+      }
+    }
+    return seen.size;
+  }, [paragraphs, lemmaMap]);
 
   return (
     <article
@@ -152,7 +195,8 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
 
         <p className="text-sm text-muted-foreground">
           So'zlarning ostiga chiziq tortilgan — ustiga sichqoncha olib boring
-          (yoki bosing) va ta'rifni, talaffuzni, tarjimani ko'ring.
+          (yoki bosing) va ta'rifni, talaffuzni, tarjimani ko'ring. Boshqa istalgan
+          so'zni belgilang — qidirish va lug'atga qo'shish mumkin.
         </p>
       </header>
 
@@ -179,11 +223,31 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
                   />
                 );
               }
+              // Words the user looked up this session stay underlined (lighter accent).
+              if (lc && sessionMarked.has(lc)) {
+                return (
+                  <span
+                    key={`${pi}-${ti}`}
+                    className="underline decoration-dotted underline-offset-[5px] decoration-muted-foreground/50"
+                  >
+                    {tok}
+                  </span>
+                );
+              }
               return <span key={`${pi}-${ti}`}>{tok}</span>;
             })}
           </p>
         ))}
       </div>
+
+      {/* Selection-aware lookup popup (search → translate → save) */}
+      <StorySelectionLookup
+        containerRef={containerRef}
+        examType={story.exam_type}
+        sourceContext={story.title}
+        onSessionMark={handleSessionMark}
+        alreadySavedSet={savedWordSet}
+      />
 
       {/* Footer summary */}
       <footer className="mt-12 pt-8 border-t border-border/60">
@@ -194,7 +258,7 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
           <p className="text-sm text-foreground/80">
             <span className="font-semibold text-foreground">{learned.size}</span>
             {" / "}
-            <span className="text-foreground">{(story.glosses ?? []).length}</span>
+            <span className="text-foreground">{totalUnderlined}</span>
             {" "}belgilandi
           </p>
         </div>
