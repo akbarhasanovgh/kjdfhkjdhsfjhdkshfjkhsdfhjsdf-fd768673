@@ -47,34 +47,45 @@ export default function BookReaderPage() {
 
   // Eagerly read last page from localStorage so we don't flash page 1
   const lsKey = id ? `book-last-page:${id}` : null;
-  const initialPage = (() => {
-    if (!lsKey) return 1;
+  const readLsPage = (key: string | null) => {
+    if (!key) return 1;
     try {
-      const v = parseInt(localStorage.getItem(lsKey) || "", 10);
+      const v = parseInt(localStorage.getItem(key) || "", 10);
       return !isNaN(v) && v >= 1 ? v : 1;
     } catch { return 1; }
-  })();
+  };
 
-  const [page, setPage] = useState(initialPage);
+  const [page, setPage] = useState(() => readLsPage(lsKey));
   const [totalPages, setTotalPages] = useState(0);
   const [scale, setScale] = useState(1.2);
   const [pageLoading, setPageLoading] = useState(true);
   const [highlightMode, setHighlightMode] = useState(false);
   const [drawOpen, setDrawOpen] = useState(true);
+  const hydratedFromLsRef = useRef(false);
   const hydratedFromServerRef = useRef(false);
 
   // Highlights are kept in local state, debounced into Supabase
   const [highlights, setHighlights] = useState<BookHighlight[]>([]);
   const debouncedHighlights = useDebounce(highlights, 1500);
-  const debouncedPage = useDebounce(page, 1500);
+  const debouncedPage = useDebounce(page, 800);
 
-  // Init from server progress (overrides localStorage if newer)
+  // If id wasn't ready at first render, hydrate from localStorage once it is
+  useEffect(() => {
+    if (!lsKey || hydratedFromLsRef.current) return;
+    hydratedFromLsRef.current = true;
+    const lsPage = readLsPage(lsKey);
+    if (lsPage > 1) setPage(lsPage);
+  }, [lsKey]);
+
+  // Init from server progress (overrides localStorage if newer/larger)
   useEffect(() => {
     if (!progress || hydratedFromServerRef.current) return;
     hydratedFromServerRef.current = true;
-    if (progress.last_page && progress.last_page >= 1) {
-      setPage(progress.last_page);
-    }
+    const lsPage = readLsPage(lsKey);
+    const serverPage = progress.last_page && progress.last_page >= 1 ? progress.last_page : 1;
+    // Take the larger (most recent) of the two so we never go backwards
+    const target = Math.max(lsPage, serverPage);
+    if (target > 1) setPage(target);
     if (Array.isArray(progress.highlights)) setHighlights(progress.highlights);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress?.id]);
