@@ -433,3 +433,46 @@ export default function BookReaderPage() {
     </SidebarLayout>
   );
 }
+
+function PageJumper({ page, totalPages, onJump }: { page: number; totalPages: number; onJump: (p: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const [val, setVal] = useState(String(page));
+  useEffect(() => { setVal(String(page)); }, [page]);
+  const submit = () => {
+    const n = parseInt(val, 10);
+    if (!isNaN(n) && n >= 1 && n <= totalPages) {
+      onJump(n);
+      setOpen(false);
+    }
+  };
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          className="text-xs font-medium tabular-nums min-w-[80px] text-center px-2 py-1 rounded-md hover:bg-accent transition-colors"
+          title="Sahifaga o'tish"
+        >
+          {page} / {totalPages || "..."}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-56 p-3" align="center">
+        <div className="text-xs text-muted-foreground mb-2">Sahifaga o'tish (1–{totalPages})</div>
+        <form
+          onSubmit={(e) => { e.preventDefault(); submit(); }}
+          className="flex items-center gap-2"
+        >
+          <Input
+            type="number"
+            min={1}
+            max={totalPages}
+            value={val}
+            onChange={(e) => setVal(e.target.value)}
+            className="h-8 text-sm"
+            autoFocus
+          />
+          <Button type="submit" size="sm" className="h-8 rounded-full">O'tish</Button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
+}
