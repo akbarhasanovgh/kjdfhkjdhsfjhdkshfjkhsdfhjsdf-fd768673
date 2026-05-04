@@ -899,15 +899,29 @@ export default function RecommendationsTab() {
                 AI sizning to'liq profilingizni o'rganadi va sizga eng mos universitetlar, stipendiyalar,
                 musobaqalar va 12 oylik shaxsiy yo'l xaritasini topib beradi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
               </p>
-              <Button
-                size="lg"
-                onClick={() => setView("form")}
-                className="rounded-full bg-foreground text-background hover:bg-foreground/90"
-                disabled={generate.isPending}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Yangi shaxsiy plan yarating
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  size="lg"
+                  onClick={openFreshForm}
+                  className="rounded-full bg-foreground text-background hover:bg-foreground/90"
+                  disabled={generate.isPending}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Yangi shaxsiy plan yarating
+                </Button>
+                {latestCompleted && (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={() => openFormWithPrevious(latestCompleted)}
+                    className="rounded-full"
+                    disabled={generate.isPending}
+                  >
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Avvalgi javoblar bilan
+                  </Button>
+                )}
+              </div>
             </div>
           </motion.div>
 
