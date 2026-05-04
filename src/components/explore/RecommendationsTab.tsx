@@ -989,6 +989,9 @@ export default function RecommendationsTab() {
           </div>
           <IntakeForm
             isSubmitting={generate.isPending}
+            initialData={prefill?.data}
+            prefillSource={prefill?.sourceLabel ?? null}
+            onReset={prefill ? () => setPrefill(null) : undefined}
             onSubmit={(data) => {
               const intake: Record<string, unknown> = {};
               for (const [k, v] of Object.entries(data)) {
