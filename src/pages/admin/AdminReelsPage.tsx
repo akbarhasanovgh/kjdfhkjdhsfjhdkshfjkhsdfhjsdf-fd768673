@@ -3,7 +3,9 @@
 // natively by YouTube's player on the user side — no transcript pipeline.
 
 import { useState } from "react";
-import { Plus, Loader2, Trash2, Pencil, Eye, EyeOff, Wand2 } from "lucide-react";
+import { Plus, Loader2, Trash2, Pencil, Eye, EyeOff, Wand2, Shuffle } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
