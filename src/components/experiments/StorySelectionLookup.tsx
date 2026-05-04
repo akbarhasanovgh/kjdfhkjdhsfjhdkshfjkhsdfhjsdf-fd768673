@@ -133,20 +133,26 @@ export function StorySelectionLookup({
     if (!containerRef.current.contains(range.commonAncestorContainer)) return;
 
     const rect = range.getBoundingClientRect();
-    const containerRect = containerRef.current.getBoundingClientRect();
+    const container = containerRef.current;
+    const containerRect = container.getBoundingClientRect();
+    const scrollTop = (container as HTMLElement).scrollTop || 0;
+    const scrollLeft = (container as HTMLElement).scrollLeft || 0;
 
-    // Decide whether to show above or below the selection based on viewport space.
-    const spaceAbove = rect.top;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const nextPlacement: "top" | "bottom" = spaceAbove < 90 && spaceBelow > spaceAbove ? "bottom" : "top";
+    // Decide above vs below using the container's visible viewport
+    // (so popup never lands outside scroll area). Estimated popup height ~52px.
+    const POPUP_H = 60;
+    const spaceAbove = rect.top - containerRect.top;
+    const spaceBelow = containerRect.bottom - rect.bottom;
+    const nextPlacement: "top" | "bottom" =
+      spaceAbove >= POPUP_H ? "top" : spaceBelow > spaceAbove ? "bottom" : "top";
 
     setSelectedWord(text.toLowerCase());
     setPlacement(nextPlacement);
     setPosition({
-      x: rect.left + rect.width / 2 - containerRect.left,
+      x: rect.left + rect.width / 2 - containerRect.left + scrollLeft,
       y: nextPlacement === "top"
-        ? rect.top - containerRect.top - 8
-        : rect.bottom - containerRect.top + 8,
+        ? rect.top - containerRect.top + scrollTop - 8
+        : rect.bottom - containerRect.top + scrollTop + 8,
     });
     setVisible(true);
     setExpanded(false);
