@@ -7,8 +7,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   BookOpen,
-  Clock,
-  Sparkles,
   Search,
   ArrowRight,
   Headphones,
@@ -29,20 +27,7 @@ const EXAM_TABS: { value: ExamFilter; label: string }[] = [
   { value: "all", label: "Hammasi" },
   { value: "sat", label: "SAT" },
   { value: "ielts", label: "IELTS" },
-  { value: "general", label: "Umumiy" },
 ];
-
-const DIFFICULTY_LABEL: Record<AiStory["difficulty"], string> = {
-  easy: "Oson",
-  medium: "O'rtacha",
-  hard: "Qiyin",
-};
-
-const DIFFICULTY_TONE: Record<AiStory["difficulty"], string> = {
-  easy: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  medium: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  hard: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-};
 
 export default function StoriesPage() {
   const [exam, setExam] = useState<ExamFilter>("all");
@@ -90,10 +75,6 @@ export default function StoriesPage() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="mb-8 sm:mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            AI hikoyalar
-          </div>
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.04em] mb-2">
             Hikoyalar
           </h1>
@@ -202,8 +183,6 @@ export default function StoriesPage() {
 /* ----------------------------- Cards ----------------------------- */
 
 function StoryCard({ story }: { story: AiStory }) {
-  const minutes = Math.max(1, Math.round(story.reading_time_seconds / 60));
-
   return (
     <Link
       to={`/learning/vocabulary/story/${story.id}`}
@@ -229,20 +208,6 @@ function StoryCard({ story }: { story: AiStory }) {
             <BookOpen className="w-10 h-10 text-primary/60" />
           </div>
         )}
-        {/* Top badges */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-background/90 backdrop-blur-md text-foreground">
-            {story.exam_type}
-          </span>
-          <span
-            className={cn(
-              "px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md",
-              DIFFICULTY_TONE[story.difficulty],
-            )}
-          >
-            {DIFFICULTY_LABEL[story.difficulty]}
-          </span>
-        </div>
         {/* Audio indicator */}
         {story.audio_url && (
           <div
@@ -260,28 +225,16 @@ function StoryCard({ story }: { story: AiStory }) {
           {story.title}
         </h3>
         {story.vibe && (
-          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+          <p className="text-sm text-muted-foreground line-clamp-2">
             {story.vibe}
           </p>
         )}
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
-            {minutes} daq
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            {story.word_count} so'z
-          </span>
-        </div>
       </div>
     </Link>
   );
 }
 
 function FeaturedStoryCard({ story }: { story: AiStory }) {
-  const minutes = Math.max(1, Math.round(story.reading_time_seconds / 60));
-
   return (
     <Link
       to={`/learning/vocabulary/story/${story.id}`}
@@ -323,33 +276,14 @@ function FeaturedStoryCard({ story }: { story: AiStory }) {
               {story.vibe}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-2 mb-6">
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-foreground text-background">
-              {story.exam_type}
-            </span>
-            <span
-              className={cn(
-                "px-2.5 py-1 rounded-full text-[11px] font-semibold",
-                DIFFICULTY_TONE[story.difficulty],
-              )}
-            >
-              {DIFFICULTY_LABEL[story.difficulty]}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-              <Clock className="w-3 h-3" />
-              {minutes} daq
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-              <Sparkles className="w-3 h-3" />
-              {story.word_count} so'z
-            </span>
-            {story.audio_url && (
+          {story.audio_url && (
+            <div className="flex flex-wrap items-center gap-2 mb-6">
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">
                 <Headphones className="w-3 h-3" />
                 Audio
               </span>
-            )}
-          </div>
+            </div>
+          )}
           <Button
             className="rounded-full h-11 px-6 w-fit group/btn"
             size="lg"
