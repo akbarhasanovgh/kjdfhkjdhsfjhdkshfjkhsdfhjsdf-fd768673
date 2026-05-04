@@ -72,11 +72,21 @@ const EMPTY_INTAKE: IntakeData = {
 function IntakeForm({
   onSubmit,
   isSubmitting,
+  initialData,
+  onReset,
+  prefillSource,
 }: {
   onSubmit: (data: IntakeData) => void;
   isSubmitting: boolean;
+  initialData?: IntakeData;
+  onReset?: () => void;
+  prefillSource?: string | null;
 }) {
-  const [data, setData] = useState<IntakeData>(EMPTY_INTAKE);
+  const [data, setData] = useState<IntakeData>(initialData ?? EMPTY_INTAKE);
+  // Sync if parent swaps the prefill (e.g. user clicked "use previous answers" after mount)
+  useEffect(() => {
+    if (initialData) setData(initialData);
+  }, [initialData]);
   const required: (keyof IntakeData)[] = ["goal", "target_majors", "graduation_year"];
   const filledCount = Object.values(data).filter((v) => v.trim().length > 0).length;
   const totalFields = Object.keys(EMPTY_INTAKE).length;
