@@ -101,7 +101,27 @@ function IntakeForm({
         <div className="flex items-center justify-between mb-4">
           <div className="text-sm font-medium text-muted-foreground">Forma to'liqligi</div>
           <div className="text-sm font-semibold tabular-nums">{completion}%</div>
+      </div>
+
+      {prefillSource && onReset && (
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 backdrop-blur-sm p-4 flex items-start gap-3">
+          <RefreshCw className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium">Avvalgi javoblar yuklandi</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {prefillSource} tahlilidagi ma'lumotlar to'ldirildi. Kerakli joylarini o'zgartiring.
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onReset}
+            className="rounded-full text-xs h-8 shrink-0"
+          >
+            Tozalash
+          </Button>
         </div>
+      )}
         <Progress value={completion} className="h-1.5" />
         <p className="text-xs text-muted-foreground mt-3">
           Qancha ko'p ma'lumot bersangiz, tavsiyalar shuncha aniq bo'ladi. Maydonlarning ko'pi ixtiyoriy.
