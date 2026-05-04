@@ -22,7 +22,7 @@ import {
 } from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
 import { WordPopover } from "@/components/experiments/WordPopover";
-import { WordSavePopup } from "@/components/learning/WordSavePopup";
+import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import type { StoryGloss } from "@/hooks/useAiStories";
 
 type Kind = "reel" | "wiki";
