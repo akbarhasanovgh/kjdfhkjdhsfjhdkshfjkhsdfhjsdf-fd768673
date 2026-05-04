@@ -784,6 +784,7 @@ export default function RecommendationsTab() {
   const del = useDeleteRecommendation();
   const [activeReportId, setActiveReportId] = useState<string | null>(null);
   const [view, setView] = useState<"list" | "form" | "report">("list");
+  const [prefill, setPrefill] = useState<{ data: IntakeData; sourceLabel: string } | null>(null);
 
   const { data: activeReport } = useRecommendationReport(activeReportId);
 
@@ -803,6 +804,35 @@ export default function RecommendationsTab() {
     () => (reports ?? []).filter((r) => r.status !== "completed" && r.status !== "failed"),
     [reports]
   );
+
+  const intakeToFormData = (intake: Record<string, unknown> | null | undefined): IntakeData => {
+    const out = { ...EMPTY_INTAKE };
+    if (!intake) return out;
+    for (const key of Object.keys(EMPTY_INTAKE) as (keyof IntakeData)[]) {
+      const v = (intake as any)[key];
+      if (typeof v === "string") out[key] = v;
+      else if (typeof v === "number") out[key] = String(v);
+    }
+    return out;
+  };
+
+  const openFormWithPrevious = (report: RecommendationReport) => {
+    const formData = intakeToFormData(report.intake as Record<string, unknown>);
+    const label =
+      (report.intake as any)?.goal?.toString().slice(0, 40) ||
+      new Date(report.created_at).toLocaleDateString("uz-UZ", { day: "numeric", month: "short" });
+    setPrefill({ data: formData, sourceLabel: label });
+    setActiveReportId(null);
+    setView("form");
+  };
+
+  const openFreshForm = () => {
+    setPrefill(null);
+    setActiveReportId(null);
+    setView("form");
+  };
+
+  const latestCompleted = completedReports[0];
 
   return (
     <div className="px-4 sm:px-6 lg:px-10 max-w-6xl mx-auto pb-20">
