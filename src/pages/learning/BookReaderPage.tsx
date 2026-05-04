@@ -45,37 +45,58 @@ export default function BookReaderPage() {
   const textLayerRef = useRef<HTMLDivElement>(null);
   const pdfDocRef = useRef<any>(null);
 
-  const [page, setPage] = useState(1);
+  // Eagerly read last page from localStorage so we don't flash page 1
+  const lsKey = id ? `book-last-page:${id}` : null;
+  const initialPage = (() => {
+    if (!lsKey) return 1;
+    try {
+      const v = parseInt(localStorage.getItem(lsKey) || "", 10);
+      return !isNaN(v) && v >= 1 ? v : 1;
+    } catch { return 1; }
+  })();
+
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(0);
   const [scale, setScale] = useState(1.2);
   const [pageLoading, setPageLoading] = useState(true);
   const [highlightMode, setHighlightMode] = useState(false);
   const [drawOpen, setDrawOpen] = useState(true);
+  const hydratedFromServerRef = useRef(false);
 
   // Highlights are kept in local state, debounced into Supabase
   const [highlights, setHighlights] = useState<BookHighlight[]>([]);
   const debouncedHighlights = useDebounce(highlights, 1500);
   const debouncedPage = useDebounce(page, 1500);
 
-  // Init from saved progress
+  // Init from server progress (overrides localStorage if newer)
   useEffect(() => {
-    if (progress) {
-      if (progress.last_page && progress.last_page !== page) setPage(progress.last_page);
-      if (Array.isArray(progress.highlights)) setHighlights(progress.highlights);
+    if (!progress || hydratedFromServerRef.current) return;
+    hydratedFromServerRef.current = true;
+    if (progress.last_page && progress.last_page >= 1) {
+      setPage(progress.last_page);
     }
+    if (Array.isArray(progress.highlights)) setHighlights(progress.highlights);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress?.id]);
 
-  // Persist progress (debounced)
+  // Persist current page to localStorage immediately + Supabase (debounced)
   useEffect(() => {
-    if (!book?.id || !progress) return;
-    if (debouncedPage === progress.last_page) return;
+    if (lsKey) {
+      try { localStorage.setItem(lsKey, String(page)); } catch {}
+    }
+  }, [page, lsKey]);
+
+  useEffect(() => {
+    if (!book?.id) return;
+    if (debouncedPage < 1) return;
+    if (progress && debouncedPage === progress.last_page) return;
     saveProgress.mutate({ book_id: book.id, last_page: debouncedPage });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedPage, book?.id]);
 
   useEffect(() => {
     if (!book?.id) return;
+    if (!hydratedFromServerRef.current && debouncedHighlights.length === 0) return;
     saveProgress.mutate({ book_id: book.id, highlights: debouncedHighlights });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedHighlights, book?.id]);
