@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { useBook, useBookProgress, useSaveBookProgress, type BookHighlight } from "@/hooks/useBooks";
-import { BookSelectionPopup } from "@/components/learning/BookSelectionPopup";
+import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 import { useBoardStore } from "@/stores/boardStore";
 import { useSEO } from "@/hooks/useSEO";
@@ -368,13 +368,9 @@ export default function BookReaderPage() {
               />
             </div>
 
-            <BookSelectionPopup
+            <StorySelectionLookup
               containerRef={containerRef}
-              onAskBot={() => { /* AI bot removed from reader */ }}
-              onHighlight={(t) => {
-                addHighlight(t);
-                window.getSelection()?.removeAllRanges();
-              }}
+              examType="general"
               sourceContext={`${book.title} — ${page}-bet`}
             />
           </motion.div>
