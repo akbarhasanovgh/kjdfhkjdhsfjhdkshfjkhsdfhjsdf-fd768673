@@ -88,6 +88,7 @@ export function StorySelectionLookup({
   const popupRef = useRef<HTMLDivElement>(null);
   const [selectedWord, setSelectedWord] = useState("");
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [placement, setPlacement] = useState<"top" | "bottom">("top");
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
