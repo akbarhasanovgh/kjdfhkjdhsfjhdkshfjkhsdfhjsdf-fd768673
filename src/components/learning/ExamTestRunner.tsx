@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +18,7 @@ import {
   Brain,
 } from "lucide-react";
 import { SelectableTextSurface } from "./SelectableTextSurface";
+import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
@@ -48,6 +49,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
   const [testComplete, setTestComplete] = useState(false);
   const [startTime] = useState(Date.now());
   const [highlightMode, setHighlightMode] = useState(false);
+  const passageLookupRef = useRef<HTMLDivElement>(null);
   const [focusOpen, setFocusOpen] = useState(false);
   
   const { mutate: saveResult, isPending } = useSaveMockTestResult();
@@ -277,16 +279,26 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               <CardContent className="flex-1 relative">
                 <ScrollArea className="h-[300px] lg:h-[500px]">
                   <div className="relative pr-4">
-                    <SelectableTextSurface
-                      highlightEnabled={highlightMode}
-                      source="sat_test"
-                      sourceContext={passage.title}
-                      examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
-                      resetKey={passage.id}
-                      className="text-sm leading-relaxed whitespace-pre-wrap"
-                    >
-                      {passage.passage_text}
-                    </SelectableTextSurface>
+                    <div ref={passageLookupRef} className="relative">
+                      <SelectableTextSurface
+                        highlightEnabled={highlightMode}
+                        source="sat_test"
+                        sourceContext={passage.title}
+                        examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
+                        resetKey={passage.id}
+                        disableVocab
+                        className="text-sm leading-relaxed whitespace-pre-wrap"
+                      >
+                        {passage.passage_text}
+                      </SelectableTextSurface>
+                      {!highlightMode && (
+                        <StorySelectionLookup
+                          containerRef={passageLookupRef}
+                          examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
+                          sourceContext={passage.title}
+                        />
+                      )}
+                    </div>
                   </div>
                 </ScrollArea>
               </CardContent>

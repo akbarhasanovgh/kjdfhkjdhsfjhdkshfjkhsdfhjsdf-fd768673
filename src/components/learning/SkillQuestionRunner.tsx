@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
+import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { triggerSeasonalBurst } from "@/lib/seasonalBurst";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
@@ -140,6 +141,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [aiInput, setAiInput] = useState("");
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
+  const passageLookupRef = useRef<HTMLDivElement>(null);
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
@@ -818,20 +820,30 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
-                      <SelectableTextSurface
-                        highlightEnabled={highlightMode}
-                        source={isMath ? "sat_math_test" : "sat_test"}
-                        sourceContext={`${domain} — ${skill}`}
-                        examType="sat"
-                        resetKey={`${current.id}-${currentIndex}`}
-                        className="text-[15px] leading-[1.7] whitespace-pre-wrap pr-3 text-foreground/90"
-                      >
-                        <PassageWithUnderline
-                          passage={current.passage_text}
-                          question={current.question_text || ""}
-                          options={current.options || []}
-                        />
-                      </SelectableTextSurface>
+                      <div ref={passageLookupRef} className="relative">
+                        <SelectableTextSurface
+                          highlightEnabled={highlightMode}
+                          source={isMath ? "sat_math_test" : "sat_test"}
+                          sourceContext={`${domain} — ${skill}`}
+                          examType="sat"
+                          resetKey={`${current.id}-${currentIndex}`}
+                          disableVocab
+                          className="text-[15px] leading-[1.7] whitespace-pre-wrap pr-3 text-foreground/90"
+                        >
+                          <PassageWithUnderline
+                            passage={current.passage_text}
+                            question={current.question_text || ""}
+                            options={current.options || []}
+                          />
+                        </SelectableTextSurface>
+                        {!isMath && !highlightMode && (
+                          <StorySelectionLookup
+                            containerRef={passageLookupRef}
+                            examType="sat"
+                            sourceContext={`${domain} — ${skill}`}
+                          />
+                        )}
+                      </div>
                     </ScrollArea>
                   </div>
                 </div>

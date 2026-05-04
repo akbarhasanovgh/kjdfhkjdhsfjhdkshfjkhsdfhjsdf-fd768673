@@ -22,7 +22,7 @@ import {
 } from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
 import { WordPopover } from "@/components/experiments/WordPopover";
-import { WordSavePopup } from "@/components/learning/WordSavePopup";
+import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import type { StoryGloss } from "@/hooks/useAiStories";
 
 type Kind = "reel" | "wiki";
@@ -391,8 +391,12 @@ function WikiArticle({ item }: { item: DiscoverItem }) {
           );
         })}
 
-        {/* Free word-selection save (single word only — enforced by popup) */}
-        <WordSavePopup containerRef={bodyRef} source="discover" sourceContext={item.title} />
+        {/* Story-style: Save + Search lookup (translation, definition, example) */}
+        <StorySelectionLookup
+          containerRef={bodyRef}
+          examType="general"
+          sourceContext={item.title}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mt-8">
