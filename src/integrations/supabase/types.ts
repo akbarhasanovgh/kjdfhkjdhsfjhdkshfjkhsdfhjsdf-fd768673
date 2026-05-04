@@ -2774,6 +2774,54 @@ export type Database = {
         }
         Relationships: []
       }
+      recommendation_reports: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          intake: Json
+          model: string | null
+          report: Json | null
+          stage_log: Json | null
+          started_at: string
+          status: string
+          summary: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          intake?: Json
+          model?: string | null
+          report?: Json | null
+          stage_log?: Json | null
+          started_at?: string
+          status?: string
+          summary?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          intake?: Json
+          model?: string | null
+          report?: Json | null
+          stage_log?: Json | null
+          started_at?: string
+          status?: string
+          summary?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       reels: {
         Row: {
           captions: Json
