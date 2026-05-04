@@ -818,20 +818,30 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           dangerouslySetInnerHTML={{ __html: current.svg_content }}
                         />
                       )}
-                      <SelectableTextSurface
-                        highlightEnabled={highlightMode}
-                        source={isMath ? "sat_math_test" : "sat_test"}
-                        sourceContext={`${domain} — ${skill}`}
-                        examType="sat"
-                        resetKey={`${current.id}-${currentIndex}`}
-                        className="text-[15px] leading-[1.7] whitespace-pre-wrap pr-3 text-foreground/90"
-                      >
-                        <PassageWithUnderline
-                          passage={current.passage_text}
-                          question={current.question_text || ""}
-                          options={current.options || []}
-                        />
-                      </SelectableTextSurface>
+                      <div ref={passageLookupRef} className="relative">
+                        <SelectableTextSurface
+                          highlightEnabled={highlightMode}
+                          source={isMath ? "sat_math_test" : "sat_test"}
+                          sourceContext={`${domain} — ${skill}`}
+                          examType="sat"
+                          resetKey={`${current.id}-${currentIndex}`}
+                          disableVocab
+                          className="text-[15px] leading-[1.7] whitespace-pre-wrap pr-3 text-foreground/90"
+                        >
+                          <PassageWithUnderline
+                            passage={current.passage_text}
+                            question={current.question_text || ""}
+                            options={current.options || []}
+                          />
+                        </SelectableTextSurface>
+                        {!isMath && !highlightMode && (
+                          <StorySelectionLookup
+                            containerRef={passageLookupRef}
+                            examType="sat"
+                            sourceContext={`${domain} — ${skill}`}
+                          />
+                        )}
+                      </div>
                     </ScrollArea>
                   </div>
                 </div>
