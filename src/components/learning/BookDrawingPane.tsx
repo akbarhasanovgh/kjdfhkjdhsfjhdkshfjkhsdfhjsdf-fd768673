@@ -1,50 +1,148 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Pen, Eraser, Trash2, Undo2, Download } from "lucide-react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine } from "lucide-react";
+import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { RichTextEditor } from "./RichTextEditor";
 
-type Tool = "pen" | "eraser";
-type Stroke = { points: { x: number; y: number }[]; color: string; size: number; tool: Tool };
+type Tool = "pen" | "eraser" | "hand" | "select";
+type Mode = "whiteboard" | "notebook";
+type Stroke = {
+  id: string;
+  points: [number, number][];
+  pressures: number[];
+  color: string;
+  size: number;
+};
 
 const COLORS = ["#0a0a0a", "#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6"];
 
+const PEN_OPTIONS = {
+  thinning: 0.55,
+  smoothing: 0.5,
+  streamline: 0.5,
+  simulatePressure: true,
+  easing: (t: number) => t,
+  start: { cap: true, taper: 0 },
+  end: { cap: true, taper: 0 },
+};
+
+function getSvgPathFromStroke(stroke: number[][]): string {
+  if (!stroke.length) return "";
+  const d: string[] = [];
+  const [first, ...rest] = stroke;
+  d.push(`M ${first[0].toFixed(2)} ${first[1].toFixed(2)}`);
+  for (let i = 0; i < rest.length; i++) {
+    const [x0, y0] = stroke[i];
+    const [x1, y1] = rest[i];
+    d.push(`Q ${x0.toFixed(2)} ${y0.toFixed(2)} ${((x0 + x1) / 2).toFixed(2)} ${((y0 + y1) / 2).toFixed(2)}`);
+  }
+  d.push("Z");
+  return d.join(" ");
+}
+
+function strokePath(s: { points: [number, number][]; pressures: number[]; size: number }) {
+  const inputs = s.points.map((p, i) => [p[0], p[1], s.pressures[i] ?? 0.5]);
+  return getSvgPathFromStroke(getStroke(inputs, { ...PEN_OPTIONS, size: s.size * 2 }));
+}
+
 interface Props {
-  /** Stable storage key (e.g. book id + page) so notes persist per book */
   storageKey?: string;
   className?: string;
 }
 
-/**
- * Self-contained side-by-side drawing/notes canvas for the book reader.
- * Lightweight — does NOT depend on the doska/board store.
- * Persists strokes to localStorage so the user keeps their notes per book.
- */
 export function BookDrawingPane({ storageKey, className }: Props) {
+  const [mode, setMode] = useState<Mode>("whiteboard");
+
+  // Load mode preference + notebook content
+  const [notebook, setNotebook] = useState("");
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const m = localStorage.getItem(`book-pane-mode:${storageKey}`);
+      if (m === "notebook" || m === "whiteboard") setMode(m);
+      const n = localStorage.getItem(`book-notebook:${storageKey}`);
+      if (n) setNotebook(n);
+    } catch {}
+  }, [storageKey]);
+  useEffect(() => {
+    if (!storageKey) return;
+    try { localStorage.setItem(`book-pane-mode:${storageKey}`, mode); } catch {}
+  }, [mode, storageKey]);
+  useEffect(() => {
+    if (!storageKey) return;
+    try { localStorage.setItem(`book-notebook:${storageKey}`, notebook); } catch {}
+  }, [notebook, storageKey]);
+
+  return (
+    <div className={cn("flex flex-col h-full bg-background", className)}>
+      <div className="border-b border-border/60 bg-card/40 backdrop-blur-xl px-3 py-2 flex items-center gap-1.5">
+        <div className="flex items-center bg-muted/60 rounded-full p-0.5">
+          <button
+            onClick={() => setMode("whiteboard")}
+            className={cn(
+              "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all",
+              mode === "whiteboard" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <PencilLine className="h-3.5 w-3.5" /> Doska
+          </button>
+          <button
+            onClick={() => setMode("notebook")}
+            className={cn(
+              "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all",
+              mode === "notebook" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <NotebookPen className="h-3.5 w-3.5" /> Daftar
+          </button>
+        </div>
+      </div>
+
+      {mode === "whiteboard" ? (
+        <WhiteboardSurface storageKey={storageKey} />
+      ) : (
+        <div className="flex-1 min-h-0 overflow-auto">
+          <RichTextEditor
+            value={notebook}
+            onChange={setNotebook}
+            placeholder="Bu yerga yozing yoki kitobdan nusxa olib qo'ying..."
+            className="min-h-full"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────── */
+
+function WhiteboardSurface({ storageKey }: { storageKey?: string }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [size, setSize] = useState(3);
+
+  // History
   const strokesRef = useRef<Stroke[]>([]);
+  const redoRef = useRef<Stroke[][]>([]);
+  const [, force] = useState(0);
+  const rerender = () => force(x => x + 1);
+
+  // Pan/zoom (world transform)
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const zoomRef = useRef(zoom);
+  const panRef = useRef(pan);
+  useEffect(() => { zoomRef.current = zoom; }, [zoom]);
+  useEffect(() => { panRef.current = pan; }, [pan]);
+
   const drawingRef = useRef<Stroke | null>(null);
   const dprRef = useRef(1);
+  const panningRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
 
-  // Load persisted strokes
-  useEffect(() => {
-    if (!storageKey) return;
-    try {
-      const raw = localStorage.getItem(`book-draw:${storageKey}`);
-      if (raw) {
-        strokesRef.current = JSON.parse(raw);
-        requestAnimationFrame(redrawAll);
-      } else {
-        strokesRef.current = [];
-        requestAnimationFrame(redrawAll);
-      }
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey]);
-
+  // Persist
   const persist = useCallback(() => {
     if (!storageKey) return;
     try {
@@ -52,6 +150,34 @@ export function BookDrawingPane({ storageKey, className }: Props) {
     } catch {}
   }, [storageKey]);
 
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const raw = localStorage.getItem(`book-draw:${storageKey}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // Migration: old strokes had `tool`. Drop eraser strokes.
+        strokesRef.current = (parsed as any[])
+          .filter(s => s && s.tool !== "eraser")
+          .map((s: any, i: number) => ({
+            id: s.id || `s-${Date.now()}-${i}`,
+            points: Array.isArray(s.points) && Array.isArray(s.points[0])
+              ? s.points
+              : (s.points || []).map((p: any) => [p.x, p.y]),
+            pressures: s.pressures || (s.points || []).map(() => 0.5),
+            color: s.color || "#0a0a0a",
+            size: s.size || 3,
+          }));
+      } else {
+        strokesRef.current = [];
+      }
+      redoRef.current = [];
+      requestAnimationFrame(redrawAll);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
+  /* ────── render pipeline ────── */
   const redrawAll = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -62,37 +188,25 @@ export function BookDrawingPane({ storageKey, className }: Props) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(dpr, dpr);
-    for (const stroke of strokesRef.current) {
-      drawStroke(ctx, stroke);
-    }
+    ctx.translate(panRef.current.x, panRef.current.y);
+    ctx.scale(zoomRef.current, zoomRef.current);
+    for (const s of strokesRef.current) drawStrokeOn(ctx, s);
+    if (drawingRef.current) drawStrokeOn(ctx, drawingRef.current);
     ctx.restore();
   }, []);
 
-  const drawStroke = (ctx: CanvasRenderingContext2D, stroke: Stroke) => {
-    if (stroke.points.length < 1) return;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = stroke.size;
-    if (stroke.tool === "eraser") {
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.strokeStyle = "rgba(0,0,0,1)";
-    } else {
-      ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = stroke.color;
-    }
-    ctx.beginPath();
-    const [first, ...rest] = stroke.points;
-    ctx.moveTo(first.x, first.y);
-    for (const p of rest) ctx.lineTo(p.x, p.y);
-    ctx.stroke();
+  const drawStrokeOn = (ctx: CanvasRenderingContext2D, s: Stroke) => {
+    if (s.points.length < 1) return;
+    const path = new Path2D(strokePath(s));
+    ctx.fillStyle = s.color;
+    ctx.fill(path);
   };
 
-  // Resize handling
+  // Resize
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const canvas = canvasRef.current;
     if (!wrapper || !canvas) return;
-
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -103,71 +217,144 @@ export function BookDrawingPane({ storageKey, className }: Props) {
       canvas.style.height = `${rect.height}px`;
       redrawAll();
     };
-
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrapper);
     return () => ro.disconnect();
   }, [redrawAll]);
 
-  // Pointer drawing
+  // Re-render when pan/zoom change
+  useEffect(() => { redrawAll(); }, [pan, zoom, redrawAll]);
+
+  /* ────── input ────── */
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const getPos = (e: PointerEvent) => {
+    const screenToWorld = (clientX: number, clientY: number): [number, number] => {
       const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      const x = (clientX - rect.left - panRef.current.x) / zoomRef.current;
+      const y = (clientY - rect.top - panRef.current.y) / zoomRef.current;
+      return [x, y];
+    };
+
+    const distToSeg = (p: [number, number], a: [number, number], b: [number, number]) => {
+      const [px, py] = p; const [ax, ay] = a; const [bx, by] = b;
+      const dx = bx - ax, dy = by - ay;
+      const len2 = dx * dx + dy * dy || 1;
+      let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+      t = Math.max(0, Math.min(1, t));
+      const cx = ax + t * dx, cy = ay + t * dy;
+      return Math.hypot(px - cx, py - cy);
+    };
+
+    const eraseAt = (wx: number, wy: number) => {
+      const radius = (size * 4) / zoomRef.current;
+      const before = strokesRef.current.length;
+      strokesRef.current = strokesRef.current.filter(s => {
+        if (s.points.length === 1) {
+          return Math.hypot(s.points[0][0] - wx, s.points[0][1] - wy) > radius;
+        }
+        for (let i = 1; i < s.points.length; i++) {
+          if (distToSeg([wx, wy], s.points[i - 1], s.points[i]) <= radius) return false;
+        }
+        return true;
+      });
+      if (strokesRef.current.length !== before) {
+        redoRef.current = [];
+        redrawAll();
+      }
     };
 
     const onDown = (e: PointerEvent) => {
       e.preventDefault();
       (e.target as Element).setPointerCapture?.(e.pointerId);
-      const stroke: Stroke = {
-        points: [getPos(e)],
+
+      // Middle mouse OR space-hold OR hand tool → pan
+      if (tool === "hand" || e.button === 1) {
+        panningRef.current = { x: panRef.current.x, y: panRef.current.y, px: e.clientX, py: e.clientY };
+        return;
+      }
+
+      const [wx, wy] = screenToWorld(e.clientX, e.clientY);
+
+      if (tool === "eraser") {
+        eraseAt(wx, wy);
+        panningRef.current = { x: 0, y: 0, px: e.clientX, py: e.clientY }; // reuse flag for "active erasing"
+        (panningRef.current as any).erasing = true;
+        return;
+      }
+
+      if (tool === "select") return; // future
+
+      // pen
+      const pressure = e.pressure && e.pressure > 0 ? e.pressure : 0.5;
+      drawingRef.current = {
+        id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        points: [[wx, wy]],
+        pressures: [pressure],
         color,
-        size: tool === "eraser" ? size * 4 : size,
-        tool,
+        size,
       };
-      drawingRef.current = stroke;
     };
 
     const onMove = (e: PointerEvent) => {
+      // Pan
+      if (panningRef.current && (tool === "hand" || (e.buttons & 4))) {
+        const p = panningRef.current;
+        setPan({ x: p.x + (e.clientX - p.px), y: p.y + (e.clientY - p.py) });
+        return;
+      }
+      // Erase drag
+      if (panningRef.current && (panningRef.current as any).erasing && tool === "eraser") {
+        const [wx, wy] = screenToWorld(e.clientX, e.clientY);
+        eraseAt(wx, wy);
+        return;
+      }
+
       const stroke = drawingRef.current;
       if (!stroke) return;
-      stroke.points.push(getPos(e));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      // Incremental draw of the latest segment for performance
-      const dpr = dprRef.current;
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = stroke.size;
-      if (stroke.tool === "eraser") {
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.strokeStyle = "rgba(0,0,0,1)";
-      } else {
-        ctx.globalCompositeOperation = "source-over";
-        ctx.strokeStyle = stroke.color;
-      }
-      const pts = stroke.points;
-      const a = pts[pts.length - 2];
-      const b = pts[pts.length - 1];
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-      ctx.restore();
+      const [wx, wy] = screenToWorld(e.clientX, e.clientY);
+      stroke.points.push([wx, wy]);
+      stroke.pressures.push(e.pressure && e.pressure > 0 ? e.pressure : 0.5);
+      redrawAll();
     };
 
     const onUp = () => {
+      if (panningRef.current) {
+        if ((panningRef.current as any).erasing) persist();
+        panningRef.current = null;
+      }
       const stroke = drawingRef.current;
-      if (!stroke) return;
-      strokesRef.current.push(stroke);
-      drawingRef.current = null;
-      persist();
+      if (stroke) {
+        strokesRef.current.push(stroke);
+        redoRef.current = [];
+        drawingRef.current = null;
+        persist();
+        redrawAll();
+        rerender();
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) {
+        // pan with wheel
+        setPan(p => ({ x: p.x - e.deltaX, y: p.y - e.deltaY }));
+        e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      const nz = Math.max(0.25, Math.min(4, zoomRef.current * factor));
+      // zoom around cursor
+      const wx = (cx - panRef.current.x) / zoomRef.current;
+      const wy = (cy - panRef.current.y) / zoomRef.current;
+      const npan = { x: cx - wx * nz, y: cy - wy * nz };
+      setZoom(nz);
+      setPan(npan);
     };
 
     canvas.addEventListener("pointerdown", onDown);
@@ -175,27 +362,46 @@ export function BookDrawingPane({ storageKey, className }: Props) {
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
     canvas.addEventListener("pointerleave", onUp);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("pointerleave", onUp);
+      canvas.removeEventListener("wheel", onWheel as any);
     };
-  }, [tool, color, size, persist]);
+  }, [tool, color, size, persist, redrawAll]);
 
+  /* ────── actions ────── */
   const handleUndo = () => {
-    strokesRef.current.pop();
-    persist();
-    redrawAll();
+    const last = strokesRef.current.pop();
+    if (last) {
+      redoRef.current.push([last]);
+      persist(); redrawAll(); rerender();
+    }
+  };
+  const handleRedo = () => {
+    const batch = redoRef.current.pop();
+    if (batch) {
+      strokesRef.current.push(...batch);
+      persist(); redrawAll(); rerender();
+    }
   };
   const handleClear = () => {
     if (strokesRef.current.length === 0) return;
     if (!confirm("Barcha yozuvlarni tozalashni xohlaysizmi?")) return;
     strokesRef.current = [];
-    persist();
-    redrawAll();
+    redoRef.current = [];
+    persist(); redrawAll(); rerender();
   };
+  const handleCenter = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+  const handleZoomIn = () => setZoom(z => Math.min(4, +(z + 0.1).toFixed(2)));
+  const handleZoomOut = () => setZoom(z => Math.max(0.25, +(z - 0.1).toFixed(2)));
+
   const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -212,40 +418,51 @@ export function BookDrawingPane({ storageKey, className }: Props) {
     link.click();
   };
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.isContentEditable) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo(); else handleUndo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault(); handleRedo();
+      } else if (e.key === "v" && !e.ctrlKey && !e.metaKey) {
+        setTool("select");
+      } else if (e.key === "h" && !e.ctrlKey && !e.metaKey) {
+        setTool("hand");
+      } else if (e.key === "p" && !e.ctrlKey && !e.metaKey) {
+        setTool("pen");
+      } else if (e.key === "e" && !e.ctrlKey && !e.metaKey) {
+        setTool("eraser");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const cursor = useMemo(() => {
+    if (tool === "hand") return "grab";
+    if (tool === "eraser") return "cell";
+    if (tool === "select") return "default";
+    return "crosshair";
+  }, [tool]);
+
   return (
-    <div className={cn("flex flex-col h-full bg-background", className)}>
-      {/* Toolbar */}
+    <>
       <div className="border-b border-border/60 bg-card/40 backdrop-blur-xl px-3 py-2 flex items-center gap-1.5 flex-wrap">
-        <Button
-          variant={tool === "pen" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => setTool("pen")}
-          className="rounded-full h-8 px-3 gap-1.5"
-        >
-          <Pen className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline text-xs">Ruchka</span>
-        </Button>
-        <Button
-          variant={tool === "eraser" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => setTool("eraser")}
-          className="rounded-full h-8 px-3 gap-1.5"
-        >
-          <Eraser className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline text-xs">O'chirish</span>
-        </Button>
+        <ToolBtn active={tool === "select"} onClick={() => setTool("select")} title="Tanlash (V)"><MousePointer2 className="h-3.5 w-3.5" /></ToolBtn>
+        <ToolBtn active={tool === "hand"} onClick={() => setTool("hand")} title="Qo'l (H)"><Hand className="h-3.5 w-3.5" /></ToolBtn>
+        <ToolBtn active={tool === "pen"} onClick={() => setTool("pen")} title="Ruchka (P)"><Pen className="h-3.5 w-3.5" /></ToolBtn>
+        <ToolBtn active={tool === "eraser"} onClick={() => setTool("eraser")} title="O'chirish (E)"><Eraser className="h-3.5 w-3.5" /></ToolBtn>
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        {/* Color swatches */}
         <div className="flex items-center gap-1">
           {COLORS.map((c) => (
             <button
               key={c}
-              onClick={() => {
-                setColor(c);
-                setTool("pen");
-              }}
+              onClick={() => { setColor(c); setTool("pen"); }}
               className={cn(
                 "h-5 w-5 rounded-full ring-2 transition-all",
                 color === c && tool === "pen" ? "ring-foreground scale-110" : "ring-transparent hover:scale-105",
@@ -258,7 +475,6 @@ export function BookDrawingPane({ storageKey, className }: Props) {
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        {/* Size */}
         <input
           type="range"
           min={1}
@@ -270,8 +486,11 @@ export function BookDrawingPane({ storageKey, className }: Props) {
         />
 
         <div className="ml-auto flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={handleUndo} className="rounded-full h-8 w-8 p-0" title="Orqaga">
+          <Button variant="ghost" size="sm" onClick={handleUndo} className="rounded-full h-8 w-8 p-0" title="Orqaga (Ctrl+Z)">
             <Undo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button variant="ghost" size="sm" onClick={handleRedo} className="rounded-full h-8 w-8 p-0" title="Oldinga (Ctrl+Y)">
+            <Redo2 className="h-3.5 w-3.5" />
           </Button>
           <Button variant="ghost" size="sm" onClick={handleDownload} className="rounded-full h-8 w-8 p-0" title="Yuklab olish">
             <Download className="h-3.5 w-3.5" />
@@ -282,16 +501,43 @@ export function BookDrawingPane({ storageKey, className }: Props) {
         </div>
       </div>
 
-      {/* Drawing surface */}
-      <div ref={wrapperRef} className="flex-1 min-h-0 relative bg-[radial-gradient(circle,_hsl(var(--border))_1px,_transparent_1px)] [background-size:18px_18px]">
+      <div ref={wrapperRef} className="flex-1 min-h-0 relative bg-[radial-gradient(circle,_hsl(var(--border))_1px,_transparent_1px)] [background-size:18px_18px] overflow-hidden">
         <canvas
           ref={canvasRef}
-          className={cn(
-            "absolute inset-0 touch-none",
-            tool === "eraser" ? "cursor-cell" : "cursor-crosshair",
-          )}
+          className="absolute inset-0 touch-none"
+          style={{ cursor }}
         />
+        {/* Zoom / center mini-controls */}
+        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-0 bg-background/95 backdrop-blur-xl border border-border shadow-lg rounded-xl p-1">
+          <Button variant="ghost" size="sm" onClick={handleZoomOut} className="h-7 w-7 p-0 rounded-lg" title="Kichiklashtirish">
+            <Minus className="h-3.5 w-3.5" />
+          </Button>
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums w-10 text-center select-none">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button variant="ghost" size="sm" onClick={handleZoomIn} className="h-7 w-7 p-0 rounded-lg" title="Kattalashtirish">
+            <Plus className="h-3.5 w-3.5" />
+          </Button>
+          <div className="w-px h-4 bg-border mx-0.5" />
+          <Button variant="ghost" size="sm" onClick={handleCenter} className="h-7 w-7 p-0 rounded-lg" title="Markazga">
+            <Locate className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       </div>
-    </div>
+    </>
+  );
+}
+
+function ToolBtn({ active, onClick, title, children }: { active: boolean; onClick: () => void; title: string; children: React.ReactNode }) {
+  return (
+    <Button
+      variant={active ? "default" : "ghost"}
+      size="sm"
+      onClick={onClick}
+      className="rounded-full h-8 w-8 p-0"
+      title={title}
+    >
+      {children}
+    </Button>
   );
 }
