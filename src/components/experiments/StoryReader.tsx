@@ -5,8 +5,11 @@
 
 import { memo, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useTrackStoryView, useUpdateStoryProgress, type AiStory, type StoryGloss } from "@/hooks/useAiStories";
+import { useStoryVocabMatches } from "@/hooks/useStoryVocabMatches";
+import { useUserVocabWords } from "@/hooks/useVocabulary";
 import { WordPopover } from "./WordPopover";
 import { StoryAudioPlayer } from "./StoryAudioPlayer";
+import { StorySelectionLookup } from "./StorySelectionLookup";
 import { Headphones } from "lucide-react";
 
 interface Props {
@@ -46,12 +49,39 @@ function tokenize(text: string): string[] {
 }
 
 export const StoryReader = memo(function StoryReader({ story }: Props) {
-  const lemmaMap = useMemo(() => buildLemmaMap(story.glosses ?? []), [story.glosses]);
+  // Pull the admin vocab pool that matches this story's exam (e.g. IELTS).
+  // Merged with the story's curated glosses so every "must-know" word is
+  // automatically underlined, with image + definition like SAT stories.
+  const { data: examVocab = [] } = useStoryVocabMatches(story.exam_type);
+  const { data: savedWords = [] } = useUserVocabWords();
+
+  const lemmaMap = useMemo(
+    () => buildLemmaMap([...(story.glosses ?? []), ...examVocab]),
+    [story.glosses, examVocab],
+  );
+
+  const savedWordSet = useMemo(
+    () => new Set(savedWords.map((w) => w.word.toLowerCase())),
+    [savedWords],
+  );
+
   const trackView = useTrackStoryView();
   const updateProgress = useUpdateStoryProgress();
   const containerRef = useRef<HTMLDivElement>(null);
   const [learned, setLearned] = useState<Set<string>>(new Set());
+  // Words the user actively looked up via selection during this session —
+  // they stay underlined (with a lighter accent) until reload.
+  const [sessionMarked, setSessionMarked] = useState<Set<string>>(new Set());
   const [scrollPct, setScrollPct] = useState(0);
+
+  const handleSessionMark = useCallback((w: string) => {
+    setSessionMarked((prev) => {
+      if (prev.has(w)) return prev;
+      const next = new Set(prev);
+      next.add(w);
+      return next;
+    });
+  }, []);
 
   // Fire view-count once when story renders
   useEffect(() => {
