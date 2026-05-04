@@ -16,7 +16,7 @@
 //     plus the shared `dictionary_cache` table in Supabase, so the same
 //     word never hits the public APIs twice across users.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Search, Loader2, BookPlus, Check, Volume2, X, ImageIcon } from "lucide-react";
 
 import { useSaveVocabWord, lookupWord, translateToUzbek, type DictLookupResult } from "@/hooks/useVocabulary";
