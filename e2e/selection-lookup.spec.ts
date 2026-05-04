@@ -30,7 +30,7 @@ async function selectWord(page: Page, wordIndex: number) {
 }
 
 async function getPopupRect(page: Page) {
-  return page.locator('[role], div').filter({ hasText: "Lug'atga saqlash" }).first().boundingBox();
+  return page.locator('[data-testid="selection-lookup-popup"]').boundingBox();
 }
 
 async function getContainerRect(page: Page) {
