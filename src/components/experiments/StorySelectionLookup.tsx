@@ -360,6 +360,7 @@ export function StorySelectionLookup({
   return (
     <div
       ref={popupRef}
+      data-testid="selection-lookup-popup"
       className={cn(
         "absolute z-50 -translate-x-1/2 animate-in fade-in-0 zoom-in-95 duration-150",
         placement === "top" ? "-translate-y-full" : "translate-y-0"
