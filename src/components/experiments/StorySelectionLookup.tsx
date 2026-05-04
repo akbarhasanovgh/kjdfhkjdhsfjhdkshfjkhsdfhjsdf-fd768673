@@ -199,6 +199,24 @@ export function StorySelectionLookup({
         nextY = prevPos.y - 24;
       }
 
+      // Vertical clamp — last-resort guarantee that the popup stays inside
+      // the container, even when neither side has enough room (small
+      // viewport, very tall expanded card). `nextY` is the anchor; the
+      // popup occupies [nextY-popupH, nextY] when placement=top, and
+      // [nextY, nextY+popupH] when placement=bottom (in container coords).
+      const containerH = containerRect.height;
+      const minTop = scrollTop + pad;
+      const maxBottom = scrollTop + containerH - pad;
+      if (nextPlacement === "top") {
+        // popup bottom = nextY; top = nextY - popupH
+        if (nextY - popupH < minTop) nextY = minTop + popupH;
+        if (nextY > maxBottom) nextY = maxBottom;
+      } else {
+        // popup top = nextY; bottom = nextY + popupH
+        if (nextY + popupH > maxBottom) nextY = maxBottom - popupH;
+        if (nextY < minTop) nextY = minTop;
+      }
+
       if (nextPlacement !== placement) setPlacement(nextPlacement);
 
       if (Math.abs(nextX - prevPos.x) > 0.5 || Math.abs(nextY - prevPos.y) > 0.5) {
