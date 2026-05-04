@@ -6,8 +6,9 @@
 import { memo, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useTrackStoryView, useUpdateStoryProgress, type AiStory, type StoryGloss } from "@/hooks/useAiStories";
 import { WordPopover } from "./WordPopover";
+import { StoryAudioPlayer } from "./StoryAudioPlayer";
 import { Badge } from "@/components/ui/badge";
-import { Clock, BookOpen, Sparkles } from "lucide-react";
+import { Clock, BookOpen, Sparkles, Headphones } from "lucide-react";
 
 interface Props {
   story: AiStory;
@@ -164,11 +165,19 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
             <Sparkles className="h-3 w-3" />
             {(story.glosses ?? []).length} ta yangi so'z
           </span>
+          {story.audio_url && (
+            <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
+              <Headphones className="h-3 w-3" />
+              Audio mavjud
+            </span>
+          )}
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.05]">
           {story.title}
         </h1>
+
+        {story.audio_url && <StoryAudioPlayer src={story.audio_url} />}
 
         <p className="text-sm text-muted-foreground">
           So'zlarning ostiga chiziq tortilgan — ustiga sichqoncha olib boring

@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AiStory, StoryGloss } from "@/hooks/useAiStories";
 import { StoryImporter } from "@/components/admin/StoryImporter";
+import { StoryAudioUploader } from "@/components/admin/StoryAudioUploader";
 
 interface Draft {
   title: string;
@@ -558,6 +559,7 @@ export default function AdminStoriesPage() {
                     {s.word_count} so'z · {(s.glosses ?? []).length} ta gloss · {s.view_count} ko'rish
                   </p>
                 </div>
+                <StoryAudioUploader storyId={s.id} audioUrl={s.audio_url ?? null} />
                 <Button type="button" size="sm" variant="ghost" onClick={() => togglePublish(s)}>
                   {s.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>

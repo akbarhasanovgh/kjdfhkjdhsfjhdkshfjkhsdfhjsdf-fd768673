@@ -11,7 +11,7 @@ import {
   Sparkles,
   Search,
   ArrowRight,
-  
+  Headphones,
   Flame,
 } from "lucide-react";
 
@@ -243,6 +243,15 @@ function StoryCard({ story }: { story: AiStory }) {
             {DIFFICULTY_LABEL[story.difficulty]}
           </span>
         </div>
+        {/* Audio indicator */}
+        {story.audio_url && (
+          <div
+            className="absolute top-3 right-3 h-8 w-8 rounded-full bg-foreground/85 backdrop-blur-md text-background flex items-center justify-center shadow-md"
+            title="Audio versiyasi mavjud"
+          >
+            <Headphones className="w-4 h-4" />
+          </div>
+        )}
       </div>
 
       {/* Body */}
@@ -334,6 +343,12 @@ function FeaturedStoryCard({ story }: { story: AiStory }) {
               <Sparkles className="w-3 h-3" />
               {story.word_count} so'z
             </span>
+            {story.audio_url && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">
+                <Headphones className="w-3 h-3" />
+                Audio
+              </span>
+            )}
           </div>
           <Button
             className="rounded-full h-11 px-6 w-fit group/btn"
