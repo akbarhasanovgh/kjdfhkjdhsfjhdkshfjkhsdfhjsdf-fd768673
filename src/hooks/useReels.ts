@@ -3,6 +3,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllPages } from "@/lib/supabaseQuery";
 
 export interface Reel {
   id: string;
@@ -24,14 +25,15 @@ export function useReels() {
   return useQuery({
     queryKey: ["reels", "published"],
     queryFn: async (): Promise<Reel[]> => {
-      const { data, error } = await supabase
-        .from("reels")
-        .select("*")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false })
-        .limit(60);
-      if (error) throw error;
-      return (data ?? []) as unknown as Reel[];
+      const all = await fetchAllPages<Reel>((from, to) =>
+        supabase
+          .from("reels")
+          .select("*")
+          .eq("is_published", true)
+          .order("created_at", { ascending: false })
+          .range(from, to) as unknown as PromiseLike<{ data: Reel[] | null; error: unknown }>
+      );
+      return all;
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -41,12 +43,14 @@ export function useAdminReels() {
   return useQuery({
     queryKey: ["reels", "admin"],
     queryFn: async (): Promise<Reel[]> => {
-      const { data, error } = await supabase
-        .from("reels")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as unknown as Reel[];
+      const all = await fetchAllPages<Reel>((from, to) =>
+        supabase
+          .from("reels")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, to) as unknown as PromiseLike<{ data: Reel[] | null; error: unknown }>
+      );
+      return all;
     },
   });
 }
