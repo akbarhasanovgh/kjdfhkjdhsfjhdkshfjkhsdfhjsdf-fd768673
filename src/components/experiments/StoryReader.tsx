@@ -182,7 +182,8 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
 
         <p className="text-sm text-muted-foreground">
           So'zlarning ostiga chiziq tortilgan — ustiga sichqoncha olib boring
-          (yoki bosing) va ta'rifni, talaffuzni, tarjimani ko'ring.
+          (yoki bosing) va ta'rifni, talaffuzni, tarjimani ko'ring. Boshqa istalgan
+          so'zni belgilang — qidirish va lug'atga qo'shish mumkin.
         </p>
       </header>
 
@@ -209,11 +210,31 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
                   />
                 );
               }
+              // Words the user looked up this session stay underlined (lighter accent).
+              if (lc && sessionMarked.has(lc)) {
+                return (
+                  <span
+                    key={`${pi}-${ti}`}
+                    className="underline decoration-dotted underline-offset-[5px] decoration-muted-foreground/50"
+                  >
+                    {tok}
+                  </span>
+                );
+              }
               return <span key={`${pi}-${ti}`}>{tok}</span>;
             })}
           </p>
         ))}
       </div>
+
+      {/* Selection-aware lookup popup (search → translate → save) */}
+      <StorySelectionLookup
+        containerRef={containerRef}
+        examType={story.exam_type}
+        sourceContext={story.title}
+        onSessionMark={handleSessionMark}
+        alreadySavedSet={savedWordSet}
+      />
 
       {/* Footer summary */}
       <footer className="mt-12 pt-8 border-t border-border/60">
