@@ -413,8 +413,15 @@ export function StorySelectionLookup({
           )}
         </div>
       )}
-      {/* Arrow */}
-      <div className="w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-card/95" />
+      {/* Arrow below (when popup is above the selection) */}
+      {placement === "top" && (
+        <div
+          className={cn(
+            "w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent",
+            arrowColor.replace("border-", "border-t-")
+          )}
+        />
+      )}
     </div>
   );
 }
