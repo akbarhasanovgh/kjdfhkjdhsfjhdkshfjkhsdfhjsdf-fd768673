@@ -99,6 +99,9 @@ const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 // Pricing page
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 
+// Test harness (e2e only) — no auth, no network
+const SelectionLookupHarness = lazy(() => import("./pages/__test/SelectionLookupHarness"));
+
 // Settings
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
@@ -295,6 +298,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/podcasts" element={<AdminRoute><SuspenseWrapper><AdminPodcastsPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/cinema" element={<AdminRoute><SuspenseWrapper><AdminCinemaPage /></SuspenseWrapper></AdminRoute>} />
 
+      <Route path="/__test/selection-lookup" element={<SuspenseWrapper><SelectionLookupHarness /></SuspenseWrapper>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

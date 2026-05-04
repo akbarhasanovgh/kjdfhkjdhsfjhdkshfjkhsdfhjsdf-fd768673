@@ -161,56 +161,106 @@ export function StorySelectionLookup({
     setUz("");
   }, [containerRef]);
 
-  // Clamp popup horizontally + re-flip vertically using the ACTUAL rendered
-  // popup size. Critical when the compact pill expands into the full card —
-  // a popup that fit above the selection in compact mode (~60px tall) may
-  // overflow the container once expanded (~300px tall).
-  useLayoutEffect(() => {
-    if (!visible || !popupRef.current || !containerRef.current) return;
-    const popupRect = popupRef.current.getBoundingClientRect();
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const container = containerRef.current as HTMLElement;
-    const scrollTop = container.scrollTop || 0;
-    const pad = 8;
 
-    // Horizontal clamp
-    const halfW = popupRect.width / 2;
-    const minX = halfW + pad;
-    const maxX = containerRect.width - halfW - pad;
-    let nextX = position.x;
-    if (maxX >= minX) {
-      nextX = Math.min(Math.max(position.x, minX), maxX);
-    }
+  // Re-clamp + flip the popup using its ACTUAL rendered size. Called on
+  // every layout-affecting change: expand/collapse, font load, viewport
+  // resize, container resize, popup content reflow.
+  const reposition = useCallback(() => {
+    if (!popupRef.current || !containerRef.current) return;
+    setPosition((prevPos) => {
+      const popupRect = popupRef.current!.getBoundingClientRect();
+      const containerRect = containerRef.current!.getBoundingClientRect();
+      const container = containerRef.current as HTMLElement;
+      const scrollTop = container.scrollTop || 0;
+      const pad = 8;
 
-    // Vertical re-flip based on actual height
-    const popupH = popupRect.height;
-    const anchorTopInContainer = position.y - scrollTop; // current y is top-anchor
-    const anchorBottomInContainer = position.y - scrollTop;
-    const spaceAbove = placement === "top"
-      ? anchorTopInContainer
-      : anchorTopInContainer - 16; // approx
-    const spaceBelow = containerRect.height - (placement === "bottom" ? anchorBottomInContainer : anchorBottomInContainer);
+      // Horizontal clamp
+      const halfW = popupRect.width / 2;
+      const minX = halfW + pad;
+      const maxX = containerRect.width - halfW - pad;
+      let nextX = prevPos.x;
+      if (maxX >= minX) {
+        nextX = Math.min(Math.max(prevPos.x, minX), maxX);
+      }
 
-    let nextPlacement = placement;
-    let nextY = position.y;
-    if (placement === "top" && spaceAbove < popupH + pad && spaceBelow > spaceAbove) {
-      nextPlacement = "bottom";
-      // anchor was at selection top - 8; flip to selection bottom + 8 (~ +24 offset)
-      nextY = position.y + 24;
-    } else if (placement === "bottom" && spaceBelow < popupH + pad && spaceAbove > spaceBelow) {
-      nextPlacement = "top";
-      nextY = position.y - 24;
-    }
+      // Vertical re-flip based on actual height
+      const popupH = popupRect.height;
+      const anchorInContainer = prevPos.y - scrollTop;
+      const spaceAbove = placement === "top" ? anchorInContainer : anchorInContainer - 16;
+      const spaceBelow = containerRect.height - anchorInContainer;
 
-    if (
-      Math.abs(nextX - position.x) > 0.5 ||
-      nextPlacement !== placement ||
-      Math.abs(nextY - position.y) > 0.5
-    ) {
+      let nextPlacement = placement;
+      let nextY = prevPos.y;
+      if (placement === "top" && spaceAbove < popupH + pad && spaceBelow > spaceAbove) {
+        nextPlacement = "bottom";
+        nextY = prevPos.y + 24;
+      } else if (placement === "bottom" && spaceBelow < popupH + pad && spaceAbove > spaceBelow) {
+        nextPlacement = "top";
+        nextY = prevPos.y - 24;
+      }
+
+      // Vertical clamp — last-resort guarantee that the popup stays inside
+      // the container, even when neither side has enough room (small
+      // viewport, very tall expanded card). `nextY` is the anchor; the
+      // popup occupies [nextY-popupH, nextY] when placement=top, and
+      // [nextY, nextY+popupH] when placement=bottom (in container coords).
+      const containerH = containerRect.height;
+      const minTop = scrollTop + pad;
+      const maxBottom = scrollTop + containerH - pad;
+      if (nextPlacement === "top") {
+        // popup bottom = nextY; top = nextY - popupH
+        if (nextY - popupH < minTop) nextY = minTop + popupH;
+        if (nextY > maxBottom) nextY = maxBottom;
+      } else {
+        // popup top = nextY; bottom = nextY + popupH
+        if (nextY + popupH > maxBottom) nextY = maxBottom - popupH;
+        if (nextY < minTop) nextY = minTop;
+      }
+
       if (nextPlacement !== placement) setPlacement(nextPlacement);
-      setPosition({ x: nextX, y: nextY });
+
+      if (Math.abs(nextX - prevPos.x) > 0.5 || Math.abs(nextY - prevPos.y) > 0.5) {
+        return { x: nextX, y: nextY };
+      }
+      return prevPos;
+    });
+  }, [containerRef, placement]);
+
+  useLayoutEffect(() => {
+    if (!visible) return;
+    reposition();
+  }, [visible, expanded, reposition]);
+
+  // ResizeObserver: re-run reposition when the popup itself changes size
+  // (font loading, image load, content swap) OR when the container resizes
+  // (window resize, sidebar collapse, orientation change).
+  useEffect(() => {
+    if (!visible || typeof ResizeObserver === "undefined") return;
+    const popupEl = popupRef.current;
+    const containerEl = containerRef.current;
+    if (!popupEl || !containerEl) return;
+
+    const ro = new ResizeObserver(() => reposition());
+    ro.observe(popupEl);
+    ro.observe(containerEl);
+
+    const onWinResize = () => reposition();
+    window.addEventListener("resize", onWinResize);
+
+    // Re-run after fonts finish loading (Inter, etc. shift popup height).
+    let fontsCleanup: (() => void) | null = null;
+    const fonts = (document as any).fonts;
+    if (fonts?.ready) {
+      fonts.ready.then(() => reposition()).catch(() => {});
     }
-  }, [visible, expanded, position.x, position.y, placement, containerRef]);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", onWinResize);
+      fontsCleanup?.();
+    };
+  }, [visible, containerRef, reposition]);
+
 
   const handleDocumentMouseDown = useCallback((e: MouseEvent) => {
     if (isInsidePopup(e.target)) return;
@@ -328,6 +378,7 @@ export function StorySelectionLookup({
   return (
     <div
       ref={popupRef}
+      data-testid="selection-lookup-popup"
       className={cn(
         "absolute z-50 -translate-x-1/2 animate-in fade-in-0 zoom-in-95 duration-150",
         placement === "top" ? "-translate-y-full" : "translate-y-0"
