@@ -28,6 +28,7 @@ export interface AiStory {
   body: string;
   glosses: StoryGloss[];
   meme_gif_url: string | null;
+  audio_url: string | null;
   word_count: number;
   reading_time_seconds: number;
   is_published: boolean;
