@@ -135,10 +135,18 @@ export function StorySelectionLookup({
     const rect = range.getBoundingClientRect();
     const containerRect = containerRef.current.getBoundingClientRect();
 
+    // Decide whether to show above or below the selection based on viewport space.
+    const spaceAbove = rect.top;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const nextPlacement: "top" | "bottom" = spaceAbove < 90 && spaceBelow > spaceAbove ? "bottom" : "top";
+
     setSelectedWord(text.toLowerCase());
+    setPlacement(nextPlacement);
     setPosition({
       x: rect.left + rect.width / 2 - containerRect.left,
-      y: rect.top - containerRect.top - 8,
+      y: nextPlacement === "top"
+        ? rect.top - containerRect.top - 8
+        : rect.bottom - containerRect.top + 8,
     });
     setVisible(true);
     setExpanded(false);
