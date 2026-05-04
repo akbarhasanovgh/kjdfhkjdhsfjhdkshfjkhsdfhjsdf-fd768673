@@ -99,6 +99,9 @@ const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 // Pricing page
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 
+// Test harness (e2e only) — no auth, no network
+const SelectionLookupHarness = lazy(() => import("./pages/__test/SelectionLookupHarness"));
+
 // Settings
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
