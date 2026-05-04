@@ -279,16 +279,26 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
               <CardContent className="flex-1 relative">
                 <ScrollArea className="h-[300px] lg:h-[500px]">
                   <div className="relative pr-4">
-                    <SelectableTextSurface
-                      highlightEnabled={highlightMode}
-                      source="sat_test"
-                      sourceContext={passage.title}
-                      examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
-                      resetKey={passage.id}
-                      className="text-sm leading-relaxed whitespace-pre-wrap"
-                    >
-                      {passage.passage_text}
-                    </SelectableTextSurface>
+                    <div ref={passageLookupRef} className="relative">
+                      <SelectableTextSurface
+                        highlightEnabled={highlightMode}
+                        source="sat_test"
+                        sourceContext={passage.title}
+                        examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
+                        resetKey={passage.id}
+                        disableVocab
+                        className="text-sm leading-relaxed whitespace-pre-wrap"
+                      >
+                        {passage.passage_text}
+                      </SelectableTextSurface>
+                      {!highlightMode && (
+                        <StorySelectionLookup
+                          containerRef={passageLookupRef}
+                          examType={passage.exam_type.includes("ielts") ? "ielts" : "sat"}
+                          sourceContext={passage.title}
+                        />
+                      )}
+                    </div>
                   </div>
                 </ScrollArea>
               </CardContent>
