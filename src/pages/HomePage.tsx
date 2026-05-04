@@ -34,7 +34,7 @@ import { useHabits, useHabitLogs, useToggleHabitLog, useCreateHabit } from "@/ho
 import { useProductivityLimits } from "@/hooks/useProductivityLimits";
 import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
-import { DailyQuoteCard } from "@/components/home/DailyQuoteCard";
+
 import { HomeStatsSummary } from "@/components/stats/HomeStatsSummary";
 import { cn } from "@/lib/utils";
 import {
@@ -980,11 +980,6 @@ export default function HomePage() {
               Bugun maqsadingiz tomon yana bir qadam tashlaymiz.
             </p>
           </header>
-
-          {/* Daily inspirational quote — one shared quote per day, auto-rotates */}
-          <section className="mb-6">
-            <DailyQuoteCard />
-          </section>
 
           {/* Goal hero */}
           <section className="mb-6">
