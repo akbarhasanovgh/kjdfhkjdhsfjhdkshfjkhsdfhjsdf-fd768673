@@ -235,8 +235,6 @@ function StoryCard({ story }: { story: AiStory }) {
 }
 
 function FeaturedStoryCard({ story }: { story: AiStory }) {
-  const minutes = Math.max(1, Math.round(story.reading_time_seconds / 60));
-
   return (
     <Link
       to={`/learning/vocabulary/story/${story.id}`}
