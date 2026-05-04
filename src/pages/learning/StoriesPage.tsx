@@ -212,20 +212,6 @@ function StoryCard({ story }: { story: AiStory }) {
             <BookOpen className="w-10 h-10 text-primary/60" />
           </div>
         )}
-        {/* Top badges */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-background/90 backdrop-blur-md text-foreground">
-            {story.exam_type}
-          </span>
-          <span
-            className={cn(
-              "px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md",
-              DIFFICULTY_TONE[story.difficulty],
-            )}
-          >
-            {DIFFICULTY_LABEL[story.difficulty]}
-          </span>
-        </div>
         {/* Audio indicator */}
         {story.audio_url && (
           <div
@@ -243,20 +229,10 @@ function StoryCard({ story }: { story: AiStory }) {
           {story.title}
         </h3>
         {story.vibe && (
-          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+          <p className="text-sm text-muted-foreground line-clamp-2">
             {story.vibe}
           </p>
         )}
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
-            {minutes} daq
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            {story.word_count} so'z
-          </span>
-        </div>
       </div>
     </Link>
   );
