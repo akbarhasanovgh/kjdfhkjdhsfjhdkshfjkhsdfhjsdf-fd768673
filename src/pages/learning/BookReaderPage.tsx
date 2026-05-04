@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ArrowLeft, Highlighter, Loader2, Presentation, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
