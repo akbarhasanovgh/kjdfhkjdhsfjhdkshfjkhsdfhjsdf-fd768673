@@ -72,11 +72,21 @@ const EMPTY_INTAKE: IntakeData = {
 function IntakeForm({
   onSubmit,
   isSubmitting,
+  initialData,
+  onReset,
+  prefillSource,
 }: {
   onSubmit: (data: IntakeData) => void;
   isSubmitting: boolean;
+  initialData?: IntakeData;
+  onReset?: () => void;
+  prefillSource?: string | null;
 }) {
-  const [data, setData] = useState<IntakeData>(EMPTY_INTAKE);
+  const [data, setData] = useState<IntakeData>(initialData ?? EMPTY_INTAKE);
+  // Sync if parent swaps the prefill (e.g. user clicked "use previous answers" after mount)
+  useEffect(() => {
+    if (initialData) setData(initialData);
+  }, [initialData]);
   const required: (keyof IntakeData)[] = ["goal", "target_majors", "graduation_year"];
   const filledCount = Object.values(data).filter((v) => v.trim().length > 0).length;
   const totalFields = Object.keys(EMPTY_INTAKE).length;
@@ -91,7 +101,27 @@ function IntakeForm({
         <div className="flex items-center justify-between mb-4">
           <div className="text-sm font-medium text-muted-foreground">Forma to'liqligi</div>
           <div className="text-sm font-semibold tabular-nums">{completion}%</div>
+      </div>
+
+      {prefillSource && onReset && (
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 backdrop-blur-sm p-4 flex items-start gap-3">
+          <RefreshCw className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium">Avvalgi javoblar yuklandi</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {prefillSource} tahlilidagi ma'lumotlar to'ldirildi. Kerakli joylarini o'zgartiring.
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onReset}
+            className="rounded-full text-xs h-8 shrink-0"
+          >
+            Tozalash
+          </Button>
         </div>
+      )}
         <Progress value={completion} className="h-1.5" />
         <p className="text-xs text-muted-foreground mt-3">
           Qancha ko'p ma'lumot bersangiz, tavsiyalar shuncha aniq bo'ladi. Maydonlarning ko'pi ixtiyoriy.
@@ -754,6 +784,7 @@ export default function RecommendationsTab() {
   const del = useDeleteRecommendation();
   const [activeReportId, setActiveReportId] = useState<string | null>(null);
   const [view, setView] = useState<"list" | "form" | "report">("list");
+  const [prefill, setPrefill] = useState<{ data: IntakeData; sourceLabel: string } | null>(null);
 
   const { data: activeReport } = useRecommendationReport(activeReportId);
 
@@ -774,6 +805,35 @@ export default function RecommendationsTab() {
     [reports]
   );
 
+  const intakeToFormData = (intake: Record<string, unknown> | null | undefined): IntakeData => {
+    const out = { ...EMPTY_INTAKE };
+    if (!intake) return out;
+    for (const key of Object.keys(EMPTY_INTAKE) as (keyof IntakeData)[]) {
+      const v = (intake as any)[key];
+      if (typeof v === "string") out[key] = v;
+      else if (typeof v === "number") out[key] = String(v);
+    }
+    return out;
+  };
+
+  const openFormWithPrevious = (report: RecommendationReport) => {
+    const formData = intakeToFormData(report.intake as Record<string, unknown>);
+    const label =
+      (report.intake as any)?.goal?.toString().slice(0, 40) ||
+      new Date(report.created_at).toLocaleDateString("uz-UZ", { day: "numeric", month: "short" });
+    setPrefill({ data: formData, sourceLabel: label });
+    setActiveReportId(null);
+    setView("form");
+  };
+
+  const openFreshForm = () => {
+    setPrefill(null);
+    setActiveReportId(null);
+    setView("form");
+  };
+
+  const latestCompleted = completedReports[0];
+
   return (
     <div className="px-4 sm:px-6 lg:px-10 max-w-6xl mx-auto pb-20">
       {/* Top bar */}
@@ -791,18 +851,26 @@ export default function RecommendationsTab() {
             ← Orqaga
           </Button>
           {activeReport?.status === "completed" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setActiveReportId(null);
-                setView("form");
-              }}
-              className="rounded-full"
-            >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-              Yangi tahlil
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => openFormWithPrevious(activeReport)}
+                className="rounded-full"
+              >
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                Shu javoblar bilan qayta
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openFreshForm}
+                className="rounded-full"
+              >
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Yangi tahlil
+              </Button>
+            </div>
           )}
         </div>
       )}
@@ -831,15 +899,29 @@ export default function RecommendationsTab() {
                 AI sizning to'liq profilingizni o'rganadi va sizga eng mos universitetlar, stipendiyalar,
                 musobaqalar va 12 oylik shaxsiy yo'l xaritasini topib beradi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
               </p>
-              <Button
-                size="lg"
-                onClick={() => setView("form")}
-                className="rounded-full bg-foreground text-background hover:bg-foreground/90"
-                disabled={generate.isPending}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Yangi shaxsiy plan yarating
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  size="lg"
+                  onClick={openFreshForm}
+                  className="rounded-full bg-foreground text-background hover:bg-foreground/90"
+                  disabled={generate.isPending}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Yangi shaxsiy plan yarating
+                </Button>
+                {latestCompleted && (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={() => openFormWithPrevious(latestCompleted)}
+                    className="rounded-full"
+                    disabled={generate.isPending}
+                  >
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Avvalgi javoblar bilan
+                  </Button>
+                )}
+              </div>
             </div>
           </motion.div>
 
@@ -879,6 +961,7 @@ export default function RecommendationsTab() {
                       setView("report");
                     }}
                     onDelete={() => del.mutate(r.id)}
+                    onReuse={() => openFormWithPrevious(r)}
                   />
                 ))}
               </div>
@@ -907,6 +990,9 @@ export default function RecommendationsTab() {
           </div>
           <IntakeForm
             isSubmitting={generate.isPending}
+            initialData={prefill?.data}
+            prefillSource={prefill?.sourceLabel ?? null}
+            onReset={prefill ? () => setPrefill(null) : undefined}
             onSubmit={(data) => {
               const intake: Record<string, unknown> = {};
               for (const [k, v] of Object.entries(data)) {
@@ -942,10 +1028,12 @@ function ReportListItem({
   report,
   onOpen,
   onDelete,
+  onReuse,
 }: {
   report: RecommendationReport;
   onOpen: () => void;
   onDelete: () => void;
+  onReuse?: () => void;
 }) {
   const date = new Date(report.created_at).toLocaleDateString("uz-UZ", {
     day: "numeric",
@@ -984,15 +1072,30 @@ function ReportListItem({
           </div>
         </div>
       </button>
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete();
-        }}
-        className="opacity-0 group-hover:opacity-100 text-xs text-muted-foreground hover:text-destructive transition-opacity px-2"
-      >
-        O'chirish
-      </button>
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        {onReuse && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onReuse();
+            }}
+            className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-full hover:bg-foreground/5 inline-flex items-center gap-1"
+            title="Shu javoblar bilan yangi tahlil"
+          >
+            <RefreshCw className="h-3 w-3" />
+            Qayta ishlatish
+          </button>
+        )}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          className="text-xs text-muted-foreground hover:text-destructive px-2"
+        >
+          O'chirish
+        </button>
+      </div>
     </div>
   );
 }
