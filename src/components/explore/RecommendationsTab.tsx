@@ -1071,15 +1071,30 @@ function ReportListItem({
           </div>
         </div>
       </button>
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete();
-        }}
-        className="opacity-0 group-hover:opacity-100 text-xs text-muted-foreground hover:text-destructive transition-opacity px-2"
-      >
-        O'chirish
-      </button>
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        {onReuse && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onReuse();
+            }}
+            className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-full hover:bg-foreground/5 inline-flex items-center gap-1"
+            title="Shu javoblar bilan yangi tahlil"
+          >
+            <RefreshCw className="h-3 w-3" />
+            Qayta ishlatish
+          </button>
+        )}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          className="text-xs text-muted-foreground hover:text-destructive px-2"
+        >
+          O'chirish
+        </button>
+      </div>
     </div>
   );
 }
