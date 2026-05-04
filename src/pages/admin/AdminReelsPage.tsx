@@ -153,12 +153,49 @@ export default function AdminReelsPage() {
   const { data: reels = [], isLoading } = useAdminReels();
   const upsert = useUpsertReel();
   const remove = useDeleteReel();
+  const qc = useQueryClient();
   const [editing, setEditing] = useState<Reel | null>(null);
   const [open, setOpen] = useState(false);
+  const [shuffling, setShuffling] = useState(false);
+
+  const handleShuffle = async () => {
+    if (!reels.length) return;
+    if (!confirm(`Barcha ${reels.length} ta videoni tasodifiy tartibda joylashtirish?`)) return;
+    setShuffling(true);
+    try {
+      // Generate shuffled timestamps spanning the existing created_at range,
+      // then assign each reel a random one. This reorders the feed without
+      // touching any other column.
+      const now = Date.now();
+      const span = 365 * 24 * 60 * 60 * 1000; // 1 year window
+      const stamps = reels.map((_, i) => new Date(now - Math.floor((i + 1) * (span / reels.length))).toISOString());
+      // Fisher-Yates shuffle
+      for (let i = stamps.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [stamps[i], stamps[j]] = [stamps[j], stamps[i]];
+      }
+      const updates = reels.map((r, i) =>
+        supabase.from("reels").update({ created_at: stamps[i] }).eq("id", r.id)
+      );
+      const results = await Promise.all(updates);
+      const failed = results.filter((r) => r.error);
+      if (failed.length) throw failed[0].error;
+      toast.success("Videolar aralashtirildi");
+      qc.invalidateQueries({ queryKey: ["reels"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Aralashtirishda xatolik");
+    } finally {
+      setShuffling(false);
+    }
+  };
 
   return (
     <AdminLayout title="Reels">
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-end gap-2 mb-4">
+        <Button variant="outline" onClick={handleShuffle} disabled={shuffling || !reels.length} className="gap-1.5">
+          {shuffling ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shuffle className="h-4 w-4" />}
+          Aralashtirish
+        </Button>
         <Button onClick={() => { setEditing(null); setOpen(true); }} className="gap-1.5">
           <Plus className="h-4 w-4" /> Yangi Reel
         </Button>
