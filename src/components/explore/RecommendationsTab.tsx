@@ -851,18 +851,26 @@ export default function RecommendationsTab() {
             ← Orqaga
           </Button>
           {activeReport?.status === "completed" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setActiveReportId(null);
-                setView("form");
-              }}
-              className="rounded-full"
-            >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-              Yangi tahlil
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => openFormWithPrevious(activeReport)}
+                className="rounded-full"
+              >
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                Shu javoblar bilan qayta
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openFreshForm}
+                className="rounded-full"
+              >
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Yangi tahlil
+              </Button>
+            </div>
           )}
         </div>
       )}
