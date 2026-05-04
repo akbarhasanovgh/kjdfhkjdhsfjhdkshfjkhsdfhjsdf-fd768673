@@ -56,7 +56,7 @@ test.describe("StorySelectionLookup positioning", () => {
 
   test("compact pill stays inside container on first selection", async ({ page }) => {
     await selectWord(page, 5);
-    await page.waitForSelector("text=Lug'atga saqlash");
+    await page.waitForSelector("[data-testid="selection-lookup-popup"]");
     const popup = await getPopupRect(page);
     const container = await getContainerRect(page);
     within(popup, container);
@@ -65,7 +65,7 @@ test.describe("StorySelectionLookup positioning", () => {
   test("expanded card never overflows when triggered near top edge", async ({ page }) => {
     // Word index 0 = first word in the passage (closest to top of container)
     await selectWord(page, 0);
-    await page.waitForSelector("text=Lug'atga saqlash");
+    await page.waitForSelector("[data-testid="selection-lookup-popup"]");
     // Click search icon to expand
     await page.locator('button[aria-label*="qidirish"]').click();
     // Wait for expanded card heading
@@ -86,7 +86,7 @@ test.describe("StorySelectionLookup positioning", () => {
     });
     await page.waitForTimeout(50);
     await selectWord(page, 30);
-    await page.waitForSelector("text=Lug'atga saqlash");
+    await page.waitForSelector("[data-testid="selection-lookup-popup"]");
     await page.locator('button[aria-label*="qidirish"]').click();
     await page.waitForSelector("h4");
     await page.waitForTimeout(150);
@@ -99,7 +99,7 @@ test.describe("StorySelectionLookup positioning", () => {
   test("ResizeObserver re-clamps on viewport resize", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await selectWord(page, 10);
-    await page.waitForSelector("text=Lug'atga saqlash");
+    await page.waitForSelector("[data-testid="selection-lookup-popup"]");
 
     // Shrink viewport — popup should re-clamp via ResizeObserver
     await page.setViewportSize({ width: 480, height: 800 });
