@@ -29,20 +29,7 @@ const EXAM_TABS: { value: ExamFilter; label: string }[] = [
   { value: "all", label: "Hammasi" },
   { value: "sat", label: "SAT" },
   { value: "ielts", label: "IELTS" },
-  { value: "general", label: "Umumiy" },
 ];
-
-const DIFFICULTY_LABEL: Record<AiStory["difficulty"], string> = {
-  easy: "Oson",
-  medium: "O'rtacha",
-  hard: "Qiyin",
-};
-
-const DIFFICULTY_TONE: Record<AiStory["difficulty"], string> = {
-  easy: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  medium: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  hard: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-};
 
 export default function StoriesPage() {
   const [exam, setExam] = useState<ExamFilter>("all");
