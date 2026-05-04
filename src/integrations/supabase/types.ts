@@ -84,6 +84,7 @@ export type Database = {
       }
       ai_stories: {
         Row: {
+          audio_url: string | null
           body: string
           cover_image_url: string | null
           created_at: string
@@ -104,6 +105,7 @@ export type Database = {
           word_count: number
         }
         Insert: {
+          audio_url?: string | null
           body: string
           cover_image_url?: string | null
           created_at?: string
@@ -124,6 +126,7 @@ export type Database = {
           word_count?: number
         }
         Update: {
+          audio_url?: string | null
           body?: string
           cover_image_url?: string | null
           created_at?: string
