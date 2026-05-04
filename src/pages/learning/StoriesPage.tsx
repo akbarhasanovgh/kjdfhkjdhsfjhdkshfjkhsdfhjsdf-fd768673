@@ -185,7 +185,7 @@ export default function StoriesPage() {
 function StoryCard({ story }: { story: AiStory }) {
   return (
     <Link
-      to={`/learning/vocabulary/story/${story.id}`}
+      to={`/learning/stories/${story.id}`}
       className={cn(
         "group block h-full overflow-hidden rounded-3xl",
         "bg-card/60 backdrop-blur-xl border border-border/60",
@@ -237,7 +237,7 @@ function StoryCard({ story }: { story: AiStory }) {
 function FeaturedStoryCard({ story }: { story: AiStory }) {
   return (
     <Link
-      to={`/learning/vocabulary/story/${story.id}`}
+      to={`/learning/stories/${story.id}`}
       className={cn(
         "group relative block overflow-hidden rounded-[28px]",
         "bg-card/60 backdrop-blur-xl border border-border/60",

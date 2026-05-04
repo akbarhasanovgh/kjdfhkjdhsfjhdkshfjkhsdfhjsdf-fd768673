@@ -7,8 +7,7 @@ import { memo, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useTrackStoryView, useUpdateStoryProgress, type AiStory, type StoryGloss } from "@/hooks/useAiStories";
 import { WordPopover } from "./WordPopover";
 import { StoryAudioPlayer } from "./StoryAudioPlayer";
-import { Badge } from "@/components/ui/badge";
-import { Clock, BookOpen, Sparkles, Headphones } from "lucide-react";
+import { Headphones } from "lucide-react";
 
 interface Props {
   story: AiStory;
@@ -136,42 +135,14 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
 
       {/* Header */}
       <header className="mb-8 space-y-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Badge
-            variant="secondary"
-            className="rounded-full text-[10.5px] uppercase tracking-wider font-semibold"
-          >
-            {story.exam_type === "sat"
-              ? "SAT"
-              : story.exam_type === "ielts"
-              ? "IELTS"
-              : "General"}
-          </Badge>
-          <Badge
-            variant="outline"
-            className="rounded-full text-[10.5px] uppercase tracking-wider font-medium"
-          >
-            {story.difficulty}
-          </Badge>
-          <span className="ml-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <Clock className="h-3 w-3" />
-            {Math.max(1, Math.round(story.reading_time_seconds / 60))} daqiqa
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <BookOpen className="h-3 w-3" />
-            {story.word_count} so'z
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <Sparkles className="h-3 w-3" />
-            {(story.glosses ?? []).length} ta yangi so'z
-          </span>
-          {story.audio_url && (
+        {story.audio_url && (
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
               <Headphones className="h-3 w-3" />
               Audio mavjud
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.05]">
           {story.title}
