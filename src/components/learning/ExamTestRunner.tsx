@@ -18,6 +18,7 @@ import {
   Brain,
 } from "lucide-react";
 import { SelectableTextSurface } from "./SelectableTextSurface";
+import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { FocusToolFloating } from "@/components/focus/FocusTool";
 import { ExamPassage, ExamQuestion } from "@/hooks/useExamPassages";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
