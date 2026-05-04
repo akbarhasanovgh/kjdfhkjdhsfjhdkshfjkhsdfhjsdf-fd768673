@@ -69,10 +69,30 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
   const updateProgress = useUpdateStoryProgress();
   const containerRef = useRef<HTMLDivElement>(null);
   const [learned, setLearned] = useState<Set<string>>(new Set());
+
   // Words the user actively looked up via selection during this session —
-  // they stay underlined (with a lighter accent) until reload.
-  const [sessionMarked, setSessionMarked] = useState<Set<string>>(new Set());
+  // they stay underlined (with a lighter accent). Persisted to localStorage
+  // per story id so the underline survives a page refresh during the same
+  // reading session.
+  const sessionStorageKey = `story-session-marked:${story.id}`;
+  const [sessionMarked, setSessionMarked] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(sessionStorageKey);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw) as string[];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
+    }
+  });
   const [scrollPct, setScrollPct] = useState(0);
+
+  // Persist session-marked words on every change (cheap — Set is tiny).
+  useEffect(() => {
+    try {
+      localStorage.setItem(sessionStorageKey, JSON.stringify(Array.from(sessionMarked)));
+    } catch { /* quota / private mode — ignore */ }
+  }, [sessionMarked, sessionStorageKey]);
 
   const handleSessionMark = useCallback((w: string) => {
     setSessionMarked((prev) => {
@@ -82,6 +102,13 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
       return next;
     });
   }, []);
+
+  // Allow the lookup component to fetch admin vocab metadata (image, IPA,
+  // example) instantly when the user selects a must-know word.
+  const getVocabGloss = useCallback(
+    (word: string) => lemmaMap.get(word.toLowerCase()),
+    [lemmaMap],
+  );
 
   // Fire view-count once when story renders
   useEffect(() => {
@@ -247,6 +274,7 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
         sourceContext={story.title}
         onSessionMark={handleSessionMark}
         alreadySavedSet={savedWordSet}
+        getVocabGloss={getVocabGloss}
       />
 
       {/* Footer summary */}
