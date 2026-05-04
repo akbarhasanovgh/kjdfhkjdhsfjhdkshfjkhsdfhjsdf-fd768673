@@ -282,33 +282,14 @@ function FeaturedStoryCard({ story }: { story: AiStory }) {
               {story.vibe}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-2 mb-6">
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-foreground text-background">
-              {story.exam_type}
-            </span>
-            <span
-              className={cn(
-                "px-2.5 py-1 rounded-full text-[11px] font-semibold",
-                DIFFICULTY_TONE[story.difficulty],
-              )}
-            >
-              {DIFFICULTY_LABEL[story.difficulty]}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-              <Clock className="w-3 h-3" />
-              {minutes} daq
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-              <Sparkles className="w-3 h-3" />
-              {story.word_count} so'z
-            </span>
-            {story.audio_url && (
+          {story.audio_url && (
+            <div className="flex flex-wrap items-center gap-2 mb-6">
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">
                 <Headphones className="w-3 h-3" />
                 Audio
               </span>
-            )}
-          </div>
+            </div>
+          )}
           <Button
             className="rounded-full h-11 px-6 w-fit group/btn"
             size="lg"
