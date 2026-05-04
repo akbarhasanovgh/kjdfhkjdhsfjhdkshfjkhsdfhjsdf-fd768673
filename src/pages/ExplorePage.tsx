@@ -5,19 +5,21 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion, AnimatePresence } from "framer-motion";
-import { Building2, Award, Lightbulb } from "lucide-react";
+import { Building2, Award, Lightbulb, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const UniversitiesTab = lazy(() => import("@/components/explore/UniversitiesTab"));
 const ScholarshipsTab = lazy(() => import("@/components/explore/ScholarshipsTab"));
 const ExtracurricularsTab = lazy(() => import("@/components/explore/ExtracurricularsTab"));
+const RecommendationsTab = lazy(() => import("@/components/explore/RecommendationsTab"));
 
-type ExploreTab = "universities" | "scholarships" | "extracurriculars";
+type ExploreTab = "universities" | "scholarships" | "extracurriculars" | "recommendations";
 
 const tabConfig = [
   { id: "universities" as const, label: "Universitetlar", icon: Building2 },
   { id: "scholarships" as const, label: "Grantlar", icon: Award },
   { id: "extracurriculars" as const, label: "Faoliyatlar", icon: Lightbulb },
+  { id: "recommendations" as const, label: "AI Tavsiyalar", icon: Sparkles },
 ];
 
 export default function ExplorePage() {
@@ -105,6 +107,7 @@ export default function ExplorePage() {
               {activeTab === "universities" && <UniversitiesTab />}
               {activeTab === "scholarships" && <ScholarshipsTab />}
               {activeTab === "extracurriculars" && <ExtracurricularsTab />}
+              {activeTab === "recommendations" && <RecommendationsTab />}
             </Suspense>
           </motion.div>
         </AnimatePresence>
