@@ -77,10 +77,6 @@ export default function StoriesPage() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="mb-8 sm:mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            AI hikoyalar
-          </div>
           <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.04em] mb-2">
             Hikoyalar
           </h1>
