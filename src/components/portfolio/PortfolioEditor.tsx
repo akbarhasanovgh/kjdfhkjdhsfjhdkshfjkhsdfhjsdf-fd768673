@@ -241,7 +241,7 @@ export function PortfolioEditor() {
 
 function Group({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="py-8 first:pt-0 border-b border-border/60 last:border-b-0">
+    <section className="py-8 border-b border-border/60 last:border-b-0">
       <div className="grid md:grid-cols-[200px_1fr] gap-6 md:gap-10">
         <div>
           <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
@@ -369,7 +369,7 @@ function BasicsTab({ form, handleField, save, isPending, isPremium }: {
       <div className="py-8 flex items-center justify-end gap-3">
         <p className="text-[12px] text-muted-foreground mr-auto">O'zgarishlar saqlanmaguncha amalga oshmaydi.</p>
         <Button
-          onClick={save}
+          onClick={() => save()}
           disabled={isPending}
           className="rounded-full bg-foreground text-background hover:bg-foreground/85 px-5 h-9 text-[13px] font-medium"
         >
