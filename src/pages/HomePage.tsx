@@ -189,7 +189,7 @@ function GoalHero({
             <button
               type="button"
               onClick={onPick}
-              className="h-[7.25rem] sm:h-[7.75rem] rounded-3xl border border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
+              className="h-24 sm:h-[7.75rem] rounded-3xl border border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4 text-foreground/70" />
               <span className="text-[11px] font-medium text-muted-foreground">Yana qo'shish</span>
