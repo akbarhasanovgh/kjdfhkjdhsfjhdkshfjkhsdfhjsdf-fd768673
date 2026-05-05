@@ -261,16 +261,35 @@ export default function CoursesPage() {
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleOpenInDoska(selectedCourse)}
-                  className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)]"
-                >
-                  <Layout className="h-4 w-4" strokeWidth={2.2} />
-                  Doskada ochish
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setFocusMode(true)}
+                    disabled={!videos?.length}
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-gradient-to-r from-primary to-violet-500 text-white text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.5)]"
+                  >
+                    <Focus className="h-4 w-4" strokeWidth={2.2} />
+                    Diqqat rejimi
+                  </button>
+                  <button
+                    onClick={() => handleOpenInDoska(selectedCourse)}
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)]"
+                  >
+                    <Layout className="h-4 w-4" strokeWidth={2.2} />
+                    Doskada ochish
+                  </button>
+                </div>
               </motion.div>
             </div>
           </div>
+
+          {focusMode && videos && videos.length > 0 && (
+            <CourseFocusMode
+              course={selectedCourse}
+              videos={videos}
+              initialVideoId={activeVideoId}
+              onClose={() => setFocusMode(false)}
+            />
+          )}
 
           {/* Video Player + Playlist */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
