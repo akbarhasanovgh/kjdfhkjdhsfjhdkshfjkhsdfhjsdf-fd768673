@@ -43,23 +43,23 @@ export default function ExplorePage() {
           <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
           <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
-          <div className="relative px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-6 max-w-7xl mx-auto">
+          <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight mb-3 text-foreground">
+              <h1 className="text-display mb-3 text-foreground">
                 {pt("title", "Kashf etish")}
               </h1>
-              <p className="text-muted-foreground max-w-xl text-base sm:text-lg leading-relaxed">
+              <p className="text-muted-foreground max-w-xl text-body-lg leading-relaxed">
                 {pt("subtitle", "Universitetlar, grantlar va darsdan tashqari faoliyatlarni bir joyda toping.")}
               </p>
             </motion.div>
           </div>
 
-          {/* Pill tab navigation — sticky, glassmorphic */}
-          <div className="sticky top-0 z-30 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto pb-4">
+          {/* Pill tab navigation — sticky, glassmorphic, horizontally scrollable on mobile */}
+          <div className="sticky top-0 z-30 container-app max-w-7xl pb-4 -mx-2 sm:mx-0 overflow-x-auto scrollbar-hide">
             <div className="inline-flex items-center gap-1 p-1.5 rounded-full bg-background/70 backdrop-blur-2xl border border-border/40 shadow-sm">
               {tabConfig.map((tab) => {
                 const isActive = activeTab === tab.id;
