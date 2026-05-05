@@ -589,6 +589,9 @@ function WatchView({
             </div>
           )}
 
+          {/* Notes for video */}
+          {isReel && r && <VideoNotes itemId={`reel:${r.id}`} title={r.title} />}
+
           {/* Wiki article */}
           {!isReel && w && <WikiArticleLazy stub={w} />}
         </div>
