@@ -8,7 +8,7 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactElement } from "react";
 import { Grid, type CellComponentProps, type GridImperativeAPI } from "react-window";
-import { ArrowLeft, Play, BookOpen, ExternalLink } from "lucide-react";
+import { ArrowLeft, Play, BookOpen, ExternalLink, NotebookPen, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarLayout } from "@/components/SidebarLayout";
