@@ -62,11 +62,12 @@ export default function BookReaderPage() {
   const [pageLoading, setPageLoading] = useState(true);
   const [highlightMode, setHighlightMode] = useState(false);
   const isMobile = useIsMobile();
-  // Drawer defaults closed on phones — they don't get a useful split layout
-  const [drawOpen, setDrawOpen] = useState(false);
-  useEffect(() => {
-    if (!isMobile) setDrawOpen(true);
-  }, [isMobile]);
+  // Drawer defaults closed on phones — they don't get a useful split layout.
+  // Use a lazy initial check so we don't briefly open on first paint.
+  const [drawOpen, setDrawOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth >= 768;
+  });
   const hydratedFromLsRef = useRef(false);
   const hydratedFromServerRef = useRef(false);
 
@@ -174,9 +175,19 @@ export default function BookReaderPage() {
         const pg = await doc.getPage(page);
         if (cancelled) return;
 
+        // Fit-to-width on mobile so the page never overflows the viewport.
+        // We compute an effective scale from the container's inner width.
+        let effectiveScale = scale;
+        if (isMobile && containerRef.current) {
+          const baseViewport = pg.getViewport({ scale: 1 });
+          // Account for horizontal padding (px-2 = 8px each side)
+          const available = Math.max(280, containerRef.current.clientWidth - 16);
+          effectiveScale = available / baseViewport.width;
+        }
+
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = pg.getViewport({ scale: scale * dpr });
-        const cssViewport = pg.getViewport({ scale });
+        const viewport = pg.getViewport({ scale: effectiveScale * dpr });
+        const cssViewport = pg.getViewport({ scale: effectiveScale });
 
         const canvas = canvasRef.current!;
         const ctx = canvas.getContext("2d")!;
@@ -192,7 +203,7 @@ export default function BookReaderPage() {
         textLayerDiv.innerHTML = "";
         textLayerDiv.style.width = `${cssViewport.width}px`;
         textLayerDiv.style.height = `${cssViewport.height}px`;
-        textLayerDiv.style.setProperty("--scale-factor", String(scale));
+        textLayerDiv.style.setProperty("--scale-factor", String(effectiveScale));
 
         const textContent = await pg.getTextContent();
         if (cancelled) return;
@@ -222,7 +233,7 @@ export default function BookReaderPage() {
     return () => {
       cancelled = true;
     };
-  }, [page, scale, totalPages]);
+  }, [page, scale, totalPages, isMobile, drawOpen]);
 
   // Re-apply highlights when page or list changes
   useEffect(() => {
