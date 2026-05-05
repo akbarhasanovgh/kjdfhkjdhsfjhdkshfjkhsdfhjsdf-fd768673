@@ -206,7 +206,7 @@ export default function CoursesPage() {
             <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[120px] pointer-events-none" />
             <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-10 pb-6">
+            <div className="container-app relative max-w-7xl pt-[clamp(1.5rem,3vw,2.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
               <button
                 onClick={() => {
                   setSelectedCourse(null);
@@ -231,7 +231,7 @@ export default function CoursesPage() {
                       {selectedCourse.category}
                     </span>
                   </div>
-                  <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold tracking-tight text-foreground leading-[1.1]">
+                  <h1 className="text-headline text-foreground">
                     {selectedCourse.title}
                   </h1>
                   {selectedCourse.description && (
@@ -292,7 +292,7 @@ export default function CoursesPage() {
           )}
 
           {/* Video Player + Playlist */}
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
+          <div className="container-app max-w-7xl py-[clamp(1.5rem,3vw,2.5rem)]">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Player */}
               <div className="lg:col-span-2 space-y-4">
@@ -430,16 +430,16 @@ export default function CoursesPage() {
           <div className="absolute -top-40 -right-32 w-[600px] h-[600px] rounded-full bg-accent/10 blur-[140px] pointer-events-none" />
           <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-8">
+          <div className="container-app relative max-w-7xl pt-[clamp(2rem,4vw,3.5rem)] pb-[clamp(1.5rem,3vw,2rem)]">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-[1.05]">
+              <h1 className="text-display text-foreground">
                 Kurslar
               </h1>
-              <p className="text-sm sm:text-base text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+              <p className="text-body-lg text-muted-foreground mt-3 max-w-2xl">
                 IELTS, SAT, AP va matematika bo'yicha eng yaxshi YouTube playlistlardan tuzilgan tizimli darslar.
               </p>
             </motion.div>
@@ -536,7 +536,7 @@ export default function CoursesPage() {
         </div>
 
         {/* Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pb-14">
+        <div className="container-app max-w-7xl pb-[clamp(3rem,5vw,3.5rem)]">
           {/* PODCASTS */}
           {activeCategory === PODCAST_KEY && (
             <div className="space-y-6">
