@@ -15,6 +15,7 @@ import { isAllowedEmailDomain } from "@/lib/emailAllowlist";
 import { isExplicitName, isReasonableName } from "@/lib/profanityFilter";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { TelegramLoginButton } from "@/components/auth/TelegramLoginButton";
+import { lovable } from "@/integrations/lovable";
 
 export default function AuthPage() {
   const { t } = useTranslation();
