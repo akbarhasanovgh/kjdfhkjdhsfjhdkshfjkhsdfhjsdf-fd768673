@@ -109,7 +109,7 @@ export default function ExamPrepPage() {
                 <Icon className={cn("h-6 w-6 sm:h-7 sm:w-7", tone.icon)} strokeWidth={2.2} />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-2">
+                <h1 className="text-display text-foreground mb-2">
                   {examName}
                 </h1>
                 <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
@@ -323,7 +323,7 @@ function LessonsList({
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="lg:col-span-2">
             {activeVideo && (
               <div className="space-y-3">
