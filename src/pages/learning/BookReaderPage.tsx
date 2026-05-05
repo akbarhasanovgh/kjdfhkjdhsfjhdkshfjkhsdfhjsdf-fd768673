@@ -233,7 +233,7 @@ export default function BookReaderPage() {
     return () => {
       cancelled = true;
     };
-  }, [page, scale, totalPages]);
+  }, [page, scale, totalPages, isMobile, drawOpen]);
 
   // Re-apply highlights when page or list changes
   useEffect(() => {
