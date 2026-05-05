@@ -222,7 +222,7 @@ export default function Profile() {
                   {/* Identity */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight truncate">
+                      <h1 className="text-title truncate">
                         {profile?.full_name || "Profil"}
                       </h1>
                       <span className={cn(
