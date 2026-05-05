@@ -510,7 +510,7 @@ function VideoNotes({ itemId, title }: { itemId: string; title: string }) {
   );
 }
 
-
+function WatchView({
   active,
   related,
   onSelect,
