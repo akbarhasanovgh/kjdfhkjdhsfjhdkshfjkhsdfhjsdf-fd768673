@@ -124,7 +124,7 @@ export default function StoriesPage() {
 
         {/* Loading */}
         {isLoading && (
-          <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="aspect-[4/5] rounded-3xl" />
             ))}
@@ -158,7 +158,7 @@ export default function StoriesPage() {
 
         {/* Grid */}
         {!isLoading && rest.length > 0 && (
-          <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
             {rest.map((story, idx) => (
               <motion.div
                 key={story.id}

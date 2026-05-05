@@ -178,13 +178,13 @@ export default function Dashboard() {
 
         <div className="container py-4 sm:py-6 lg:py-8 px-3 sm:px-4 lg:px-6 max-w-6xl mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
           {/* Two Column Layout - Stack on mobile */}
-          <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
             {/* Subscription Status */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.3 }}
-              className="lg:col-span-1"
+              className="md:col-span-1"
             >
               <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
                 <div className="h-2 bg-coral" />
@@ -264,7 +264,7 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.3 }}
-              className="lg:col-span-2"
+              className="md:col-span-2"
             >
               <Card className="h-full border-2 border-foreground hover:shadow-brutal transition-all duration-300">
                 <div className="h-2 bg-green-brand" />

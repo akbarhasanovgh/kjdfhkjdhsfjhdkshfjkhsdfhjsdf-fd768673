@@ -1610,7 +1610,7 @@ export default function VocabularyPage() {
                 eyebrow="Boshqa to'plamlar"
                 title="Mavzular bo'yicha"
               />
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 {otherSets.map((s, i) => {
                   const tone = TONES[i % TONES.length];
                   return (
@@ -1770,7 +1770,7 @@ export default function VocabularyPage() {
                 eyebrow="Jildlar bo'yicha mashq"
                 title="Maqsadli takrorlash"
               />
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 {folders.map((f, i) => {
                   const tone = TONES[i % TONES.length];
                   const folderWords = wordsByFolderId.get(f.id) ?? [];
