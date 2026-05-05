@@ -131,16 +131,38 @@
     @apply border-border;
   }
 
+  html, body {
+    /* Foundation: prevent any horizontal overflow at the root */
+    overflow-x: clip;
+    max-width: 100vw;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Respect iOS/Android safe areas globally without breaking layout */
+    min-height: 100svh;
   }
 
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Long words / URLs never blow out narrow phone layouts */
+  p, h1, h2, h3, h4, h5, h6, li, a, span {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  /* Media never overflows its container */
+  img, video, canvas, svg, iframe {
+    max-width: 100%;
+    height: auto;
   }
 
   ::selection {
