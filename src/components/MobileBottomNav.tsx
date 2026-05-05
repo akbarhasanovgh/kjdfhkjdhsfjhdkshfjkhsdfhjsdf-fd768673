@@ -1,10 +1,6 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { 
-  Compass, 
-  Bot, 
-  Play, 
-} from "lucide-react";
+import { Compass, Bot, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
@@ -17,15 +13,14 @@ interface NavItem {
   labelKey: string;
   defaultLabel: string;
   path: string;
-  color: string;
   isProfile?: boolean;
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Compass, labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore", color: "bg-coral" },
-  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor", color: "bg-pink-brand" },
-  { icon: Play, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning", color: "bg-accent" },
-  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", color: "bg-yellow-brand", isProfile: true },
+  { icon: Compass, labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore" },
+  { icon: Bot, labelKey: "advisor", defaultLabel: "AI Ustoz", path: "/advisor" },
+  { icon: Play, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning" },
+  { labelKey: "profile", defaultLabel: "Profil", path: "/profile", isProfile: true },
 ];
 
 function MobileBottomNavComponent() {
@@ -36,85 +31,88 @@ function MobileBottomNavComponent() {
 
   if (!user) return null;
 
-  const isActive = (path: string) => {
-    return location.pathname === path || location.pathname.startsWith(path + "/");
-  };
+  const isActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(path + "/");
 
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "U";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
   return (
-    <nav 
+    <nav
       className={cn(
-        "fixed bottom-0 left-0 right-0 z-50",
-        "md:hidden",
-        "bg-background/95 backdrop-blur-xl",
-        "border-t-2 border-foreground",
+        "fixed bottom-0 left-0 right-0 z-50 md:hidden",
+        "bg-background/80 backdrop-blur-2xl",
+        "border-t border-border/60",
         "safe-area-bottom"
       )}
+      aria-label="Asosiy navigatsiya"
     >
-      <div className="flex items-stretch justify-around h-16">
+      <div className="flex items-stretch justify-around h-16 max-w-screen-sm mx-auto px-1">
         {navItemsConfig.map((item) => {
           const active = isActive(item.path);
-          
+
           return (
             <Link
               key={item.path}
               to={item.path}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex-1 flex flex-col items-center justify-center gap-0.5",
-                "relative py-2 px-1",
-                "transition-all duration-200",
-                "active:scale-95",
-                active ? "text-foreground" : "text-muted-foreground"
+                "relative flex-1 flex flex-col items-center justify-center gap-0.5",
+                "min-w-[44px] min-h-[44px] py-1.5 px-1 rounded-2xl",
+                "transition-colors duration-200 active:scale-[0.96]",
+                active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {active && (
+              {/* Refined active pill — sits behind the icon */}
+              {active && !item.isProfile && (
                 <motion.div
-                  layoutId="bottomNavIndicator"
-                  className={cn(
-                    "absolute top-0 left-1/2 -translate-x-1/2",
-                    "w-8 h-1",
-                    item.color
-                  )}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                  layoutId="bottomNavPill"
+                  className="absolute inset-x-3 top-1.5 bottom-5 rounded-full bg-foreground/[0.06]"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
-              
+
               {item.isProfile ? (
                 <motion.div
-                  whileTap={{ scale: 0.85, rotate: -8 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 15 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 18 }}
+                  className="relative"
                 >
-                  <Avatar className={cn(
-                    "h-10 w-10 transition-all duration-200",
-                    active 
-                      ? "border-2 border-foreground ring-2 ring-coral/40" 
-                      : "border border-foreground/20"
-                  )}>
+                  <Avatar
+                    className={cn(
+                      "h-7 w-7 transition-all duration-200",
+                      active && "ring-2 ring-accent ring-offset-2 ring-offset-background"
+                    )}
+                  >
                     {profile?.avatar_url ? (
                       <AvatarImage src={profile.avatar_url} alt={profileName} />
                     ) : null}
-                    <AvatarFallback className="bg-coral text-background font-black text-xs">
+                    <AvatarFallback className="bg-accent text-accent-foreground font-semibold text-[11px]">
                       {profileInitial}
                     </AvatarFallback>
                   </Avatar>
                 </motion.div>
               ) : (
-                <div className={cn(
-                  "w-10 h-10 flex items-center justify-center",
-                  "transition-all duration-200",
-                  active && cn("border-2 border-foreground", item.color)
-                )}>
-                  {item.icon && <item.icon className={cn("w-5 h-5", active && "text-accent-foreground")} />}
-                </div>
+                <span className="relative z-10 flex items-center justify-center">
+                  {item.icon && (
+                    <item.icon
+                      className={cn(
+                        "transition-all duration-200",
+                        active ? "w-[22px] h-[22px]" : "w-5 h-5"
+                      )}
+                      strokeWidth={active ? 2.4 : 2}
+                    />
+                  )}
+                </span>
               )}
-              
-              <span className={cn(
-                "text-[10px] font-bold uppercase tracking-wide",
-                "transition-all duration-200",
-                active && "text-foreground"
-              )}>
+
+              <span
+                className={cn(
+                  "relative z-10 text-[10px] tracking-tight leading-none mt-0.5",
+                  "transition-all duration-200",
+                  active ? "font-semibold text-foreground" : "font-medium"
+                )}
+              >
                 {pt(item.labelKey, item.defaultLabel)}
               </span>
             </Link>
