@@ -63,15 +63,6 @@ function MobileBottomNavComponent() {
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {/* Refined active pill — perfectly centered behind icon */}
-              {active && !item.isProfile && (
-                <motion.div
-                  layoutId="bottomNavPill"
-                  className="absolute top-1.5 left-1/2 -translate-x-1/2 h-8 w-12 rounded-full bg-foreground/[0.07]"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
-              )}
-
               {item.isProfile ? (
                 <motion.div
                   whileTap={{ scale: 0.92 }}
@@ -93,7 +84,12 @@ function MobileBottomNavComponent() {
                   </Avatar>
                 </motion.div>
               ) : (
-                <span className="relative z-10 flex items-center justify-center">
+                <span
+                  className={cn(
+                    "relative z-10 inline-flex items-center justify-center h-8 w-12 rounded-full transition-colors duration-200",
+                    active && "bg-foreground/[0.08]"
+                  )}
+                >
                   {item.icon && (
                     <item.icon
                       className={cn(
