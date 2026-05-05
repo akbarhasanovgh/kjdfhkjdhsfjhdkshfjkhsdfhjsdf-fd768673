@@ -969,14 +969,14 @@ export default function HomePage() {
       <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
         {/* Subtle seasonal ambient — auto-detects season from device clock */}
         <SeasonalAtmosphere intensity="subtle" className="!fixed" />
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in">
+        <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
 
-          {/* Greeting */}
-          <header className="mb-6">
-            <h1 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] text-foreground leading-tight">
+          {/* Greeting — fluid type scales smoothly across viewports */}
+          <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
+            <h1 className="text-headline text-foreground">
               {greeting}{firstName ? `, ${firstName}` : ""} 👋
             </h1>
-            <p className="text-sm text-muted-foreground mt-1 tracking-tight">
+            <p className="text-body-lg text-muted-foreground mt-1.5 tracking-tight">
               Bugun maqsadingiz tomon yana bir qadam tashlaymiz.
             </p>
           </header>
