@@ -378,7 +378,7 @@ function Lobby() {
             SAT Battle 1v1
           </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.04em]">
+        <h1 className="text-headline">
           Bilim{" "}
           <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
             jangi
