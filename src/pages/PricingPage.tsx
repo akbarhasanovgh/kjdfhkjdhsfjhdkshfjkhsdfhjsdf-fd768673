@@ -188,23 +188,23 @@ export default function PricingPage() {
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 pt-12 sm:pt-20 pb-16">
+        <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,6vw,5rem)] pb-[clamp(3rem,6vw,4rem)]">
           {/* Header */}
-          <motion.div {...fadeIn} className="mb-12 sm:mb-16 text-center">
+          <motion.div {...fadeIn} className="mb-[clamp(2.5rem,5vw,4rem)] text-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span className="text-xs font-medium text-muted-foreground">Narxlar</span>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight mb-3">
+            <h1 className="text-display mb-3">
               O'zingizga mos rejani tanlang
             </h1>
-            <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto">
+            <p className="text-muted-foreground text-body max-w-xl mx-auto">
               Bepul boshlang, kerak bo'lganda Scholar yoki Ivy rejasiga o'ting.
               Istalgan vaqtda bekor qiling.
             </p>
           </motion.div>
 
-          {/* Pricing Cards */}
+          {/* Pricing Cards — tablet shows all 3 cards side by side */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-14 sm:mb-16">
             {basePlans.map((plan, index) => {
               const tone = TONES[plan.key];
