@@ -3685,6 +3685,27 @@ export type Database = {
         }
         Relationships: []
       }
+      video_notes: {
+        Row: {
+          content: string
+          item_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string
+          item_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          item_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       videos: {
         Row: {
           category: string | null
