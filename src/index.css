@@ -320,24 +320,72 @@
     letter-spacing: -0.02em;
   }
 
-  /* Responsive typography */
+  /* ============================================
+     Fluid responsive typography (clamp-based)
+     Scales smoothly from 320px → 1920px viewports
+     instead of jumping at breakpoints.
+     ============================================ */
   .text-display {
-    @apply text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-[0.9];
     font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    font-size: clamp(2.5rem, 6vw + 1rem, 6rem);
   }
 
   .text-headline {
-    @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1];
     font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-size: clamp(1.875rem, 3.5vw + 0.75rem, 3.75rem);
   }
 
   .text-title {
-    @apply text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight;
     font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    font-size: clamp(1.5rem, 2vw + 0.75rem, 2.25rem);
   }
 
   .text-subtitle {
-    @apply text-lg sm:text-xl font-medium;
+    font-weight: 500;
+    line-height: 1.45;
+    font-size: clamp(1rem, 0.5vw + 0.9rem, 1.25rem);
+  }
+
+  .text-body-lg {
+    line-height: 1.6;
+    font-size: clamp(1rem, 0.3vw + 0.95rem, 1.125rem);
+  }
+
+  /* ============================================
+     Fluid container & safe-area helpers
+     One canonical responsive container utility.
+     ============================================ */
+  .container-app {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 1280px;
+    padding-inline: clamp(1rem, 2.5vw, 2rem);
+    padding-left: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-left));
+    padding-right: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-right));
+  }
+
+  .container-narrow {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 768px;
+    padding-inline: clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+
+  .safe-top {
+    padding-top: max(env(safe-area-inset-top), 0px);
   }
 
   /* Animation utilities */
