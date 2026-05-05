@@ -11,6 +11,7 @@ import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 import { useBoardStore } from "@/stores/boardStore";
 import { useSEO } from "@/hooks/useSEO";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -60,7 +61,12 @@ export default function BookReaderPage() {
   const [scale, setScale] = useState(1.2);
   const [pageLoading, setPageLoading] = useState(true);
   const [highlightMode, setHighlightMode] = useState(false);
-  const [drawOpen, setDrawOpen] = useState(true);
+  const isMobile = useIsMobile();
+  // Drawer defaults closed on phones — they don't get a useful split layout
+  const [drawOpen, setDrawOpen] = useState(false);
+  useEffect(() => {
+    if (!isMobile) setDrawOpen(true);
+  }, [isMobile]);
   const hydratedFromLsRef = useRef(false);
   const hydratedFromServerRef = useRef(false);
 
@@ -292,7 +298,7 @@ export default function BookReaderPage() {
 
   return (
     <SidebarLayout>
-      <div className="flex flex-col h-[calc(100vh-3.5rem)]">
+      <div className="flex flex-col h-[calc(100vh-3.5rem)] pb-16 md:pb-0">
         {/* Top toolbar */}
         <div className="border-b border-border/60 bg-card/50 backdrop-blur-xl">
           <div className="flex items-center justify-between px-3 sm:px-6 py-2 gap-2">
