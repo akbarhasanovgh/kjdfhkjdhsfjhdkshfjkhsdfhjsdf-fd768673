@@ -402,7 +402,7 @@ export default function MockTestsPage() {
             />
             <div className="absolute -top-20 right-0 w-[320px] h-[320px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
 
-            <div className="relative max-w-5xl mx-auto px-6 py-10 md:py-14">
+            <div className="container-app relative max-w-5xl py-[clamp(2rem,4vw,3.5rem)]">
               <div className="flex items-center gap-4">
                 <Button
                   variant="ghost"
@@ -422,7 +422,7 @@ export default function MockTestsPage() {
                   <Icon className={cn("h-6 w-6", accentIcon)} strokeWidth={2.2} />
                 </div>
                 <div className="flex-1">
-                  <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+                  <h1 className="text-headline">
                     {isMath ? "SAT Math" : "SAT English"}
                   </h1>
                 </div>
@@ -430,7 +430,7 @@ export default function MockTestsPage() {
             </div>
           </div>
 
-          <div className="max-w-5xl mx-auto px-6 py-8">
+          <div className="container-app max-w-5xl py-[clamp(1.5rem,3vw,2.5rem)]">
             <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
 
             {cbLookupLoading ? (
@@ -583,17 +583,17 @@ export default function MockTestsPage() {
           <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/30 blur-3xl opacity-30" />
           <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
 
-          <div className="relative max-w-6xl mx-auto px-6 py-12 md:py-16">
+          <div className="container-app relative max-w-6xl py-[clamp(2rem,5vw,4rem)]">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
               className="max-w-2xl"
             >
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05] mb-3">
+              <h1 className="text-display mb-3">
                 Testlar
               </h1>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
+              <p className="text-body-lg text-muted-foreground max-w-xl">
                 Natijalaringizni o'stirish uchun testlardan foydalaning!
               </p>
             </motion.div>
@@ -601,8 +601,8 @@ export default function MockTestsPage() {
         </div>
 
         {/* Exam cards */}
-        <div className="max-w-6xl mx-auto px-6 py-10">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="container-app max-w-6xl py-[clamp(2rem,4vw,3rem)]">
+          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
             {examCards.map((card, idx) => {
               const { Icon } = card;
               return (
