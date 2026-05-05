@@ -623,12 +623,12 @@ function ProductivityPanel() {
         className="rounded-2xl bg-card border border-border/60"
       >
         {/* ── Header — minimal, document-style ──────────────────────────── */}
-        <header className="flex items-start justify-between px-6 sm:px-8 pt-6 sm:pt-7 pb-5">
+        <header className="flex items-start justify-between px-4 sm:px-8 pt-5 sm:pt-7 pb-4 sm:pb-5">
           <div>
             <div className="text-[11px] font-medium text-muted-foreground/80 tracking-tight capitalize">
               {todayLabel}
             </div>
-            <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-foreground mt-1 leading-none">
+            <h2 className="text-[19px] sm:text-[26px] font-semibold tracking-[-0.02em] text-foreground mt-1 leading-none">
               Mahsuldorlik
             </h2>
           </div>
@@ -643,7 +643,7 @@ function ProductivityPanel() {
         </header>
 
         {/* ── Inline stats — bordered top, no boxes ─────────────────────── */}
-        <div className="grid grid-cols-3 px-6 sm:px-8 py-5 border-y border-border/50 bg-secondary/20">
+        <div className="grid grid-cols-3 px-4 sm:px-8 py-4 sm:py-5 border-y border-border/50 bg-secondary/20">
           <div>
             <div className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground/70">
               Bajarildi
@@ -680,7 +680,7 @@ function ProductivityPanel() {
         </div>
 
         {/* ── Tasks block ─────────────────────────────────────────────── */}
-        <div className="px-6 sm:px-8 pt-6 pb-5">
+        <div className="px-4 sm:px-8 pt-5 sm:pt-6 pb-4 sm:pb-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13px] font-semibold tracking-tight text-foreground">
               Bugungi vazifalar
@@ -775,7 +775,7 @@ function ProductivityPanel() {
         </div>
 
         {/* ── Habits block — separated by hairline ───────────────────── */}
-        <div className="border-t border-border/50 px-6 sm:px-8 py-5">
+        <div className="border-t border-border/50 px-4 sm:px-8 py-4 sm:py-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13px] font-semibold tracking-tight text-foreground">
               Odatlar
