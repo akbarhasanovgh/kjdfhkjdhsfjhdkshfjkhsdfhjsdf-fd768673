@@ -467,7 +467,7 @@ function FlashcardReview({
           onClick={() => setFlipped(!flipped)}
           className="w-full text-left"
         >
-        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-8 sm:p-10 min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className={cn(
               "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
@@ -488,7 +488,7 @@ function FlashcardReview({
                   <Sparkles className="h-3 w-3 text-emerald-500" />
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">So'z</span>
                 </div>
-                <div className="text-4xl sm:text-5xl font-bold text-foreground tracking-tight mb-3">
+                <div className="text-[2rem] sm:text-5xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
                   {wordText}
                 </div>
                 <p className="text-xs text-muted-foreground">Javobni ko'rish uchun bosing</p>
@@ -1515,15 +1515,15 @@ export default function VocabularyPage() {
                     Cheksiz kartochkalar
                   </span>
                 </div>
-                <h1 className="text-[1.9rem] sm:text-[2.6rem] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground">
+                <h1 className="text-[1.75rem] sm:text-[2.6rem] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground">
                   Nimani{" "}
                   <span className="bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
                     o'rganamiz
                   </span>
                   ?
                 </h1>
-                <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-xl">
-                  Bittasini tanlang va darhol mashq boshlanadi — to'xtatmaguningizcha davom etadi.
+                <p className="mt-2 text-[13px] sm:text-base text-muted-foreground max-w-xl">
+                  Bittasini tanlang va darhol mashq boshlanadi.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
