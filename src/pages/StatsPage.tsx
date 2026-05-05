@@ -150,17 +150,17 @@ export default function StatsPage() {
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100dvh-3.5rem)] bg-background">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 animate-fade-in">
+        <div className="container-app max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
 
           {/* Header */}
-          <header className="mb-8">
+          <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
             <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Sizning progressingiz
             </div>
-            <h1 className="text-[34px] sm:text-[44px] font-bold tracking-[-0.03em] leading-tight mt-1">
+            <h1 className="text-headline mt-1.5">
               Statistika
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-2 max-w-2xl">
+            <p className="text-body-lg text-muted-foreground mt-2 max-w-2xl">
               Har bir urinish, har bir to'g'ri javob va har bir xato — hammasi shu yerda. Zaif sohalaringizni toping va ustida ishlang.
             </p>
           </header>
