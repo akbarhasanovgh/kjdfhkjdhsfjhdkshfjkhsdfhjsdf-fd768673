@@ -67,17 +67,17 @@ export default function LearnPage() {
           <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/20 blur-3xl opacity-40 pointer-events-none" />
           <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/15 blur-3xl opacity-40 pointer-events-none" />
 
-          <div className="relative max-w-6xl mx-auto px-6 py-12 md:py-16">
+          <div className="container-app relative max-w-6xl py-[clamp(2rem,5vw,4rem)]">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="max-w-2xl"
             >
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05] mb-3">
+              <h1 className="text-display mb-3">
                 {pt("title", t("nav.learning"))}
               </h1>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl">
+              <p className="text-body-lg text-muted-foreground max-w-xl">
                 {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz bir joyda.")}
               </p>
             </motion.div>
@@ -85,8 +85,8 @@ export default function LearnPage() {
         </div>
 
         {/* Section grid */}
-        <div className="relative max-w-6xl mx-auto px-6 pb-16">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="container-app relative max-w-6xl pb-[clamp(3rem,6vw,4rem)]">
+          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
             {sections.map((section, i) => {
               const { Icon } = { Icon: section.icon };
               return (

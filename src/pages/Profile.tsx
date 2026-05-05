@@ -194,7 +194,7 @@ export default function Profile() {
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-4xl px-4 sm:px-6 pt-8 sm:pt-12 pb-16">
+        <div className="container-app relative max-w-4xl pt-[clamp(1.5rem,3vw,3rem)] pb-[clamp(2.5rem,5vw,4rem)]">
 
           {/* ═══ Hero Identity Card ═══ */}
           <motion.div {...fadeIn} className="mb-6">
@@ -222,7 +222,7 @@ export default function Profile() {
                   {/* Identity */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight truncate">
+                      <h1 className="text-title truncate">
                         {profile?.full_name || "Profil"}
                       </h1>
                       <span className={cn(
