@@ -80,7 +80,7 @@ export default function ExplorePage() {
                       />
                     )}
                     <tab.icon className="relative h-4 w-4" strokeWidth={2.2} />
-                    <span className="relative">{tab.label}</span>
+                    <span className="relative whitespace-nowrap">{tab.label}</span>
                   </button>
                 );
               })}
