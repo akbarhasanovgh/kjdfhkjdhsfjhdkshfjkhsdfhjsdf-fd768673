@@ -7,10 +7,12 @@ import { motion } from "framer-motion";
 import { ClipboardCheck, Notebook, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function LearnPage() {
   const { t } = useTranslation();
   const pt = usePT("learn");
+  const isMobile = useIsMobile();
 
   useSEO({
     title: "O'rganish – SAT, IELTS tayyorgarlik va kurslar",
@@ -40,13 +42,16 @@ export default function LearnPage() {
       to: "/learning/notebook",
       tone: { bg: "bg-violet-500/10", ring: "ring-violet-500/20", text: "text-violet-500", glow: "bg-violet-500/30" },
     },
-    {
-      title: "Doska",
-      description: "Interaktiv o'quv doskangizni yarating",
-      icon: Presentation,
-      to: "/learning/board",
-      tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", text: "text-amber-500", glow: "bg-amber-500/30" },
-    },
+    // Doska is desktop-only — phones don't get a useful whiteboard experience
+    ...(!isMobile
+      ? [{
+          title: "Doska",
+          description: "Interaktiv o'quv doskangizni yarating",
+          icon: Presentation,
+          to: "/learning/board",
+          tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", text: "text-amber-500", glow: "bg-amber-500/30" },
+        }]
+      : []),
     {
       title: "Tayyorgarlik",
       description: "IELTS, SAT, DTM, AP darslari va mashqlar",
