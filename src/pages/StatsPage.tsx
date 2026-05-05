@@ -166,7 +166,7 @@ export default function StatsPage() {
           </header>
 
           {/* KPI grid */}
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+          <section className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
             <StatTile
               icon={Target} tone="primary"
               label="Savollar yechildi"
