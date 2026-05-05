@@ -62,11 +62,12 @@ export default function BookReaderPage() {
   const [pageLoading, setPageLoading] = useState(true);
   const [highlightMode, setHighlightMode] = useState(false);
   const isMobile = useIsMobile();
-  // Drawer defaults closed on phones — they don't get a useful split layout
-  const [drawOpen, setDrawOpen] = useState(false);
-  useEffect(() => {
-    if (!isMobile) setDrawOpen(true);
-  }, [isMobile]);
+  // Drawer defaults closed on phones — they don't get a useful split layout.
+  // Use a lazy initial check so we don't briefly open on first paint.
+  const [drawOpen, setDrawOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth >= 768;
+  });
   const hydratedFromLsRef = useRef(false);
   const hydratedFromServerRef = useRef(false);
 
