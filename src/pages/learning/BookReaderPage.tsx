@@ -446,9 +446,9 @@ export default function BookReaderPage() {
           )}
         </div>
 
-        {/* Mobile drawing drawer */}
-        {drawOpen && (
-          <div className="lg:hidden border-t border-border/60 h-[40vh] shrink-0">
+        {/* Mobile drawing drawer — only when user explicitly enables it */}
+        {drawOpen && isMobile && (
+          <div className="lg:hidden border-t border-border/60 h-[34vh] shrink-0">
             <BookDrawingPane storageKey={book.id} className="w-full h-full" />
           </div>
         )}
