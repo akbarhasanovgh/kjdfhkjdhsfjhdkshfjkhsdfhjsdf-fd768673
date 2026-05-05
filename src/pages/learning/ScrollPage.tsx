@@ -543,22 +543,24 @@ function VideoNotes({ itemId, title }: { itemId: string; title: string }) {
           <h3 className="text-[14px] font-semibold tracking-[-0.01em]">Daftarcha</h3>
         </div>
         <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground">
-          {wordCount > 0 && <span className="tabular-nums">{wordCount} so'z</span>}
-          {savedAt && (
+          <span className="tabular-nums">{wordCount}/{NOTE_MAX_WORDS} so'z</span>
+          {syncing ? (
+            <span className="text-muted-foreground">Saqlanmoqda…</span>
+          ) : savedAt ? (
             <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
               <Check className="h-3 w-3" /> Saqlandi
             </span>
-          )}
+          ) : null}
         </div>
       </header>
       <textarea
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder={`"${title}" haqida fikrlaringiz, asosiy g'oyalar, savollar...`}
         className="w-full min-h-[140px] resize-y bg-transparent text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
       />
       <p className="mt-2 text-[11px] text-muted-foreground">
-        Eslatmalaringiz shu qurilmada avtomatik saqlanadi.
+        {user ? "Hisobingizga sinxronlanadi — istalgan qurilmadan ko'rasiz." : "Tizimga kirsangiz, eslatmalar barcha qurilmalarga sinxronlanadi."}
       </p>
     </section>
   );
