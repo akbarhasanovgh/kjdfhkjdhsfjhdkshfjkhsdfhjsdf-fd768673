@@ -261,7 +261,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
 
       {/* Content - passage + question side by side on desktop */}
       <div className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-4 py-4">
-        <div className="grid lg:grid-cols-2 gap-4 h-full">
+        <div className="grid md:grid-cols-2 gap-4 h-full">
           {/* Passage */}
           {passage.exam_type !== "ielts_writing" && (
             <Card className="flex flex-col">
