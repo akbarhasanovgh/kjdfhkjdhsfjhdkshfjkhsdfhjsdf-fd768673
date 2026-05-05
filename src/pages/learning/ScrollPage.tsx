@@ -454,7 +454,63 @@ function WikiArticleLazy({ stub }: { stub: DiscoverItem }) {
   return <WikiArticle item={detailQ.data} />;
 }
 
-function WatchView({
+// ─── Per-video notes (saved to localStorage) ────────────────────────────────
+function VideoNotes({ itemId, title }: { itemId: string; title: string }) {
+  const storageKey = `scroll-notes:${itemId}`;
+  const [value, setValue] = useState("");
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      setValue(raw ?? "");
+    } catch { setValue(""); }
+    setSavedAt(null);
+  }, [storageKey]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        if (value) localStorage.setItem(storageKey, value);
+        else localStorage.removeItem(storageKey);
+        setSavedAt(Date.now());
+      } catch {}
+    }, 400);
+    return () => clearTimeout(t);
+  }, [value, storageKey]);
+
+  const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+
+  return (
+    <section className="mt-6 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/40 p-4 sm:p-5">
+      <header className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <NotebookPen className="h-4 w-4 text-primary" />
+          <h3 className="text-[14px] font-semibold tracking-[-0.01em]">Daftarcha</h3>
+        </div>
+        <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground">
+          {wordCount > 0 && <span className="tabular-nums">{wordCount} so'z</span>}
+          {savedAt && (
+            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <Check className="h-3 w-3" /> Saqlandi
+            </span>
+          )}
+        </div>
+      </header>
+      <textarea
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={`"${title}" haqida fikrlaringiz, asosiy g'oyalar, savollar...`}
+        className="w-full min-h-[140px] resize-y bg-transparent text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+      />
+      <p className="mt-2 text-[11px] text-muted-foreground">
+        Eslatmalaringiz shu qurilmada avtomatik saqlanadi.
+      </p>
+    </section>
+  );
+}
+
+
   active,
   related,
   onSelect,
