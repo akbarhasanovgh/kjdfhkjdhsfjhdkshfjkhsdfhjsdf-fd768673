@@ -35,6 +35,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /**
  * OnePrep-inspired sidebar:
@@ -73,6 +74,7 @@ export function AppSidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const collapsed = state === "collapsed";
+  const isMobile = useIsMobile();
 
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
@@ -93,7 +95,11 @@ export function AppSidebar() {
     { title: "Scroll",                         url: "/learning/scroll",      icon: Sparkles,     tone: "orange" as ToneKey },
     { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
     { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
-    { title: "Doska",                          url: "/learning/board",       icon: Presentation, tone: "indigo" },
+    // Doska is desktop-only — phones don't get a useful experience from the
+    // whiteboard, so we hide it from the mobile sidebar to reduce noise.
+    ...(!isMobile
+      ? [{ title: "Doska", url: "/learning/board", icon: Presentation, tone: "indigo" as ToneKey }]
+      : []),
   ];
 
   const prepareItems: NavItem[] = [

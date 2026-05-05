@@ -63,11 +63,11 @@ function MobileBottomNavComponent() {
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {/* Refined active pill — sits behind the icon */}
+              {/* Refined active pill — perfectly centered behind icon */}
               {active && !item.isProfile && (
                 <motion.div
                   layoutId="bottomNavPill"
-                  className="absolute inset-x-3 top-1.5 bottom-5 rounded-full bg-foreground/[0.06]"
+                  className="absolute top-1.5 left-1/2 -translate-x-1/2 h-8 w-12 rounded-full bg-foreground/[0.07]"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               )}
