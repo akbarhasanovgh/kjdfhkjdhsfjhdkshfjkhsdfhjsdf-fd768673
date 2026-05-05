@@ -43,7 +43,7 @@ export default function SettingsPage() {
     <SidebarLayout>
       <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
         <SeasonalBackdrop />
-        <div className="relative z-10 container mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
+        <div className="container-app relative z-10 max-w-3xl py-[clamp(1.5rem,4vw,2.5rem)]">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -55,7 +55,7 @@ export default function SettingsPage() {
             <div className="h-10 w-10 rounded-2xl bg-foreground/[0.06] flex items-center justify-center">
               <SettingsIcon className="h-5 w-5" strokeWidth={2.2} />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h1 className="text-headline">
               Sozlamalar
             </h1>
           </div>
