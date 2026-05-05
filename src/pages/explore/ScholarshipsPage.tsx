@@ -127,7 +127,7 @@ ENGAGEMENT RULES:
                   <Award className="h-7 w-7 text-yellow-brand" />
                 </div>
               </div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3 text-foreground">
+              <h1 className="text-headline">
                 {t("scholarships.title")}
               </h1>
               <p className="text-foreground/70 max-w-xl text-base sm:text-lg">

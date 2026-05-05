@@ -34,7 +34,7 @@ const InteractivePage = () => {
                   <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-accent" />
                 </div>
               </div>
-              <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-2 sm:mb-3">
+              <h1 className="text-headline:mb-3">
                 Interaktiv
               </h1>
               <p className="text-white/80 max-w-xl text-sm sm:text-base lg:text-lg">
