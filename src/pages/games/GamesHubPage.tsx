@@ -120,7 +120,7 @@ export default function GamesHubPage() {
               O'yinlar markazi
             </span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-foreground">
+          <h1 className="text-display text-foreground">
             O'ynab{" "}
             <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
               o'rganing
@@ -132,7 +132,7 @@ export default function GamesHubPage() {
         </motion.div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {GAMES.map((game, idx) => {
             const Icon = game.icon;
             const inner = (

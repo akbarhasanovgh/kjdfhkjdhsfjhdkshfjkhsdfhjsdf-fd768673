@@ -455,7 +455,7 @@ Format the university recommendations clearly with the university name, match re
             </TabsContent>
 
             <TabsContent value="ideas">
-              <div className="grid lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {/* Categories Sidebar */}
                 <motion.div 
                   className="space-y-2"
