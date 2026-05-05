@@ -145,7 +145,7 @@ function GoalHero({
         onClick={onPick}
         className={cn(
           "group relative w-full h-56 sm:h-64 rounded-3xl overflow-hidden",
-          "border-2 border-dashed border-border/60 hover:border-foreground/40",
+          "border border-dashed border-border/60 hover:border-foreground/40",
           "bg-gradient-to-br from-secondary/40 via-card to-secondary/30",
           "flex flex-col items-center justify-center gap-3 transition-colors"
         )}
@@ -172,12 +172,16 @@ function GoalHero({
   const [primary, ...rest] = goals;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div className={cn(rest.length > 0 ? "sm:col-span-2" : "sm:col-span-3")}>
+    <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 gap-3">
+      <div className={cn(
+        rest.length > 0
+          ? "sm:col-span-2 md:col-span-3 lg:col-span-2"
+          : "sm:col-span-3 md:col-span-4 lg:col-span-3"
+      )}>
         <GoalTile u={primary} large onRemove={onRemove} />
       </div>
       {rest.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:col-span-1">
+        <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:col-span-1 md:col-span-1 lg:col-span-1">
           {rest.map((u) => (
             <GoalTile key={u.id} u={u} large={false} onRemove={onRemove} />
           ))}
@@ -185,7 +189,7 @@ function GoalHero({
             <button
               type="button"
               onClick={onPick}
-              className="h-[7.25rem] sm:h-[7.75rem] rounded-3xl border-2 border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
+              className="h-[7.25rem] sm:h-[7.75rem] rounded-3xl border border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4 text-foreground/70" />
               <span className="text-[11px] font-medium text-muted-foreground">Yana qo'shish</span>
@@ -969,14 +973,14 @@ export default function HomePage() {
       <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
         {/* Subtle seasonal ambient — auto-detects season from device clock */}
         <SeasonalAtmosphere intensity="subtle" className="!fixed" />
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 animate-fade-in">
+        <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
 
-          {/* Greeting */}
-          <header className="mb-6">
-            <h1 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] text-foreground leading-tight">
+          {/* Greeting — fluid type scales smoothly across viewports */}
+          <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
+            <h1 className="text-headline text-foreground">
               {greeting}{firstName ? `, ${firstName}` : ""} 👋
             </h1>
-            <p className="text-sm text-muted-foreground mt-1 tracking-tight">
+            <p className="text-body-lg text-muted-foreground mt-1.5 tracking-tight">
               Bugun maqsadingiz tomon yana bir qadam tashlaymiz.
             </p>
           </header>
