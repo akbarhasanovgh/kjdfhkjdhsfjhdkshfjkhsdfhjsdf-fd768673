@@ -67,20 +67,19 @@ export default function StoriesPage() {
         }}
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 pb-24 md:pb-12">
         {/* Header */}
         <motion.header
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-8 sm:mb-10"
+          className="mb-6 sm:mb-10"
         >
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.04em] mb-2">
+          <h1 className="text-[1.9rem] sm:text-5xl font-semibold tracking-[-0.04em] mb-2 leading-[1.05]">
             Hikoyalar
           </h1>
-          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl">
+          <p className="text-muted-foreground text-sm sm:text-lg max-w-2xl">
             So'zlarni quruq ro'yxatdan emas — qiziqarli hikoyalar kontekstida o'rganing.
-            Har bir so'zni bosib, ma'nosini va misolni ko'ring.
           </p>
         </motion.header>
 
