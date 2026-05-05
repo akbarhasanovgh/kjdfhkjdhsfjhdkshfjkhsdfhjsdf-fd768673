@@ -283,7 +283,7 @@ export default function AuthPage() {
                     <ShieldCheck className="w-3 h-3" />
                     {t("auth.verifyEmail")}
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                  <h1 className="text-headline text-foreground">
                     {t("auth.verifyEmail")}
                   </h1>
                   <p className="mt-2 text-sm text-muted-foreground max-w-xs">
@@ -293,7 +293,7 @@ export default function AuthPage() {
                 </>
               ) : (
                 <>
-                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                  <h1 className="text-headline text-foreground">
                     {isSignUp ? t("auth.createAccount") : t("auth.welcomeBack")}
                   </h1>
                   <p className="mt-2 text-sm text-muted-foreground max-w-xs">

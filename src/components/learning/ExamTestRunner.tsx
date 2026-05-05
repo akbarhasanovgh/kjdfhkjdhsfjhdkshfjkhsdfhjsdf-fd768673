@@ -261,7 +261,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
 
       {/* Content - passage + question side by side on desktop */}
       <div className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-4 py-4">
-        <div className="grid lg:grid-cols-2 gap-4 h-full">
+        <div className="grid md:grid-cols-2 gap-4 h-full">
           {/* Passage */}
           {passage.exam_type !== "ielts_writing" && (
             <Card className="flex flex-col">
@@ -277,7 +277,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
                 </div>
               </CardHeader>
               <CardContent className="flex-1 relative">
-                <ScrollArea className="h-[300px] lg:h-[500px]">
+                <ScrollArea className="h-[300px] md:h-[calc(100vh-280px)] lg:h-[500px]">
                   <div className="relative pr-4">
                     <div ref={passageLookupRef} className="relative">
                       <SelectableTextSurface
@@ -314,7 +314,7 @@ export function ExamTestRunner({ passage, questions, onComplete, onExit }: ExamT
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex-1">
-                <ScrollArea className="h-[300px] lg:h-[500px]">
+                <ScrollArea className="h-[300px] md:h-[calc(100vh-280px)] lg:h-[500px]">
                   <div className="space-y-4 pr-4">
                     <div className="text-sm leading-relaxed whitespace-pre-wrap">
                       {passage.passage_text}
