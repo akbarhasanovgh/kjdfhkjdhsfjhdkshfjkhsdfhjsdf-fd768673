@@ -282,7 +282,7 @@ Format the university recommendations clearly with the university name, match re
                   <Sparkles className="w-7 h-7 text-coral" />
                 </div>
               </div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-3">
+              <h1 className="text-headline">
                 {pt("title", t("extracurriculars.title"))}
               </h1>
               <p className="text-white/80 max-w-xl text-base sm:text-lg">
