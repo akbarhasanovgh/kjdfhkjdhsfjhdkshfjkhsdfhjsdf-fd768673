@@ -194,7 +194,7 @@ export default function Profile() {
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-4xl px-4 sm:px-6 pt-8 sm:pt-12 pb-16">
+        <div className="container-app relative max-w-4xl pt-[clamp(1.5rem,3vw,3rem)] pb-[clamp(2.5rem,5vw,4rem)]">
 
           {/* ═══ Hero Identity Card ═══ */}
           <motion.div {...fadeIn} className="mb-6">
