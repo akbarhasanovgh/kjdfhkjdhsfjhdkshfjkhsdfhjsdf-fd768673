@@ -265,7 +265,7 @@ export function CourseFocusMode({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -320, opacity: 0 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden sm:flex flex-col w-[300px] shrink-0 border-r border-border/40 bg-card/40 backdrop-blur-xl"
+              className="hidden sm:flex flex-col w-[clamp(240px,28vw,320px)] shrink-0 border-r border-border/40 bg-card/40 backdrop-blur-xl"
             >
               <div className="px-5 py-4 border-b border-border/40">
                 <div className="flex items-center justify-between mb-2.5">
