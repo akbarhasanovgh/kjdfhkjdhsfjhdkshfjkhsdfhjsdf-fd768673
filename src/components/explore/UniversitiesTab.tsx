@@ -253,7 +253,7 @@ Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yorda
         <LogoLoader />
       ) : visibleUniversities.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {visibleUniversities.map((uni, i) => (
               <UniversityCard key={uni.id} uni={uni} index={i} onGetRoadmap={handleGetRoadmap} t={t} />
             ))}
