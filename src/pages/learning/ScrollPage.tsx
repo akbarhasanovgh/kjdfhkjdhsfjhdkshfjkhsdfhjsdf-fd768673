@@ -454,30 +454,83 @@ function WikiArticleLazy({ stub }: { stub: DiscoverItem }) {
   return <WikiArticle item={detailQ.data} />;
 }
 
-// ─── Per-video notes (saved to localStorage) ────────────────────────────────
+// ─── Per-video notes (localStorage + Supabase sync when logged in) ──────────
+const NOTE_MAX_WORDS = 500;
+const NOTE_MAX_CHARS = 3000;
+
 function VideoNotes({ itemId, title }: { itemId: string; title: string }) {
+  const { user } = useAuth();
   const storageKey = `scroll-notes:${itemId}`;
   const [value, setValue] = useState("");
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const hydratedRef = useRef(false);
 
+  // Hydrate: prefer cloud (if signed in), fall back to localStorage.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      setValue(raw ?? "");
-    } catch { setValue(""); }
+    hydratedRef.current = false;
+    let cancelled = false;
+    const local = (() => { try { return localStorage.getItem(storageKey) ?? ""; } catch { return ""; } })();
+    setValue(local);
     setSavedAt(null);
-  }, [storageKey]);
 
+    if (user) {
+      supabase
+        .from("video_notes")
+        .select("content,updated_at")
+        .eq("user_id", user.id)
+        .eq("item_id", itemId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (cancelled) return;
+          if (data?.content && data.content !== local) {
+            setValue(data.content);
+            try { localStorage.setItem(storageKey, data.content); } catch {}
+          }
+          hydratedRef.current = true;
+        });
+    } else {
+      hydratedRef.current = true;
+    }
+    return () => { cancelled = true; };
+  }, [storageKey, itemId, user]);
+
+  // Debounced save: localStorage immediately, cloud after 800ms.
   useEffect(() => {
     const t = setTimeout(() => {
       try {
         if (value) localStorage.setItem(storageKey, value);
         else localStorage.removeItem(storageKey);
-        setSavedAt(Date.now());
       } catch {}
-    }, 400);
+
+      if (!user || !hydratedRef.current) {
+        setSavedAt(Date.now());
+        return;
+      }
+      setSyncing(true);
+      supabase
+        .from("video_notes")
+        .upsert(
+          { user_id: user.id, item_id: itemId, content: value.slice(0, NOTE_MAX_CHARS) },
+          { onConflict: "user_id,item_id" }
+        )
+        .then(({ error }) => {
+          setSyncing(false);
+          if (!error) setSavedAt(Date.now());
+        });
+    }, 800);
     return () => clearTimeout(t);
-  }, [value, storageKey]);
+  }, [value, storageKey, itemId, user]);
+
+  const handleChange = (next: string) => {
+    // Enforce word + char limits.
+    const words = next.trim() ? next.trim().split(/\s+/) : [];
+    let v = next.slice(0, NOTE_MAX_CHARS);
+    if (words.length > NOTE_MAX_WORDS) {
+      v = words.slice(0, NOTE_MAX_WORDS).join(" ");
+    }
+    setValue(v);
+  };
 
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
 
