@@ -78,7 +78,7 @@ function GoalTile({
     <div
       className={cn(
         "group relative overflow-hidden rounded-3xl bg-secondary/50 border border-border/60",
-        large ? "h-56 sm:h-64" : "h-[7.25rem] sm:h-[7.75rem]"
+        large ? "h-44 sm:h-64" : "h-24 sm:h-[7.75rem]"
       )}
     >
       {img ? (
@@ -91,7 +91,7 @@ function GoalTile({
         />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-violet-500/10 to-rose-500/15 flex items-center justify-center">
-          <span className="text-4xl font-bold tracking-tight text-foreground/60">
+          <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground/60">
             {u.name.charAt(0)}
           </span>
         </div>
@@ -108,18 +108,18 @@ function GoalTile({
         <X className="w-3.5 h-3.5" strokeWidth={2.4} />
       </button>
       {/* meta */}
-      <div className={cn("absolute inset-x-0 bottom-0 p-3", large && "p-5")}>
-        <div className={cn("font-bold tracking-tight text-white drop-shadow", large ? "text-xl sm:text-2xl" : "text-sm")}>
+      <div className={cn("absolute inset-x-0 bottom-0 p-3", large && "p-4 sm:p-5")}>
+        <div className={cn("font-bold tracking-tight text-white drop-shadow line-clamp-2", large ? "text-lg sm:text-2xl leading-tight" : "text-[13px] leading-tight")}>
           {u.name}
         </div>
         {large && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-white/85">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-[12px] text-white/85">
             {u.country && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3 h-3" /> {u.country}
               </span>
             )}
-            {u.ranking && <span>#{u.ranking} reyting</span>}
+            {u.ranking && <span>#{u.ranking}</span>}
             {u.sat_min && <span>SAT {u.sat_min}+</span>}
             {u.ielts_min && <span>IELTS {u.ielts_min}+</span>}
           </div>
