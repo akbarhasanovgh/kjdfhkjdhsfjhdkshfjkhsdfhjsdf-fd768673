@@ -50,7 +50,7 @@ export function HomeStatsSummary() {
       to="/stats"
       className={cn(
         "group block rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60",
-        "hover:border-foreground/20 hover:shadow-lg transition-all p-5 sm:p-6"
+        "hover:border-foreground/20 hover:shadow-lg transition-all p-4 sm:p-6"
       )}
     >
       <div className="flex items-start justify-between gap-3 mb-4">

@@ -78,7 +78,7 @@ function GoalTile({
     <div
       className={cn(
         "group relative overflow-hidden rounded-3xl bg-secondary/50 border border-border/60",
-        large ? "h-56 sm:h-64" : "h-[7.25rem] sm:h-[7.75rem]"
+        large ? "h-44 sm:h-64" : "h-24 sm:h-[7.75rem]"
       )}
     >
       {img ? (
@@ -91,7 +91,7 @@ function GoalTile({
         />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-violet-500/10 to-rose-500/15 flex items-center justify-center">
-          <span className="text-4xl font-bold tracking-tight text-foreground/60">
+          <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground/60">
             {u.name.charAt(0)}
           </span>
         </div>
@@ -108,18 +108,18 @@ function GoalTile({
         <X className="w-3.5 h-3.5" strokeWidth={2.4} />
       </button>
       {/* meta */}
-      <div className={cn("absolute inset-x-0 bottom-0 p-3", large && "p-5")}>
-        <div className={cn("font-bold tracking-tight text-white drop-shadow", large ? "text-xl sm:text-2xl" : "text-sm")}>
+      <div className={cn("absolute inset-x-0 bottom-0 p-3", large && "p-4 sm:p-5")}>
+        <div className={cn("font-bold tracking-tight text-white drop-shadow line-clamp-2", large ? "text-lg sm:text-2xl leading-tight" : "text-[13px] leading-tight")}>
           {u.name}
         </div>
         {large && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-white/85">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-[12px] text-white/85">
             {u.country && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3 h-3" /> {u.country}
               </span>
             )}
-            {u.ranking && <span>#{u.ranking} reyting</span>}
+            {u.ranking && <span>#{u.ranking}</span>}
             {u.sat_min && <span>SAT {u.sat_min}+</span>}
             {u.ielts_min && <span>IELTS {u.ielts_min}+</span>}
           </div>
@@ -189,7 +189,7 @@ function GoalHero({
             <button
               type="button"
               onClick={onPick}
-              className="h-[7.25rem] sm:h-[7.75rem] rounded-3xl border border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
+              className="h-24 sm:h-[7.75rem] rounded-3xl border border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4 text-foreground/70" />
               <span className="text-[11px] font-medium text-muted-foreground">Yana qo'shish</span>
@@ -623,12 +623,12 @@ function ProductivityPanel() {
         className="rounded-2xl bg-card border border-border/60"
       >
         {/* ── Header — minimal, document-style ──────────────────────────── */}
-        <header className="flex items-start justify-between px-6 sm:px-8 pt-6 sm:pt-7 pb-5">
+        <header className="flex items-start justify-between px-4 sm:px-8 pt-5 sm:pt-7 pb-4 sm:pb-5">
           <div>
             <div className="text-[11px] font-medium text-muted-foreground/80 tracking-tight capitalize">
               {todayLabel}
             </div>
-            <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-foreground mt-1 leading-none">
+            <h2 className="text-[19px] sm:text-[26px] font-semibold tracking-[-0.02em] text-foreground mt-1 leading-none">
               Mahsuldorlik
             </h2>
           </div>
@@ -643,7 +643,7 @@ function ProductivityPanel() {
         </header>
 
         {/* ── Inline stats — bordered top, no boxes ─────────────────────── */}
-        <div className="grid grid-cols-3 px-6 sm:px-8 py-5 border-y border-border/50 bg-secondary/20">
+        <div className="grid grid-cols-3 px-4 sm:px-8 py-4 sm:py-5 border-y border-border/50 bg-secondary/20">
           <div>
             <div className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground/70">
               Bajarildi
@@ -680,7 +680,7 @@ function ProductivityPanel() {
         </div>
 
         {/* ── Tasks block ─────────────────────────────────────────────── */}
-        <div className="px-6 sm:px-8 pt-6 pb-5">
+        <div className="px-4 sm:px-8 pt-5 sm:pt-6 pb-4 sm:pb-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13px] font-semibold tracking-tight text-foreground">
               Bugungi vazifalar
@@ -775,7 +775,7 @@ function ProductivityPanel() {
         </div>
 
         {/* ── Habits block — separated by hairline ───────────────────── */}
-        <div className="border-t border-border/50 px-6 sm:px-8 py-5">
+        <div className="border-t border-border/50 px-4 sm:px-8 py-4 sm:py-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13px] font-semibold tracking-tight text-foreground">
               Odatlar
