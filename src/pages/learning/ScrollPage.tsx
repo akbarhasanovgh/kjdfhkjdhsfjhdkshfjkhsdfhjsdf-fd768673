@@ -21,6 +21,7 @@ import {
   type DiscoverSection,
 } from "@/hooks/useDiscoverFeed";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { WordPopover } from "@/components/experiments/WordPopover";
 import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import type { StoryGloss } from "@/hooks/useAiStories";
