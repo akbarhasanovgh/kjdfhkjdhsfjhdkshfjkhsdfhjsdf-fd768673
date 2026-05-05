@@ -432,7 +432,7 @@ export function CourseFocusMode({
         </main>
 
         {/* Right: Notes */}
-        <aside className="hidden lg:flex flex-col w-[340px] shrink-0 border-l border-border/40 bg-card/40 backdrop-blur-xl">
+        <aside className="hidden xl:flex flex-col w-[clamp(280px,24vw,360px)] shrink-0 border-l border-border/40 bg-card/40 backdrop-blur-xl">
           <div className="px-5 py-4 border-b border-border/40">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
