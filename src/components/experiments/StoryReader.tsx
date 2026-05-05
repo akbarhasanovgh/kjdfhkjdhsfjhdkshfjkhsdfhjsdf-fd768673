@@ -175,7 +175,7 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
   return (
     <article
       ref={containerRef}
-      className="relative max-w-2xl mx-auto px-5 sm:px-8 py-10 sm:py-14"
+      className="relative max-w-2xl mx-auto px-4 sm:px-8 py-6 sm:py-14 pb-24 md:pb-14"
     >
       {/* Reading progress bar */}
       <div
@@ -186,7 +186,7 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
 
       {/* Cover */}
       {story.cover_image_url && (
-        <div className="relative -mx-5 sm:-mx-8 mb-8 sm:mb-10 aspect-[21/9] overflow-hidden rounded-3xl bg-muted">
+        <div className="relative -mx-4 sm:-mx-8 mb-6 sm:mb-10 aspect-[21/9] overflow-hidden rounded-2xl sm:rounded-3xl bg-muted">
           <img
             src={story.cover_image_url}
             alt={story.title}
@@ -197,14 +197,14 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
             <img
               src={story.meme_gif_url}
               alt=""
-              className="absolute bottom-3 right-3 h-20 w-auto rounded-xl shadow-xl border border-white/30"
+              className="absolute bottom-3 right-3 h-16 sm:h-20 w-auto rounded-xl shadow-xl border border-white/30"
             />
           )}
         </div>
       )}
 
       {/* Header */}
-      <header className="mb-8 space-y-4">
+      <header className="mb-6 sm:mb-8 space-y-3 sm:space-y-4">
         {story.audio_url && (
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
@@ -214,23 +214,22 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
           </div>
         )}
 
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.05]">
+        <h1 className="text-[1.7rem] sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.1]">
           {story.title}
         </h1>
 
         {story.audio_url && <StoryAudioPlayer src={story.audio_url} />}
 
-        <p className="text-sm text-muted-foreground">
-          So'zlarning ostiga chiziq tortilgan — ustiga sichqoncha olib boring
-          (yoki bosing) va ta'rifni, talaffuzni, tarjimani ko'ring. Boshqa istalgan
-          so'zni belgilang — qidirish va lug'atga qo'shish mumkin.
+        <p className="text-[13px] sm:text-sm text-muted-foreground leading-relaxed">
+          So'z ostiga chiziq tortilgan — bosib ta'rif, talaffuz va tarjimani
+          ko'ring. Boshqa so'zni belgilab, lug'atga qo'shish ham mumkin.
         </p>
       </header>
 
       {/* Body */}
       <div
         className="prose prose-neutral dark:prose-invert max-w-none
-                   text-[17px] sm:text-[18.5px] leading-[1.85] tracking-[-0.005em]
+                   text-[16px] sm:text-[18.5px] leading-[1.8] sm:leading-[1.85] tracking-[-0.005em]
                    text-foreground/90"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >

@@ -459,7 +459,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
     const passed = results.percentage >= 70;
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div className="max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
             {/* Hero result card */}
             <div className="relative rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden mb-6">
@@ -792,7 +792,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
       {/* ── Main content area ── */}
       <div className="flex-1 flex overflow-hidden">
         <div className={cn("flex-1 overflow-y-auto", showAI ? "hidden lg:block" : "")}>
-          <div className="max-w-6xl mx-auto w-full px-4 sm:px-5 py-5">
+          <div className="max-w-6xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
             {/* Domain breadcrumb */}
             <div className="mb-4 flex items-center gap-2 text-xs font-medium text-foreground/80">
               {domain}

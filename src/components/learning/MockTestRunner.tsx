@@ -147,7 +147,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
 
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div className="max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 md:pb-8">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
             {/* Hero result */}
             <div className="relative rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden mb-6">
@@ -157,22 +157,22 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
                   passed ? "bg-emerald-500/40" : "bg-amber-500/40"
                 )}
               />
-              <div className="relative p-8 text-center">
+              <div className="relative p-5 sm:p-8 text-center">
                 <div
                   className={cn(
-                    "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-5 ring-1",
+                    "mx-auto w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center mb-4 sm:mb-5 ring-1",
                     passed
                       ? "bg-emerald-500/15 ring-emerald-500/30"
                       : "bg-amber-500/15 ring-amber-500/30"
                   )}
                 >
                   {passed ? (
-                    <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+                    <CheckCircle2 className="h-7 w-7 sm:h-8 sm:w-8 text-emerald-500" />
                   ) : (
-                    <RotateCcw className="h-8 w-8 text-amber-500" />
+                    <RotateCcw className="h-7 w-7 sm:h-8 sm:w-8 text-amber-500" />
                   )}
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-6">
+                <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight mb-5 sm:mb-6">
                   Test tugadi
                 </h1>
 
@@ -186,10 +186,10 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
                       key={s.label}
                       className="rounded-2xl border border-border/60 bg-background/60 backdrop-blur-sm py-4"
                     >
-                      <p className={cn("text-3xl font-semibold tabular-nums tracking-tight", s.tint)}>
+                      <p className={cn("text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight", s.tint)}>
                         {s.value}
                       </p>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-1">
+                      <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-1">
                         {s.label}
                       </p>
                     </div>
@@ -326,7 +326,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
       </div>
 
       {/* Question area */}
-      <div className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-5 py-6">
+      <div className="flex-1 max-w-4xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-6 pb-24 md:pb-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentQuestion.id}
@@ -335,7 +335,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
             exit={{ opacity: 0, x: -16 }}
             transition={{ duration: 0.18 }}
           >
-            <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden min-h-[400px] flex flex-col">
+            <div className="rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden min-h-[320px] sm:min-h-[400px] flex flex-col">
               <div className="px-5 sm:px-6 pt-5 pb-3 flex items-center justify-between border-b border-border/40">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Question {getQuestionNumber()} of {totalQuestions}
@@ -362,7 +362,7 @@ export function MockTestRunner({ test, onComplete, onExit }: MockTestRunnerProps
                 </Button>
               </div>
 
-              <div className="p-5 sm:p-6 flex-1 flex flex-col">
+              <div className="p-4 sm:p-6 flex-1 flex flex-col">
                 {currentQuestion.passage && (
                   <div className="mb-5 p-4 rounded-2xl bg-secondary/40 border border-border/40">
                     <p className="text-xs sm:text-sm leading-relaxed italic text-foreground/85">
