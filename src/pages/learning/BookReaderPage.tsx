@@ -175,9 +175,19 @@ export default function BookReaderPage() {
         const pg = await doc.getPage(page);
         if (cancelled) return;
 
+        // Fit-to-width on mobile so the page never overflows the viewport.
+        // We compute an effective scale from the container's inner width.
+        let effectiveScale = scale;
+        if (isMobile && containerRef.current) {
+          const baseViewport = pg.getViewport({ scale: 1 });
+          // Account for horizontal padding (px-2 = 8px each side)
+          const available = Math.max(280, containerRef.current.clientWidth - 16);
+          effectiveScale = available / baseViewport.width;
+        }
+
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = pg.getViewport({ scale: scale * dpr });
-        const cssViewport = pg.getViewport({ scale });
+        const viewport = pg.getViewport({ scale: effectiveScale * dpr });
+        const cssViewport = pg.getViewport({ scale: effectiveScale });
 
         const canvas = canvasRef.current!;
         const ctx = canvas.getContext("2d")!;
@@ -193,7 +203,7 @@ export default function BookReaderPage() {
         textLayerDiv.innerHTML = "";
         textLayerDiv.style.width = `${cssViewport.width}px`;
         textLayerDiv.style.height = `${cssViewport.height}px`;
-        textLayerDiv.style.setProperty("--scale-factor", String(scale));
+        textLayerDiv.style.setProperty("--scale-factor", String(effectiveScale));
 
         const textContent = await pg.getTextContent();
         if (cancelled) return;
