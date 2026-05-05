@@ -172,12 +172,16 @@ function GoalHero({
   const [primary, ...rest] = goals;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div className={cn(rest.length > 0 ? "sm:col-span-2" : "sm:col-span-3")}>
+    <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 gap-3">
+      <div className={cn(
+        rest.length > 0
+          ? "sm:col-span-2 md:col-span-3 lg:col-span-2"
+          : "sm:col-span-3 md:col-span-4 lg:col-span-3"
+      )}>
         <GoalTile u={primary} large onRemove={onRemove} />
       </div>
       {rest.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:col-span-1">
+        <div className="grid grid-cols-2 sm:grid-cols-1 gap-3 sm:col-span-1 md:col-span-1 lg:col-span-1">
           {rest.map((u) => (
             <GoalTile key={u.id} u={u} large={false} onRemove={onRemove} />
           ))}
@@ -185,7 +189,7 @@ function GoalHero({
             <button
               type="button"
               onClick={onPick}
-              className="h-[7.25rem] sm:h-[7.75rem] rounded-3xl border-2 border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
+              className="h-[7.25rem] sm:h-[7.75rem] rounded-3xl border border-dashed border-border/60 hover:border-foreground/40 hover:bg-secondary/30 flex flex-col items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4 text-foreground/70" />
               <span className="text-[11px] font-medium text-muted-foreground">Yana qo'shish</span>
