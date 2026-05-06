@@ -2,8 +2,9 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
+import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake } from "lucide-react";
 import { motion } from "framer-motion";
 
 type ThemeOption = {
