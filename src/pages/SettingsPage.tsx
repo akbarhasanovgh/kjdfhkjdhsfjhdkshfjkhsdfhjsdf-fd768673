@@ -4,7 +4,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff } from "lucide-react";
 import { motion } from "framer-motion";
 
 type ThemeOption = {
@@ -34,7 +34,41 @@ const THEMES: ThemeOption[] = [
 
 export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
-  const { enabled: seasonalEnabled, setEnabled: setSeasonalEnabled } = useSeasonalAnimations();
+  const { mode: ambientMode, setMode: setAmbientMode } = useSeasonalAnimations();
+
+  const AMBIENT_OPTIONS: {
+    id: "off" | "seasonal" | "space";
+    label: string;
+    description: string;
+    icon: typeof Sun;
+    swatch: string;
+    iconClass: string;
+  }[] = [
+    {
+      id: "off",
+      label: "O'chiq",
+      description: "Sokin va sof, hech qanday animatsiyasiz",
+      icon: CircleOff,
+      swatch: "bg-gradient-to-br from-muted to-secondary border-border",
+      iconClass: "text-muted-foreground",
+    },
+    {
+      id: "seasonal",
+      label: "Mavsumiy",
+      description: "Yil fasliga mos zarrachalar (qor, barg, gulbarg)",
+      icon: Snowflake,
+      swatch: "bg-gradient-to-br from-primary/15 to-primary/5 border-primary/20",
+      iconClass: "text-primary",
+    },
+    {
+      id: "space",
+      label: "Kosmos",
+      description: "Tinch yulduzli fon, diqqatni chalg'itmaydi",
+      icon: Stars,
+      swatch: "bg-gradient-to-br from-slate-900 to-indigo-950 border-slate-700",
+      iconClass: "text-white",
+    },
+  ];
   useSEO({ title: "Sozlamalar — EduPath", description: "Hisob va interfeys sozlamalari" });
 
   const handleSelect = (id: "light" | "dark") => {
@@ -132,37 +166,59 @@ export default function SettingsPage() {
                   );
                 })}
 
-                {/* Mavsumiy — seasonal animations toggle as a theme card */}
-                <button
-                  onClick={() => setSeasonalEnabled(!seasonalEnabled)}
-                  role="switch"
-                  aria-checked={seasonalEnabled}
-                  className={cn(
-                    "group relative text-left rounded-2xl p-4 border-2 transition-all duration-200 sm:col-span-2",
-                    seasonalEnabled
-                      ? "border-foreground bg-foreground/[0.04]"
-                      : "border-border/60 hover:border-foreground/40 hover:bg-foreground/[0.02]"
-                  )}
-                >
-                  <div className="h-20 w-full rounded-xl border border-primary/20 mb-3 flex items-center justify-center bg-gradient-to-br from-primary/10 to-primary/5">
-                    <Snowflake className="h-6 w-6 text-primary" strokeWidth={2.2} />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="min-w-0 pr-3">
-                      <div className="text-[14px] font-semibold tracking-tight">
-                        Mavsumiy
+              </div>
+            </div>
+          </div>
+
+          {/* Ambient background section */}
+          <div>
+            <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
+              Fon
+            </h2>
+            <div className="rounded-3xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 sm:p-6">
+              <div className="mb-4">
+                <h3 className="text-base font-semibold tracking-tight">Atmosfera</h3>
+                <p className="text-[13px] text-muted-foreground mt-0.5">
+                  Sahifalar fonidagi sokin animatsiyani tanlang
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {AMBIENT_OPTIONS.map((opt) => {
+                  const active = ambientMode === opt.id;
+                  const Icon = opt.icon;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => setAmbientMode(opt.id)}
+                      className={cn(
+                        "group relative text-left rounded-2xl p-4 border-2 transition-all duration-200",
+                        active
+                          ? "border-foreground bg-foreground/[0.04]"
+                          : "border-border/60 hover:border-foreground/40 hover:bg-foreground/[0.02]"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "h-20 w-full rounded-xl border mb-3 flex items-center justify-center",
+                          opt.swatch,
+                        )}
+                      >
+                        <Icon className={cn("h-6 w-6", opt.iconClass)} strokeWidth={2.2} />
                       </div>
-                      <div className="text-[12px] text-muted-foreground">
-                        Yil fasliga mos zarrachalar (qor, barg, gulbarg) fonida sokin harakatlanadi
+                      <div className="flex items-center justify-between">
+                        <div className="min-w-0 pr-3">
+                          <div className="text-[14px] font-semibold tracking-tight">{opt.label}</div>
+                          <div className="text-[12px] text-muted-foreground">{opt.description}</div>
+                        </div>
+                        {active && (
+                          <div className="h-5 w-5 rounded-full bg-foreground text-background flex items-center justify-center shrink-0">
+                            <Check className="h-3 w-3" strokeWidth={3} />
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    {seasonalEnabled && (
-                      <div className="h-5 w-5 rounded-full bg-foreground text-background flex items-center justify-center shrink-0">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                      </div>
-                    )}
-                  </div>
-                </button>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
