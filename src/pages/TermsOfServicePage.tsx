@@ -240,7 +240,20 @@ export default function TermsOfServicePage() {
               <li><strong>13 yoshdan katta</strong> ekanligini tasdiqlash; 13–17 yosh bo'lsa — ota-ona/vasiy roziligini olish.</li>
             </ul>
 
-            <h3 className="font-semibold text-foreground mt-4">4.5. Foydalanuvchiga taqiqlanadi:</h3>
+            <h3 className="font-semibold text-foreground mt-4">4.5. Voyaga yetmagan foydalanuvchilar (yosh cheklovlari):</h3>
+            <div className="rounded-2xl bg-amber-500/5 border border-amber-500/30 p-4 space-y-2 text-sm">
+              <p>O'zbekiston Respublikasi Fuqarolik kodeksi 27-moddasi, "Bola huquqlarining kafolatlari to'g'risida"gi qonun, shuningdek COPPA (AQSh) va GDPR-K (Yevropa Ittifoqi) talablariga muvofiq:</p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li><strong>13 yoshdan kichik</strong> shaxslar uchun Platformadan foydalanish <strong>qat'iyan taqiqlanadi</strong>. Bunday hisoblar aniqlangan zahoti o'chiriladi va shaxsiy ma'lumotlar 30 kun ichida yo'q qilinadi.</li>
+                <li><strong>13 yoshdan 17 yoshgacha</strong> bo'lgan voyaga yetmagan foydalanuvchilar Platformadan faqat <strong>ota-ona yoki qonuniy vasiyning roziligi bilan</strong> foydalanishlari mumkin. Ro'yxatdan o'tish paytida ushbu rozilik <strong>elektron tasdiqlash (checkbox)</strong> orqali rasmiylashtiriladi.</li>
+                <li>Ota-ona/vasiy istalgan vaqtda Telegram orqali ({TELEGRAM_HANDLE}) farzandining hisobini o'chirishni va shaxsiy ma'lumotlarini olib tashlashni so'rashi mumkin. Bunday so'rov <strong>14 kun ichida</strong> bajariladi.</li>
+                <li>Voyaga yetmagan foydalanuvchilar uchun pullik obuna xaridi faqat ota-ona/vasiyning roziligi bilan amalga oshiriladi. Roziliksiz amalga oshirilgan to'lov so'ralganda to'liq qaytariladi.</li>
+                <li>Platforma voyaga yetmaganlardan ortiqcha shaxsiy ma'lumot to'plamaydi (ism, email, o'rganish progressi va doska kontentidan tashqari) va ularning ma'lumotlarini reklama maqsadlarida ishlatmaydi.</li>
+                <li>Agar siz ota-ona bo'lsangiz va farzandingiz Platformadan ruxsatsiz foydalanayotganini sezsangiz, darhol {TELEGRAM_HANDLE} orqali murojaat qiling.</li>
+              </ul>
+            </div>
+
+            <h3 className="font-semibold text-foreground mt-4">4.6. Foydalanuvchiga taqiqlanadi:</h3>
             <ul className="list-disc pl-6 space-y-1">
               <li>Platforma kontentini (darslar, AI suhbatlar, mock testlar, video va audio materiallar) uchinchi shaxslarga tarqatish yoki sotish;</li>
               <li>Screenshot, ekran yozuvi yoki boshqa usullar bilan kontentni ommaviy yozib olib tarqatish;</li>
