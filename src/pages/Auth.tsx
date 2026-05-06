@@ -89,6 +89,12 @@ export default function AuthPage() {
           return;
         }
 
+        if (!confirmedAge) {
+          toast.error("Yoshingizni tasdiqlang: 18+ yoki ota-onangiz roziligi bilan 13–17 yosh");
+          setLoading(false);
+          return;
+        }
+
         if (!isAllowedEmailDomain(email)) {
           toast.error("Faqat mashhur email provayderlar qabul qilinadi (Gmail, Outlook, Yahoo, Mail.ru, Yandex va boshqalar). Iltimos, shaxsiy email manzilingizni kiriting.", {
             duration: 6000,
@@ -400,24 +406,38 @@ export default function AuthPage() {
                   </div>
 
                   {isSignUp && (
-                    <label htmlFor="terms" className="flex items-start gap-3 pt-1 cursor-pointer">
-                      <Checkbox
-                        id="terms"
-                        checked={agreedToTerms}
-                        onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
-                        className="mt-0.5 rounded-md border-border/80 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
-                      />
-                      <span className="text-xs text-muted-foreground leading-relaxed">
-                        {t("auth.agreeToTerms").split(t("auth.privacyPolicy"))[0]}
-                        <Link to="/privacy-policy" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
-                          {t("auth.privacyPolicy")}
-                        </Link>{" "}
-                        {t("common.and")}{" "}
-                        <Link to="/terms-of-service" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
-                          {t("auth.termsOfService")}
-                        </Link>
-                      </span>
-                    </label>
+                    <div className="space-y-3 pt-1">
+                      <label htmlFor="terms" className="flex items-start gap-3 cursor-pointer">
+                        <Checkbox
+                          id="terms"
+                          checked={agreedToTerms}
+                          onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                          className="mt-0.5 rounded-md border-border/80 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
+                        />
+                        <span className="text-xs text-muted-foreground leading-relaxed">
+                          {t("auth.agreeToTerms").split(t("auth.privacyPolicy"))[0]}
+                          <Link to="/privacy-policy" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
+                            {t("auth.privacyPolicy")}
+                          </Link>{" "}
+                          {t("common.and")}{" "}
+                          <Link to="/terms-of-service" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
+                            {t("auth.termsOfService")}
+                          </Link>
+                        </span>
+                      </label>
+
+                      <label htmlFor="age" className="flex items-start gap-3 cursor-pointer">
+                        <Checkbox
+                          id="age"
+                          checked={confirmedAge}
+                          onCheckedChange={(checked) => setConfirmedAge(checked as boolean)}
+                          className="mt-0.5 rounded-md border-border/80 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
+                        />
+                        <span className="text-xs text-muted-foreground leading-relaxed">
+                          Men <strong className="text-foreground">18 yoshdan oshganman</strong>, yoki <strong className="text-foreground">13–17 yoshdaman va ota-onam/vasiyim platformadan foydalanishimga rozi</strong>. 13 yoshdan kichik foydalanuvchilar uchun ro'yxatdan o'tish taqiqlanadi.
+                        </span>
+                      </label>
+                    </div>
                   )}
 
                   <Button
