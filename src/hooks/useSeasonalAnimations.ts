@@ -1,27 +1,42 @@
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "seasonal-animations-enabled";
+/**
+ * User preference for ambient background animations.
+ *
+ *   "off"      → no ambient layer (default — Apple-restraint)
+ *   "seasonal" → device-season particles (snow / petal / leaf / sunray)
+ *   "space"    → quiet starfield, Grok-inspired
+ *
+ * Persisted in localStorage. Legacy values:
+ *   "true"  → "seasonal"
+ *   "false" → "off"
+ */
+
+const MODE_KEY = "ambient-background-mode";
+const LEGACY_KEY = "seasonal-animations-enabled";
 const EVENT = "seasonal-animations-changed";
 
-function read(): boolean {
-  if (typeof window === "undefined") return false;
+export type AmbientMode = "off" | "seasonal" | "space";
+
+function read(): AmbientMode {
+  if (typeof window === "undefined") return "off";
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "true";
+    const v = window.localStorage.getItem(MODE_KEY);
+    if (v === "off" || v === "seasonal" || v === "space") return v;
+    // migrate legacy boolean flag
+    const legacy = window.localStorage.getItem(LEGACY_KEY);
+    if (legacy === "true") return "seasonal";
+    return "off";
   } catch {
-    return false;
+    return "off";
   }
 }
 
-/**
- * User preference for ambient seasonal background animations.
- * Disabled by default — keeps interfaces calm and Apple-restraint.
- * Users can opt-in from Sozlamalar.
- */
 export function useSeasonalAnimations() {
-  const [enabled, setEnabledState] = useState<boolean>(() => read());
+  const [mode, setModeState] = useState<AmbientMode>(() => read());
 
   useEffect(() => {
-    const onChange = () => setEnabledState(read());
+    const onChange = () => setModeState(read());
     window.addEventListener(EVENT, onChange);
     window.addEventListener("storage", onChange);
     return () => {
@@ -30,15 +45,21 @@ export function useSeasonalAnimations() {
     };
   }, []);
 
-  const setEnabled = (next: boolean) => {
+  const setMode = (next: AmbientMode) => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, next ? "true" : "false");
+      window.localStorage.setItem(MODE_KEY, next);
+      // keep legacy flag roughly in sync for older code paths
+      window.localStorage.setItem(LEGACY_KEY, next === "seasonal" ? "true" : "false");
     } catch {
       /* ignore */
     }
-    setEnabledState(next);
+    setModeState(next);
     window.dispatchEvent(new Event(EVENT));
   };
 
-  return { enabled, setEnabled };
+  // Backwards-compat shim — older callers only check `enabled`.
+  const enabled = mode !== "off";
+  const setEnabled = (next: boolean) => setMode(next ? "seasonal" : "off");
+
+  return { mode, setMode, enabled, setEnabled };
 }
