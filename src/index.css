@@ -106,7 +106,7 @@
     --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 100%;
+    --border: 210 12% 16%;
     --input: 210 12% 14%;
     --ring: 222 100% 68%;
 
@@ -123,7 +123,7 @@
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 210 12% 11%;
     --sidebar-accent-foreground: 222 100% 72%;
-    --sidebar-border: 0 0% 100%;
+    --sidebar-border: 210 12% 14%;
     --sidebar-ring: 222 100% 68%;
   }
 }
