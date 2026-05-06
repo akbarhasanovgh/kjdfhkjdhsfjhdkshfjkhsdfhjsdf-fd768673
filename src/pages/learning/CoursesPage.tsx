@@ -47,17 +47,6 @@ interface LearningVideo {
   order_index: number;
 }
 
-interface Podcast {
-  id: string;
-  title: string;
-  description: string | null;
-  audio_url: string | null;
-  subtitle_text: string | null;
-  category: string | null;
-  thumbnail_url: string | null;
-  duration: string | null;
-}
-
 interface CinemaClip {
   id: string;
   title: string;
