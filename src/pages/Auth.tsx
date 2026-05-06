@@ -444,7 +444,7 @@ export default function AuthPage() {
                     type="submit"
                     size="lg"
                     className="w-full h-12 rounded-full bg-foreground text-background hover:opacity-90 font-medium text-sm shadow-md mt-2"
-                    disabled={loading || (isSignUp && !agreedToTerms)}
+                    disabled={loading || (isSignUp && (!agreedToTerms || !confirmedAge))}
                   >
                     {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                     {isSignUp ? t("auth.signUp") : t("auth.signIn")}
@@ -464,8 +464,12 @@ export default function AuthPage() {
                 <div className="flex justify-center">
                   <TelegramLoginButton
                     referralCode={referralCode || undefined}
-                    disabled={isSignUp && !agreedToTerms}
-                    disabledReason={t("auth.agreeRequired")}
+                    disabled={isSignUp && (!agreedToTerms || !confirmedAge)}
+                    disabledReason={
+                      !agreedToTerms
+                        ? t("auth.agreeRequired")
+                        : "Yoshingizni tasdiqlang: 18+ yoki ota-onangiz roziligi bilan 13–17 yosh"
+                    }
                   />
                 </div>
 
