@@ -894,6 +894,7 @@ export default function HomePage() {
     keywords: "uy, dashboard, productivity, goal university, edupath",
   });
   const { user } = useAuth();
+  const { enabled: seasonalEnabled } = useSeasonalAnimations();
   const { profile, updateProfile } = useProfile();
   const { data: allUniversities = [] } = useUniversities();
   const navigate = useNavigate();
