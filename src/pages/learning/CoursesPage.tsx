@@ -70,8 +70,7 @@ interface CinemaClip {
   level: string | null;
 }
 
-const PODCAST_KEY = "__podcast";
-const CINEMA_KEY = "__cinema";
+const OTHER_KEY = "__other";
 
 const categories = [
   { key: "all", label: "Barchasi" },
@@ -79,8 +78,7 @@ const categories = [
   { key: "SAT Prep", label: "SAT" },
   { key: "AP Prep", label: "AP" },
   { key: "Math", label: "Matematika" },
-  { key: PODCAST_KEY, label: "Podkastlar", tone: "podcast" as const },
-  { key: CINEMA_KEY, label: "Kino", tone: "cinema" as const },
+  { key: OTHER_KEY, label: "Boshqalar" },
 ];
 
 export default function CoursesPage() {
