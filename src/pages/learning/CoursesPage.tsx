@@ -18,11 +18,9 @@ import {
   GraduationCap,
   PlayCircle,
   Users,
-  Headphones,
   Film,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PodcastPlayer } from "@/components/learning/PodcastPlayer";
 import { CinemaPlayer } from "@/components/learning/CinemaPlayer";
 import { CourseFocusMode } from "@/components/learning/CourseFocusMode";
 import { Focus } from "lucide-react";
