@@ -1590,13 +1590,6 @@ export default function VocabularyPage() {
               />
             </div>
 
-            {/* Compact stats strip — fits above the fold */}
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <StatTile icon={BookMarked} tone="emerald" value={totalCount} label="Mening so'zlarim" />
-              <StatTile icon={CheckCircle2} tone="teal" value={learnedCount} label="O'rganilgan" />
-              <StatTile icon={Target} tone="amber" value={totalSetReviewed} label="Mashq qilingan" />
-              <StatTile icon={Zap} tone="violet" value={`${masteryPct}%`} label="Mahorat" />
-            </div>
           </motion.section>
 
           {/* Other sets (rare, e.g. category-specific) — kept low-attention */}
