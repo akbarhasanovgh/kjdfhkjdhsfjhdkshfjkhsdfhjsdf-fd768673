@@ -2,8 +2,9 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
+import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake } from "lucide-react";
 import { motion } from "framer-motion";
 
 type ThemeOption = {
@@ -33,6 +34,7 @@ const THEMES: ThemeOption[] = [
 
 export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
+  const { enabled: seasonalEnabled, setEnabled: setSeasonalEnabled } = useSeasonalAnimations();
   useSEO({ title: "Sozlamalar — EduPath", description: "Hisob va interfeys sozlamalari" });
 
   const handleSelect = (id: "light" | "dark") => {
@@ -149,7 +151,45 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Account quick links */}
+          {/* Seasonal animations toggle */}
+          <div>
+            <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
+              Animatsiyalar
+            </h2>
+            <div className="rounded-2xl border border-border bg-card shadow-xs p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <Snowflake className="h-5 w-5 text-primary" strokeWidth={2.2} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold tracking-tight">
+                      Mavsumiy fon animatsiyalari
+                    </h3>
+                    <p className="text-[13px] text-muted-foreground mt-0.5 leading-relaxed">
+                      Yil fasliga mos zarrachalar (qor, barg, gulbarg) sahifa fonida sokin harakatlanadi. Sukut bo'yicha o'chiq.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setSeasonalEnabled(!seasonalEnabled)}
+                  role="switch"
+                  aria-checked={seasonalEnabled}
+                  className={cn(
+                    "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200",
+                    seasonalEnabled ? "bg-primary" : "bg-muted",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "absolute top-0.5 h-6 w-6 rounded-full bg-background shadow-sm transition-transform duration-200",
+                      seasonalEnabled ? "translate-x-[22px]" : "translate-x-0.5",
+                    )}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
           <div>
             <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
               Hisob

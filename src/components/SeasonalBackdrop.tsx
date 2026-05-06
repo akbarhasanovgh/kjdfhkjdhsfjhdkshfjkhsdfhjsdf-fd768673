@@ -1,5 +1,6 @@
 import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
 import { cn } from "@/lib/utils";
+import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 
 /**
  * SeasonalBackdrop — global ambient seasonal layer for "chill" surfaces
@@ -28,6 +29,8 @@ export function SeasonalBackdrop({
   className,
   intensity = "lively",
 }: SeasonalBackdropProps) {
+  const { enabled } = useSeasonalAnimations();
+  if (!enabled) return null;
   return (
     <SeasonalAtmosphere
       intensity="subtle"
