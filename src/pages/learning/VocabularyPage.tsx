@@ -159,11 +159,11 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-md p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
-          <div className="absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
+          <div className="absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
         </div>
         <DialogHeader className="px-6 pt-6 pb-2">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
               <BookPlus />
             </div>
             <div>
@@ -208,9 +208,9 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
                   {looked.audio_url && (
                     <button
                       onClick={() => playAudio(looked.audio_url)}
-                      className="h-7 w-7 rounded-lg bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
+                      className="h-7 w-7 rounded-lg bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors"
                     >
-                      <Volume2 className="h-3.5 w-3.5 text-emerald-500" />
+                      <Volume2 className="h-3.5 w-3.5 text-primary" />
                     </button>
                   )}
                   {looked.part_of_speech && (
@@ -221,7 +221,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
                 </div>
 
                 {looked.uzbek && (
-                  <div className="text-base font-semibold text-emerald-500">{looked.uzbek}</div>
+                  <div className="text-base font-semibold text-primary">{looked.uzbek}</div>
                 )}
 
                 {looked.definition && (
@@ -238,7 +238,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
                       Misol
                     </span>
-                    <p className="text-sm italic text-muted-foreground mt-0.5 pl-3 border-l-2 border-emerald-500/30">
+                    <p className="text-sm italic text-muted-foreground mt-0.5 pl-3 border-l-2 border-primary/30">
                       "{looked.example}"
                     </p>
                   </div>
@@ -250,7 +250,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
           <Button
             onClick={handleSave}
             disabled={!word.trim() || saveWord.isPending}
-            className="w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+            className="w-full h-11 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm"
           >
             {saveWord.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -267,7 +267,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
 
 // Tiny icon to avoid extra import
 function BookPlus() {
-  return <BookMarked className="h-4 w-4 text-emerald-500" strokeWidth={2.2} />;
+  return <BookMarked className="h-4 w-4 text-primary" strokeWidth={2.2} />;
 }
 
 /* ===================== Flashcard Review ===================== */
@@ -349,8 +349,8 @@ function FlashcardReview({
   if (words.length === 0) {
     return (
       <div className="rounded-2xl bg-card border border-border shadow-xs p-12 text-center">
-        <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
-          <BookOpen className="h-6 w-6 text-emerald-500" />
+        <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+          <BookOpen className="h-6 w-6 text-primary" />
         </div>
         <p className="font-semibold text-foreground mb-4">Ko'rib chiqish uchun so'zlar yo'q</p>
         <Button onClick={onClose} variant="outline" className="rounded-xl">
@@ -370,7 +370,7 @@ function FlashcardReview({
         className="relative rounded-2xl bg-card border border-border shadow-xs p-10 text-center overflow-hidden"
       >
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-12 left-1/3 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
+          <div className="absolute -top-12 left-1/3 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
         </div>
         <div className="relative h-24 w-24 mx-auto mb-5">
           <svg className="h-24 w-24 -rotate-90" viewBox="0 0 36 36">
@@ -391,8 +391,8 @@ function FlashcardReview({
         <p className="text-sm text-muted-foreground mb-6">{total} ta so'zdan {results.correct} tasi to'g'ri</p>
 
         <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto mb-6">
-          <div className="rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 p-4">
-            <span className="text-2xl font-bold text-emerald-500 tabular-nums">{results.correct}</span>
+          <div className="rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 p-4">
+            <span className="text-2xl font-bold text-primary tabular-nums">{results.correct}</span>
             <p className="text-[10px] uppercase text-muted-foreground font-semibold tracking-wider mt-1">To'g'ri</p>
           </div>
           <div className="rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 p-4">
@@ -403,7 +403,7 @@ function FlashcardReview({
 
         <Button
           onClick={onClose}
-          className="h-11 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+          className="h-11 px-6 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold"
         >
           Tugatish
         </Button>
@@ -434,7 +434,7 @@ function FlashcardReview({
     <div className="space-y-4">
       {title && (
         <div className="text-center mb-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/20 text-[11px] font-semibold text-primary">
             <InfinityIcon className="h-3 w-3" /> {title}
           </span>
         </div>
@@ -451,7 +451,7 @@ function FlashcardReview({
         <div className="flex-1 max-w-xs">
           <div className="h-1.5 rounded-full bg-muted overflow-hidden">
             <motion.div
-              className="h-full bg-emerald-500"
+              className="h-full bg-primary"
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.3 }}
             />
@@ -472,7 +472,7 @@ function FlashcardReview({
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className={cn(
               "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
-              flipped ? "bg-violet-500/10" : "bg-emerald-500/10"
+              flipped ? "bg-violet-500/10" : "bg-primary/10"
             )} />
           </div>
 
@@ -485,9 +485,9 @@ function FlashcardReview({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="px-3 py-1 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 inline-flex items-center gap-1.5 mb-4">
-                  <Sparkles className="h-3 w-3 text-emerald-500" />
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">So'z</span>
+                <div className="px-3 py-1 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/20 inline-flex items-center gap-1.5 mb-4">
+                  <Sparkles className="h-3 w-3 text-primary" />
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">So'z</span>
                 </div>
                 <div className="text-[2rem] sm:text-5xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
                   {wordText}
@@ -545,7 +545,7 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.275] }}
-                    className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-emerald-500/5 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center mb-1"
+                    className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/10 via-teal-500/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
                     aria-hidden="true"
                   >
                     <span className="text-4xl leading-none select-none" role="img">
@@ -554,14 +554,14 @@ function FlashcardReview({
                   </motion.div>
                 ) : null}
                 {uzbek && (
-                  <div className="text-2xl font-bold text-emerald-500">{uzbek}</div>
+                  <div className="text-2xl font-bold text-primary">{uzbek}</div>
                 )}
                 {definition && (
                   <p className="text-base text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
                   <div className="w-full flex justify-center pt-1">
-                    <p className="text-sm italic text-muted-foreground text-center max-w-sm px-4 py-2 rounded-xl bg-emerald-500/5 ring-1 ring-inset ring-emerald-500/15">
+                    <p className="text-sm italic text-muted-foreground text-center max-w-sm px-4 py-2 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
                       "{example}"
                     </p>
                   </div>
@@ -602,8 +602,8 @@ function FlashcardReview({
                   className={cn(
                     "absolute top-3 right-3 z-10 h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-semibold backdrop-blur-md ring-1 ring-inset transition-colors",
                     isSaved
-                      ? "bg-emerald-500/15 ring-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
-                      : "bg-background/70 ring-border/60 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10"
+                      ? "bg-primary/15 ring-primary/30 text-primary hover:bg-primary/25"
+                      : "bg-background/70 ring-border/60 text-muted-foreground hover:text-primary hover:bg-primary/10"
                   )}
                   title={isSaved ? "Saqlangan — jildga qo'shish" : "Mening so'zlarimga saqlash"}
                   aria-label={isSaved ? "Jildga qo'shish" : "So'zni saqlash"}
@@ -634,7 +634,7 @@ function FlashcardReview({
                   className={cn(
                     "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
                     isSaved
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      ? "bg-primary/10 text-primary"
                       : "hover:bg-accent/60 text-foreground"
                   )}
                 >
@@ -666,7 +666,7 @@ function FlashcardReview({
                             className={cn(
                               "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
                               inFolder
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                ? "bg-primary/10 text-primary"
                                 : "hover:bg-accent/60 text-foreground"
                             )}
                           >
@@ -707,7 +707,7 @@ function FlashcardReview({
             </Button>
             <Button
               onClick={() => handleAnswer(true)}
-              className="h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+              className="h-12 rounded-2xl bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm"
             >
               <CheckCircle2 className="h-4 w-4 mr-2" /> Bildim
             </Button>
@@ -771,9 +771,9 @@ function WordCard({
       )}
     >
       {isLearned && (
-        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/30 flex items-center gap-1">
-          <CheckCircle2 className="h-2.5 w-2.5 text-emerald-500" />
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-500">O'rganildi</span>
+        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/30 flex items-center gap-1">
+          <CheckCircle2 className="h-2.5 w-2.5 text-primary" />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-primary">O'rganildi</span>
         </div>
       )}
 
@@ -786,9 +786,9 @@ function WordCard({
           {audioUrl && (
             <button
               onClick={() => playAudio(audioUrl)}
-              className="h-6 w-6 rounded-lg bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
+              className="h-6 w-6 rounded-lg bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center hover:bg-primary/20 transition-colors"
             >
-              <Volume2 className="h-3 w-3 text-emerald-500" />
+              <Volume2 className="h-3 w-3 text-primary" />
             </button>
           )}
           {word.part_of_speech && (
@@ -804,7 +804,7 @@ function WordCard({
             <Popover open={folderPopoverOpen} onOpenChange={setFolderPopoverOpen}>
               <PopoverTrigger asChild>
                 <button
-                  className="h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                  className="h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                   title="Jildga qo'shish"
                 >
                   <FolderPlus className="h-3.5 w-3.5" />
@@ -836,7 +836,7 @@ function WordCard({
                           className={cn(
                             "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-sm text-left transition-colors",
                             inFolder
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              ? "bg-primary/10 text-primary"
                               : "hover:bg-accent/60 text-foreground"
                           )}
                         >
@@ -862,7 +862,7 @@ function WordCard({
                         setFolderPopoverOpen(false);
                         onCreateFolder();
                       }}
-                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-primary hover:bg-primary/10 transition-colors"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Yangi jild yaratish
@@ -876,7 +876,7 @@ function WordCard({
           {!isLearned && isUserWord && onToggleLearned && (
             <button
               onClick={onToggleLearned}
-              className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+              className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
               title="O'rganildi deb belgilash"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -901,10 +901,10 @@ function WordCard({
         </div>
       </div>
 
-      {uzbek && <p className="text-base font-semibold text-emerald-500 mb-1">{uzbek}</p>}
+      {uzbek && <p className="text-base font-semibold text-primary mb-1">{uzbek}</p>}
       {word.definition && <p className="text-sm text-foreground/90 leading-relaxed">{word.definition}</p>}
       {example && (
-        <p className="text-xs italic text-muted-foreground mt-2 pl-3 border-l-2 border-emerald-500/30">
+        <p className="text-xs italic text-muted-foreground mt-2 pl-3 border-l-2 border-primary/30">
           "{example}"
         </p>
       )}
@@ -914,7 +914,7 @@ function WordCard({
           {folderChips.map((f) => (
             <span
               key={f.id}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/20 text-[10px] font-semibold text-primary"
             >
               <Folder className="h-2.5 w-2.5" />
               {f.name}
@@ -950,7 +950,7 @@ function CreateFolderModal({ open, onClose }: { open: boolean; onClose: () => vo
       <DialogContent className="max-w-sm p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
         <DialogHeader className="px-6 pt-6 pb-2">
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <FolderPlus className="h-5 w-5 text-emerald-500" />
+            <FolderPlus className="h-5 w-5 text-primary" />
             Yangi jild yaratish
           </DialogTitle>
         </DialogHeader>
@@ -977,7 +977,7 @@ function CreateFolderModal({ open, onClose }: { open: boolean; onClose: () => vo
             <Button
               onClick={handleSave}
               disabled={!name.trim() || create.isPending}
-              className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+              className="h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold"
             >
               {create.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1020,7 +1020,7 @@ function FolderBar({
         className={cn(
           "shrink-0 h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
           activeFolderId === null
-            ? "bg-emerald-500/10 text-emerald-500 ring-1 ring-inset ring-emerald-500/30"
+            ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/30"
             : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
         )}
       >
@@ -1038,7 +1038,7 @@ function FolderBar({
               className={cn(
                 "h-8 pl-3 pr-7 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
                 active
-                  ? "bg-emerald-500/10 text-emerald-500 ring-1 ring-inset ring-emerald-500/30"
+                  ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/30"
                   : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
               )}
             >
@@ -1086,7 +1086,7 @@ function TabPill({ active, onClick, children, count }: { active: boolean; onClic
       className={cn(
         "h-9 px-4 rounded-xl text-sm font-semibold transition-all flex items-center gap-2",
         active
-          ? "bg-emerald-500/10 text-emerald-500 ring-1 ring-inset ring-emerald-500/30"
+          ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/30"
           : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
       )}
     >
@@ -1094,7 +1094,7 @@ function TabPill({ active, onClick, children, count }: { active: boolean; onClic
       {typeof count === "number" && (
         <span className={cn(
           "min-w-5 h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums",
-          active ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground"
+          active ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
         )}>{count}</span>
       )}
     </button>
@@ -1412,7 +1412,7 @@ export default function VocabularyPage() {
       <SidebarLayout>
         <div className="relative min-h-screen">
           <div className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-emerald-500/10 blur-3xl" />
+            <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-primary/10 blur-3xl" />
           </div>
           <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
             <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
@@ -1426,7 +1426,7 @@ export default function VocabularyPage() {
               <Button
                 onClick={() => startReview(setWords)}
                 disabled={setWords.length === 0}
-                className="h-11 px-5 rounded-full bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold shadow-sm"
+                className="h-11 px-5 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm"
               >
                 <Play className="h-4 w-4 mr-2 fill-white" /> Mashqni boshlash
               </Button>
@@ -1435,7 +1435,7 @@ export default function VocabularyPage() {
             {setMeta && (
               <div className="mb-6">
                 <div className="inline-flex items-center gap-1.5 mb-2">
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-[10px] font-semibold uppercase tracking-wider text-emerald-500">
+                  <span className="px-2.5 py-1 rounded-full bg-primary/10 text-[10px] font-semibold uppercase tracking-wider text-primary">
                     {setMeta.exam_type}
                   </span>
                   <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -1494,7 +1494,7 @@ export default function VocabularyPage() {
       <div className="relative min-h-screen">
         {/* Ambient wash — single quiet emerald glow, Apple restraint */}
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-32 left-1/3 h-[520px] w-[520px] rounded-full bg-emerald-500/8 blur-3xl" />
+          <div className="absolute -top-32 left-1/3 h-[520px] w-[520px] rounded-full bg-primary/8 blur-3xl" />
         </div>
 
         <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
@@ -1508,7 +1508,7 @@ export default function VocabularyPage() {
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary">
                     Lug'at
                   </span>
                   <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
@@ -1518,7 +1518,7 @@ export default function VocabularyPage() {
                 </div>
                 <h1 className="text-[1.75rem] sm:text-[2.6rem] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground">
                   Nimani{" "}
-                  <span className="bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
                     o'rganamiz
                   </span>
                   ?
@@ -1533,7 +1533,7 @@ export default function VocabularyPage() {
                   variant="outline"
                   className="h-10 px-4 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium"
                 >
-                  <Plus className="h-4 w-4 mr-1.5 text-emerald-500" /> So'z qo'shish
+                  <Plus className="h-4 w-4 mr-1.5 text-primary" /> So'z qo'shish
                 </Button>
               </div>
             </div>
@@ -1658,7 +1658,7 @@ export default function VocabularyPage() {
                   variant="outline"
                   className="h-9 px-3 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium text-xs"
                 >
-                  <FolderPlus className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> Jild
+                  <FolderPlus className="h-3.5 w-3.5 mr-1.5 text-primary" /> Jild
                 </Button>
                 <Button
                   onClick={() => setAddModalOpen(true)}
@@ -1695,12 +1695,12 @@ export default function VocabularyPage() {
 
             {userWordsLoading ? (
               <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-emerald-500" />
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
             ) : filteredUserWords.length === 0 ? (
               <div className="rounded-2xl bg-secondary border border-dashed border-border px-6 py-12 text-center">
-                <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
-                  <BookOpen className="h-5 w-5 text-emerald-500" strokeWidth={2} />
+                <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+                  <BookOpen className="h-5 w-5 text-primary" strokeWidth={2} />
                 </div>
                 <h3 className="text-base font-semibold text-foreground mb-1.5">
                   {searchQuery ? "Hech narsa topilmadi" : "Hali so'z qo'shilmagan"}
@@ -1713,7 +1713,7 @@ export default function VocabularyPage() {
                 {!searchQuery && (
                   <Button
                     onClick={() => setAddModalOpen(true)}
-                    className="h-10 px-5 rounded-full bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+                    className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold"
                   >
                     <Plus className="h-4 w-4 mr-1.5" /> Birinchi so'z
                   </Button>
@@ -1798,7 +1798,7 @@ export default function VocabularyPage() {
         <DialogContent className="max-w-sm p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
           <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <Pencil className="h-4 w-4 text-emerald-500" />
+              <Pencil className="h-4 w-4 text-primary" />
               Jild nomini o'zgartirish
             </DialogTitle>
           </DialogHeader>
@@ -1831,7 +1831,7 @@ export default function VocabularyPage() {
                   );
                 }}
                 disabled={!renameValue.trim() || renameFolderMut.isPending}
-                className="h-10 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-500/90 text-white font-semibold"
+                className="h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold"
               >
                 Saqlash
               </Button>
@@ -1870,7 +1870,7 @@ export default function VocabularyPage() {
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 text-primary shrink-0" />
                     <span>
                       So'zlarning o'zi{" "}
                       <span className="font-semibold text-foreground">"Mening so'zlarim"</span>
@@ -1906,7 +1906,7 @@ export default function VocabularyPage() {
 function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: string; desc?: string }) {
   return (
     <div>
-      <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400 mb-1.5">
+      <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary mb-1.5">
         {eyebrow}
       </div>
       <h2 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-foreground leading-tight">
@@ -1997,7 +1997,7 @@ function PracticePickerCard({
 
 /* ===================== Helpers ===================== */
 const TONES = [
-  { key: "emerald" as const, bg: "bg-emerald-500/10", ring: "ring-emerald-500/20", icon: "text-emerald-500", solid: "bg-emerald-500" },
+  { key: "emerald" as const, bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", solid: "bg-primary" },
   { key: "sky" as const, bg: "bg-sky-500/10", ring: "ring-sky-500/20", icon: "text-sky-500", solid: "bg-sky-500" },
   { key: "violet" as const, bg: "bg-violet-500/10", ring: "ring-violet-500/20", icon: "text-violet-500", solid: "bg-violet-500" },
   { key: "amber" as const, bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-500", solid: "bg-amber-500" },
