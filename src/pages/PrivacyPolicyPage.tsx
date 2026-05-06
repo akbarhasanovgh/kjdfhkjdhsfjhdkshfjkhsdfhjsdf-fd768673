@@ -81,23 +81,42 @@ export default function PrivacyPolicyPage() {
           className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-6 sm:p-10 space-y-10"
         >
           {/* Intro */}
-          <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5">
+          <div className="rounded-2xl bg-primary/5 border border-primary/20 p-5 space-y-2">
             <p className="font-medium text-foreground text-sm sm:text-[15px] leading-relaxed">
-              Ushbu Maxfiylik siyosati EduPath platformasi ("Platforma", "biz") sizning shaxsiy 
-              ma'lumotlaringizni qanday to'plashi, ishlatishi, saqlashi va himoya qilishini tushuntiradi. 
-              Platformadan foydalanish orqali siz ushbu siyosatga rozilik bildirasiz.
+              Ushbu Maxfiylik siyosati EduPath platformasi ("Platforma", "biz", "operator") sizning shaxsiy
+              ma'lumotlaringizni qanday to'plashi, ishlatishi, saqlashi, uzatishi va himoya qilishini tushuntiradi.
+              Hujjat O'zbekiston Respublikasining 02.07.2019-yildagi O'RQ-547-son "Shaxsga doir ma'lumotlar
+              to'g'risida"gi qonuni, Yevropa Ittifoqining GDPR (Reg. 2016/679), Kaliforniya CCPA/CPRA va
+              AQShning COPPA qoidalariga muvofiq tayyorlangan.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Platformadan foydalanish orqali siz ushbu siyosatga rozilik bildirasiz. Rozilik bildirmasangiz,
+              iltimos, Platformadan foydalanmang.
             </p>
           </div>
 
-          <Section num="1" title="To'planadigan ma'lumotlar">
-            <h3 className="font-semibold text-foreground">1.1 Ro'yxatdan o'tish</h3>
+          <Section num="1" title="Operator va aloqa">
+            <p>
+              <strong>Operator:</strong> EduPath jamoasi (jismoniy/yuridik shaxs), O'zbekiston Respublikasi.
+              Aloqa: <a href="mailto:legal@edupath.uz" className="text-primary hover:underline">legal@edupath.uz</a>,
+              Telegram: <a href="https://t.me/edupath_support" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">@edupath_support</a>.
+            </p>
+            <p>
+              EU/EEA foydalanuvchilari uchun ma'lumotlarni himoya qilish bo'yicha barcha so'rovlar
+              shu manzillarga yuborilishi mumkin. Biz GDPR Art. 27 bo'yicha vakil tayinlash zaruriyati
+              tug'ilganda foydalanuvchilarni xabardor qilamiz.
+            </p>
+          </Section>
+
+          <Section num="2" title="To'planadigan ma'lumotlar">
+            <h3 className="font-semibold text-foreground">2.1 Ro'yxatdan o'tish</h3>
             <ul className="list-disc pl-6 space-y-1">
               <li>To'liq ism</li>
               <li>Elektron pochta manzili</li>
-              <li>Parol (shifrlangan holda saqlanadi — hech kim ko'ra olmaydi)</li>
+              <li>Parol (bcrypt orqali bir tomonlama shifrlanadi — hech kim ko'ra olmaydi)</li>
             </ul>
 
-            <h3 className="font-semibold text-foreground mt-4">1.2 Profil ma'lumotlari (ixtiyoriy)</h3>
+            <h3 className="font-semibold text-foreground mt-4">2.2 Profil ma'lumotlari (ixtiyoriy)</h3>
             <ul className="list-disc pl-6 space-y-1">
               <li>Yosh, mamlakat, sinf darajasi</li>
               <li>Ta'lim sohasi va maqsadli mamlakatlar</li>
@@ -105,38 +124,45 @@ export default function PrivacyPolicyPage() {
               <li>Qo'shimcha faoliyatlar ro'yxati</li>
               <li>Profil rasmi (avatar)</li>
             </ul>
-            <p className="text-xs text-muted-foreground">
-              Profil ma'lumotlari AI tavsiyalarini shaxsiylashtirish uchun ishlatiladi. 
-              Kiritilmasa ham platformaning asosiy funksiyalari ishlaydi.
-            </p>
 
-            <h3 className="font-semibold text-foreground mt-4">1.3 Foydalanish ma'lumotlari</h3>
-            <p>Platforma faoliyatingiz davomida avtomatik qayd etiladi:</p>
+            <h3 className="font-semibold text-foreground mt-4">2.3 Foydalanish ma'lumotlari</h3>
             <ul className="list-disc pl-6 space-y-1">
               <li>IELTS/SAT/DTM/AP tayyorgarlik darslari va progress</li>
               <li>Mock test natijalari va samaradorlik ko'rsatkichlari</li>
               <li>AI Maslahatchi va AI Tutor suhbat tarixi</li>
               <li>Doska (whiteboard) ma'lumotlari — cloud sinxronizatsiya</li>
               <li>Insholar va insho tahlili natijalari</li>
-              <li>Kurslarni ko'rish jarayoni (Study Hub)</li>
               <li>Saqlangan universitetlar va tanlovlar</li>
             </ul>
 
-            <h3 className="font-semibold text-foreground mt-4">1.4 Qurilma va texnik ma'lumotlar</h3>
+            <h3 className="font-semibold text-foreground mt-4">2.4 Qurilma va texnik ma'lumotlar</h3>
             <div className="rounded-2xl bg-amber-500/5 border border-amber-500/20 p-4">
               <p className="font-semibold text-foreground text-sm">Suiiste'molning oldini olish maqsadida:</p>
               <ul className="list-disc pl-6 space-y-1 mt-2">
-                <li><strong>Qurilma barmoq izi</strong> — brauzer xususiyatlaridan hosil qilingan anonim identifikator</li>
-                <li><strong>IP manzil</strong> — tarmoq manzili</li>
+                <li><strong>Qurilma barmoq izi</strong> — anonim identifikator</li>
+                <li><strong>IP manzil</strong> — tarmoq manzili (taxminiy geolokatsiya)</li>
                 <li><strong>User Agent</strong> — brauzer turi va versiyasi</li>
               </ul>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Bu ma'lumotlar faqat soxta hisoblarni aniqlash uchun ishlatiladi va shaxsingiz bilan bog'lanmaydi.
-              </p>
             </div>
+
+            <h3 className="font-semibold text-foreground mt-4">2.5 To'lov ma'lumotlari</h3>
+            <p>
+              To'lovlar promokod tizimi orqali amalga oshiriladi. Biz <strong>bank kartalari yoki to'lov
+              ma'lumotlarini saqlamaymiz</strong>. Bevosita to'lov provayderlari (kelajakda) o'z
+              maxfiylik siyosatlariga ega bo'ladi.
+            </p>
           </Section>
 
-          <Section num="2" title="Ma'lumotlardan foydalanish maqsadlari">
+          <Section num="3" title="Qayta ishlashning huquqiy asoslari (GDPR Art. 6)">
+            <ul className="list-disc pl-6 space-y-2">
+              <li><strong>Shartnoma ijrosi (Art. 6(1)(b)):</strong> hisob yaratish, tayyorgarlik xizmatlarini taqdim etish, obuna boshqaruvi.</li>
+              <li><strong>Qonuniy manfaat (Art. 6(1)(f)):</strong> suiiste'molning oldini olish, xavfsizlik, platforma takomillashtirish.</li>
+              <li><strong>Rozilik (Art. 6(1)(a)):</strong> AI tahlillari uchun profil ma'lumotlarini ishlatish, ixtiyoriy email-xabarnomalar. Roziligingizni istalgan vaqtda qaytarib olishingiz mumkin.</li>
+              <li><strong>Qonuniy talab (Art. 6(1)(c)):</strong> O'zbekiston Respublikasi yoki sizning yurisdiksiyangiz qonunlari talab qilgan hollarda.</li>
+            </ul>
+          </Section>
+
+          <Section num="4" title="Ma'lumotlardan foydalanish maqsadlari">
             <div className="space-y-1 rounded-2xl bg-muted/30 p-4">
               {[
                 ["Hisobni yaratish va boshqarish", "Ism, email, parol"],
@@ -154,133 +180,170 @@ export default function PrivacyPolicyPage() {
               ))}
             </div>
             <p className="font-semibold text-foreground mt-4">
-              Biz ma'lumotlaringizdan reklama yoki marketing maqsadlarida foydalanmaymiz.
+              Biz ma'lumotlaringizni reklama yoki marketing maqsadlarida sotmaymiz va uchinchi tomonlarga bermaymiz.
+              Shuningdek, biz <strong>avtomatlashtirilgan profillash</strong> (GDPR Art. 22) orqali siz uchun huquqiy
+              oqibatlarga ega qarorlar qabul qilmaymiz.
             </p>
           </Section>
 
-          <Section num="3" title="AI xizmatlarida ma'lumotlardan foydalanish">
-            <p>Platformadagi AI funksiyalari (AI Maslahatchi, AI Tutor, Insho tahlili, Qo'shimcha faoliyat tahlili) dan foydalanganingizda:</p>
+          <Section num="5" title="AI xizmatlarida ma'lumotlardan foydalanish">
+            <p>Platformadagi AI funksiyalari (AI Maslahatchi, AI Tutor, Insho tahlili) dan foydalanganingizda:</p>
             <ul className="list-disc pl-6 space-y-1">
-              <li>Profil ma'lumotlaringiz va yozgan so'rovingiz AI modeliga yuboriladi</li>
-              <li>AI javoblari qayta ishlash uchun ishonchli uchinchi tomon provayderlariga uzatiladi</li>
-              <li>AI suhbat tarixi faqat siz uchun ko'rinadi</li>
-              <li>Barcha AI so'rovlar oylik limit bilan cheklanadi (Free: 10, Scholar: 50, Ivy: 100)</li>
+              <li>Profil ma'lumotlaringiz va so'rovingiz AI gateway orqali AI modeliga yuboriladi</li>
+              <li>Hozirda biz Google (Gemini) va OpenAI (GPT) modellari bilan ishonchli AI gateway orqali ishlaymiz. Ushbu provayderlar so'rovlaringizni o'z modellarini o'rgatishda ishlatmaslikka kelishishgan</li>
+              <li>AI suhbat tarixi faqat siz uchun ko'rinadi (Row Level Security bilan himoyalangan)</li>
+              <li>Barcha AI so'rovlar oylik limit bilan cheklanadi (Free: 3, Premium: 50, Elite: 100)</li>
             </ul>
             <div className="rounded-2xl bg-muted/40 border border-border/60 p-4 mt-2">
               <p className="text-xs">
-                <strong>Muhim:</strong> AI tavsiyalari faqat ma'lumot berish maqsadida taqdim etiladi va 
-                professional maslahat o'rnini bosmaydi. AI javoblarining to'g'riligiga kafolat berilmaydi.
+                <strong>EU AI Act:</strong> Platforma "umumiy maqsadli AI tizim" kategoriyasiga kiradi va <strong>yuqori xavfli</strong>
+                deb tasniflanmaydi. AI tavsiyalari faqat ma'lumot berish maqsadida taqdim etiladi va professional
+                maslahat o'rnini bosmaydi.
               </p>
             </div>
           </Section>
 
-          <Section num="4" title="Ma'lumotlarni almashish">
+          <Section num="6" title="Xalqaro ma'lumot uzatish">
+            <div className="rounded-2xl bg-amber-500/5 border border-amber-500/20 p-4">
+              <p className="font-semibold text-foreground text-sm">Muhim ma'lumot:</p>
+              <p className="mt-2 text-sm">
+                Texnik infratuzilma (cloud hosting, AI gateway) sababli ma'lumotlaringiz <strong>O'zbekiston
+                hududidan tashqarida</strong> joylashgan serverlarda qayta ishlanishi mumkin (asosan EU va AQSh).
+              </p>
+              <ul className="list-disc pl-6 space-y-1 mt-2 text-sm">
+                <li><strong>O'zbekiston foydalanuvchilari:</strong> ro'yxatdan o'tish orqali O'RQ-547 16-moddaga muvofiq xalqaro uzatishga rozilik bildirasiz.</li>
+                <li><strong>EU/EEA foydalanuvchilari:</strong> uzatish GDPR Art. 46 bo'yicha Standart Shartnoma Qoidalari (SCCs) asosida amalga oshiriladi.</li>
+                <li>Provayderlar GDPR/SOC 2 sertifikatlariga ega bo'lishi shart qilinadi.</li>
+              </ul>
+            </div>
+          </Section>
+
+          <Section num="7" title="Ma'lumotlarni almashish">
             <div className="rounded-2xl bg-rose-500/5 border border-rose-500/20 p-4">
               <p className="font-semibold text-foreground text-sm">
-                Biz shaxsiy ma'lumotlaringizni sotmaymiz, ijaraga bermaymiz yoki tijorat maqsadida uchinchi tomonlarga bermaymiz.
+                Biz shaxsiy ma'lumotlaringizni <strong>sotmaymiz, ijaraga bermaymiz, almashmaymiz</strong> yoki
+                tijorat maqsadida uchinchi tomonlarga bermaymiz. Bu CCPA/CPRA bo'yicha "Do Not Sell" majburiyatini ham qamrab oladi.
               </p>
             </div>
             <p className="mt-3">Ma'lumotlar faqat quyidagi hollarda almashilishi mumkin:</p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>
-                <strong>Texnik xizmat ko'rsatuvchilar:</strong> Bulutli hosting, ma'lumotlar bazasi va AI qayta ishlash. 
-                Ular faqat xizmatni ta'minlash uchun zarur darajada kirish huquqiga ega.
-              </li>
-              <li>
-                <strong>Qonuniy talab:</strong> O'zbekiston Respublikasi qonunchiligi yoki vakolatli davlat organlari talab qilgan hollarda.
-              </li>
+              <li><strong>Texnik xizmat ko'rsatuvchilar (data processors):</strong> bulutli hosting, ma'lumotlar bazasi (Supabase), AI gateway provayderlari. DPA shartnomalari asosida.</li>
+              <li><strong>Qonuniy talab:</strong> O'zbekiston yoki tegishli yurisdiksiya qonunchiligi yoki sud qarori talab qilgan hollarda.</li>
+              <li><strong>Biznes uzatish:</strong> kompaniya birlashishi yoki sotilishi sodir bo'lsa, foydalanuvchilarga oldindan xabar beriladi.</li>
             </ul>
           </Section>
 
-          <Section num="5" title="Ma'lumotlarni saqlash va xavfsizlik">
-            <h3 className="font-semibold text-foreground">5.1 Saqlash</h3>
-            <p>Ma'lumotlar xavfsiz bulutli infratuzilmada saqlanadi. Serverlar jismonan O'zbekiston hududida joylashmasligi mumkin.</p>
-
-            <h3 className="font-semibold text-foreground mt-4">5.2 Xavfsizlik choralari</h3>
+          <Section num="8" title="Ma'lumotlarni saqlash va xavfsizlik">
+            <h3 className="font-semibold text-foreground">8.1 Xavfsizlik choralari</h3>
             <ul className="list-disc pl-6 space-y-1">
-              <li>Parollar bir tomonlama shifrlangan (bcrypt) — hech kim ko'ra olmaydi</li>
-              <li>Barcha ma'lumotlar HTTPS (TLS) orqali shifrlangan kanalda uzatiladi</li>
+              <li>Parollar bcrypt bilan bir tomonlama shifrlangan</li>
+              <li>Barcha ma'lumotlar HTTPS (TLS 1.3) orqali shifrlangan</li>
               <li>Row Level Security (RLS) — har bir foydalanuvchi faqat o'z ma'lumotlarini ko'radi</li>
-              <li>Email tasdiqlash tizimi: 60 soniya kutish, soatiga 3 ta cheklov</li>
+              <li>Email tasdiqlash: 60 soniya kutish, soatiga 3 ta cheklov</li>
               <li>Oqib chiqqan parollarni aniqlash (HIBP) tekshiruvi faol</li>
-              <li>AI so'rovlarda 10 soniyalik rate limit</li>
+              <li>AI so'rovlarda rate limit va kvotalar</li>
             </ul>
 
-            <h3 className="font-semibold text-foreground mt-4">5.3 Kafolat</h3>
-            <p>Biz oqilona texnik va tashkiliy himoya choralarini qo'llaymiz, ammo hech qanday tizim 100% xavfsiz emas.</p>
+            <h3 className="font-semibold text-foreground mt-4">8.2 Ma'lumotlar xavfsizligi buzilishi haqida xabar</h3>
+            <p>
+              Ma'lumotlar buzilishi (data breach) aniqlangan taqdirda, biz O'RQ-547 ga muvofiq <strong>10 kun ichida</strong>
+              vakolatli organga va GDPR Art. 33 ga muvofiq <strong>72 soat ichida</strong> EU nazorat organi va
+              ta'sirlangan foydalanuvchilarga xabar beramiz.
+            </p>
+
+            <h3 className="font-semibold text-foreground mt-4">8.3 Kafolat cheklovi</h3>
+            <p>Hech qanday tizim 100% xavfsiz emas. Biz oqilona texnik va tashkiliy choralarni qo'llaymiz.</p>
           </Section>
 
-          <Section num="6" title="Saqlash muddati">
+          <Section num="9" title="Saqlash muddati">
             <ul className="list-disc pl-6 space-y-2">
               <li><strong>Hisob ma'lumotlari:</strong> hisob faol bo'lgan butun muddat</li>
-              <li><strong>Tayyorgarlik progressi:</strong> hisob faol bo'lgan muddat</li>
-              <li><strong>Doska ma'lumotlari:</strong> hisob faol bo'lgan muddat (cloud sinxronizatsiya)</li>
-              <li><strong>Qurilma identifikatsiyasi:</strong> suiiste'mol maqsadida cheksiz</li>
+              <li><strong>Tayyorgarlik progressi va doska:</strong> hisob faol bo'lgan muddat</li>
+              <li><strong>Qurilma identifikatsiyasi (suiiste'molga qarshi):</strong> 24 oy</li>
               <li><strong>Anonim statistika:</strong> cheksiz</li>
+              <li><strong>Soliq/buxgalteriya yozuvlari (to'lov):</strong> qonun talabi bo'yicha 5 yil</li>
             </ul>
             <p className="mt-2">
-              Hisob o'chirilganda barcha shaxsiy ma'lumotlar <strong>30 kun ichida</strong> serverlardan o'chiriladi.
+              Hisob o'chirilganda barcha shaxsiy ma'lumotlar <strong>30 kun ichida</strong> serverlardan o'chiriladi
+              (qonun talab qiladigan minimal yozuvlar bundan mustasno).
             </p>
           </Section>
 
-          <Section num="7" title="Sizning huquqlaringiz">
-            <p>O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuniga muvofiq:</p>
+          <Section num="10" title="Sizning huquqlaringiz">
+            <p>O'RQ-547, GDPR (EU) va CCPA/CPRA (Kaliforniya) bo'yicha sizda quyidagi huquqlar mavjud:</p>
             <ul className="list-disc pl-6 space-y-2">
-              <li><strong>Kirish:</strong> qanday ma'lumotlaringiz saqlanayotganini bilish</li>
-              <li><strong>Tuzatish:</strong> noto'g'ri ma'lumotlarni o'zgartirish</li>
-              <li><strong>O'chirish:</strong> hisob va barcha ma'lumotlarning o'chirilishini so'rash</li>
-              <li><strong>Cheklash:</strong> ma'lumotlarni qayta ishlashni cheklash</li>
-              <li><strong>E'tiroz:</strong> ma'lum maqsadlarda ishlatilishiga e'tiroz bildirish</li>
+              <li><strong>Kirish (Art. 15 GDPR):</strong> qanday ma'lumotlaringiz saqlanayotganini bilish</li>
+              <li><strong>Tuzatish (Art. 16):</strong> noto'g'ri ma'lumotlarni o'zgartirish</li>
+              <li><strong>O'chirish / "unutilish huquqi" (Art. 17):</strong> hisob va ma'lumotlarning o'chirilishini so'rash</li>
+              <li><strong>Cheklash (Art. 18):</strong> ma'lumotlarni qayta ishlashni cheklash</li>
+              <li><strong>Portativlik (Art. 20):</strong> ma'lumotlaringizni mashina tomonidan o'qiladigan formatda olish</li>
+              <li><strong>E'tiroz (Art. 21):</strong> ma'lum maqsadlarda ishlatilishiga e'tiroz bildirish</li>
+              <li><strong>Roziligini qaytarib olish (Art. 7):</strong> istalgan vaqtda</li>
+              <li><strong>CCPA huquqlari:</strong> "Right to Know", "Right to Delete", "Right to Opt-Out of Sale" (biz sotmaymiz)</li>
+              <li><strong>Shikoyat:</strong> O'zbekiston Personal Ma'lumotlarni Himoya Qilish bo'yicha vakolatli organi yoki EU nazorat organiga shikoyat qilish</li>
             </ul>
-            <p>So'rovlarga <strong>15 ish kuni</strong> ichida javob beramiz.</p>
+            <p>So'rovlarga <strong>15 ish kuni</strong> (UZ) yoki <strong>30 kalendar kuni</strong> (GDPR/CCPA) ichida bepul javob beramiz.</p>
           </Section>
 
-          <Section num="8" title="Cookie va mahalliy saqlash">
+          <Section num="11" title="Cookie va mahalliy saqlash">
             <ul className="list-disc pl-6 space-y-2">
-              <li><strong>Autentifikatsiya tokenlari:</strong> tizimga kirish holatini saqlash (zaruriy)</li>
-              <li><strong>localStorage:</strong> mavzu sozlamalari, doska ma'lumotlari, til afzalliklari</li>
-              <li><strong>IndexedDB:</strong> doska chizmalari va widgetlar (oflayn ishlash uchun)</li>
+              <li><strong>Zaruriy:</strong> autentifikatsiya tokenlari, sessiya holati. Rozilik talab qilinmaydi.</li>
+              <li><strong>Funksional (localStorage):</strong> mavzu sozlamalari, til afzalliklari, doska keshi.</li>
+              <li><strong>IndexedDB:</strong> doska chizmalari va widgetlar (oflayn ishlash).</li>
             </ul>
             <p className="font-semibold text-foreground">
-              Reklama yoki kuzatish maqsadidagi cookie-fayllardan foydalanmaymiz.
+              Reklama, kuzatish yoki uchinchi tomon analitik cookie-laridan foydalanmaymiz.
             </p>
           </Section>
 
-          <Section num="9" title="Foydalanuvchi yaratgan kontent">
-            <p>Doska (whiteboard), insho va boshqa foydalanuvchi kontenti uchun:</p>
+          <Section num="12" title="Voyaga yetmaganlar (COPPA + UZ)">
+            <div className="rounded-2xl bg-rose-500/5 border border-rose-500/20 p-4">
+              <p className="font-semibold text-foreground text-sm">Yosh chegarasi:</p>
+              <ul className="list-disc pl-6 space-y-1 mt-2 text-sm">
+                <li><strong>13 yoshdan kichik</strong> bolalar Platformadan foydalanishi <strong>qat'iyan taqiqlanadi</strong> (COPPA talabi). Bunday hisoblar darhol o'chiriladi.</li>
+                <li><strong>13–17 yosh</strong> foydalanuvchilar ota-onasi yoki qonuniy vasiysi roziligi bilan foydalanishi mumkin.</li>
+                <li>EU foydalanuvchilari uchun (GDPR Art. 8) — minimal yosh <strong>16</strong> (a'zo davlat undan kichik belgilamagan bo'lsa).</li>
+              </ul>
+            </div>
+            <p>
+              Biz bilmasdan voyaga yetmagan ma'lumotini to'plagan bo'lsak, ota-ona/vasiy
+              <a href="mailto:legal@edupath.uz" className="text-primary hover:underline"> legal@edupath.uz</a> manziliga
+              murojaat qilishi mumkin va biz darhol o'chiramiz.
+            </p>
+          </Section>
+
+          <Section num="13" title="Foydalanuvchi yaratgan kontent">
+            <p>Doska, insho va boshqa foydalanuvchi kontenti uchun:</p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>Foydalanuvchi o'zi yaratgan barcha kontent uchun <strong>to'liq javobgar</strong></li>
+              <li>Foydalanuvchi yaratgan kontent uchun <strong>to'liq javobgar</strong></li>
               <li>Mualliflik huquqini buzuvchi kontent uchun DMCA tartibida shikoyat qilish mumkin</li>
-              <li>Noqonuniy yoki zararli kontent aniqlansa, hisob ogohlantirish yoki to'xtatilishi mumkin</li>
+              <li>Noqonuniy kontent aniqlansa, hisob to'xtatiladi</li>
             </ul>
           </Section>
 
-          <Section num="10" title="Voyaga yetmaganlar">
+          <Section num="14" title="Siyosatni o'zgartirish">
             <p>
-              Platforma asosan 14–18 yosh orasidagi o'quvchilar uchun mo'ljallangan. 
-              <strong> 16 yoshdan kichik</strong> foydalanuvchilar faqat ota-onasi yoki qonuniy vasiysi roziligiga 
-              ega bo'lgan holda foydalanishlari mumkin.
-            </p>
-            <p>16 yoshdan kichik shaxs ota-ona roziligisiz aniqlansa, hisob va ma'lumotlari darhol o'chiriladi.</p>
-          </Section>
-
-          <Section num="11" title="Siyosatni o'zgartirish">
-            <p>
-              Biz ushbu siyosatni istalgan vaqtda yangilash huquqiga egamiz. 
-              Muhim o'zgarishlar haqida Platformada yoki email orqali xabar beriladi. 
-              O'zgarishlardan keyin foydalanishni davom ettirsangiz, yangi siyosatga rozilik bildirgan hisoblanasiz.
+              Biz ushbu siyosatni yangilash huquqiga egamiz. <strong>Muhim o'zgarishlar</strong> (yangi maqsadlar,
+              yangi qabul qiluvchilar, huquqlar o'zgarishi) haqida kamida <strong>30 kun oldin</strong> email orqali
+              xabar beramiz. Versiya tarixi versiyalash orqali yuritiladi.
             </p>
           </Section>
 
-          <Section num="12" title="Aloqa">
-            <p>Ma'lumotlaringiz bilan bog'liq savollar uchun:</p>
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 px-4 py-3">
-              <span className="text-sm font-medium">Telegram:</span>
-              <a href="https://t.me/edupath_support" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">@edupath_support</a>
+          <Section num="15" title="Aloqa">
+            <p>Ma'lumotlaringiz bilan bog'liq savollar, huquqiy so'rovlar yoki shikoyatlar uchun:</p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              <a href="mailto:legal@edupath.uz" className="inline-flex items-center gap-2 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 px-4 py-3 hover:border-primary/40 transition-colors">
+                <span className="text-sm font-medium">Email:</span>
+                <span className="text-primary font-semibold">legal@edupath.uz</span>
+              </a>
+              <a href="https://t.me/edupath_support" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 px-4 py-3 hover:border-primary/40 transition-colors">
+                <span className="text-sm font-medium">Telegram:</span>
+                <span className="text-primary font-semibold">@edupath_support</span>
+              </a>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Javobimizdan qoniqmasangiz, O'zbekiston Respublikasining shaxsiy ma'lumotlarni himoya qilish 
-              bo'yicha vakolatli organiga murojaat qilish huquqingiz bor.
+              Javobimizdan qoniqmasangiz, O'zbekiston Personal Ma'lumotlarni Himoya Qilish bo'yicha vakolatli
+              organi yoki o'z davlatingizdagi tegishli nazorat organiga shikoyat qilishingiz mumkin.
             </p>
           </Section>
         </motion.div>
