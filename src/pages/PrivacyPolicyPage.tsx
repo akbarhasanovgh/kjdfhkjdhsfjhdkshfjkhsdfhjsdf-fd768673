@@ -66,7 +66,7 @@ export default function PrivacyPolicyPage() {
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
                 Maxfiylik siyosati
               </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">Oxirgi yangilanish: 2026-yil 7-aprel</p>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">Oxirgi yangilanish: 2026-yil 6-may · Versiya 3.0</p>
             </div>
           </div>
         </motion.div>
