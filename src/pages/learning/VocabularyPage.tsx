@@ -699,18 +699,20 @@ function FlashcardReview({
             exit={{ opacity: 0 }}
             className="grid grid-cols-2 gap-3"
           >
-            <Button
+            <button
               onClick={() => handleAnswer(false)}
-              className="h-12 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 ring-1 ring-inset ring-rose-500/30 text-rose-500 font-semibold"
+              className="group h-12 rounded-2xl bg-secondary hover:bg-muted text-foreground/80 hover:text-foreground font-medium text-[14px] tracking-tight inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
             >
-              <RotateCcw className="h-4 w-4 mr-2" /> Bilmadim
-            </Button>
-            <Button
+              <RotateCcw className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" strokeWidth={2.2} />
+              Bilmadim
+            </button>
+            <button
               onClick={() => handleAnswer(true)}
-              className="h-12 rounded-2xl bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm"
+              className="group h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-[14px] tracking-tight inline-flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all duration-200 active:scale-[0.98]"
             >
-              <CheckCircle2 className="h-4 w-4 mr-2" /> Bildim
-            </Button>
+              <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} />
+              Bildim
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
