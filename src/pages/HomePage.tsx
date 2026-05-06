@@ -972,7 +972,7 @@ export default function HomePage() {
     <SidebarLayout>
       <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
         {/* Subtle seasonal ambient — auto-detects season from device clock */}
-        <SeasonalAtmosphere intensity="subtle" className="!fixed" />
+        {seasonalEnabled && <SeasonalAtmosphere intensity="subtle" className="!fixed" />}
         <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
 
           {/* Greeting — fluid type scales smoothly across viewports */}
