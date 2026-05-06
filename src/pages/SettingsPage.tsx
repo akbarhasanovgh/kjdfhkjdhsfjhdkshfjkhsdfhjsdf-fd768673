@@ -132,60 +132,36 @@ export default function SettingsPage() {
                   );
                 })}
 
-                {/* Coming-soon placeholder slot */}
-                <div
-                  className={cn(
-                    "relative text-left rounded-2xl p-4 border-2 border-dashed border-border/60 bg-muted/20",
-                    "flex flex-col items-center justify-center min-h-[140px] sm:col-span-2"
-                  )}
-                >
-                  <Sparkles className="h-5 w-5 text-muted-foreground mb-1.5" />
-                  <div className="text-[13px] font-medium text-muted-foreground">
-                    Yangi rejimlar tez orada
-                  </div>
-                  <div className="text-[11.5px] text-muted-foreground/70 mt-0.5">
-                    Sepia, Solarized, va boshqalar
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Seasonal animations toggle */}
-          <div>
-            <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
-              Animatsiyalar
-            </h2>
-            <div className="rounded-2xl border border-border bg-card shadow-xs p-5 sm:p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                    <Snowflake className="h-5 w-5 text-primary" strokeWidth={2.2} />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-base font-semibold tracking-tight">
-                      Mavsumiy fon animatsiyalari
-                    </h3>
-                    <p className="text-[13px] text-muted-foreground mt-0.5 leading-relaxed">
-                      Yil fasliga mos zarrachalar (qor, barg, gulbarg) sahifa fonida sokin harakatlanadi. Sukut bo'yicha o'chiq.
-                    </p>
-                  </div>
-                </div>
+                {/* Mavsumiy — seasonal animations toggle as a theme card */}
                 <button
                   onClick={() => setSeasonalEnabled(!seasonalEnabled)}
                   role="switch"
                   aria-checked={seasonalEnabled}
                   className={cn(
-                    "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200",
-                    seasonalEnabled ? "bg-primary" : "bg-muted",
+                    "group relative text-left rounded-2xl p-4 border-2 transition-all duration-200 sm:col-span-2",
+                    seasonalEnabled
+                      ? "border-foreground bg-foreground/[0.04]"
+                      : "border-border/60 hover:border-foreground/40 hover:bg-foreground/[0.02]"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "absolute top-0.5 h-6 w-6 rounded-full bg-background shadow-sm transition-transform duration-200",
-                      seasonalEnabled ? "translate-x-[22px]" : "translate-x-0.5",
+                  <div className="h-20 w-full rounded-xl border border-primary/20 mb-3 flex items-center justify-center bg-gradient-to-br from-primary/10 to-primary/5">
+                    <Snowflake className="h-6 w-6 text-primary" strokeWidth={2.2} />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="min-w-0 pr-3">
+                      <div className="text-[14px] font-semibold tracking-tight">
+                        Mavsumiy
+                      </div>
+                      <div className="text-[12px] text-muted-foreground">
+                        Yil fasliga mos zarrachalar (qor, barg, gulbarg) fonida sokin harakatlanadi
+                      </div>
+                    </div>
+                    {seasonalEnabled && (
+                      <div className="h-5 w-5 rounded-full bg-foreground text-background flex items-center justify-center shrink-0">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </div>
                     )}
-                  />
+                  </div>
                 </button>
               </div>
             </div>
