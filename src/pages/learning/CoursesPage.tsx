@@ -445,7 +445,7 @@ export default function CoursesPage() {
                 const isActive = activeCategory === cat.key;
                 const count =
                   cat.key === OTHER_KEY
-                    ? (cinemaClips?.length ?? 0) + 1
+                    ? cinemaClips?.length ?? 0
                     : categoryCount(cat.key);
                 return (
                   <button
@@ -508,30 +508,6 @@ export default function CoursesPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {/* Learn English with Movies entry card */}
-                  <button
-                    onClick={() => {
-                      const first = cinemaClips?.[0];
-                      if (first) setSelectedCinemaId(first.id);
-                    }}
-                    className="group text-left rounded-2xl overflow-hidden bg-card border border-border shadow-xs hover:shadow-md hover:-translate-y-[1px] transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  >
-                    <div className="relative aspect-video overflow-hidden bg-primary/10 flex items-center justify-center">
-                      <Film className="h-12 w-12 text-primary" strokeWidth={1.6} />
-                    </div>
-                    <div className="p-4 sm:p-5">
-                      <span className="text-[10px] font-semibold tracking-wider text-primary uppercase">
-                        Boshqalar
-                      </span>
-                      <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 leading-snug">
-                        Kinolar bilan ingliz tilini o'rganing
-                      </h3>
-                      <p className="text-[12px] text-muted-foreground mt-2 leading-relaxed line-clamp-2">
-                        Mashhur kino kliplari va subtitrlar orqali tilingizni mustahkamlang.
-                      </p>
-                    </div>
-                  </button>
-
                   {cinemaClips?.map((c) => (
                     <button
                       key={c.id}
@@ -549,26 +525,21 @@ export default function CoursesPage() {
                             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
                           />
                         )}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center shadow-lg">
-                            <Play className="h-5 w-5 text-primary-foreground fill-current ml-0.5" />
-                          </div>
-                        </div>
                       </div>
                       <div className="p-4 sm:p-5">
-                        {c.category && (
-                          <span className="text-[10px] font-semibold tracking-wider text-primary uppercase">
-                            {c.category}
-                          </span>
-                        )}
+                        <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                          Boshqalar
+                        </span>
                         <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 line-clamp-2 leading-snug">
                           {c.title}
                         </h3>
                         {c.duration && (
-                          <p className="text-[11px] text-muted-foreground mt-2 inline-flex items-center gap-1 font-medium">
-                            <Clock className="h-3 w-3" strokeWidth={2.4} />
-                            {c.duration}
-                          </p>
+                          <div className="flex items-center justify-end mt-3.5 pt-3.5 border-t border-border/40">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground shrink-0">
+                              <Clock className="h-3 w-3" strokeWidth={2.4} />
+                              {c.duration}
+                            </span>
+                          </div>
                         )}
                       </div>
                     </button>
