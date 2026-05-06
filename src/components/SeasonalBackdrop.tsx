@@ -29,6 +29,8 @@ export function SeasonalBackdrop({
   className,
   intensity = "lively",
 }: SeasonalBackdropProps) {
+  const { enabled } = useSeasonalAnimations();
+  if (!enabled) return null;
   return (
     <SeasonalAtmosphere
       intensity="subtle"
