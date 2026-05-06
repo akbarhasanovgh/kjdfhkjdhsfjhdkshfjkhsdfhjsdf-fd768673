@@ -27,6 +27,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [confirmedAge, setConfirmedAge] = useState(false);
   const [otpStep, setOtpStep] = useState(false);
   const [otpCode, setOtpCode] = useState("");
 
@@ -84,6 +85,12 @@ export default function AuthPage() {
       if (isSignUp) {
         if (!agreedToTerms) {
           toast.error(t("auth.agreeRequired"));
+          setLoading(false);
+          return;
+        }
+
+        if (!confirmedAge) {
+          toast.error("Yoshingizni tasdiqlang: 18+ yoki ota-onangiz roziligi bilan 13–17 yosh");
           setLoading(false);
           return;
         }
@@ -399,31 +406,45 @@ export default function AuthPage() {
                   </div>
 
                   {isSignUp && (
-                    <label htmlFor="terms" className="flex items-start gap-3 pt-1 cursor-pointer">
-                      <Checkbox
-                        id="terms"
-                        checked={agreedToTerms}
-                        onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
-                        className="mt-0.5 rounded-md border-border/80 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
-                      />
-                      <span className="text-xs text-muted-foreground leading-relaxed">
-                        {t("auth.agreeToTerms").split(t("auth.privacyPolicy"))[0]}
-                        <Link to="/privacy-policy" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
-                          {t("auth.privacyPolicy")}
-                        </Link>{" "}
-                        {t("common.and")}{" "}
-                        <Link to="/terms-of-service" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
-                          {t("auth.termsOfService")}
-                        </Link>
-                      </span>
-                    </label>
+                    <div className="space-y-3 pt-1">
+                      <label htmlFor="terms" className="flex items-start gap-3 cursor-pointer">
+                        <Checkbox
+                          id="terms"
+                          checked={agreedToTerms}
+                          onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                          className="mt-0.5 rounded-md border-border/80 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
+                        />
+                        <span className="text-xs text-muted-foreground leading-relaxed">
+                          {t("auth.agreeToTerms").split(t("auth.privacyPolicy"))[0]}
+                          <Link to="/privacy-policy" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
+                            {t("auth.privacyPolicy")}
+                          </Link>{" "}
+                          {t("common.and")}{" "}
+                          <Link to="/terms-of-service" className="text-foreground hover:text-primary font-medium underline-offset-2 hover:underline">
+                            {t("auth.termsOfService")}
+                          </Link>
+                        </span>
+                      </label>
+
+                      <label htmlFor="age" className="flex items-start gap-3 cursor-pointer">
+                        <Checkbox
+                          id="age"
+                          checked={confirmedAge}
+                          onCheckedChange={(checked) => setConfirmedAge(checked as boolean)}
+                          className="mt-0.5 rounded-md border-border/80 data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
+                        />
+                        <span className="text-xs text-muted-foreground leading-relaxed">
+                          Men <strong className="text-foreground">18 yoshdan oshganman</strong>, yoki <strong className="text-foreground">13–17 yoshdaman va ota-onam/vasiyim platformadan foydalanishimga rozi</strong>. 13 yoshdan kichik foydalanuvchilar uchun ro'yxatdan o'tish taqiqlanadi.
+                        </span>
+                      </label>
+                    </div>
                   )}
 
                   <Button
                     type="submit"
                     size="lg"
                     className="w-full h-12 rounded-full bg-foreground text-background hover:opacity-90 font-medium text-sm shadow-md mt-2"
-                    disabled={loading || (isSignUp && !agreedToTerms)}
+                    disabled={loading || (isSignUp && (!agreedToTerms || !confirmedAge))}
                   >
                     {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                     {isSignUp ? t("auth.signUp") : t("auth.signIn")}
@@ -443,8 +464,12 @@ export default function AuthPage() {
                 <div className="flex justify-center">
                   <TelegramLoginButton
                     referralCode={referralCode || undefined}
-                    disabled={isSignUp && !agreedToTerms}
-                    disabledReason={t("auth.agreeRequired")}
+                    disabled={isSignUp && (!agreedToTerms || !confirmedAge)}
+                    disabledReason={
+                      !agreedToTerms
+                        ? t("auth.agreeRequired")
+                        : "Yoshingizni tasdiqlang: 18+ yoki ota-onangiz roziligi bilan 13–17 yosh"
+                    }
                   />
                 </div>
 
