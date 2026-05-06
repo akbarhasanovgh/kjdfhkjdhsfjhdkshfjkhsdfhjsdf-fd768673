@@ -1532,10 +1532,9 @@ export default function VocabularyPage() {
               <div className="flex items-center gap-2 shrink-0">
                 <Button
                   onClick={() => setAddModalOpen(true)}
-                  variant="outline"
-                  className="h-10 px-4 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium"
+                  className="h-10 px-5 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium shadow-xs hover:shadow-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
                 >
-                  <Plus className="h-4 w-4 mr-1.5 text-primary" /> So'z qo'shish
+                  <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
                 </Button>
               </div>
             </div>
