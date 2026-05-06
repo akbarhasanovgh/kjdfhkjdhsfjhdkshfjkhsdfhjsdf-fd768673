@@ -10,7 +10,6 @@ import {
   Search,
   ArrowRight,
   Headphones,
-  Flame,
 } from "lucide-react";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -212,14 +211,9 @@ function StoryCard({ story }: { story: AiStory }) {
 
         {/* Body */}
         <div className="p-5">
-          <h3 className="font-semibold text-[17px] tracking-[-0.02em] leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+          <h3 className="font-semibold text-[17px] tracking-[-0.02em] leading-snug line-clamp-2 group-hover:text-primary transition-colors">
             {story.title}
           </h3>
-          {story.vibe && (
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {story.vibe}
-            </p>
-          )}
         </div>
       </Card>
     </Link>
@@ -249,18 +243,9 @@ function FeaturedStoryCard({ story }: { story: AiStory }) {
 
           {/* Body */}
           <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold uppercase tracking-wider w-fit mb-4">
-              <Flame className="w-3.5 h-3.5" />
-              Tavsiya etiladi
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight mb-3">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight mb-6">
               {story.title}
             </h2>
-            {story.vibe && (
-              <p className="text-muted-foreground mb-6 line-clamp-3">
-                {story.vibe}
-              </p>
-            )}
             {story.audio_url && (
               <div className="flex flex-wrap items-center gap-2 mb-6">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-secondary text-foreground border border-border">
