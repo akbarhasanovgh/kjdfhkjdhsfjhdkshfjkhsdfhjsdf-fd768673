@@ -1532,10 +1532,9 @@ export default function VocabularyPage() {
               <div className="flex items-center gap-2 shrink-0">
                 <Button
                   onClick={() => setAddModalOpen(true)}
-                  variant="outline"
-                  className="h-10 px-4 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium"
+                  className="h-10 px-5 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium shadow-xs hover:shadow-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
                 >
-                  <Plus className="h-4 w-4 mr-1.5 text-primary" /> So'z qo'shish
+                  <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
                 </Button>
               </div>
             </div>
@@ -1657,14 +1656,13 @@ export default function VocabularyPage() {
               <div className="flex items-center gap-2 shrink-0">
                 <Button
                   onClick={() => setCreateFolderOpen(true)}
-                  variant="outline"
-                  className="h-9 px-3 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium text-xs"
+                  className="h-9 px-4 rounded-2xl bg-secondary hover:bg-muted text-foreground font-medium text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
                 >
-                  <FolderPlus className="h-3.5 w-3.5 mr-1.5 text-primary" /> Jild
+                  <FolderPlus className="h-3.5 w-3.5 mr-1.5" /> Jild
                 </Button>
                 <Button
                   onClick={() => setAddModalOpen(true)}
-                  className="h-9 px-3.5 rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold shadow-sm text-xs"
+                  className="h-9 px-4 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-xs shadow-xs hover:shadow-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
                 >
                   <Plus className="h-3.5 w-3.5 mr-1.5" /> So'z qo'shish
                 </Button>
@@ -1742,8 +1740,7 @@ export default function VocabularyPage() {
                   <div className="mt-5 flex justify-center">
                     <Button
                       onClick={() => setShowAllMyWords((v) => !v)}
-                      variant="outline"
-                      className="h-10 px-5 rounded-full border-border bg-secondary hover:bg-secondary/80 font-medium"
+                      className="h-10 px-5 rounded-2xl bg-secondary hover:bg-muted text-foreground font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
                     >
                       {showAllMyWords ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${filteredUserWords.length})`}
                       <ChevronRight className={cn("h-4 w-4 ml-1.5 transition-transform", showAllMyWords && "rotate-90")} />
