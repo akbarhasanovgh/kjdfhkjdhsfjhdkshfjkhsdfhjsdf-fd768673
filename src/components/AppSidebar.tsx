@@ -121,26 +121,22 @@ export function AppSidebar() {
           <NavLink
             to={item.url}
             className={cn(
-              "group relative flex items-center gap-3 rounded-2xl px-2.5 py-2",
-              "transition-all duration-200 ease-out",
+              "group relative flex items-center gap-3 rounded-xl px-2.5 py-2",
+              "transition-colors duration-150 ease-out",
               active
-                ? "bg-foreground text-background shadow-[0_2px_12px_-4px_hsl(var(--foreground)/0.22),0_0_0_1px_hsl(var(--foreground)/0.08)]"
-                : "text-foreground/80 hover:text-foreground hover:bg-foreground/[0.04]"
+                ? "bg-sidebar-accent text-primary"
+                : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60"
             )}
           >
-            {/* Colored icon tile — always colored, even when inactive */}
-            <div
-              data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
-              className={cn(
-                "relative w-9 h-9 shrink-0 flex items-center justify-center rounded-xl",
-                "transition-all duration-200",
-                active ? "bg-background/80" : tone.bg,
-                active && "ring-1 ring-inset ring-background/30"
-              )}
-            >
+            {/* Monochrome icon — gray when inactive, blue when active */}
+            <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
               <item.icon
-                className={cn("h-[18px] w-[18px]", active ? "text-foreground" : tone.icon)}
-                strokeWidth={2.2}
+                data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
+                className={cn(
+                  "h-[18px] w-[18px] transition-colors",
+                  active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                )}
+                strokeWidth={2}
               />
             </div>
 
