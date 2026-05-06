@@ -24,10 +24,10 @@
     --primary: 222 100% 68%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 96%;
+    --secondary: 214 20% 96%;
     --secondary-foreground: 220 13% 9%;
 
-    --muted: 220 14% 94%;
+    --muted: 214 20% 96%;
     --muted-foreground: 220 9% 46%;
 
     --accent: 222 100% 68%;
@@ -64,7 +64,7 @@
     --sidebar-foreground: 220 13% 9%;
     --sidebar-primary: 222 100% 68%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent: 214 20% 96%;
     --sidebar-accent-foreground: 222 100% 60%;
     --sidebar-border: 220 13% 92%;
   --sidebar-ring: 222 100% 68%;
