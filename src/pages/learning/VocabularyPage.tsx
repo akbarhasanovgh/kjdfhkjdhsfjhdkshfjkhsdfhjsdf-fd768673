@@ -2085,10 +2085,10 @@ function FlashcardCTA({
       disabled={disabled}
       whileHover={disabled ? undefined : { y: -2 }}
       className={cn(
-        "group relative rounded-2xl backdrop-blur-xl border p-5 text-left overflow-hidden transition-all",
+        "group relative rounded-2xl border p-5 text-left overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
         primary
-          ? `bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40`
-          : "bg-card/60 border-border/60 hover:border-border hover:shadow-lg",
+          ? "bg-primary/5 border-primary/20 hover:border-primary/40 shadow-xs hover:shadow-md"
+          : "bg-card border-border shadow-xs hover:shadow-md hover:-translate-y-[1px]",
         disabled && "opacity-40 cursor-not-allowed"
       )}
     >
