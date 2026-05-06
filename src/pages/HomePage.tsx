@@ -894,7 +894,7 @@ export default function HomePage() {
     keywords: "uy, dashboard, productivity, goal university, edupath",
   });
   const { user } = useAuth();
-  const { enabled: seasonalEnabled } = useSeasonalAnimations();
+  
   const { profile, updateProfile } = useProfile();
   const { data: allUniversities = [] } = useUniversities();
   const navigate = useNavigate();
@@ -972,8 +972,8 @@ export default function HomePage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
-        {/* Subtle seasonal ambient — auto-detects season from device clock */}
-        {seasonalEnabled && <SeasonalAtmosphere intensity="subtle" className="!fixed" />}
+        {/* Ambient backdrop — user-selectable (off / seasonal / space) */}
+        <SeasonalBackdrop intensity="subtle" />
         <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
 
           {/* Greeting — fluid type scales smoothly across viewports */}
