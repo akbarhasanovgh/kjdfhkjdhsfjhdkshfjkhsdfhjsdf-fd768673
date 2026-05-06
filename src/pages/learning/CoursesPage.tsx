@@ -445,7 +445,7 @@ export default function CoursesPage() {
                 const isActive = activeCategory === cat.key;
                 const count =
                   cat.key === OTHER_KEY
-                    ? (cinemaClips?.length ?? 0) + 1
+                    ? cinemaClips?.length ?? 0
                     : categoryCount(cat.key);
                 return (
                   <button
