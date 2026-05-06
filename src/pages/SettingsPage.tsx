@@ -34,6 +34,7 @@ const THEMES: ThemeOption[] = [
 
 export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
+  const { enabled: seasonalEnabled, setEnabled: setSeasonalEnabled } = useSeasonalAnimations();
   useSEO({ title: "Sozlamalar — EduPath", description: "Hisob va interfeys sozlamalari" });
 
   const handleSelect = (id: "light" | "dark") => {
