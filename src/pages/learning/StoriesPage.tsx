@@ -17,6 +17,7 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useAiStories, type AiStory } from "@/hooks/useAiStories";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
@@ -96,10 +97,10 @@ export default function StoriesPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Hikoya nomi yoki mavzusi..."
-              className="pl-11 h-11 rounded-full bg-card/60 backdrop-blur-xl border-border/60"
+              className="pl-11 h-11 rounded-2xl bg-card border-border"
             />
           </div>
-          <div className="flex items-center gap-1.5 p-1 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-secondary border border-border overflow-x-auto">
             {EXAM_TABS.map((tab) => {
               const active = exam === tab.value;
               return (
@@ -107,10 +108,10 @@ export default function StoriesPage() {
                   key={tab.value}
                   onClick={() => setExam(tab.value)}
                   className={cn(
-                    "px-4 h-9 rounded-full text-sm font-medium whitespace-nowrap",
+                    "px-4 h-9 rounded-xl text-sm font-medium whitespace-nowrap",
                     "transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                     active
-                      ? "bg-foreground text-background shadow-sm"
+                      ? "bg-card text-primary shadow-xs"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -125,7 +126,7 @@ export default function StoriesPage() {
         {isLoading && (
           <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="aspect-[4/5] rounded-3xl" />
+              <Skeleton key={i} className="aspect-[4/5] rounded-2xl" />
             ))}
           </div>
         )}
@@ -133,7 +134,7 @@ export default function StoriesPage() {
         {/* Empty */}
         {!isLoading && filtered.length === 0 && (
           <div className="text-center py-20">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-secondary border border-border flex items-center justify-center">
               <BookOpen className="w-7 h-7 text-muted-foreground" />
             </div>
             <h3 className="text-lg font-semibold mb-1">Hikoyalar topilmadi</h3>
@@ -183,115 +184,98 @@ export default function StoriesPage() {
 
 function StoryCard({ story }: { story: AiStory }) {
   return (
-    <Link
-      to={`/learning/stories/${story.id}`}
-      className={cn(
-        "group block h-full overflow-hidden rounded-3xl",
-        "bg-card/60 backdrop-blur-xl border border-border/60",
-        "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        "hover:-translate-y-1 hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.18)]",
-        "hover:border-border",
-      )}
-    >
-      {/* Cover */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted/40">
-        {story.cover_image_url ? (
-          <img
-            src={story.cover_image_url}
-            alt={story.title}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/15 via-violet-500/10 to-transparent">
-            <BookOpen className="w-10 h-10 text-primary/60" />
-          </div>
-        )}
-        {/* Audio indicator */}
-        {story.audio_url && (
-          <div
-            className="absolute top-3 right-3 h-8 w-8 rounded-full bg-foreground/85 backdrop-blur-md text-background flex items-center justify-center shadow-md"
-            title="Audio versiyasi mavjud"
-          >
-            <Headphones className="w-4 h-4" />
-          </div>
-        )}
-      </div>
+    <Link to={`/learning/stories/${story.id}`} className="group block h-full">
+      <Card className="h-full overflow-hidden p-0">
+        {/* Cover */}
+        <div className="relative aspect-[16/10] overflow-hidden bg-secondary">
+          {story.cover_image_url ? (
+            <img
+              src={story.cover_image_url}
+              alt={story.title}
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-secondary">
+              <BookOpen className="w-10 h-10 text-muted-foreground" />
+            </div>
+          )}
+          {story.audio_url && (
+            <div
+              className="absolute top-3 right-3 h-8 w-8 rounded-full bg-card/90 backdrop-blur-md text-foreground border border-border flex items-center justify-center shadow-xs"
+              title="Audio versiyasi mavjud"
+            >
+              <Headphones className="w-4 h-4" />
+            </div>
+          )}
+        </div>
 
-      {/* Body */}
-      <div className="p-5">
-        <h3 className="font-semibold text-[17px] tracking-tight leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors">
-          {story.title}
-        </h3>
-        {story.vibe && (
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {story.vibe}
-          </p>
-        )}
-      </div>
+        {/* Body */}
+        <div className="p-5">
+          <h3 className="font-semibold text-[17px] tracking-[-0.02em] leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+            {story.title}
+          </h3>
+          {story.vibe && (
+            <p className="text-sm text-muted-foreground line-clamp-2">
+              {story.vibe}
+            </p>
+          )}
+        </div>
+      </Card>
     </Link>
   );
 }
 
 function FeaturedStoryCard({ story }: { story: AiStory }) {
   return (
-    <Link
-      to={`/learning/stories/${story.id}`}
-      className={cn(
-        "group relative block overflow-hidden rounded-[28px]",
-        "bg-card/60 backdrop-blur-xl border border-border/60",
-        "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        "hover:-translate-y-1 hover:shadow-[0_30px_80px_-20px_hsl(var(--foreground)/0.22)]",
-      )}
-    >
-      <div className="grid md:grid-cols-2">
-        {/* Cover */}
-        <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] overflow-hidden bg-muted/40">
-          {story.cover_image_url ? (
-            <img
-              src={story.cover_image_url}
-              alt={story.title}
-              loading="eager"
-              className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 via-violet-500/15 to-transparent">
-              <BookOpen className="w-14 h-14 text-primary/60" />
-            </div>
-          )}
-        </div>
-
-        {/* Body */}
-        <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold uppercase tracking-wider w-fit mb-4">
-            <Flame className="w-3.5 h-3.5" />
-            Tavsiya etiladi
+    <Link to={`/learning/stories/${story.id}`} className="group block">
+      <Card variant="elevated" className="overflow-hidden p-0">
+        <div className="grid md:grid-cols-2">
+          {/* Cover */}
+          <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[320px] overflow-hidden bg-secondary">
+            {story.cover_image_url ? (
+              <img
+                src={story.cover_image_url}
+                alt={story.title}
+                loading="eager"
+                className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-secondary">
+                <BookOpen className="w-14 h-14 text-muted-foreground" />
+              </div>
+            )}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight mb-3">
-            {story.title}
-          </h2>
-          {story.vibe && (
-            <p className="text-muted-foreground mb-6 line-clamp-3">
-              {story.vibe}
-            </p>
-          )}
-          {story.audio_url && (
-            <div className="flex flex-wrap items-center gap-2 mb-6">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary/10 text-primary">
-                <Headphones className="w-3 h-3" />
-                Audio
-              </span>
+
+          {/* Body */}
+          <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold uppercase tracking-wider w-fit mb-4">
+              <Flame className="w-3.5 h-3.5" />
+              Tavsiya etiladi
             </div>
-          )}
-          <Button
-            className="rounded-full h-11 px-6 w-fit group/btn"
-            size="lg"
-          >
-            O'qishni boshlash
-            <ArrowRight className="w-4 h-4 ml-1.5 transition-transform group-hover/btn:translate-x-0.5" />
-          </Button>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight mb-3">
+              {story.title}
+            </h2>
+            {story.vibe && (
+              <p className="text-muted-foreground mb-6 line-clamp-3">
+                {story.vibe}
+              </p>
+            )}
+            {story.audio_url && (
+              <div className="flex flex-wrap items-center gap-2 mb-6">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-secondary text-foreground border border-border">
+                  <Headphones className="w-3 h-3" />
+                  Audio
+                </span>
+              </div>
+            )}
+            <Button className="rounded-full h-11 px-6 w-fit group/btn" size="lg">
+              O'qishni boshlash
+              <ArrowRight className="w-4 h-4 ml-1.5 transition-transform group-hover/btn:translate-x-0.5" />
+            </Button>
+          </div>
         </div>
-      </div>
+      </Card>
     </Link>
   );
 }
