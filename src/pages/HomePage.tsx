@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
+import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 import { useSEO } from "@/hooks/useSEO";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
