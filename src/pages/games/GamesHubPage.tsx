@@ -127,58 +127,45 @@ export default function GamesHubPage() {
             const Icon = game.icon;
             const inner = (
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.45,
-                  delay: idx * 0.06,
+                  duration: 0.4,
+                  delay: idx * 0.05,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                whileHover={game.available ? { y: -4 } : undefined}
-                className={cn(
-                  "group relative overflow-hidden rounded-3xl p-5 sm:p-6",
-                  "bg-card/60 backdrop-blur-xl border border-border/60",
-                  "transition-all duration-300",
-                  game.available
-                    ? "hover:border-border hover:shadow-[0_8px_30px_-12px_hsl(var(--foreground)/0.18)] cursor-pointer"
-                    : "opacity-60 cursor-not-allowed"
-                )}
+                className={cn("h-full", !game.available && "opacity-60")}
               >
-                {/* Ambient gradient wash */}
-                <div
+                <Card
+                  interactive={game.available}
                   className={cn(
-                    "absolute inset-0 bg-gradient-to-br opacity-60 pointer-events-none",
-                    game.tone
+                    "h-full p-5 sm:p-6 group",
+                    !game.available && "cursor-not-allowed",
                   )}
-                />
-                <div className="relative">
+                >
                   <div className="flex items-start justify-between mb-5">
-                    <div
-                      className={cn(
-                        "w-12 h-12 rounded-2xl flex items-center justify-center",
-                        "bg-background/70 backdrop-blur-sm border border-border/40",
-                        "transition-transform duration-300 group-hover:scale-110"
-                      )}
-                    >
-                      <Icon className="h-5 w-5 text-foreground" strokeWidth={2.2} />
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-secondary border border-border transition-colors group-hover:bg-primary/10">
+                      <Icon
+                        className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary"
+                        strokeWidth={2}
+                      />
                     </div>
-                    {!game.available && (
-                      <span className="text-[10.5px] font-semibold tracking-wide uppercase text-muted-foreground bg-background/70 px-2 py-1 rounded-full border border-border/40">
+                    {!game.available ? (
+                      <span className="text-[10.5px] font-semibold tracking-wide uppercase text-muted-foreground bg-secondary px-2 py-1 rounded-full border border-border">
                         Tez kunda
                       </span>
-                    )}
-                    {game.available && (
-                      <Sparkles className="h-4 w-4 text-primary opacity-70 group-hover:opacity-100 transition-opacity" />
+                    ) : (
+                      <Sparkles className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
                     )}
                   </div>
 
-                  <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-foreground mb-1.5">
+                  <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground mb-1.5">
                     {game.title}
                   </h3>
                   <p className="text-[13.5px] text-muted-foreground leading-relaxed">
                     {game.description}
                   </p>
-                </div>
+                </Card>
               </motion.div>
             );
 
