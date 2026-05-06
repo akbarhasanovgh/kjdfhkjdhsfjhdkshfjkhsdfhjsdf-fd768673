@@ -89,7 +89,7 @@ export function CinemaPlayer({ cinemaId, title, description, subtitleText, fallb
                 </p>
               )}
               {active.description && (
-                <div ref={transcriptRef} className="relative mt-4 text-[14px] leading-[1.7] text-foreground/85 selection:bg-rose-500/20 whitespace-pre-wrap">
+                <div ref={transcriptRef} className="relative mt-4 text-[14px] leading-[1.7] text-foreground/85 selection:bg-primary/20 whitespace-pre-wrap">
                   {active.description}
                   <WordSavePopup containerRef={transcriptRef} source="cinema" sourceContext={title} examType="general" />
                 </div>
@@ -102,7 +102,7 @@ export function CinemaPlayer({ cinemaId, title, description, subtitleText, fallb
                 <h3 className="text-sm font-semibold tracking-tight text-foreground">Subtitr</h3>
                 <span className="text-[11px] font-medium text-muted-foreground">So'zni belgilab — Lug'atga qo'shing</span>
               </div>
-              <div ref={subtitleRef} className="text-[15px] leading-[1.75] text-foreground/85 selection:bg-rose-500/20 whitespace-pre-wrap">
+              <div ref={subtitleRef} className="text-[15px] leading-[1.75] text-foreground/85 selection:bg-primary/20 whitespace-pre-wrap">
                 {subtitleText}
               </div>
               <WordSavePopup containerRef={subtitleRef} source="cinema" sourceContext={title} examType="general" />
@@ -126,12 +126,12 @@ export function CinemaPlayer({ cinemaId, title, description, subtitleText, fallb
                       onClick={() => setActiveId(v.id)}
                       className={cn(
                         "w-full text-left p-3.5 flex items-start gap-3 transition-all duration-200 border-b border-border/30 last:border-b-0",
-                        isActive ? "bg-rose-500/10" : "hover:bg-secondary/40"
+                        isActive ? "bg-primary/10" : "hover:bg-secondary/40"
                       )}
                     >
                       <span className={cn(
                         "w-8 h-8 flex items-center justify-center text-xs font-semibold shrink-0 rounded-xl tabular-nums",
-                        isActive ? "bg-rose-600 text-white" : "bg-secondary/70 text-muted-foreground"
+                        isActive ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-muted-foreground"
                       )}>
                         {isActive ? <Play className="h-3.5 w-3.5 fill-current" /> : i + 1}
                       </span>
