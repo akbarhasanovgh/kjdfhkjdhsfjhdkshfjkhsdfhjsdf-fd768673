@@ -79,7 +79,6 @@ export default function CoursesPage() {
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [selectedPodcastId, setSelectedPodcastId] = useState<string | null>(null);
   const [selectedCinemaId, setSelectedCinemaId] = useState<string | null>(null);
   const [focusMode, setFocusMode] = useState(false);
 
@@ -119,21 +118,6 @@ export default function CoursesPage() {
     enabled: !!selectedCourse,
   });
 
-  const { data: podcasts } = useQuery({
-    queryKey: ["podcasts_published"],
-    staleTime: 10 * 60 * 1000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("podcasts")
-        .select("id,title,description,audio_url,subtitle_text,category,thumbnail_url,duration")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Podcast[];
-    },
-    enabled: activeCategory === PODCAST_KEY,
-  });
-
   const { data: cinemaClips } = useQuery({
     queryKey: ["cinema_clips_published"],
     staleTime: 10 * 60 * 1000,
@@ -146,10 +130,9 @@ export default function CoursesPage() {
       if (error) throw error;
       return data as CinemaClip[];
     },
-    enabled: activeCategory === CINEMA_KEY,
+    enabled: activeCategory === OTHER_KEY,
   });
 
-  const selectedPodcast = podcasts?.find((p) => p.id === selectedPodcastId);
   const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
 
   const handleOpenInDoska = (course: LearningCourse) => {
