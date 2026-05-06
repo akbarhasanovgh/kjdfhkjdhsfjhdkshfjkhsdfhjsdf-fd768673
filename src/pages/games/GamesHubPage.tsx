@@ -20,7 +20,6 @@ const GAMES: Game[] = [
     title: "So'z Juftliklari",
     description: "Inglizcha va o'zbekcha so'zlarni juftlab toping. Xotirangizni mashq qiling.",
     icon: Layers,
-    tone: "from-violet-500/15 via-fuchsia-500/10 to-pink-500/15",
     available: true,
   },
   {
@@ -28,7 +27,6 @@ const GAMES: Game[] = [
     title: "Omad G'ildiragi",
     description: "Tasodifiy tanlov uchun aylanuvchi g'ildirak. Ismlar yoki variantlarni kiriting.",
     icon: Disc3,
-    tone: "from-rose-500/15 via-orange-500/10 to-amber-500/15",
     available: true,
   },
   {
@@ -36,7 +34,6 @@ const GAMES: Game[] = [
     title: "Bayroqlarni Top",
     description: "Davlatlar bayroqlarini taning. Vaqtga qarshi qiziqarli geografiya o'yini.",
     icon: Flag,
-    tone: "from-blue-500/15 via-sky-500/10 to-emerald-500/15",
     available: true,
   },
   {
@@ -44,7 +41,6 @@ const GAMES: Game[] = [
     title: "Krossword Yaratish",
     description: "AI yordamida mavzu bo'yicha krossword yarating va PDF qilib yuklab oling.",
     icon: Grid3x3,
-    tone: "from-blue-500/15 via-indigo-500/10 to-violet-500/15",
     available: true,
   },
   {
@@ -52,7 +48,6 @@ const GAMES: Game[] = [
     title: "SAT Battle 1v1",
     description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
     icon: Swords,
-    tone: "from-primary/20 via-violet-500/10 to-fuchsia-500/15",
     available: true,
   },
   {
@@ -60,7 +55,6 @@ const GAMES: Game[] = [
     title: "Shaxmat",
     description: "Online o'ynang, AI ga qarshi sinang, vazifalar va o'rgatish rejimlari.",
     icon: Crown,
-    tone: "from-amber-500/15 via-yellow-500/10 to-orange-500/15",
     available: true,
   },
   {
@@ -68,7 +62,6 @@ const GAMES: Game[] = [
     title: "So'z Yomg'iri",
     description: "Tushayotgan so'zlarni tarjima bilan moslang. Tezligingizni sinab ko'ring.",
     icon: Timer,
-    tone: "from-sky-500/15 via-cyan-500/10 to-emerald-500/15",
     available: false,
   },
   {
@@ -76,7 +69,6 @@ const GAMES: Game[] = [
     title: "Harf Aralash",
     description: "Aralashtirilgan harflardan to'g'ri so'zni yig'ing.",
     icon: Type,
-    tone: "from-amber-500/15 via-orange-500/10 to-rose-500/15",
     available: false,
   },
   {
@@ -84,7 +76,6 @@ const GAMES: Game[] = [
     title: "Tez Quiz",
     description: "60 soniyada qancha to'g'ri javob bera olasiz?",
     icon: Target,
-    tone: "from-emerald-500/15 via-teal-500/10 to-cyan-500/15",
     available: false,
   },
   {
@@ -92,7 +83,6 @@ const GAMES: Game[] = [
     title: "Aqliy Mashq",
     description: "Mantiq va xotira boshqotirmalari to'plami.",
     icon: Brain,
-    tone: "from-indigo-500/15 via-violet-500/10 to-purple-500/15",
     available: false,
   },
 ];
