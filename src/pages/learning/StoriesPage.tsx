@@ -212,14 +212,9 @@ function StoryCard({ story }: { story: AiStory }) {
 
         {/* Body */}
         <div className="p-5">
-          <h3 className="font-semibold text-[17px] tracking-[-0.02em] leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+          <h3 className="font-semibold text-[17px] tracking-[-0.02em] leading-snug line-clamp-2 group-hover:text-primary transition-colors">
             {story.title}
           </h3>
-          {story.vibe && (
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {story.vibe}
-            </p>
-          )}
         </div>
       </Card>
     </Link>
