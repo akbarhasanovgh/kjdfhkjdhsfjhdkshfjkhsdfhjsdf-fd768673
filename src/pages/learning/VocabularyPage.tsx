@@ -1740,8 +1740,7 @@ export default function VocabularyPage() {
                   <div className="mt-5 flex justify-center">
                     <Button
                       onClick={() => setShowAllMyWords((v) => !v)}
-                      variant="outline"
-                      className="h-10 px-5 rounded-full border-border bg-secondary hover:bg-secondary/80 font-medium"
+                      className="h-10 px-5 rounded-2xl bg-secondary hover:bg-muted text-foreground font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
                     >
                       {showAllMyWords ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${filteredUserWords.length})`}
                       <ChevronRight className={cn("h-4 w-4 ml-1.5 transition-transform", showAllMyWords && "rotate-90")} />
