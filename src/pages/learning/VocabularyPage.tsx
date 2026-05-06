@@ -1948,67 +1948,49 @@ function PracticePickerCard({
   disabled?: boolean;
   primaryLabel?: string;
 }) {
-  const styles = {
-    sat: {
-      gradient: "from-sky-500 to-indigo-600",
-      shadow: "shadow-[0_20px_50px_-22px_hsl(217_91%_60%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(217_91%_60%/0.7)]",
-      glow: "bg-sky-500/20",
-    },
-    ielts: {
-      gradient: "from-rose-500 to-orange-500",
-      shadow: "shadow-[0_20px_50px_-22px_hsl(0_84%_60%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(0_84%_60%/0.7)]",
-      glow: "bg-rose-500/20",
-    },
-    mine: {
-      gradient: "from-emerald-500 to-teal-600",
-      shadow: "shadow-[0_20px_50px_-22px_hsl(160_84%_39%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(160_84%_39%/0.7)]",
-      glow: "bg-emerald-500/20",
-    },
-  }[variant];
+  // Variant kept for future iconography decisions; visuals are now unified.
+  void variant;
 
   return (
     <motion.div
-      whileHover={disabled ? undefined : { y: -3 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={disabled ? undefined : { y: -1 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-3xl bg-gradient-to-br text-white p-6 transition-all duration-300",
-        styles.gradient,
-        styles.shadow,
-        disabled && "opacity-60"
+        "group relative overflow-hidden rounded-2xl bg-card border border-border text-foreground p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        disabled && "opacity-60",
       )}
     >
-      <div className={cn("absolute -top-12 -right-12 h-44 w-44 rounded-full blur-3xl opacity-50", styles.glow)} />
       <div className="relative flex flex-col h-full min-h-[240px]">
         <div className="flex items-start justify-between mb-4">
-          <div className="h-12 w-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Icon className="h-6 w-6" strokeWidth={2.2} />
+          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center transition-colors group-hover:bg-primary/10">
+            <Icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" strokeWidth={2} />
           </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary text-[10px] font-bold uppercase tracking-wider text-muted-foreground border border-border">
             <InfinityIcon className="h-3 w-3" /> Cheksiz
           </span>
         </div>
         <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight">{title}</h3>
-        <p className="text-[13px] font-medium text-white/85 mt-0.5">{subtitle}</p>
-        <p className="text-xs text-white/70 mt-2 leading-relaxed">{caption}</p>
+        <p className="text-[13px] font-medium text-muted-foreground mt-0.5">{subtitle}</p>
+        <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{caption}</p>
 
         <div className="mt-auto pt-5 flex items-center gap-2">
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className="flex-1 h-10 rounded-xl bg-white text-foreground font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-white/95 transition-colors disabled:opacity-50"
+            className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-foreground" />
+                <Play className="h-3.5 w-3.5 fill-current" />
                 {primaryLabel ?? "Mashqni boshlash"}
               </>
             )}
           </button>
           <button
             onClick={onBrowse}
-            className="h-10 px-3.5 rounded-xl bg-white/15 backdrop-blur-sm text-white font-semibold text-xs hover:bg-white/25 transition-colors"
+            className="h-10 px-3.5 rounded-xl bg-secondary text-foreground font-semibold text-xs hover:bg-secondary/80 border border-border transition-colors"
             title="Barcha so'zlarni ko'rish"
           >
             Ro'yxat
