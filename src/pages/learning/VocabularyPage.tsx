@@ -5,6 +5,7 @@ import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card } from "@/components/ui/card";
 import {
   BookOpen,
   Plus,
@@ -156,7 +157,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-md p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
+      <DialogContent className="max-w-md p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
           <div className="absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
         </div>
@@ -180,12 +181,12 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
               onChange={(e) => setWord(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleLookup()}
               placeholder="Inglizcha so'z..."
-              className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
+              className="h-11 rounded-xl bg-secondary border-border focus-visible:ring-primary/30"
             />
             <Button
               onClick={handleLookup}
               disabled={loading || !word.trim()}
-              className="h-11 px-4 rounded-xl bg-card/60 hover:bg-accent/40 border border-border/60 text-foreground shrink-0"
+              className="h-11 px-4 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-foreground shrink-0"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
             </Button>
@@ -197,7 +198,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                className="rounded-2xl bg-card/60 border border-border/60 p-4 space-y-3"
+                className="rounded-2xl bg-card border border-border shadow-xs p-4 space-y-3"
               >
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xl font-bold text-foreground">{word}</span>
@@ -347,7 +348,7 @@ function FlashcardReview({
   // ---- Early returns are safe below this line ----
   if (words.length === 0) {
     return (
-      <div className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-12 text-center">
+      <div className="rounded-2xl bg-card border border-border shadow-xs p-12 text-center">
         <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
           <BookOpen className="h-6 w-6 text-emerald-500" />
         </div>
@@ -366,7 +367,7 @@ function FlashcardReview({
       <motion.div
         initial={{ opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-10 text-center overflow-hidden"
+        className="relative rounded-2xl bg-card border border-border shadow-xs p-10 text-center overflow-hidden"
       >
         <div className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -top-12 left-1/3 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
@@ -467,7 +468,7 @@ function FlashcardReview({
           onClick={() => setFlipped(!flipped)}
           className="w-full text-left"
         >
-        <div className="relative rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className={cn(
               "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
@@ -621,7 +622,7 @@ function FlashcardReview({
               </PopoverTrigger>
               <PopoverContent
                 align="end"
-                className="w-60 p-2 rounded-2xl bg-popover/95 backdrop-blur-xl border-border/60"
+                className="w-60 p-2 rounded-2xl bg-popover border-border shadow-md"
               >
                 <button
                   type="button"
@@ -765,7 +766,7 @@ function WordCard({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "group relative rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-border hover:shadow-md p-4 transition-all",
+        "group relative rounded-2xl bg-card border border-border shadow-xs hover:shadow-md hover:-translate-y-[1px] transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] p-4 transition-all",
         isLearned && "opacity-70"
       )}
     >
@@ -812,7 +813,7 @@ function WordCard({
               </PopoverTrigger>
               <PopoverContent
                 align="end"
-                className="w-60 p-2 rounded-2xl bg-popover/95 backdrop-blur-xl border-border/60"
+                className="w-60 p-2 rounded-2xl bg-popover border-border shadow-md"
               >
                 <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   Jildlar
@@ -946,7 +947,7 @@ function CreateFolderModal({ open, onClose }: { open: boolean; onClose: () => vo
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-sm p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
+      <DialogContent className="max-w-sm p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
         <DialogHeader className="px-6 pt-6 pb-2">
           <DialogTitle className="flex items-center gap-2 text-xl">
             <FolderPlus className="h-5 w-5 text-emerald-500" />
@@ -963,7 +964,7 @@ function CreateFolderModal({ open, onClose }: { open: boolean; onClose: () => vo
             onKeyDown={(e) => {
               if (e.key === "Enter") handleSave();
             }}
-            className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
+            className="h-11 rounded-xl bg-secondary border-border focus-visible:ring-primary/30"
           />
           <div className="flex items-center justify-end gap-2">
             <Button
@@ -1530,7 +1531,7 @@ export default function VocabularyPage() {
                 <Button
                   onClick={() => setAddModalOpen(true)}
                   variant="outline"
-                  className="h-10 px-4 rounded-full border-border/60 bg-card/60 hover:bg-accent/60 text-foreground font-medium"
+                  className="h-10 px-4 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium"
                 >
                   <Plus className="h-4 w-4 mr-1.5 text-emerald-500" /> So'z qo'shish
                 </Button>
@@ -1620,7 +1621,7 @@ export default function VocabularyPage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05, duration: 0.4 }}
                       onClick={() => setPracticeSetId(s.id)}
-                      className="group relative rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-emerald-500/40 p-4 text-left transition-all hover:-translate-y-0.5"
+                      className="group relative rounded-2xl bg-card border border-border shadow-xs hover:shadow-md hover:-translate-y-[1px] transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] p-4 text-left transition-all hover:-translate-y-0.5"
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className={`h-10 w-10 rounded-xl ${tone.bg} ring-1 ring-inset ${tone.ring} flex items-center justify-center`}>
@@ -1662,7 +1663,7 @@ export default function VocabularyPage() {
                 <Button
                   onClick={() => setCreateFolderOpen(true)}
                   variant="outline"
-                  className="h-9 px-3 rounded-full border-border/60 bg-card/60 hover:bg-accent/60 text-foreground font-medium text-xs"
+                  className="h-9 px-3 rounded-full border-border bg-secondary hover:bg-secondary/80 text-foreground font-medium text-xs"
                 >
                   <FolderPlus className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> Jild
                 </Button>
@@ -1695,7 +1696,7 @@ export default function VocabularyPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="So'z, ta'rif yoki tarjima bo'yicha qidiring..."
-                className="h-11 pl-11 rounded-2xl bg-card/60 backdrop-blur-xl border-border/60 focus-visible:ring-emerald-500/30"
+                className="h-11 pl-11 rounded-2xl bg-secondary border-border focus-visible:ring-primary/30"
               />
             </div>
 
@@ -1704,7 +1705,7 @@ export default function VocabularyPage() {
                 <Loader2 className="h-6 w-6 animate-spin text-emerald-500" />
               </div>
             ) : filteredUserWords.length === 0 ? (
-              <div className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-12 text-center">
+              <div className="rounded-2xl bg-secondary border border-dashed border-border px-6 py-12 text-center">
                 <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/20 flex items-center justify-center">
                   <BookOpen className="h-5 w-5 text-emerald-500" strokeWidth={2} />
                 </div>
@@ -1747,7 +1748,7 @@ export default function VocabularyPage() {
                     <Button
                       onClick={() => setShowAllMyWords((v) => !v)}
                       variant="outline"
-                      className="h-10 px-5 rounded-full border-border/60 bg-card/60 hover:bg-accent/60 font-medium"
+                      className="h-10 px-5 rounded-full border-border bg-secondary hover:bg-secondary/80 font-medium"
                     >
                       {showAllMyWords ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${filteredUserWords.length})`}
                       <ChevronRight className={cn("h-4 w-4 ml-1.5 transition-transform", showAllMyWords && "rotate-90")} />
@@ -1801,7 +1802,7 @@ export default function VocabularyPage() {
         open={!!renameFolder}
         onOpenChange={(v) => !v && setRenameFolder(null)}
       >
-        <DialogContent className="max-w-sm p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
+        <DialogContent className="max-w-sm p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
           <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle className="flex items-center gap-2 text-lg">
               <Pencil className="h-4 w-4 text-emerald-500" />
@@ -1822,7 +1823,7 @@ export default function VocabularyPage() {
                   );
                 }
               }}
-              className="h-11 rounded-xl bg-card/60 border-border/60 focus-visible:ring-emerald-500/30"
+              className="h-11 rounded-xl bg-secondary border-border focus-visible:ring-primary/30"
             />
             <div className="flex items-center justify-end gap-2">
               <Button variant="ghost" onClick={() => setRenameFolder(null)} className="h-10 px-4 rounded-xl">
@@ -1848,7 +1849,7 @@ export default function VocabularyPage() {
 
       {/* Delete folder confirmation */}
       <AlertDialog open={!!deleteFolder} onOpenChange={(v) => !v && setDeleteFolder(null)}>
-        <AlertDialogContent className="rounded-3xl border-border/60 bg-background/95 backdrop-blur-2xl">
+        <AlertDialogContent className="rounded-2xl border-border bg-background shadow-lg">
           <AlertDialogHeader>
             <div className="h-11 w-11 rounded-2xl bg-rose-500/10 ring-1 ring-inset ring-rose-500/20 flex items-center justify-center mb-2">
               <Trash2 className="h-5 w-5 text-rose-500" />
@@ -1947,67 +1948,49 @@ function PracticePickerCard({
   disabled?: boolean;
   primaryLabel?: string;
 }) {
-  const styles = {
-    sat: {
-      gradient: "from-sky-500 to-indigo-600",
-      shadow: "shadow-[0_20px_50px_-22px_hsl(217_91%_60%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(217_91%_60%/0.7)]",
-      glow: "bg-sky-500/20",
-    },
-    ielts: {
-      gradient: "from-rose-500 to-orange-500",
-      shadow: "shadow-[0_20px_50px_-22px_hsl(0_84%_60%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(0_84%_60%/0.7)]",
-      glow: "bg-rose-500/20",
-    },
-    mine: {
-      gradient: "from-emerald-500 to-teal-600",
-      shadow: "shadow-[0_20px_50px_-22px_hsl(160_84%_39%/0.55)] hover:shadow-[0_30px_70px_-22px_hsl(160_84%_39%/0.7)]",
-      glow: "bg-emerald-500/20",
-    },
-  }[variant];
+  // Variant kept for future iconography decisions; visuals are now unified.
+  void variant;
 
   return (
     <motion.div
-      whileHover={disabled ? undefined : { y: -3 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={disabled ? undefined : { y: -1 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-3xl bg-gradient-to-br text-white p-6 transition-all duration-300",
-        styles.gradient,
-        styles.shadow,
-        disabled && "opacity-60"
+        "group relative overflow-hidden rounded-2xl bg-card border border-border text-foreground p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        disabled && "opacity-60",
       )}
     >
-      <div className={cn("absolute -top-12 -right-12 h-44 w-44 rounded-full blur-3xl opacity-50", styles.glow)} />
       <div className="relative flex flex-col h-full min-h-[240px]">
         <div className="flex items-start justify-between mb-4">
-          <div className="h-12 w-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Icon className="h-6 w-6" strokeWidth={2.2} />
+          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center transition-colors group-hover:bg-primary/10">
+            <Icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" strokeWidth={2} />
           </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary text-[10px] font-bold uppercase tracking-wider text-muted-foreground border border-border">
             <InfinityIcon className="h-3 w-3" /> Cheksiz
           </span>
         </div>
         <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight">{title}</h3>
-        <p className="text-[13px] font-medium text-white/85 mt-0.5">{subtitle}</p>
-        <p className="text-xs text-white/70 mt-2 leading-relaxed">{caption}</p>
+        <p className="text-[13px] font-medium text-muted-foreground mt-0.5">{subtitle}</p>
+        <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{caption}</p>
 
         <div className="mt-auto pt-5 flex items-center gap-2">
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className="flex-1 h-10 rounded-xl bg-white text-foreground font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-white/95 transition-colors disabled:opacity-50"
+            className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-foreground" />
+                <Play className="h-3.5 w-3.5 fill-current" />
                 {primaryLabel ?? "Mashqni boshlash"}
               </>
             )}
           </button>
           <button
             onClick={onBrowse}
-            className="h-10 px-3.5 rounded-xl bg-white/15 backdrop-blur-sm text-white font-semibold text-xs hover:bg-white/25 transition-colors"
+            className="h-10 px-3.5 rounded-xl bg-secondary text-foreground font-semibold text-xs hover:bg-secondary/80 border border-border transition-colors"
             title="Barcha so'zlarni ko'rish"
           >
             Ro'yxat
@@ -2044,7 +2027,7 @@ function StatTile({
 }) {
   const t = TONE_MAP[tone] ?? TONES[0];
   return (
-    <div className="rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 p-4 flex items-center gap-3">
+    <div className="rounded-2xl bg-card border border-border shadow-xs p-4 flex items-center gap-3">
       <div className={`h-10 w-10 shrink-0 rounded-xl ${t.bg} ring-1 ring-inset ${t.ring} flex items-center justify-center`}>
         <Icon className={`h-4 w-4 ${t.icon}`} strokeWidth={2.2} />
       </div>
@@ -2084,10 +2067,10 @@ function FlashcardCTA({
       disabled={disabled}
       whileHover={disabled ? undefined : { y: -2 }}
       className={cn(
-        "group relative rounded-2xl backdrop-blur-xl border p-5 text-left overflow-hidden transition-all",
+        "group relative rounded-2xl border p-5 text-left overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
         primary
-          ? `bg-emerald-500/5 border-emerald-500/20 hover:border-emerald-500/40`
-          : "bg-card/60 border-border/60 hover:border-border hover:shadow-lg",
+          ? "bg-primary/5 border-primary/20 hover:border-primary/40 shadow-xs hover:shadow-md"
+          : "bg-card border-border shadow-xs hover:shadow-md hover:-translate-y-[1px]",
         disabled && "opacity-40 cursor-not-allowed"
       )}
     >
