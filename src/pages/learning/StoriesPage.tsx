@@ -10,7 +10,6 @@ import {
   Search,
   ArrowRight,
   Headphones,
-  Flame,
 } from "lucide-react";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
