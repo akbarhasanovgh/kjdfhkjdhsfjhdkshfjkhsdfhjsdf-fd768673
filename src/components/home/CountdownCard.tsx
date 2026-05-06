@@ -188,8 +188,8 @@ export function CountdownCard() {
       <section className="rounded-3xl bg-card border border-border/60 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-rose-500/10 flex items-center justify-center">
-              <CalendarClock className="w-[18px] h-[18px] text-rose-500" strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
+              <CalendarClock className="w-[18px] h-[18px] text-amber-500" strokeWidth={2.2} />
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight">Yaqinlashayotgan muddatlar</div>
@@ -228,11 +228,7 @@ export function CountdownCard() {
             <div className={cn("relative px-5 sm:px-6 py-6 sm:py-7", meta.bg)}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className={cn("inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] px-2 py-0.5 rounded-full", urg.chip)}>
-                    <Icon className={cn("w-3 h-3", meta.tone)} strokeWidth={2.6} />
-                    {meta.label} · {urg.label}
-                  </div>
-                  <h3 className="mt-2 text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
+                  <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
                     {primary.title}
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -250,7 +246,7 @@ export function CountdownCard() {
               </div>
 
               <div className="mt-3 flex items-baseline gap-3">
-                <div className={cn("text-[64px] sm:text-[80px] font-bold tracking-[-0.04em] leading-none", urg.text)}>
+                <div className="text-[64px] sm:text-[80px] font-bold tracking-[-0.04em] leading-none text-primary">
                   {primary.days}
                 </div>
                 <div className="text-sm sm:text-base font-medium text-foreground/70 tracking-tight">
