@@ -52,10 +52,10 @@ export function CinemaPlayer({ cinemaId, title, description, subtitleText, fallb
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl bg-gradient-to-br from-rose-500/15 via-orange-500/10 to-amber-500/15 border border-rose-500/20 p-5 sm:p-6">
+      <div className="rounded-2xl bg-card border border-border shadow-xs p-5 sm:p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-2xl bg-rose-500/20 flex items-center justify-center">
-            <Film className="h-5 w-5 text-rose-600 dark:text-rose-400" strokeWidth={2.2} />
+          <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Film className="h-5 w-5 text-primary" strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground leading-snug truncate">{title}</h2>
@@ -63,7 +63,7 @@ export function CinemaPlayer({ cinemaId, title, description, subtitleText, fallb
           </div>
         </div>
         {playingVideoId ? (
-          <div className="aspect-video rounded-2xl overflow-hidden bg-foreground shadow-[0_10px_30px_-10px_hsl(350_70%_50%/0.4)]">
+          <div className="aspect-video rounded-xl overflow-hidden bg-foreground shadow-md">
             <iframe
               key={playingVideoId}
               src={`https://www.youtube.com/embed/${playingVideoId}?rel=0`}
