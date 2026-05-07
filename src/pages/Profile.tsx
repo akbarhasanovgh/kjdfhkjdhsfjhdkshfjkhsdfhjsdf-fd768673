@@ -274,16 +274,19 @@ export default function Profile() {
                           Tahrirlash
                         </Button>
                       </SheetTrigger>
-                    <SheetContent className="w-full sm:max-w-lg p-0 overflow-hidden border-l border-border/60">
-                      <SheetHeader className="px-6 py-5 border-b border-border/60">
-                        <SheetTitle className="text-lg font-semibold tracking-tight flex items-center gap-2">
+                    <SheetContent
+                      side="right"
+                      className="w-full sm:max-w-lg md:max-w-xl p-0 overflow-hidden border-l border-border/60"
+                    >
+                      <SheetHeader className="px-4 sm:px-6 py-4 sm:py-5 border-b border-border/60">
+                        <SheetTitle className="text-base sm:text-lg font-semibold tracking-tight flex items-center gap-2">
                           <Pencil className="h-4 w-4 text-muted-foreground" /> Profilni tahrirlash
                         </SheetTitle>
                       </SheetHeader>
-                      <ScrollArea className="h-[calc(100vh-80px)]">
-                        <div className="px-6 py-6 space-y-7">
+                      <ScrollArea className="h-[calc(100dvh-64px)] sm:h-[calc(100dvh-80px)]">
+                        <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-6 sm:space-y-7 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
                           <div>
-                            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Profil rasmi</h3>
+                            <h3 className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Profil rasmi</h3>
                             <AvatarPicker
                               value={formData.avatar_url}
                               onChange={(url) => setFormData(p => ({ ...p, avatar_url: url || "" }))}
@@ -291,19 +294,19 @@ export default function Profile() {
                           </div>
 
                           <div>
-                            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Joylashuv va sinf</h3>
-                            <div className="grid grid-cols-2 gap-3">
+                            <h3 className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Joylashuv va sinf</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="space-y-1.5">
                                 <Label className="text-xs">Mamlakat</Label>
                                 <Select value={formData.country} onValueChange={v => setFormData(p => ({ ...p, country: v }))}>
-                                  <SelectTrigger className="h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                                  <SelectTrigger className="h-11 sm:h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
                                   <SelectContent><ScrollArea className="h-[250px]">{ALL_COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</ScrollArea></SelectContent>
                                 </Select>
                               </div>
                               <div className="space-y-1.5">
                                 <Label className="text-xs">Sinf</Label>
                                 <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
-                                  <SelectTrigger className="h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                                  <SelectTrigger className="h-11 sm:h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
                                   <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
                                 </Select>
                               </div>
@@ -311,15 +314,15 @@ export default function Profile() {
                           </div>
 
                           <div>
-                            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Qiziqish sohasi</h3>
+                            <h3 className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Qiziqish sohasi</h3>
                             <Select value={formData.field_of_study} onValueChange={v => setFormData(p => ({ ...p, field_of_study: v }))}>
-                              <SelectTrigger className="h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
+                              <SelectTrigger className="h-11 sm:h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
                               <SelectContent><ScrollArea className="h-[250px]">{ALL_MAJORS.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}</ScrollArea></SelectContent>
                             </Select>
                           </div>
 
                           <div>
-                            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
+                            <h3 className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
                               Maqsadli mamlakatlar <span className="normal-case text-foreground/50">({formData.target_countries.length})</span>
                             </h3>
                             <div className="flex flex-wrap gap-1.5">
@@ -329,7 +332,7 @@ export default function Profile() {
                                   type="button"
                                   onClick={() => toggleTargetCountry(c)}
                                   className={cn(
-                                    "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-all",
+                                    "inline-flex items-center gap-1 rounded-full px-3 py-2 sm:py-1.5 text-xs font-medium ring-1 ring-inset transition-all",
                                     formData.target_countries.includes(c)
                                       ? "bg-foreground text-background ring-foreground"
                                       : "bg-muted/60 text-foreground/80 ring-border/60 hover:bg-muted"
@@ -342,8 +345,8 @@ export default function Profile() {
                           </div>
 
                           <div>
-                            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Test natijalari</h3>
-                            <div className="grid grid-cols-3 gap-3">
+                            <h3 className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Test natijalari</h3>
+                            <div className="grid grid-cols-3 gap-2 sm:gap-3">
                               <div className="space-y-1.5">
                                 <Label className="text-xs">SAT</Label>
                                 <Input
@@ -356,7 +359,7 @@ export default function Profile() {
                                     const n = normalizeSatScore(p.sat_score);
                                     return { ...p, sat_score: n === null ? "" : String(n) };
                                   })}
-                                  className="h-10 rounded-xl"
+                                  className="h-11 sm:h-10 rounded-xl"
                                 />
                               </div>
                               <div className="space-y-1.5">
@@ -371,7 +374,7 @@ export default function Profile() {
                                     const n = normalizeIeltsScore(p.ielts_score);
                                     return { ...p, ielts_score: n === null ? "" : String(n) };
                                   })}
-                                  className="h-10 rounded-xl"
+                                  className="h-11 sm:h-10 rounded-xl"
                                 />
                               </div>
                               <div className="space-y-1.5">
@@ -386,14 +389,14 @@ export default function Profile() {
                                     const n = normalizeToeflScore(p.toefl_score);
                                     return { ...p, toefl_score: n === null ? "" : String(n) };
                                   })}
-                                  className="h-10 rounded-xl"
+                                  className="h-11 sm:h-10 rounded-xl"
                                 />
                               </div>
                             </div>
                           </div>
 
                           <div>
-                            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Qo'shimcha faoliyat</h3>
+                            <h3 className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Qo'shimcha faoliyat</h3>
                             <Textarea
                               placeholder="Har bir faoliyatni yangi qatorda yozing"
                               value={formData.extracurriculars}
