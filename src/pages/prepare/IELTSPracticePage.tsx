@@ -18,12 +18,12 @@ import { Button } from "@/components/ui/button";
 type TabMode = "practice" | "learn";
 
 const ROSE = {
-  bg: "bg-rose-500/10",
-  ring: "ring-rose-500/20",
-  icon: "text-rose-500",
-  accent: "text-rose-500",
-  bar: "bg-rose-500",
-  glow: "from-rose-500/30 via-orange-500/20 to-transparent",
+  bg: "bg-primary/10",
+  ring: "ring-primary/20",
+  icon: "text-primary",
+  accent: "text-primary",
+  bar: "bg-primary",
+  glow: "from-primary/30 via-primary/20 to-transparent",
 };
 
 const practiceSections = [
@@ -241,7 +241,7 @@ function PracticeContent({
                       {test.test_number}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className={cn("text-sm font-semibold truncate transition-colors group-hover:text-rose-500")}>
+                      <h3 className={cn("text-sm font-semibold truncate transition-colors group-hover:text-primary")}>
                         {test.title}
                       </h3>
                       <div className="flex items-center gap-1.5 mt-1 flex-wrap">
@@ -252,7 +252,7 @@ function PracticeContent({
                           {test.difficulty_level}
                         </span>
                         {hasAttempted && (
-                          <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/20">
+                          <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20">
                             ✓ Yechilgan
                           </span>
                         )}
@@ -435,7 +435,7 @@ function LearnContent({ section }: { section: typeof learnSections[0] }) {
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-semibold truncate transition-colors group-hover:text-rose-500">
+                  <h4 className="text-sm font-semibold truncate transition-colors group-hover:text-primary">
                     {course.title}
                   </h4>
                   {course.description && (
