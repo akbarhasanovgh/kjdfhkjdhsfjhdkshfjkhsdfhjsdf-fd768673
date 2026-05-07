@@ -1008,14 +1008,14 @@ export default function HomePage() {
             />
           </section>
 
-          {/* Stats summary — links to /stats for the full deep-dive */}
-          <section className="mb-6">
-            <HomeStatsSummary />
-          </section>
-
           {/* Countdown to next deadline */}
           <section className="mb-6">
             <CountdownCard />
+          </section>
+
+          {/* Stats summary — links to /stats for the full deep-dive */}
+          <section className="mb-6">
+            <HomeStatsSummary />
           </section>
 
           {/* Productivity */}

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Gamepad2, Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown, Swords } from "lucide-react";
+import { Sparkles, Brain, Layers, Type, Timer, Target, Disc3, Flag, Grid3x3, Crown, Swords } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card } from "@/components/ui/card";
 import { useSEO } from "@/hooks/useSEO";
@@ -104,17 +104,8 @@ export default function GamesHubPage() {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/[0.04] border border-border/50 mb-4">
-            <Gamepad2 className="h-3.5 w-3.5 text-primary" />
-            <span className="text-[11.5px] font-semibold tracking-wide uppercase text-muted-foreground">
-              O'yinlar markazi
-            </span>
-          </div>
           <h1 className="text-display text-foreground">
-            O'ynab{" "}
-            <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
-              o'rganing
-            </span>
+            O'ynab <span className="text-primary">o'rganing</span>
           </h1>
           <p className="mt-3 text-[15px] text-muted-foreground max-w-2xl leading-relaxed">
             Qiziqarli o'yinlar orqali so'z boyligingizni va aqliy chaqqonligingizni oshiring.

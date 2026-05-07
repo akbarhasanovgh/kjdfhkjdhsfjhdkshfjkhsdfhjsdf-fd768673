@@ -179,7 +179,7 @@ function ItemCard({
     : (thumbOverride ?? w?.image ?? null);
   const title = isReel ? r?.title : w?.title;
   const subtitle = isReel
-    ? "EduPath"
+    ? null
     : (summaryOverride ?? w?.summary ?? w?.source_label ?? "Wikipedia");
   const dur = isReel ? fmtDuration(r?.duration_seconds) : null;
 
@@ -238,7 +238,7 @@ function ItemCard({
         >
           {title}
         </h3>
-        <p className="mt-1 text-[12.5px] text-muted-foreground line-clamp-1">{subtitle}</p>
+        {subtitle && <p className="mt-1 text-[12.5px] text-muted-foreground line-clamp-1">{subtitle}</p>}
       </div>
     </button>
   );
