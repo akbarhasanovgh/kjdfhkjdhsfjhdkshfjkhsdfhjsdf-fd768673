@@ -36,6 +36,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
 
 import { HomeStatsSummary } from "@/components/stats/HomeStatsSummary";
+import { EntityLogo } from "@/components/explore/EntityLogo";
 import { cn } from "@/lib/utils";
 import {
   Target, Plus, X, Flame, Sparkles, ArrowUpRight, Loader2,
