@@ -92,43 +92,18 @@ export default function PreparePage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: i * 0.07 }}
                   >
-                    <Link to={`/prepare/${cat.exam_type}`} className="block group">
-                      <div className="relative overflow-hidden rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-6 sm:p-7 transition-all duration-300 hover:border-border hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-foreground/5">
-                        {/* Ambient glow */}
-                        <div className={cn(
-                          "pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full blur-3xl opacity-40 group-hover:opacity-70 transition-opacity bg-gradient-to-br",
-                          tone.glow
-                        )} />
-
-                        <div className="relative">
-                          <div className="flex items-start justify-between mb-5">
-                            <div className={cn(
-                              "h-12 w-12 rounded-2xl flex items-center justify-center ring-1 ring-inset",
-                              tone.bg, tone.ring
-                            )}>
-                              <Icon className={cn("h-5 w-5", tone.icon)} strokeWidth={2.2} />
-                            </div>
-                            <div className={cn(
-                              "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-inset",
-                              tone.chip
-                            )}>
-                              {cat.exam_type}
-                            </div>
-                          </div>
-
-                          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-1.5">
+                    <Link to={`/prepare/${cat.exam_type}`} className="block group h-full">
+                      <div className="relative overflow-hidden rounded-3xl bg-card border border-border p-8 sm:p-10 h-full min-h-[260px] flex flex-col transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-foreground/5">
+                        <div className="flex-1 flex items-center justify-center">
+                          <h2 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-foreground text-center">
                             {cat.name}
                           </h2>
-                          <p className="text-sm text-muted-foreground line-clamp-2 mb-6 leading-relaxed">
-                            {cat.description}
-                          </p>
+                        </div>
 
-                          <div className={cn(
-                            "inline-flex items-center gap-1.5 text-sm font-semibold transition-transform group-hover:translate-x-0.5",
-                            tone.text
-                          )}>
+                        <div className="mt-8 flex justify-center">
+                          <div className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition-all group-hover:border-primary group-hover:text-primary">
                             <span>Boshlash</span>
-                            <ArrowRight className="h-4 w-4" />
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                           </div>
                         </div>
                       </div>
