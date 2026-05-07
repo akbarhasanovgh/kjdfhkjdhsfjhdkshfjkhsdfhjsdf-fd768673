@@ -6,74 +6,51 @@ import { Card } from "@/components/ui/card";
 import { useSEO } from "@/hooks/useSEO";
 import { cn } from "@/lib/utils";
 
-type Tone = "blue" | "amber";
-
 type Game = {
   slug: string;
   title: string;
   description: string;
   icon: React.ElementType;
-  tone: Tone;
 };
 
-// Only academic blue + academic yellow — alternated for rhythm.
 const GAMES: Game[] = [
   {
     slug: "memory-match",
     title: "So'z Juftliklari",
     description: "Inglizcha va o'zbekcha so'zlarni juftlab toping. Xotirangizni mashq qiling.",
     icon: Layers,
-    tone: "blue",
   },
   {
     slug: "fortune-wheel",
     title: "Omad G'ildiragi",
     description: "Tasodifiy tanlov uchun aylanuvchi g'ildirak. Ismlar yoki variantlarni kiriting.",
     icon: Disc3,
-    tone: "amber",
   },
   {
     slug: "flags",
     title: "Bayroqlarni Top",
     description: "Davlatlar bayroqlarini taning. Vaqtga qarshi qiziqarli geografiya o'yini.",
     icon: Flag,
-    tone: "blue",
   },
   {
     slug: "crossword",
     title: "Krossword Yaratish",
     description: "AI yordamida mavzu bo'yicha krossword yarating va PDF qilib yuklab oling.",
     icon: Grid3x3,
-    tone: "amber",
   },
   {
     slug: "sat-battle",
     title: "SAT Battle 1v1",
     description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
     icon: Swords,
-    tone: "blue",
   },
   {
     slug: "chess",
     title: "Shaxmat",
     description: "Online o'ynang, AI ga qarshi sinang, vazifalar va o'rgatish rejimlari.",
     icon: Crown,
-    tone: "amber",
   },
 ];
-
-const TONE_CLS: Record<Tone, { idle: string; hover: string; spark: string }> = {
-  blue: {
-    idle: "bg-primary/10 text-primary",
-    hover: "group-hover:bg-primary/15",
-    spark: "text-primary",
-  },
-  amber: {
-    idle: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    hover: "group-hover:bg-amber-500/15",
-    spark: "text-amber-500",
-  },
-};
 
 export default function GamesHubPage() {
   useSEO({
