@@ -228,12 +228,8 @@ export default function BoardDashboard() {
 }
 
 const TILES = [
-  { bg: 'bg-primary/10', ring: 'ring-primary/20', icon: 'text-primary' },
-  { bg: 'bg-sky-500/10', ring: 'ring-sky-500/20', icon: 'text-sky-500' },
-  { bg: 'bg-emerald-500/10', ring: 'ring-emerald-500/20', icon: 'text-emerald-500' },
-  { bg: 'bg-amber-500/10', ring: 'ring-amber-500/20', icon: 'text-amber-500' },
-  { bg: 'bg-rose-500/10', ring: 'ring-rose-500/20', icon: 'text-rose-500' },
-  { bg: 'bg-indigo-500/10', ring: 'ring-indigo-500/20', icon: 'text-indigo-500' },
+  { bg: 'bg-primary/10',   ring: 'ring-primary/20',   icon: 'text-primary' },
+  { bg: 'bg-amber-500/10', ring: 'ring-amber-500/20', icon: 'text-amber-600 dark:text-amber-400' },
 ];
 
 function BoardCard({ board, index, onDelete }: { board: { id: string; title: string; updatedAt: string }; index: number; onDelete: (id: string) => void }) {

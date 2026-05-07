@@ -15,15 +15,11 @@ type Tone = {
   fill: string; // for preview accents (hex-style tailwind)
 };
 
+// All widget tones collapse to two academic brand colors: primary (blue) + amber (yellow).
+const BLUE: Tone  = { bg: 'bg-primary/10',     ring: 'ring-primary/20',     icon: 'text-primary',                              solid: 'bg-primary',     fill: 'fill-primary' };
+const AMBER: Tone = { bg: 'bg-amber-500/10',   ring: 'ring-amber-500/20',   icon: 'text-amber-600 dark:text-amber-400',        solid: 'bg-amber-500',   fill: 'fill-amber-500' };
 const TONES: Record<string, Tone> = {
-  violet:  { bg: 'bg-primary/10',  ring: 'ring-primary/20',  icon: 'text-primary',  solid: 'bg-primary',  fill: 'fill-primary' },
-  sky:     { bg: 'bg-sky-500/10',     ring: 'ring-sky-500/20',     icon: 'text-sky-500',     solid: 'bg-sky-500',     fill: 'fill-sky-500' },
-  emerald: { bg: 'bg-emerald-500/10', ring: 'ring-emerald-500/20', icon: 'text-emerald-500', solid: 'bg-emerald-500', fill: 'fill-emerald-500' },
-  amber:   { bg: 'bg-amber-500/10',   ring: 'ring-amber-500/20',   icon: 'text-amber-500',   solid: 'bg-amber-500',   fill: 'fill-amber-500' },
-  rose:    { bg: 'bg-rose-500/10',    ring: 'ring-rose-500/20',    icon: 'text-rose-500',    solid: 'bg-rose-500',    fill: 'fill-rose-500' },
-  indigo:  { bg: 'bg-indigo-500/10',  ring: 'ring-indigo-500/20',  icon: 'text-indigo-500',  solid: 'bg-indigo-500',  fill: 'fill-indigo-500' },
-  teal:    { bg: 'bg-teal-500/10',    ring: 'ring-teal-500/20',    icon: 'text-teal-500',    solid: 'bg-teal-500',    fill: 'fill-teal-500' },
-  pink:    { bg: 'bg-pink-500/10',    ring: 'ring-pink-500/20',    icon: 'text-pink-500',    solid: 'bg-pink-500',    fill: 'fill-pink-500' },
+  violet: BLUE, sky: BLUE, emerald: AMBER, amber: AMBER, rose: BLUE, indigo: BLUE, teal: AMBER, pink: AMBER,
 };
 
 type WidgetEntry = { type: WidgetType; icon: typeof Youtube; title: string; desc: string; tone: keyof typeof TONES; group: string };

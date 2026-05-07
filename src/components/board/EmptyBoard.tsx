@@ -2,10 +2,12 @@ import { useBoardStore } from '@/stores/boardStore';
 import { Youtube, FileText, Compass, StickyNote, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+const BLUE_TONE  = { bg: 'bg-primary/10',     ring: 'ring-primary/20',     icon: 'text-primary' };
+const AMBER_TONE = { bg: 'bg-amber-500/10',   ring: 'ring-amber-500/20',   icon: 'text-amber-600 dark:text-amber-400' };
 const QUICK_ADD = [
-  { type: 'youtube' as const, icon: Youtube, label: 'YouTube', tone: { bg: 'bg-rose-500/10', ring: 'ring-rose-500/20', icon: 'text-rose-500' } },
-  { type: 'notes' as const, icon: FileText, label: 'Eslatma', tone: { bg: 'bg-sky-500/10', ring: 'ring-sky-500/20', icon: 'text-sky-500' } },
-  { type: 'sticky-note' as const, icon: StickyNote, label: 'Stiker', tone: { bg: 'bg-amber-500/10', ring: 'ring-amber-500/20', icon: 'text-amber-500' } },
+  { type: 'youtube' as const, icon: Youtube, label: 'YouTube', tone: BLUE_TONE },
+  { type: 'notes' as const, icon: FileText, label: 'Eslatma', tone: AMBER_TONE },
+  { type: 'sticky-note' as const, icon: StickyNote, label: 'Stiker', tone: BLUE_TONE },
 ];
 
 export function EmptyBoard() {
