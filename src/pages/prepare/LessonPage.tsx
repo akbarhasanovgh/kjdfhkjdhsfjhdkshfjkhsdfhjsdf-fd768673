@@ -14,10 +14,10 @@ import ReactMarkdown from "react-markdown";
 import { useMemo } from "react";
 
 const examTone: Record<string, { bg: string; ring: string; icon: string; accent: string; bar: string; glow: string }> = {
-  ielts: { bg: "bg-rose-500/10", ring: "ring-rose-500/20", icon: "text-rose-500", accent: "text-rose-500", bar: "bg-rose-500", glow: "from-rose-500/30 via-orange-500/20 to-transparent" },
-  sat: { bg: "bg-sky-500/10", ring: "ring-sky-500/20", icon: "text-sky-500", accent: "text-sky-500", bar: "bg-sky-500", glow: "from-sky-500/30 via-indigo-500/20 to-transparent" },
-  dtm: { bg: "bg-emerald-500/10", ring: "ring-emerald-500/20", icon: "text-emerald-500", accent: "text-emerald-500", bar: "bg-emerald-500", glow: "from-emerald-500/30 via-teal-500/20 to-transparent" },
-  ap: { bg: "bg-violet-500/10", ring: "ring-violet-500/20", icon: "text-violet-500", accent: "text-violet-500", bar: "bg-violet-500", glow: "from-violet-500/30 via-fuchsia-500/20 to-transparent" },
+  ielts: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
+  sat: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
+  dtm: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-600 dark:text-amber-400", accent: "text-amber-600 dark:text-amber-400", bar: "bg-amber-500", glow: "from-amber-500/30 via-primary/20 to-transparent" },
+  ap: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
 };
 
 export default function LessonPage() {
@@ -126,9 +126,9 @@ export default function LessonPage() {
               {lesson.difficulty && (
                 <span className={cn(
                   "rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset",
-                  lesson.difficulty === "beginner" && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20",
+                  lesson.difficulty === "beginner" && "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
                   lesson.difficulty === "intermediate" && "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
-                  lesson.difficulty === "advanced" && "bg-rose-500/10 text-rose-600 dark:text-rose-400 ring-rose-500/20"
+                  lesson.difficulty === "advanced" && "bg-primary/10 text-primary ring-primary/20"
                 )}>
                   {lesson.difficulty === "beginner" ? "Boshlang'ich" : lesson.difficulty === "intermediate" ? "O'rta" : "Yuqori"}
                 </span>
