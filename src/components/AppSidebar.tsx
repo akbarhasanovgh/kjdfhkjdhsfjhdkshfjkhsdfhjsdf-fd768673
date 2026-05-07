@@ -188,7 +188,7 @@ export function AppSidebar() {
           <img
             src={edupathLogo}
             alt="EduPath"
-            className="w-8 h-8 object-contain dark:invert"
+            className="w-[37px] h-[37px] object-contain dark:invert"
           />
         </Link>
       </SidebarHeader>
