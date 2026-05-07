@@ -50,11 +50,7 @@ export default function PreparePage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-screen overflow-hidden">
-        {/* Hero with ambient glow */}
-        <div className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[500px] w-[900px] rounded-full blur-3xl opacity-60 bg-gradient-to-br from-primary/30 via-primary/20 to-transparent" />
-          <div className="pointer-events-none absolute -top-10 right-0 h-72 w-72 rounded-full blur-3xl opacity-40 bg-gradient-to-br from-primary/30 to-transparent" />
-
+        <div className="relative">
           <div className="relative container mx-auto px-4 pt-10 pb-8 sm:pt-14 sm:pb-12">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
