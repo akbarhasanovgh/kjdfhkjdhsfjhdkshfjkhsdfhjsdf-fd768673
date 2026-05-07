@@ -84,14 +84,14 @@ export function HomeStatsSummary() {
         />
         <KPI
           icon={AlertCircle}
-          tone="rose"
+          tone="amber"
           label="Xatolar"
           value={String(stats.neverCorrected.length)}
           hint={stats.neverCorrected.length ? "tahlil qiling" : "toza"}
         />
         <KPI
           icon={BookMarked}
-          tone="violet"
+          tone="primary"
           label="So'zlar"
           value={String(stats.vocabReviewed)}
           hint={stats.vocabReviewed ? `${Math.round(stats.vocabAccuracy * 100)}% to'g'ri` : "—"}
