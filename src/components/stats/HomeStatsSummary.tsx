@@ -16,13 +16,11 @@ function KPI({
   label: string;
   value: string;
   hint?: string;
-  tone: "amber" | "primary" | "rose" | "violet";
+  tone: "amber" | "primary";
 }) {
   const toneCls = {
     amber:   "bg-amber-500/10  text-amber-600  dark:text-amber-400",
     primary: "bg-primary/10    text-primary",
-    rose:    "bg-rose-500/10   text-rose-600   dark:text-rose-400",
-    violet:  "bg-violet-500/10 text-violet-600 dark:text-violet-400",
   }[tone];
   return (
     <div className="flex items-center gap-3 min-w-0">
