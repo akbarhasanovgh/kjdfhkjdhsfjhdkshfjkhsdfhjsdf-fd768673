@@ -36,14 +36,11 @@ function StatTile({
   label: string;
   value: string;
   hint?: string;
-  tone?: "primary" | "amber" | "rose" | "violet" | "emerald";
+  tone?: "primary" | "amber";
 }) {
   const toneCls = {
-    primary: "bg-primary/10    text-primary",
-    amber:   "bg-amber-500/10  text-amber-600   dark:text-amber-400",
-    rose:    "bg-rose-500/10   text-rose-600    dark:text-rose-400",
-    violet:  "bg-violet-500/10 text-violet-600  dark:text-violet-400",
-    emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    primary: "bg-primary/10  text-primary",
+    amber:   "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   }[tone];
   return (
     <div className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-5">
@@ -66,11 +63,7 @@ function StatTile({
 /* ────────────────────────────────────────────────────────────────────────── */
 function DomainBar({ domain, total, correct, accuracy }: { domain: string; total: number; correct: number; accuracy: number }) {
   const pct = Math.round(accuracy * 100);
-  const tone =
-    accuracy >= 0.8 ? "bg-emerald-500" :
-    accuracy >= 0.6 ? "bg-primary" :
-    accuracy >= 0.4 ? "bg-amber-500" :
-                      "bg-rose-500";
+  const tone = accuracy >= 0.6 ? "bg-primary" : "bg-amber-500";
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
@@ -174,7 +167,7 @@ export default function StatsPage() {
               hint={`Bugun: ${stats.questionsToday}`}
             />
             <StatTile
-              icon={TrendingUp} tone="emerald"
+              icon={TrendingUp} tone="primary"
               label="Aniqlik"
               value={`${accuracyPct}%`}
               hint={stats.totalQuestions ? `${Math.round(stats.accuracy * stats.totalQuestions)} ta to'g'ri` : "boshlang"}
@@ -186,7 +179,7 @@ export default function StatsPage() {
               hint={`Eng uzun: ${stats.longestStreak} kun`}
             />
             <StatTile
-              icon={AlertCircle} tone="rose"
+              icon={AlertCircle} tone="amber"
               label="Tuzatilmagan xatolar"
               value={String(stats.neverCorrected.length)}
               hint={stats.markedCount ? `${stats.markedCount} ta belgilangan` : "—"}
@@ -237,12 +230,12 @@ export default function StatsPage() {
             {/* Vocabulary + Mocks */}
             <div className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-5 sm:p-6">
               <div className="flex items-center gap-2 mb-5">
-                <BookMarked className="w-4 h-4 text-violet-500" />
+                <BookMarked className="w-4 h-4 text-primary" />
                 <div className="text-sm font-semibold tracking-tight">Lug'at va imtihonlar</div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 mb-5">
-                <div className="rounded-2xl bg-violet-500/5 border border-violet-500/15 p-4">
+                <div className="rounded-2xl bg-primary/5 border border-primary/15 p-4">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Saqlangan so'zlar
                   </div>
@@ -251,7 +244,7 @@ export default function StatsPage() {
                     {stats.vocabSavedToday ? `Bugun: +${stats.vocabSavedToday}` : `${stats.vocabLearned} o'rganilgan`}
                   </div>
                 </div>
-                <div className="rounded-2xl bg-primary/5 border border-primary/15 p-4">
+                <div className="rounded-2xl bg-amber-500/5 border border-amber-500/15 p-4">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Flashcard takrorlash
                   </div>
@@ -260,7 +253,7 @@ export default function StatsPage() {
                     {stats.vocabReviewed ? `${Math.round(stats.vocabAccuracy * 100)}% to'g'ri` : "boshlash uchun bosing"}
                   </div>
                 </div>
-                <div className="rounded-2xl bg-emerald-500/5 border border-emerald-500/15 p-4 col-span-2">
+                <div className="rounded-2xl bg-primary/5 border border-primary/15 p-4 col-span-2">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Mock testlar
                   </div>
@@ -307,7 +300,7 @@ export default function StatsPage() {
           <section className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3 mb-5 flex-wrap">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                   <AlertCircle className="w-5 h-5" />
                 </div>
                 <div>
