@@ -81,7 +81,6 @@ export default function GamesHubPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {GAMES.map((game, idx) => {
             const Icon = game.icon;
-            const tone = TONE_CLS[game.tone];
             return (
               <Link key={game.slug} to={`/games/${game.slug}`}>
                 <motion.div
@@ -96,21 +95,10 @@ export default function GamesHubPage() {
                 >
                   <Card interactive className="h-full p-5 sm:p-6 group">
                     <div className="flex items-start justify-between mb-5">
-                      <div
-                        className={cn(
-                          "w-11 h-11 rounded-xl flex items-center justify-center transition-colors",
-                          tone.idle,
-                          tone.hover,
-                        )}
-                      >
+                      <div className="w-11 h-11 rounded-xl flex items-center justify-center transition-colors bg-primary/10 text-primary group-hover:bg-primary/15">
                         <Icon className="h-5 w-5" strokeWidth={2} />
                       </div>
-                      <Sparkles
-                        className={cn(
-                          "h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity",
-                          tone.spark,
-                        )}
-                      />
+                      <Sparkles className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
                     </div>
 
                     <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground mb-1.5">
