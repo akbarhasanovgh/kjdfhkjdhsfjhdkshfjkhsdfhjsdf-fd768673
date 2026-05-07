@@ -43,29 +43,25 @@ export default function ExplorePage() {
           <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
           <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
-          <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-6">
+          <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-3xl"
             >
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.04em] text-foreground mb-4">
+              <h1 className="text-display mb-3 text-foreground">
                 {pt("title", "Kashf etish")}
               </h1>
-              <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
+              <p className="text-muted-foreground max-w-xl text-body-lg leading-relaxed">
                 {pt("subtitle", "Universitetlar, grantlar va darsdan tashqari faoliyatlarni bir joyda toping.")}
               </p>
             </motion.div>
+          </div>
 
-            {/* Pill tab navigation — aligned to content, glassmorphic */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0"
-            >
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-muted/60 backdrop-blur-xl border border-border/60">
+          {/* Pill tab navigation — sticky, glassmorphic, centered, horizontally scrollable on mobile */}
+          <div className="sticky top-0 z-30 container-app max-w-7xl pb-4">
+            <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0">
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
                 {tabConfig.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
@@ -73,7 +69,7 @@ export default function ExplorePage() {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
-                        "relative inline-flex items-center justify-center gap-2 h-9 px-4 rounded-full text-sm font-medium tracking-tight transition-colors duration-200 shrink-0",
+                        "relative inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full text-[13px] font-medium tracking-tight transition-colors duration-200 shrink-0",
                         isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -84,13 +80,13 @@ export default function ExplorePage() {
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
                         />
                       )}
-                      <tab.icon className="relative h-4 w-4" strokeWidth={2} />
+                      <tab.icon className="relative h-4 w-4" strokeWidth={2.2} />
                       <span className="relative whitespace-nowrap leading-none">{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
 
