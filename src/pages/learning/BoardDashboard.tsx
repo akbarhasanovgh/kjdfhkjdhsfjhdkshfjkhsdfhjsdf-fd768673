@@ -228,8 +228,7 @@ export default function BoardDashboard() {
 }
 
 const TILES = [
-  { bg: 'bg-primary/10',   ring: 'ring-primary/20',   icon: 'text-primary' },
-  { bg: 'bg-amber-500/10', ring: 'ring-amber-500/20', icon: 'text-amber-600 dark:text-amber-400' },
+  { bg: 'bg-primary/10', ring: 'ring-primary/20', icon: 'text-primary' },
 ];
 
 function BoardCard({ board, index, onDelete }: { board: { id: string; title: string; updatedAt: string }; index: number; onDelete: (id: string) => void }) {

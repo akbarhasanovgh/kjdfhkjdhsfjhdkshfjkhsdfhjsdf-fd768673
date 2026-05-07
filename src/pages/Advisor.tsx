@@ -897,7 +897,7 @@ function Composer({
       {/* Live Wikipedia preview — confirms what will be opened on send */}
       {isWikiSend && wikiQuery.length >= 2 && (
         <div className="mb-2 mx-1 flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/60 border border-border/60 text-[12px] text-muted-foreground">
-          <BookOpen className="w-3.5 h-3.5 text-violet-500 shrink-0" strokeWidth={2.4} />
+          <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={2.4} />
           {previewLoading ? (
             <span className="tracking-tight">
               {language === "en" ? "Searching Wikipedia…" : "Wikipedia qidirilmoqda…"}
@@ -919,7 +919,7 @@ function Composer({
         className={cn(
           "flex items-center gap-1.5 p-1.5 rounded-full bg-card border transition-colors",
           isWikiSend
-            ? "border-violet-500/50 ring-1 ring-violet-500/15"
+            ? "border-primary/50 ring-1 ring-primary/15"
             : "border-border/70 focus-within:border-foreground/40"
         )}
       >
@@ -979,7 +979,7 @@ function Composer({
           className={cn(
             "shrink-0 h-11 inline-flex items-center gap-1.5 px-3 rounded-full text-[12px] font-semibold tracking-tight transition-colors",
             wikiMode
-              ? "bg-violet-500 text-white hover:bg-violet-500/90"
+              ? "bg-primary text-primary-foreground hover:bg-primary/90"
               : "bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
           )}
         >
@@ -1008,7 +1008,7 @@ function Composer({
           aria-label={language === "en" ? "Send" : "Yuborish"}
           className={cn(
             "shrink-0 h-11 w-11 rounded-full flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed",
-            isWikiSend ? "bg-violet-500 text-white" : "bg-foreground text-background"
+            isWikiSend ? "bg-primary text-primary-foreground" : "bg-foreground text-background"
           )}
         >
           {isLoading ? (
