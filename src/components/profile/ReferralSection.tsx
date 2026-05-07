@@ -56,8 +56,8 @@ export function ReferralSection() {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-rose-400/20 to-rose-400/5 ring-1 ring-inset ring-rose-400/20 flex items-center justify-center">
-              <Users className="h-5 w-5 text-rose-500" />
+            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+              <Users className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h3 className="text-lg font-semibold tracking-tight">Do'stlarni taklif qiling</h3>
@@ -67,16 +67,16 @@ export function ReferralSection() {
         </div>
 
         {/* Per-referral reward hint */}
-        <div className="rounded-2xl bg-gradient-to-br from-rose-400/10 to-violet-500/5 ring-1 ring-inset ring-rose-400/15 p-4 mb-5">
+        <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 ring-1 ring-inset ring-primary/15 p-4 mb-5">
           <div className="flex items-start gap-3">
-            <Gift className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
+            <Gift className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div className="text-sm leading-relaxed text-foreground/85">
               <span className="font-medium text-foreground">Har bir taklif uchun:</span>{" "}
-              <span className="inline-flex items-center gap-1 text-rose-500 font-medium">
+              <span className="inline-flex items-center gap-1 text-primary font-medium">
                 <Zap className="h-3 w-3" /> +1 AI so'rov
               </span>
               {" va "}
-              <span className="inline-flex items-center gap-1 text-violet-500 font-medium">
+              <span className="inline-flex items-center gap-1 text-primary font-medium">
                 <LayoutGrid className="h-3 w-3" /> +1 doska limiti
               </span>
             </div>
@@ -98,7 +98,7 @@ export function ReferralSection() {
               onClick={copyLink}
               className="h-9 w-9 p-0 rounded-full bg-card/60 hover:bg-card ring-1 ring-inset ring-border/60 shrink-0"
             >
-              {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-amber-600 dark:text-amber-400" /> : <Copy className="h-4 w-4" />}
             </Button>
             <Button
               size="sm"
@@ -118,14 +118,14 @@ export function ReferralSection() {
               Tasdiqlangan
             </div>
           </div>
-          <div className="rounded-2xl bg-gradient-to-br from-rose-400/15 to-rose-400/0 ring-1 ring-inset ring-rose-400/20 p-4 text-center">
-            <div className="text-2xl font-semibold tracking-tight text-rose-500">+{rewards.aiBonus}</div>
+          <div className="rounded-2xl bg-gradient-to-br from-primary/15 to-primary/0 ring-1 ring-inset ring-primary/20 p-4 text-center">
+            <div className="text-2xl font-semibold tracking-tight text-primary">+{rewards.aiBonus}</div>
             <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-0.5">
               AI so'rov
             </div>
           </div>
-          <div className="rounded-2xl bg-gradient-to-br from-violet-500/15 to-violet-500/0 ring-1 ring-inset ring-violet-500/20 p-4 text-center">
-            <div className="text-2xl font-semibold tracking-tight text-violet-500">+{rewards.boardBonus}</div>
+          <div className="rounded-2xl bg-gradient-to-br from-primary/15 to-primary/0 ring-1 ring-inset ring-primary/20 p-4 text-center">
+            <div className="text-2xl font-semibold tracking-tight text-primary">+{rewards.boardBonus}</div>
             <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-0.5">
               Doska
             </div>
@@ -143,7 +143,7 @@ export function ReferralSection() {
           </div>
           <div className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-rose-400 via-rose-500 to-violet-500 transition-all duration-700"
+              className="h-full rounded-full bg-gradient-to-r from-primary via-primary to-primary transition-all duration-700"
               style={{ width: `${progressToNext}%` }}
             />
           </div>
@@ -159,7 +159,7 @@ export function ReferralSection() {
                 className={cn(
                   "flex items-center gap-3 rounded-2xl p-3 ring-1 ring-inset transition-all",
                   achieved
-                    ? "bg-gradient-to-r from-rose-400/10 to-violet-500/5 ring-rose-400/25"
+                    ? "bg-gradient-to-r from-primary/10 to-primary/5 ring-primary/25"
                     : "bg-muted/30 ring-border/40"
                 )}
               >
@@ -171,7 +171,7 @@ export function ReferralSection() {
                   <div className="text-xs text-muted-foreground truncate">{m.description}</div>
                 </div>
                 {achieved && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-500 ring-1 ring-inset ring-rose-500/25">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-inset ring-primary/25">
                     <Check className="h-3 w-3" /> Olingan
                   </span>
                 )}

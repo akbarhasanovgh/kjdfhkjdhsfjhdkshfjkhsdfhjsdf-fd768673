@@ -167,9 +167,9 @@ export default function Profile() {
   ];
 
   const SCORES = [
-    { label: "SAT", value: profile?.sat_score, max: 1600, tone: "from-sky-500/15 to-sky-500/0 text-sky-500 ring-sky-500/20" },
-    { label: "IELTS", value: profile?.ielts_score, max: 9, tone: "from-rose-400/15 to-rose-400/0 text-rose-400 ring-rose-400/20" },
-    { label: "TOEFL", value: profile?.toefl_score, max: 120, tone: "from-violet-500/15 to-violet-500/0 text-violet-500 ring-violet-500/20" },
+    { label: "SAT", value: profile?.sat_score, max: 1600, tone: "from-primary/15 to-primary/0 text-primary ring-primary/20" },
+    { label: "IELTS", value: profile?.ielts_score, max: 9, tone: "from-primary/15 to-primary/0 text-primary ring-primary/20" },
+    { label: "TOEFL", value: profile?.toefl_score, max: 120, tone: "from-primary/15 to-primary/0 text-primary ring-primary/20" },
   ];
 
   return (
@@ -179,9 +179,9 @@ export default function Profile() {
         <SeasonalBackdrop />
         {/* Ambient background glows */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />
-          <div className="absolute top-60 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-violet-500/15 to-transparent blur-3xl" />
-          <div className="absolute top-[480px] -left-24 h-[280px] w-[280px] rounded-full bg-gradient-to-br from-emerald-500/10 to-transparent blur-3xl" />
+          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-transparent blur-3xl" />
+          <div className="absolute top-60 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-primary/15 to-transparent blur-3xl" />
+          <div className="absolute top-[480px] -left-24 h-[280px] w-[280px] rounded-full bg-gradient-to-br from-amber-500/10 to-transparent blur-3xl" />
         </div>
 
         {/* Subtle dot grid */}
@@ -209,7 +209,7 @@ export default function Profile() {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
                   {/* Avatar */}
                   <div className="relative shrink-0">
-                    <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-primary/30 via-sky-500/20 to-violet-500/20 blur-md" />
+                    <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-primary/30 via-primary/20 to-primary/20 blur-md" />
                     <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-card border border-border/60 overflow-hidden flex items-center justify-center">
                       {profile?.avatar_url ? (
                         <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
@@ -228,7 +228,7 @@ export default function Profile() {
                       <span className={cn(
                         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1 ring-inset",
                         tier === "elite"
-                          ? "bg-gradient-to-r from-amber-500/15 to-rose-400/10 text-amber-600 dark:text-amber-400 ring-amber-500/20"
+                          ? "bg-gradient-to-r from-amber-500/15 to-primary/10 text-amber-600 dark:text-amber-400 ring-amber-500/20"
                           : tier === "premium"
                             ? "bg-primary/10 text-primary ring-primary/20"
                             : "bg-muted text-muted-foreground ring-border/60"
@@ -543,7 +543,7 @@ export default function Profile() {
                     {profile?.extracurriculars?.map((e, i) => (
                       <span
                         key={i}
-                        className="inline-flex items-center rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/20"
+                        className="inline-flex items-center rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-600 dark:text-amber-400 dark:text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20"
                       >
                         {e}
                       </span>
@@ -568,7 +568,7 @@ export default function Profile() {
                     <div className={cn(
                       "h-12 w-12 rounded-2xl flex items-center justify-center ring-1 ring-inset shrink-0",
                       tier === "elite"
-                        ? "bg-gradient-to-br from-amber-500/20 to-rose-400/10 ring-amber-500/20 text-amber-600 dark:text-amber-400"
+                        ? "bg-gradient-to-br from-amber-500/20 to-primary/10 ring-amber-500/20 text-amber-600 dark:text-amber-400"
                         : tier === "premium"
                           ? "bg-primary/10 ring-primary/20 text-primary"
                           : "bg-muted ring-border/60 text-muted-foreground"
