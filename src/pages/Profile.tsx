@@ -307,7 +307,7 @@ export default function Profile() {
                                 <Label className="text-xs">Sinf</Label>
                                 <Select value={formData.grade} onValueChange={v => setFormData(p => ({ ...p, grade: v }))}>
                                   <SelectTrigger className="h-11 sm:h-10 rounded-xl"><SelectValue placeholder="Tanlang" /></SelectTrigger>
-                                  <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</Select>
+                                  <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
                                 </Select>
                               </div>
                             </div>
