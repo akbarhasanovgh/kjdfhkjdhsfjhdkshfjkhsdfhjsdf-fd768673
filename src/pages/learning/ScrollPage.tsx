@@ -6,6 +6,7 @@
 // - No social counters (likes, views, comments). Pure consumption.
 
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import type { CSSProperties, ReactElement } from "react";
 import { Grid, type CellComponentProps, type GridImperativeAPI } from "react-window";
 import { ArrowLeft, Play, BookOpen, ExternalLink, NotebookPen, Check } from "lucide-react";
