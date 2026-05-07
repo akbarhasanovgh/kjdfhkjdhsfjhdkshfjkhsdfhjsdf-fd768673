@@ -185,11 +185,11 @@ export function CountdownCard() {
 
   return (
     <>
-      <section className="rounded-3xl bg-card border border-border/60 overflow-hidden">
+      <section className="rounded-3xl bg-background border border-border/60 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <CalendarClock className="w-[18px] h-[18px] text-amber-500" strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <CalendarClock className="w-[18px] h-[18px] text-primary" strokeWidth={2.2} />
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight">Yaqinlashayotgan muddatlar</div>

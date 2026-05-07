@@ -77,14 +77,14 @@ export function HomeStatsSummary() {
         />
         <KPI
           icon={Flame}
-          tone="amber"
+          tone="primary"
           label="Streak"
           value={`${stats.currentStreak} kun`}
           hint={stats.longestStreak ? `eng uzun: ${stats.longestStreak}` : "boshlash vaqti"}
         />
         <KPI
           icon={AlertCircle}
-          tone="amber"
+          tone="primary"
           label="Xatolar"
           value={String(stats.neverCorrected.length)}
           hint={stats.neverCorrected.length ? "tahlil qiling" : "toza"}
