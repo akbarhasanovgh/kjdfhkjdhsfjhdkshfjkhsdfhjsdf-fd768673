@@ -462,7 +462,7 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
       return (
         <div className="w-full h-full p-2 grid grid-cols-6 gap-0.5">
           {Array.from({ length: 24 }).map((_, i) => {
-            const colors = ['bg-primary/20', 'bg-amber-500/20', 'bg-emerald-500/20', 'bg-primary/20', 'bg-primary/20', 'bg-pink-500/20'];
+            const colors = ['bg-primary/20', 'bg-amber-500/20', 'bg-primary/20', 'bg-amber-500/20', 'bg-primary/20', 'bg-amber-500/20'];
             return <div key={i} className={`rounded-sm ${colors[i % colors.length]}`} />;
           })}
         </div>
