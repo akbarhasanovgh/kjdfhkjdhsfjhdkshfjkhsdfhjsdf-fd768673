@@ -21,24 +21,24 @@ const examTone: Record<string, {
   bg: string; ring: string; icon: string; glow: string; text: string; chip: string;
 }> = {
   ielts: {
-    bg: "bg-rose-500/10", ring: "ring-rose-500/20", icon: "text-rose-500",
-    glow: "from-rose-500/30 via-orange-500/20 to-transparent",
-    text: "text-rose-500", chip: "bg-rose-500/10 text-rose-600 dark:text-rose-400 ring-rose-500/20",
+    bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary",
+    glow: "from-primary/30 via-orange-500/20 to-transparent",
+    text: "text-primary", chip: "bg-primary/10 text-primary dark:text-primary ring-primary/20",
   },
   sat: {
-    bg: "bg-sky-500/10", ring: "ring-sky-500/20", icon: "text-sky-500",
-    glow: "from-sky-500/30 via-indigo-500/20 to-transparent",
-    text: "text-sky-500", chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-sky-500/20",
+    bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary",
+    glow: "from-primary/30 via-primary/20 to-transparent",
+    text: "text-primary", chip: "bg-primary/10 text-primary dark:text-primary ring-primary/20",
   },
   dtm: {
-    bg: "bg-emerald-500/10", ring: "ring-emerald-500/20", icon: "text-emerald-500",
-    glow: "from-emerald-500/30 via-teal-500/20 to-transparent",
-    text: "text-emerald-500", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20",
+    bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-600 dark:text-amber-400",
+    glow: "from-amber-500/30 via-primary/20 to-transparent",
+    text: "text-amber-600 dark:text-amber-400", chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400 dark:text-amber-600 dark:text-amber-400 ring-amber-500/20",
   },
   ap: {
-    bg: "bg-violet-500/10", ring: "ring-violet-500/20", icon: "text-violet-500",
-    glow: "from-violet-500/30 via-fuchsia-500/20 to-transparent",
-    text: "text-violet-500", chip: "bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/20",
+    bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary",
+    glow: "from-primary/30 via-primary/20 to-transparent",
+    text: "text-primary", chip: "bg-primary/10 text-primary dark:text-primary ring-primary/20",
   },
 };
 
@@ -52,8 +52,8 @@ export default function PreparePage() {
       <div className="relative min-h-screen overflow-hidden">
         {/* Hero with ambient glow */}
         <div className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[500px] w-[900px] rounded-full blur-3xl opacity-60 bg-gradient-to-br from-indigo-500/30 via-sky-500/20 to-transparent" />
-          <div className="pointer-events-none absolute -top-10 right-0 h-72 w-72 rounded-full blur-3xl opacity-40 bg-gradient-to-br from-rose-500/30 to-transparent" />
+          <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[500px] w-[900px] rounded-full blur-3xl opacity-60 bg-gradient-to-br from-primary/30 via-primary/20 to-transparent" />
+          <div className="pointer-events-none absolute -top-10 right-0 h-72 w-72 rounded-full blur-3xl opacity-40 bg-gradient-to-br from-primary/30 to-transparent" />
 
           <div className="relative container mx-auto px-4 pt-10 pb-8 sm:pt-14 sm:pb-12">
             <motion.div

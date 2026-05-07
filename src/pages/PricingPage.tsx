@@ -60,17 +60,17 @@ const TONES: Record<"free" | "premium" | "elite", PlanTone> = {
   },
   premium: {
     badge: "bg-primary/10 text-primary ring-primary/20",
-    iconWrap: "bg-gradient-to-br from-primary/20 to-sky-500/10 ring-primary/20",
+    iconWrap: "bg-gradient-to-br from-primary/20 to-primary/10 ring-primary/20",
     iconColor: "text-primary",
     ctaBtn: "bg-foreground text-background hover:bg-foreground/90",
     ringHover: "hover:shadow-[0_24px_70px_-20px_hsl(var(--primary)/0.35)]",
     priceText: "text-foreground",
   },
   elite: {
-    badge: "bg-gradient-to-r from-amber-500/15 to-rose-400/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
-    iconWrap: "bg-gradient-to-br from-amber-500/20 to-rose-400/10 ring-amber-500/20",
+    badge: "bg-gradient-to-r from-amber-500/15 to-primary/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
+    iconWrap: "bg-gradient-to-br from-amber-500/20 to-primary/10 ring-amber-500/20",
     iconColor: "text-amber-500",
-    ctaBtn: "bg-gradient-to-r from-amber-500 to-rose-500 text-white hover:opacity-90",
+    ctaBtn: "bg-gradient-to-r from-amber-500 to-primary text-white hover:opacity-90",
     ringHover: "hover:shadow-[0_24px_70px_-20px_hsl(40_90%_55%/0.40)]",
     priceText: "text-foreground",
   },
@@ -173,9 +173,9 @@ export default function PricingPage() {
         <SeasonalBackdrop />
         {/* Ambient background glows */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />
-          <div className="absolute top-80 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-amber-500/15 via-rose-400/10 to-transparent blur-3xl" />
-          <div className="absolute top-[600px] -left-24 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-3xl" />
+          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-transparent blur-3xl" />
+          <div className="absolute top-80 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-amber-500/15 via-primary/10 to-transparent blur-3xl" />
+          <div className="absolute top-[600px] -left-24 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-primary/10 to-transparent blur-3xl" />
         </div>
 
         {/* Subtle dot grid */}
@@ -230,7 +230,7 @@ export default function PricingPage() {
                   {/* "Popular" floating badge for premium */}
                   {plan.highlighted && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                      <div className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-sky-500 px-3 py-1 text-[11px] font-medium text-white shadow-lg shadow-primary/30">
+                      <div className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-primary px-3 py-1 text-[11px] font-medium text-white shadow-lg shadow-primary/30">
                         <Sparkles className="h-3 w-3" /> Eng mashhur
                       </div>
                     </div>
@@ -239,7 +239,7 @@ export default function PricingPage() {
                   {/* Discount sticker */}
                   {hasDiscount && (
                     <div className="absolute -top-2 right-4 z-10">
-                      <div className="inline-flex items-center rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-medium text-white ring-2 ring-background">
+                      <div className="inline-flex items-center rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-medium text-white ring-2 ring-background">
                         −{discountPercent}%
                       </div>
                     </div>
@@ -280,7 +280,7 @@ export default function PricingPage() {
                           <Icon className={cn("h-5 w-5", tone.iconColor)} />
                         </div>
                         {isCurrent && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 ring-1 ring-inset ring-emerald-500/20">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 dark:text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20">
                             <Check className="h-3 w-3" /> Joriy
                           </span>
                         )}
@@ -390,8 +390,8 @@ export default function PricingPage() {
                 key={text}
                 className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3.5 py-1.5 text-xs font-medium text-foreground/75"
               >
-                <div className="h-4 w-4 rounded-full bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/30 flex items-center justify-center">
-                  <Check className="h-2.5 w-2.5 text-emerald-500" strokeWidth={3} />
+                <div className="h-4 w-4 rounded-full bg-amber-500/15 ring-1 ring-inset ring-amber-500/30 flex items-center justify-center">
+                  <Check className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400" strokeWidth={3} />
                 </div>
                 {text}
               </span>
@@ -414,8 +414,8 @@ export default function PricingPage() {
                 }}
               />
               <div className="relative py-10 px-8 text-center">
-                <div className="h-14 w-14 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-rose-400/20 to-rose-400/5 ring-1 ring-inset ring-rose-400/20 flex items-center justify-center">
-                  <MessageCircle className="h-7 w-7 text-rose-500" />
+                <div className="h-14 w-14 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+                  <MessageCircle className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="text-2xl font-semibold tracking-tight mb-2">
                   Tayyormisiz?
