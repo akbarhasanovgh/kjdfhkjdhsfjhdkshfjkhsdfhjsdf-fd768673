@@ -16,7 +16,7 @@ import { useMemo } from "react";
 const examTone: Record<string, { bg: string; ring: string; icon: string; accent: string; bar: string; glow: string }> = {
   ielts: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
   sat: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
-  dtm: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-600 dark:text-amber-400", accent: "text-amber-600 dark:text-amber-400", bar: "bg-amber-500", glow: "from-amber-500/30 via-primary/20 to-transparent" },
+  dtm: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
   ap: { bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary", accent: "text-primary", bar: "bg-primary", glow: "from-primary/30 via-primary/20 to-transparent" },
 };
 

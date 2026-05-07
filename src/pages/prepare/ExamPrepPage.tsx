@@ -47,10 +47,10 @@ const examTone: Record<string, {
     chip: "bg-primary/10 text-primary ring-primary/20",
   },
   dtm: {
-    bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-600 dark:text-amber-400",
-    glow: "from-amber-500/30 via-primary/20 to-transparent",
-    accent: "text-amber-600 dark:text-amber-400", bar: "bg-amber-500",
-    chip: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
+    bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary",
+    glow: "from-primary/30 via-primary/20 to-transparent",
+    accent: "text-primary", bar: "bg-primary",
+    chip: "bg-primary/10 text-primary ring-primary/20",
   },
   ap: {
     bg: "bg-primary/10", ring: "ring-primary/20", icon: "text-primary",
