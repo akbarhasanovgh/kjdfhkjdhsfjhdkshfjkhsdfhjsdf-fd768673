@@ -107,7 +107,7 @@ export function AddWidgetModal({ open, onOpenChange }: AddWidgetModalProps) {
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
           <div className="absolute -top-24 left-1/3 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute -top-10 right-1/4 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl" />
+          <div className="absolute -top-10 right-1/4 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
         </div>
 
         <DialogHeader className="px-6 pt-6 pb-3 shrink-0">
@@ -342,12 +342,12 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
     case 'youtube':
       return (
         <div className="w-full h-full rounded-lg bg-black flex items-center justify-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-rose-500/30 to-rose-600/10" />
-          <div className="relative h-12 w-12 rounded-full bg-rose-500 flex items-center justify-center shadow-lg">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/10" />
+          <div className="relative h-12 w-12 rounded-full bg-primary flex items-center justify-center shadow-lg">
             <Play className="h-5 w-5 text-white fill-white ml-0.5" />
           </div>
           <div className="absolute bottom-2 left-2 right-2 h-1 rounded-full bg-white/20 overflow-hidden">
-            <div className="h-full w-1/3 bg-rose-500" />
+            <div className="h-full w-1/3 bg-primary" />
           </div>
         </div>
       );
@@ -357,7 +357,7 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
           <div className="text-[10px] font-serif font-bold text-foreground">Wikipedia</div>
           <div className="h-1.5 w-2/3 rounded-full bg-foreground/60" />
           <div className="flex gap-1.5">
-            <div className="h-10 w-10 rounded bg-sky-500/20 ring-1 ring-sky-500/30" />
+            <div className="h-10 w-10 rounded bg-primary/20 ring-1 ring-primary/30" />
             <div className="flex-1 flex flex-col gap-1 justify-center">
               <div className="h-1 w-full rounded-full bg-foreground/20" />
               <div className="h-1 w-5/6 rounded-full bg-foreground/20" />
@@ -370,14 +370,14 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
       return (
         <div className="w-full h-full rounded-lg bg-background border border-border/60 overflow-hidden flex flex-col">
           <div className="h-5 bg-card border-b border-border/60 flex items-center gap-1 px-1.5">
-            <div className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+            <div className="h-1.5 w-1.5 rounded-full bg-primary" />
             <div className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <div className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             <div className="ml-1 flex-1 h-2.5 rounded-sm bg-muted" />
           </div>
           <div className="flex-1 grid grid-cols-3 gap-1 p-1.5">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-sm bg-teal-500/10 ring-1 ring-inset ring-teal-500/20" />
+              <div key={i} className="rounded-sm bg-amber-500/10 ring-1 ring-inset ring-amber-500/20" />
             ))}
           </div>
         </div>
@@ -385,8 +385,8 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
     case 'course':
       return (
         <div className="w-full h-full rounded-lg bg-background border border-border/60 p-2.5 flex flex-col gap-2">
-          <div className="aspect-video rounded bg-gradient-to-br from-pink-500/30 to-pink-600/10 flex items-center justify-center">
-            <Play className="h-5 w-5 text-pink-500 fill-pink-500" />
+          <div className="aspect-video rounded bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center">
+            <Play className="h-5 w-5 text-primary fill-primary" />
           </div>
           <div className="h-1.5 w-3/4 rounded-full bg-foreground/40" />
           <div className="h-1 w-1/2 rounded-full bg-foreground/20" />
@@ -396,10 +396,10 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
       return (
         <div className="w-full h-full rounded-lg bg-background border border-border/60 p-2.5 flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <div className="text-[9px] font-bold text-sky-500">SAT • 1/27</div>
+            <div className="text-[9px] font-bold text-primary">SAT • 1/27</div>
             <div className="text-[9px] tabular-nums text-muted-foreground">12:45</div>
           </div>
-          <div className="h-1 w-1/4 rounded-full bg-sky-500" />
+          <div className="h-1 w-1/4 rounded-full bg-primary" />
           <div className="h-1.5 w-full rounded-full bg-foreground/40 mt-1" />
           <div className="h-1 w-5/6 rounded-full bg-foreground/20" />
           <div className="grid grid-cols-1 gap-1 mt-1">
@@ -418,8 +418,8 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
           <div className="text-sm font-bold text-foreground">o'rganish</div>
           <div className="text-[9px] italic text-muted-foreground">/ɔrgɑˈniʃ/ • fe'l</div>
           <div className="flex items-center gap-1">
-            <Volume2 className="h-3 w-3 text-emerald-500" />
-            <div className="h-0.5 flex-1 rounded-full bg-emerald-500/30" />
+            <Volume2 className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+            <div className="h-0.5 flex-1 rounded-full bg-amber-500/30" />
           </div>
           <div className="h-1 w-full rounded-full bg-foreground/20" />
           <div className="h-1 w-5/6 rounded-full bg-foreground/20" />
@@ -453,16 +453,16 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
       );
     case 'phet':
       return (
-        <div className="w-full h-full rounded-lg bg-gradient-to-br from-indigo-500/15 to-indigo-700/5 flex items-center justify-center relative">
-          <Atom className="h-16 w-16 text-indigo-500/80" strokeWidth={1.5} />
-          <div className="absolute bottom-2 right-2 h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
+        <div className="w-full h-full rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center relative">
+          <Atom className="h-16 w-16 text-primary/80" strokeWidth={1.5} />
+          <div className="absolute bottom-2 right-2 h-2 w-2 rounded-full bg-primary animate-pulse" />
         </div>
       );
     case 'periodic-table':
       return (
         <div className="w-full h-full p-2 grid grid-cols-6 gap-0.5">
           {Array.from({ length: 24 }).map((_, i) => {
-            const colors = ['bg-rose-500/20', 'bg-amber-500/20', 'bg-emerald-500/20', 'bg-sky-500/20', 'bg-primary/20', 'bg-pink-500/20'];
+            const colors = ['bg-primary/20', 'bg-amber-500/20', 'bg-emerald-500/20', 'bg-primary/20', 'bg-primary/20', 'bg-pink-500/20'];
             return <div key={i} className={`rounded-sm ${colors[i % colors.length]}`} />;
           })}
         </div>
@@ -499,15 +499,15 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
     case 'molviewer':
     case 'molview':
       return (
-        <div className="w-full h-full rounded-lg bg-gradient-to-br from-emerald-500/10 to-amber-500/10 flex items-center justify-center relative">
+        <div className="w-full h-full rounded-lg bg-gradient-to-br from-amber-500/10 to-amber-500/10 flex items-center justify-center relative">
           <svg viewBox="0 0 100 80" className="w-3/4 h-3/4">
             <line x1="20" y1="40" x2="50" y2="20" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
             <line x1="50" y1="20" x2="80" y2="40" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
             <line x1="50" y1="20" x2="50" y2="55" stroke="hsl(var(--foreground))" strokeWidth="1.5" />
-            <circle cx="20" cy="40" r="7" className="fill-rose-500" />
-            <circle cx="80" cy="40" r="7" className="fill-sky-500" />
+            <circle cx="20" cy="40" r="7" className="fill-primary" />
+            <circle cx="80" cy="40" r="7" className="fill-primary" />
             <circle cx="50" cy="20" r="8" className="fill-amber-500" />
-            <circle cx="50" cy="55" r="6" className="fill-emerald-500" />
+            <circle cx="50" cy="55" r="6" className="fill-amber-500" />
           </svg>
         </div>
       );
