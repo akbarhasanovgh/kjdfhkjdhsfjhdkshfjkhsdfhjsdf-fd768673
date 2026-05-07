@@ -40,7 +40,7 @@ function StatTile({
 }) {
   const toneCls = {
     primary: "bg-primary/10  text-primary",
-    amber:   "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    amber:   "bg-primary/10 text-primary",
   }[tone];
   return (
     <div className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-5">
@@ -63,7 +63,7 @@ function StatTile({
 /* ────────────────────────────────────────────────────────────────────────── */
 function DomainBar({ domain, total, correct, accuracy }: { domain: string; total: number; correct: number; accuracy: number }) {
   const pct = Math.round(accuracy * 100);
-  const tone = accuracy >= 0.6 ? "bg-primary" : "bg-amber-500";
+  const tone = accuracy >= 0.6 ? "bg-primary" : "bg-primary/40";
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
@@ -173,13 +173,13 @@ export default function StatsPage() {
               hint={stats.totalQuestions ? `${Math.round(stats.accuracy * stats.totalQuestions)} ta to'g'ri` : "boshlang"}
             />
             <StatTile
-              icon={Flame} tone="amber"
+              icon={Flame} tone="primary"
               label="Streak"
               value={`${stats.currentStreak}`}
               hint={`Eng uzun: ${stats.longestStreak} kun`}
             />
             <StatTile
-              icon={AlertCircle} tone="amber"
+              icon={AlertCircle} tone="primary"
               label="Tuzatilmagan xatolar"
               value={String(stats.neverCorrected.length)}
               hint={stats.markedCount ? `${stats.markedCount} ta belgilangan` : "—"}
@@ -244,7 +244,7 @@ export default function StatsPage() {
                     {stats.vocabSavedToday ? `Bugun: +${stats.vocabSavedToday}` : `${stats.vocabLearned} o'rganilgan`}
                   </div>
                 </div>
-                <div className="rounded-2xl bg-amber-500/5 border border-amber-500/15 p-4">
+                <div className="rounded-2xl bg-primary/5 border border-primary/15 p-4">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Flashcard takrorlash
                   </div>
@@ -300,7 +300,7 @@ export default function StatsPage() {
           <section className="rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3 mb-5 flex-wrap">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                   <AlertCircle className="w-5 h-5" />
                 </div>
                 <div>
@@ -379,7 +379,7 @@ export default function StatsPage() {
                     key={e.id}
                     className="flex items-start gap-3 rounded-2xl border border-border/50 hover:border-border bg-background/40 p-4 transition-colors"
                   >
-                    <div className="shrink-0 w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mt-0.5">
+                    <div className="shrink-0 w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center mt-0.5">
                       <XCircle className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -392,7 +392,7 @@ export default function StatsPage() {
                             {e.domain}
                           </span>
                         )}
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
                           {e.attempts_count} ta noto'g'ri urinish
                         </span>
                       </div>
