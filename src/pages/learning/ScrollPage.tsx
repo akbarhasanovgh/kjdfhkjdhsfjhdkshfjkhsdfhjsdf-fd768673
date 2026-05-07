@@ -868,23 +868,33 @@ export default function ScrollPage() {
       <div ref={rootRef} className="bg-background min-h-full flex flex-col">
         {/* Sticky category bar (YouTube-like) */}
         {!active && (
-          <div className="sticky top-0 z-20 bg-background border-b border-border/40">
-            <div className="px-3 sm:px-6 lg:px-8 py-3 flex gap-2 overflow-x-auto scrollbar-none">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  onClick={() => switchFilter(f.id)}
-                  className={cn(
-                    "shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 h-8 text-[12.5px] font-semibold transition-all",
-                    filter === f.id
-                      ? "bg-foreground text-background"
-                      : "bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.1]",
-                  )}
-                >
-                  <f.icon className="h-3.5 w-3.5" />
-                  {f.label}
-                </button>
-              ))}
+          <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-xl border-b border-border/40">
+            <div className="px-3 sm:px-6 lg:px-8 py-3 overflow-x-auto scrollbar-none">
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
+                {FILTERS.map((f) => {
+                  const isActive = filter === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      onClick={() => switchFilter(f.id)}
+                      className={cn(
+                        "relative inline-flex items-center justify-center gap-2 h-9 px-4 rounded-full text-[13px] font-medium tracking-tight transition-colors duration-200 shrink-0",
+                        isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {isActive && (
+                        <motion.div
+                          layoutId="scrollTabPill"
+                          className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                          transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                        />
+                      )}
+                      <f.icon className="relative h-3.5 w-3.5" strokeWidth={2.4} />
+                      <span className="relative whitespace-nowrap leading-none">{f.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
