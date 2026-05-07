@@ -36,6 +36,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CountdownCard } from "@/components/home/CountdownCard";
 
 import { HomeStatsSummary } from "@/components/stats/HomeStatsSummary";
+import { EntityLogo } from "@/components/explore/EntityLogo";
 import { cn } from "@/lib/utils";
 import {
   Target, Plus, X, Flame, Sparkles, ArrowUpRight, Loader2,
@@ -221,11 +222,11 @@ function UniversityPickerDialog({
 
   const filtered = useMemo(() => {
     const list = universities ?? [];
-    if (!q.trim()) return list.slice(0, 60);
+    if (!q.trim()) return list;
     const needle = q.toLowerCase();
     return list.filter(
       (u) => u.name.toLowerCase().includes(needle) || u.country?.toLowerCase().includes(needle),
-    ).slice(0, 60);
+    );
   }, [universities, q]);
 
   const toggle = (id: string) => {
@@ -299,13 +300,18 @@ function UniversityPickerDialog({
                           : "hover:bg-secondary/60"
                       )}
                     >
-                      <div className={cn(
-                        "shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-bold transition-colors",
-                        isPicked
-                          ? "bg-foreground text-background"
-                          : "bg-secondary text-muted-foreground"
-                      )}>
-                        {isPicked ? <Check className="w-4 h-4" strokeWidth={2.6} /> : u.name.charAt(0)}
+                      <div className="relative shrink-0">
+                        <EntityLogo
+                          logoUrl={u.logo_url}
+                          name={u.name}
+                          variant="university"
+                          className="w-10 h-10"
+                        />
+                        {isPicked && (
+                          <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-foreground text-background flex items-center justify-center ring-2 ring-background">
+                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                          </div>
+                        )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium tracking-tight truncate">{u.name}</div>
