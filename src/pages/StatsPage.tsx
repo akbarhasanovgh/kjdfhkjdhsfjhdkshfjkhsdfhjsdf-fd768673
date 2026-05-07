@@ -360,7 +360,7 @@ export default function StatsPage() {
               <div className="text-center py-10 text-sm text-muted-foreground">Yuklanmoqda…</div>
             ) : filteredErrors.length === 0 ? (
               <div className="text-center py-10">
-                <div className="mx-auto w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-3">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div className="text-sm font-semibold tracking-tight">
@@ -379,7 +379,7 @@ export default function StatsPage() {
                     key={e.id}
                     className="flex items-start gap-3 rounded-2xl border border-border/50 hover:border-border bg-background/40 p-4 transition-colors"
                   >
-                    <div className="shrink-0 w-8 h-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mt-0.5">
+                    <div className="shrink-0 w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mt-0.5">
                       <XCircle className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -392,7 +392,7 @@ export default function StatsPage() {
                             {e.domain}
                           </span>
                         )}
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
                           {e.attempts_count} ta noto'g'ri urinish
                         </span>
                       </div>
