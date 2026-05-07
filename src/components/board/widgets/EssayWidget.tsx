@@ -142,7 +142,7 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
       {showAnalysis ? (
         /* Analysis view */
         <div className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex items-center justify-between px-3 h-8 border-b border-border/60 bg-violet-500/5 shrink-0">
+          <div className="flex items-center justify-between px-3 h-8 border-b border-border/60 bg-primary/5 shrink-0">
             <span className="text-[11px] font-semibold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
               <Sparkles className="h-3 w-3" /> AI Tahlil
             </span>
@@ -174,12 +174,12 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
             {analysis ||
               (isAnalyzing && (
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-500" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                   Tahlil qilinmoqda…
                 </div>
               ))}
             {analysis && isAnalyzing && (
-              <span className="inline-block w-1 h-3 bg-violet-500 animate-pulse ml-0.5 align-middle rounded-sm" />
+              <span className="inline-block w-1 h-3 bg-primary animate-pulse ml-0.5 align-middle rounded-sm" />
             )}
           </div>
         </div>
@@ -206,7 +206,7 @@ export function EssayWidget({ widgetId }: { widgetId: string }) {
               className={cn(
                 "w-full flex items-center justify-center gap-1.5 h-8 rounded-full text-[11px] font-semibold transition-all",
                 canAnalyze
-                  ? "bg-violet-500 text-white hover:bg-violet-600 shadow-[0_4px_12px_-4px_hsl(270_90%_60%/0.5)]"
+                  ? "bg-primary text-white hover:bg-violet-600 shadow-[0_4px_12px_-4px_hsl(270_90%_60%/0.5)]"
                   : "bg-secondary/60 text-muted-foreground cursor-not-allowed"
               )}
             >

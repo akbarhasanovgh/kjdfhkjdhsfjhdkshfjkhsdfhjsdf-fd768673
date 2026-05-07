@@ -88,7 +88,7 @@ export default function BoardDashboard() {
       <div className="relative min-h-screen overflow-hidden">
         {/* Ambient background glow */}
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-violet-500/10 blur-3xl" />
+          <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-primary/10 blur-3xl" />
           <div className="absolute -top-20 right-1/4 h-[400px] w-[400px] rounded-full bg-sky-500/10 blur-3xl" />
         </div>
 
@@ -117,8 +117,8 @@ export default function BoardDashboard() {
           >
             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
               <div className="flex items-center gap-3 shrink-0">
-                <div className="h-11 w-11 rounded-2xl bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 flex items-center justify-center">
-                  <LayoutIcon className="h-5 w-5 text-violet-500" strokeWidth={2.2} />
+                <div className="h-11 w-11 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+                  <LayoutIcon className="h-5 w-5 text-primary" strokeWidth={2.2} />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-foreground">Yangi doska</p>
@@ -132,12 +132,12 @@ export default function BoardDashboard() {
                   onChange={e => setTitle(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleCreate()}
                   placeholder="Doska nomi..."
-                  className="h-11 rounded-xl border-border/70 bg-background/60 focus-visible:ring-violet-500/30"
+                  className="h-11 rounded-xl border-border/70 bg-background/60 focus-visible:ring-primary/30"
                 />
                 <Button
                   onClick={handleCreate}
                   disabled={!canCreate || checkLimit.isPending || incrementUsage.isPending}
-                  className="h-11 px-5 rounded-xl bg-violet-500 hover:bg-violet-500/90 text-white font-semibold shrink-0 disabled:opacity-50"
+                  className="h-11 px-5 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold shrink-0 disabled:opacity-50"
                 >
                   {!canCreate ? <Lock className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
                   {!canCreate ? 'Limit' : 'Yaratish'}
@@ -155,7 +155,7 @@ export default function BoardDashboard() {
                     <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
                     <circle
                       cx="18" cy="18" r="15" fill="none"
-                      stroke="hsl(262 83% 58%)"
+                      stroke="hsl(var(--primary))"
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeDasharray={`${(usagePercent / 100) * 94.25} 94.25`}
@@ -183,7 +183,7 @@ export default function BoardDashboard() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Doskalar orasidan qidirish..."
-                className="h-11 pl-11 rounded-2xl bg-card/60 backdrop-blur-xl border-border/60 focus-visible:ring-violet-500/30"
+                className="h-11 pl-11 rounded-2xl bg-card/60 backdrop-blur-xl border-border/60 focus-visible:ring-primary/30"
               />
             </div>
           )}
@@ -196,8 +196,8 @@ export default function BoardDashboard() {
               transition={{ duration: 0.4, delay: 0.1 }}
               className="rounded-3xl bg-card/40 backdrop-blur-xl border border-dashed border-border/70 px-6 py-20 text-center"
             >
-              <div className="h-16 w-16 mx-auto mb-5 rounded-2xl bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 flex items-center justify-center">
-                <LayoutIcon className="h-7 w-7 text-violet-500" strokeWidth={2} />
+              <div className="h-16 w-16 mx-auto mb-5 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+                <LayoutIcon className="h-7 w-7 text-primary" strokeWidth={2} />
               </div>
               <h2 className="text-lg font-bold text-foreground mb-1.5">Hali doskalar yo'q</h2>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
@@ -228,7 +228,7 @@ export default function BoardDashboard() {
 }
 
 const TILES = [
-  { bg: 'bg-violet-500/10', ring: 'ring-violet-500/20', icon: 'text-violet-500' },
+  { bg: 'bg-primary/10', ring: 'ring-primary/20', icon: 'text-primary' },
   { bg: 'bg-sky-500/10', ring: 'ring-sky-500/20', icon: 'text-sky-500' },
   { bg: 'bg-emerald-500/10', ring: 'ring-emerald-500/20', icon: 'text-emerald-500' },
   { bg: 'bg-amber-500/10', ring: 'ring-amber-500/20', icon: 'text-amber-500' },
@@ -275,7 +275,7 @@ function BoardCard({ board, index, onDelete }: { board: { id: string; title: str
             <FileText className={`h-5 w-5 ${tile.icon}`} strokeWidth={2.2} />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-foreground truncate group-hover:text-violet-500 transition-colors">
+            <h3 className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
               {board.title}
             </h3>
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-muted-foreground">

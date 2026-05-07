@@ -146,13 +146,13 @@ export default function BoardViewPage() {
               <ArrowLeft className={isLargeScreen ? 'h-5 w-5' : 'h-4 w-4'} />
             </button>
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className={`shrink-0 rounded-xl bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 flex items-center justify-center ${isLargeScreen ? 'h-10 w-10' : 'h-8 w-8'}`}>
-                <Monitor className={`text-violet-500 ${isLargeScreen ? 'h-5 w-5' : 'h-4 w-4'}`} strokeWidth={2.2} />
+              <div className={`shrink-0 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center ${isLargeScreen ? 'h-10 w-10' : 'h-8 w-8'}`}>
+                <Monitor className={`text-primary ${isLargeScreen ? 'h-5 w-5' : 'h-4 w-4'}`} strokeWidth={2.2} />
               </div>
               <input
                 value={board.title}
                 onChange={e => renameBoard(board.id, e.target.value)}
-                className={`font-semibold bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-violet-500/30 rounded-md px-1.5 text-foreground min-w-0 max-w-[180px] sm:max-w-[280px] truncate ${isLargeScreen ? 'text-base' : 'text-sm'}`}
+                className={`font-semibold bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-primary/30 rounded-md px-1.5 text-foreground min-w-0 max-w-[180px] sm:max-w-[280px] truncate ${isLargeScreen ? 'text-base' : 'text-sm'}`}
               />
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function BoardViewPage() {
                 isLargeScreen ? 'h-11 px-4 text-sm' : 'h-9 px-3 text-xs'
               } ${
                 classroomMode
-                  ? 'bg-violet-500/10 text-violet-500 ring-1 ring-inset ring-violet-500/30'
+                  ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/30'
                   : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
               }`}
               title="Sinf rejimi"
@@ -210,7 +210,7 @@ export default function BoardViewPage() {
             <Button
               size="sm"
               onClick={() => setWidgetModalOpen(true)}
-              className={`rounded-xl bg-violet-500 hover:bg-violet-500/90 text-white font-semibold shadow-sm ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-9 text-xs px-3.5'}`}
+              className={`rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm ${isLargeScreen ? 'h-11 text-sm px-4' : 'h-9 text-xs px-3.5'}`}
             >
               <Plus className={isLargeScreen ? 'h-4 w-4 mr-1.5' : 'h-3.5 w-3.5 mr-1.5'} />
               Widget
@@ -244,7 +244,7 @@ export default function BoardViewPage() {
           </button>
           <button
             onClick={() => { toggleClassroomMode(); setFocusMode(false); }}
-            className={`flex items-center gap-2 rounded-2xl bg-violet-500/10 backdrop-blur-2xl ring-1 ring-inset ring-violet-500/30 hover:bg-violet-500/20 transition-all shadow-lg font-semibold text-violet-500 ${
+            className={`flex items-center gap-2 rounded-2xl bg-primary/10 backdrop-blur-2xl ring-1 ring-inset ring-primary/30 hover:bg-primary/20 transition-all shadow-lg font-semibold text-primary ${
               compactUI ? 'h-9 px-3 text-xs' : 'h-12 px-4 text-sm'
             }`}
             title="Sinf rejimdan chiqish"
@@ -299,7 +299,7 @@ export default function BoardViewPage() {
 
           <button
             onClick={() => addPage()}
-            className={`flex items-center justify-center transition-all hover:bg-violet-500/10 hover:text-violet-500 text-muted-foreground ${
+            className={`flex items-center justify-center transition-all hover:bg-primary/10 hover:text-primary text-muted-foreground ${
               lgNav ? 'h-11 w-11 rounded-xl' : 'h-8 w-8 rounded-lg'
             }`}
             title="Yangi sahifa"

@@ -19,12 +19,12 @@ export function EmptyBoard() {
         transition={{ duration: 0.4 }}
         className="text-center max-w-md pointer-events-auto"
       >
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 mb-5">
-          <Sparkles className="h-3.5 w-3.5 text-violet-500" />
-          <span className="text-[11px] font-semibold text-violet-500 uppercase tracking-wider">Bo'sh kanvas</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/20 mb-5">
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
+          <span className="text-[11px] font-semibold text-primary uppercase tracking-wider">Bo'sh kanvas</span>
         </div>
-        <div className="h-16 w-16 rounded-2xl bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 flex items-center justify-center mx-auto mb-5">
-          <Compass className="h-7 w-7 text-violet-500" strokeWidth={2} />
+        <div className="h-16 w-16 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center mx-auto mb-5">
+          <Compass className="h-7 w-7 text-primary" strokeWidth={2} />
         </div>
         <h2 className="text-lg font-bold text-foreground mb-1.5">O'rganishni boshlang</h2>
         <p className="text-sm text-muted-foreground mb-6 leading-relaxed">

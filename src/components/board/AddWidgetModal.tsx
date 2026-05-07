@@ -16,7 +16,7 @@ type Tone = {
 };
 
 const TONES: Record<string, Tone> = {
-  violet:  { bg: 'bg-violet-500/10',  ring: 'ring-violet-500/20',  icon: 'text-violet-500',  solid: 'bg-violet-500',  fill: 'fill-violet-500' },
+  violet:  { bg: 'bg-primary/10',  ring: 'ring-primary/20',  icon: 'text-primary',  solid: 'bg-primary',  fill: 'fill-primary' },
   sky:     { bg: 'bg-sky-500/10',     ring: 'ring-sky-500/20',     icon: 'text-sky-500',     solid: 'bg-sky-500',     fill: 'fill-sky-500' },
   emerald: { bg: 'bg-emerald-500/10', ring: 'ring-emerald-500/20', icon: 'text-emerald-500', solid: 'bg-emerald-500', fill: 'fill-emerald-500' },
   amber:   { bg: 'bg-amber-500/10',   ring: 'ring-amber-500/20',   icon: 'text-amber-500',   solid: 'bg-amber-500',   fill: 'fill-amber-500' },
@@ -110,14 +110,14 @@ export function AddWidgetModal({ open, onOpenChange }: AddWidgetModalProps) {
       <DialogContent className="w-[calc(100vw-2rem)] max-w-4xl max-h-[85vh] flex flex-col p-0 rounded-3xl overflow-hidden border-border/60 bg-background/95 backdrop-blur-2xl">
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
-          <div className="absolute -top-24 left-1/3 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+          <div className="absolute -top-24 left-1/3 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
           <div className="absolute -top-10 right-1/4 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl" />
         </div>
 
         <DialogHeader className="px-6 pt-6 pb-3 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 flex items-center justify-center">
-              <Sparkles className="h-4 w-4 text-violet-500" strokeWidth={2.2} />
+            <div className="h-9 w-9 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
+              <Sparkles className="h-4 w-4 text-primary" strokeWidth={2.2} />
             </div>
             <div>
               <DialogTitle className="text-base font-semibold tracking-tight">Widget qo'shish</DialogTitle>
@@ -134,7 +134,7 @@ export function AddWidgetModal({ open, onOpenChange }: AddWidgetModalProps) {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Widget qidirish..."
-              className="h-10 pl-10 rounded-xl bg-card/60 border-border/60 focus-visible:ring-violet-500/30"
+              className="h-10 pl-10 rounded-xl bg-card/60 border-border/60 focus-visible:ring-primary/30"
             />
           </div>
         </div>
@@ -228,7 +228,7 @@ export function AddWidgetModal({ open, onOpenChange }: AddWidgetModalProps) {
 
                   <button
                     onClick={() => handleAdd(previewWidget.type)}
-                    className="w-full h-10 rounded-xl bg-violet-500 hover:bg-violet-500/90 text-white font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                    className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm transition-colors"
                   >
                     <Plus className="h-4 w-4" />
                     Doskaga qo'shish
@@ -432,8 +432,8 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
     case 'flashcards':
       return (
         <div className="w-full h-full flex items-center justify-center relative">
-          <div className="absolute w-32 h-20 rounded-xl bg-violet-500/10 ring-1 ring-inset ring-violet-500/20 rotate-[-6deg] translate-x-2 translate-y-1" />
-          <div className="absolute w-32 h-20 rounded-xl bg-violet-500/15 ring-1 ring-inset ring-violet-500/30 rotate-[3deg] -translate-x-1" />
+          <div className="absolute w-32 h-20 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20 rotate-[-6deg] translate-x-2 translate-y-1" />
+          <div className="absolute w-32 h-20 rounded-xl bg-primary/15 ring-1 ring-inset ring-primary/30 rotate-[3deg] -translate-x-1" />
           <div className="relative w-32 h-20 rounded-xl bg-card border border-border shadow-md flex items-center justify-center">
             <div className="text-base font-bold text-foreground">Word</div>
           </div>
@@ -449,7 +449,7 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
           <div className="h-1 w-3/4 rounded-full bg-foreground/20" />
           <div className="mt-auto flex items-center gap-1.5 pt-1.5">
             <div className="px-1.5 h-3.5 rounded-full bg-amber-500/15 text-[8px] font-bold text-amber-600 dark:text-amber-400 flex items-center">142 so'z</div>
-            <div className="ml-auto px-1.5 h-3.5 rounded-full bg-violet-500/15 text-[8px] font-bold text-violet-500 flex items-center gap-0.5">
+            <div className="ml-auto px-1.5 h-3.5 rounded-full bg-primary/15 text-[8px] font-bold text-primary flex items-center gap-0.5">
               <Sparkles className="h-2 w-2" /> AI
             </div>
           </div>
@@ -466,7 +466,7 @@ function WidgetPreview({ type, tone }: { type: WidgetType; tone: Tone }) {
       return (
         <div className="w-full h-full p-2 grid grid-cols-6 gap-0.5">
           {Array.from({ length: 24 }).map((_, i) => {
-            const colors = ['bg-rose-500/20', 'bg-amber-500/20', 'bg-emerald-500/20', 'bg-sky-500/20', 'bg-violet-500/20', 'bg-pink-500/20'];
+            const colors = ['bg-rose-500/20', 'bg-amber-500/20', 'bg-emerald-500/20', 'bg-sky-500/20', 'bg-primary/20', 'bg-pink-500/20'];
             return <div key={i} className={`rounded-sm ${colors[i % colors.length]}`} />;
           })}
         </div>
