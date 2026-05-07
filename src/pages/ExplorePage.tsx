@@ -58,32 +58,34 @@ export default function ExplorePage() {
             </motion.div>
           </div>
 
-          {/* Pill tab navigation — sticky, glassmorphic, horizontally scrollable on mobile */}
-          <div className="sticky top-0 z-30 container-app max-w-7xl pb-4 -mx-2 sm:mx-0 overflow-x-auto scrollbar-hide">
-            <div className="inline-flex items-center gap-1 p-1.5 rounded-full bg-background/70 backdrop-blur-2xl border border-border/40 shadow-sm">
-              {tabConfig.map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={cn(
-                      "relative inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-medium tracking-tight transition-colors duration-200",
-                      isActive ? "text-background" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="exploreTabPill"
-                        className="absolute inset-0 rounded-full bg-foreground"
-                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                      />
-                    )}
-                    <tab.icon className="relative h-4 w-4" strokeWidth={2.2} />
-                    <span className="relative whitespace-nowrap">{tab.label}</span>
-                  </button>
-                );
-              })}
+          {/* Pill tab navigation — sticky, glassmorphic, centered, horizontally scrollable on mobile */}
+          <div className="sticky top-0 z-30 container-app max-w-7xl pb-4">
+            <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0">
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
+                {tabConfig.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={cn(
+                        "relative inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full text-[13px] font-medium tracking-tight transition-colors duration-200 shrink-0",
+                        isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {isActive && (
+                        <motion.div
+                          layoutId="exploreTabPill"
+                          className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                          transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                        />
+                      )}
+                      <tab.icon className="relative h-4 w-4" strokeWidth={2.2} />
+                      <span className="relative whitespace-nowrap leading-none">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
