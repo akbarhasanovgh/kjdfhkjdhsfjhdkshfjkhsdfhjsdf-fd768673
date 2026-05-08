@@ -29,13 +29,10 @@ import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
 } from "@/components/ui/sheet";
 
+import { stripMarkdown } from "@/lib/stripMarkdown";
+
 function formatAIResponse(content: string): string {
-  return content
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/```[\s\S]*?```/g, (match) => match.replace(/```\w*\n?/g, '').trim());
+  return stripMarkdown(content);
 }
 
 // ─── Starter prompt templates (empty state) ──────────────────────────────────
