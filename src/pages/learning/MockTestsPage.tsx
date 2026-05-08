@@ -10,13 +10,9 @@ import {
   ChevronRight,
   ArrowLeft,
   Loader2,
-  GraduationCap,
   Filter,
   Lock,
   Sparkles,
-  Calculator,
-  Languages,
-  Headphones,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
