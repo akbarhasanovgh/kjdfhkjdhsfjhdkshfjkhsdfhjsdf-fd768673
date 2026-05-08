@@ -485,10 +485,6 @@ function FlashcardReview({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="px-3 py-1 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/20 inline-flex items-center gap-1.5 mb-4">
-                  <Sparkles className="h-3 w-3 text-primary" />
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">So'z</span>
-                </div>
                 <div className="text-[2rem] sm:text-5xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
                   {wordText}
                 </div>
