@@ -128,15 +128,17 @@ export function useAdminAvatarOptions() {
       image_url,
       category,
       required_tier = "free",
+      object_position = "center",
     }: {
       name: string;
       image_url: string;
       category: string;
       required_tier?: string;
+      object_position?: string;
     }) => {
       const { error } = await (supabase as any)
         .from("avatar_options")
-        .insert({ name, image_url, category, required_tier });
+        .insert({ name, image_url, category, required_tier, object_position });
       if (error) throw error;
     },
     onSuccess: () => {
