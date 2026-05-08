@@ -92,7 +92,7 @@ export function AppSidebar() {
     
     { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
     { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
-    { title: "Scroll",                         url: "/learning/scroll",      icon: Sparkles,     tone: "orange" as ToneKey },
+    { title: "Scroll",                         url: "/learning/scroll",      icon: Flame,        tone: "orange" as ToneKey },
     { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
     { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
     // Doska is desktop-only — phones don't get a useful experience from the
