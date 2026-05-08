@@ -3,8 +3,11 @@ import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
+import { useProfile } from "@/hooks/useProfile";
+import { useAvatarOptions } from "@/hooks/useAvatarOptions";
+import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon } from "lucide-react";
 import { motion } from "framer-motion";
 
 type ThemeOption = {
