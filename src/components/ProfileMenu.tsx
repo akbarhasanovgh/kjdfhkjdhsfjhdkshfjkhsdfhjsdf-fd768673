@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
+import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
@@ -40,6 +41,9 @@ interface MenuItem {
 export function ProfileMenu() {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
+  const { data: avatarOptions } = useAvatarOptions();
+  const avatarPosition =
+    avatarOptions?.find((a) => a.image_url === profile?.avatar_url)?.object_position || "center";
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile } = useResponsive();
@@ -145,7 +149,12 @@ export function ProfileMenu() {
     >
       <Avatar className="h-9 w-9">
         {profile?.avatar_url ? (
-          <AvatarImage src={profile.avatar_url} alt={profileName} />
+          <AvatarImage
+            src={profile.avatar_url}
+            alt={profileName}
+            className="object-cover"
+            style={{ objectPosition: avatarPosition }}
+          />
         ) : null}
         <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold text-[13px]">
           {profileInitial}
@@ -163,7 +172,12 @@ export function ProfileMenu() {
       >
         <Avatar className="h-10 w-10">
           {profile?.avatar_url ? (
-            <AvatarImage src={profile.avatar_url} alt={profileName} />
+            <AvatarImage
+              src={profile.avatar_url}
+              alt={profileName}
+              className="object-cover"
+              style={{ objectPosition: avatarPosition }}
+            />
           ) : null}
           <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
             {profileInitial}
