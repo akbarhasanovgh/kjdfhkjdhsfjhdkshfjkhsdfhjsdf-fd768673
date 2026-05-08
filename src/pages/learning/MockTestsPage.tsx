@@ -377,56 +377,37 @@ export default function MockTestsPage() {
     const domains = isMath
       ? cbLookup?.lookupData?.domain?.Math || []
       : cbLookup?.lookupData?.domain?.["R&W"] || [];
-    const accentBg = isMath ? "bg-orange-500/10" : "bg-sky-500/10";
-    const accentRing = isMath ? "ring-orange-500/20" : "ring-sky-500/20";
-    const accentIcon = isMath ? "text-orange-500" : "text-sky-500";
-    const accentText = isMath ? "text-orange-500" : "text-sky-500";
-    const Icon = isMath ? Calculator : Languages;
 
     return (
       <SidebarLayout>
         {premiumDialog}
-        <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
+        <div className="relative min-h-[calc(100vh-4rem)]">
           {/* Hero */}
-          <div className="relative">
-            {/* ambient glows */}
-            <div
-              className={cn(
-                "absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full blur-3xl opacity-30",
-                isMath ? "bg-orange-500/40" : "bg-sky-500/40"
-              )}
-            />
-            <div className="absolute -top-20 right-0 w-[320px] h-[320px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
-
-            <div className="container-app relative max-w-5xl py-[clamp(2rem,4vw,3.5rem)]">
-              <div className="flex items-center gap-4">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setView("home")}
-                  className="rounded-full h-10 w-10 bg-card/70 border border-border/60 hover:bg-card backdrop-blur-sm"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div
-                  className={cn(
-                    "w-12 h-12 rounded-2xl flex items-center justify-center ring-1",
-                    accentBg,
-                    accentRing
-                  )}
-                >
-                  <Icon className={cn("h-6 w-6", accentIcon)} strokeWidth={2.2} />
-                </div>
-                <div className="flex-1">
-                  <h1 className="text-headline">
-                    {isMath ? "SAT Math" : "SAT English"}
-                  </h1>
-                </div>
-              </div>
-            </div>
+          <div className="container-app relative max-w-5xl pt-[clamp(2rem,4vw,3.5rem)] pb-6">
+            <button
+              onClick={() => setView("home")}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors mb-6"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Testlar
+            </button>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              <h1 className="text-display mb-2">
+                {isMath ? "SAT Math" : "SAT English"}
+              </h1>
+              <p className="text-body-lg text-muted-foreground">
+                {isMath
+                  ? "Algebra, geometriya va statistika bo'yicha mavzularni tanlang."
+                  : "Reading va Writing bo'yicha mavzularni tanlang."}
+              </p>
+            </motion.div>
           </div>
 
-          <div className="container-app max-w-5xl py-[clamp(1.5rem,3vw,2.5rem)]">
+          <div className="container-app max-w-5xl pb-[clamp(2rem,4vw,3rem)]">
             <DifficultyFilterBar value={cbDifficulty} onChange={setCbDifficulty} />
 
             {cbLookupLoading ? (
@@ -435,37 +416,29 @@ export default function MockTestsPage() {
                 <span className="text-sm font-medium">Yuklanmoqda…</span>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {domains.map((domain, di) => (
                   <motion.div
                     key={domain.id}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: di * 0.04, duration: 0.3 }}
-                    className="group rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl overflow-hidden hover:border-border transition-colors"
+                    className="group rounded-2xl border border-border bg-card overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-px transition-all duration-300"
                   >
                     <div className="px-5 sm:px-6 pt-5 pb-3 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div
-                          className={cn(
-                            "w-9 h-9 rounded-xl flex items-center justify-center ring-1",
-                            accentBg,
-                            accentRing
-                          )}
-                        >
-                          <span className={cn("text-xs font-semibold", accentText)}>
-                            {di + 1}
-                          </span>
-                        </div>
-                        <h3 className="text-base font-semibold tracking-tight">
+                        <span className="text-[11px] font-semibold tabular-nums text-muted-foreground tracking-[0.12em]">
+                          {String(di + 1).padStart(2, "0")}
+                        </span>
+                        <h3 className="text-base sm:text-lg font-semibold tracking-tight">
                           {domain.text}
                         </h3>
                       </div>
                       <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-                        {domain.skill.length} skills
+                        {domain.skill.length} ko'nikma
                       </span>
                     </div>
-                    <div className="divide-y divide-border/50">
+                    <div className="divide-y divide-border/60">
                       {domain.skill.map((skill) => (
                         <button
                           key={skill.id}
@@ -476,7 +449,7 @@ export default function MockTestsPage() {
                               `${domain.text} — ${skill.text}`
                             )
                           }
-                          className="w-full flex items-center justify-between py-3.5 px-5 sm:px-6 hover:bg-secondary/40 transition-colors text-left"
+                          className="w-full flex items-center justify-between py-3.5 px-5 sm:px-6 hover:bg-muted/60 transition-colors text-left"
                         >
                           <span className="text-sm text-foreground/90">{skill.text}</span>
                           <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
@@ -490,17 +463,12 @@ export default function MockTestsPage() {
                             domain.text
                           )
                         }
-                        className={cn(
-                          "w-full flex items-center justify-between py-3.5 px-5 sm:px-6 transition-colors text-left",
-                          isMath
-                            ? "hover:bg-orange-500/5"
-                            : "hover:bg-sky-500/5"
-                        )}
+                        className="w-full flex items-center justify-between py-3.5 px-5 sm:px-6 hover:bg-muted/60 transition-colors text-left"
                       >
-                        <span className={cn("text-sm font-semibold", accentText)}>
+                        <span className="text-sm font-semibold text-primary">
                           Hammasi · {domain.text}
                         </span>
-                        <ChevronRight className={cn("h-4 w-4", accentText)} />
+                        <ChevronRight className="h-4 w-4 text-primary" />
                       </button>
                     </div>
                   </motion.div>
