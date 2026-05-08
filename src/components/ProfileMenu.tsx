@@ -41,6 +41,9 @@ interface MenuItem {
 export function ProfileMenu() {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
+  const { data: avatarOptions } = useAvatarOptions();
+  const avatarPosition =
+    avatarOptions?.find((a) => a.image_url === profile?.avatar_url)?.object_position || "center";
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isMobile } = useResponsive();
