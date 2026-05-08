@@ -90,6 +90,12 @@ export function AvatarPicker({ value, onChange, initialCount = 8 }: AvatarPicker
                   );
                   return;
                 }
+                if (value === avatar.image_url) return;
+                const gate = checkAndRecordChange();
+                if (!gate.ok) {
+                  toast.error(gate.reason!);
+                  return;
+                }
                 onChange(avatar.image_url);
               }}
               className={cn(
