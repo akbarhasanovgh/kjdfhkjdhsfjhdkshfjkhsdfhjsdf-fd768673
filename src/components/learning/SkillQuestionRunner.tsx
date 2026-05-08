@@ -1051,9 +1051,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 shrink-0">
                 <div className="flex items-center gap-2.5">
                   <div className="relative w-9 h-9">
-                    <div className="absolute inset-0 rounded-2xl bg-violet-500/30 blur-md opacity-60" />
-                    <div className="relative w-full h-full rounded-2xl bg-violet-500/15 ring-1 ring-violet-500/30 flex items-center justify-center">
-                      <Bot className="h-4 w-4 text-violet-500" />
+                    <div className="absolute inset-0 rounded-2xl bg-primary/30 blur-md opacity-60" />
+                    <div className="relative w-full h-full rounded-2xl bg-primary/15 ring-1 ring-primary/30 flex items-center justify-center">
+                      <Bot className="h-4 w-4 text-primary" />
                     </div>
                   </div>
                   <div>
