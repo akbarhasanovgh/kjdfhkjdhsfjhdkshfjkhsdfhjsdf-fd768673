@@ -66,6 +66,7 @@ export interface AvatarOption {
   is_active: boolean;
   order_index: number;
   required_tier: string;
+  object_position?: string | null;
   created_at: string;
 }
 
