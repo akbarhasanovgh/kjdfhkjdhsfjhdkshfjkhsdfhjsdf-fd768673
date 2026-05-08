@@ -28,6 +28,7 @@ export default function AdminAvatarsPage() {
   const [category, setCategory] = useState("default");
   const [requiredTier, setRequiredTier] = useState("free");
   const [previewUrl, setPreviewUrl] = useState("");
+  const [objectPosition, setObjectPosition] = useState("center");
   const [isUploading, setIsUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -46,13 +47,14 @@ export default function AdminAvatarsPage() {
   const handleAdd = () => {
     if (!name || !previewUrl) return;
     addAvatar.mutate(
-      { name, image_url: previewUrl, category, required_tier: requiredTier },
+      { name, image_url: previewUrl, category, required_tier: requiredTier, object_position: objectPosition } as any,
       {
         onSuccess: () => {
           setName("");
           setPreviewUrl("");
           setCategory("default");
           setRequiredTier("free");
+          setObjectPosition("center");
         },
       }
     );
