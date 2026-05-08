@@ -1,10 +1,35 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { Check, Loader2, Lock, Crown, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+
+const COOLDOWN_MS = 4000; // min 4s between changes
+const HOURLY_LIMIT = 20; // max 20 changes per hour
+const STORAGE_KEY = "avatar_change_log";
+
+function checkAndRecordChange(): { ok: boolean; reason?: string } {
+  try {
+    const now = Date.now();
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const log: number[] = raw ? JSON.parse(raw) : [];
+    const recent = log.filter((t) => now - t < 3600_000);
+    if (recent.length && now - recent[recent.length - 1] < COOLDOWN_MS) {
+      const wait = Math.ceil((COOLDOWN_MS - (now - recent[recent.length - 1])) / 1000);
+      return { ok: false, reason: `Iltimos ${wait} soniya kuting` };
+    }
+    if (recent.length >= HOURLY_LIMIT) {
+      return { ok: false, reason: "Soatlik limitga yetdingiz. Keyinroq urinib ko'ring" };
+    }
+    recent.push(now);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(recent));
+    return { ok: true };
+  } catch {
+    return { ok: true };
+  }
+}
 
 interface AvatarPickerProps {
   value: string | null | undefined;
@@ -65,6 +90,12 @@ export function AvatarPicker({ value, onChange, initialCount = 8 }: AvatarPicker
                   );
                   return;
                 }
+                if (value === avatar.image_url) return;
+                const gate = checkAndRecordChange();
+                if (!gate.ok) {
+                  toast.error(gate.reason!);
+                  return;
+                }
                 onChange(avatar.image_url);
               }}
               className={cn(
@@ -118,7 +149,11 @@ export function AvatarPicker({ value, onChange, initialCount = 8 }: AvatarPicker
         {value && (
           <button
             type="button"
-            onClick={() => onChange(null)}
+            onClick={() => {
+              const gate = checkAndRecordChange();
+              if (!gate.ok) { toast.error(gate.reason!); return; }
+              onChange(null);
+            }}
             className="text-xs font-medium text-muted-foreground hover:text-destructive transition-colors px-3 py-1.5 rounded-full border border-border hover:border-destructive/40"
           >
             Olib tashlash

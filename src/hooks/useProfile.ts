@@ -30,7 +30,12 @@ export interface Profile {
 const profileUpdateSchema = z.object({
   full_name: z.string().max(100, "Name too long").optional().nullable(),
   email: z.string().email("Invalid email").max(255).optional().nullable(),
-  avatar_url: z.union([z.string().url("Invalid URL").max(500), z.literal(""), z.null()]).optional(),
+  avatar_url: z.union([
+    z.string().url("Invalid URL").max(500),
+    z.string().regex(/^\/[\w\-./]+\.(png|jpg|jpeg|webp|gif|svg)$/i, "Invalid path").max(500),
+    z.literal(""),
+    z.null(),
+  ]).optional(),
   country: z.string().max(100).optional().nullable(),
   grade: z.string().max(50).optional().nullable(),
   age: z.number().min(13, "Must be at least 13").max(100, "Invalid age").optional().nullable(),
