@@ -1131,7 +1131,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           </div>
                         ) : (
                           <div className="bg-secondary/70 border border-border/40 px-3.5 py-2.5 rounded-2xl rounded-bl-md text-xs leading-relaxed whitespace-pre-wrap">
-                            {msg.content}
+                            {stripMarkdown(msg.content)}
                           </div>
                         )}
                       </div>
