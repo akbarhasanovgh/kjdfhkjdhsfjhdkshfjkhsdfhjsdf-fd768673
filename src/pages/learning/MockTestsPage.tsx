@@ -486,52 +486,18 @@ export default function MockTestsPage() {
     {
       key: "english" as const,
       title: "SAT English",
-      subtitle: "Reading & Writing",
-      desc: "Official College Board savollar bilan tinglash, tahlil va grammatika.",
-      Icon: Languages,
-      tone: {
-        bg: "bg-sky-500/10",
-        ring: "ring-sky-500/20",
-        text: "text-sky-500",
-        glow: "bg-sky-500/30",
-      },
-      domains: cbLookup?.lookupData?.domain?.["R&W"] || [],
       onClick: () => setView("cb-english"),
       enabled: true,
     },
     {
       key: "math" as const,
       title: "SAT Math",
-      subtitle: "Algebra · Geometry · Stats",
-      desc: "Real College Board math savollari — barcha mavzular bo'yicha mashq.",
-      Icon: Calculator,
-      tone: {
-        bg: "bg-orange-500/10",
-        ring: "ring-orange-500/20",
-        text: "text-orange-500",
-        glow: "bg-orange-500/30",
-      },
-      domains: cbLookup?.lookupData?.domain?.Math || [],
       onClick: () => setView("cb-math"),
       enabled: true,
     },
     {
       key: "ielts" as const,
       title: "IELTS",
-      subtitle: "International English Test",
-      desc: "Reading, Writing va Listening bo'limlari tez orada.",
-      Icon: Headphones,
-      tone: {
-        bg: "bg-violet-500/10",
-        ring: "ring-violet-500/20",
-        text: "text-violet-500",
-        glow: "bg-violet-500/30",
-      },
-      domains: [
-        { id: "r", text: "Reading", skill: [] },
-        { id: "w", text: "Writing", skill: [] },
-        { id: "l", text: "Listening", skill: [] },
-      ] as any,
       onClick: () => {},
       enabled: false,
     },
@@ -540,126 +506,72 @@ export default function MockTestsPage() {
   return (
     <SidebarLayout>
       {premiumDialog}
-      <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
+      <div className="relative min-h-[calc(100vh-4rem)]">
         {/* Hero */}
-        <div className="relative">
-          <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/30 blur-3xl opacity-30" />
-          <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/30 blur-3xl opacity-30" />
-          <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/20 blur-3xl opacity-30" />
-
-          <div className="container-app relative max-w-6xl py-[clamp(2rem,5vw,4rem)]">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="max-w-2xl"
-            >
-              <h1 className="text-display mb-3">
-                Testlar
-              </h1>
-              <p className="text-body-lg text-muted-foreground max-w-xl">
-                Natijalaringizni o'stirish uchun testlardan foydalaning!
-              </p>
-            </motion.div>
-          </div>
+        <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,5vw,4rem)] pb-[clamp(1.5rem,3vw,2.5rem)]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="max-w-2xl"
+          >
+            <h1 className="text-display mb-3">Testlar</h1>
+            <p className="text-body-lg text-muted-foreground max-w-xl">
+              Natijalaringizni o'stirish uchun testlardan foydalaning.
+            </p>
+          </motion.div>
         </div>
 
         {/* Exam cards */}
-        <div className="container-app max-w-6xl py-[clamp(2rem,4vw,3rem)]">
+        <div className="container-app max-w-6xl pb-[clamp(2rem,4vw,3rem)]">
           <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
-            {examCards.map((card, idx) => {
-              const { Icon } = card;
-              return (
-                <motion.button
-                  key={card.key}
-                  type="button"
-                  onClick={card.onClick}
-                  disabled={!card.enabled}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 + idx * 0.06, duration: 0.35 }}
-                  className={cn(
-                    "group relative text-left rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden p-6",
-                    "transition-all duration-300",
-                    card.enabled
-                      ? "hover:-translate-y-1 hover:border-border hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.15)] cursor-pointer"
-                      : "opacity-60 cursor-not-allowed"
-                  )}
-                >
-                  {/* ambient glow */}
-                  <div
-                    className={cn(
-                      "absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-40 transition-opacity",
-                      card.tone.glow,
-                      card.enabled && "group-hover:opacity-70"
-                    )}
-                  />
+            {examCards.map((card, idx) => (
+              <motion.button
+                key={card.key}
+                type="button"
+                onClick={card.onClick}
+                disabled={!card.enabled}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.06 + idx * 0.06, duration: 0.35 }}
+                className={cn(
+                  "group relative text-left rounded-2xl border border-border bg-card overflow-hidden",
+                  "flex flex-col justify-between min-h-[220px] sm:min-h-[260px] p-6 sm:p-7",
+                  "transition-all duration-300 shadow-xs",
+                  card.enabled
+                    ? "hover:-translate-y-px hover:shadow-md cursor-pointer"
+                    : "opacity-50 cursor-not-allowed"
+                )}
+              >
+                <div className="flex-1 flex items-start">
+                  <h3 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.05]">
+                    {card.title}
+                  </h3>
+                </div>
 
-                  <div className="relative">
-                    <div className="flex items-start justify-between mb-5">
-                      <div
-                        className={cn(
-                          "w-12 h-12 rounded-2xl flex items-center justify-center ring-1",
-                          card.tone.bg,
-                          card.tone.ring
-                        )}
-                      >
-                        <Icon className={cn("h-6 w-6", card.tone.text)} strokeWidth={2.2} />
-                      </div>
-                      {card.enabled ? (
-                        <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-secondary/70 border border-border/60 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          <GraduationCap className="h-3 w-3" /> Official
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-secondary/70 border border-border/60 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Tez kunda
-                        </span>
+                {card.enabled ? (
+                  <div className="mt-6">
+                    <span
+                      className={cn(
+                        "inline-flex items-center justify-between gap-3 w-full h-11 px-4 rounded-full",
+                        "border border-border text-sm font-semibold text-foreground",
+                        "transition-all duration-200",
+                        "group-hover:border-primary group-hover:text-primary"
                       )}
-                    </div>
-
-                    <h3 className="text-2xl font-semibold tracking-tight mb-1">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">
-                      {card.subtitle}
-                    </p>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-5">
-                      {card.desc}
-                    </p>
-
-                    <div className="space-y-1.5 mb-5">
-                      {card.domains.slice(0, 4).map((d: any) => (
-                        <div
-                          key={d.id}
-                          className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-secondary/40"
-                        >
-                          <span className="text-foreground/80 truncate pr-2">{d.text}</span>
-                          {card.enabled && d.skill?.length ? (
-                            <span className="text-muted-foreground tabular-nums shrink-0">
-                              {d.skill.length} skills
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground shrink-0">—</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-
-                    {card.enabled && (
-                      <div
-                        className={cn(
-                          "flex items-center justify-between text-sm font-semibold",
-                          card.tone.text
-                        )}
-                      >
-                        <span>Boshlash</span>
-                        <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </div>
-                    )}
+                    >
+                      <span>Boshlash</span>
+                      <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
-                </motion.button>
-              );
-            })}
+                ) : (
+                  <div className="mt-6">
+                    <span className="inline-flex items-center h-11 px-4 rounded-full border border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Tez kunda
+                    </span>
+                  </div>
+                )}
+              </motion.button>
+            ))}
           </div>
         </div>
       </div>
