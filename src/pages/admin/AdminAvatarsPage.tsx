@@ -203,6 +203,7 @@ export default function AdminAvatarsPage() {
                         <img
                           src={avatar.image_url}
                           alt={avatar.name}
+                          style={{ objectPosition: avatar.object_position || "center" }}
                           className={cn(
                             "w-full aspect-square rounded-full object-cover border-2",
                             avatar.required_tier === "elite"
