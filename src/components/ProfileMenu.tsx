@@ -172,7 +172,12 @@ export function ProfileMenu() {
       >
         <Avatar className="h-10 w-10">
           {profile?.avatar_url ? (
-            <AvatarImage src={profile.avatar_url} alt={profileName} />
+            <AvatarImage
+              src={profile.avatar_url}
+              alt={profileName}
+              className="object-cover"
+              style={{ objectPosition: avatarPosition }}
+            />
           ) : null}
           <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
             {profileInitial}
