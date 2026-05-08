@@ -29,6 +29,7 @@ import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useSATAttempts, useSaveSATAttempt, useToggleSATMark } from "@/hooks/useSATAttempts";
 import { useAuth } from "@/lib/auth";
+import { stripMarkdown } from "@/lib/stripMarkdown";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -1024,7 +1025,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           variant="outline"
                           className="mt-3 w-full rounded-full h-10 border-border/60 bg-card/60 hover:bg-card text-sm font-medium gap-2"
                         >
-                          <Sparkles className="h-3.5 w-3.5 text-violet-500" />
+                          <Sparkles className="h-3.5 w-3.5 text-primary" />
                           AI Tutor bilan tushuntir
                         </Button>
                       )}
@@ -1050,9 +1051,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 shrink-0">
                 <div className="flex items-center gap-2.5">
                   <div className="relative w-9 h-9">
-                    <div className="absolute inset-0 rounded-2xl bg-violet-500/30 blur-md opacity-60" />
-                    <div className="relative w-full h-full rounded-2xl bg-violet-500/15 ring-1 ring-violet-500/30 flex items-center justify-center">
-                      <Bot className="h-4 w-4 text-violet-500" />
+                    <div className="absolute inset-0 rounded-2xl bg-primary/30 blur-md opacity-60" />
+                    <div className="relative w-full h-full rounded-2xl bg-primary/15 ring-1 ring-primary/30 flex items-center justify-center">
+                      <Bot className="h-4 w-4 text-primary" />
                     </div>
                   </div>
                   <div>
@@ -1091,9 +1092,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 {aiMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full py-6 text-center">
                     <div className="relative w-14 h-14 mb-4">
-                      <div className="absolute inset-0 rounded-3xl bg-violet-500/30 blur-xl opacity-50" />
-                      <div className="relative w-full h-full rounded-2xl bg-violet-500/15 ring-1 ring-violet-500/30 flex items-center justify-center">
-                        <Sparkles className="h-6 w-6 text-violet-500" />
+                      <div className="absolute inset-0 rounded-3xl bg-primary/30 blur-xl opacity-50" />
+                      <div className="relative w-full h-full rounded-2xl bg-primary/15 ring-1 ring-primary/30 flex items-center justify-center">
+                        <Sparkles className="h-6 w-6 text-primary" />
                       </div>
                     </div>
                     <p className="text-sm font-semibold mb-1 tracking-tight">AI Tutor</p>
@@ -1130,7 +1131,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           </div>
                         ) : (
                           <div className="bg-secondary/70 border border-border/40 px-3.5 py-2.5 rounded-2xl rounded-bl-md text-xs leading-relaxed whitespace-pre-wrap">
-                            {msg.content}
+                            {stripMarkdown(msg.content)}
                           </div>
                         )}
                       </div>
@@ -1151,7 +1152,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 onSubmit={handleAISubmit}
                 className="border-t border-border/60 p-3 shrink-0"
               >
-                <div className="flex items-center gap-2 h-11 px-2 pr-1 rounded-full bg-secondary/60 border border-border/60 focus-within:border-violet-500/50 focus-within:bg-background transition-colors">
+                <div className="flex items-center gap-2 h-11 px-2 pr-1 rounded-full bg-secondary/60 border border-border/60 focus-within:border-primary/50 focus-within:bg-background transition-colors">
                   <input
                     type="text"
                     value={aiInput}
@@ -1164,7 +1165,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     type="submit"
                     size="icon"
                     disabled={!aiInput.trim() || aiLoading}
-                    className="rounded-full h-9 w-9 bg-violet-500 hover:bg-violet-600 text-white"
+                    className="rounded-full h-9 w-9 bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </Button>
@@ -1202,8 +1203,8 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               className={cn(
                 "rounded-full h-9 px-4 text-xs font-medium gap-1.5",
                 showAI
-                  ? "bg-violet-500 hover:bg-violet-600 text-white border-transparent"
-                  : "border-border/60 bg-card/60 text-violet-500 dark:text-violet-400"
+                  ? "bg-primary hover:bg-primary/90 text-primary-foreground border-transparent"
+                  : "border-border/60 bg-card/60 text-primary"
               )}
             >
               <Bot className="h-3.5 w-3.5" />
