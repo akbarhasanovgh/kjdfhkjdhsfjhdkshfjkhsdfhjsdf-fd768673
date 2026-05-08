@@ -266,19 +266,9 @@ export default function MockTestsPage() {
         <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-6">
           <div className="text-center w-full max-w-sm">
             <div className="relative w-16 h-16 mx-auto mb-6">
-              <div
-                className={cn(
-                  "absolute inset-0 rounded-full blur-2xl opacity-50",
-                  cbTest === "math" ? "bg-orange-500/30" : "bg-sky-500/30"
-                )}
-              />
-              <div className="relative w-full h-full rounded-2xl bg-card border border-border/60 flex items-center justify-center">
-                <Loader2
-                  className={cn(
-                    "h-7 w-7 animate-spin",
-                    cbTest === "math" ? "text-orange-500" : "text-sky-500"
-                  )}
-                />
+              <div className="absolute inset-0 rounded-full blur-2xl opacity-50 bg-primary/30" />
+              <div className="relative w-full h-full rounded-2xl bg-card border border-border flex items-center justify-center">
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
               </div>
             </div>
             <p className="font-semibold text-base mb-1 tracking-tight">
