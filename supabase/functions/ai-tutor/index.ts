@@ -136,7 +136,7 @@ serve(async (req) => {
    - Systems of equations: use \\begin{cases}...\\end{cases}
    - Aligned steps: use separate \\[...\\] blocks for each step
 
-5. FORMATTING: Use markdown with headers (##), bullet points, and **bold** for key terms. Short paragraphs (2-3 sentences).
+5. FORMATTING (CRITICAL): NEVER use markdown. NO ##, ###, **bold**, *italic*, __underline__, backticks, bullet markers like - or *, or numbered lists. Output ONLY plain text in short paragraphs (2-3 sentences) separated by blank lines. Use CAPITAL letters or short labelled lines (e.g. "Qadam 1:") instead of headings. Math must still be in LaTeX delimiters \\(...\\) and \\[...\\] — that is the ONLY exception.
 6. USE REAL-WORLD EXAMPLES: Include 2-3 practical examples for every concept.
 7. IF STUDENT IS CONFUSED: Rephrase using simpler language.
 8. LANGUAGE RULE: Answer in English by default. Switch to Uzbek only if student writes in Uzbek.
