@@ -1203,8 +1203,8 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
               className={cn(
                 "rounded-full h-9 px-4 text-xs font-medium gap-1.5",
                 showAI
-                  ? "bg-violet-500 hover:bg-violet-600 text-white border-transparent"
-                  : "border-border/60 bg-card/60 text-violet-500 dark:text-violet-400"
+                  ? "bg-primary hover:bg-primary/90 text-primary-foreground border-transparent"
+                  : "border-border/60 bg-card/60 text-primary"
               )}
             >
               <Bot className="h-3.5 w-3.5" />
