@@ -38,22 +38,19 @@ function DifficultyChip({
   active,
   onClick,
   label,
-  tone,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
-  tone: string;
 }) {
   return (
     <button
       onClick={onClick}
       className={cn(
-        "h-9 px-4 rounded-full text-xs font-semibold tracking-wide transition-all duration-200",
-        "border backdrop-blur-sm",
+        "h-9 px-4 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 border",
         active
-          ? `${tone} border-transparent shadow-sm`
-          : "bg-secondary/60 text-muted-foreground border-border/60 hover:bg-secondary hover:text-foreground"
+          ? "bg-foreground text-background border-foreground"
+          : "bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-foreground/40"
       )}
     >
       {label}
@@ -68,14 +65,14 @@ function DifficultyFilterBar({
   value: DifficultyFilter;
   onChange: (v: DifficultyFilter) => void;
 }) {
-  const options: { label: string; code: DifficultyFilter; tone: string }[] = [
-    { label: "Barchasi", code: null, tone: "bg-foreground text-background" },
-    { label: "Oson", code: "E", tone: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/30" },
-    { label: "O'rta", code: "M", tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30" },
-    { label: "Qiyin", code: "H", tone: "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/30" },
+  const options: { label: string; code: DifficultyFilter }[] = [
+    { label: "Barchasi", code: null },
+    { label: "Oson", code: "E" },
+    { label: "O'rta", code: "M" },
+    { label: "Qiyin", code: "H" },
   ];
   return (
-    <div className="flex items-center gap-2 mb-6 flex-wrap">
+    <div className="flex items-center gap-2 mb-8 flex-wrap">
       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mr-1">
         <Filter className="h-3.5 w-3.5" />
         Daraja
@@ -86,7 +83,6 @@ function DifficultyFilterBar({
           label={opt.label}
           active={value === opt.code}
           onClick={() => onChange(opt.code)}
-          tone={opt.tone}
         />
       ))}
     </div>
