@@ -1092,9 +1092,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 {aiMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full py-6 text-center">
                     <div className="relative w-14 h-14 mb-4">
-                      <div className="absolute inset-0 rounded-3xl bg-violet-500/30 blur-xl opacity-50" />
-                      <div className="relative w-full h-full rounded-2xl bg-violet-500/15 ring-1 ring-violet-500/30 flex items-center justify-center">
-                        <Sparkles className="h-6 w-6 text-violet-500" />
+                      <div className="absolute inset-0 rounded-3xl bg-primary/30 blur-xl opacity-50" />
+                      <div className="relative w-full h-full rounded-2xl bg-primary/15 ring-1 ring-primary/30 flex items-center justify-center">
+                        <Sparkles className="h-6 w-6 text-primary" />
                       </div>
                     </div>
                     <p className="text-sm font-semibold mb-1 tracking-tight">AI Tutor</p>
