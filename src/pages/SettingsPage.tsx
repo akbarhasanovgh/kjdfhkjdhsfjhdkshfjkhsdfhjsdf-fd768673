@@ -38,6 +38,9 @@ const THEMES: ThemeOption[] = [
 export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
   const { mode: ambientMode, setMode: setAmbientMode } = useSeasonalAnimations();
+  const { profile, updateProfile } = useProfile();
+  const { data: avatars } = useAvatarOptions();
+  const currentAvatar = avatars?.find((a) => a.image_url === profile?.avatar_url);
 
   const AMBIENT_OPTIONS: {
     id: "off" | "seasonal" | "space";
