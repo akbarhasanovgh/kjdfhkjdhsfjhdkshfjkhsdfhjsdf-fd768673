@@ -28,6 +28,7 @@ export default function AdminAvatarsPage() {
   const [category, setCategory] = useState("default");
   const [requiredTier, setRequiredTier] = useState("free");
   const [previewUrl, setPreviewUrl] = useState("");
+  const [objectPosition, setObjectPosition] = useState("center");
   const [isUploading, setIsUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -46,13 +47,14 @@ export default function AdminAvatarsPage() {
   const handleAdd = () => {
     if (!name || !previewUrl) return;
     addAvatar.mutate(
-      { name, image_url: previewUrl, category, required_tier: requiredTier },
+      { name, image_url: previewUrl, category, required_tier: requiredTier, object_position: objectPosition } as any,
       {
         onSuccess: () => {
           setName("");
           setPreviewUrl("");
           setCategory("default");
           setRequiredTier("free");
+          setObjectPosition("center");
         },
       }
     );
@@ -139,17 +141,25 @@ export default function AdminAvatarsPage() {
             </div>
 
             {previewUrl && (
-              <div className="flex items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 <img
                   src={previewUrl}
                   alt="Preview"
+                  style={{ objectPosition }}
                   className="w-16 h-16 rounded-full object-cover border-2 border-foreground"
                 />
-                <div className="flex items-center gap-2">
-                  <Badge className={cn("font-bold text-white border-0", getTierConfig(requiredTier).color)}>
-                    {getTierConfig(requiredTier).label}
-                  </Badge>
+                <div className="space-y-1">
+                  <Label className="text-[10px] font-bold uppercase">Yuz markazi (object-position)</Label>
+                  <Input
+                    value={objectPosition}
+                    onChange={(e) => setObjectPosition(e.target.value)}
+                    placeholder="50% 30%"
+                    className="border-2 border-foreground w-40 h-9"
+                  />
                 </div>
+                <Badge className={cn("font-bold text-white border-0", getTierConfig(requiredTier).color)}>
+                  {getTierConfig(requiredTier).label}
+                </Badge>
                 <Button
                   onClick={handleAdd}
                   disabled={!name || addAvatar.isPending}
@@ -203,6 +213,7 @@ export default function AdminAvatarsPage() {
                         <img
                           src={avatar.image_url}
                           alt={avatar.name}
+                          style={{ objectPosition: avatar.object_position || "center" }}
                           className={cn(
                             "w-full aspect-square rounded-full object-cover border-2",
                             avatar.required_tier === "elite"

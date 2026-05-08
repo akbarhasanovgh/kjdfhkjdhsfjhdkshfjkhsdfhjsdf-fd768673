@@ -3,8 +3,11 @@ import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
+import { useProfile } from "@/hooks/useProfile";
+import { useAvatarOptions } from "@/hooks/useAvatarOptions";
+import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon } from "lucide-react";
 import { motion } from "framer-motion";
 
 type ThemeOption = {
@@ -35,6 +38,9 @@ const THEMES: ThemeOption[] = [
 export default function SettingsPage() {
   const { theme, toggleTheme } = useTheme();
   const { mode: ambientMode, setMode: setAmbientMode } = useSeasonalAnimations();
+  const { profile, updateProfile } = useProfile();
+  const { data: avatars } = useAvatarOptions();
+  const currentAvatar = avatars?.find((a) => a.image_url === profile?.avatar_url);
 
   const AMBIENT_OPTIONS: {
     id: "off" | "seasonal" | "space";
@@ -102,6 +108,40 @@ export default function SettingsPage() {
 
         {/* Preferences section */}
         <section className="space-y-6">
+          {/* Profile picture */}
+          <div>
+            <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
+              Profil rasmi
+            </h2>
+            <div className="rounded-3xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 sm:p-6">
+              <div className="flex items-center gap-4 mb-5">
+                <div className="h-16 w-16 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center shrink-0">
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt="Avatar"
+                      className="w-full h-full object-cover"
+                      style={{ objectPosition: currentAvatar?.object_position || "center" }}
+                    />
+                  ) : (
+                    <UserIcon className="h-7 w-7 text-muted-foreground" strokeWidth={1.8} />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold tracking-tight">Avatar tanlang</h3>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">
+                    Profilingiz uchun rasm
+                  </p>
+                </div>
+              </div>
+              <AvatarPicker
+                value={profile?.avatar_url}
+                onChange={(url) => updateProfile.mutate({ avatar_url: url })}
+                initialCount={8}
+              />
+            </div>
+          </div>
+
           <div>
             <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
               Afzalliklar
