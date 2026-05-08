@@ -161,7 +161,7 @@ export const WordPopover = memo(function WordPopover({
   const triggerClassName = cn(
     "relative inline cursor-help",
     "underline decoration-dotted underline-offset-[5px]",
-    "decoration-primary/40 hover:decoration-primary",
+    "decoration-foreground/40 hover:decoration-foreground",
     "transition-colors duration-150",
     isLearned && "decoration-emerald-500/60 hover:decoration-emerald-500",
   );
