@@ -1025,7 +1025,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           variant="outline"
                           className="mt-3 w-full rounded-full h-10 border-border/60 bg-card/60 hover:bg-card text-sm font-medium gap-2"
                         >
-                          <Sparkles className="h-3.5 w-3.5 text-violet-500" />
+                          <Sparkles className="h-3.5 w-3.5 text-primary" />
                           AI Tutor bilan tushuntir
                         </Button>
                       )}
