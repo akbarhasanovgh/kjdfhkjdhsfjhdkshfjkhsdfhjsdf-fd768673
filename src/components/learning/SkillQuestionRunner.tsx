@@ -29,6 +29,7 @@ import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useSATAttempts, useSaveSATAttempt, useToggleSATMark } from "@/hooks/useSATAttempts";
 import { useAuth } from "@/lib/auth";
+import { stripMarkdown } from "@/lib/stripMarkdown";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
