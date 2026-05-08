@@ -1152,7 +1152,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                 onSubmit={handleAISubmit}
                 className="border-t border-border/60 p-3 shrink-0"
               >
-                <div className="flex items-center gap-2 h-11 px-2 pr-1 rounded-full bg-secondary/60 border border-border/60 focus-within:border-violet-500/50 focus-within:bg-background transition-colors">
+                <div className="flex items-center gap-2 h-11 px-2 pr-1 rounded-full bg-secondary/60 border border-border/60 focus-within:border-primary/50 focus-within:bg-background transition-colors">
                   <input
                     type="text"
                     value={aiInput}
@@ -1165,7 +1165,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     type="submit"
                     size="icon"
                     disabled={!aiInput.trim() || aiLoading}
-                    className="rounded-full h-9 w-9 bg-violet-500 hover:bg-violet-600 text-white"
+                    className="rounded-full h-9 w-9 bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </Button>
