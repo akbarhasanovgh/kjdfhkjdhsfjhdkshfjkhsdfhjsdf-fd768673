@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
 import { Layout } from "@/components/Layout";
-import { HeroProductShowcase } from "@/components/landing/HeroProductShowcase";
+import { ProductDemo } from "@/components/landing/ProductDemo";
 import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import {
@@ -165,16 +165,19 @@ export default function Index() {
         </div>
       </section>
 
-      {/* ───────────────────────── PRODUCT SHOWCASE ───────────────────────── */}
-      <section className="relative pb-20 sm:pb-28 -mt-4 sm:-mt-8">
+      {/* ───────────────────────── PRODUCT DEMO ───────────────────────── */}
+      <section className="relative pb-20 sm:pb-28 -mt-8 sm:-mt-12">
         <div className="container px-4 sm:px-6 max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, ease: EASE }}
+            className="rounded-2xl border border-border bg-card p-2 sm:p-3 shadow-md overflow-hidden"
           >
-            <HeroProductShowcase />
+            <div className="overflow-hidden rounded-xl">
+              <ProductDemo />
+            </div>
           </motion.div>
         </div>
       </section>
