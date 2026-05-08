@@ -262,6 +262,7 @@ export type Database = {
           image_url: string
           is_active: boolean
           name: string
+          object_position: string
           order_index: number
           required_tier: string
         }
@@ -272,6 +273,7 @@ export type Database = {
           image_url: string
           is_active?: boolean
           name: string
+          object_position?: string
           order_index?: number
           required_tier?: string
         }
@@ -282,6 +284,7 @@ export type Database = {
           image_url?: string
           is_active?: boolean
           name?: string
+          object_position?: string
           order_index?: number
           required_tier?: string
         }
