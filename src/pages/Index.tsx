@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import edupathLogo from "@/assets/edupath-logo.png";
@@ -9,121 +8,121 @@ import { useAuth } from "@/lib/auth";
 import { useTextMap } from "@/hooks/usePlatformTexts";
 import {
   ArrowRight,
-  GraduationCap,
+  ArrowUpRight,
   Target,
+  GraduationCap,
   Users,
   Brain,
-  Zap,
-  Shield,
-  TrendingUp,
-  ArrowUpRight,
+  Sparkles,
+  CheckCircle2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 24 },
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const fadeUp = {
+  initial: { opacity: 0, y: 18 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.6, ease: EASE },
 };
 
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.05,
-    },
-  },
+const stagger = {
+  animate: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } },
 };
 
 export default function Index() {
-  const { t } = useTranslation();
   const { user } = useAuth();
   const { texts: tx } = useTextMap("landing");
-  
 
   const features = [
     {
       icon: Target,
       title: tx.feature1_title || "Universitetni topish",
-      description: tx.feature1_desc || "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi",
-      tone: { bg: "bg-sky-500/10", ring: "ring-sky-500/20", icon: "text-sky-500", glow: "from-sky-500/20" },
+      description:
+        tx.feature1_desc ||
+        "AI sizning profilingiz, ballaringiz va qiziqishlaringizga mos universitetlarni tanlaydi.",
     },
     {
       icon: GraduationCap,
       title: tx.feature2_title || "Testga tayyorgarlik",
-      description: tx.feature2_desc || "SAT, IELTS va AP bo'yicha mashq testlari va materiallar",
-      tone: { bg: "bg-violet-500/10", ring: "ring-violet-500/20", icon: "text-violet-500", glow: "from-violet-500/20" },
+      description:
+        tx.feature2_desc ||
+        "SAT, IELTS va AP bo'yicha mashq testlari, jonli izoh va o'lchov.",
     },
     {
       icon: Users,
       title: tx.feature3_title || "Faoliyat",
-      description: tx.feature3_desc || "Darsdan tashqari faoliyat va g'oyalar to'plami",
-      tone: { bg: "bg-emerald-500/10", ring: "ring-emerald-500/20", icon: "text-emerald-500", glow: "from-emerald-500/20" },
+      description:
+        tx.feature3_desc ||
+        "Darsdan tashqari faoliyat va g'oyalar to'plami bir joyda.",
     },
     {
       icon: Brain,
       title: tx.feature4_title || "AI Ustoz",
-      description: tx.feature4_desc || "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt ustozingiz",
-      tone: { bg: "bg-rose-500/10", ring: "ring-rose-500/20", icon: "text-rose-500", glow: "from-rose-500/20" },
+      description:
+        tx.feature4_desc ||
+        "Istalgan vaqtda shaxsiy maslahat beradigan sun'iy intellekt yo'ldosh.",
     },
   ];
 
-  const benefits = [
+  const steps = [
     {
-      icon: Zap,
-      title: tx.benefit1_title || "Tezkor tavsiyalar",
-      description: tx.benefit1_desc || "AI yordamida bir zumda shaxsiy tavsiyalar oling",
-      tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", icon: "text-amber-500" },
+      n: "01",
+      title: "Profil",
+      desc: "O'zingiz, maqsadingiz va kuchli tomonlaringizni qisqa anketada belgilaymiz.",
     },
     {
-      icon: Shield,
-      title: tx.benefit2_title || "Ma'lumot xavfsizligi",
-      description: tx.benefit2_desc || "Sizning ma'lumotlaringiz har doim himoyalangan va shifrlangan",
-      tone: { bg: "bg-sky-500/10", ring: "ring-sky-500/20", icon: "text-sky-500" },
+      n: "02",
+      title: "Reja",
+      desc: "AI sizga moslashtirilgan tayyorgarlik yo'lini va testlar jadvalini tuzadi.",
     },
     {
-      icon: TrendingUp,
-      title: tx.benefit3_title || "Natijalarni kuzatish",
-      description: tx.benefit3_desc || "Batafsil statistika va bosqichlar orqali o'z yo'lingizni kuzating",
-      tone: { bg: "bg-emerald-500/10", ring: "ring-emerald-500/20", icon: "text-emerald-500" },
+      n: "03",
+      title: "Natija",
+      desc: "Har bir mashqdan keyin progress, zaif joylar va keyingi qadam.",
     },
   ];
+
+  const exams = ["SAT", "IELTS", "AP", "DTM"];
 
   return (
     <Layout>
-      {/* ═══════════════════════════════════════
-                          HERO — Apple / OnePrep restraint
-         ═══════════════════════════════════════ */}
+      {/* ───────────────────────── HERO ───────────────────────── */}
       <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-background px-4 sm:px-6 pt-20 pb-16">
-        {/* Single, very subtle ambient wash */}
+        {/* single ambient wash */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{
             background:
-              "radial-gradient(ellipse 70% 55% at 50% 35%, hsl(var(--primary) / 0.08), transparent 70%)",
+              "radial-gradient(ellipse 70% 55% at 50% 30%, hsl(var(--primary) / 0.08), transparent 70%)",
           }}
         />
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, ease: EASE }}
           className="relative z-10 flex flex-col items-center text-center max-w-4xl"
         >
-          {/* Headline — the hero */}
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 mb-6 shadow-xs">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
+            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
+              SAT · IELTS · AP · DTM
+            </span>
+          </div>
+
           <h1 className="text-5xl xs:text-6xl sm:text-7xl md:text-[88px] leading-[0.95] tracking-[-0.04em] font-semibold text-foreground">
             Orzuingizdagi
             <br />
             ball shu yerda boshlanadi.
           </h1>
 
-          {/* One quiet line */}
           <p className="mt-7 text-base sm:text-lg text-muted-foreground max-w-xl">
-            SAT, IELTS, AP va DTM uchun shaxsiylashtirilgan AI tayyorgarlik.
+            Shaxsiylashtirilgan AI tayyorgarlik, jonli mashqlar va aniq reja —
+            bitta sokin ish maydonida.
           </p>
 
-          {/* Two buttons. That's it. */}
           <div className="mt-10 flex flex-col sm:flex-row items-center gap-3">
             <Link to={user ? "/home" : "/auth?mode=signup"}>
               <Button
@@ -148,97 +147,126 @@ export default function Index() {
           </div>
           {!user && (
             <p className="mt-4 text-xs text-muted-foreground">
-              Ro'yxatdan o'tmasdan platformani ko'rib chiqing — istalgan vaqtda hisob ochasiz.
+              Ro'yxatdan o'tmasdan platformani ko'ring — istalgan vaqt hisob ochasiz.
             </p>
           )}
         </motion.div>
+
+        {/* Bottom exam strip */}
+        <div className="relative z-10 mt-16 flex flex-wrap items-center justify-center gap-2">
+          {exams.map((e) => (
+            <span
+              key={e}
+              className="rounded-full border border-border bg-card/60 px-3 py-1 text-[11px] font-medium tracking-wide text-muted-foreground"
+            >
+              {e}
+            </span>
+          ))}
+        </div>
       </section>
 
-      {/* ═══════════════════════════════════════
-                          PRODUCT DEMO
-         ═══════════════════════════════════════ */}
+      {/* ───────────────────────── PRODUCT DEMO ───────────────────────── */}
       <section className="relative pb-20 sm:pb-28 -mt-8 sm:-mt-12">
         <div className="container px-4 sm:px-6 max-w-5xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-3xl bg-card/40 backdrop-blur-xl border border-border/60 p-2 sm:p-3 shadow-2xl shadow-foreground/5 overflow-hidden"
+            transition={{ duration: 0.7, ease: EASE }}
+            className="rounded-2xl border border-border bg-card p-2 sm:p-3 shadow-md overflow-hidden"
           >
-            <div className="overflow-hidden rounded-2xl">
+            <div className="overflow-hidden rounded-xl">
               <ProductDemo />
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════
-                          FEATURES
-         ═══════════════════════════════════════ */}
-      <section className="relative py-20 sm:py-28 overflow-hidden">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-20 right-0 h-[480px] w-[480px] rounded-full bg-gradient-to-bl from-primary/10 to-transparent blur-3xl" />
-        </div>
-
-        <div className="container relative px-4 sm:px-6 max-w-6xl mx-auto">
+      {/* ───────────────────────── HOW IT WORKS ───────────────────────── */}
+      <section className="relative py-20 sm:py-28 border-t border-border/60">
+        <div className="container px-4 sm:px-6 max-w-6xl mx-auto">
           <motion.div
             initial="initial"
             whileInView="animate"
             viewport={{ once: true, margin: "-80px" }}
-            variants={staggerContainer}
+            variants={stagger}
           >
-            {/* Section Header */}
-            <motion.div variants={fadeInUp} className="text-center mb-14 sm:mb-20">
-              <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-5">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {tx.features_label || "Imkoniyatlar"}
-                </span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight mb-4">
-                Muvaffaqiyat uchun <br className="hidden sm:block" />
-                <span className="bg-gradient-to-br from-primary to-violet-500 bg-clip-text text-transparent">
-                  hamma narsa bir joyda
-                </span>
+            <motion.div variants={fadeUp} className="max-w-2xl mb-12 sm:mb-16">
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
+                Qanday ishlaydi
+              </span>
+              <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-foreground">
+                Uch qadam. Sizga mos reja.
               </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                {tx.features_description || "Universitetga qabul jarayonining har bir bosqichida sizga yo'ldosh bo'ladigan vositalar."}
+            </motion.div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              {steps.map((s) => (
+                <motion.div
+                  key={s.n}
+                  variants={fadeUp}
+                  className="group relative rounded-2xl border border-border bg-card p-7 shadow-xs hover:shadow-md hover:-translate-y-px transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                >
+                  <div className="flex items-baseline justify-between mb-8">
+                    <span className="text-xs font-mono text-muted-foreground tracking-wider">
+                      {s.n}
+                    </span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary opacity-60" />
+                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight text-foreground mb-2">
+                    {s.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {s.desc}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ───────────────────────── FEATURES ───────────────────────── */}
+      <section className="relative py-20 sm:py-28 border-t border-border/60">
+        <div className="container px-4 sm:px-6 max-w-6xl mx-auto">
+          <motion.div
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={stagger}
+          >
+            <motion.div variants={fadeUp} className="max-w-2xl mb-12 sm:mb-16">
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
+                {tx.features_label || "Imkoniyatlar"}
+              </span>
+              <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-foreground">
+                Hammasi bir ish maydonida.
+              </h2>
+              <p className="mt-4 text-muted-foreground leading-relaxed">
+                {tx.features_description ||
+                  "Universitetga qabul jarayonining har bir bosqichida sizga yo'ldosh bo'ladigan vositalar."}
               </p>
             </motion.div>
 
-            {/* Feature Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-              {features.map((feature) => (
+              {features.map((f) => (
                 <motion.div
-                  key={feature.title}
-                  variants={fadeInUp}
-                  whileHover={{ y: -4 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  className="group relative"
+                  key={f.title}
+                  variants={fadeUp}
+                  className="group relative rounded-2xl border border-border bg-card p-7 sm:p-8 shadow-xs hover:shadow-md hover:-translate-y-px transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 >
-                  {/* Hover glow */}
-                  <div
-                    className={cn(
-                      "absolute -inset-px rounded-3xl bg-gradient-to-br to-transparent opacity-0 group-hover:opacity-100 transition-opacity blur-xl -z-10",
-                      feature.tone.glow
-                    )}
-                  />
-                  <div className="relative h-full rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 group-hover:border-primary/40 p-6 sm:p-8 transition-colors">
-                    <div
-                      className={cn(
-                        "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center mb-5 ring-1 ring-inset",
-                        feature.tone.bg,
-                        feature.tone.ring
-                      )}
-                    >
-                      <feature.icon className={cn("w-6 h-6 sm:w-7 sm:h-7", feature.tone.icon)} strokeWidth={2.2} />
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-semibold tracking-tight mb-2">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-5">{feature.description}</p>
-                    <div className="inline-flex items-center text-sm font-medium text-foreground/70 group-hover:text-primary transition-colors">
-                      <span>{tx.feature_learn_more || "Batafsil"}</span>
-                      <ArrowUpRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary mb-6">
+                    <f.icon className="w-5 h-5" strokeWidth={2.2} />
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-semibold tracking-tight mb-2 text-foreground">
+                    {f.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                    {f.description}
+                  </p>
+                  <div className="inline-flex items-center text-sm font-medium text-foreground/70 group-hover:text-primary transition-colors">
+                    <span>{tx.feature_learn_more || "Batafsil"}</span>
+                    <ArrowUpRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
                 </motion.div>
               ))}
@@ -247,128 +275,127 @@ export default function Index() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════
-                          BENEFITS
-         ═══════════════════════════════════════ */}
-      <section className="relative py-20 sm:py-28 overflow-hidden">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-1/2 -left-40 h-[400px] w-[400px] rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-3xl" />
-        </div>
-
-        <div className="container relative px-4 sm:px-6 max-w-6xl mx-auto">
+      {/* ───────────────────────── BENEFITS / PROMISE ───────────────────────── */}
+      <section className="relative py-20 sm:py-28 border-t border-border/60">
+        <div className="container px-4 sm:px-6 max-w-6xl mx-auto">
           <motion.div
             initial="initial"
             whileInView="animate"
             viewport={{ once: true, margin: "-80px" }}
-            variants={staggerContainer}
+            variants={stagger}
+            className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start"
           >
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-              <motion.div variants={fadeInUp}>
-                <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-5">
-                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    {tx.benefits_label || "Nega EduPath"}
-                  </span>
-                </div>
-                <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight mb-5">
-                  Maqsadga <br />
-                  <span className="bg-gradient-to-br from-primary to-sky-500 bg-clip-text text-transparent">
-                    intiluvchi
-                  </span>{" "}
-                  o'quvchilar uchun
-                </h2>
-                <p className="text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed max-w-md">
-                  {tx.benefits_description || "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
-                </p>
-                <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
-                  <Button
-                    size="lg"
-                    className="group h-12 px-6 rounded-full text-base font-semibold shadow-xl shadow-primary/25"
-                  >
-                    {tx.benefits_cta || "Boshlash"}
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
-              </motion.div>
+            <motion.div variants={fadeUp}>
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
+                {tx.benefits_label || "Nega EduPath"}
+              </span>
+              <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-foreground">
+                Sokin. Aniq. Sizga moslashgan.
+              </h2>
+              <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
+                {tx.benefits_description ||
+                  "Murakkab qabul jarayonini oddiy va tushunarli qiladigan, sizga moslashgan platforma."}
+              </p>
 
-              <div className="space-y-3 sm:space-y-4">
-                {benefits.map((benefit) => (
-                  <motion.div
-                    key={benefit.title}
-                    variants={fadeInUp}
-                    whileHover={{ x: 4 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                    className="flex items-start gap-4 p-5 sm:p-6 rounded-3xl bg-card/60 backdrop-blur-xl border border-border/60 hover:border-primary/40 transition-colors"
-                  >
-                    <div
-                      className={cn(
-                        "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ring-1 ring-inset",
-                        benefit.tone.bg,
-                        benefit.tone.ring
-                      )}
-                    >
-                      <benefit.icon className={cn("w-5 h-5", benefit.tone.icon)} strokeWidth={2.2} />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold tracking-tight mb-1">{benefit.title}</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{benefit.description}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+              <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
+                <Button
+                  size="lg"
+                  className="mt-8 h-12 px-6 rounded-full text-[15px] font-medium bg-foreground text-background hover:bg-foreground/90 shadow-none"
+                >
+                  {tx.benefits_cta || "Boshlash"}
+                  <ArrowRight className="w-4 h-4 ml-1.5" />
+                </Button>
+              </Link>
+            </motion.div>
+
+            <motion.ul variants={fadeUp} className="divide-y divide-border rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+              {[
+                {
+                  t: "Tezkor, shaxsiy tavsiyalar",
+                  d: "AI sizning natijangizga qarab keyingi qadamni taklif qiladi.",
+                },
+                {
+                  t: "Ma'lumot xavfsizligi",
+                  d: "Maxfiylik birinchi o'rinda. Hammasi shifrlangan va sizga tegishli.",
+                },
+                {
+                  t: "Aniq o'lchov",
+                  d: "Har bir mashq, har bir ball — toza statistika orqali kuzatiladi.",
+                },
+                {
+                  t: "Bir xil til, bir xil oqim",
+                  d: "Universitet, test va faoliyat — bir vaqt bir ish maydonida.",
+                },
+              ].map((b) => (
+                <li key={b.t} className="flex items-start gap-4 px-6 py-5">
+                  <CheckCircle2 className="w-5 h-5 text-primary mt-0.5 shrink-0" strokeWidth={2.2} />
+                  <div>
+                    <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
+                      {b.t}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">
+                      {b.d}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </motion.ul>
           </motion.div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════
-                          CTA
-         ═══════════════════════════════════════ */}
-      <section className="relative py-20 sm:py-28 overflow-hidden">
+      {/* ───────────────────────── CTA ───────────────────────── */}
+      <section className="relative py-20 sm:py-28 border-t border-border/60">
         <div className="container relative px-4 sm:px-6 max-w-5xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative rounded-[2rem] overflow-hidden border border-border/60 bg-card/60 backdrop-blur-2xl p-8 sm:p-14 md:p-20 text-center shadow-2xl shadow-primary/10"
+            transition={{ duration: 0.6, ease: EASE }}
+            className="relative rounded-2xl border border-border bg-card p-10 sm:p-14 md:p-20 text-center shadow-xs overflow-hidden"
           >
-            {/* Inner ambient glows */}
-            <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[760px] rounded-full bg-gradient-to-br from-primary/30 via-violet-500/20 to-transparent blur-3xl" />
-              <div className="absolute -bottom-40 right-0 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-sky-500/20 to-transparent blur-3xl" />
-            </div>
-
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{
+                background:
+                  "radial-gradient(ellipse 60% 60% at 50% 0%, hsl(var(--primary) / 0.10), transparent 70%)",
+              }}
+            />
             <div className="relative">
-              <div className="inline-flex w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-card/80 backdrop-blur-xl border border-border/60 items-center justify-center mb-6">
-                <img src={edupathLogo} alt="EduPath" className="w-8 h-8 sm:w-10 sm:h-10 object-contain dark:invert" />
+              <div className="inline-flex w-14 h-14 rounded-2xl border border-border bg-background items-center justify-center mb-6 shadow-xs">
+                <img
+                  src={edupathLogo}
+                  alt="EduPath"
+                  className="w-8 h-8 object-contain dark:invert"
+                />
               </div>
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight mb-5">
-                O'z universitetingizni
+              <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-foreground">
+                Birinchi qadamni
                 <br />
-                <span className="bg-gradient-to-br from-primary via-sky-500 to-violet-500 bg-clip-text text-transparent">
-                  topishga tayyormisiz?
-                </span>
+                bugun qo'ying.
               </h2>
-              <p className="text-base sm:text-lg text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
+              <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
                 {tx.cta_description ||
-                  "Bugun EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
+                  "EduPath bilan akademik muvaffaqiyat sari yo'l boshlang. Bepul ro'yxatdan o'ting."}
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
                 <Link to={user ? "/dashboard" : "/auth?mode=signup"}>
                   <Button
                     size="lg"
-                    className="group h-12 px-7 rounded-full text-base font-semibold shadow-xl shadow-primary/25 w-full sm:w-auto"
+                    className="h-12 px-7 rounded-full text-[15px] font-medium bg-foreground text-background hover:bg-foreground/90 shadow-none w-full sm:w-auto"
                   >
                     {tx.cta_primary || "Bepul boshlash"}
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="w-4 h-4 ml-1.5" />
                   </Button>
                 </Link>
                 <Link to="/pricing">
                   <Button
                     size="lg"
                     variant="ghost"
-                    className="h-12 px-6 rounded-full text-base font-medium bg-card/80 backdrop-blur-xl border border-border/60 hover:bg-card w-full sm:w-auto"
+                    className="h-12 px-6 rounded-full text-[15px] font-medium border border-border text-foreground hover:bg-muted/50 w-full sm:w-auto"
                   >
+                    <Sparkles className="w-4 h-4 mr-1.5 text-primary" />
                     {tx.cta_secondary || "Obuna rejalarini ko'rish"}
                   </Button>
                 </Link>
