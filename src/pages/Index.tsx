@@ -82,316 +82,86 @@ export default function Index() {
     },
   ];
 
+  const exams = ["SAT", "IELTS", "AP", "DTM"];
+
   return (
     <Layout>
-      {/* ═══════════════════════════════════════════════════
-          HERO — Bento + broken-grid (Mase × Litebox)
-         ═══════════════════════════════════════════════════ */}
-      <section className="relative bg-foreground px-3 sm:px-5 pt-24 pb-5">
-        {/* Tiny utility bar */}
-        <div className="mx-auto max-w-7xl flex items-center justify-between text-background/70 text-[11px] uppercase tracking-[0.18em] mb-4 sm:mb-5">
-          <span>EduPath® · Toshkent</span>
-          <span className="tabular-nums">
-            {new Date().toLocaleString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })}
-          </span>
-        </div>
+      {/* ───────────────────────── HERO ───────────────────────── */}
+      <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-background px-4 sm:px-6 pt-20 pb-16">
+        {/* single ambient wash */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            background:
+              "radial-gradient(ellipse 70% 55% at 50% 30%, hsl(var(--primary) / 0.08), transparent 70%)",
+          }}
+        />
 
         <motion.div
-          initial="initial"
-          animate="animate"
-          variants={stagger}
-          className="mx-auto max-w-7xl grid grid-cols-12 auto-rows-[120px] sm:auto-rows-[150px] gap-3 sm:gap-4"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: EASE }}
+          className="relative z-10 flex flex-col items-center text-center max-w-4xl"
         >
-          {/* ─── A · HELLO block (massive type) ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-12 lg:col-span-7 row-span-4 rounded-3xl bg-card p-7 sm:p-10 flex flex-col justify-between relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                Salom 👋 — Men
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                Jonli
-              </span>
-            </div>
-
-            <h1 className="text-[44px] xs:text-6xl sm:text-7xl lg:text-[104px] leading-[0.88] tracking-[-0.05em] font-semibold text-foreground">
-              EduPath
-              <span className="text-primary">.</span>
-              <br />
-              O'rganishni
-              <br />
-              qaytadan kashf
-              <br />
-              qiling
-              <span className="text-primary">_</span>
-            </h1>
-
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                <Link to="/home" className="hover:text-foreground transition-colors">
-                  Ilova
-                </Link>
-                <Link to="/pricing" className="hover:text-foreground transition-colors">
-                  Narxlar
-                </Link>
-                <Link to="/blog" className="hover:text-foreground transition-colors">
-                  Blog
-                </Link>
-                <Link to="/explore" className="hover:text-foreground transition-colors">
-                  Kashf etish
-                </Link>
-              </div>
-              <span className="text-[11px] text-muted-foreground tabular-nums">v3.0</span>
-            </div>
-          </motion.div>
-
-          {/* ─── B · Brand mark tile ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-6 lg:col-span-3 row-span-2 rounded-3xl bg-card p-6 flex items-center justify-center relative overflow-hidden"
-          >
-            <img
-              src={edupathLogo}
-              alt="EduPath"
-              className="h-20 sm:h-24 w-auto object-contain dark:invert"
-            />
-            <span className="absolute top-4 left-4 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              01 / Belgi
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 mb-6 shadow-xs">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
+            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.14em]">
+              SAT · IELTS · AP · DTM
             </span>
-          </motion.div>
+          </div>
 
-          {/* ─── C · ONLINE status pill ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-3 lg:col-span-2 row-span-1 rounded-3xl bg-card p-4 flex items-center justify-between"
-          >
-            <span className="text-[11px] uppercase tracking-[0.2em] text-foreground font-semibold">
-              Onlayn
-            </span>
-            <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground inline-flex items-center justify-center text-base leading-none font-medium">
-              +
-            </span>
-          </motion.div>
+          <h1 className="text-5xl xs:text-6xl sm:text-7xl md:text-[88px] leading-[0.95] tracking-[-0.04em] font-semibold text-foreground">
+            Orzuingizdagi
+            <br />
+            ball shu yerda boshlanadi.
+          </h1>
 
-          {/* ─── D · Accent CTA tile (primary block) ─── */}
-          <motion.div variants={fadeUp} className="col-span-3 lg:col-span-2 row-span-1">
-            <Link to={user ? "/home" : "/auth?mode=signup"} className="group block h-full">
-              <div className="h-full rounded-3xl bg-primary text-primary-foreground p-4 flex flex-col justify-between relative overflow-hidden">
-                <span className="text-[11px] uppercase tracking-[0.2em] opacity-80">
-                  {user ? "Davom" : "Bepul"}
-                </span>
-                <div className="flex items-end justify-between">
-                  <span className="text-xl font-semibold tracking-tight">
-                    {user ? "Ilova" : "Boshla"}
-                  </span>
-                  <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-
-          {/* ─── E · IELTS card ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-6 lg:col-span-3 row-span-2 rounded-3xl bg-card p-5 sm:p-6 flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                02 / IELTS
-              </span>
-              <GraduationCap className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
-                Band 7+
-              </p>
-              <p className="text-[12px] text-muted-foreground mt-1.5">
-                To'liq Cambridge simulyatsiyasi · 4 qism
-              </p>
-            </div>
-          </motion.div>
-
-          {/* ─── F · Numbered inverted tile ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-6 lg:col-span-2 row-span-2 rounded-3xl bg-background p-5 flex flex-col justify-between border border-border/30"
-          >
-            <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              03 / AI
-            </span>
-            <div>
-              <p className="text-2xl font-semibold tracking-[-0.03em] text-foreground leading-tight">
-                Bot bilan
-                <br />
-                jonli izoh.
-              </p>
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-1">
-                <span className="h-1 w-1 rounded-full bg-primary animate-pulse" />
-                <span className="text-[10px] text-muted-foreground">javob bermoqda</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ─── G · SAT progress chart ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-6 lg:col-span-3 row-span-2 rounded-3xl bg-card p-5 sm:p-6 flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                04 / SAT
-              </span>
-              <span className="text-[11px] font-semibold text-primary tabular-nums">+120</span>
-            </div>
-            <div>
-              <div className="flex items-end gap-1.5 h-14 mb-3">
-                {[40, 55, 48, 70, 62, 82, 95].map((h, i) => (
-                  <div
-                    key={i}
-                    className="flex-1 rounded-md bg-primary/30"
-                    style={{ height: `${h}%` }}
-                  />
-                ))}
-              </div>
-              <p className="text-[12px] text-muted-foreground">
-                7 kunlik o'rtacha o'sish
-              </p>
-            </div>
-          </motion.div>
-
-          {/* ─── H · Vocabulary card ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-6 lg:col-span-2 row-span-2 rounded-3xl bg-card p-5 flex flex-col justify-between"
-          >
-            <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              05 / So'z
-            </span>
-            <div>
-              <p className="text-2xl font-semibold tracking-[-0.03em] text-foreground">
-                ubiquitous
-              </p>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                keng tarqalgan
-              </p>
-              <div className="mt-3 flex gap-1">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <span
-                    key={i}
-                    className={`h-1 flex-1 rounded-full ${i <= 3 ? "bg-primary" : "bg-muted"}`}
-                  />
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ─── I · Audience tile (dark / inverted within gutter) ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-6 lg:col-span-2 row-span-2 rounded-3xl border border-background/10 p-5 flex flex-col justify-between text-background"
-          >
-            <span className="text-[10px] uppercase tracking-[0.2em] text-background/60">
-              06 / Kim uchun
-            </span>
-            <ul className="text-[13px] space-y-1 text-background">
-              <li>O'quvchilar</li>
-              <li>O'rganuvchilar</li>
-              <li>O'qituvchilar</li>
-            </ul>
-            <Users className="w-5 h-5 text-background/80" />
-          </motion.div>
-
-          {/* ─── J · O'quv doskasi tile (wide) ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-12 lg:col-span-5 row-span-2 rounded-3xl bg-card p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden"
-          >
-            {/* Faint grid in corner */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -right-10 -bottom-10 h-48 w-48 opacity-50"
-              style={{
-                backgroundImage:
-                  "linear-gradient(hsl(var(--border)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px)",
-                backgroundSize: "18px 18px",
-                maskImage: "radial-gradient(circle at center, black 0%, transparent 70%)",
-                WebkitMaskImage: "radial-gradient(circle at center, black 0%, transparent 70%)",
-              }}
-            />
-            <div className="flex items-center justify-between relative">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                07 / O'quv doskasi
-              </span>
-              <Brain className="w-4 h-4 text-primary" />
-            </div>
-            <div className="relative">
-              <p className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground leading-tight">
-                Cheksiz cheksiz cheksiz <span className="text-primary">cheksiz</span> sahifa.
-              </p>
-              <p className="text-[13px] text-muted-foreground mt-2 max-w-md">
-                Yozing, chizing, masala yeching va AI yordamida tushuntirib oling — bitta sokin maydonda.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* ─── K · Big numbered "08" — broken grid wink ─── */}
-          <motion.div
-            variants={fadeUp}
-            className="col-span-12 lg:col-span-5 row-span-2 rounded-3xl bg-primary/10 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden"
-          >
-            <span className="text-[10px] uppercase tracking-[0.2em] text-primary font-semibold">
-              08 / Hammasi bir joyda
-            </span>
-            <p className="text-[64px] sm:text-[88px] leading-[0.85] tracking-[-0.05em] font-semibold text-foreground">
-              SAT<span className="text-primary">·</span>
-              <br />
-              IELTS<span className="text-primary">·</span>
-              <br />
-              AP<span className="text-primary">·</span>DTM
-            </p>
-            <span className="text-[11px] text-muted-foreground self-end">
-              Bir hisob, bitta oqim
-            </span>
-          </motion.div>
-        </motion.div>
-
-        {/* Bottom CTA bar across the gutter */}
-        <div className="mx-auto max-w-7xl mt-4 sm:mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-3xl bg-card p-4 sm:p-5">
-          <p className="text-[14px] sm:text-[15px] text-foreground font-medium tracking-tight">
-            Sokin ish maydoniga xush kelibsiz.{" "}
-            <span className="text-muted-foreground">
-              Karta talab qilinmaydi · Istalgan vaqt bekor qilasiz.
-            </span>
+          <p className="mt-7 text-base sm:text-lg text-muted-foreground max-w-xl">
+            Shaxsiylashtirilgan AI tayyorgarlik, jonli mashqlar va aniq reja —
+            bitta sokin ish maydonida.
           </p>
-          <div className="flex items-center gap-2">
+
+          <div className="mt-10 flex flex-col sm:flex-row items-center gap-3">
+            <Link to={user ? "/home" : "/auth?mode=signup"}>
+              <Button
+                size="lg"
+                className="h-12 px-7 rounded-full text-[15px] font-medium bg-foreground text-background hover:bg-foreground/90 shadow-none"
+              >
+                {user ? "Ilovaga o'tish" : "Boshlash"}
+                <ArrowRight className="w-4 h-4 ml-1.5" />
+              </Button>
+            </Link>
             {!user && (
               <Link to="/home">
                 <Button
                   size="lg"
                   variant="ghost"
-                  className="h-11 px-5 rounded-full text-[14px] font-medium border border-border text-foreground hover:bg-muted/50"
+                  className="h-12 px-7 rounded-full text-[15px] font-medium border border-border text-foreground hover:bg-muted/50"
                 >
-                  Ko'rib chiqish
+                  Ilovani ko'rib chiqish
                 </Button>
               </Link>
             )}
-            <Link to={user ? "/home" : "/auth?mode=signup"}>
-              <Button
-                size="lg"
-                className="h-11 px-6 rounded-full text-[14px] font-semibold bg-foreground text-background hover:bg-foreground/90 shadow-none group"
-              >
-                {user ? "Ilovaga o'tish" : "Bepul boshlash"}
-                <ArrowRight className="w-4 h-4 ml-1.5 transition-transform group-hover:translate-x-0.5" />
-              </Button>
-            </Link>
           </div>
+          {!user && (
+            <p className="mt-4 text-xs text-muted-foreground">
+              Ro'yxatdan o'tmasdan platformani ko'ring — istalgan vaqt hisob ochasiz.
+            </p>
+          )}
+        </motion.div>
+
+        {/* Bottom exam strip */}
+        <div className="relative z-10 mt-16 flex flex-wrap items-center justify-center gap-2">
+          {exams.map((e) => (
+            <span
+              key={e}
+              className="rounded-full border border-border bg-card/60 px-3 py-1 text-[11px] font-medium tracking-wide text-muted-foreground"
+            >
+              {e}
+            </span>
+          ))}
         </div>
       </section>
 
