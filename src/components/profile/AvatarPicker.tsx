@@ -149,7 +149,11 @@ export function AvatarPicker({ value, onChange, initialCount = 8 }: AvatarPicker
         {value && (
           <button
             type="button"
-            onClick={() => onChange(null)}
+            onClick={() => {
+              const gate = checkAndRecordChange();
+              if (!gate.ok) { toast.error(gate.reason!); return; }
+              onChange(null);
+            }}
             className="text-xs font-medium text-muted-foreground hover:text-destructive transition-colors px-3 py-1.5 rounded-full border border-border hover:border-destructive/40"
           >
             Olib tashlash
