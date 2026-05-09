@@ -133,7 +133,20 @@ export default function CoursesPage() {
     enabled: activeCategory === OTHER_KEY,
   });
 
-  const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
+  const { data: originals } = useQuery({
+    queryKey: ["originals_published"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("originals")
+        .select("id,title,slug,description,cover_image_url,category")
+        .eq("is_published", true)
+        .order("order_index")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Array<{ id: string; title: string; slug: string; description: string | null; cover_image_url: string | null; category: string | null }>;
+    },
+  });
 
   const handleOpenInDoska = (course: LearningCourse) => {
     const boardId = createBoard(course.title);
