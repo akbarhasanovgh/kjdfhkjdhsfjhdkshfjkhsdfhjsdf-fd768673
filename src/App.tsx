@@ -14,7 +14,6 @@ import { GuestPreviewGate } from "@/components/GuestPreviewGate";
 import { useIsAdmin } from "@/hooks/useAdmin";
 
 // Eagerly load critical pages
-import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
