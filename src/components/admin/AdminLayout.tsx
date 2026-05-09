@@ -23,6 +23,7 @@ const adminNavItems = [
   
   { title: "Courses", url: "/admin/courses", icon: BookOpen },
   { title: "Study Hub", url: "/admin/study-hub", icon: Video },
+  { title: "Originals", url: "/admin/originals", icon: GraduationCap },
   { title: "Mock Tests", url: "/admin/mock-tests", icon: FileText },
   { title: "Custom Tests", url: "/admin/custom-tests", icon: FileText },
   { title: "IELTS Tests", url: "/admin/ielts", icon: Languages },

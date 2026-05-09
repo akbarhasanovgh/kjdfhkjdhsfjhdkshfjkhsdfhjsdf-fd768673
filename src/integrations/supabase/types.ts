@@ -1994,6 +1994,90 @@ export type Database = {
         }
         Relationships: []
       }
+      originals: {
+        Row: {
+          category: string | null
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_published: boolean
+          order_index: number
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          order_index?: number
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          order_index?: number
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      originals_courses: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          order_index: number
+          original_id: string
+          unit_label: string | null
+          unit_title: string | null
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          order_index?: number
+          original_id: string
+          unit_label?: string | null
+          unit_title?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          order_index?: number
+          original_id?: string
+          unit_label?: string | null
+          unit_title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "originals_courses_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "learning_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "originals_courses_original_id_fkey"
+            columns: ["original_id"]
+            isOneToOne: false
+            referencedRelation: "originals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_texts: {
         Row: {
           created_at: string
