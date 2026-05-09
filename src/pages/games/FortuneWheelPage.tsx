@@ -314,7 +314,7 @@ export default function FortuneWheelPage() {
         >
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] text-foreground">
             Omad{" "}
-            <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               g'ildiragi
             </span>
           </h1>
@@ -341,7 +341,7 @@ export default function FortuneWheelPage() {
               </div>
 
               {/* Soft glow ring */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/10 via-transparent to-violet-500/10 blur-2xl pointer-events-none" />
+              <div className="absolute inset-0 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
 
               <button
                 type="button"

@@ -726,10 +726,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             >
               <Flag className="h-3.5 w-3.5" />
             </Button>
-            <div className="hidden sm:flex items-center gap-1.5 h-8 px-3 rounded-full bg-secondary/60 border border-border/60 text-[11px] font-medium text-muted-foreground tabular-nums">
-              <Clock className="h-3 w-3" />
-              {formatTime(questionElapsed)}
-            </div>
           </div>
         </div>
       </div>

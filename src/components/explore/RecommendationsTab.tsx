@@ -675,7 +675,7 @@ function ReportView({ report }: { report: any }) {
           <div className="space-y-4">
             {roadmap.map((m: any, i: number) => (
               <div key={i} className="relative pl-12 sm:pl-14">
-                <div className="absolute left-0 top-2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-primary to-violet-500 text-primary-foreground flex items-center justify-center text-xs font-bold shadow-lg">
+                <div className="absolute left-0 top-2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shadow-lg">
                   {i + 1}
                 </div>
                 <div className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-xl p-4 sm:p-5">

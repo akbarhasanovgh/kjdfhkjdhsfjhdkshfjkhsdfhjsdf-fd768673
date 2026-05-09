@@ -300,10 +300,10 @@ export default function CrosswordPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-violet-500/10 border border-border/50 p-6 backdrop-blur-xl"
+          className="rounded-3xl bg-primary/5 border border-border/50 p-6 backdrop-blur-xl"
         >
           <div className="flex items-start gap-4">
-            <div className="size-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <div className="size-12 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
               <Grid3x3 className="size-6 text-white" />
             </div>
             <div>

@@ -158,7 +158,7 @@ export default function FlagsGuessPage() {
         <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] text-foreground">
             Bayroqlarni{" "}
-            <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               top!
             </span>
           </h1>
