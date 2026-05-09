@@ -555,6 +555,71 @@ export default function CoursesPage() {
 
           {/* COURSES (default) */}
           {activeCategory !== OTHER_KEY && <>
+          {/* Originals (curated programs) */}
+          {originals && originals.length > 0 && activeCategory === "all" && !searchQuery && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="mb-10"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-accent" strokeWidth={2.4} />
+                  <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                    Originallar
+                  </h2>
+                </div>
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Curated programs
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {originals.map((o) => (
+                  <button
+                    key={o.id}
+                    onClick={() => navigate(`/learning/originals/${o.slug}`)}
+                    className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
+                  >
+                    <div className="relative aspect-video overflow-hidden bg-secondary/40">
+                      {o.cover_image_url ? (
+                        <img
+                          src={o.cover_image_url}
+                          alt={o.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 via-card to-accent/10">
+                          <GraduationCap className="h-10 w-10 text-foreground/40" strokeWidth={1.5} />
+                        </div>
+                      )}
+                      <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/85 backdrop-blur-xl border border-border/40">
+                        <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.4} />
+                        <span className="text-[10px] font-semibold tracking-tight text-foreground">Original</span>
+                      </div>
+                    </div>
+                    <div className="p-4 sm:p-5">
+                      {o.category && (
+                        <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                          {o.category}
+                        </span>
+                      )}
+                      <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1 line-clamp-2 leading-snug">
+                        {o.title}
+                      </h3>
+                      {o.description && (
+                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
+                          {o.description}
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
           {/* Featured card */}
           {featuredCourse && activeCategory === "all" && !searchQuery && (
             <motion.button
