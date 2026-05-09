@@ -28,7 +28,7 @@ export default function BooksPage() {
             Kitoblar
           </h1>
           <p className="mt-3 text-[15px] sm:text-base text-muted-foreground max-w-xl leading-relaxed">
-            Saralangan kitoblar to'plami. O'qing, belgilang, so'zlarni lug'atingizga qo'shing.
+            Saralangan PDF kitoblar to'plami. O'qing, matnni belgilang, notanish so'zlarni bir bosishda lug'atingizga saqlang — barchasi brauzerda.
           </p>
         </motion.header>
 

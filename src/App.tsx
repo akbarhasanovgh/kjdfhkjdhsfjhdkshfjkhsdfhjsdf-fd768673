@@ -25,6 +25,7 @@ const Advisor = lazy(() => import("./pages/Advisor"));
 // Explore page (merged)
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
@@ -177,10 +178,10 @@ const SuspenseWrapper = memo(function SuspenseWrapper({ children }: { children: 
 const AppRoutes = memo(function AppRoutes() {
   return (
     <Routes>
-      {/* Landing removed — root goes straight to Home interface */}
-      <Route path="/" element={<SuspenseWrapper><HomePage /></SuspenseWrapper>} />
+      {/* Welcome page — calm intro with sidebar; /home is the personal command center */}
+      <Route path="/" element={<SuspenseWrapper><WelcomePage /></SuspenseWrapper>} />
       <Route path="/auth" element={<Auth />} />
-      <Route path="/home" element={<Navigate to="/" replace />} />
+      <Route path="/home" element={<SuspenseWrapper><HomePage /></SuspenseWrapper>} />
       <Route path="/stats" element={<ProtectedRoute><SuspenseWrapper><StatsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Explore */}
