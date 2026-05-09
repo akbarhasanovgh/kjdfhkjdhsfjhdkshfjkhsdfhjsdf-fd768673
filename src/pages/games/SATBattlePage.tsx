@@ -380,7 +380,7 @@ function Lobby() {
         </div>
         <h1 className="text-headline">
           Bilim{" "}
-          <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
+          <span className="text-primary">
             jangi
           </span>
         </h1>
@@ -494,8 +494,8 @@ function Lobby() {
         {/* Join + public rooms */}
         <Card className="rounded-3xl bg-card/60 backdrop-blur-xl border-border/60 p-6">
           <div className="flex items-center gap-2 mb-5">
-            <div className="w-9 h-9 rounded-2xl bg-violet-500/10 flex items-center justify-center">
-              <Users className="h-4 w-4 text-violet-500" />
+            <div className="w-9 h-9 rounded-2xl bg-primary/10 flex items-center justify-center">
+              <Users className="h-4 w-4 text-primary" />
             </div>
             <div className="text-base font-semibold tracking-tight">Qo'shilish</div>
           </div>

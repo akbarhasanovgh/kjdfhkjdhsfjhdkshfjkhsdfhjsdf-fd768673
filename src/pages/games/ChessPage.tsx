@@ -438,7 +438,7 @@ function OnlineMode() {
           </div>
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-foreground">
             Real{" "}
-            <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               raqib
             </span>{" "}
             bilan o'ynang

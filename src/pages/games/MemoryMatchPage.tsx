@@ -186,7 +186,7 @@ export default function MemoryMatchPage() {
         <div className="mb-6 sm:mb-8">
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em]">
             So'z{" "}
-            <span className="bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Juftliklari
             </span>
           </h1>
@@ -267,7 +267,7 @@ export default function MemoryMatchPage() {
                 transition={{ type: "spring", stiffness: 300, damping: 25 }}
                 className="relative w-full max-w-sm rounded-3xl bg-card/90 backdrop-blur-xl border border-border p-7 text-center shadow-2xl"
               >
-                <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-violet-500/20 flex items-center justify-center mb-4">
+                <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/15 flex items-center justify-center mb-4">
                   <Trophy className="h-8 w-8 text-primary" />
                 </div>
                 <h2 className="text-2xl font-semibold tracking-[-0.03em] mb-1">
@@ -374,7 +374,7 @@ function FlipTile({
               : wrong
               ? "bg-gradient-to-br from-rose-500/20 to-pink-500/10 border-rose-500/40"
               : card.lang === "en"
-              ? "bg-gradient-to-br from-violet-500/15 to-fuchsia-500/10 border-violet-500/30"
+              ? "bg-primary/10 border-primary/30"
               : "bg-gradient-to-br from-amber-500/15 to-orange-500/10 border-amber-500/30"
           )}
         >

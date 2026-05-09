@@ -276,7 +276,7 @@ export function CourseFocusMode({
                 </div>
                 <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-primary to-violet-500"
+                    className="h-full rounded-full bg-primary"
                     initial={false}
                     animate={{ width: `${progress}%` }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
