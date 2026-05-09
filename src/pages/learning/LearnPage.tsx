@@ -23,21 +23,21 @@ export default function LearnPage() {
   const sections = [
     {
       title: pt("courses", "Kurslar"),
-      description: "YouTube playlistlardan tuzilgan video darslar",
+      description: "YouTube playlistlardan tuzilgan video darslar — SAT, IELTS, AP va boshqalar uchun bosqichma-bosqich.",
       icon: Play,
       to: "/learning/courses",
       tone: { bg: "bg-sky-500/10", ring: "ring-sky-500/20", text: "text-sky-500", glow: "bg-sky-500/30" },
     },
     {
       title: pt("tests", "Testlar"),
-      description: "SAT, IELTS va boshqa testlarga tayyorlaning",
+      description: "Real SAT va IELTS mock testlari. Har bir savolga batafsil tushuntirish va tahlil.",
       icon: ClipboardCheck,
       to: "/learning/mock-tests",
       tone: { bg: "bg-orange-500/10", ring: "ring-orange-500/20", text: "text-orange-500", glow: "bg-orange-500/30" },
     },
     {
       title: "Insho",
-      description: "Yozuvlar, eslatmalar va o'quv materiallari",
+      description: "AI yordamida insho yozish — IELTS Writing va Common App esselari uchun tahlil va baho.",
       icon: Notebook,
       to: "/learning/notebook",
       tone: { bg: "bg-violet-500/10", ring: "ring-violet-500/20", text: "text-violet-500", glow: "bg-violet-500/30" },
@@ -46,7 +46,7 @@ export default function LearnPage() {
     ...(!isMobile
       ? [{
           title: "Doska",
-          description: "Interaktiv o'quv doskangizni yarating",
+          description: "Cheksiz interaktiv doska — chizing, formulalarni yeching, PDF va veb-saytlarni qo'shing.",
           icon: Presentation,
           to: "/learning/board",
           tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", text: "text-amber-500", glow: "bg-amber-500/30" },
@@ -54,7 +54,7 @@ export default function LearnPage() {
       : []),
     {
       title: "Tayyorgarlik",
-      description: "IELTS, SAT, DTM, AP darslari va mashqlar",
+      description: "IELTS, SAT, DTM va AP imtihonlari uchun tematik darslar, mashqlar va tushuntirishlar.",
       icon: Flame,
       to: "/prepare",
       tone: { bg: "bg-rose-500/10", ring: "ring-rose-500/20", text: "text-rose-500", glow: "bg-rose-500/30" },
