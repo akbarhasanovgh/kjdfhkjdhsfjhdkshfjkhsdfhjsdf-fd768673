@@ -148,6 +148,8 @@ export default function CoursesPage() {
     },
   });
 
+  const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
+
   const handleOpenInDoska = (course: LearningCourse) => {
     const boardId = createBoard(course.title);
     setActiveBoard(boardId);
