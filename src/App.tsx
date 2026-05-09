@@ -178,11 +178,10 @@ const SuspenseWrapper = memo(function SuspenseWrapper({ children }: { children: 
 const AppRoutes = memo(function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Index />} />
+      {/* Landing removed — root goes straight to Home interface */}
+      <Route path="/" element={<SuspenseWrapper><HomePage /></SuspenseWrapper>} />
       <Route path="/auth" element={<Auth />} />
-      
-      {/* Home (Uy) — personal dashboard */}
-      <Route path="/home" element={<SuspenseWrapper><HomePage /></SuspenseWrapper>} />
+      <Route path="/home" element={<Navigate to="/" replace />} />
       <Route path="/stats" element={<ProtectedRoute><SuspenseWrapper><StatsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Explore */}
