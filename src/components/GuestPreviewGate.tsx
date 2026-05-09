@@ -20,6 +20,70 @@ import {
 // Friendly feature labels per route segment so the gate feels contextual
 // instead of generic. Falls back to a neutral copy when unknown.
 const ROUTE_COPY: Record<string, { title: string; tagline: string; perks: string[] }> = {
+  // ── Learning sub-pages (protected) ──────────────────────────────────────
+  "/learning/stories": {
+    title: "Hikoyalar",
+    tagline: "Ingliz tilidagi qisqa hikoyalar — har bir so'zni bosib tarjima qiling va lug'atingizga saqlang.",
+    perks: [
+      "AI yaratgan darajaga moslashgan hikoyalar",
+      "So'zni bosib tarjima va lug'atga qo'shish",
+      "Audio o'qish va talaffuz",
+    ],
+  },
+  "/learning/vocabulary": {
+    title: "Lug'at",
+    tagline: "Spaced Repetition (SRS) tizimida ingliz so'zlarini eslab qoling — ilmiy isbotlangan usul.",
+    perks: [
+      "Shaxsiy so'zlar va jildlar",
+      "SM-2 takrorlash algoritmi",
+      "Avto-tarjima va misollar",
+    ],
+  },
+  "/learning/scroll": {
+    title: "Skroll",
+    tagline: "Reels, qiziqarli faktlar va Wikipedia maqolalari — TikTok kabi, lekin foydali.",
+    perks: [
+      "Ta'limiy reels va qisqa videolar",
+      "Kunlik qiziqarli faktlar",
+      "Saqlash va keyin o'qish",
+    ],
+  },
+  "/learning/notebook": {
+    title: "Insho",
+    tagline: "IELTS Writing va Common App esselarini AI bilan yozing va baholang.",
+    perks: [
+      "AI bilan insho tahlili va baho",
+      "IELTS Task 1 & 2 mashqlari",
+      "Bir nechta daftar va versiya",
+    ],
+  },
+  "/learning/mock-tests": {
+    title: "Mock testlar",
+    tagline: "Real Digital SAT va IELTS testlari — to'liq simulyatsiya bilan.",
+    perks: [
+      "College Board uslubidagi SAT testlari",
+      "Cambridge IELTS 10–19",
+      "Har bir javobga batafsil tushuntirish",
+    ],
+  },
+  "/learning/board": {
+    title: "O'quv doskasi",
+    tagline: "Cheksiz interaktiv doska — chizing, formulalar yeching, PDF va veb-saytlar qo'shing.",
+    perks: [
+      "Stylus va sichqoncha bilan chizish",
+      "PDF, video, kalkulyator widgetlari",
+      "Bir nechta sahifa va bulutga saqlash",
+    ],
+  },
+  "/learning/productivity": {
+    title: "Mahsuldorlik",
+    tagline: "Vazifalar, odatlar va Pomodoro taymeri — bir joyda diqqat bilan ishlang.",
+    perks: [
+      "To-do va takrorlanuvchi vazifalar",
+      "Odatlar trekeri va seriya",
+      "Pomodoro fokus rejimi",
+    ],
+  },
   "/learning": {
     title: "O'rganish hududi",
     tagline: "Kurslar, mock testlar, lug'at va doska — barchasi bir joyda.",
@@ -29,15 +93,32 @@ const ROUTE_COPY: Record<string, { title: string; tagline: string; perks: string
       "Shaxsiy lug'at va jildlar tizimi",
     ],
   },
+
+  // ── Other protected sections ────────────────────────────────────────────
+  "/portfolio": {
+    title: "Portfolio",
+    tagline: "Universitet hujjatlari uchun chiroyli onlayn portfolio yarating.",
+    perks: ["Shaxsiy URL (edupath.uz/p/siz)", "Loyihalar va sertifikatlar", "PDF eksport"],
+  },
+  "/interactive": {
+    title: "Interaktiv hub",
+    tagline: "Ta'limiy o'yinlar va simulyatorlar bilan o'rganing.",
+    perks: ["Fizika va kimyo simulyatorlari", "Geografiya o'yinlari", "Bilim sinovlari"],
+  },
+  "/stats": {
+    title: "Statistika",
+    tagline: "O'qish vaqtingiz, taraqqiyot va seriyalaringizni kuzating.",
+    perks: ["Faollik kalendari", "SAT/IELTS ball dinamikasi", "Haftalik hisobotlar"],
+  },
   "/explore": {
     title: "Kashf etish",
     tagline: "Universitetlar, tanlovlar va faoliyat g'oyalari katalogini ochib oling.",
     perks: ["1000+ universitetlar", "Tanlovlar va grantlar", "AI tavsiyalar"],
   },
   "/advisor": {
-    title: "AI Maslahatchi",
-    tagline: "Shaxsiy yo'l xaritasi, grantlar va faoliyat tavsiyalari.",
-    perks: ["AI Ustoz suhbati", "Roadmap olish", "Profilga moslashgan javoblar"],
+    title: "Bot",
+    tagline: "Shaxsiy AI maslahatchi — universitet tanlash, insho va savollarga javob.",
+    perks: ["Universitet tavsiyalari", "Insho tahlili", "24/7 javob"],
   },
   "/profile": {
     title: "Profil",
