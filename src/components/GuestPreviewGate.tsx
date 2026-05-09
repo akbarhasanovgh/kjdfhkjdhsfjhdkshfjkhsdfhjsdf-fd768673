@@ -130,6 +130,59 @@ const ROUTE_COPY: Record<string, { title: string; tagline: string; perks: string
     tagline: "Scholar va Ivy imkoniyatlarini ko'ring.",
     perks: ["Cheksiz AI so'rovlar", "Scholar kurslar", "Promo kodlar"],
   },
+
+  // ── Books (hub is public; reader requires account) ──────────────────────
+  "/learning/books": {
+    title: "Kitob o'quvchi",
+    tagline: "PDF kitoblarni brauzerda o'qing — so'zlarni belgilang va lug'atingizga saqlang.",
+    perks: [
+      "Bir bosishda so'z tarjimasi",
+      "Highlight va eslatmalar",
+      "O'qish progressi avto-saqlanadi",
+    ],
+  },
+
+  // ── Prepare (hub is public; lessons & IELTS test runner are gated) ──────
+  "/prepare/ielts": {
+    title: "IELTS test simulyatsiyasi",
+    tagline: "Cambridge IELTS testini real shartlarda yeching — vaqt, audio va to'liq ball.",
+    perks: [
+      "Reading, Listening, Writing, Speaking",
+      "Avto-baholash va band ball",
+      "Natijalar tarixi",
+    ],
+  },
+  "/prepare": {
+    title: "Imtihon darslari",
+    tagline: "IELTS, SAT, DTM va AP tematik darslari — har biri mashq va tushuntirish bilan.",
+    perks: [
+      "Tematik bo'limlarga ajratilgan darslar",
+      "Mashq savollari va javoblar",
+      "Progress kuzatuvi",
+    ],
+  },
+
+  // ── Games (hub is public; some games require account for progress) ──────
+  "/games/sat-battle": {
+    title: "SAT Battle",
+    tagline: "Real SAT savollari bilan vaqtga qarshi raqobatlashing.",
+    perks: ["Tezlik va aniqlik raqobati", "Reyting va seriya", "Real College Board savollari"],
+  },
+  "/games/memory-match": {
+    title: "Xotira o'yini",
+    tagline: "Ingliz so'zlarini juftlashtirib lug'atingizni mustahkamlang.",
+    perks: ["Lug'atingiz asosida juftlar", "Daraja va vaqt rejimi", "Eslab qolish progressi"],
+  },
+  "/games/crossword": {
+    title: "Krossvord",
+    tagline: "AI yaratgan ingliz tilidagi krossvordlar bilan so'z boyligini sinab ko'ring.",
+    perks: ["Har kuni yangi krossvord", "Mavzu bo'yicha tanlov", "Maslahatlar va tekshirish"],
+  },
+  "/games": {
+    title: "O'yinlar",
+    tagline: "Ta'limiy o'yinlar — o'rganishni qiziqarli qiling.",
+    perks: ["SAT Battle, Krossvord, Xotira", "Bayroqlar va Shaxmat", "Progress va reyting"],
+  },
 };
 
 function getCopy(pathname: string) {
