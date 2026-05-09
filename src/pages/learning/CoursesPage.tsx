@@ -193,20 +193,9 @@ export default function CoursesPage() {
                 className="flex items-end justify-between gap-4 flex-wrap"
               >
                 <div className="min-w-0 max-w-3xl">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card/70 backdrop-blur-xl border border-border/40 mb-3">
-                    <GraduationCap className="h-3 w-3 text-accent" strokeWidth={2.4} />
-                    <span className="text-[10px] font-medium tracking-tight text-muted-foreground">
-                      {selectedCourse.category}
-                    </span>
-                  </div>
                   <h1 className="text-headline text-foreground">
                     {selectedCourse.title}
                   </h1>
-                  {selectedCourse.description && (
-                    <p className="text-sm sm:text-base text-muted-foreground mt-3 leading-relaxed line-clamp-2">
-                      {selectedCourse.description}
-                    </p>
-                  )}
                   <div className="flex items-center gap-4 mt-4 text-xs font-medium text-muted-foreground">
                     {selectedCourse.instructor && (
                       <span className="inline-flex items-center gap-1.5">
@@ -233,7 +222,7 @@ export default function CoursesPage() {
                   <button
                     onClick={() => setFocusMode(true)}
                     disabled={!videos?.length}
-                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-gradient-to-r from-primary to-violet-500 text-white text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.5)]"
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.5)]"
                   >
                     <Focus className="h-4 w-4" strokeWidth={2.2} />
                     Diqqat rejimi
@@ -581,17 +570,9 @@ export default function CoursesPage() {
                     </div>
                   </div>
                   <div className="p-6 sm:p-8 flex flex-col justify-center">
-                    <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase mb-2">
-                      {featuredCourse.category}
-                    </span>
                     <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight text-foreground leading-tight">
                       {featuredCourse.title}
                     </h2>
-                    {featuredCourse.description && (
-                      <p className="text-sm text-muted-foreground mt-3 leading-relaxed line-clamp-3">
-                        {featuredCourse.description}
-                      </p>
-                    )}
                     <div className="flex items-center gap-4 mt-5 text-xs font-medium text-muted-foreground">
                       {featuredCourse.instructor && (
                         <span className="inline-flex items-center gap-1.5">
@@ -691,20 +672,11 @@ export default function CoursesPage() {
                             <Play className="h-5 w-5 text-foreground fill-current ml-0.5" />
                           </div>
                         </div>
-                        {/* Level badge */}
-                        {course.level && (
-                          <div className="absolute top-3 right-3 inline-flex items-center px-2 py-0.5 rounded-full bg-background/85 backdrop-blur-xl border border-border/40 text-[10px] font-semibold tracking-tight text-foreground capitalize">
-                            {course.level}
-                          </div>
-                        )}
                       </div>
 
                       {/* Body */}
                       <div className="p-4 sm:p-5">
-                        <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          {course.category}
-                        </span>
-                        <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 line-clamp-2 leading-snug group-hover:text-foreground transition-colors">
+                        <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground line-clamp-2 leading-snug group-hover:text-foreground transition-colors">
                           {course.title}
                         </h3>
                         <div className="flex items-center justify-between mt-3.5 pt-3.5 border-t border-border/40">
