@@ -205,7 +205,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/learning/courses" element={<SuspenseWrapper><CoursesPage /></SuspenseWrapper>} />
+      <Route path="/learning/courses" element={<ProtectedRoute><SuspenseWrapper><CoursesPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board/:boardId" element={<ProtectedRoute><SuspenseWrapper><BoardViewPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/vocabulary" element={<ProtectedRoute><SuspenseWrapper><VocabularyPage /></SuspenseWrapper></ProtectedRoute>} />
@@ -217,14 +217,14 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Legacy /learning/experiments → merged into Lug'at (vocabulary) */}
       <Route path="/learning/experiments" element={<Navigate to="/learning/stories" replace />} />
       <Route path="/learning/experiments/story/:id" element={<Navigate to="/learning/stories" replace />} />
-      <Route path="/learning/books" element={<SuspenseWrapper><BooksPage /></SuspenseWrapper>} />
+      <Route path="/learning/books" element={<ProtectedRoute><SuspenseWrapper><BooksPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/books/:id" element={<ProtectedRoute><SuspenseWrapper><BookReaderPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Prepare */}
-      <Route path="/prepare" element={<SuspenseWrapper><PreparePage /></SuspenseWrapper>} />
-      <Route path="/prepare/:examType" element={<SuspenseWrapper><ExamPrepPage /></SuspenseWrapper>} />
+      <Route path="/prepare" element={<ProtectedRoute><SuspenseWrapper><PreparePage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/prepare/:examType" element={<ProtectedRoute><SuspenseWrapper><ExamPrepPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/prepare/:examType/lesson/:lessonId" element={<ProtectedRoute><SuspenseWrapper><LessonPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/prepare/ielts" element={<SuspenseWrapper><IELTSPracticePage /></SuspenseWrapper>} />
+      <Route path="/prepare/ielts" element={<ProtectedRoute><SuspenseWrapper><IELTSPracticePage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/prepare/ielts/test/:testId" element={<ProtectedRoute><SuspenseWrapper><IELTSTestPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Content */}
@@ -239,12 +239,12 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/interactive" element={<ProtectedRoute><SuspenseWrapper><InteractivePage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Games */}
-      <Route path="/games" element={<SuspenseWrapper><GamesHubPage /></SuspenseWrapper>} />
+      <Route path="/games" element={<ProtectedRoute><SuspenseWrapper><GamesHubPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/memory-match" element={<ProtectedRoute><SuspenseWrapper><MemoryMatchPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/games/fortune-wheel" element={<SuspenseWrapper><FortuneWheelPage /></SuspenseWrapper>} />
-      <Route path="/games/flags" element={<SuspenseWrapper><FlagsGuessPage /></SuspenseWrapper>} />
+      <Route path="/games/fortune-wheel" element={<ProtectedRoute><SuspenseWrapper><FortuneWheelPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/games/flags" element={<ProtectedRoute><SuspenseWrapper><FlagsGuessPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/crossword" element={<ProtectedRoute><SuspenseWrapper><CrosswordPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/games/chess" element={<SuspenseWrapper><ChessPage /></SuspenseWrapper>} />
+      <Route path="/games/chess" element={<ProtectedRoute><SuspenseWrapper><ChessPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/sat-battle" element={<ProtectedRoute><SuspenseWrapper><SATBattlePage /></SuspenseWrapper></ProtectedRoute>} />
       
       
