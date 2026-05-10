@@ -291,6 +291,26 @@ export default function AdminPagePreviewsPage() {
             />
           </div>
 
+          <div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="maxw">Video maksimal kengligi</Label>
+              <span className="text-xs text-muted-foreground tabular-nums">{form.max_width_px}px</span>
+            </div>
+            <input
+              id="maxw"
+              type="range"
+              min={320}
+              max={1600}
+              step={20}
+              value={form.max_width_px}
+              onChange={(e) => setForm({ ...form, max_width_px: Number(e.target.value) })}
+              className="w-full mt-2 accent-primary"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Mehmonlar uchun video qanchalik katta ko'rinishini boshqaring (320–1600px).
+            </p>
+          </div>
+
           <div className="flex items-center justify-between pt-2">
             <Label htmlFor="active">Faol</Label>
             <Switch
