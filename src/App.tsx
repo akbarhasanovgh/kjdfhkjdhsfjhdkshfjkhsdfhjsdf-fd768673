@@ -303,6 +303,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/cinema" element={<AdminRoute><SuspenseWrapper><AdminCinemaPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/originals" element={<AdminRoute><SuspenseWrapper><AdminOriginalsPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/landing-video" element={<AdminRoute><SuspenseWrapper><AdminLandingVideoPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/page-previews" element={<AdminRoute><SuspenseWrapper><AdminPagePreviewsPage /></SuspenseWrapper></AdminRoute>} />
 
       <Route path="/__test/selection-lookup" element={<SuspenseWrapper><SelectionLookupHarness /></SuspenseWrapper>} />
       <Route path="*" element={<NotFound />} />
