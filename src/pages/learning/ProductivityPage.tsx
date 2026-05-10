@@ -20,21 +20,11 @@ import { format, startOfWeek, addDays, isToday } from "date-fns";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-/* ───────────────────── Glass shell ───────────────────── */
+/* ───────────────────── Universal card shell ───────────────────── */
 
-function Shell({ children, glow = "primary" }: { children: React.ReactNode; glow?: "primary" | "rose" | "amber" }) {
-  const glowMap = {
-    primary: "hsl(var(--primary) / 0.10)",
-    rose: "hsl(350 85% 60% / 0.10)",
-    amber: "hsl(40 90% 55% / 0.10)",
-  } as const;
+function Shell({ children }: { children: React.ReactNode; glow?: "primary" | "rose" | "amber" }) {
   return (
-    <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)] overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{ background: `radial-gradient(ellipse 70% 60% at 0% 0%, ${glowMap[glow]}, transparent 70%)` }}
-      />
+    <div className="relative rounded-2xl bg-card border border-border shadow-xs hover:shadow-md transition-shadow overflow-hidden">
       <div className="relative p-6 sm:p-7">{children}</div>
     </div>
   );
@@ -43,9 +33,9 @@ function Shell({ children, glow = "primary" }: { children: React.ReactNode; glow
 /* ───────────────────── Todo list ───────────────────── */
 
 const PRIORITY_TONE: Record<string, string> = {
-  high: "bg-rose-500/10 text-rose-500 ring-rose-500/20",
-  medium: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
-  low: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20",
+  high: "bg-secondary text-foreground border border-border",
+  medium: "bg-secondary text-muted-foreground border border-border",
+  low: "bg-secondary text-muted-foreground border border-border",
 };
 
 function TodoList({ t }: { t: (key: string) => string }) {
