@@ -1,5 +1,5 @@
 // WelcomePage — `/`
-// Minimal welcome: greeting + demo video (admin-uploaded).
+// Video-first layout: demo video on top, heading + CTAs below.
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -36,8 +36,26 @@ export default function WelcomePage() {
         .limit(1)
         .maybeSingle();
       if (cancelled || !data) return;
-      setVideoUrl((data as any).video_url);
-      setPosterUrl((data as any).poster_url ?? null);
+      const url = (data as any).video_url as string;
+      const poster = ((data as any).poster_url as string | null) ?? null;
+      setVideoUrl(url);
+      setPosterUrl(poster);
+      // Preload video + poster for fastest first-paint
+      if (typeof document !== "undefined") {
+        const addPreload = (href: string, as: "video" | "image", type?: string) => {
+          if (!href) return;
+          if (document.querySelector(`link[rel="preload"][href="${href}"]`)) return;
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = as;
+          link.href = href;
+          if (type) link.type = type;
+          link.crossOrigin = "anonymous";
+          document.head.appendChild(link);
+        };
+        addPreload(url, "video", "video/mp4");
+        if (poster) addPreload(poster, "image");
+      }
     })();
     return () => {
       cancelled = true;
@@ -57,43 +75,16 @@ export default function WelcomePage() {
         <div className="pointer-events-none absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-primary/15 blur-3xl opacity-60" />
         <div className="pointer-events-none absolute top-20 right-10 w-[360px] h-[360px] rounded-full bg-violet-500/10 blur-3xl opacity-50" />
 
-        <div className="relative container-app max-w-5xl py-[clamp(2.5rem,6vw,4.5rem)]">
+        <div className="relative container-app max-w-3xl py-[clamp(1.75rem,4vw,3rem)]">
+          {/* Video first */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
+            className="mx-auto"
+            style={{ maxWidth: "min(100%, 640px)" }}
           >
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-[-0.04em] text-foreground">
-              {heading}
-            </h1>
-
-            {!user && (
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  to="/auth"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 transition-colors"
-                >
-                  Bepul ro'yxatdan o'tish
-                  <ArrowUpRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/learning"
-                  className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-border text-sm font-medium text-foreground hover:bg-secondary/60 transition-colors"
-                >
-                  Avval ko'rib chiqish
-                </Link>
-              </div>
-            )}
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-12 sm:mt-16"
-          >
-            <div className="rounded-2xl border border-border bg-card p-2 sm:p-3 shadow-md overflow-hidden">
+            <div className="rounded-2xl border border-border bg-card p-2 shadow-md overflow-hidden">
               <div className="overflow-hidden rounded-xl bg-black aspect-video">
                 {videoUrl ? (
                   <video
@@ -101,7 +92,9 @@ export default function WelcomePage() {
                     poster={posterUrl || undefined}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="auto"
+                    autoPlay
+                    muted
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -112,6 +105,42 @@ export default function WelcomePage() {
                 )}
               </div>
             </div>
+          </motion.div>
+
+          {/* Heading + CTAs below */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-2xl mx-auto mt-8 sm:mt-10"
+          >
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.04em] text-foreground">
+              {heading}
+            </h1>
+
+            {!user && (
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/auth?mode=signup"
+                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 transition-colors"
+                >
+                  Ro'yxatdan o'tish
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/auth?mode=signin"
+                  className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-border text-sm font-medium text-foreground hover:bg-secondary/60 transition-colors"
+                >
+                  Kirish
+                </Link>
+                <Link
+                  to="/learning"
+                  className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-border text-sm font-medium text-foreground hover:bg-secondary/60 transition-colors"
+                >
+                  Avval ko'rib chiqish
+                </Link>
+              </div>
+            )}
           </motion.div>
         </div>
       </div>
