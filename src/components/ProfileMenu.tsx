@@ -141,34 +141,32 @@ export function ProfileMenu() {
   const MenuPanel = (
     <div className="w-72 p-2">
       {/* Header — user identity */}
-      <div className="flex">
-        <Link
-          to="/profile"
-          className="inline-flex items-center gap-3 p-2.5 rounded-xl hover:bg-foreground/[0.04] transition-colors max-w-full"
-        >
-          <Avatar className="h-10 w-10">
-            {profile?.avatar_url ? (
-              <AvatarImage
-                src={profile.avatar_url}
-                alt={profileName}
-                className="object-cover"
-                style={{ objectPosition: avatarPosition }}
-              />
-            ) : null}
-            <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
-              {profileInitial}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-semibold tracking-tight truncate">
-              {profileName}
-            </div>
-            <div className="text-[12px] text-muted-foreground truncate">
-              {user.email}
-            </div>
+      <Link
+        to="/profile"
+        className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-foreground/[0.04] transition-colors"
+      >
+        <Avatar className="h-10 w-10">
+          {profile?.avatar_url ? (
+            <AvatarImage
+              src={profile.avatar_url}
+              alt={profileName}
+              className="object-cover"
+              style={{ objectPosition: avatarPosition }}
+            />
+          ) : null}
+          <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
+            {profileInitial}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <div className="text-[14px] font-semibold tracking-tight truncate">
+            {profileName}
           </div>
-        </Link>
-      </div>
+          <div className="text-[12px] text-muted-foreground truncate">
+            {user.email}
+          </div>
+        </div>
+      </Link>
 
       <div className="my-1.5" />
 
@@ -187,33 +185,28 @@ export function ProfileMenu() {
             </>
           );
           const className =
-            "group inline-flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.04] transition-colors text-left w-auto self-start";
+            "group flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.04] transition-colors w-full text-left";
 
           if (item.to) {
             return (
-              <div key={item.label} className="flex">
-                <Link to={item.to} className={className}>
-                  {content}
-                </Link>
-              </div>
+              <Link key={item.label} to={item.to} className={className}>
+                {content}
+              </Link>
             );
           }
           return (
-            <div key={item.label} className="flex">
-              <button onClick={item.onClick} className={className}>
-                {content}
-              </button>
-            </div>
+            <button key={item.label} onClick={item.onClick} className={className}>
+              {content}
+            </button>
           );
         })}
       </div>
 
       <div className="my-1.5" />
 
-      <div className="flex">
       <button
         onClick={() => signOut()}
-        className="inline-flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-destructive/10 transition-colors text-left text-destructive"
+        className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-destructive/10 transition-colors w-full text-left text-destructive"
       >
         <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-destructive/10">
           <LogOut className="h-4 w-4" strokeWidth={2.2} />
@@ -222,7 +215,6 @@ export function ProfileMenu() {
           Chiqish
         </span>
       </button>
-      </div>
     </div>
   );
 
