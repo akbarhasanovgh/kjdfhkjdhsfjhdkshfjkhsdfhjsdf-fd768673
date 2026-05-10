@@ -73,7 +73,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
           <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <div className="h-1.5 w-24 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-sky-500 transition-all"
+                className="h-full rounded-full bg-foreground transition-all"
                 style={{ width: `${total > 0 ? (completed / total) * 100 : 0}%` }}
               />
             </div>
