@@ -1,6 +1,4 @@
 import { useLocation, Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { usePT } from "@/hooks/usePlatformTexts";
 import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
@@ -190,7 +188,7 @@ export function AppSidebar() {
 
       <SidebarContent className="px-3 py-3 overflow-y-auto scrollbar-thin">
         {renderSection(null, mainItems)}
-        {renderSection(t("nav.learning", "O'rganish"), learningItems)}
+        {renderSection("O'rganish", learningItems)}
         {renderSection("Tayyorgarlik", prepareItems)}
 
         {!user && !collapsed && (
@@ -204,7 +202,7 @@ export function AppSidebar() {
                 )}
               >
                 <span className="flex items-center gap-1.5">
-                  {t("nav.login")}
+                  Kirish
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </Button>
