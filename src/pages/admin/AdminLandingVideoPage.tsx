@@ -201,13 +201,17 @@ export default function AdminLandingVideoPage() {
             <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
           ) : current ? (
             <div className="space-y-3">
-              <video
-                src={current.video_url}
-                poster={current.poster_url || undefined}
-                controls
+              <AdaptiveVideo
+                hlsUrl={current.hls_url}
+                mp4Url={current.video_url}
+                posterUrl={current.poster_url}
+                autoPlay={false}
+                muted={false}
                 className="w-full rounded-lg bg-black aspect-video"
-                preload="metadata"
               />
+              {current.hls_url && (
+                <p className="text-xs text-primary truncate">HLS: {current.hls_url}</p>
+              )}
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground truncate">{current.video_url}</p>
                 <Button variant="destructive" size="sm" onClick={handleRemove}>
