@@ -614,6 +614,23 @@
     }
   }
 
+  /* Scale up generously on very large displays */
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17.5px;
+    }
+  }
+  @media (min-width: 2560px) {
+    html {
+      font-size: 19px;
+    }
+  }
+  @media (min-width: 3200px) {
+    html {
+      font-size: 21px;
+    }
+  }
+
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
