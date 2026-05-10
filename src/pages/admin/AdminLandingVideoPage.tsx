@@ -106,6 +106,21 @@ export default function AdminLandingVideoPage() {
     load();
   };
 
+  const handleSaveHls = async () => {
+    if (!current) return;
+    const trimmed = hlsUrl.trim();
+    if (trimmed && !/\.m3u8(\?|$)/i.test(trimmed)) {
+      toast.error("HLS URL .m3u8 bilan tugashi kerak");
+      return;
+    }
+    await supabase
+      .from("landing_video")
+      .update({ hls_url: trimmed || null })
+      .eq("id", current.id);
+    toast.success("HLS manzili saqlandi");
+    load();
+  };
+
   return (
     <AdminLayout title="Landing Demo Video">
       <div className="max-w-3xl space-y-6">
