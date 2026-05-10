@@ -1,0 +1,2 @@
+ALTER TABLE public.page_previews ADD COLUMN IF NOT EXISTS max_width_px integer NOT NULL DEFAULT 640;
+ALTER TABLE public.landing_video ADD COLUMN IF NOT EXISTS max_width_px integer NOT NULL DEFAULT 992;

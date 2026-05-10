@@ -17,6 +17,7 @@ interface LandingVideoRow {
   hls_url: string | null;
   poster_url: string | null;
   is_active: boolean;
+  max_width_px: number | null;
   updated_at: string;
 }
 
@@ -27,6 +28,7 @@ export default function AdminLandingVideoPage() {
   const [progress, setProgress] = useState(0);
   const [posterUrl, setPosterUrl] = useState("");
   const [hlsUrl, setHlsUrl] = useState("");
+  const [maxWidth, setMaxWidth] = useState<number>(992);
 
   const load = async () => {
     setLoading(true);
@@ -39,6 +41,7 @@ export default function AdminLandingVideoPage() {
     setCurrent(data as LandingVideoRow | null);
     setPosterUrl((data as any)?.poster_url ?? "");
     setHlsUrl((data as any)?.hls_url ?? "");
+    setMaxWidth((data as any)?.max_width_px ?? 992);
     setLoading(false);
   };
 
@@ -80,7 +83,8 @@ export default function AdminLandingVideoPage() {
         poster_url: posterUrl || null,
         hls_url: hlsUrl.trim() || null,
         is_active: true,
-      });
+        max_width_px: Math.max(320, Math.min(1600, Number(maxWidth) || 992)),
+      } as any);
       if (insErr) throw insErr;
       setProgress(100);
       toast.success("Video yuklandi");
@@ -120,6 +124,17 @@ export default function AdminLandingVideoPage() {
       .update({ hls_url: trimmed || null })
       .eq("id", current.id);
     toast.success("HLS manzili saqlandi");
+    load();
+  };
+
+  const handleSaveMaxWidth = async () => {
+    if (!current) return;
+    const w = Math.max(320, Math.min(1600, Number(maxWidth) || 992));
+    await supabase
+      .from("landing_video")
+      .update({ max_width_px: w } as any)
+      .eq("id", current.id);
+    toast.success("Video kengligi saqlandi");
     load();
   };
 
@@ -193,6 +208,28 @@ export default function AdminLandingVideoPage() {
               )}
             </div>
           </div>
+
+          <div className="pt-4 border-t border-border">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="lvw">Video maksimal kengligi (mehmonlar uchun)</Label>
+              <span className="text-xs text-muted-foreground tabular-nums">{maxWidth}px</span>
+            </div>
+            <input
+              id="lvw"
+              type="range"
+              min={320}
+              max={1600}
+              step={20}
+              value={maxWidth}
+              onChange={(e) => setMaxWidth(Number(e.target.value))}
+              className="w-full mt-2 accent-primary"
+            />
+            {current && (
+              <Button variant="outline" size="sm" className="mt-2" onClick={handleSaveMaxWidth}>
+                Kenglikni saqlash
+              </Button>
+            )}
+          </div>
         </Card>
 
         <Card className="p-6">
@@ -201,14 +238,16 @@ export default function AdminLandingVideoPage() {
             <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
           ) : current ? (
             <div className="space-y-3">
-              <AdaptiveVideo
-                hlsUrl={current.hls_url}
-                mp4Url={current.video_url}
-                posterUrl={current.poster_url}
-                autoPlay={false}
-                muted={false}
-                className="w-full rounded-lg bg-black aspect-video"
-              />
+              <div className="mx-auto" style={{ maxWidth: `${current.max_width_px ?? 992}px` }}>
+                <AdaptiveVideo
+                  hlsUrl={current.hls_url}
+                  mp4Url={current.video_url}
+                  posterUrl={current.poster_url}
+                  autoPlay={false}
+                  muted={false}
+                  className="w-full rounded-lg bg-black aspect-video"
+                />
+              </div>
               {current.hls_url && (
                 <p className="text-xs text-primary truncate">HLS: {current.hls_url}</p>
               )}

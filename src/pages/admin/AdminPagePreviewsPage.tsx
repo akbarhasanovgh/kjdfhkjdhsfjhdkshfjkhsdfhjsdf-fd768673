@@ -26,6 +26,7 @@ interface PreviewRow {
   hls_url: string | null;
   poster_url: string | null;
   is_active: boolean;
+  max_width_px: number;
   updated_at: string;
 }
 
@@ -46,6 +47,7 @@ const empty = {
   hls_url: "",
   poster_url: "",
   is_active: true,
+  max_width_px: 640,
 };
 
 export default function AdminPagePreviewsPage() {
@@ -84,6 +86,7 @@ export default function AdminPagePreviewsPage() {
       hls_url: row.hls_url ?? "",
       poster_url: row.poster_url ?? "",
       is_active: row.is_active,
+      max_width_px: row.max_width_px ?? 640,
     });
   };
 
@@ -147,6 +150,7 @@ export default function AdminPagePreviewsPage() {
         hls_url: form.hls_url.trim() || null,
         poster_url: form.poster_url.trim() || null,
         is_active: form.is_active,
+        max_width_px: Math.max(320, Math.min(1600, Number(form.max_width_px) || 640)),
       };
       if (editing) {
         const { error } = await (supabase as any)
@@ -287,6 +291,26 @@ export default function AdminPagePreviewsPage() {
             />
           </div>
 
+          <div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="maxw">Video maksimal kengligi</Label>
+              <span className="text-xs text-muted-foreground tabular-nums">{form.max_width_px}px</span>
+            </div>
+            <input
+              id="maxw"
+              type="range"
+              min={320}
+              max={1600}
+              step={20}
+              value={form.max_width_px}
+              onChange={(e) => setForm({ ...form, max_width_px: Number(e.target.value) })}
+              className="w-full mt-2 accent-primary"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Mehmonlar uchun video qanchalik katta ko'rinishini boshqaring (320–1600px).
+            </p>
+          </div>
+
           <div className="flex items-center justify-between pt-2">
             <Label htmlFor="active">Faol</Label>
             <Switch
@@ -302,15 +326,17 @@ export default function AdminPagePreviewsPage() {
 
           {(form.hls_url || form.video_url) && (
             <div className="pt-2">
-              <p className="text-xs text-muted-foreground mb-2">Oldindan ko'rish</p>
-              <AdaptiveVideo
-                hlsUrl={form.hls_url || null}
-                mp4Url={form.video_url || null}
-                posterUrl={form.poster_url || null}
-                autoPlay={false}
-                muted={false}
-                className="w-full rounded-lg bg-black aspect-video"
-              />
+              <p className="text-xs text-muted-foreground mb-2">Oldindan ko'rish ({form.max_width_px}px)</p>
+              <div className="mx-auto" style={{ maxWidth: `${form.max_width_px}px` }}>
+                <AdaptiveVideo
+                  hlsUrl={form.hls_url || null}
+                  mp4Url={form.video_url || null}
+                  posterUrl={form.poster_url || null}
+                  autoPlay={false}
+                  muted={false}
+                  className="w-full rounded-lg bg-black aspect-video"
+                />
+              </div>
             </div>
           )}
         </Card>
