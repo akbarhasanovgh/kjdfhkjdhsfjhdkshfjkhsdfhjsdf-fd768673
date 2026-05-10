@@ -56,11 +56,11 @@ function TodoList({ t }: { t: (key: string) => string }) {
   const total = todos?.length ?? 0;
 
   return (
-    <Shell glow="primary">
+    <Shell>
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary/20 to-sky-500/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
-            <ListTodo className="h-5 w-5 text-primary" />
+          <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center">
+            <ListTodo className="h-5 w-5 text-foreground" strokeWidth={2} />
           </div>
           <div>
             <h2 className="text-lg font-semibold tracking-tight">{t("productivity.tasks")}</h2>
