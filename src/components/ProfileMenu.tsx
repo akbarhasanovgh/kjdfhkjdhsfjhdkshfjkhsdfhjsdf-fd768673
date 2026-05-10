@@ -34,8 +34,6 @@ interface MenuItem {
   onClick?: () => void;
   icon: typeof Settings;
   label: string;
-  tone: string;
-  iconBg: string;
 }
 
 export function ProfileMenu() {
@@ -74,35 +72,12 @@ export function ProfileMenu() {
   const profileInitial = profileName.charAt(0).toUpperCase();
 
   const items: MenuItem[] = [
-    {
-      to: "/settings",
-      icon: Settings,
-      label: "Sozlamalar",
-      tone: "text-sky-600 dark:text-sky-400",
-      iconBg: "bg-sky-500/10",
-    },
-    {
-      onClick: () => setFeedbackOpen(true),
-      icon: MessageSquare,
-      label: "Fikr bildirish",
-      tone: "text-violet-600 dark:text-violet-400",
-      iconBg: "bg-violet-500/10",
-    },
-    {
-      to: "/portfolio",
-      icon: FileText,
-      label: "Portfolio",
-      tone: "text-emerald-600 dark:text-emerald-400",
-      iconBg: "bg-emerald-500/10",
-    },
-    {
-      to: "/pricing",
-      icon: Crown,
-      label: "Obuna",
-      tone: "text-amber-600 dark:text-amber-400",
-      iconBg: "bg-amber-500/10",
-    },
+    { to: "/settings", icon: Settings, label: "Sozlamalar" },
+    { onClick: () => setFeedbackOpen(true), icon: MessageSquare, label: "Fikr bildirish" },
+    { to: "/portfolio", icon: FileText, label: "Portfolio" },
+    { to: "/pricing", icon: Crown, label: "Obuna" },
   ];
+
 
   const submitFeedback = async () => {
     if (feedback.trim().length < 3) {
@@ -201,13 +176,8 @@ export function ProfileMenu() {
           const Icon = item.icon;
           const content = (
             <>
-              <div
-                className={cn(
-                  "h-8 w-8 rounded-lg flex items-center justify-center shrink-0",
-                  item.iconBg
-                )}
-              >
-                <Icon className={cn("h-4 w-4", item.tone)} strokeWidth={2.2} />
+              <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-secondary group-hover:bg-secondary/80 transition-colors">
+                <Icon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={2} />
               </div>
               <span className="text-[13.5px] font-medium tracking-tight">
                 {item.label}
@@ -215,7 +185,7 @@ export function ProfileMenu() {
             </>
           );
           const className =
-            "flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.05] transition-colors w-full text-left";
+            "group flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.04] transition-colors w-full text-left";
 
           if (item.to) {
             return (

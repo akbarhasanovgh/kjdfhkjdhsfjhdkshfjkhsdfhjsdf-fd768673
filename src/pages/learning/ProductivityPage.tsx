@@ -20,21 +20,11 @@ import { format, startOfWeek, addDays, isToday } from "date-fns";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-/* ───────────────────── Glass shell ───────────────────── */
+/* ───────────────────── Universal card shell ───────────────────── */
 
-function Shell({ children, glow = "primary" }: { children: React.ReactNode; glow?: "primary" | "rose" | "amber" }) {
-  const glowMap = {
-    primary: "hsl(var(--primary) / 0.10)",
-    rose: "hsl(350 85% 60% / 0.10)",
-    amber: "hsl(40 90% 55% / 0.10)",
-  } as const;
+function Shell({ children }: { children: React.ReactNode; glow?: "primary" | "rose" | "amber" }) {
   return (
-    <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)] overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{ background: `radial-gradient(ellipse 70% 60% at 0% 0%, ${glowMap[glow]}, transparent 70%)` }}
-      />
+    <div className="relative rounded-2xl bg-card border border-border shadow-xs hover:shadow-md transition-shadow overflow-hidden">
       <div className="relative p-6 sm:p-7">{children}</div>
     </div>
   );
@@ -43,9 +33,9 @@ function Shell({ children, glow = "primary" }: { children: React.ReactNode; glow
 /* ───────────────────── Todo list ───────────────────── */
 
 const PRIORITY_TONE: Record<string, string> = {
-  high: "bg-rose-500/10 text-rose-500 ring-rose-500/20",
-  medium: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
-  low: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20",
+  high: "bg-secondary text-foreground border border-border",
+  medium: "bg-secondary text-muted-foreground border border-border",
+  low: "bg-secondary text-muted-foreground border border-border",
 };
 
 function TodoList({ t }: { t: (key: string) => string }) {
@@ -66,11 +56,11 @@ function TodoList({ t }: { t: (key: string) => string }) {
   const total = todos?.length ?? 0;
 
   return (
-    <Shell glow="primary">
+    <Shell>
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary/20 to-sky-500/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
-            <ListTodo className="h-5 w-5 text-primary" />
+          <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center">
+            <ListTodo className="h-5 w-5 text-foreground" strokeWidth={2} />
           </div>
           <div>
             <h2 className="text-lg font-semibold tracking-tight">{t("productivity.tasks")}</h2>
@@ -83,7 +73,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
           <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <div className="h-1.5 w-24 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-sky-500 transition-all"
+                className="h-full rounded-full bg-foreground transition-all"
                 style={{ width: `${total > 0 ? (completed / total) * 100 : 0}%` }}
               />
             </div>
@@ -131,10 +121,10 @@ function TodoList({ t }: { t: (key: string) => string }) {
               exit={{ opacity: 0, height: 0, marginTop: 0 }}
               transition={{ duration: 0.18 }}
               className={cn(
-                "group flex items-center gap-3 rounded-2xl px-4 py-3 ring-1 ring-inset transition-all",
+                "group flex items-center gap-3 rounded-2xl px-4 py-3 border bg-card transition-colors",
                 todo.is_completed
-                  ? "bg-muted/30 ring-border/40 opacity-70"
-                  : "bg-muted/40 ring-border/50 hover:ring-primary/30"
+                  ? "border-border opacity-60"
+                  : "border-border hover:border-foreground/20"
               )}
             >
               <Checkbox
@@ -142,7 +132,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
                 onCheckedChange={(checked) =>
                   updateTodo.mutate({ id: todo.id, is_completed: !!checked })
                 }
-                className="h-5 w-5 rounded-full data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                className="h-5 w-5 rounded-full data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
               />
               <span
                 className={cn(
@@ -155,7 +145,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
               {todo.priority && (
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1 ring-inset capitalize",
+                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize",
                     PRIORITY_TONE[todo.priority] || ""
                   )}
                 >
@@ -175,8 +165,8 @@ function TodoList({ t }: { t: (key: string) => string }) {
         </AnimatePresence>
 
         {(!todos || todos.length === 0) && (
-          <div className="text-center py-10 rounded-2xl bg-muted/30 ring-1 ring-inset ring-border/40">
-            <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-muted ring-1 ring-inset ring-border/50 flex items-center justify-center">
+          <div className="text-center py-10 rounded-2xl bg-card border border-border">
+            <div className="h-12 w-12 mx-auto mb-3 rounded-xl bg-secondary flex items-center justify-center">
               <ListTodo className="h-5 w-5 text-muted-foreground" />
             </div>
             <p className="text-sm font-medium text-foreground/80">{t("productivity.noTasks")}</p>
@@ -224,11 +214,11 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
   };
 
   return (
-    <Shell glow="amber">
+    <Shell>
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-amber-500/20 to-rose-400/10 ring-1 ring-inset ring-amber-500/20 flex items-center justify-center">
-            <Flame className="h-5 w-5 text-amber-500" />
+          <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center">
+            <Flame className="h-5 w-5 text-foreground" strokeWidth={2} />
           </div>
           <div>
             <h2 className="text-lg font-semibold tracking-tight">
@@ -281,7 +271,7 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                       className={cn(
                         "mt-1 mx-auto h-7 w-7 rounded-full flex items-center justify-center text-xs font-semibold transition-all",
                         today
-                          ? "bg-primary text-primary-foreground shadow-[0_0_18px_-4px_hsl(var(--primary)/0.5)]"
+                          ? "bg-foreground text-background"
                           : "text-foreground/70"
                       )}
                     >
@@ -300,12 +290,12 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                 return (
                   <div
                     key={habit.id}
-                    className="grid grid-cols-[1fr,repeat(7,44px),36px] gap-2 items-center rounded-2xl bg-muted/40 ring-1 ring-inset ring-border/50 px-3 py-2.5 hover:ring-amber-500/30 transition-all group"
+                    className="grid grid-cols-[1fr,repeat(7,44px),36px] gap-2 items-center rounded-2xl bg-card border border-border px-3 py-2.5 hover:border-foreground/20 transition-colors group"
                   >
                     <div className="min-w-0 flex items-center gap-2">
                       <span className="text-sm font-medium truncate">{habit.name}</span>
                       {streak > 0 && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20 shrink-0">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-foreground border border-border shrink-0">
                           🔥 {streak}
                         </span>
                       )}
@@ -318,12 +308,12 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                           key={day.toISOString()}
                           onClick={() => toggleLog.mutate({ habitId: habit.id, date: day })}
                           className={cn(
-                            "mx-auto h-8 w-8 rounded-xl flex items-center justify-center transition-all ring-1 ring-inset",
+                            "mx-auto h-8 w-8 rounded-xl flex items-center justify-center transition-all border",
                             completed
-                              ? "bg-gradient-to-br from-amber-500 to-rose-500 text-white ring-transparent shadow-[0_4px_14px_-4px_hsl(40_90%_55%/0.5)]"
+                              ? "bg-foreground text-background border-foreground"
                               : today
-                                ? "bg-card ring-amber-500/30 hover:ring-amber-500/60 text-muted-foreground"
-                                : "bg-card/40 ring-border/40 hover:ring-border text-muted-foreground/50"
+                                ? "bg-card border-foreground/30 hover:border-foreground/60 text-muted-foreground"
+                                : "bg-card border-border hover:border-foreground/20 text-muted-foreground/50"
                           )}
                           aria-label={`${habit.name} – ${format(day, "MMM d")}`}
                         >
@@ -346,8 +336,8 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
           </div>
         </div>
       ) : (
-        <div className="text-center py-10 rounded-2xl bg-muted/30 ring-1 ring-inset ring-border/40">
-          <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-muted ring-1 ring-inset ring-border/50 flex items-center justify-center">
+        <div className="text-center py-10 rounded-2xl bg-card border border-border">
+          <div className="h-12 w-12 mx-auto mb-3 rounded-xl bg-secondary flex items-center justify-center">
             <Target className="h-5 w-5 text-muted-foreground" />
           </div>
           <p className="text-sm font-medium text-foreground/80">
@@ -373,14 +363,11 @@ export default function ProductivityPage() {
     return (
       <SidebarLayout>
         <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4">
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[400px] w-[600px] rounded-full bg-gradient-to-br from-primary/20 to-transparent blur-3xl" />
-          </div>
-          <div className="relative max-w-md w-full text-center rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_20px_70px_-20px_hsl(var(--foreground)/0.18)] p-8">
-            <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary/20 to-sky-500/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
-              <Timer className="h-6 w-6 text-primary" />
+          <div className="relative max-w-md w-full text-center rounded-2xl bg-card border border-border shadow-xs p-8">
+            <div className="h-12 w-12 mx-auto mb-4 rounded-xl bg-secondary flex items-center justify-center">
+              <Timer className="h-5 w-5 text-foreground" strokeWidth={2} />
             </div>
-            <h2 className="text-xl font-semibold tracking-tight mb-2">
+            <h2 className="text-xl font-semibold tracking-[-0.04em] mb-2">
               {t("productivity.signInRequired")}
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
@@ -397,35 +384,18 @@ export default function ProductivityPage() {
 
   return (
     <SidebarLayout>
-      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-        {/* Ambient background glows */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[680px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />
-          <div className="absolute top-60 -right-32 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-amber-500/15 to-transparent blur-3xl" />
-          <div className="absolute top-[480px] -left-24 h-[280px] w-[280px] rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-3xl" />
-        </div>
-
-        {/* Subtle dot grid */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: "radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-
-        <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6 pt-10 sm:pt-14 pb-16">
+      <div className="relative min-h-[calc(100vh-3.5rem)]">
+        <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6 pt-12 sm:pt-16 pb-16">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8 text-center"
+            className="mb-8"
           >
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] mb-1">
               {t("productivity.title")}
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {t("productivity.subtitle")}
             </p>
           </motion.div>

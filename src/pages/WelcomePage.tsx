@@ -142,7 +142,7 @@ export default function WelcomePage() {
                   Kirish
                 </Link>
                 <Link
-                  to="/learning"
+                  to="/home"
                   className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-border text-sm font-medium text-foreground hover:bg-secondary/60 transition-colors"
                 >
                   Avval ko'rib chiqish
