@@ -220,6 +220,7 @@ export function ProfileMenu() {
           Chiqish
         </span>
       </button>
+      </div>
     </div>
   );
 
