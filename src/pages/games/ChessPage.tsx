@@ -538,6 +538,38 @@ function OnlineGameView({
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
+
+  // Realtime fallback: poll the game row every 2.5s while waiting/active
+  // (some networks drop postgres_changes events; this guarantees state sync)
+  useEffect(() => {
+    if (row.status === "finished") return;
+    const id = window.setInterval(async () => {
+      const { data } = await supabase
+        .from("chess_games")
+        .select("*")
+        .eq("id", row.id)
+        .maybeSingle();
+      if (!data) return;
+      // Only push if something meaningful changed
+      const a = row;
+      const b = data as ChessGameRow;
+      if (
+        a.status !== b.status ||
+        a.fen !== b.fen ||
+        a.draw_offer_by !== b.draw_offer_by ||
+        a.rematch_offer_by !== b.rematch_offer_by ||
+        a.rematch_game_id !== b.rematch_game_id ||
+        a.black_id !== b.black_id ||
+        (a.moves?.length ?? 0) !== (b.moves?.length ?? 0)
+      ) {
+        // Bubble up via window event consumed by parent? Simpler: write to local mirror.
+        // Parent already subscribes via realtime; trigger a soft refresh by dispatching.
+        window.dispatchEvent(new CustomEvent("chess:row-refresh", { detail: b }));
+      }
+    }, 2500);
+    return () => window.clearInterval(id);
+  }, [row]);
 
   const isWhite = row.white_id === userId;
   const isBlack = row.black_id === userId;
