@@ -95,15 +95,11 @@ export default function WelcomePage() {
           >
             <div className="rounded-2xl border border-border bg-card p-2 shadow-md overflow-hidden">
               <div className="overflow-hidden rounded-xl bg-black aspect-video">
-                {videoUrl ? (
-                  <video
-                    src={videoUrl}
-                    poster={posterUrl || undefined}
-                    controls
-                    playsInline
-                    preload="auto"
-                    autoPlay
-                    muted
+                {videoUrl || hlsUrl ? (
+                  <AdaptiveVideo
+                    hlsUrl={hlsUrl}
+                    mp4Url={videoUrl}
+                    posterUrl={posterUrl}
                     className="w-full h-full object-cover"
                   />
                 ) : (
