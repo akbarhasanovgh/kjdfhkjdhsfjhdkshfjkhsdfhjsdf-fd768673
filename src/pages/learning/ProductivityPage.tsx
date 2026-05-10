@@ -271,7 +271,7 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                       className={cn(
                         "mt-1 mx-auto h-7 w-7 rounded-full flex items-center justify-center text-xs font-semibold transition-all",
                         today
-                          ? "bg-primary text-primary-foreground shadow-[0_0_18px_-4px_hsl(var(--primary)/0.5)]"
+                          ? "bg-foreground text-background"
                           : "text-foreground/70"
                       )}
                     >
