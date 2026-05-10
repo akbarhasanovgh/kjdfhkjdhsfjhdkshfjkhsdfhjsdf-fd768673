@@ -121,10 +121,10 @@ function TodoList({ t }: { t: (key: string) => string }) {
               exit={{ opacity: 0, height: 0, marginTop: 0 }}
               transition={{ duration: 0.18 }}
               className={cn(
-                "group flex items-center gap-3 rounded-2xl px-4 py-3 ring-1 ring-inset transition-all",
+                "group flex items-center gap-3 rounded-2xl px-4 py-3 border bg-card transition-colors",
                 todo.is_completed
-                  ? "bg-muted/30 ring-border/40 opacity-70"
-                  : "bg-muted/40 ring-border/50 hover:ring-primary/30"
+                  ? "border-border opacity-60"
+                  : "border-border hover:border-foreground/20"
               )}
             >
               <Checkbox
