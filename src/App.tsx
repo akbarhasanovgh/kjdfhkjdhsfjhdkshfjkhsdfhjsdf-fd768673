@@ -185,7 +185,7 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Welcome page — calm intro with sidebar; /home is the personal command center */}
       <Route path="/" element={<SuspenseWrapper><WelcomePage /></SuspenseWrapper>} />
       <Route path="/auth" element={<Auth />} />
-      <Route path="/home" element={<SuspenseWrapper><HomePage /></SuspenseWrapper>} />
+      <Route path="/home" element={<ProtectedRoute><SuspenseWrapper><HomePage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/stats" element={<ProtectedRoute><SuspenseWrapper><StatsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Explore */}
