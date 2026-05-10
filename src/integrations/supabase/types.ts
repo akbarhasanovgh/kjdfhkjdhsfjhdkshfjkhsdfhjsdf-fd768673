@@ -1617,6 +1617,7 @@ export type Database = {
       landing_video: {
         Row: {
           created_at: string
+          hls_url: string | null
           id: string
           is_active: boolean
           poster_url: string | null
@@ -1625,6 +1626,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          hls_url?: string | null
           id?: string
           is_active?: boolean
           poster_url?: string | null
@@ -1633,6 +1635,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          hls_url?: string | null
           id?: string
           is_active?: boolean
           poster_url?: string | null
