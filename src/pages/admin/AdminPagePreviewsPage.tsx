@@ -30,7 +30,7 @@ interface PreviewRow {
 }
 
 const SUGGESTED_KEYS = [
-  "/explore", "/advisor", "/learning", "/learning/courses", "/learning/mock-tests",
+  "/home", "/explore", "/advisor", "/learning", "/learning/courses", "/learning/mock-tests",
   "/learning/vocabulary", "/learning/notebook", "/learning/board", "/learning/scroll",
   "/learning/stories", "/learning/books", "/learning/productivity",
   "/prepare", "/prepare/ielts", "/portfolio", "/interactive", "/stats",
