@@ -1,6 +1,19 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Grid3x3, Loader2, Sparkles, FileDown, Plus, X, Eye, EyeOff, Trash2 } from "lucide-react";
+import {
+  Grid3x3,
+  Loader2,
+  Sparkles,
+  FileDown,
+  Plus,
+  X,
+  Eye,
+  EyeOff,
+  Trash2,
+  ArrowRight,
+  Pencil,
+  ListChecks,
+} from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
