@@ -299,7 +299,17 @@ function OnlineMode() {
       )
       .subscribe();
     channelRef.current = ch;
-    return () => { ch.unsubscribe(); };
+
+    const onPolled = (e: Event) => {
+      const detail = (e as CustomEvent).detail as ChessGameRow | undefined;
+      if (detail && detail.id === gameRow.id) setGameRow(detail);
+    };
+    window.addEventListener("chess:row-refresh", onPolled);
+
+    return () => {
+      ch.unsubscribe();
+      window.removeEventListener("chess:row-refresh", onPolled);
+    };
   }, [gameRow?.id]);
 
   const generateCode = () => {
@@ -538,6 +548,38 @@ function OnlineGameView({
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
+
+  // Realtime fallback: poll the game row every 2.5s while waiting/active
+  // (some networks drop postgres_changes events; this guarantees state sync)
+  useEffect(() => {
+    if (row.status === "finished") return;
+    const id = window.setInterval(async () => {
+      const { data } = await supabase
+        .from("chess_games")
+        .select("*")
+        .eq("id", row.id)
+        .maybeSingle();
+      if (!data) return;
+      // Only push if something meaningful changed
+      const a = row;
+      const b = data as ChessGameRow;
+      if (
+        a.status !== b.status ||
+        a.fen !== b.fen ||
+        a.draw_offer_by !== b.draw_offer_by ||
+        a.rematch_offer_by !== b.rematch_offer_by ||
+        a.rematch_game_id !== b.rematch_game_id ||
+        a.black_id !== b.black_id ||
+        (a.moves?.length ?? 0) !== (b.moves?.length ?? 0)
+      ) {
+        // Bubble up via window event consumed by parent? Simpler: write to local mirror.
+        // Parent already subscribes via realtime; trigger a soft refresh by dispatching.
+        window.dispatchEvent(new CustomEvent("chess:row-refresh", { detail: b }));
+      }
+    }, 2500);
+    return () => window.clearInterval(id);
+  }, [row]);
 
   const isWhite = row.white_id === userId;
   const isBlack = row.black_id === userId;
@@ -693,17 +735,31 @@ function OnlineGameView({
   );
 
   async function handleResign() {
-    if (!confirm("Taslim bo'lishni xohlaysizmi?")) return;
+    if (!confirmResign) {
+      setConfirmResign(true);
+      window.setTimeout(() => setConfirmResign(false), 4000);
+      return;
+    }
+    setConfirmResign(false);
     setBusy(true);
     const resultStr = isWhite ? "0-1" : "1-0";
-    await supabase.from("chess_games").update({ status: "finished", result: resultStr }).eq("id", row.id);
+    const { error } = await supabase
+      .from("chess_games")
+      .update({ status: "finished", result: resultStr })
+      .eq("id", row.id);
     setBusy(false);
+    if (error) toast({ title: "Xatolik", description: error.message, variant: "destructive" });
   }
 
   async function handleOfferDraw() {
     setBusy(true);
-    await supabase.from("chess_games").update({ draw_offer_by: userId }).eq("id", row.id);
+    const { error } = await supabase
+      .from("chess_games")
+      .update({ draw_offer_by: userId })
+      .eq("id", row.id);
     setBusy(false);
+    if (error) toast({ title: "Xatolik", description: error.message, variant: "destructive" });
+    else toast({ title: "Durang taklifi yuborildi" });
   }
 
   async function handleAcceptDraw() {
@@ -931,8 +987,15 @@ function OnlineGameView({
 
             {row.status === "active" && myColor && (
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button onClick={handleResign} disabled={busy} variant="outline" size="sm" className="rounded-full">
-                  <Flag className="h-3.5 w-3.5 mr-1.5" />Taslim
+                <Button
+                  onClick={handleResign}
+                  disabled={busy}
+                  variant={confirmResign ? "destructive" : "outline"}
+                  size="sm"
+                  className="rounded-full"
+                >
+                  <Flag className="h-3.5 w-3.5 mr-1.5" />
+                  {confirmResign ? "Tasdiqlang" : "Taslim"}
                 </Button>
                 {!iOfferedDraw && !peerOfferedDraw && (
                   <Button onClick={handleOfferDraw} disabled={busy} variant="outline" size="sm" className="rounded-full">
