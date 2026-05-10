@@ -735,17 +735,31 @@ function OnlineGameView({
   );
 
   async function handleResign() {
-    if (!confirm("Taslim bo'lishni xohlaysizmi?")) return;
+    if (!confirmResign) {
+      setConfirmResign(true);
+      window.setTimeout(() => setConfirmResign(false), 4000);
+      return;
+    }
+    setConfirmResign(false);
     setBusy(true);
     const resultStr = isWhite ? "0-1" : "1-0";
-    await supabase.from("chess_games").update({ status: "finished", result: resultStr }).eq("id", row.id);
+    const { error } = await supabase
+      .from("chess_games")
+      .update({ status: "finished", result: resultStr })
+      .eq("id", row.id);
     setBusy(false);
+    if (error) toast({ title: "Xatolik", description: error.message, variant: "destructive" });
   }
 
   async function handleOfferDraw() {
     setBusy(true);
-    await supabase.from("chess_games").update({ draw_offer_by: userId }).eq("id", row.id);
+    const { error } = await supabase
+      .from("chess_games")
+      .update({ draw_offer_by: userId })
+      .eq("id", row.id);
     setBusy(false);
+    if (error) toast({ title: "Xatolik", description: error.message, variant: "destructive" });
+    else toast({ title: "Durang taklifi yuborildi" });
   }
 
   async function handleAcceptDraw() {
