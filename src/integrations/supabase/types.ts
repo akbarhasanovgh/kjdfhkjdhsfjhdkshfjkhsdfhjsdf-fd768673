@@ -1620,6 +1620,7 @@ export type Database = {
           hls_url: string | null
           id: string
           is_active: boolean
+          max_width_px: number
           poster_url: string | null
           updated_at: string
           video_url: string
@@ -1629,6 +1630,7 @@ export type Database = {
           hls_url?: string | null
           id?: string
           is_active?: boolean
+          max_width_px?: number
           poster_url?: string | null
           updated_at?: string
           video_url: string
@@ -1638,6 +1640,7 @@ export type Database = {
           hls_url?: string | null
           id?: string
           is_active?: boolean
+          max_width_px?: number
           poster_url?: string | null
           updated_at?: string
           video_url?: string
@@ -2115,6 +2118,7 @@ export type Database = {
           hls_url: string | null
           id: string
           is_active: boolean
+          max_width_px: number
           page_key: string
           poster_url: string | null
           title: string
@@ -2127,6 +2131,7 @@ export type Database = {
           hls_url?: string | null
           id?: string
           is_active?: boolean
+          max_width_px?: number
           page_key: string
           poster_url?: string | null
           title: string
@@ -2139,6 +2144,7 @@ export type Database = {
           hls_url?: string | null
           id?: string
           is_active?: boolean
+          max_width_px?: number
           page_key?: string
           poster_url?: string | null
           title?: string
