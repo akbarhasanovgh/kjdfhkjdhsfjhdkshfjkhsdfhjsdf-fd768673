@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/Layout";
@@ -13,6 +13,8 @@ export default function Index() {
   const { user } = useAuth();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
+
+  if (user) return <Navigate to="/home" replace />;
 
   useEffect(() => {
     let cancelled = false;
