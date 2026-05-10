@@ -632,7 +632,7 @@ function ClueList({
   showAnswers,
 }: {
   title: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: ComponentType<{ className?: string }>;
   items: PlacedWord[];
   showAnswers: boolean;
 }) {
