@@ -25,6 +25,7 @@ export default function AdminLandingVideoPage() {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [posterUrl, setPosterUrl] = useState("");
+  const [hlsUrl, setHlsUrl] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -36,6 +37,7 @@ export default function AdminLandingVideoPage() {
       .maybeSingle();
     setCurrent(data as LandingVideoRow | null);
     setPosterUrl((data as any)?.poster_url ?? "");
+    setHlsUrl((data as any)?.hls_url ?? "");
     setLoading(false);
   };
 
