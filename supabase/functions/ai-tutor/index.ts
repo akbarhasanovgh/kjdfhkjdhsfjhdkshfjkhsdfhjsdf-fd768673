@@ -41,8 +41,8 @@ function selectModel(hasImage: boolean, lastUserMessage: string): string {
   const isComplex = complexIndicators.some(ind => lastUserMessage.toLowerCase().includes(ind));
 
   if (hasImage) return "google/gemini-2.5-pro";
-  if (isComplex || len > 150) return "google/gemini-2.5-flash";
-  return "google/gemini-2.5-flash-lite";
+  if (isComplex || len > 120) return "google/gemini-2.5-pro";
+  return "google/gemini-2.5-flash";
 }
 
 serve(async (req) => {
