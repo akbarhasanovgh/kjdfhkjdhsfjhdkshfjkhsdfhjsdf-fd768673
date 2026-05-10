@@ -1,308 +1,167 @@
-// GuestPreviewGate — shown to unauthenticated visitors when they navigate to
-// a feature that requires an account. Replaces the old hard redirect to /auth
-// so guests can freely explore the sidebar and get a real feel for the
-// platform's surface area before signing up.
-//
-// Design: matches the Bauhaus-Brutalist + Grok-dark identity. Soft tinted
-// hero card, single accent gradient, no decorative motion beyond a single
-// fade-in. Lives inside SidebarLayout so the sidebar stays visible — that's
-// the whole point of the preview experience.
+// GuestPreviewGate — minimalist per-page preview shown to guests.
+// Layout: page name + tiny description + a demo video on top, CTAs below.
+// Admins manage the video per route key in /admin/page-previews. Falls back
+// to a sensible static copy when no row exists for the current path.
 
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { cn } from "@/lib/utils";
-import {
-  Lock, Sparkles, ArrowRight, Check, Eye,
-} from "lucide-react";
+import { AdaptiveVideo } from "@/components/landing/AdaptiveVideo";
+import { supabase } from "@/integrations/supabase/client";
+import { ArrowRight, PlayCircle, Eye } from "lucide-react";
 
-// Friendly feature labels per route segment so the gate feels contextual
-// instead of generic. Falls back to a neutral copy when unknown.
-const ROUTE_COPY: Record<string, { title: string; tagline: string; perks: string[] }> = {
-  // ── Learning sub-pages (protected) ──────────────────────────────────────
-  "/learning/stories": {
-    title: "Hikoyalar",
-    tagline: "Ingliz tilidagi qisqa hikoyalar — har bir so'zni bosib tarjima qiling va lug'atingizga saqlang.",
-    perks: [
-      "AI yaratgan darajaga moslashgan hikoyalar",
-      "So'zni bosib tarjima va lug'atga qo'shish",
-      "Audio o'qish va talaffuz",
-    ],
-  },
-  "/learning/vocabulary": {
-    title: "Lug'at",
-    tagline: "Spaced Repetition (SRS) tizimida ingliz so'zlarini eslab qoling — ilmiy isbotlangan usul.",
-    perks: [
-      "Shaxsiy so'zlar va jildlar",
-      "SM-2 takrorlash algoritmi",
-      "Avto-tarjima va misollar",
-    ],
-  },
-  "/learning/scroll": {
-    title: "Skroll",
-    tagline: "Reels, qiziqarli faktlar va Wikipedia maqolalari — TikTok kabi, lekin foydali.",
-    perks: [
-      "Ta'limiy reels va qisqa videolar",
-      "Kunlik qiziqarli faktlar",
-      "Saqlash va keyin o'qish",
-    ],
-  },
-  "/learning/notebook": {
-    title: "Insho",
-    tagline: "IELTS Writing va Common App esselarini AI bilan yozing va baholang.",
-    perks: [
-      "AI bilan insho tahlili va baho",
-      "IELTS Task 1 & 2 mashqlari",
-      "Bir nechta daftar va versiya",
-    ],
-  },
-  "/learning/mock-tests": {
-    title: "Mock testlar",
-    tagline: "Real Digital SAT va IELTS testlari — to'liq simulyatsiya bilan.",
-    perks: [
-      "College Board uslubidagi SAT testlari",
-      "Cambridge IELTS 10–19",
-      "Har bir javobga batafsil tushuntirish",
-    ],
-  },
-  "/learning/board": {
-    title: "O'quv doskasi",
-    tagline: "Cheksiz interaktiv doska — chizing, formulalar yeching, PDF va veb-saytlar qo'shing.",
-    perks: [
-      "Stylus va sichqoncha bilan chizish",
-      "PDF, video, kalkulyator widgetlari",
-      "Bir nechta sahifa va bulutga saqlash",
-    ],
-  },
-  "/learning/productivity": {
-    title: "Mahsuldorlik",
-    tagline: "Vazifalar, odatlar va Pomodoro taymeri — bir joyda diqqat bilan ishlang.",
-    perks: [
-      "To-do va takrorlanuvchi vazifalar",
-      "Odatlar trekeri va seriya",
-      "Pomodoro fokus rejimi",
-    ],
-  },
-  "/learning": {
-    title: "O'rganish hududi",
-    tagline: "Kurslar, mock testlar, lug'at va doska — barchasi bir joyda.",
-    perks: [
-      "Cambridge IELTS va College Board SAT amaliyoti",
-      "AI yordamida tushuntirish va tahlil",
-      "Shaxsiy lug'at va jildlar tizimi",
-    ],
-  },
-
-  // ── Other protected sections ────────────────────────────────────────────
-  "/portfolio": {
-    title: "Portfolio",
-    tagline: "Universitet hujjatlari uchun chiroyli onlayn portfolio yarating.",
-    perks: ["Shaxsiy URL (edupath.uz/p/siz)", "Loyihalar va sertifikatlar", "PDF eksport"],
-  },
-  "/interactive": {
-    title: "Interaktiv hub",
-    tagline: "Ta'limiy o'yinlar va simulyatorlar bilan o'rganing.",
-    perks: ["Fizika va kimyo simulyatorlari", "Geografiya o'yinlari", "Bilim sinovlari"],
-  },
-  "/stats": {
-    title: "Statistika",
-    tagline: "O'qish vaqtingiz, taraqqiyot va seriyalaringizni kuzating.",
-    perks: ["Faollik kalendari", "SAT/IELTS ball dinamikasi", "Haftalik hisobotlar"],
-  },
-  "/explore": {
-    title: "Kashf etish",
-    tagline: "Universitetlar, tanlovlar va faoliyat g'oyalari katalogini ochib oling.",
-    perks: ["1000+ universitetlar", "Tanlovlar va grantlar", "AI tavsiyalar"],
-  },
-  "/advisor": {
-    title: "Bot",
-    tagline: "Shaxsiy AI maslahatchi — universitet tanlash, insho va savollarga javob.",
-    perks: ["Universitet tavsiyalari", "Insho tahlili", "24/7 javob"],
-  },
-  "/profile": {
-    title: "Profil",
-    tagline: "Akademik ma'lumotlar, obuna va yutuqlarni boshqaring.",
-    perks: ["Yutuqlar paneli", "Obuna boshqaruvi", "Portfolio yaratish"],
-  },
-  "/pricing": {
-    title: "Obuna rejalari",
-    tagline: "Scholar va Ivy imkoniyatlarini ko'ring.",
-    perks: ["Cheksiz AI so'rovlar", "Scholar kurslar", "Promo kodlar"],
-  },
-
-  // ── Books (hub is public; reader requires account) ──────────────────────
-  "/learning/books": {
-    title: "Kitob o'quvchi",
-    tagline: "PDF kitoblarni brauzerda o'qing — so'zlarni belgilang va lug'atingizga saqlang.",
-    perks: [
-      "Bir bosishda so'z tarjimasi",
-      "Highlight va eslatmalar",
-      "O'qish progressi avto-saqlanadi",
-    ],
-  },
-
-  // ── Prepare (hub is public; lessons & IELTS test runner are gated) ──────
-  "/prepare/ielts": {
-    title: "IELTS test simulyatsiyasi",
-    tagline: "Cambridge IELTS testini real shartlarda yeching — vaqt, audio va to'liq ball.",
-    perks: [
-      "Reading, Listening, Writing, Speaking",
-      "Avto-baholash va band ball",
-      "Natijalar tarixi",
-    ],
-  },
-  "/prepare": {
-    title: "Imtihon darslari",
-    tagline: "IELTS, SAT, DTM va AP tematik darslari — har biri mashq va tushuntirish bilan.",
-    perks: [
-      "Tematik bo'limlarga ajratilgan darslar",
-      "Mashq savollari va javoblar",
-      "Progress kuzatuvi",
-    ],
-  },
-
-  // ── Games (hub is public; some games require account for progress) ──────
-  "/games/sat-battle": {
-    title: "SAT Battle",
-    tagline: "Real SAT savollari bilan vaqtga qarshi raqobatlashing.",
-    perks: ["Tezlik va aniqlik raqobati", "Reyting va seriya", "Real College Board savollari"],
-  },
-  "/games/memory-match": {
-    title: "Xotira o'yini",
-    tagline: "Ingliz so'zlarini juftlashtirib lug'atingizni mustahkamlang.",
-    perks: ["Lug'atingiz asosida juftlar", "Daraja va vaqt rejimi", "Eslab qolish progressi"],
-  },
-  "/games/crossword": {
-    title: "Krossvord",
-    tagline: "AI yaratgan ingliz tilidagi krossvordlar bilan so'z boyligini sinab ko'ring.",
-    perks: ["Har kuni yangi krossvord", "Mavzu bo'yicha tanlov", "Maslahatlar va tekshirish"],
-  },
-  "/games": {
-    title: "O'yinlar",
-    tagline: "Ta'limiy o'yinlar — o'rganishni qiziqarli qiling.",
-    perks: ["SAT Battle, Krossvord, Xotira", "Bayroqlar va Shaxmat", "Progress va reyting"],
-  },
+// Fallback labels per route segment when admin hasn't uploaded a preview yet.
+const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
+  "/learning/stories": { title: "Hikoyalar", description: "Daraja bo'yicha qisqa hikoyalar — har bir so'zni bosib tarjima qiling." },
+  "/learning/vocabulary": { title: "Lug'at", description: "SRS tizimida ingliz so'zlarini yodlang." },
+  "/learning/scroll": { title: "Skroll", description: "Ta'limiy reels va qiziqarli faktlar feed-i." },
+  "/learning/notebook": { title: "Insho", description: "IELTS va Common App esselarini AI bilan yozing." },
+  "/learning/mock-tests": { title: "Mock testlar", description: "Real Digital SAT va IELTS testlari." },
+  "/learning/board": { title: "O'quv doskasi", description: "Cheksiz interaktiv doska." },
+  "/learning/productivity": { title: "Mahsuldorlik", description: "Vazifalar, odatlar va Pomodoro." },
+  "/learning/courses": { title: "Kurslar", description: "AP, IELTS va SAT bo'yicha tematik kurslar." },
+  "/learning/books": { title: "Kitoblar", description: "PDF kitoblarni o'qing va so'zlarni saqlang." },
+  "/learning": { title: "O'rganish hududi", description: "Kurslar, testlar, lug'at va doska." },
+  "/portfolio": { title: "Portfolio", description: "Universitetga arziydigan onlayn portfolio." },
+  "/interactive": { title: "Interaktiv hub", description: "Ta'limiy o'yinlar va simulyatorlar." },
+  "/stats": { title: "Statistika", description: "Faollik va taraqqiyotni kuzatish." },
+  "/explore": { title: "Kashf etish", description: "Universitetlar va tanlovlar katalogi." },
+  "/advisor": { title: "Bot", description: "Shaxsiy AI maslahatchi." },
+  "/profile": { title: "Profil", description: "Akademik ma'lumotlar va yutuqlar." },
+  "/pricing": { title: "Obuna rejalari", description: "Scholar va Ivy imkoniyatlari." },
+  "/prepare/ielts": { title: "IELTS test", description: "Cambridge IELTS to'liq simulyatsiyasi." },
+  "/prepare": { title: "Imtihon darslari", description: "IELTS, SAT, DTM va AP darslari." },
+  "/games/sat-battle": { title: "SAT Battle", description: "Real SAT savollari bilan raqobat." },
+  "/games/memory-match": { title: "Xotira", description: "So'zlarni juftlashtirish o'yini." },
+  "/games/crossword": { title: "Krossvord", description: "AI yaratgan krossvordlar." },
+  "/games": { title: "O'yinlar", description: "Ta'limiy o'yinlar to'plami." },
 };
 
-function getCopy(pathname: string) {
-  // Try the deepest match first: /learning/board → /learning
+function getFallback(pathname: string) {
   const segments = pathname.split("/").filter(Boolean);
   for (let i = segments.length; i > 0; i--) {
     const key = "/" + segments.slice(0, i).join("/");
-    if (ROUTE_COPY[key]) return ROUTE_COPY[key];
+    if (ROUTE_FALLBACK[key]) return { key, ...ROUTE_FALLBACK[key] };
   }
-  return {
-    title: "Bu bo'lim a'zolar uchun",
-    tagline: "Hisob ochib, EduPath'ning to'liq imkoniyatlaridan foydalaning.",
-    perks: [
-      "Shaxsiy o'quv dashboard",
-      "AI yordami va tahlillar",
-      "Progress va yutuqlar tizimi",
-    ],
-  };
+  return { key: pathname, title: "Bu bo'lim a'zolar uchun", description: "Hisob ochib to'liq imkoniyatlardan foydalaning." };
+}
+
+interface PreviewRow {
+  page_key: string;
+  title: string;
+  description: string | null;
+  video_url: string | null;
+  hls_url: string | null;
+  poster_url: string | null;
 }
 
 export function GuestPreviewGate() {
   const { pathname } = useLocation();
-  const copy = getCopy(pathname);
+  const fallback = useMemo(() => getFallback(pathname), [pathname]);
   const redirect = encodeURIComponent(pathname);
+
+  const [preview, setPreview] = useState<PreviewRow | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      // Try deepest match first, then shallower segments.
+      const segments = pathname.split("/").filter(Boolean);
+      const keys: string[] = [];
+      for (let i = segments.length; i > 0; i--) {
+        keys.push("/" + segments.slice(0, i).join("/"));
+      }
+      if (keys.length === 0) keys.push("/");
+
+      const { data } = await (supabase as any)
+        .from("page_previews")
+        .select("page_key,title,description,video_url,hls_url,poster_url")
+        .in("page_key", keys)
+        .eq("is_active", true);
+
+      if (!alive) return;
+      const rows = (data || []) as PreviewRow[];
+      // Pick the deepest matching key
+      const best = keys.map((k) => rows.find((r) => r.page_key === k)).find(Boolean) || null;
+      setPreview(best || null);
+      setLoaded(true);
+    })();
+    return () => { alive = false; };
+  }, [pathname]);
+
+  const title = preview?.title || fallback.title;
+  const description = preview?.description || fallback.description;
+  const hasVideo = !!(preview?.hls_url || preview?.video_url);
 
   return (
     <SidebarLayout>
-      <div className="min-h-[calc(100dvh-3.5rem)] bg-background relative overflow-hidden">
-        {/* Soft ambient gradient backdrop */}
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none opacity-60"
-          style={{
-            background:
-              "radial-gradient(60% 50% at 50% 0%, hsl(var(--primary) / 0.10), transparent 70%)",
-          }}
-        />
-
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div className="min-h-[calc(100dvh-3.5rem)] bg-background">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* Preview chip */}
-            <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-6">
-              <Eye className="w-3 h-3" />
-              Ko'rib chiqish rejimi
-            </div>
-
-            {/* Lock badge */}
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6">
-              <Lock className="w-7 h-7 text-primary" />
-            </div>
-
-            {/* Title + tagline */}
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-              {copy.title}
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto mb-8">
-              {copy.tagline}
-            </p>
-
-            {/* Perks card */}
-            <div
-              className={cn(
-                "max-w-md mx-auto rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl",
-                "p-5 sm:p-6 text-left mb-8 shadow-lg shadow-primary/5",
-              )}
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-sm font-semibold">
-                  Hisob ochib qo'lga kiritasiz
-                </span>
+            {/* Tiny preview chip */}
+            <div className="flex justify-center mb-5">
+              <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-card border border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <Eye className="w-3 h-3" />
+                Ko'rib chiqish
               </div>
-              <ul className="space-y-2.5">
-                {copy.perks.map((perk) => (
-                  <li key={perk} className="flex items-start gap-2.5 text-sm">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span className="text-foreground/90">{perk}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
-              <Link to={`/auth?mode=signup&redirect=${redirect}`}>
-                <Button
-                  size="lg"
-                  className="h-12 px-7 rounded-full text-[15px] font-semibold shadow-lg shadow-primary/20 w-full sm:w-auto"
-                >
-                  Bepul ro'yxatdan o'tish
-                  <ArrowRight className="w-4 h-4 ml-1.5" />
-                </Button>
-              </Link>
-              <Link to={`/auth?redirect=${redirect}`}>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="h-12 px-7 rounded-full text-[15px] font-semibold w-full sm:w-auto"
-                >
-                  Kirish
-                </Button>
-              </Link>
+            {/* Video on top */}
+            <div
+              className="rounded-2xl border border-border bg-card p-2 shadow-md mx-auto"
+              style={{ maxWidth: "min(100%, 640px)" }}
+            >
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                {hasVideo ? (
+                  <AdaptiveVideo
+                    hlsUrl={preview?.hls_url}
+                    mp4Url={preview?.video_url}
+                    posterUrl={preview?.poster_url}
+                    autoPlay
+                    muted
+                    controls
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground">
+                    <PlayCircle className="w-10 h-10 mb-2 opacity-50" />
+                    <p className="text-xs">{loaded ? "Demo video tez orada" : "Yuklanmoqda..."}</p>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <p className="mt-5 text-xs text-muted-foreground">
-              Yoki yon paneldan{" "}
-              <Link to="/explore" className="underline hover:text-foreground">
-                Kashf etish
-              </Link>{" "}
-              va{" "}
-              <Link to="/home" className="underline hover:text-foreground">
-                Uy
-              </Link>{" "}
-              sahifalarini erkin ko'ring.
-            </p>
+            {/* Title + description below */}
+            <div className="text-center mt-8 sm:mt-10">
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] mb-3">
+                {title}
+              </h1>
+              <p className="text-base text-muted-foreground max-w-xl mx-auto">
+                {description}
+              </p>
+
+              {/* CTAs */}
+              <div className="flex flex-wrap gap-2 justify-center mt-7">
+                <Link to={`/auth?mode=signup&redirect=${redirect}`}>
+                  <Button size="lg" className="h-11 px-6 rounded-full text-[14px] font-semibold">
+                    Ro'yxatdan o'tish
+                    <ArrowRight className="w-4 h-4 ml-1.5" />
+                  </Button>
+                </Link>
+                <Link to={`/auth?redirect=${redirect}`}>
+                  <Button size="lg" variant="outline" className="h-11 px-6 rounded-full text-[14px] font-semibold">
+                    Kirish
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
