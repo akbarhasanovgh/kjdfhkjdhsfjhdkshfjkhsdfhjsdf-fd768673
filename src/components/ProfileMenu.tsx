@@ -141,34 +141,36 @@ export function ProfileMenu() {
   const MenuPanel = (
     <div className="w-72 p-2">
       {/* Header — user identity */}
-      <Link
-        to="/profile"
-        className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-foreground/[0.04] transition-colors"
-      >
-        <Avatar className="h-10 w-10">
-          {profile?.avatar_url ? (
-            <AvatarImage
-              src={profile.avatar_url}
-              alt={profileName}
-              className="object-cover"
-              style={{ objectPosition: avatarPosition }}
-            />
-          ) : null}
-          <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
-            {profileInitial}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <div className="text-[14px] font-semibold tracking-tight truncate">
-            {profileName}
+      <div className="flex">
+        <Link
+          to="/profile"
+          className="inline-flex items-center gap-3 p-2.5 rounded-xl hover:bg-foreground/[0.04] transition-colors max-w-full"
+        >
+          <Avatar className="h-10 w-10">
+            {profile?.avatar_url ? (
+              <AvatarImage
+                src={profile.avatar_url}
+                alt={profileName}
+                className="object-cover"
+                style={{ objectPosition: avatarPosition }}
+              />
+            ) : null}
+            <AvatarFallback className="bg-gradient-to-br from-accent to-accent/70 text-accent-foreground font-semibold">
+              {profileInitial}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <div className="text-[14px] font-semibold tracking-tight truncate">
+              {profileName}
+            </div>
+            <div className="text-[12px] text-muted-foreground truncate">
+              {user.email}
+            </div>
           </div>
-          <div className="text-[12px] text-muted-foreground truncate">
-            {user.email}
-          </div>
-        </div>
-      </Link>
+        </Link>
+      </div>
 
-      <div className="my-1.5 h-px bg-border/60" />
+      <div className="my-1.5" />
 
       {/* Menu items */}
       <div className="space-y-0.5">
@@ -206,7 +208,7 @@ export function ProfileMenu() {
         })}
       </div>
 
-      <div className="my-1.5 h-px bg-border/60" />
+      <div className="my-1.5" />
 
       <div className="flex">
       <button
