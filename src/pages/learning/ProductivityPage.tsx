@@ -214,11 +214,11 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
   };
 
   return (
-    <Shell glow="amber">
+    <Shell>
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-amber-500/20 to-rose-400/10 ring-1 ring-inset ring-amber-500/20 flex items-center justify-center">
-            <Flame className="h-5 w-5 text-amber-500" />
+          <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center">
+            <Flame className="h-5 w-5 text-foreground" strokeWidth={2} />
           </div>
           <div>
             <h2 className="text-lg font-semibold tracking-tight">
