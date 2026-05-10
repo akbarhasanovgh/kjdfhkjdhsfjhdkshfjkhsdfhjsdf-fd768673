@@ -132,7 +132,7 @@ function TodoList({ t }: { t: (key: string) => string }) {
                 onCheckedChange={(checked) =>
                   updateTodo.mutate({ id: todo.id, is_completed: !!checked })
                 }
-                className="h-5 w-5 rounded-full data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                className="h-5 w-5 rounded-full data-[state=checked]:bg-foreground data-[state=checked]:border-foreground data-[state=checked]:text-background"
               />
               <span
                 className={cn(
