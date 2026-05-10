@@ -55,6 +55,7 @@ interface PreviewRow {
   video_url: string | null;
   hls_url: string | null;
   poster_url: string | null;
+  max_width_px: number | null;
 }
 
 export function GuestPreviewGate() {
@@ -78,7 +79,7 @@ export function GuestPreviewGate() {
 
       const { data } = await (supabase as any)
         .from("page_previews")
-        .select("page_key,title,description,video_url,hls_url,poster_url")
+        .select("page_key,title,description,video_url,hls_url,poster_url,max_width_px")
         .in("page_key", keys)
         .eq("is_active", true);
 
@@ -109,7 +110,7 @@ export function GuestPreviewGate() {
             {/* Video on top */}
             <div
               className="rounded-2xl border border-border bg-card p-2 shadow-md mx-auto"
-              style={{ maxWidth: "min(100%, 640px)" }}
+              style={{ maxWidth: `min(100%, ${preview?.max_width_px ?? 640}px)` }}
             >
               <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
                 {hasVideo ? (
