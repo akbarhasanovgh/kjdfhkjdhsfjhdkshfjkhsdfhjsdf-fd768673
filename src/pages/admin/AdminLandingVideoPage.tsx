@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Upload, Trash2, Video as VideoIcon } from "lucide-react";
+import { AdaptiveVideo } from "@/components/landing/AdaptiveVideo";
 
 const MAX_BYTES = 1024 * 1024 * 1024; // 1 GB
 
