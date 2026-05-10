@@ -185,7 +185,7 @@ export function ProfileMenu() {
             </>
           );
           const className =
-            "flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.05] transition-colors w-full text-left";
+            "group flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-foreground/[0.04] transition-colors w-full text-left";
 
           if (item.to) {
             return (
