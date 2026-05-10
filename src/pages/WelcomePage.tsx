@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, PlayCircle } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
+import { AdaptiveVideo } from "@/components/landing/AdaptiveVideo";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useSEO } from "@/hooks/useSEO";
