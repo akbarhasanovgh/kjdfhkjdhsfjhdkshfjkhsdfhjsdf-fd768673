@@ -39,30 +39,10 @@ interface UserProfile {
 
 type Tier = "free" | "premium" | "elite";
 
-function truncateMessages(messages: any[], maxMessages: number = 4): any[] {
+function truncateMessages(messages: any[], maxMessages: number = 8): any[] {
   if (messages.length <= maxMessages) return messages;
   return messages.slice(-maxMessages);
 }
-
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-// Tone variants — rotate every call so prompts feel fresh
-const TONE_VARIANTS = [
-  "Do'stona, motivatsion va ilhomlantiruvchi ohangda yoz.",
-  "Aniq, professional va strategik maslahatchi sifatida yoz.",
-  "Tajribali katta opa/aka kabi iliq va amaliy ohangda yoz.",
-  "Qisqa, lo'nda va harakatga undovchi tarzda yoz.",
-  "Akademik mentor uslubida — chuqur, lekin tushunarli yoz.",
-];
-
-const STRUCTURE_VARIANTS = [
-  "Raqamli ro'yxat (1. 2. 3.) bilan tuzilmali javob ber.",
-  "Bosqichlar (Bosqich 1, Bosqich 2, ...) bilan tuzilmali javob ber.",
-  "Qisqa paragraflar va tire (-) ro'yxatlari bilan javob ber.",
-  "Asosiy g'oyani avval ber, keyin amaliy qadamlarni sanab o't.",
-];
 
 function buildTierBlock(tier: Tier, universityName?: string): string {
   const uniLine = universityName
@@ -71,36 +51,36 @@ function buildTierBlock(tier: Tier, universityName?: string): string {
 
   if (tier === "free") {
     return `${uniLine}
-SIZ FREE FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: JUDA QISQA — atigi 2-3 ta to'liq jumla (taxminan 40-70 so'z). Ortiqcha gap yo'q.
-- TUZILMA: Faqat tekis paragraf. Ro'yxat, raqamlar, bo'limlar ISHLATMA.
-- CHUQURLIK: Yuzaki — faqat eng asosiy yo'nalishni ko'rsat. Aniq sanalar, aniq nomlar, batafsil reja BERMA.
-- HECH QANDAY savol berma.
-- TUGATISH: Javob oxirida ALBATTA yangi qatorda quyidagicha yoz (aynan shu matn):
+TARIF: FREE.
+- UZUNLIK: 2-3 jumla, 40-70 so'z. Yuzaki yo'nalish.
+- Faqat tekis paragraf. Ro'yxat yo'q.
+- Aniq sanalar/nomlar bermagin — faqat umumiy yo'nalish.
+- Hech qanday savol bermagin.
+- Javob oxirida YANGI QATORDA aynan shu matnni qo'sh:
   "Bu — qisqa, yuzaki javob. To'liq, batafsil oy-oylik reja uchun Scholar ga o'ting. Eng chuqur, ekspert darajasidagi javoblar uchun Ivy ni tanlang. /pricing"`;
   }
 
   if (tier === "premium") {
     return `${uniLine}
-SIZ PREMIUM FOYDALANUVCHI BILAN ISHLAYAPSIZ.
-- JAVOB UZUNLIGI: O'rtacha-uzun, batafsil javob — taxminan 350-500 so'z. Jumlani o'rtada uzma.
-- TUZILMA: 5-7 ta aniq bosqich/bo'lim, har birida 2-4 jumla. Raqamli ro'yxat ishlat.
-- CHUQURLIK: CHUQUR — aniq vaqt jadvali (oy-oy), aniq resurslar, aniq imtihon ballari, aniq deadline'lar va aniq nomlar.
-- SHAXSIYLIK: Foydalanuvchi profiliga to'liq moslashtir (mamlakat, sinf, ball, qiziqishlar).
-- TUGATISH: Oxirida 1-2 ta aniq, foydali keyingi qadam savoli ber.
-- ESLATMA: Javob oxirida YANGI QATORDA bir marta yumshoq tarzda quyidagicha eslatib o't (aynan shu matn):
+TARIF: PREMIUM.
+- UZUNLIK: 200-350 so'z. Aniq, zich, foydali. SUVLI matn YO'Q.
+- TUZILMA: 4-6 ta raqamli bosqich, har biri 1-3 jumla.
+- HAR BIR BOSQICH ANIQ: aniq sanalar, aniq imtihon ballari, aniq resurs/dastur nomlari, aniq deadline'lar.
+- Foydalanuvchi profiliga moslashtir.
+- Oxirida 1 ta aniq keyingi qadam savoli.
+- Javob oxirida YANGI QATORDA bir marta:
   "Yanada chuqurroq, ekspert darajasidagi 'insider' tahlil uchun Ivy tarifini ko'rib chiqing."`;
   }
 
-  // elite — DEEPEST and LONGEST
+  // elite
   return `${uniLine}
-SIZ ELITE FOYDALANUVCHI BILAN ISHLAYAPSIZ — eng yuqori tarif.
-- JAVOB UZUNLIGI: ENG UZUN VA ENG CHUQUR javob — taxminan 600-900 so'z. To'liq, batafsil va keng qamrovli bo'lsin.
-- TUZILMA: 7-10 ta bo'lim/bosqich. Har biri batafsil yoritilgan, ichida sub-qadamlar bilan.
-- CHUQURLIK: ENG CHUQUR DARAJA — strategik, noyob, "insider" maslahatlar. Aniq ball oraliqlari, aniq professorlar/dasturlar nomi, aniq grant nomlari, deadline'lar, qabul komissiyasining ichki mezonlari, kam ma'lum bo'lgan imkoniyatlar, kuchli/zaif tomonlarni tahlili va ularni qanday yaxshilash bo'yicha aniq tavsiyalar.
-- SHAXSIYLIK: Foydalanuvchi profiliga maksimal darajada moslashtir.
-- TUGATISH: 2-3 ta aniq, strategik keyingi qadam savollari ber.
-- TAQIQ: HECH QACHON obuna, "upgrade", Scholar yoki Ivy haqida eslatma. Foydalanuvchi allaqachon eng yuqori tarifda — uni hech narsaga taklif qilma.`;
+TARIF: ELITE — eng yuqori daraja.
+- UZUNLIK: 400-600 so'z. CHUQUR, ammo HAR JUMLA QIYMAT BERSIN. Suvli matn, takror va umumiy gaplar TAQIQ.
+- TUZILMA: 6-8 ta bo'lim. Har birida aniq sub-qadamlar.
+- INSIDER MA'LUMOT: aniq professorlar/dasturlar, kam ma'lum grantlar, qabul komissiyasining ichki mezonlari, foydalanuvchining kuchli/zaif tomonlari va aniq yaxshilash usullari.
+- Foydalanuvchi profiliga maksimal moslash.
+- Oxirida 2 ta aniq strategik savol.
+- TAQIQ: obuna/upgrade/Scholar/Ivy haqida HECH QACHON eslatma.`;
 }
 
 serve(async (req) => {
