@@ -326,15 +326,17 @@ export default function AdminPagePreviewsPage() {
 
           {(form.hls_url || form.video_url) && (
             <div className="pt-2">
-              <p className="text-xs text-muted-foreground mb-2">Oldindan ko'rish</p>
-              <AdaptiveVideo
-                hlsUrl={form.hls_url || null}
-                mp4Url={form.video_url || null}
-                posterUrl={form.poster_url || null}
-                autoPlay={false}
-                muted={false}
-                className="w-full rounded-lg bg-black aspect-video"
-              />
+              <p className="text-xs text-muted-foreground mb-2">Oldindan ko'rish ({form.max_width_px}px)</p>
+              <div className="mx-auto" style={{ maxWidth: `${form.max_width_px}px` }}>
+                <AdaptiveVideo
+                  hlsUrl={form.hls_url || null}
+                  mp4Url={form.video_url || null}
+                  posterUrl={form.poster_url || null}
+                  autoPlay={false}
+                  muted={false}
+                  className="w-full rounded-lg bg-black aspect-video"
+                />
+              </div>
             </div>
           )}
         </Card>
