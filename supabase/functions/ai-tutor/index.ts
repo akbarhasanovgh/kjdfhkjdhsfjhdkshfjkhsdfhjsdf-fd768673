@@ -144,12 +144,42 @@ BOARD SCAN (when user sends an image):
     const model = selectModel(hasImage, lastUserText);
 
     // Build API messages with multimodal format
-    const apiMessages = messages.slice(-4).map((m: any) => {
+    const apiMessages = messages.slice(-8).map((m: any) => {
       if (m.image_data) {
         const base64 = m.image_data.replace(/^data:image\/\w+;base64,/, '');
         const mimeMatch = m.image_data.match(/^data:(image\/\w+);base64,/);
         const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
         return {
+          role: m.role,
+          content: [
+            {
+              type: "image_url",
+              image_url: { url: `data:${mimeType};base64,${base64}` },
+            },
+            {
+              type: "text",
+              text: m.content || "Identify and solve everything on this board. Transcribe all handwriting accurately.",
+            },
+          ],
+        };
+      }
+      return { role: m.role, content: m.content };
+    });
+
+    const maxTokens = hasImage ? 4096 : 1500;
+
+    const response = await callAIGateway({
+      model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...apiMessages,
+      ],
+      stream: true,
+      max_completion_tokens: maxTokens,
+      temperature: 0.5,
+      frequency_penalty: 0.6,
+      presence_penalty: 0.3,
+    });
           role: m.role,
           content: [
             {
