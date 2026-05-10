@@ -299,7 +299,17 @@ function OnlineMode() {
       )
       .subscribe();
     channelRef.current = ch;
-    return () => { ch.unsubscribe(); };
+
+    const onPolled = (e: Event) => {
+      const detail = (e as CustomEvent).detail as ChessGameRow | undefined;
+      if (detail && detail.id === gameRow.id) setGameRow(detail);
+    };
+    window.addEventListener("chess:row-refresh", onPolled);
+
+    return () => {
+      ch.unsubscribe();
+      window.removeEventListener("chess:row-refresh", onPolled);
+    };
   }, [gameRow?.id]);
 
   const generateCode = () => {
