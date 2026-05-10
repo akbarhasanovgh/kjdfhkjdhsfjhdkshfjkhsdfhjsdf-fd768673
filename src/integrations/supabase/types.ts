@@ -2108,6 +2108,45 @@ export type Database = {
           },
         ]
       }
+      page_previews: {
+        Row: {
+          created_at: string
+          description: string | null
+          hls_url: string | null
+          id: string
+          is_active: boolean
+          page_key: string
+          poster_url: string | null
+          title: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          hls_url?: string | null
+          id?: string
+          is_active?: boolean
+          page_key: string
+          poster_url?: string | null
+          title: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          hls_url?: string | null
+          id?: string
+          is_active?: boolean
+          page_key?: string
+          poster_url?: string | null
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       platform_texts: {
         Row: {
           created_at: string
