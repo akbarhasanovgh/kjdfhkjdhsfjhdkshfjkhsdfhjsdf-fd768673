@@ -17,6 +17,7 @@ interface LandingVideoRow {
   hls_url: string | null;
   poster_url: string | null;
   is_active: boolean;
+  max_width_px: number | null;
   updated_at: string;
 }
 
@@ -27,6 +28,7 @@ export default function AdminLandingVideoPage() {
   const [progress, setProgress] = useState(0);
   const [posterUrl, setPosterUrl] = useState("");
   const [hlsUrl, setHlsUrl] = useState("");
+  const [maxWidth, setMaxWidth] = useState<number>(992);
 
   const load = async () => {
     setLoading(true);
@@ -39,6 +41,7 @@ export default function AdminLandingVideoPage() {
     setCurrent(data as LandingVideoRow | null);
     setPosterUrl((data as any)?.poster_url ?? "");
     setHlsUrl((data as any)?.hls_url ?? "");
+    setMaxWidth((data as any)?.max_width_px ?? 992);
     setLoading(false);
   };
 
