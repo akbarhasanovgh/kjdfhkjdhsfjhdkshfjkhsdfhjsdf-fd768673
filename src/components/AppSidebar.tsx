@@ -68,8 +68,6 @@ const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
 };
 
 export function AppSidebar() {
-  const { t } = useTranslation();
-  const pt = usePT("nav");
   const { state } = useSidebar();
   const location = useLocation();
   const { user } = useAuth();
@@ -79,24 +77,21 @@ export function AppSidebar() {
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
 
-  /* Group definitions — matches OnePrep's PRACTICE / PROGRESS / COLLEGE pattern */
+  // Hardcoded Uzbek titles — avoids flash from i18n/platform-text loading.
   const mainItems: NavItem[] = [
-    { title: "Uy", url: "/home", icon: Home, tone: "amber" as ToneKey },
-    { title: pt("explore", "Kashf etish"),     url: "/explore",   icon: Compass,        tone: "cyan" },
-    { title: pt("advisor", t("nav.aiCoach")),  url: "/advisor",   icon: Bot,            tone: "purple" },
+    { title: "Uy",          url: "/home",     icon: Home,    tone: "amber" },
+    { title: "Kashf etish", url: "/explore",  icon: Compass, tone: "cyan" },
+    { title: "AI Ustoz",    url: "/advisor",  icon: Bot,     tone: "purple" },
   ];
 
   const learningItems: NavItem[] = [
-    { title: pt("courses", "Kurslar"),         url: "/learning/courses",     icon: Play,         tone: "rose" },
-    { title: pt("tests", t("nav.tests")),      url: "/learning/mock-tests",  icon: Target,       tone: "green" },
-    
-    { title: "Lug'at",                         url: "/learning/vocabulary",  icon: BookMarked,   tone: "pink" },
-    { title: "Hikoyalar",                      url: "/learning/stories",     icon: Sparkles,     tone: "purple" },
-    { title: "Scroll",                         url: "/learning/scroll",      icon: Flame,        tone: "orange" as ToneKey },
-    { title: "Kitoblar",                       url: "/learning/books",       icon: BookOpen,     tone: "amber" },
-    { title: "O'yinlar",                       url: "/games",                icon: Gamepad2,     tone: "purple" },
-    // Doska is desktop-only — phones don't get a useful experience from the
-    // whiteboard, so we hide it from the mobile sidebar to reduce noise.
+    { title: "Kurslar",   url: "/learning/courses",     icon: Play,       tone: "rose" },
+    { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     tone: "green" },
+    { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, tone: "pink" },
+    { title: "Hikoyalar", url: "/learning/stories",     icon: Sparkles,   tone: "purple" },
+    { title: "Scroll",    url: "/learning/scroll",      icon: Flame,      tone: "orange" },
+    { title: "Kitoblar",  url: "/learning/books",       icon: BookOpen,   tone: "amber" },
+    { title: "O'yinlar",  url: "/games",                icon: Gamepad2,   tone: "purple" },
     ...(!isMobile
       ? [{ title: "Doska", url: "/learning/board", icon: Presentation, tone: "indigo" as ToneKey }]
       : []),
