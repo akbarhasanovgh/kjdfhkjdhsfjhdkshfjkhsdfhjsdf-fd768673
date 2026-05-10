@@ -208,7 +208,7 @@ export function ProfileMenu() {
         })}
       </div>
 
-      <div className="my-1.5 h-px bg-border/60" />
+      <div className="my-1.5" />
 
       <div className="flex">
       <button
