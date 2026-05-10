@@ -13,6 +13,7 @@ const MAX_BYTES = 1024 * 1024 * 1024; // 1 GB
 interface LandingVideoRow {
   id: string;
   video_url: string;
+  hls_url: string | null;
   poster_url: string | null;
   is_active: boolean;
   updated_at: string;
