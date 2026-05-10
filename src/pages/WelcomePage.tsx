@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, PlayCircle } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
+import { AdaptiveVideo } from "@/components/landing/AdaptiveVideo";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { useSEO } from "@/hooks/useSEO";
@@ -16,6 +17,7 @@ export default function WelcomePage() {
   const { user } = useAuth();
   const { profile } = useProfile();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [hlsUrl, setHlsUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
 
   useSEO({
@@ -30,19 +32,21 @@ export default function WelcomePage() {
     (async () => {
       const { data } = await supabase
         .from("landing_video")
-        .select("video_url, poster_url")
+        .select("video_url, hls_url, poster_url")
         .eq("is_active", true)
         .order("updated_at", { ascending: false })
         .limit(1)
         .maybeSingle();
       if (cancelled || !data) return;
       const url = (data as any).video_url as string;
+      const hls = ((data as any).hls_url as string | null) ?? null;
       const poster = ((data as any).poster_url as string | null) ?? null;
       setVideoUrl(url);
+      setHlsUrl(hls);
       setPosterUrl(poster);
-      // Preload video + poster for fastest first-paint
+      // Preload poster + first source for fastest first-paint
       if (typeof document !== "undefined") {
-        const addPreload = (href: string, as: "video" | "image", type?: string) => {
+        const addPreload = (href: string, as: "video" | "image" | "fetch", type?: string) => {
           if (!href) return;
           if (document.querySelector(`link[rel="preload"][href="${href}"]`)) return;
           const link = document.createElement("link");
@@ -53,8 +57,13 @@ export default function WelcomePage() {
           link.crossOrigin = "anonymous";
           document.head.appendChild(link);
         };
-        addPreload(url, "video", "video/mp4");
         if (poster) addPreload(poster, "image");
+        if (hls) {
+          // Warm the manifest fetch
+          addPreload(hls, "fetch", "application/vnd.apple.mpegurl");
+        } else if (url) {
+          addPreload(url, "video", "video/mp4");
+        }
       }
     })();
     return () => {
@@ -86,15 +95,11 @@ export default function WelcomePage() {
           >
             <div className="rounded-2xl border border-border bg-card p-2 shadow-md overflow-hidden">
               <div className="overflow-hidden rounded-xl bg-black aspect-video">
-                {videoUrl ? (
-                  <video
-                    src={videoUrl}
-                    poster={posterUrl || undefined}
-                    controls
-                    playsInline
-                    preload="auto"
-                    autoPlay
-                    muted
+                {videoUrl || hlsUrl ? (
+                  <AdaptiveVideo
+                    hlsUrl={hlsUrl}
+                    mp4Url={videoUrl}
+                    posterUrl={posterUrl}
                     className="w-full h-full object-cover"
                   />
                 ) : (

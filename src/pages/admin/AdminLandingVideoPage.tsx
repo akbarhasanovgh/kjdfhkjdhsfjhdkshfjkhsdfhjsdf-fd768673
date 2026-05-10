@@ -7,12 +7,14 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Upload, Trash2, Video as VideoIcon } from "lucide-react";
+import { AdaptiveVideo } from "@/components/landing/AdaptiveVideo";
 
 const MAX_BYTES = 1024 * 1024 * 1024; // 1 GB
 
 interface LandingVideoRow {
   id: string;
   video_url: string;
+  hls_url: string | null;
   poster_url: string | null;
   is_active: boolean;
   updated_at: string;
@@ -24,6 +26,7 @@ export default function AdminLandingVideoPage() {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [posterUrl, setPosterUrl] = useState("");
+  const [hlsUrl, setHlsUrl] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -35,6 +38,7 @@ export default function AdminLandingVideoPage() {
       .maybeSingle();
     setCurrent(data as LandingVideoRow | null);
     setPosterUrl((data as any)?.poster_url ?? "");
+    setHlsUrl((data as any)?.hls_url ?? "");
     setLoading(false);
   };
 
@@ -74,6 +78,7 @@ export default function AdminLandingVideoPage() {
       const { error: insErr } = await supabase.from("landing_video").insert({
         video_url: pub.publicUrl,
         poster_url: posterUrl || null,
+        hls_url: hlsUrl.trim() || null,
         is_active: true,
       });
       if (insErr) throw insErr;
@@ -100,6 +105,21 @@ export default function AdminLandingVideoPage() {
     if (!current) return;
     await supabase.from("landing_video").update({ poster_url: posterUrl || null }).eq("id", current.id);
     toast.success("Poster saqlandi");
+    load();
+  };
+
+  const handleSaveHls = async () => {
+    if (!current) return;
+    const trimmed = hlsUrl.trim();
+    if (trimmed && !/\.m3u8(\?|$)/i.test(trimmed)) {
+      toast.error("HLS URL .m3u8 bilan tugashi kerak");
+      return;
+    }
+    await supabase
+      .from("landing_video")
+      .update({ hls_url: trimmed || null })
+      .eq("id", current.id);
+    toast.success("HLS manzili saqlandi");
     load();
   };
 
@@ -154,6 +174,25 @@ export default function AdminLandingVideoPage() {
               </div>
             )}
           </div>
+
+          <div className="pt-4 border-t border-border">
+            <Label htmlFor="hls">HLS playlist URL (.m3u8) — adaptiv strim</Label>
+            <p className="text-xs text-muted-foreground mt-1">
+              Tezroq va sifatsiz yuqotmasdan strim qilish uchun MP4 ni Cloudflare Stream, Mux yoki bunny.net Stream'ga
+              yuklang va olingan <code>.m3u8</code> manzilini shu yerga qo'ying. MP4 zaxira sifatida qoladi.
+            </p>
+            <div className="flex gap-2 mt-2">
+              <Input
+                id="hls"
+                placeholder="https://.../playlist.m3u8"
+                value={hlsUrl}
+                onChange={(e) => setHlsUrl(e.target.value)}
+              />
+              {current && (
+                <Button variant="outline" onClick={handleSaveHls}>Saqlash</Button>
+              )}
+            </div>
+          </div>
         </Card>
 
         <Card className="p-6">
@@ -162,13 +201,17 @@ export default function AdminLandingVideoPage() {
             <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
           ) : current ? (
             <div className="space-y-3">
-              <video
-                src={current.video_url}
-                poster={current.poster_url || undefined}
-                controls
+              <AdaptiveVideo
+                hlsUrl={current.hls_url}
+                mp4Url={current.video_url}
+                posterUrl={current.poster_url}
+                autoPlay={false}
+                muted={false}
                 className="w-full rounded-lg bg-black aspect-video"
-                preload="metadata"
               />
+              {current.hls_url && (
+                <p className="text-xs text-primary truncate">HLS: {current.hls_url}</p>
+              )}
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground truncate">{current.video_url}</p>
                 <Button variant="destructive" size="sm" onClick={handleRemove}>

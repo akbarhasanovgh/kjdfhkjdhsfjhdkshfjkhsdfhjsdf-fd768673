@@ -1,0 +1,1 @@
+ALTER TABLE public.landing_video ADD COLUMN IF NOT EXISTS hls_url text;
