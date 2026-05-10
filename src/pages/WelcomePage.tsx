@@ -41,10 +41,10 @@ export default function WelcomePage() {
         .limit(1)
         .maybeSingle();
       if (cancelled || !data) return;
-      const url = (data as any).video_url as string;
-      const hls = ((data as any).hls_url as string | null) ?? null;
-      const poster = ((data as any).poster_url as string | null) ?? null;
-      const mw = ((data as any).max_width_px as number | null) ?? 992;
+      const url = data.video_url;
+      const hls = data.hls_url ?? null;
+      const poster = data.poster_url ?? null;
+      const mw = data.max_width_px ?? 992;
       setVideoUrl(url);
       setHlsUrl(hls);
       setPosterUrl(poster);
