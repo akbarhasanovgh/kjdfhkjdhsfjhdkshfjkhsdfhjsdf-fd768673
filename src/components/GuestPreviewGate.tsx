@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { AdaptiveVideo } from "@/components/landing/AdaptiveVideo";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, PlayCircle, Eye } from "lucide-react";
+import { ArrowRight, PlayCircle } from "lucide-react";
 
 // Fallback labels per route segment when admin hasn't uploaded a preview yet.
 const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
