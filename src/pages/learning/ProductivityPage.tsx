@@ -290,12 +290,12 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                 return (
                   <div
                     key={habit.id}
-                    className="grid grid-cols-[1fr,repeat(7,44px),36px] gap-2 items-center rounded-2xl bg-muted/40 ring-1 ring-inset ring-border/50 px-3 py-2.5 hover:ring-amber-500/30 transition-all group"
+                    className="grid grid-cols-[1fr,repeat(7,44px),36px] gap-2 items-center rounded-2xl bg-card border border-border px-3 py-2.5 hover:border-foreground/20 transition-colors group"
                   >
                     <div className="min-w-0 flex items-center gap-2">
                       <span className="text-sm font-medium truncate">{habit.name}</span>
                       {streak > 0 && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20 shrink-0">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-foreground border border-border shrink-0">
                           🔥 {streak}
                         </span>
                       )}
