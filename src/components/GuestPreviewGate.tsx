@@ -110,7 +110,7 @@ export function GuestPreviewGate() {
             {/* Video on top */}
             <div
               className="rounded-2xl border border-border bg-card p-2 shadow-md mx-auto"
-              style={{ maxWidth: `min(100%, ${preview?.max_width_px ?? 640}px)` }}
+              style={{ maxWidth: `min(100%, ${preview?.max_width_px ?? 992}px)` }}
             >
               <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
                 {hasVideo ? (

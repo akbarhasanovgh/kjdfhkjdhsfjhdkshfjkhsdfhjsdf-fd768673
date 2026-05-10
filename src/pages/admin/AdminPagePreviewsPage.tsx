@@ -47,7 +47,7 @@ const empty = {
   hls_url: "",
   poster_url: "",
   is_active: true,
-  max_width_px: 640,
+  max_width_px: 992,
 };
 
 export default function AdminPagePreviewsPage() {
@@ -86,7 +86,7 @@ export default function AdminPagePreviewsPage() {
       hls_url: row.hls_url ?? "",
       poster_url: row.poster_url ?? "",
       is_active: row.is_active,
-      max_width_px: row.max_width_px ?? 640,
+      max_width_px: row.max_width_px ?? 992,
     });
   };
 
@@ -150,7 +150,7 @@ export default function AdminPagePreviewsPage() {
         hls_url: form.hls_url.trim() || null,
         poster_url: form.poster_url.trim() || null,
         is_active: form.is_active,
-        max_width_px: Math.max(320, Math.min(1600, Number(form.max_width_px) || 640)),
+        max_width_px: Math.max(320, Math.min(1600, Number(form.max_width_px) || 992)),
       };
       if (editing) {
         const { error } = await (supabase as any)
