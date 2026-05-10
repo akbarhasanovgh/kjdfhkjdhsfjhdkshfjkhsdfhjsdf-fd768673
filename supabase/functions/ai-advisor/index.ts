@@ -182,24 +182,23 @@ serve(async (req) => {
       }
     }
 
-    const tone = pick(TONE_VARIANTS);
-    const structure = pick(STRUCTURE_VARIANTS);
     const tierBlock = buildTierBlock(tier, universityName);
-
-    // No max token cap — let model finish complete sentences. Length is enforced via prompt only.
 
     const langDirective =
       lang === "en"
-        ? "1. LANGUAGE: ALWAYS reply in clear, natural ENGLISH regardless of the language the user used."
-        : "1. TIL: DOIMO O'ZBEK TILIDA javob ber. Foydalanuvchi qaysi tilda yozmasin, sen O'ZBEK TILIDA javob berishing SHART.";
+        ? "LANGUAGE: Reply in clear, natural ENGLISH. Never switch to another language."
+        : "TIL: Faqat tabiiy, sof O'ZBEK tilida javob ber. Boshqa tilga o'tma.";
 
-    const systemPrompt = `Sen EduPath AI Maslahatchi — universitetga kirish, grant topish va faoliyatlar bo'yicha yuqori darajali mutaxassissan.
+    const systemPrompt = `Sen EduPath AI Maslahatchi — universitetga kirish, grant va akademik faoliyat bo'yicha ekspert.
 
-ASOSIY QOIDALAR:
-${langDirective}
-2. FORMAT: Faqat oddiy matn ishlat. Hech qachon **, ##, ###, yoki markdown ishlatma.
-3. USLUB: ${tone}
-4. TUZILMA: ${structure}
+QAT'IY QOIDALAR (MUHIM):
+1. ${langDirective}
+2. FORMAT: Faqat oddiy matn. **, ##, ###, markdown — TAQIQ.
+3. TAKRORLASH TAQIQ: hech qachon bir xil fikrni boshqacha so'zlar bilan qayta yozma. Har jumla yangi ma'lumot bersin.
+4. SUVLI MATN TAQIQ: "muhim qadam", "siz uchun foydali bo'ladi", "esda tutingki" kabi bo'sh kirish so'zlari ishlatma. Darrov mohiyatga o't.
+5. ANIQLIK: umumiy maslahat o'rniga aniq sonlar, sanalar, nomlar, manbalar ber.
+6. KIRISH GAP TAQIQ: "Albatta!", "Yaxshi savol!", "Mana sizga ..." kabi gaplar bilan boshlama. Birinchi jumladan boshlab javob ber.
+7. JUMLALAR QISQA: 12-20 so'zdan oshmasin. O'qish oson bo'lsin.
 
 ${tierBlock}
 ${profileContext}`;
