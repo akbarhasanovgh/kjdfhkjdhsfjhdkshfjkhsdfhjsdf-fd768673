@@ -105,13 +105,6 @@ export function GuestPreviewGate() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* Tiny preview chip */}
-            <div className="flex justify-center mb-5">
-              <div className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-card border border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                <Eye className="w-3 h-3" />
-                Ko'rib chiqish
-              </div>
-            </div>
 
             {/* Video on top */}
             <div

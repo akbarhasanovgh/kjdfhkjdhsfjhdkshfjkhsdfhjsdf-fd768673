@@ -899,14 +899,8 @@ export default function HomePage() {
     description: "Maqsadimdagi universitetlar, mahsuldorlik va o'rganish progressini bir joyda boshqaring.",
     keywords: "uy, dashboard, productivity, goal university, edupath",
   });
-  const { user, loading: authLoading } = useAuth();
-
-  if (!authLoading && !user) {
-    // Show the per-page demo preview to unauthorized visitors on /home too.
-    const { GuestPreviewGate } = require("@/components/GuestPreviewGate");
-    return <GuestPreviewGate />;
-  }
-
+  const { user } = useAuth();
+  
   const { profile, updateProfile } = useProfile();
   const { data: allUniversities = [] } = useUniversities();
   const navigate = useNavigate();
