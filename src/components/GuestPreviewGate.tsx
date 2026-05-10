@@ -99,7 +99,7 @@ export function GuestPreviewGate() {
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100dvh-3.5rem)] bg-background">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="max-w-[62rem] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
