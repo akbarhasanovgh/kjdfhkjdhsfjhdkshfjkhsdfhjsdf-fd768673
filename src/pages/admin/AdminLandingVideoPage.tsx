@@ -83,7 +83,8 @@ export default function AdminLandingVideoPage() {
         poster_url: posterUrl || null,
         hls_url: hlsUrl.trim() || null,
         is_active: true,
-      });
+        max_width_px: Math.max(320, Math.min(1600, Number(maxWidth) || 992)),
+      } as any);
       if (insErr) throw insErr;
       setProgress(100);
       toast.success("Video yuklandi");
@@ -123,6 +124,17 @@ export default function AdminLandingVideoPage() {
       .update({ hls_url: trimmed || null })
       .eq("id", current.id);
     toast.success("HLS manzili saqlandi");
+    load();
+  };
+
+  const handleSaveMaxWidth = async () => {
+    if (!current) return;
+    const w = Math.max(320, Math.min(1600, Number(maxWidth) || 992));
+    await supabase
+      .from("landing_video")
+      .update({ max_width_px: w } as any)
+      .eq("id", current.id);
+    toast.success("Video kengligi saqlandi");
     load();
   };
 
