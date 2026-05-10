@@ -2,7 +2,7 @@
 // Video-first layout: demo video on top, heading + CTAs below.
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, PlayCircle } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -14,7 +14,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function WelcomePage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { profile } = useProfile();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [hlsUrl, setHlsUrl] = useState<string | null>(null);
@@ -29,6 +29,8 @@ export default function WelcomePage() {
   });
 
   useEffect(() => {
+    if (loading || user) return;
+
     let cancelled = false;
     (async () => {
       const { data } = await supabase
@@ -39,10 +41,10 @@ export default function WelcomePage() {
         .limit(1)
         .maybeSingle();
       if (cancelled || !data) return;
-      const url = (data as any).video_url as string;
-      const hls = ((data as any).hls_url as string | null) ?? null;
-      const poster = ((data as any).poster_url as string | null) ?? null;
-      const mw = ((data as any).max_width_px as number | null) ?? 992;
+      const url = data.video_url;
+      const hls = data.hls_url ?? null;
+      const poster = data.poster_url ?? null;
+      const mw = data.max_width_px ?? 992;
       setVideoUrl(url);
       setHlsUrl(hls);
       setPosterUrl(poster);
@@ -72,12 +74,15 @@ export default function WelcomePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loading, user]);
 
   const greetingName = profile?.full_name?.split(" ")[0];
   const heading = user
     ? `Xush kelibsiz${greetingName ? `, ${greetingName}` : ""}`
     : "Xush kelibsiz";
+
+  if (loading) return null;
+  if (user) return <Navigate to="/home" replace />;
 
   return (
     <SidebarLayout>
