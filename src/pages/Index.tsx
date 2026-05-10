@@ -35,6 +35,9 @@ export default function Index() {
     };
   }, []);
 
+  if (loading) return null;
+  if (user) return <Navigate to="/home" replace />;
+
   return (
     <Layout>
       <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden bg-background px-4 sm:px-6 pt-24 pb-20">
