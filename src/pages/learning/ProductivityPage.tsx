@@ -363,14 +363,11 @@ export default function ProductivityPage() {
     return (
       <SidebarLayout>
         <div className="relative min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4">
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[400px] w-[600px] rounded-full bg-gradient-to-br from-primary/20 to-transparent blur-3xl" />
-          </div>
-          <div className="relative max-w-md w-full text-center rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_20px_70px_-20px_hsl(var(--foreground)/0.18)] p-8">
-            <div className="h-14 w-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary/20 to-sky-500/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
-              <Timer className="h-6 w-6 text-primary" />
+          <div className="relative max-w-md w-full text-center rounded-2xl bg-card border border-border shadow-xs p-8">
+            <div className="h-12 w-12 mx-auto mb-4 rounded-xl bg-secondary flex items-center justify-center">
+              <Timer className="h-5 w-5 text-foreground" strokeWidth={2} />
             </div>
-            <h2 className="text-xl font-semibold tracking-tight mb-2">
+            <h2 className="text-xl font-semibold tracking-[-0.04em] mb-2">
               {t("productivity.signInRequired")}
             </h2>
             <p className="text-sm text-muted-foreground mb-5">
@@ -387,35 +384,18 @@ export default function ProductivityPage() {
 
   return (
     <SidebarLayout>
-      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-        {/* Ambient background glows */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[680px] rounded-full bg-gradient-to-br from-primary/20 via-sky-500/10 to-transparent blur-3xl" />
-          <div className="absolute top-60 -right-32 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-amber-500/15 to-transparent blur-3xl" />
-          <div className="absolute top-[480px] -left-24 h-[280px] w-[280px] rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-3xl" />
-        </div>
-
-        {/* Subtle dot grid */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: "radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-
-        <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6 pt-10 sm:pt-14 pb-16">
+      <div className="relative min-h-[calc(100vh-3.5rem)]">
+        <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6 pt-12 sm:pt-16 pb-16">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8 text-center"
+            className="mb-8"
           >
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] mb-1">
               {t("productivity.title")}
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {t("productivity.subtitle")}
             </p>
           </motion.div>
