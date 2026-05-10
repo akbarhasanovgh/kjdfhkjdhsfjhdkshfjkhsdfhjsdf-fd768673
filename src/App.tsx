@@ -94,6 +94,7 @@ const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
 const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastsPage"));
 const AdminCinemaPage = lazy(() => import("./pages/admin/AdminCinemaPage"));
 const AdminOriginalsPage = lazy(() => import("./pages/admin/AdminOriginalsPage"));
+const AdminLandingVideoPage = lazy(() => import("./pages/admin/AdminLandingVideoPage"));
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
