@@ -1614,6 +1614,33 @@ export type Database = {
           },
         ]
       }
+      landing_video: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          poster_url: string | null
+          updated_at: string
+          video_url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          poster_url?: string | null
+          updated_at?: string
+          video_url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          poster_url?: string | null
+          updated_at?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
       learning_courses: {
         Row: {
           category: string

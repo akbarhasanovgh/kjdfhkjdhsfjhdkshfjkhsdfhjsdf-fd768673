@@ -94,6 +94,7 @@ const AdminBooksPage = lazy(() => import("./pages/admin/AdminBooksPage"));
 const AdminPodcastsPage = lazy(() => import("./pages/admin/AdminPodcastsPage"));
 const AdminCinemaPage = lazy(() => import("./pages/admin/AdminCinemaPage"));
 const AdminOriginalsPage = lazy(() => import("./pages/admin/AdminOriginalsPage"));
+const AdminLandingVideoPage = lazy(() => import("./pages/admin/AdminLandingVideoPage"));
 // Legal pages
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
@@ -300,6 +301,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/admin/podcasts" element={<AdminRoute><SuspenseWrapper><AdminPodcastsPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/cinema" element={<AdminRoute><SuspenseWrapper><AdminCinemaPage /></SuspenseWrapper></AdminRoute>} />
       <Route path="/admin/originals" element={<AdminRoute><SuspenseWrapper><AdminOriginalsPage /></SuspenseWrapper></AdminRoute>} />
+      <Route path="/admin/landing-video" element={<AdminRoute><SuspenseWrapper><AdminLandingVideoPage /></SuspenseWrapper></AdminRoute>} />
 
       <Route path="/__test/selection-lookup" element={<SuspenseWrapper><SelectionLookupHarness /></SuspenseWrapper>} />
       <Route path="*" element={<NotFound />} />
