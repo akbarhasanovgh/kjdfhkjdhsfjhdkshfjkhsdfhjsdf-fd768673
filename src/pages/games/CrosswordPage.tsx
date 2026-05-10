@@ -586,27 +586,27 @@ function EmptyState() {
 function CrosswordGrid({ result, showAnswers }: { result: CrosswordResult; showAnswers: boolean }) {
   const { rows, cols, grid, placed } = result;
   return (
-    <div className="overflow-auto rounded-2xl bg-muted/20 p-4 border border-border/40">
+    <div className="overflow-auto rounded-2xl bg-secondary/40 border border-border/50 p-4 sm:p-6">
       <div
         className="grid mx-auto"
         style={{
           gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-          width: `min(100%, ${cols * 38}px)`,
+          width: `min(100%, ${cols * 40}px)`,
           aspectRatio: `${cols} / ${rows}`,
         }}
       >
         {grid.flatMap((row, r) =>
           row.map((cell, c) => {
             if (cell === null) {
-              return <div key={`${r}-${c}`} className="bg-foreground/85 aspect-square" />;
+              return <div key={`${r}-${c}`} className="bg-foreground/90 aspect-square rounded-[2px]" />;
             }
             const num = getCellNumber(placed, r, c);
             return (
               <div
                 key={`${r}-${c}`}
                 className={cn(
-                  "relative aspect-square bg-background border border-border/60 flex items-center justify-center font-bold text-foreground",
-                  showAnswers ? "bg-amber-50 dark:bg-amber-950/30" : ""
+                  "relative aspect-square bg-background border border-border flex items-center justify-center font-semibold text-foreground rounded-[2px] transition-colors",
+                  showAnswers && "bg-primary/5 border-primary/30"
                 )}
                 style={{ fontSize: `clamp(8px, ${Math.max(8, 22 - cols)}px, 22px)` }}
               >
@@ -627,25 +627,39 @@ function CrosswordGrid({ result, showAnswers }: { result: CrosswordResult; showA
 
 function ClueList({
   title,
+  icon: Icon,
   items,
   showAnswers,
 }: {
   title: string;
+  icon?: React.ComponentType<{ className?: string }>;
   items: PlacedWord[];
   showAnswers: boolean;
 }) {
   return (
-    <div className="rounded-2xl bg-muted/20 p-4 border border-border/40">
-      <h3 className="font-semibold text-primary mb-3">{title}</h3>
-      <ol className="space-y-2 text-sm">
+    <div className="rounded-2xl bg-secondary/40 border border-border/50 p-4">
+      <div className="flex items-center gap-2 mb-3">
+        {Icon && (
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
+            <Icon className="h-3.5 w-3.5 text-primary" />
+          </span>
+        )}
+        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-foreground">{title}</h3>
+        <span className="ml-auto text-[11px] text-muted-foreground">{items.length} ta</span>
+      </div>
+      <ol className="space-y-1.5 text-[13.5px]">
         {items.map((item) => (
-          <li key={`${item.number}-${item.dir}`} className="flex gap-2">
-            <span className="font-bold text-primary shrink-0 min-w-[1.5rem]">{item.number}.</span>
+          <li key={`${item.number}-${item.dir}`} className="flex gap-2 leading-snug">
+            <span className="font-semibold text-primary shrink-0 min-w-[1.5rem] tabular-nums">
+              {item.number}.
+            </span>
             <span className="text-foreground/90">
               {item.clue}
-              <span className="text-muted-foreground ml-1.5">({item.word.length} harf)</span>
+              <span className="text-muted-foreground ml-1.5 text-[11.5px]">
+                ({item.word.length} harf)
+              </span>
               {showAnswers && (
-                <span className="ml-2 font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="ml-2 font-mono font-semibold text-primary">
                   → {item.word}
                 </span>
               )}
