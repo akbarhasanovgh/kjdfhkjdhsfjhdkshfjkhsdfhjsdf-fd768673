@@ -176,13 +176,8 @@ export function ProfileMenu() {
           const Icon = item.icon;
           const content = (
             <>
-              <div
-                className={cn(
-                  "h-8 w-8 rounded-lg flex items-center justify-center shrink-0",
-                  item.iconBg
-                )}
-              >
-                <Icon className={cn("h-4 w-4", item.tone)} strokeWidth={2.2} />
+              <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-secondary group-hover:bg-secondary/80 transition-colors">
+                <Icon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={2} />
               </div>
               <span className="text-[13.5px] font-medium tracking-tight">
                 {item.label}
