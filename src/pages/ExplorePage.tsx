@@ -39,9 +39,7 @@ export default function ExplorePage() {
         <SeasonalBackdrop />
         {/* Hero header — soft, layered, Apple-style */}
         <div className="relative">
-          {/* Soft ambient glows only — no opaque wash, so the seasonal backdrop bleeds through */}
-          <div className="absolute -top-32 -right-20 w-[500px] h-[500px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
-          <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+          {/* No ambient gradients — keep the surface clean */}
 
           <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
             <motion.div
