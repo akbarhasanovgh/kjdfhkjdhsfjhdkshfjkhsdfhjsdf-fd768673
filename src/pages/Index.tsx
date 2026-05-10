@@ -10,11 +10,9 @@ import { ArrowRight, PlayCircle } from "lucide-react";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Index() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
-
-  if (user) return <Navigate to="/home" replace />;
 
   useEffect(() => {
     let cancelled = false;
