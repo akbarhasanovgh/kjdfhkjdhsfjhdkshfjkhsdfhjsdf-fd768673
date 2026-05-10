@@ -399,8 +399,8 @@ export default function CoursesPage() {
       <div className="relative min-h-screen overflow-hidden">
         {/* Hero */}
         <div className="relative">
-          <div className="absolute -top-40 -right-32 w-[600px] h-[600px] rounded-full bg-accent/10 blur-[140px] pointer-events-none" />
-          <div className="absolute -top-20 -left-32 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
+          {/* No ambient gradients */}
+
 
           <div className="container-app relative max-w-7xl pt-[clamp(2rem,4vw,3.5rem)] pb-[clamp(1.5rem,3vw,2rem)]">
             <motion.div
