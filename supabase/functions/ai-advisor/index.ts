@@ -203,15 +203,21 @@ QAT'IY QOIDALAR (MUHIM):
 ${tierBlock}
 ${profileContext}`;
 
-    const truncatedMessages = truncateMessages(messages, 4);
+    const truncatedMessages = truncateMessages(messages, 8);
+
+    // Tier-based model: free uses fast/cheap, premium/elite use stronger model for quality.
+    const model = tier === "free" ? "google/gemini-2.5-flash" : "google/gemini-2.5-pro";
 
     const response = await callAIGateway({
-      model: "google/gemini-2.5-flash-lite",
+      model,
       messages: [
         { role: "system", content: systemPrompt },
         ...truncatedMessages,
       ],
       stream: true,
+      temperature: 0.6,
+      frequency_penalty: 0.7,
+      presence_penalty: 0.4,
     });
 
     if (!response.ok) {
