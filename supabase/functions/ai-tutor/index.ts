@@ -180,34 +180,6 @@ BOARD SCAN (when user sends an image):
       frequency_penalty: 0.6,
       presence_penalty: 0.3,
     });
-          role: m.role,
-          content: [
-            {
-              type: "image_url",
-              image_url: { url: `data:${mimeType};base64,${base64}` },
-            },
-            {
-              type: "text",
-              text: m.content || "Identify and solve everything on this board. Transcribe all handwriting accurately.",
-            },
-          ],
-        };
-      }
-      return { role: m.role, content: m.content };
-    });
-
-    // Generous max_tokens for complete responses
-    const maxTokens = hasImage ? 4096 : 2048;
-
-    const response = await callAIGateway({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...apiMessages,
-      ],
-      stream: true,
-      max_completion_tokens: maxTokens,
-    });
 
     if (!response.ok) {
       const status = response.status;
