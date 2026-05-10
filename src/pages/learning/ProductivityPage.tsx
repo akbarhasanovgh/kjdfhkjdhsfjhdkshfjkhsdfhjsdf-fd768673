@@ -165,8 +165,8 @@ function TodoList({ t }: { t: (key: string) => string }) {
         </AnimatePresence>
 
         {(!todos || todos.length === 0) && (
-          <div className="text-center py-10 rounded-2xl bg-muted/30 ring-1 ring-inset ring-border/40">
-            <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-muted ring-1 ring-inset ring-border/50 flex items-center justify-center">
+          <div className="text-center py-10 rounded-2xl bg-card border border-border">
+            <div className="h-12 w-12 mx-auto mb-3 rounded-xl bg-secondary flex items-center justify-center">
               <ListTodo className="h-5 w-5 text-muted-foreground" />
             </div>
             <p className="text-sm font-medium text-foreground/80">{t("productivity.noTasks")}</p>
