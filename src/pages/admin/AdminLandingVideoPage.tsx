@@ -173,6 +173,25 @@ export default function AdminLandingVideoPage() {
               </div>
             )}
           </div>
+
+          <div className="pt-4 border-t border-border">
+            <Label htmlFor="hls">HLS playlist URL (.m3u8) — adaptiv strim</Label>
+            <p className="text-xs text-muted-foreground mt-1">
+              Tezroq va sifatsiz yuqotmasdan strim qilish uchun MP4 ni Cloudflare Stream, Mux yoki bunny.net Stream'ga
+              yuklang va olingan <code>.m3u8</code> manzilini shu yerga qo'ying. MP4 zaxira sifatida qoladi.
+            </p>
+            <div className="flex gap-2 mt-2">
+              <Input
+                id="hls"
+                placeholder="https://.../playlist.m3u8"
+                value={hlsUrl}
+                onChange={(e) => setHlsUrl(e.target.value)}
+              />
+              {current && (
+                <Button variant="outline" onClick={handleSaveHls}>Saqlash</Button>
+              )}
+            </div>
+          </div>
         </Card>
 
         <Card className="p-6">
