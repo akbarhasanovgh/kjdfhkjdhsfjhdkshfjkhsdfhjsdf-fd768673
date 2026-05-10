@@ -100,7 +100,7 @@ export function GuestPreviewGate() {
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100dvh-3.5rem)] bg-background">
-        <div className="max-w-[62rem] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="max-w-[62rem] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -109,10 +109,10 @@ export function GuestPreviewGate() {
 
             {/* Video on top */}
             <div
-              className="rounded-2xl border border-border bg-card p-2 shadow-md mx-auto"
+              className="rounded-xl sm:rounded-2xl border border-border bg-card p-1.5 sm:p-2 shadow-md mx-auto"
               style={{ maxWidth: `min(100%, ${preview?.max_width_px ?? 992}px)` }}
             >
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+              <div className="relative w-full aspect-video rounded-lg sm:rounded-xl overflow-hidden bg-black">
                 {hasVideo ? (
                   <AdaptiveVideo
                     hlsUrl={preview?.hls_url}
@@ -133,24 +133,24 @@ export function GuestPreviewGate() {
             </div>
 
             {/* Title + description below */}
-            <div className="text-center mt-8 sm:mt-10">
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] mb-3">
+            <div className="text-center mt-6 sm:mt-10">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.04em] mb-2 sm:mb-3 px-2">
                 {title}
               </h1>
-              <p className="text-base text-muted-foreground max-w-xl mx-auto">
+              <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto px-2">
                 {description}
               </p>
 
               {/* CTAs */}
-              <div className="flex flex-wrap gap-2 justify-center mt-7">
-                <Link to={`/auth?mode=signup&redirect=${redirect}`}>
-                  <Button size="lg" className="h-11 px-6 rounded-full text-[14px] font-semibold">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3 justify-center items-stretch sm:items-center mt-6 sm:mt-7 px-2">
+                <Link to={`/auth?mode=signup&redirect=${redirect}`} className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto h-11 px-6 rounded-full text-[14px] font-semibold">
                     Ro'yxatdan o'tish
                     <ArrowRight className="w-4 h-4 ml-1.5" />
                   </Button>
                 </Link>
-                <Link to={`/auth?redirect=${redirect}`}>
-                  <Button size="lg" variant="outline" className="h-11 px-6 rounded-full text-[14px] font-semibold">
+                <Link to={`/auth?redirect=${redirect}`} className="w-full sm:w-auto">
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto h-11 px-6 rounded-full text-[14px] font-semibold">
                     Kirish
                   </Button>
                 </Link>
