@@ -208,6 +208,28 @@ export default function AdminLandingVideoPage() {
               )}
             </div>
           </div>
+
+          <div className="pt-4 border-t border-border">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="lvw">Video maksimal kengligi (mehmonlar uchun)</Label>
+              <span className="text-xs text-muted-foreground tabular-nums">{maxWidth}px</span>
+            </div>
+            <input
+              id="lvw"
+              type="range"
+              min={320}
+              max={1600}
+              step={20}
+              value={maxWidth}
+              onChange={(e) => setMaxWidth(Number(e.target.value))}
+              className="w-full mt-2 accent-primary"
+            />
+            {current && (
+              <Button variant="outline" size="sm" className="mt-2" onClick={handleSaveMaxWidth}>
+                Kenglikni saqlash
+              </Button>
+            )}
+          </div>
         </Card>
 
         <Card className="p-6">
@@ -216,14 +238,16 @@ export default function AdminLandingVideoPage() {
             <p className="text-sm text-muted-foreground">Yuklanmoqda...</p>
           ) : current ? (
             <div className="space-y-3">
-              <AdaptiveVideo
-                hlsUrl={current.hls_url}
-                mp4Url={current.video_url}
-                posterUrl={current.poster_url}
-                autoPlay={false}
-                muted={false}
-                className="w-full rounded-lg bg-black aspect-video"
-              />
+              <div className="mx-auto" style={{ maxWidth: `${current.max_width_px ?? 992}px` }}>
+                <AdaptiveVideo
+                  hlsUrl={current.hls_url}
+                  mp4Url={current.video_url}
+                  posterUrl={current.poster_url}
+                  autoPlay={false}
+                  muted={false}
+                  className="w-full rounded-lg bg-black aspect-video"
+                />
+              </div>
               {current.hls_url && (
                 <p className="text-xs text-primary truncate">HLS: {current.hls_url}</p>
               )}
