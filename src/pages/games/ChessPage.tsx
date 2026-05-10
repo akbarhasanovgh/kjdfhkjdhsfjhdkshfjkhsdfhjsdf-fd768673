@@ -987,8 +987,15 @@ function OnlineGameView({
 
             {row.status === "active" && myColor && (
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button onClick={handleResign} disabled={busy} variant="outline" size="sm" className="rounded-full">
-                  <Flag className="h-3.5 w-3.5 mr-1.5" />Taslim
+                <Button
+                  onClick={handleResign}
+                  disabled={busy}
+                  variant={confirmResign ? "destructive" : "outline"}
+                  size="sm"
+                  className="rounded-full"
+                >
+                  <Flag className="h-3.5 w-3.5 mr-1.5" />
+                  {confirmResign ? "Tasdiqlang" : "Taslim"}
                 </Button>
                 {!iOfferedDraw && !peerOfferedDraw && (
                   <Button onClick={handleOfferDraw} disabled={busy} variant="outline" size="sm" className="rounded-full">
