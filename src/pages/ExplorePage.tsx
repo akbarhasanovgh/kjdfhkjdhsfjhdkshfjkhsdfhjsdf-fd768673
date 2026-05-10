@@ -67,7 +67,7 @@ export default function ExplorePage() {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
-                        "relative inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full text-[13px] font-medium tracking-tight transition-colors duration-200 shrink-0",
+                        "relative inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-full text-[12px] sm:text-[13px] font-medium tracking-tight transition-colors duration-200 shrink-0",
                         isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -78,7 +78,7 @@ export default function ExplorePage() {
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
                         />
                       )}
-                      <tab.icon className="relative h-4 w-4" strokeWidth={2.2} />
+                      <tab.icon className="relative h-4 w-4 hidden sm:inline-block" strokeWidth={2.2} />
                       <span className="relative whitespace-nowrap leading-none">{tab.label}</span>
                     </button>
                   );
