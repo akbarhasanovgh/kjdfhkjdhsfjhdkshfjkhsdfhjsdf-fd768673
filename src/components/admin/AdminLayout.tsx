@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 const adminNavItems = [
   { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
+  { title: "Landing Video", url: "/admin/landing-video", icon: Video },
   { title: "Users", url: "/admin/users", icon: Users },
   { title: "Subscriptions", url: "/admin/subscriptions", icon: CreditCard },
   { title: "Promocodes", url: "/admin/promocodes", icon: CreditCard },
