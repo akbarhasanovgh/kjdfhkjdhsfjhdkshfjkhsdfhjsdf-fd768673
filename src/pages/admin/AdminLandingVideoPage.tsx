@@ -77,6 +77,7 @@ export default function AdminLandingVideoPage() {
       const { error: insErr } = await supabase.from("landing_video").insert({
         video_url: pub.publicUrl,
         poster_url: posterUrl || null,
+        hls_url: hlsUrl.trim() || null,
         is_active: true,
       });
       if (insErr) throw insErr;
