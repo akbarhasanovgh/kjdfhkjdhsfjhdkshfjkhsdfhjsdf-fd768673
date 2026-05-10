@@ -308,12 +308,12 @@ function HabitTracker({ t }: { t: (key: string) => string }) {
                           key={day.toISOString()}
                           onClick={() => toggleLog.mutate({ habitId: habit.id, date: day })}
                           className={cn(
-                            "mx-auto h-8 w-8 rounded-xl flex items-center justify-center transition-all ring-1 ring-inset",
+                            "mx-auto h-8 w-8 rounded-xl flex items-center justify-center transition-all border",
                             completed
-                              ? "bg-gradient-to-br from-amber-500 to-rose-500 text-white ring-transparent shadow-[0_4px_14px_-4px_hsl(40_90%_55%/0.5)]"
+                              ? "bg-foreground text-background border-foreground"
                               : today
-                                ? "bg-card ring-amber-500/30 hover:ring-amber-500/60 text-muted-foreground"
-                                : "bg-card/40 ring-border/40 hover:ring-border text-muted-foreground/50"
+                                ? "bg-card border-foreground/30 hover:border-foreground/60 text-muted-foreground"
+                                : "bg-card border-border hover:border-foreground/20 text-muted-foreground/50"
                           )}
                           aria-label={`${habit.name} – ${format(day, "MMM d")}`}
                         >
