@@ -19,6 +19,7 @@ export default function WelcomePage() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [hlsUrl, setHlsUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
+  const [maxWidth, setMaxWidth] = useState<number>(992);
 
   useSEO({
     title: "EduPath — Universitetga tayyorgarlik platformasi",
@@ -32,7 +33,7 @@ export default function WelcomePage() {
     (async () => {
       const { data } = await supabase
         .from("landing_video")
-        .select("video_url, hls_url, poster_url")
+        .select("video_url, hls_url, poster_url, max_width_px")
         .eq("is_active", true)
         .order("updated_at", { ascending: false })
         .limit(1)
@@ -41,9 +42,11 @@ export default function WelcomePage() {
       const url = (data as any).video_url as string;
       const hls = ((data as any).hls_url as string | null) ?? null;
       const poster = ((data as any).poster_url as string | null) ?? null;
+      const mw = ((data as any).max_width_px as number | null) ?? 992;
       setVideoUrl(url);
       setHlsUrl(hls);
       setPosterUrl(poster);
+      setMaxWidth(mw);
       // Preload poster + first source for fastest first-paint
       if (typeof document !== "undefined") {
         const addPreload = (href: string, as: "video" | "image" | "fetch", type?: string) => {
@@ -91,7 +94,7 @@ export default function WelcomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto"
-            style={{ maxWidth: "min(100%, 640px)" }}
+            style={{ maxWidth: `min(100%, ${maxWidth}px)` }}
           >
             <div className="rounded-2xl border border-border bg-card p-2 shadow-md overflow-hidden">
               <div className="overflow-hidden rounded-xl bg-black aspect-video">
