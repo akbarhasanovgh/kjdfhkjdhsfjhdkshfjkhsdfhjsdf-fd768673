@@ -34,8 +34,6 @@ interface MenuItem {
   onClick?: () => void;
   icon: typeof Settings;
   label: string;
-  tone: string;
-  iconBg: string;
 }
 
 export function ProfileMenu() {
@@ -74,35 +72,12 @@ export function ProfileMenu() {
   const profileInitial = profileName.charAt(0).toUpperCase();
 
   const items: MenuItem[] = [
-    {
-      to: "/settings",
-      icon: Settings,
-      label: "Sozlamalar",
-      tone: "text-sky-600 dark:text-sky-400",
-      iconBg: "bg-sky-500/10",
-    },
-    {
-      onClick: () => setFeedbackOpen(true),
-      icon: MessageSquare,
-      label: "Fikr bildirish",
-      tone: "text-violet-600 dark:text-violet-400",
-      iconBg: "bg-violet-500/10",
-    },
-    {
-      to: "/portfolio",
-      icon: FileText,
-      label: "Portfolio",
-      tone: "text-emerald-600 dark:text-emerald-400",
-      iconBg: "bg-emerald-500/10",
-    },
-    {
-      to: "/pricing",
-      icon: Crown,
-      label: "Obuna",
-      tone: "text-amber-600 dark:text-amber-400",
-      iconBg: "bg-amber-500/10",
-    },
+    { to: "/settings", icon: Settings, label: "Sozlamalar" },
+    { onClick: () => setFeedbackOpen(true), icon: MessageSquare, label: "Fikr bildirish" },
+    { to: "/portfolio", icon: FileText, label: "Portfolio" },
+    { to: "/pricing", icon: Crown, label: "Obuna" },
   ];
+
 
   const submitFeedback = async () => {
     if (feedback.trim().length < 3) {
