@@ -4,7 +4,13 @@ import { useSEO } from "@/hooks/useSEO";
 import { useProfile } from "@/hooks/useProfile";
 import { useAIAdvisor } from "@/hooks/useAIAdvisor";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useAiConversations, type AiConversation } from "@/hooks/useAiConversations";
+import {
+  useAiConversations,
+  deleteAiConversation,
+  deleteOlderAiConversations,
+  type AiConversation,
+} from "@/hooks/useAiConversations";
+import { useQueryClient } from "@tanstack/react-query";
 
 
 import { useState, useRef, useEffect } from "react";
