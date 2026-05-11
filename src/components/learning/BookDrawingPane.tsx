@@ -167,7 +167,10 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
         {onClose && (
           <button
             onClick={onClose}
-            className="h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            className={cn(
+              "h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors",
+              mode !== "notebook" && "ml-auto"
+            )}
             aria-label="Yopish"
             title="Yopish"
           >
