@@ -439,10 +439,12 @@ export async function exportNotebookHtmlToPdf({
       lineTokens.forEach((t) => {
         if (!t.word) return;
         pdf.setFont("helvetica", styleToFontStyle(t.style));
+        const tcolor = t.style.color || opts.color || [20, 20, 20];
+        pdf.setTextColor(tcolor[0], tcolor[1], tcolor[2]);
         pdf.text(t.word, cx, y);
         const w = pdf.getTextWidth(t.word);
         if (t.style.underline) {
-          pdf.setDrawColor(20);
+          pdf.setDrawColor(tcolor[0], tcolor[1], tcolor[2]);
           pdf.setLineWidth(0.5);
           pdf.line(cx, y + 1.5, cx + w, y + 1.5);
         }
