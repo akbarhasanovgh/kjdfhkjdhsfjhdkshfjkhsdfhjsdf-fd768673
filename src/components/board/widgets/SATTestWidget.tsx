@@ -1,3 +1,4 @@
+import { sanitizeSvg } from "@/lib/sanitizeHtml";
 import { useState, useCallback } from "react";
 import { useBoardStore } from "@/stores/boardStore";
 import { Button } from "@/components/ui/button";
@@ -184,7 +185,7 @@ function MiniQuestionRunner({
             </div>
           )}
           {current?.svg_content && (
-            <div className="cb-diagram" dangerouslySetInnerHTML={{ __html: current.svg_content }} />
+            <div className="cb-diagram" dangerouslySetInnerHTML={{ __html: sanitizeSvg(current.svg_content) }} />
           )}
           <p className="text-sm font-bold"><MathBlock text={current?.question_text || ""} /></p>
           <div className="space-y-1.5">

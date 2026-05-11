@@ -12,6 +12,15 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Require shared secret to prevent unauthenticated data destruction
+    const expected = Deno.env.get("CLEANUP_SECRET") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const provided = req.headers.get("x-cleanup-secret") ?? "";
+    if (!provided || provided !== expected) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);

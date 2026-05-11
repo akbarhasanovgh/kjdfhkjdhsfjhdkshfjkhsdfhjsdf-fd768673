@@ -1,3 +1,4 @@
+import { sanitizeSvg } from "@/lib/sanitizeHtml";
 // SAT Battle — 1v1 head-to-head SAT race.
 // ─────────────────────────────────────────────────────────────────────────────
 // Mirrors the Chess room flow: host creates a room (English/Math + optional
@@ -1074,7 +1075,7 @@ function ActiveMatch({
               {current.svg_content && (
                 <div
                   className="mb-4 [&_svg]:max-w-full [&_svg]:h-auto"
-                  dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeSvg(current.svg_content) }}
                 />
               )}
               <div className="text-base sm:text-lg font-medium tracking-tight mb-5">

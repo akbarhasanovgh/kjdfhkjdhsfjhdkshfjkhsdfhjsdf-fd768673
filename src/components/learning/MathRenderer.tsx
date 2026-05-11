@@ -399,7 +399,10 @@ function renderKatex(math: string, displayMode: boolean): string {
     return katex.renderToString(cleaned, {
       displayMode,
       throwOnError: false,
-      trust: true,
+      trust: (context: { command: string; url?: string }) =>
+        context.command === "\\href" &&
+        typeof context.url === "string" &&
+        (context.url.startsWith("https://") || context.url.startsWith("http://")),
       strict: "ignore",
       macros: { "\\degree": "^{\\circ}" },
     });
