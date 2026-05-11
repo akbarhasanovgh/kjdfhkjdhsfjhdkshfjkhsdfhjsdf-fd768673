@@ -89,13 +89,12 @@ export function useCloudStudySync({
 
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(async () => {
-      const payload: Record<string, unknown> = {
+      const payload: any = {
         user_id: userId,
         item_id: key,
         [column]: value,
       };
-      const { error } = await supabase
-        .from(table)
+      const { error } = await (supabase.from(table) as any)
         .upsert(payload, { onConflict: "user_id,item_id" });
       if (!error) lastWrittenRef.current = serialized;
     }, debounceMs);
