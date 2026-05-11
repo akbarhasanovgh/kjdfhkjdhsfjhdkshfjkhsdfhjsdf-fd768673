@@ -310,11 +310,6 @@ export default function CoursesPage() {
                         {activeVideo.duration}
                       </p>
                     )}
-                    {activeVideo.description && (
-                      <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
-                        {activeVideo.description}
-                      </p>
-                    )}
                   </motion.div>
                 )}
               </div>

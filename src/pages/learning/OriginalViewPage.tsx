@@ -443,11 +443,6 @@ export default function OriginalViewPage() {
                     </button>
                   </div>
                 </div>
-                {activeVideo.description && (
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {activeVideo.description}
-                  </p>
-                )}
               </div>
             )}
           </div>
