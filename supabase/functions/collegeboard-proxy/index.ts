@@ -200,7 +200,7 @@ serve(async (req) => {
     if (action === "cache-write") {
       if (!admin) throw new Error("Cache unavailable: missing service role");
 
-      // Require an authenticated user (admin role) to prevent cache poisoning
+      // Require an authenticated ADMIN user to prevent cache poisoning.
       const authHeader = req.headers.get("Authorization");
       if (!authHeader?.startsWith("Bearer ")) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -208,11 +208,20 @@ serve(async (req) => {
         });
       }
       const token = authHeader.replace("Bearer ", "");
-      const anonClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!);
+      const anonClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
       const { data: claimsData, error: claimsErr } = await anonClient.auth.getClaims(token);
       if (claimsErr || !claimsData?.claims?.sub) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      // Enforce admin role — comment promised it, implementation didn't. Fixed.
+      const { data: isAdmin, error: roleErr } = await anonClient.rpc("is_admin");
+      if (roleErr || !isAdmin) {
+        return new Response(JSON.stringify({ error: "Forbidden: admin only" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
