@@ -46,19 +46,10 @@ serve(async (req: Request) => {
     }
 
     if (action === "check-email") {
-      if (!email) {
-        return new Response(JSON.stringify({ error: "Email required" }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const { data, error } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .eq("email", email)
-        .maybeSingle();
-
-      const exists = !error && !!data;
-      return new Response(JSON.stringify({ exists }), {
+      // Hardened: do NOT leak whether an account exists to unauthenticated callers.
+      // This prevents account enumeration. The sign-in flow itself surfaces
+      // a generic "invalid credentials" error when the email is unknown.
+      return new Response(JSON.stringify({ exists: false }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
