@@ -122,48 +122,111 @@ export default function OriginalViewPage() {
     return map;
   }, [videos]);
 
-  // Restore last active video — fall back to first
+  // ── Hydrate "last active video" from cloud (user_kv), fall back to localStorage ──
   useEffect(() => {
     if (activeVideoId || !original?.id || !units || !videos?.length) return;
-    let restored: string | null = null;
-    try {
-      const last = localStorage.getItem(`original-last-video:${original.id}`);
-      if (last && videos.some((v) => v.id === last)) restored = last;
-    } catch {}
 
-    const targetId = restored ?? (() => {
+    const pickFirst = () => {
       for (const u of units) {
         const list = videosByCourse.get(u.course_id);
         if (list?.length) return list[0].id;
       }
       return null;
+    };
+
+    let cancelled = false;
+    (async () => {
+      let restored: string | null = null;
+      // localStorage first (instant)
+      try {
+        const last = localStorage.getItem(`original-last-video:${original.id}`);
+        if (last && videos.some((v) => v.id === last)) restored = last;
+      } catch {}
+
+      // Cloud override (more authoritative — user might have used another device)
+      if (userId) {
+        const { data } = await supabase
+          .from("user_kv")
+          .select("value")
+          .eq("user_id", userId)
+          .eq("key", `original-last-video:${original.id}`)
+          .maybeSingle();
+        const cloudId = (data?.value as { video_id?: string } | null)?.video_id ?? null;
+        if (cloudId && videos.some((v) => v.id === cloudId)) restored = cloudId;
+        cloudHydratedRef.current.lastVideo = true;
+      } else {
+        cloudHydratedRef.current.lastVideo = true;
+      }
+
+      if (cancelled) return;
+      const targetId = restored ?? pickFirst();
+      if (targetId) {
+        setActiveVideoId(targetId);
+        const target = videos.find((v) => v.id === targetId);
+        const u = units.find((x) => x.course_id === target?.course_id);
+        if (u) setOpenUnits(new Set([u.id]));
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
+  }, [original?.id, units, videos, videosByCourse, activeVideoId, userId]);
 
-    if (targetId) {
-      setActiveVideoId(targetId);
-      const target = videos.find((v) => v.id === targetId);
-      const u = units.find((x) => x.course_id === target?.course_id);
-      if (u) setOpenUnits(new Set([u.id]));
-    }
-  }, [original?.id, units, videos, videosByCourse, activeVideoId]);
-
-  // Persist last active video
+  // Persist last active video — local immediately, cloud debounced
   useEffect(() => {
     if (!original?.id || !activeVideoId) return;
     try {
       localStorage.setItem(`original-last-video:${original.id}`, activeVideoId);
     } catch {}
-  }, [activeVideoId, original?.id]);
+    if (!userId || !cloudHydratedRef.current.lastVideo) return;
+    const handle = setTimeout(() => {
+      supabase.from("user_kv").upsert(
+        {
+          user_id: userId,
+          key: `original-last-video:${original.id}`,
+          value: { video_id: activeVideoId } as any,
+        },
+        { onConflict: "user_id,key" }
+      ).then(() => {});
+    }, 1500);
+    return () => clearTimeout(handle);
+  }, [activeVideoId, original?.id, userId]);
 
-  // Completed persistence
+  // ── Hydrate completed set: cloud (learning_progress) merged with localStorage ──
   useEffect(() => {
     if (!original?.id) return;
+    // localStorage first (instant offline)
     try {
       const raw = localStorage.getItem(`original-completed:${original.id}`);
       if (raw) setCompleted(new Set(JSON.parse(raw)));
     } catch {}
-  }, [original?.id]);
 
+    if (!userId || !videos?.length) {
+      cloudHydratedRef.current.completed = !!videos;
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from("learning_progress")
+        .select("video_id, is_completed")
+        .eq("user_id", userId)
+        .in("video_id", videos.map((v) => v.id));
+      if (cancelled) return;
+      if (data) {
+        const cloudCompleted = new Set(
+          data.filter((r) => r.is_completed).map((r) => r.video_id as string)
+        );
+        setCompleted(cloudCompleted);
+      }
+      cloudHydratedRef.current.completed = true;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [original?.id, userId, videos]);
+
+  // Persist completed → localStorage instant
   useEffect(() => {
     if (!original?.id) return;
     try {
