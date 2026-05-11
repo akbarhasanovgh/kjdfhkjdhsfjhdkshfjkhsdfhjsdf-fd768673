@@ -321,7 +321,6 @@ const App = () => (
       <TooltipProvider delayDuration={200}>
         <Suspense fallback={null}>
           <Sonner />
-          <Toaster />
           <OfflineBanner />
         </Suspense>
         <BrowserRouter>
