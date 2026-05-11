@@ -122,7 +122,7 @@ export function Header() {
           </Button>
 
           {user ? (
-            <ProfileMenu />
+            <DeferredHeaderSlot><ProfileMenu /></DeferredHeaderSlot>
           ) : (
             <Link to="/auth?mode=signup">
               <Button className="h-9 px-4 rounded-full text-xs font-semibold shadow-lg shadow-primary/20">
