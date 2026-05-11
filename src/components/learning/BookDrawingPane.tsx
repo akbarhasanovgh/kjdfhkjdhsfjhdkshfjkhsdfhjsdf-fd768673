@@ -96,6 +96,35 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
     isEmpty: (v) => typeof v === "string" && v.trim().length === 0,
   });
 
+  const handleExportPdf = useCallback(async () => {
+    if (exporting) return;
+    const title = documentTitle?.trim() || "Daftar";
+    setExporting(true);
+    try {
+      if (mode === "notebook") {
+        if (!notebookHasContent(notebook)) {
+          toast.message("Daftar bo'sh", { description: "Avval biror narsa yozing." });
+          return;
+        }
+        await exportNotebookHtmlToPdf({ html: notebook, title, subtitle: "Daftar" });
+        toast.success("PDF tayyor");
+      } else {
+        const canvas = whiteboardCanvasRef.current;
+        if (!canvas) {
+          toast.error("Doska topilmadi");
+          return;
+        }
+        await exportWhiteboardCanvasToPdf({ canvas, title, subtitle: "Doska" });
+        toast.success("PDF tayyor");
+      }
+    } catch (e) {
+      console.error("PDF export failed", e);
+      toast.error("PDFga eksport qilib bo'lmadi");
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, mode, notebook, documentTitle]);
+
   return (
     <div className={cn("flex flex-col h-full bg-background", className)}>
       <div className="border-b border-border/60 bg-card/40 backdrop-blur-xl px-3 py-2 flex items-center gap-1.5">
@@ -119,10 +148,28 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
             <PencilLine className="h-3.5 w-3.5" /> Doska
           </button>
         </div>
+
+        <button
+          onClick={handleExportPdf}
+          disabled={exporting}
+          className={cn(
+            "ml-auto h-7 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
+            "bg-foreground text-background hover:bg-foreground/90 disabled:opacity-60"
+          )}
+          title="Daftarni PDFga eksport qilish"
+        >
+          {exporting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <FileDown className="h-3.5 w-3.5" />
+          )}
+          PDF
+        </button>
+
         {onClose && (
           <button
             onClick={onClose}
-            className="ml-auto h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
             aria-label="Yopish"
             title="Yopish"
           >
@@ -132,7 +179,7 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
       </div>
 
       {mode === "whiteboard" ? (
-        <WhiteboardSurface storageKey={storageKey} />
+        <WhiteboardSurface storageKey={storageKey} externalCanvasRef={whiteboardCanvasRef} />
       ) : (
         <div className="flex-1 min-h-0 overflow-auto">
           <RichTextEditor
