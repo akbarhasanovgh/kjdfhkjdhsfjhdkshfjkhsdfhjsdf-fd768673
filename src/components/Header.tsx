@@ -71,7 +71,7 @@ export function Header() {
                   </Button>
                 </Link>
               ))}
-              <AnnouncementsBell />
+              <DeferredHeaderSlot><AnnouncementsBell /></DeferredHeaderSlot>
               <Button
                 variant="ghost"
                 size="icon"
