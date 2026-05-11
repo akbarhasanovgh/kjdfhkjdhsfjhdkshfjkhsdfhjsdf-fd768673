@@ -100,6 +100,7 @@ export default function Advisor() {
     return window.localStorage.getItem("advisor:draft") ?? "";
   });
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { canPerformAction, getLimits, isPremium, tier } = useSubscription();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
