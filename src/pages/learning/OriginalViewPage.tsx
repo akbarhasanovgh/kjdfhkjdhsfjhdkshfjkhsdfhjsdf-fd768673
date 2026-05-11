@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,6 +21,7 @@ import { useSEO } from "@/hooks/useSEO";
 
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
+import { useAuth } from "@/lib/auth";
 
 interface Original {
   id: string;
@@ -57,13 +58,15 @@ interface Video {
 export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-
+  const { user } = useAuth();
+  const userId = user?.id;
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [notesOpen, setNotesOpen] = useState(true);
+  const cloudHydratedRef = useRef<{ completed: boolean; lastVideo: boolean }>({ completed: false, lastVideo: false });
 
   const { data: original, isLoading } = useQuery({
     queryKey: ["original", slug],
