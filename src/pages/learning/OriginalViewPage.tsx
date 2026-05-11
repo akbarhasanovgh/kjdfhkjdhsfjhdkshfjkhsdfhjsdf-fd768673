@@ -10,9 +10,7 @@ import {
   Clock,
   PanelLeftClose,
   PanelLeftOpen,
-  PanelRightClose,
   PanelRightOpen,
-  PenLine,
   Play,
   PlayCircle,
   X,
@@ -21,7 +19,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useSEO } from "@/hooks/useSEO";
 
-import { useBoardStore } from "@/stores/boardStore";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 
@@ -61,7 +58,7 @@ export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
-  const { createBoard, setActiveBoard, addWidget } = useBoardStore();
+
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
   const [completed, setCompleted] = useState<Set<string>>(new Set());
@@ -217,13 +214,8 @@ export default function OriginalViewPage() {
     }
   };
 
-  const openInDoska = () => {
-    if (!original) return;
-    const boardId = createBoard(original.title);
-    setActiveBoard(boardId);
-    if (activeUnit?.course_id) addWidget("course", { courseId: activeUnit.course_id });
-    navigate(`/learning/board/${boardId}`);
-  };
+
+
 
   if (isLoading) return <LogoLoader />;
 
