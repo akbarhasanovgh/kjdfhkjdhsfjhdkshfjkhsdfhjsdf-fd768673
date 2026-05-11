@@ -1,3 +1,5 @@
+/* Font loaded via index.html <link> for non-blocking render */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
