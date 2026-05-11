@@ -405,10 +405,19 @@ function categoryColor(cat: string) {
   return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30";
 }
 
-function priorityColor(p: string) {
-  if (p === "critical") return "bg-rose-500/15 text-rose-600 dark:text-rose-400";
-  if (p === "high") return "bg-amber-500/15 text-amber-700 dark:text-amber-400";
-  return "bg-foreground/10 text-foreground/70";
+function priorityDotColor(p: string) {
+  const k = (p || "").toLowerCase();
+  if (k === "critical") return "bg-rose-500";
+  if (k === "high") return "bg-amber-500";
+  return "bg-muted-foreground/40";
+}
+function priorityLabel(p: string) {
+  const k = (p || "").toLowerCase();
+  if (k === "critical") return "Muhim";
+  if (k === "high") return "Yuqori";
+  if (k === "medium") return "O'rta";
+  if (k === "low") return "Past";
+  return p;
 }
 
 function ReportView({ report }: { report: any }) {
@@ -690,28 +699,38 @@ function ReportView({ report }: { report: any }) {
                   </div>
                   <div className="space-y-2">
                     {(m.tasks ?? []).map((t: any, j: number) => (
-                      <div key={j} className="flex items-start gap-2.5 text-sm">
-                        <Badge
-                          variant="secondary"
-                          className={cn("rounded-full text-[10px] py-0 px-2 h-5 shrink-0", priorityColor(t.priority))}
-                        >
-                          {t.priority}
-                        </Badge>
-                        <div className="flex-1">
+                      <div key={j} className="flex items-start gap-3 text-sm group/task">
+                        <span
+                          className={cn(
+                            "mt-1.5 h-1.5 w-1.5 rounded-full shrink-0",
+                            priorityDotColor(t.priority)
+                          )}
+                          aria-hidden
+                        />
+                        <div className="flex-1 min-w-0">
                           <span className="leading-relaxed">{t.title}</span>
-                          {t.estimated_hours && (
-                            <span className="text-xs text-muted-foreground ml-2">~{t.estimated_hours}h</span>
-                          )}
-                          {t.related_link && (
-                            <a
-                              href={t.related_link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="ml-2 inline-flex items-center gap-0.5 text-xs text-primary hover:underline"
-                            >
-                              havola <ExternalLink className="h-3 w-3" />
-                            </a>
-                          )}
+                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                            <span className="uppercase tracking-wider">{priorityLabel(t.priority)}</span>
+                            {t.estimated_hours && (
+                              <>
+                                <span aria-hidden>·</span>
+                                <span>~{t.estimated_hours}h</span>
+                              </>
+                            )}
+                            {t.related_link && (
+                              <>
+                                <span aria-hidden>·</span>
+                                <a
+                                  href={t.related_link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-0.5 text-primary hover:underline"
+                                >
+                                  havola <ExternalLink className="h-3 w-3" />
+                                </a>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
