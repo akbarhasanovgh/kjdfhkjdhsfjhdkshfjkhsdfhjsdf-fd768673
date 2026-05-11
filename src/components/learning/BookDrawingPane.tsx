@@ -145,22 +145,24 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
           </button>
         </div>
 
-        <button
-          onClick={handleExportPdf}
-          disabled={exporting}
-          className={cn(
-            "ml-auto h-7 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
-            "bg-foreground text-background hover:bg-foreground/90 disabled:opacity-60"
-          )}
-          title="Daftarni PDFga eksport qilish"
-        >
-          {exporting ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <FileDown className="h-3.5 w-3.5" />
-          )}
-          PDF
-        </button>
+        {mode === "notebook" && (
+          <button
+            onClick={handleExportPdf}
+            disabled={exporting}
+            className={cn(
+              "ml-auto h-7 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
+              "bg-foreground text-background hover:bg-foreground/90 disabled:opacity-60"
+            )}
+            title="Daftarni PDFga eksport qilish"
+          >
+            {exporting ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FileDown className="h-3.5 w-3.5" />
+            )}
+            PDF
+          </button>
+        )}
 
         {onClose && (
           <button
