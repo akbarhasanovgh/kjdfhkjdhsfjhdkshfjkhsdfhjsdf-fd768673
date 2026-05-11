@@ -314,8 +314,8 @@ function OriginalEditor({
             <div><Label>Sarlavha</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
             <div><Label>Slug</Label><Input value={slug} onChange={(e) => setSlug(slugify(e.target.value))} /></div>
             <div><Label>Kategoriya</Label><Input value={category} onChange={(e) => setCategory(e.target.value)} /></div>
-            <div><Label>Cover URL</Label><Input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} /></div>
           </div>
+          <ImageUpload label="Kurs muqovasi (Cover)" value={coverUrl} onChange={setCoverUrl} placeholder="16:9 nisbat tavsiya etiladi" />
           <div><Label>Tavsif</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} /></div>
           <div className="flex items-center gap-3">
             <Switch checked={isPublished} onCheckedChange={setIsPublished} />
