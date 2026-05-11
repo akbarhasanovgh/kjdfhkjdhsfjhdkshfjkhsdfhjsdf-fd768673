@@ -258,7 +258,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/games/fortune-wheel" element={<ProtectedRoute><SuspenseWrapper><FortuneWheelPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/flags" element={<ProtectedRoute><SuspenseWrapper><FlagsGuessPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/crossword" element={<ProtectedRoute><SuspenseWrapper><CrosswordPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/games/chess" element={<ProtectedRoute><SuspenseWrapper><ChessPage /></SuspenseWrapper></ProtectedRoute>} />
+      
       <Route path="/games/sat-battle" element={<ProtectedRoute><SuspenseWrapper><SATBattlePage /></SuspenseWrapper></ProtectedRoute>} />
       
       
