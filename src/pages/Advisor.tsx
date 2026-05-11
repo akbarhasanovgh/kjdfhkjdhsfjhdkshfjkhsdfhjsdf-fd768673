@@ -711,6 +711,31 @@ export default function Advisor() {
           setWikiTargets({});
           setHistoryOpen(false);
         }}
+        onDelete={async (conversationId) => {
+          try {
+            await deleteAiConversation(conversationId);
+            if (activeConversationId === conversationId) clearMessages();
+            await queryClient.invalidateQueries({ queryKey: ["ai_conversations"] });
+            toast.success("Suhbat o'chirildi");
+          } catch {
+            toast.error("O'chirishda xatolik");
+          }
+        }}
+        onDeleteOlder={async (days) => {
+          if (!user?.id) return;
+          const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+          try {
+            await deleteOlderAiConversations({ userId: user.id, cutoffISO: cutoff, feature: "advisor" });
+            const stillActive = advisorConversations.find(
+              (c) => c.id === activeConversationId && c.updated_at < cutoff,
+            );
+            if (stillActive) clearMessages();
+            await queryClient.invalidateQueries({ queryKey: ["ai_conversations"] });
+            toast.success(`${days} kundan eski suhbatlar tozalandi`);
+          } catch {
+            toast.error("Tozalashda xatolik");
+          }
+        }}
       />
     </SidebarLayout>
   );
