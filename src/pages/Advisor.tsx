@@ -750,6 +750,8 @@ function AdvisorHistorySheet({
   activeConversationId,
   onSelect,
   onNewChat,
+  onDelete,
+  onDeleteOlder,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -758,7 +760,12 @@ function AdvisorHistorySheet({
   activeConversationId: string | null;
   onSelect: (conversationId: string) => void | Promise<void>;
   onNewChat: () => void;
+  onDelete: (conversationId: string) => void | Promise<void>;
+  onDeleteOlder: (days: number) => void | Promise<void>;
 }) {
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [confirmBulk, setConfirmBulk] = useState(false);
+
   const formatDate = (value: string) => {
     try {
       return new Intl.DateTimeFormat("uz-UZ", {
@@ -771,6 +778,10 @@ function AdvisorHistorySheet({
       return "";
     }
   };
+
+  const olderThan30Days = conversations.filter(
+    (c) => new Date(c.updated_at).getTime() < Date.now() - 30 * 24 * 60 * 60 * 1000,
+  ).length;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -793,6 +804,43 @@ function AdvisorHistorySheet({
               Yangi
             </button>
           </div>
+          {olderThan30Days > 0 && (
+            <div className="mt-3">
+              {confirmBulk ? (
+                <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-secondary/40 px-3 py-2">
+                  <span className="text-[12px] text-foreground flex-1">
+                    {olderThan30Days} ta eski suhbat o'chirilsinmi?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await onDeleteOlder(30);
+                      setConfirmBulk(false);
+                    }}
+                    className="h-7 px-2.5 rounded-full bg-rose-500 text-white text-[11px] font-semibold hover:bg-rose-600 transition-colors"
+                  >
+                    Tasdiqlash
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBulk(false)}
+                    className="h-7 px-2.5 rounded-full bg-secondary text-foreground text-[11px] font-semibold hover:bg-secondary/80 transition-colors"
+                  >
+                    Bekor
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmBulk(true)}
+                  className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-border/60 text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  30 kundan eski ({olderThan30Days})
+                </button>
+              )}
+            </div>
+          )}
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
@@ -815,37 +863,83 @@ function AdvisorHistorySheet({
           ) : (
             conversations.map((conversation) => {
               const active = conversation.id === activeConversationId;
+              const pending = pendingDeleteId === conversation.id;
               return (
-                <button
+                <div
                   key={conversation.id}
-                  type="button"
-                  onClick={() => onSelect(conversation.id)}
                   className={cn(
-                    "w-full text-left rounded-2xl border p-3.5 transition-colors",
+                    "group relative w-full rounded-2xl border transition-colors",
                     active
                       ? "bg-foreground text-background border-foreground"
-                      : "bg-card text-foreground border-border/60 hover:border-foreground/35 hover:bg-secondary/40"
+                      : "bg-card text-foreground border-border/60 hover:border-foreground/35 hover:bg-secondary/40",
                   )}
                 >
-                  <div className="flex items-start gap-3">
-                    <span
+                  <button
+                    type="button"
+                    onClick={() => onSelect(conversation.id)}
+                    className="w-full text-left p-3.5 pr-12"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={cn(
+                          "mt-0.5 h-8 w-8 shrink-0 rounded-xl flex items-center justify-center",
+                          active ? "bg-background/20" : "bg-primary/10 text-primary",
+                        )}
+                      >
+                        <Bot className={cn("h-4 w-4", active ? "text-background" : "text-primary")} strokeWidth={2.3} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[14px] font-semibold tracking-tight truncate">
+                          {conversation.title || "AI Ustoz suhbati"}
+                        </span>
+                        <span className={cn("mt-1 block text-[12px]", active ? "text-background/70" : "text-muted-foreground")}>
+                          {formatDate(conversation.updated_at)}
+                        </span>
+                      </span>
+                    </div>
+                  </button>
+                  {pending ? (
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await onDelete(conversation.id);
+                          setPendingDeleteId(null);
+                        }}
+                        className="h-7 px-2 rounded-full bg-rose-500 text-white text-[11px] font-semibold hover:bg-rose-600 transition-colors"
+                        aria-label="O'chirishni tasdiqlash"
+                      >
+                        O'chir
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteId(null)}
+                        className={cn(
+                          "h-7 px-2 rounded-full text-[11px] font-semibold transition-colors",
+                          active ? "bg-background/20 text-background hover:bg-background/30" : "bg-secondary text-foreground hover:bg-secondary/80",
+                        )}
+                        aria-label="Bekor qilish"
+                      >
+                        Bekor
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPendingDeleteId(conversation.id);
+                      }}
                       className={cn(
-                        "mt-0.5 h-8 w-8 shrink-0 rounded-xl flex items-center justify-center",
-                        active ? "bg-background/20" : "bg-primary/10 text-primary"
+                        "absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity",
+                        active ? "text-background/80 hover:bg-background/15" : "text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10",
                       )}
+                      aria-label="Suhbatni o'chirish"
                     >
-                      <Bot className={cn("h-4 w-4", active ? "text-background" : "text-primary")} strokeWidth={2.3} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-semibold tracking-tight truncate">
-                        {conversation.title || "AI Ustoz suhbati"}
-                      </span>
-                      <span className={cn("mt-1 block text-[12px]", active ? "text-background/70" : "text-muted-foreground")}>
-                        {formatDate(conversation.updated_at)}
-                      </span>
-                    </span>
-                  </div>
-                </button>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
               );
             })
           )}
@@ -853,8 +947,6 @@ function AdvisorHistorySheet({
       </SheetContent>
     </Sheet>
   );
-}
-
 // ─────────── Composer (single source of truth) ───────────
 // Layout: [+ language menu] [Wikipedia toggle] [pill input] [send]
 // The Wikipedia toggle is a clear, visible mode switch — when ON, every send
