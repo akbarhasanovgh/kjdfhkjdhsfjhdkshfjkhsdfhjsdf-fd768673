@@ -10,10 +10,9 @@ import { BoardTransitionProvider } from "@/lib/boardTransition";
 import { GuestPreviewGate } from "@/components/GuestPreviewGate";
 import { useIsAdmin } from "@/hooks/useAdmin";
 
-// Defer non-critical UI shell: toasters + offline banner aren't needed for
+// Defer non-critical UI shell: toaster + offline banner aren't needed for
 // first paint. Loading them lazily shaves their JS (and their framer-motion /
 // radix dependencies) out of the initial bundle.
-const Toaster = lazy(() => import("@/components/ui/toaster").then(m => ({ default: m.Toaster })));
 const Sonner = lazy(() => import("@/components/ui/sonner").then(m => ({ default: m.Toaster })));
 const OfflineBanner = lazy(() => import("@/components/OfflineBanner").then(m => ({ default: m.OfflineBanner })));
 
