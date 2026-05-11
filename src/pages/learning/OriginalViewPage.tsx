@@ -524,7 +524,7 @@ export default function OriginalViewPage() {
 
         {/* Main video area */}
         <main className="flex-1 min-w-0 overflow-y-auto">
-          <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
             <motion.div
               key={activeVideo?.id ?? "empty"}
               initial={{ opacity: 0, scale: 0.98 }}
