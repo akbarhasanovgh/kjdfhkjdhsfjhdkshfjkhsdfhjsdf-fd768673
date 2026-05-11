@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import edupathLogo from "@/assets/edupath-logo.png";
 
-import { Trash2, Sparkles } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useLocation, Link, useNavigate } from "react-router-dom";
