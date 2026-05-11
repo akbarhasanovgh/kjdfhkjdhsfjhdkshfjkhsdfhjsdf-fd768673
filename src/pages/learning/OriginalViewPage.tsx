@@ -352,9 +352,21 @@ export default function OriginalViewPage() {
             </span>
           </div>
           <button
+            onClick={() => setNotesOpen((s) => !s)}
+            className="hidden xl:inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            aria-label="Daftarcha / Doska"
+            title="Daftarcha / Doska"
+          >
+            {notesOpen ? (
+              <PanelRightClose className="h-4 w-4" strokeWidth={2.2} />
+            ) : (
+              <PanelRightOpen className="h-4 w-4" strokeWidth={2.2} />
+            )}
+          </button>
+          <button
             onClick={openInDoska}
             className="hidden sm:inline-flex h-9 px-3 items-center gap-1.5 rounded-full bg-secondary/70 hover:bg-secondary border border-border/40 text-xs font-medium text-foreground transition-colors"
-            title="Doska'da ochish"
+            title="To'liq doskada ochish"
           >
             <PenLine className="h-3.5 w-3.5" strokeWidth={2.4} />
             Doska
