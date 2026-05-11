@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X } from "lucide-react";
+import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X, FileDown, Loader2 } from "lucide-react";
 import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RichTextEditor } from "./RichTextEditor";
 import { useCloudStudySync } from "@/hooks/useCloudStudySync";
+import { exportNotebookHtmlToPdf, exportWhiteboardCanvasToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
+import { toast } from "sonner";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
 type Mode = "whiteboard" | "notebook";
