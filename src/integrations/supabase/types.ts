@@ -3368,6 +3368,27 @@ export type Database = {
         }
         Relationships: []
       }
+      study_drawings: {
+        Row: {
+          data: Json
+          item_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          item_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          data?: Json
+          item_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       todos: {
         Row: {
           created_at: string
@@ -3601,6 +3622,27 @@ export type Database = {
           user_email?: string | null
           user_id?: string
           user_name?: string | null
+        }
+        Relationships: []
+      }
+      user_kv: {
+        Row: {
+          key: string
+          updated_at: string
+          user_id: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          user_id: string
+          value?: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          user_id?: string
+          value?: Json
         }
         Relationships: []
       }

@@ -4,6 +4,7 @@ import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RichTextEditor } from "./RichTextEditor";
+import { useCloudStudySync } from "@/hooks/useCloudStudySync";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
 type Mode = "whiteboard" | "notebook";
@@ -56,7 +57,7 @@ interface Props {
 export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
 
-  // Load mode preference + notebook content
+  // Load mode preference + notebook content (localStorage = instant cache)
   const [notebook, setNotebook] = useState("");
   useEffect(() => {
     if (!storageKey) return;
@@ -75,6 +76,19 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
     if (!storageKey) return;
     try { localStorage.setItem(`book-notebook:${storageKey}`, notebook); } catch {}
   }, [notebook, storageKey]);
+
+  // Cloud sync notebook text — debounced 3s, skips empty
+  useCloudStudySync({
+    key: storageKey,
+    table: "video_notes",
+    column: "content",
+    value: notebook,
+    onHydrate: (cloud) => {
+      if (typeof cloud === "string") setNotebook(cloud);
+    },
+    debounceMs: 3000,
+    isEmpty: (v) => typeof v === "string" && v.trim().length === 0,
+  });
 
   return (
     <div className={cn("flex flex-col h-full bg-background", className)}>
@@ -141,6 +155,8 @@ function WhiteboardSurface({ storageKey }: { storageKey?: string }) {
   const redoRef = useRef<Stroke[][]>([]);
   const [, force] = useState(0);
   const rerender = () => force(x => x + 1);
+  // Version counter mirrored as state so the cloud-sync hook can react
+  const [strokesSnapshot, setStrokesSnapshot] = useState<Stroke[]>([]);
 
   // Pan/zoom (world transform)
   const [zoom, setZoom] = useState(1);
@@ -154,13 +170,34 @@ function WhiteboardSurface({ storageKey }: { storageKey?: string }) {
   const dprRef = useRef(1);
   const panningRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
 
-  // Persist
+  // Persist (localStorage = instant cache)
   const persist = useCallback(() => {
-    if (!storageKey) return;
-    try {
-      localStorage.setItem(`book-draw:${storageKey}`, JSON.stringify(strokesRef.current));
-    } catch {}
+    if (storageKey) {
+      try {
+        localStorage.setItem(`book-draw:${storageKey}`, JSON.stringify(strokesRef.current));
+      } catch {}
+    }
+    // shallow-clone so the hook sees a new reference and triggers debounced cloud write
+    setStrokesSnapshot(strokesRef.current.slice());
   }, [storageKey]);
+
+  // Cloud sync drawings — debounced 5s, skips empty
+  useCloudStudySync({
+    key: storageKey,
+    table: "study_drawings",
+    column: "data",
+    value: strokesSnapshot,
+    onHydrate: (cloud) => {
+      if (Array.isArray(cloud) && cloud.length > 0) {
+        strokesRef.current = cloud as Stroke[];
+        redoRef.current = [];
+        setStrokesSnapshot(strokesRef.current.slice());
+        requestAnimationFrame(() => redrawAll());
+      }
+    },
+    debounceMs: 5000,
+    isEmpty: (v) => Array.isArray(v) && v.length === 0,
+  });
 
   useEffect(() => {
     if (!storageKey) return;
