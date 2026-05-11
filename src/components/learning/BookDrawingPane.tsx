@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RichTextEditor } from "./RichTextEditor";
 import { useCloudStudySync } from "@/hooks/useCloudStudySync";
-import { exportNotebookHtmlToPdf, exportWhiteboardCanvasToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
+import { exportNotebookHtmlToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
 import { toast } from "sonner";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
@@ -98,25 +98,21 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
 
   const handleExportPdf = useCallback(async () => {
     if (exporting) return;
+    if (mode !== "notebook") {
+      toast.message("Faqat Daftar PDFga eksport qilinadi", {
+        description: "Avval Daftar rejimiga o'ting.",
+      });
+      return;
+    }
+    if (!notebookHasContent(notebook)) {
+      toast.message("Daftar bo'sh", { description: "Avval biror narsa yozing." });
+      return;
+    }
     const title = documentTitle?.trim() || "Daftar";
     setExporting(true);
     try {
-      if (mode === "notebook") {
-        if (!notebookHasContent(notebook)) {
-          toast.message("Daftar bo'sh", { description: "Avval biror narsa yozing." });
-          return;
-        }
-        await exportNotebookHtmlToPdf({ html: notebook, title, subtitle: "Daftar" });
-        toast.success("PDF tayyor");
-      } else {
-        const canvas = whiteboardCanvasRef.current;
-        if (!canvas) {
-          toast.error("Doska topilmadi");
-          return;
-        }
-        await exportWhiteboardCanvasToPdf({ canvas, title, subtitle: "Doska" });
-        toast.success("PDF tayyor");
-      }
+      await exportNotebookHtmlToPdf({ html: notebook, title, subtitle: "Daftar" });
+      toast.success("PDF tayyor");
     } catch (e) {
       console.error("PDF export failed", e);
       toast.error("PDFga eksport qilib bo'lmadi");
@@ -149,27 +145,32 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
           </button>
         </div>
 
-        <button
-          onClick={handleExportPdf}
-          disabled={exporting}
-          className={cn(
-            "ml-auto h-7 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
-            "bg-foreground text-background hover:bg-foreground/90 disabled:opacity-60"
-          )}
-          title="Daftarni PDFga eksport qilish"
-        >
-          {exporting ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <FileDown className="h-3.5 w-3.5" />
-          )}
-          PDF
-        </button>
+        {mode === "notebook" && (
+          <button
+            onClick={handleExportPdf}
+            disabled={exporting}
+            className={cn(
+              "ml-auto h-7 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
+              "bg-foreground text-background hover:bg-foreground/90 disabled:opacity-60"
+            )}
+            title="Daftarni PDFga eksport qilish"
+          >
+            {exporting ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FileDown className="h-3.5 w-3.5" />
+            )}
+            PDF
+          </button>
+        )}
 
         {onClose && (
           <button
             onClick={onClose}
-            className="h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            className={cn(
+              "h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors",
+              mode !== "notebook" && "ml-auto"
+            )}
             aria-label="Yopish"
             title="Yopish"
           >

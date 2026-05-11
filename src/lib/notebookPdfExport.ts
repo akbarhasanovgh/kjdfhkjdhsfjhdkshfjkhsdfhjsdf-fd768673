@@ -1,12 +1,11 @@
-// Notebook + whiteboard → polished PDF export.
-// Renders an offscreen styled HTML container to PNG via html-to-image,
-// slices it across A4 pages, and stamps each page with the EduPath logo.
+// Notebook → polished PDF export.
 //
-// Used by BookDrawingPane's "Eksport PDF" action.
+// Parses the notebook HTML and renders it as REAL, selectable text with
+// jsPDF (no html-to-image rasterization). This avoids blank-text issues
+// from offscreen capture and keeps the file small. The header carries a
+// clean wordmark only — no logo image.
 
 import { jsPDF } from "jspdf";
-import { toPng } from "html-to-image";
-import logoUrl from "@/assets/edupath-logo.png";
 
 /* ─── helpers ─── */
 
@@ -16,25 +15,6 @@ function sanitizeFilename(s: string) {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 80);
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
-}
-
-async function loadImageDataUrl(url: string): Promise<string> {
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    return await new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onloadend = () => resolve(r.result as string);
-      r.onerror = reject;
-      r.readAsDataURL(blob);
-    });
-  } catch {
-    return "";
-  }
 }
 
 function todayUz() {
@@ -49,16 +29,51 @@ function todayUz() {
   }
 }
 
-/* Detect whether a notebook has any meaningful content. */
 export function notebookHasContent(html: string): boolean {
   if (!html) return false;
   const tmp = document.createElement("div");
   tmp.innerHTML = html;
   const text = (tmp.textContent || "").replace(/\s+/g, "").trim();
-  return text.length > 0 || /<img\s/i.test(html);
+  return text.length > 0;
 }
 
-/* ─── header / footer chrome on every page ─── */
+/* ─── inline run model ─── */
+
+type Style = {
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+};
+
+type Run = { text: string; style: Style };
+
+function inheritStyle(node: Element, parent: Style): Style {
+  const tag = node.tagName.toLowerCase();
+  return {
+    bold: parent.bold || tag === "b" || tag === "strong",
+    italic: parent.italic || tag === "i" || tag === "em",
+    underline: parent.underline || tag === "u",
+  };
+}
+
+function collectRuns(node: Node, style: Style, runs: Run[]) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    const t = (node.textContent || "").replace(/\u00a0/g, " ");
+    if (t) runs.push({ text: t, style });
+    return;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  const el = node as Element;
+  const tag = el.tagName.toLowerCase();
+  if (tag === "br") {
+    runs.push({ text: "\n", style });
+    return;
+  }
+  const next = inheritStyle(el, style);
+  el.childNodes.forEach((c) => collectRuns(c, next, runs));
+}
+
+/* ─── chrome (header / footer) — no logo ─── */
 
 function drawChrome(
   pdf: jsPDF,
@@ -69,32 +84,21 @@ function drawChrome(
     title: string;
     pageNum: number;
     totalPages: number;
-    logoData: string;
   }
 ) {
-  const { pageW, pageH, margin, title, pageNum, totalPages, logoData } = opts;
+  const { pageW, pageH, margin, title, pageNum, totalPages } = opts;
 
-  // Header — left wordmark, right logo
-  pdf.setFontSize(8.5);
-  pdf.setTextColor(120);
-  pdf.text("EduPath · Daftar", margin, margin - 12);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8);
+  pdf.setTextColor(140);
+  pdf.text("EDUPATH · DAFTAR", margin, margin - 14);
 
-  if (logoData) {
-    const lw = 16;
-    const lh = 16;
-    try {
-      pdf.addImage(logoData, "PNG", pageW - margin - lw, margin - 22, lw, lh, undefined, "FAST");
-    } catch {
-      /* ignore */
-    }
-  }
-
-  // Thin divider under header
   pdf.setDrawColor(225);
   pdf.setLineWidth(0.4);
-  pdf.line(margin, margin - 6, pageW - margin, margin - 6);
+  pdf.line(margin, margin - 8, pageW - margin, margin - 8);
 
-  // Footer — title + page count
+  // Footer
+  pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8);
   pdf.setTextColor(150);
   const safeTitle = title.length > 80 ? title.slice(0, 77) + "…" : title;
@@ -102,7 +106,117 @@ function drawChrome(
   pdf.text(`${pageNum} / ${totalPages}`, pageW - margin, pageH - margin / 2, { align: "right" });
 }
 
-/* ─── NOTEBOOK (rich text) ─── */
+/* ─── notebook export ─── */
+
+type BlockKind = "h1" | "h2" | "h3" | "p" | "li" | "blockquote" | "hr" | "pre";
+
+type Block = {
+  kind: BlockKind;
+  runs: Run[];
+  /** indent depth for nested lists */
+  depth?: number;
+  /** bullet for list items */
+  bullet?: string;
+};
+
+function flattenBlocks(root: Element): Block[] {
+  const blocks: Block[] = [];
+
+  const baseStyle: Style = { bold: false, italic: false, underline: false };
+
+  const pushFromInline = (kind: BlockKind, el: Element, depth = 0, bullet?: string) => {
+    const runs: Run[] = [];
+    el.childNodes.forEach((c) => collectRuns(c, baseStyle, runs));
+    if (kind === "h1" || kind === "h2" || kind === "h3") {
+      runs.forEach((r) => (r.style = { ...r.style, bold: true }));
+    }
+    if (runs.length > 0) blocks.push({ kind, runs, depth, bullet });
+  };
+
+  const walkList = (listEl: Element, depth: number, ordered: boolean) => {
+    let i = 1;
+    Array.from(listEl.children).forEach((child) => {
+      if (child.tagName.toLowerCase() === "li") {
+        const bullet = ordered ? `${i}.` : "•";
+        pushFromInline("li", child, depth, bullet);
+        i++;
+        // Nested lists inside this li
+        Array.from(child.children).forEach((sub) => {
+          const t = sub.tagName.toLowerCase();
+          if (t === "ul") walkList(sub, depth + 1, false);
+          else if (t === "ol") walkList(sub, depth + 1, true);
+        });
+      }
+    });
+  };
+
+  const walk = (el: Element) => {
+    Array.from(el.children).forEach((child) => {
+      const tag = child.tagName.toLowerCase();
+      switch (tag) {
+        case "h1":
+          pushFromInline("h1", child);
+          break;
+        case "h2":
+          pushFromInline("h2", child);
+          break;
+        case "h3":
+        case "h4":
+        case "h5":
+        case "h6":
+          pushFromInline("h3", child);
+          break;
+        case "p":
+          pushFromInline("p", child);
+          break;
+        case "blockquote":
+          pushFromInline("blockquote", child);
+          break;
+        case "hr":
+          blocks.push({ kind: "hr", runs: [] });
+          break;
+        case "pre":
+          pushFromInline("pre", child);
+          break;
+        case "ul":
+          walkList(child, 0, false);
+          break;
+        case "ol":
+          walkList(child, 0, true);
+          break;
+        case "div":
+        case "section":
+        case "article":
+          // Treat as paragraph if it has direct text, otherwise recurse
+          if (child.children.length === 0) pushFromInline("p", child);
+          else walk(child);
+          break;
+        default:
+          // Unknown wrapper — recurse
+          if (child.children.length === 0) pushFromInline("p", child);
+          else walk(child);
+      }
+    });
+  };
+
+  walk(root);
+
+  // Fallback: if no blocks were detected, treat the whole thing as one paragraph
+  if (blocks.length === 0) {
+    const runs: Run[] = [];
+    collectRuns(root, baseStyle, runs);
+    if (runs.length) blocks.push({ kind: "p", runs });
+  }
+
+  return blocks;
+}
+
+function styleToFontStyle(s: Style): "normal" | "bold" | "italic" | "bolditalic" {
+  if (s.bold && s.italic) return "bolditalic";
+  if (s.bold) return "bold";
+  if (s.italic) return "italic";
+  return "normal";
+}
 
 export async function exportNotebookHtmlToPdf({
   html,
@@ -113,220 +227,274 @@ export async function exportNotebookHtmlToPdf({
   title: string;
   subtitle?: string;
 }) {
-  const wrapper = document.createElement("div");
-  wrapper.style.position = "fixed";
-  wrapper.style.left = "-10000px";
-  wrapper.style.top = "0";
-  wrapper.style.width = "720px";
-  wrapper.style.background = "#ffffff";
-  wrapper.style.color = "#0a0a0a";
-  wrapper.style.padding = "44px 56px";
-  wrapper.style.fontFamily =
-    "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-  wrapper.style.fontSize = "15px";
-  wrapper.style.lineHeight = "1.75";
-  wrapper.style.letterSpacing = "-0.005em";
+  // Parse HTML
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div id="r">${html || ""}</div>`, "text/html");
+  const root = doc.getElementById("r")!;
 
-  const safeTitle = escapeHtml(title || "Daftar");
-  const safeSubtitle = subtitle ? escapeHtml(subtitle) : "";
-  const date = todayUz();
+  const blocks = flattenBlocks(root);
 
-  const inner =
-    html && html.trim().length > 0
-      ? html
-      : "<p style='color:#9ca3af;font-style:italic;'>Bo'sh daftar</p>";
+  // Two-pass strategy: render once to /dev/null to count pages, then render
+  // for real with totalPages known. We do one pass, layout positions on the
+  // fly, and afterwards stamp page numbers.
 
-  wrapper.innerHTML = `
-    <style>
-      .ep-doc h1 { font-size:22px; font-weight:700; margin:26px 0 10px; letter-spacing:-0.02em; color:#0a0a0a; }
-      .ep-doc h2 { font-size:18px; font-weight:700; margin:22px 0 8px; letter-spacing:-0.015em; color:#0a0a0a; }
-      .ep-doc h3 { font-size:16px; font-weight:600; margin:18px 0 6px; color:#0a0a0a; }
-      .ep-doc p  { margin:0 0 12px; }
-      .ep-doc ul, .ep-doc ol { margin:0 0 14px; padding-left:24px; }
-      .ep-doc li { margin:4px 0; }
-      .ep-doc blockquote {
-        border-left:3px solid #5B8CFF;
-        padding:8px 14px;
-        color:#1f2937;
-        margin:16px 0;
-        background:#f3f5f8;
-        border-radius:8px;
-        font-style:italic;
-      }
-      .ep-doc code {
-        background:#f3f5f8;
-        padding:1.5px 6px;
-        border-radius:5px;
-        font-size:13px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        color:#0a0a0a;
-      }
-      .ep-doc pre {
-        background:#0b0d0f;
-        color:#f3f5f8;
-        padding:14px 16px;
-        border-radius:10px;
-        overflow:hidden;
-        font-size:12.5px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        margin:14px 0;
-      }
-      .ep-doc a { color:#3267e5; text-decoration:underline; }
-      .ep-doc img { max-width:100%; border-radius:8px; margin:8px 0; }
-      .ep-doc hr { border:0; border-top:1px solid #e5e7eb; margin:20px 0; }
-      .ep-doc strong { color:#0a0a0a; font-weight:700; }
-      .ep-doc table { border-collapse:collapse; width:100%; margin:14px 0; font-size:13.5px; }
-      .ep-doc th, .ep-doc td { border:1px solid #e5e7eb; padding:7px 10px; text-align:left; }
-      .ep-doc th { background:#f3f5f8; font-weight:600; }
-    </style>
-
-    <div style="margin-bottom:30px;border-bottom:1px solid #e5e7eb;padding-bottom:18px;">
-      <div style="font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:#6b7280;font-weight:700;margin-bottom:10px;">
-        EduPath · Daftar
-      </div>
-      <div style="font-size:26px;font-weight:700;letter-spacing:-0.025em;color:#0a0a0a;line-height:1.2;">
-        ${safeTitle}
-      </div>
-      ${
-        safeSubtitle
-          ? `<div style="font-size:13.5px;color:#374151;margin-top:6px;">${safeSubtitle}</div>`
-          : ""
-      }
-      <div style="font-size:12px;color:#9ca3af;margin-top:10px;">${date}</div>
-    </div>
-
-    <div class="ep-doc">${inner}</div>
-  `;
-
-  document.body.appendChild(wrapper);
-
-  try {
-    const dataUrl = await toPng(wrapper, {
-      pixelRatio: 2,
-      backgroundColor: "#ffffff",
-      cacheBust: true,
-    });
-
-    const img = new Image();
-    img.src = dataUrl;
-    await new Promise<void>((res, rej) => {
-      img.onload = () => res();
-      img.onerror = () => rej(new Error("image load failed"));
-    });
-
-    const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
-    const pageW = pdf.internal.pageSize.getWidth();
-    const pageH = pdf.internal.pageSize.getHeight();
-    const margin = 42;
-    const headerOffset = 6; // chrome lives ABOVE margin
-    const footerH = 22;
-    const contentW = pageW - margin * 2;
-    const contentH = pageH - margin - footerH - headerOffset;
-
-    const imgWpx = img.width;
-    const imgHpx = img.height;
-    const ratio = contentW / imgWpx;
-    const sliceHpx = Math.floor(contentH / ratio);
-
-    const totalPages = Math.max(1, Math.ceil(imgHpx / sliceHpx));
-    const logoData = await loadImageDataUrl(logoUrl);
-
-    let yPx = 0;
-    let pageNum = 1;
-
-    while (yPx < imgHpx) {
-      if (pageNum > 1) pdf.addPage();
-
-      drawChrome(pdf, {
-        pageW,
-        pageH,
-        margin,
-        title: title || "Daftar",
-        pageNum,
-        totalPages,
-        logoData,
-      });
-
-      const remaining = Math.min(sliceHpx, imgHpx - yPx);
-      const slice = document.createElement("canvas");
-      slice.width = imgWpx;
-      slice.height = Math.ceil(remaining);
-      const sctx = slice.getContext("2d")!;
-      sctx.fillStyle = "#ffffff";
-      sctx.fillRect(0, 0, slice.width, slice.height);
-      sctx.drawImage(img, 0, -yPx);
-      const sliceUrl = slice.toDataURL("image/jpeg", 0.92);
-
-      pdf.addImage(sliceUrl, "JPEG", margin, margin, contentW, remaining * ratio, undefined, "FAST");
-
-      yPx += sliceHpx;
-      pageNum++;
-    }
-
-    pdf.save(`${sanitizeFilename(title)}.pdf`);
-  } finally {
-    wrapper.remove();
-  }
-}
-
-/* ─── WHITEBOARD (canvas) ─── */
-
-export async function exportWhiteboardCanvasToPdf({
-  canvas,
-  title,
-  subtitle,
-}: {
-  canvas: HTMLCanvasElement;
-  title: string;
-  subtitle?: string;
-}) {
-  // Composite onto white background to avoid black background in PDF
-  const out = document.createElement("canvas");
-  out.width = canvas.width;
-  out.height = canvas.height;
-  const ctx = out.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(canvas, 0, 0);
-  const dataUrl = out.toDataURL("image/jpeg", 0.94);
-
-  const orientation = out.width >= out.height ? "landscape" : "portrait";
-  const pdf = new jsPDF({ unit: "pt", format: "a4", orientation });
+  const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
-  const margin = 42;
-  const footerH = 22;
-  const titleBlockH = subtitle ? 38 : 24;
+  const margin = 56;
   const contentW = pageW - margin * 2;
-  const contentH = pageH - margin * 2 - footerH - titleBlockH;
+  const bottomLimit = pageH - margin - 4;
 
-  const ratio = Math.min(contentW / out.width, contentH / out.height);
-  const drawW = out.width * ratio;
-  const drawH = out.height * ratio;
-  const x = (pageW - drawW) / 2;
-  const y = margin + titleBlockH + (contentH - drawH) / 2;
+  // Cover header (only on page 1)
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(9);
+  pdf.setTextColor(120);
+  pdf.text("EDUPATH · DAFTAR", margin, margin);
 
-  const logoData = await loadImageDataUrl(logoUrl);
-  drawChrome(pdf, {
-    pageW,
-    pageH,
-    margin,
-    title: title || "Doska",
-    pageNum: 1,
-    totalPages: 1,
-    logoData,
-  });
+  pdf.setFont("helvetica", "bold");
+  pdf.setTextColor(15);
+  pdf.setFontSize(22);
+  const titleLines = pdf.splitTextToSize(title || "Daftar", contentW);
+  pdf.text(titleLines, margin, margin + 24);
 
-  // Inline title block above the artwork
-  pdf.setTextColor(10);
-  pdf.setFontSize(16);
-  pdf.text(title || "Doska", margin, margin + 12);
+  let y = margin + 24 + titleLines.length * 24 + 4;
+
   if (subtitle) {
-    pdf.setFontSize(10);
-    pdf.setTextColor(110);
-    pdf.text(subtitle, margin, margin + 28);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(11);
+    pdf.setTextColor(90);
+    const subLines = pdf.splitTextToSize(subtitle, contentW);
+    pdf.text(subLines, margin, y);
+    y += subLines.length * 14 + 2;
   }
 
-  pdf.addImage(dataUrl, "JPEG", x, y, drawW, drawH, undefined, "FAST");
-  pdf.save(`${sanitizeFilename(title)}-doska.pdf`);
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(10);
+  pdf.setTextColor(150);
+  pdf.text(todayUz(), margin, y);
+  y += 14;
+
+  pdf.setDrawColor(220);
+  pdf.setLineWidth(0.6);
+  pdf.line(margin, y + 6, pageW - margin, y + 6);
+  y += 22;
+
+  /* ─── block renderer ─── */
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > bottomLimit) {
+      pdf.addPage();
+      y = margin;
+    }
+  };
+
+  const renderRunsLine = (
+    runs: Run[],
+    opts: {
+      fontSize: number;
+      lineHeight: number;
+      maxWidth: number;
+      x: number;
+      color?: [number, number, number];
+    }
+  ) => {
+    pdf.setFontSize(opts.fontSize);
+    if (opts.color) pdf.setTextColor(...opts.color);
+    else pdf.setTextColor(20);
+
+    // Tokenize each run into words while preserving spaces and explicit \n
+    type Tok = { word: string; style: Style; newline?: boolean };
+    const toks: Tok[] = [];
+    runs.forEach((r) => {
+      const parts = r.text.split(/(\n)/);
+      parts.forEach((part) => {
+        if (part === "\n") {
+          toks.push({ word: "", style: r.style, newline: true });
+        } else if (part.length) {
+          // split by whitespace but keep them as tokens with trailing space
+          const words = part.split(/(\s+)/);
+          let buf = "";
+          let bufStyle = r.style;
+          for (const w of words) {
+            if (!w) continue;
+            if (/^\s+$/.test(w)) {
+              buf += w;
+            } else {
+              if (buf) {
+                toks.push({ word: buf, style: bufStyle });
+                buf = "";
+              }
+              toks.push({ word: w, style: r.style });
+              bufStyle = r.style;
+            }
+          }
+          if (buf) toks.push({ word: buf, style: bufStyle });
+        }
+      });
+    });
+
+    // Greedy word-wrap
+    let lineTokens: Tok[] = [];
+    let lineWidth = 0;
+
+    const flushLine = () => {
+      ensureSpace(opts.lineHeight);
+      let cx = opts.x;
+      lineTokens.forEach((t) => {
+        if (!t.word) return;
+        pdf.setFont("helvetica", styleToFontStyle(t.style));
+        pdf.text(t.word, cx, y);
+        const w = pdf.getTextWidth(t.word);
+        if (t.style.underline) {
+          pdf.setDrawColor(20);
+          pdf.setLineWidth(0.5);
+          pdf.line(cx, y + 1.5, cx + w, y + 1.5);
+        }
+        cx += w;
+      });
+      y += opts.lineHeight;
+      lineTokens = [];
+      lineWidth = 0;
+    };
+
+    for (const t of toks) {
+      if (t.newline) {
+        flushLine();
+        continue;
+      }
+      pdf.setFont("helvetica", styleToFontStyle(t.style));
+      const w = pdf.getTextWidth(t.word);
+      if (lineWidth + w > opts.maxWidth && lineTokens.length > 0) {
+        // Trim trailing whitespace tokens before flushing
+        while (lineTokens.length && /^\s+$/.test(lineTokens[lineTokens.length - 1].word)) {
+          const last = lineTokens.pop()!;
+          lineWidth -= pdf.getTextWidth(last.word);
+        }
+        flushLine();
+        // Skip leading whitespace-only token at start of new line
+        if (/^\s+$/.test(t.word)) continue;
+      }
+      lineTokens.push(t);
+      lineWidth += w;
+    }
+    if (lineTokens.length) flushLine();
+  };
+
+  for (const b of blocks) {
+    if (b.kind === "hr") {
+      ensureSpace(20);
+      pdf.setDrawColor(225);
+      pdf.setLineWidth(0.5);
+      pdf.line(margin, y + 4, pageW - margin, y + 4);
+      y += 16;
+      continue;
+    }
+
+    if (b.kind === "h1") {
+      y += 8;
+      renderRunsLine(b.runs, { fontSize: 18, lineHeight: 24, maxWidth: contentW, x: margin });
+      y += 4;
+      continue;
+    }
+    if (b.kind === "h2") {
+      y += 6;
+      renderRunsLine(b.runs, { fontSize: 15, lineHeight: 20, maxWidth: contentW, x: margin });
+      y += 3;
+      continue;
+    }
+    if (b.kind === "h3") {
+      y += 4;
+      renderRunsLine(b.runs, { fontSize: 13, lineHeight: 18, maxWidth: contentW, x: margin });
+      y += 2;
+      continue;
+    }
+    if (b.kind === "li") {
+      const depth = b.depth || 0;
+      const indent = 14 + depth * 14;
+      const bullet = b.bullet || "•";
+      ensureSpace(16);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(11);
+      pdf.setTextColor(60);
+      pdf.text(bullet, margin + indent - 12, y);
+      renderRunsLine(b.runs, {
+        fontSize: 11,
+        lineHeight: 16,
+        maxWidth: contentW - indent,
+        x: margin + indent,
+      });
+      y += 2;
+      continue;
+    }
+    if (b.kind === "blockquote") {
+      const startY = y;
+      const indent = 18;
+      // Reserve space for left bar after we know how tall the block ends up
+      const beforeY = y;
+      renderRunsLine(b.runs, {
+        fontSize: 11.5,
+        lineHeight: 17,
+        maxWidth: contentW - indent - 4,
+        x: margin + indent,
+        color: [60, 60, 60],
+      });
+      const endY = y;
+      // Draw the bar after rendering text
+      pdf.setDrawColor(91, 140, 255); // academic blue
+      pdf.setLineWidth(2);
+      pdf.line(margin + 2, beforeY - 8, margin + 2, endY - 4);
+      y += 6;
+      continue;
+    }
+    if (b.kind === "pre") {
+      // Render with monospace-like spacing using courier
+      const text = b.runs.map((r) => r.text).join("");
+      const lines = text.split(/\n/);
+      pdf.setFont("courier", "normal");
+      pdf.setFontSize(10);
+      pdf.setTextColor(20);
+      const lh = 14;
+      const blockPadX = 10;
+      const blockPadY = 8;
+      // Estimate height
+      const wrapped: string[] = [];
+      lines.forEach((ln) => {
+        const ws = pdf.splitTextToSize(ln || " ", contentW - blockPadX * 2);
+        wrapped.push(...ws);
+      });
+      const blockH = wrapped.length * lh + blockPadY * 2;
+      ensureSpace(blockH + 6);
+      pdf.setFillColor(243, 245, 248);
+      pdf.roundedRect(margin, y, contentW, blockH, 6, 6, "F");
+      let cy = y + blockPadY + 10;
+      wrapped.forEach((ln) => {
+        pdf.text(ln, margin + blockPadX, cy);
+        cy += lh;
+      });
+      y += blockH + 8;
+      continue;
+    }
+    // p (default)
+    renderRunsLine(b.runs, { fontSize: 11.5, lineHeight: 17, maxWidth: contentW, x: margin });
+    y += 6;
+  }
+
+  // Stamp footer (page x / y) after we know the total
+  const totalPages = pdf.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    pdf.setPage(p);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(150);
+    const safeTitle = (title || "Daftar").length > 80
+      ? (title || "Daftar").slice(0, 77) + "…"
+      : title || "Daftar";
+    pdf.text(safeTitle, margin, pageH - margin / 2);
+    pdf.text(`${p} / ${totalPages}`, pageW - margin, pageH - margin / 2, { align: "right" });
+  }
+
+  pdf.save(`${sanitizeFilename(title)}.pdf`);
 }
+
+// drawChrome kept for backwards-compat / future use
+export { drawChrome };
