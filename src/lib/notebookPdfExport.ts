@@ -39,20 +39,50 @@ export function notebookHasContent(html: string): boolean {
 
 /* ─── inline run model ─── */
 
+type RGB = [number, number, number];
+
 type Style = {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  color?: RGB;
 };
 
 type Run = { text: string; style: Style };
 
+function parseColor(s: string | null | undefined): RGB | undefined {
+  if (!s) return undefined;
+  const v = s.trim();
+  // #rgb / #rrggbb
+  const hex = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const rgb = v.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+  if (rgb) return [+rgb[1], +rgb[2], +rgb[3]];
+  return undefined;
+}
+
 function inheritStyle(node: Element, parent: Style): Style {
   const tag = node.tagName.toLowerCase();
+  let color = parent.color;
+  // <font color="...">
+  const fontColor = (node as HTMLElement).getAttribute?.("color");
+  if (fontColor) color = parseColor(fontColor) || color;
+  // inline style color
+  const styleAttr = (node as HTMLElement).getAttribute?.("style");
+  if (styleAttr) {
+    const m = styleAttr.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+    if (m) color = parseColor(m[1]) || color;
+  }
   return {
     bold: parent.bold || tag === "b" || tag === "strong",
     italic: parent.italic || tag === "i" || tag === "em",
     underline: parent.underline || tag === "u",
+    color,
   };
 }
 
@@ -71,6 +101,23 @@ function collectRuns(node: Node, style: Style, runs: Run[]) {
   }
   const next = inheritStyle(el, style);
   el.childNodes.forEach((c) => collectRuns(c, next, runs));
+}
+
+const BLOCK_TAGS = new Set([
+  "h1","h2","h3","h4","h5","h6","p","ul","ol","li","blockquote","hr","pre","div","section","article","details","summary","table","tr","figure",
+]);
+
+function isBlockElement(node: Node): boolean {
+  if (node.nodeType !== Node.ELEMENT_NODE) return false;
+  return BLOCK_TAGS.has((node as Element).tagName.toLowerCase());
+}
+
+function hasBlockDescendant(el: Element): boolean {
+  for (const c of Array.from(el.childNodes)) {
+    if (isBlockElement(c)) return true;
+    if (c.nodeType === Node.ELEMENT_NODE && hasBlockDescendant(c as Element)) return true;
+  }
+  return false;
 }
 
 /* ─── chrome (header / footer) — no logo ─── */
