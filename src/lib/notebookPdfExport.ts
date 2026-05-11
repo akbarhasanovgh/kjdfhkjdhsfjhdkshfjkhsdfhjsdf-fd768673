@@ -171,84 +171,133 @@ function flattenBlocks(root: Element): Block[] {
 
   const baseStyle: Style = { bold: false, italic: false, underline: false };
 
-  const pushFromInline = (kind: BlockKind, el: Element, depth = 0, bullet?: string) => {
-    const runs: Run[] = [];
-    el.childNodes.forEach((c) => collectRuns(c, baseStyle, runs));
+  const pushInlineBlock = (kind: BlockKind, runs: Run[], depth = 0, bullet?: string) => {
     if (kind === "h1" || kind === "h2" || kind === "h3") {
       runs.forEach((r) => (r.style = { ...r.style, bold: true }));
     }
+    while (runs.length && /^\s*$/.test(runs[0].text)) runs.shift();
+    while (runs.length && /^\s*$/.test(runs[runs.length - 1].text)) runs.pop();
     if (runs.length > 0) blocks.push({ kind, runs, depth, bullet });
+  };
+
+  const pushFromInline = (kind: BlockKind, el: Element, depth = 0, bullet?: string) => {
+    const runs: Run[] = [];
+    el.childNodes.forEach((c) => collectRuns(c, baseStyle, runs));
+    pushInlineBlock(kind, runs, depth, bullet);
   };
 
   const walkList = (listEl: Element, depth: number, ordered: boolean) => {
     let i = 1;
     Array.from(listEl.children).forEach((child) => {
-      if (child.tagName.toLowerCase() === "li") {
+      const t = child.tagName.toLowerCase();
+      if (t === "li") {
         const bullet = ordered ? `${i}.` : "•";
-        pushFromInline("li", child, depth, bullet);
-        i++;
-        // Nested lists inside this li
-        Array.from(child.children).forEach((sub) => {
-          const t = sub.tagName.toLowerCase();
-          if (t === "ul") walkList(sub, depth + 1, false);
-          else if (t === "ol") walkList(sub, depth + 1, true);
+        const inlineRuns: Run[] = [];
+        Array.from(child.childNodes).forEach((c) => {
+          if (c.nodeType === Node.ELEMENT_NODE) {
+            const ct = (c as Element).tagName.toLowerCase();
+            if (ct === "ul" || ct === "ol") return;
+          }
+          collectRuns(c, baseStyle, inlineRuns);
         });
+        pushInlineBlock("li", inlineRuns, depth, bullet);
+        i++;
+        Array.from(child.children).forEach((sub) => {
+          const st = sub.tagName.toLowerCase();
+          if (st === "ul") walkList(sub, depth + 1, false);
+          else if (st === "ol") walkList(sub, depth + 1, true);
+        });
+      } else if (t === "ul") {
+        walkList(child, depth + 1, false);
+      } else if (t === "ol") {
+        walkList(child, depth + 1, true);
       }
     });
   };
 
+  // Walk all child nodes (text + element). Loose inline content forms an
+  // implicit paragraph that flushes when we hit a real block element.
   const walk = (el: Element) => {
-    Array.from(el.children).forEach((child) => {
-      const tag = child.tagName.toLowerCase();
+    let inlineBuf: Run[] = [];
+    const flushInline = () => {
+      if (inlineBuf.length === 0) return;
+      pushInlineBlock("p", inlineBuf);
+      inlineBuf = [];
+    };
+
+    Array.from(el.childNodes).forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const t = (child.textContent || "").replace(/\u00a0/g, " ");
+        if (t) inlineBuf.push({ text: t, style: baseStyle });
+        return;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      const elc = child as Element;
+      const tag = elc.tagName.toLowerCase();
+
       switch (tag) {
         case "h1":
-          pushFromInline("h1", child);
-          break;
+          flushInline(); pushFromInline("h1", elc); break;
         case "h2":
-          pushFromInline("h2", child);
-          break;
-        case "h3":
-        case "h4":
-        case "h5":
-        case "h6":
-          pushFromInline("h3", child);
-          break;
+          flushInline(); pushFromInline("h2", elc); break;
+        case "h3": case "h4": case "h5": case "h6":
+          flushInline(); pushFromInline("h3", elc); break;
         case "p":
-          pushFromInline("p", child);
-          break;
+          flushInline(); pushFromInline("p", elc); break;
         case "blockquote":
-          pushFromInline("blockquote", child);
-          break;
+          flushInline(); pushFromInline("blockquote", elc); break;
         case "hr":
-          blocks.push({ kind: "hr", runs: [] });
-          break;
+          flushInline(); blocks.push({ kind: "hr", runs: [] }); break;
         case "pre":
-          pushFromInline("pre", child);
-          break;
+          flushInline(); pushFromInline("pre", elc); break;
         case "ul":
-          walkList(child, 0, false);
-          break;
+          flushInline(); walkList(elc, 0, false); break;
         case "ol":
-          walkList(child, 0, true);
+          flushInline(); walkList(elc, 0, true); break;
+        case "br":
+          inlineBuf.push({ text: "\n", style: baseStyle });
           break;
+        case "details": {
+          flushInline();
+          const summary = elc.querySelector(":scope > summary");
+          if (summary) {
+            const runs: Run[] = [];
+            summary.childNodes.forEach((c) => collectRuns(c, { ...baseStyle, bold: true }, runs));
+            pushInlineBlock("p", runs);
+          }
+          const synthetic = document.createElement("div");
+          Array.from(elc.childNodes).forEach((c) => {
+            if (c.nodeType === Node.ELEMENT_NODE && (c as Element).tagName.toLowerCase() === "summary") return;
+            synthetic.appendChild(c.cloneNode(true));
+          });
+          walk(synthetic);
+          break;
+        }
         case "div":
         case "section":
         case "article":
-          // Treat as paragraph if it has direct text, otherwise recurse
-          if (child.children.length === 0) pushFromInline("p", child);
-          else walk(child);
+        case "figure": {
+          if (hasBlockDescendant(elc)) {
+            flushInline();
+            walk(elc);
+          } else {
+            flushInline();
+            pushFromInline("p", elc);
+          }
           break;
-        default:
-          // Unknown wrapper — recurse
-          if (child.children.length === 0) pushFromInline("p", child);
-          else walk(child);
+        }
+        default: {
+          // Inline element (span, font, b, i, u, a, strong, em, etc.)
+          collectRuns(elc, baseStyle, inlineBuf);
+        }
       }
     });
+
+    flushInline();
   };
 
   walk(root);
 
-  // Fallback: if no blocks were detected, treat the whole thing as one paragraph
   if (blocks.length === 0) {
     const runs: Run[] = [];
     collectRuns(root, baseStyle, runs);
