@@ -62,7 +62,28 @@ export function useAiMessages(conversationId: string | null | undefined) {
 }
 
 export async function deleteAiConversation(id: string) {
+  // ai_messages has ON DELETE CASCADE → single round-trip removes both.
   const { error } = await supabase.from("ai_conversations").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/**
+ * Bulk-delete all conversations older than `cutoffISO` for the current user.
+ * Uses a single DELETE with a server-side filter (cascade clears messages),
+ * so the cost is one round-trip regardless of how many rows are removed.
+ */
+export async function deleteOlderAiConversations(params: {
+  userId: string;
+  cutoffISO: string;
+  feature?: string;
+}) {
+  let q = supabase
+    .from("ai_conversations")
+    .delete()
+    .eq("user_id", params.userId)
+    .lt("updated_at", params.cutoffISO);
+  if (params.feature) q = q.eq("feature", params.feature);
+  const { error } = await q;
   if (error) throw error;
 }
 
