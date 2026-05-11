@@ -13,6 +13,7 @@
 // re-fetches the same target.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ArrowLeft, ExternalLink, Search as SearchIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -347,7 +348,7 @@ function PageView({
           "[&_.mw-empty-elt]:hidden",
           "[&_.hatnote]:text-[12px] [&_.hatnote]:text-muted-foreground [&_.hatnote]:italic [&_.hatnote]:my-1.5",
         )}
-        dangerouslySetInnerHTML={{ __html: page.html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.html) }}
       />
     </div>
   );
