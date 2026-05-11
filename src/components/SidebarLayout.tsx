@@ -1,4 +1,4 @@
-import { ReactNode, memo, useCallback, useEffect, useState } from "react";
+import { ReactNode, memo, useCallback, useEffect, useState, Suspense, lazy } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
@@ -13,8 +13,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Menu, Search, Sun, Moon, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
-import { AnnouncementsBell } from "./AnnouncementsBell";
-import { ProfileMenu } from "./ProfileMenu";
+
+// Defer post-auth widgets so they don't block first paint of the shell
+const AnnouncementsBell = lazy(() =>
+  import("./AnnouncementsBell").then((m) => ({ default: m.AnnouncementsBell }))
+);
+const ProfileMenu = lazy(() =>
+  import("./ProfileMenu").then((m) => ({ default: m.ProfileMenu }))
+);
+const HeaderSlotFallback = () => <span className="inline-block w-9 h-9" aria-hidden />;
+
 
 interface SidebarLayoutProps {
   children: ReactNode;
