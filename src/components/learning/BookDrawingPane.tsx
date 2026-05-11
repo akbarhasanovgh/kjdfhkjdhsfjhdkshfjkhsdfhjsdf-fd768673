@@ -4,6 +4,7 @@ import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RichTextEditor } from "./RichTextEditor";
+import { useCloudStudySync } from "@/hooks/useCloudStudySync";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
 type Mode = "whiteboard" | "notebook";
@@ -56,7 +57,7 @@ interface Props {
 export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
 
-  // Load mode preference + notebook content
+  // Load mode preference + notebook content (localStorage = instant cache)
   const [notebook, setNotebook] = useState("");
   useEffect(() => {
     if (!storageKey) return;
@@ -75,6 +76,19 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
     if (!storageKey) return;
     try { localStorage.setItem(`book-notebook:${storageKey}`, notebook); } catch {}
   }, [notebook, storageKey]);
+
+  // Cloud sync notebook text — debounced 3s, skips empty
+  useCloudStudySync({
+    key: storageKey,
+    table: "video_notes",
+    column: "content",
+    value: notebook,
+    onHydrate: (cloud) => {
+      if (typeof cloud === "string") setNotebook(cloud);
+    },
+    debounceMs: 3000,
+    isEmpty: (v) => typeof v === "string" && v.trim().length === 0,
+  });
 
   return (
     <div className={cn("flex flex-col h-full bg-background", className)}>
