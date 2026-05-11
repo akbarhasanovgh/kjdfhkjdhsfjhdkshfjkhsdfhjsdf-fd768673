@@ -196,9 +196,16 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
 
 /* ──────────────────────────────────────────────────────────── */
 
-function WhiteboardSurface({ storageKey }: { storageKey?: string }) {
+function WhiteboardSurface({ storageKey, externalCanvasRef }: { storageKey?: string; externalCanvasRef?: React.MutableRefObject<HTMLCanvasElement | null> }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Mirror the canvas onto the parent ref so it can be used for PDF export.
+  useEffect(() => {
+    if (externalCanvasRef) externalCanvasRef.current = canvasRef.current;
+    return () => {
+      if (externalCanvasRef) externalCanvasRef.current = null;
+    };
+  });
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [size, setSize] = useState(3);
