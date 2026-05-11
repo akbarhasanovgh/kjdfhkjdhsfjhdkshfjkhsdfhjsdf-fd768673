@@ -1,4 +1,7 @@
-/* Font loaded via index.html <link> for non-blocking render */
+/* Self-hosted Inter (Latin subset, variable font).
+   ~50KB woff2 covers all weights — replaces 6 separate Google Fonts requests
+   and removes the third-party CDN round-trip. */
+@import "@fontsource-variable/inter/index.css";
 
 @tailwind base;
 @tailwind components;
