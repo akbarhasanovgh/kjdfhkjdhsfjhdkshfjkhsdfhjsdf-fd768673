@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronLeft,
   Clock,
-  NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
