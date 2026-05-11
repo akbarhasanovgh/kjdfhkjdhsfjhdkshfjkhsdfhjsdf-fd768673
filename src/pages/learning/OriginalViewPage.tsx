@@ -594,44 +594,14 @@ export default function OriginalViewPage() {
           </div>
         </main>
 
-        {/* Right: Notes (Daftarcha) */}
-        {notesOpen && (
-          <aside className="hidden xl:flex flex-col w-[clamp(280px,24vw,360px)] shrink-0 border-l border-border/40 bg-card/40 backdrop-blur-xl">
-            <div className="px-5 py-4 border-b border-border/40">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <NotebookPen className="h-4 w-4 text-primary" strokeWidth={2.2} />
-                  <h3 className="text-sm font-semibold tracking-tight">Daftarcha</h3>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px]">
-                  {noteSyncing ? (
-                    <span className="text-muted-foreground">Saqlanmoqda…</span>
-                  ) : noteSavedAt ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                      <Check className="h-3 w-3" strokeWidth={2.6} /> Saqlandi
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-              <p className="mt-1.5 text-[11px] text-muted-foreground tabular-nums">
-                {wordCount}/{NOTE_MAX_WORDS} so'z
-              </p>
-            </div>
-            <textarea
-              value={noteValue}
-              onChange={(e) => handleNoteChange(e.target.value)}
-              placeholder={
-                activeVideo
-                  ? `"${activeVideo.title}" — asosiy g'oyalar, savollar, misollar...`
-                  : "Eslatmalaringiz..."
-              }
-              className="flex-1 w-full p-5 bg-transparent text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none resize-none"
+        {/* Right: Daftarcha / Doska pane */}
+        {notesOpen && activeVideo && (
+          <aside className="hidden xl:flex flex-col w-[clamp(320px,30vw,480px)] shrink-0 border-l border-border/40">
+            <BookDrawingPane
+              storageKey={`original-video:${activeVideo.id}`}
+              defaultMode="notebook"
+              className="h-full"
             />
-            <div className="px-5 py-3 border-t border-border/40 text-[11px] text-muted-foreground">
-              {user
-                ? "Hisobingizga sinxronlanadi"
-                : "Tizimga kiring — barcha qurilmalarga sinxronlanadi"}
-            </div>
           </aside>
         )}
       </div>
