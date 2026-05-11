@@ -13,6 +13,7 @@
 // re-fetches the same target.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ArrowLeft, ExternalLink, Search as SearchIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
