@@ -113,7 +113,7 @@ export default defineConfig(({ mode }) => ({
     sourcemap: false,
     target: "es2020",
     cssCodeSplit: true,
-    cssMinify: "lightningcss" in {} ? "lightningcss" : "esbuild",
+    cssMinify: "esbuild",
     chunkSizeWarningLimit: 600,
     reportCompressedSize: false,
     // Reduce module preload polyfill weight in modern browsers
