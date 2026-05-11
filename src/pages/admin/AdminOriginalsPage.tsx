@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 import { Plus, Trash2, ArrowLeft, GripVertical, Pencil, Save, X } from "lucide-react";
 import { toast } from "sonner";
 
