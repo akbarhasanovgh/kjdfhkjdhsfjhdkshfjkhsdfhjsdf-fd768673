@@ -349,3 +349,40 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
     </div>
   );
 }
+
+interface EditorSurfaceProps {
+  editorRef: React.RefObject<HTMLDivElement>;
+  sanitizedValue: string;
+  onInput: () => void;
+  onPaste: (e: React.ClipboardEvent) => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+  placeholder?: string;
+}
+
+// Uncontrolled contentEditable surface — innerHTML is only synced when the
+// external value diverges from the DOM. Prevents cursor jumping to start
+// (the "reverse / nonsense typing" bug) on every keystroke.
+function EditorSurface({ editorRef, sanitizedValue, onInput, onPaste, onKeyDown, placeholder }: EditorSurfaceProps) {
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    if (el.innerHTML !== sanitizedValue) {
+      el.innerHTML = sanitizedValue;
+    }
+  }, [sanitizedValue, editorRef]);
+
+  return (
+    <div
+      ref={editorRef}
+      contentEditable
+      dir="ltr"
+      className="flex-1 p-4 outline-none overflow-auto prose prose-sm dark:prose-invert max-w-none text-left"
+      onInput={onInput}
+      onPaste={onPaste}
+      onKeyDown={onKeyDown}
+      data-placeholder={placeholder}
+      style={{ minHeight: "200px", direction: "ltr", unicodeBidi: "plaintext" }}
+      suppressContentEditableWarning
+    />
+  );
+}
