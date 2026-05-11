@@ -54,10 +54,14 @@ interface Props {
   className?: string;
   defaultMode?: Mode;
   onClose?: () => void;
+  /** Document title used in the exported PDF header (e.g. the book title). */
+  documentTitle?: string;
 }
 
-export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose }: Props) {
+export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose, documentTitle }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
+  const whiteboardCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   // Load mode preference + notebook content (localStorage = instant cache)
   const [notebook, setNotebook] = useState("");
