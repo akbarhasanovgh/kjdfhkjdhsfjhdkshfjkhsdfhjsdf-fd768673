@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -7,9 +8,20 @@ import { motion } from "framer-motion";
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
-import { AnnouncementsBell } from "@/components/AnnouncementsBell";
-import { ProfileMenu } from "@/components/ProfileMenu";
 import edupathLogo from "@/assets/edupath-logo.png";
+
+// Post-auth interactive widgets — defer to keep the header chunk tiny for
+// unauthenticated visitors and shave initial JS for everyone.
+const AnnouncementsBell = lazy(() =>
+  import("@/components/AnnouncementsBell").then((m) => ({ default: m.AnnouncementsBell }))
+);
+const ProfileMenu = lazy(() =>
+  import("@/components/ProfileMenu").then((m) => ({ default: m.ProfileMenu }))
+);
+const DeferredHeaderSlot = ({ children }: { children: React.ReactNode }) => (
+  <Suspense fallback={<span className="inline-block w-9 h-9" aria-hidden />}>{children}</Suspense>
+);
+
 
 export function Header() {
   const { user } = useAuth();
@@ -59,7 +71,7 @@ export function Header() {
                   </Button>
                 </Link>
               ))}
-              <AnnouncementsBell />
+              <DeferredHeaderSlot><AnnouncementsBell /></DeferredHeaderSlot>
               <Button
                 variant="ghost"
                 size="icon"
@@ -68,7 +80,7 @@ export function Header() {
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
-              <ProfileMenu />
+              <DeferredHeaderSlot><ProfileMenu /></DeferredHeaderSlot>
             </>
           ) : (
             <>
@@ -99,7 +111,7 @@ export function Header() {
 
         {/* Mobile Navigation */}
         <div className="flex md:hidden items-center gap-1.5">
-          {user && <AnnouncementsBell />}
+          {user && <DeferredHeaderSlot><AnnouncementsBell /></DeferredHeaderSlot>}
           <Button
             variant="ghost"
             size="icon"
@@ -110,7 +122,7 @@ export function Header() {
           </Button>
 
           {user ? (
-            <ProfileMenu />
+            <DeferredHeaderSlot><ProfileMenu /></DeferredHeaderSlot>
           ) : (
             <Link to="/auth?mode=signup">
               <Button className="h-9 px-4 rounded-full text-xs font-semibold shadow-lg shadow-primary/20">
