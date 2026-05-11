@@ -44,12 +44,6 @@ const GAMES: Game[] = [
     description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
     icon: Swords,
   },
-  {
-    slug: "chess",
-    title: "Shaxmat",
-    description: "Online o'ynang, AI ga qarshi sinang, vazifalar va o'rgatish rejimlari.",
-    icon: Crown,
-  },
 ];
 
 export default function GamesHubPage() {
