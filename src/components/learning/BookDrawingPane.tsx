@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RichTextEditor } from "./RichTextEditor";
 import { useCloudStudySync } from "@/hooks/useCloudStudySync";
-import { exportNotebookHtmlToPdf, exportWhiteboardCanvasToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
+import { exportNotebookHtmlToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
 import { toast } from "sonner";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
