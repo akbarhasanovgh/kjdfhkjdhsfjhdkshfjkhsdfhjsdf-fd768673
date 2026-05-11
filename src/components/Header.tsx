@@ -111,7 +111,7 @@ export function Header() {
 
         {/* Mobile Navigation */}
         <div className="flex md:hidden items-center gap-1.5">
-          {user && <AnnouncementsBell />}
+          {user && <DeferredHeaderSlot><AnnouncementsBell /></DeferredHeaderSlot>}
           <Button
             variant="ghost"
             size="icon"
