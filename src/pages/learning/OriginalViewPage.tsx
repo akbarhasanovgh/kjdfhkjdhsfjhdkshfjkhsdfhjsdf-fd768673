@@ -211,7 +211,7 @@ export default function OriginalViewPage() {
         <div className="flex items-center gap-3 min-w-0">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase truncate">
-              Original · {original.category ?? "Program"}
+              To'liq kurs · {original.category ?? "Program"}
             </p>
             <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate leading-tight">
               {original.title}
