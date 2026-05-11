@@ -947,6 +947,8 @@ function AdvisorHistorySheet({
       </SheetContent>
     </Sheet>
   );
+}
+
 // ─────────── Composer (single source of truth) ───────────
 // Layout: [+ language menu] [Wikipedia toggle] [pill input] [send]
 // The Wikipedia toggle is a clear, visible mode switch — when ON, every send
