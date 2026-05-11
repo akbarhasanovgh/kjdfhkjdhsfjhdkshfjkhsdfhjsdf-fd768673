@@ -49,10 +49,11 @@ function strokePath(s: { points: [number, number][]; pressures: number[]; size: 
 interface Props {
   storageKey?: string;
   className?: string;
+  defaultMode?: Mode;
 }
 
-export function BookDrawingPane({ storageKey, className }: Props) {
-  const [mode, setMode] = useState<Mode>("whiteboard");
+export function BookDrawingPane({ storageKey, className, defaultMode = "whiteboard" }: Props) {
+  const [mode, setMode] = useState<Mode>(defaultMode);
 
   // Load mode preference + notebook content
   const [notebook, setNotebook] = useState("");
