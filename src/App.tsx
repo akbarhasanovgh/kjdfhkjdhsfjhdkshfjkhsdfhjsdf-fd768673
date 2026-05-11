@@ -1,4 +1,6 @@
 import { Suspense, lazy, memo } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -7,19 +9,13 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { FullPageLoader, LogoLoader } from "@/components/LoadingSpinner";
 import { queryClient } from "@/lib/queryConfig";
 import { BoardTransitionProvider } from "@/lib/boardTransition";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { GuestPreviewGate } from "@/components/GuestPreviewGate";
 import { useIsAdmin } from "@/hooks/useAdmin";
-
-// Defer non-critical UI shell: toaster + offline banner aren't needed for
-// first paint. Loading them lazily shaves their JS (and their framer-motion /
-// radix dependencies) out of the initial bundle.
-const Sonner = lazy(() => import("@/components/ui/sonner").then(m => ({ default: m.Toaster })));
-const OfflineBanner = lazy(() => import("@/components/OfflineBanner").then(m => ({ default: m.OfflineBanner })));
 
 // Eagerly load critical pages
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
-
 
 // Lazy load all other pages for faster initial load
 // Dashboard merged into Profile
@@ -319,10 +315,8 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
       <TooltipProvider delayDuration={200}>
-        <Suspense fallback={null}>
-          <Sonner />
-          <OfflineBanner />
-        </Suspense>
+        <Sonner />
+        <OfflineBanner />
         <BrowserRouter>
           <AuthProvider>
             <BoardTransitionProvider>
