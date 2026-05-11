@@ -184,7 +184,9 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
 
               {/* Profile avatar — hover/click for menu */}
               {user ? (
-                <ProfileMenu />
+                <Suspense fallback={<HeaderSlotFallback />}>
+                  <ProfileMenu />
+                </Suspense>
               ) : (
                 <Link to="/auth">
                   <Button
