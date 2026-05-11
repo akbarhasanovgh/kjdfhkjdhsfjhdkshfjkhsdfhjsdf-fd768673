@@ -211,7 +211,7 @@ export default function OriginalViewPage() {
         <div className="flex items-center gap-3 min-w-0">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase truncate">
-              Original · {original.category ?? "Program"}
+              To'liq kurs · {original.category ?? "Program"}
             </p>
             <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate leading-tight">
               {original.title}
@@ -220,7 +220,6 @@ export default function OriginalViewPage() {
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden sm:flex items-center gap-2 px-3 h-9 rounded-full bg-secondary/50 border border-border/40">
-            <Sparkles className="h-3.5 w-3.5 text-accent" strokeWidth={2.4} />
             <span className="text-xs font-semibold tabular-nums text-foreground">{progress}%</span>
             <span className="text-[11px] text-muted-foreground">
               · {completed.size}/{totalVideos}
