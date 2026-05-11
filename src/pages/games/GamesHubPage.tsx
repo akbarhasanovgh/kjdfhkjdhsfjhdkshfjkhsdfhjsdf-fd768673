@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles, Layers, Disc3, Flag, Grid3x3, Crown, Swords } from "lucide-react";
+import { Sparkles, Layers, Disc3, Flag, Grid3x3, Swords } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card } from "@/components/ui/card";
 import { useSEO } from "@/hooks/useSEO";
@@ -43,12 +43,6 @@ const GAMES: Game[] = [
     title: "SAT Battle 1v1",
     description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
     icon: Swords,
-  },
-  {
-    slug: "chess",
-    title: "Shaxmat",
-    description: "Online o'ynang, AI ga qarshi sinang, vazifalar va o'rgatish rejimlari.",
-    icon: Crown,
   },
 ];
 
