@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine } from "lucide-react";
+import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X } from "lucide-react";
 import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -50,9 +50,10 @@ interface Props {
   storageKey?: string;
   className?: string;
   defaultMode?: Mode;
+  onClose?: () => void;
 }
 
-export function BookDrawingPane({ storageKey, className, defaultMode = "whiteboard" }: Props) {
+export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
 
   // Load mode preference + notebook content
@@ -80,15 +81,6 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "whiteboa
       <div className="border-b border-border/60 bg-card/40 backdrop-blur-xl px-3 py-2 flex items-center gap-1.5">
         <div className="flex items-center bg-muted/60 rounded-full p-0.5">
           <button
-            onClick={() => setMode("whiteboard")}
-            className={cn(
-              "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all",
-              mode === "whiteboard" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <PencilLine className="h-3.5 w-3.5" /> Doska
-          </button>
-          <button
             onClick={() => setMode("notebook")}
             className={cn(
               "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all",
@@ -97,7 +89,26 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "whiteboa
           >
             <NotebookPen className="h-3.5 w-3.5" /> Daftar
           </button>
+          <button
+            onClick={() => setMode("whiteboard")}
+            className={cn(
+              "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all",
+              mode === "whiteboard" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <PencilLine className="h-3.5 w-3.5" /> Doska
+          </button>
         </div>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="ml-auto h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            aria-label="Yopish"
+            title="Yopish"
+          >
+            <X className="h-3.5 w-3.5" strokeWidth={2.4} />
+          </button>
+        )}
       </div>
 
       {mode === "whiteboard" ? (

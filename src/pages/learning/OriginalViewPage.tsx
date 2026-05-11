@@ -10,9 +10,7 @@ import {
   Clock,
   PanelLeftClose,
   PanelLeftOpen,
-  PanelRightClose,
   PanelRightOpen,
-  PenLine,
   Play,
   PlayCircle,
   X,
@@ -21,7 +19,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useSEO } from "@/hooks/useSEO";
 
-import { useBoardStore } from "@/stores/boardStore";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 
@@ -61,7 +58,7 @@ export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
-  const { createBoard, setActiveBoard, addWidget } = useBoardStore();
+
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
   const [completed, setCompleted] = useState<Set<string>>(new Set());
@@ -217,13 +214,8 @@ export default function OriginalViewPage() {
     }
   };
 
-  const openInDoska = () => {
-    if (!original) return;
-    const boardId = createBoard(original.title);
-    setActiveBoard(boardId);
-    if (activeUnit?.course_id) addWidget("course", { courseId: activeUnit.course_id });
-    navigate(`/learning/board/${boardId}`);
-  };
+
+
 
   if (isLoading) return <LogoLoader />;
 
@@ -273,26 +265,16 @@ export default function OriginalViewPage() {
               · {completed.size}/{totalVideos}
             </span>
           </div>
-          <button
-            onClick={() => setNotesOpen((s) => !s)}
-            className="hidden xl:inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
-            aria-label="Daftarcha / Doska"
-            title="Daftarcha / Doska"
-          >
-            {notesOpen ? (
-              <PanelRightClose className="h-4 w-4" strokeWidth={2.2} />
-            ) : (
+          {!notesOpen && activeVideo && (
+            <button
+              onClick={() => setNotesOpen(true)}
+              className="hidden xl:inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+              aria-label="Daftar / Doska"
+              title="Daftar / Doska"
+            >
               <PanelRightOpen className="h-4 w-4" strokeWidth={2.2} />
-            )}
-          </button>
-          <button
-            onClick={openInDoska}
-            className="hidden sm:inline-flex h-9 px-3 items-center gap-1.5 rounded-full bg-secondary/70 hover:bg-secondary border border-border/40 text-xs font-medium text-foreground transition-colors"
-            title="To'liq doskada ochish"
-          >
-            <PenLine className="h-3.5 w-3.5" strokeWidth={2.4} />
-            Doska
-          </button>
+            </button>
+          )}
           <button
             onClick={() => navigate("/learning/courses")}
             className="inline-flex h-9 px-3 sm:px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] active:scale-[0.98] transition-transform"
@@ -516,12 +498,13 @@ export default function OriginalViewPage() {
           </div>
         </main>
 
-        {/* Right: Daftarcha / Doska pane */}
+        {/* Right: Daftar / Doska pane */}
         {notesOpen && activeVideo && (
           <aside className="hidden xl:flex flex-col w-[clamp(320px,30vw,480px)] shrink-0 border-l border-border/40">
             <BookDrawingPane
               storageKey={`original-video:${activeVideo.id}`}
               defaultMode="notebook"
+              onClose={() => setNotesOpen(false)}
               className="h-full"
             />
           </aside>
