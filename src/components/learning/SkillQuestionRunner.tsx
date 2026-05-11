@@ -1,3 +1,4 @@
+import { sanitizeSvg } from "@/lib/sanitizeHtml";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -814,7 +815,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                       {current?.svg_content && (
                         <div
                           className="cb-diagram mb-4"
-                          dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeSvg(current.svg_content) }}
                         />
                       )}
                       <div ref={passageLookupRef} className="relative">
@@ -869,7 +870,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                       {current?.svg_content && !current?.passage_text && (
                         <div
                           className="cb-diagram mb-5"
-                          dangerouslySetInnerHTML={{ __html: current.svg_content }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeSvg(current.svg_content) }}
                         />
                       )}
                       {highlightMode && (

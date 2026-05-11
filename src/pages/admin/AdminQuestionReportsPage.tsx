@@ -1,3 +1,4 @@
+import { sanitizeSvg, sanitizeHtml } from "@/lib/sanitizeHtml";
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -189,7 +190,7 @@ export default function AdminQuestionReportsPage() {
                       </summary>
                       <div
                         className="mt-3 p-3 bg-background rounded-lg overflow-auto max-h-[500px]"
-                        dangerouslySetInnerHTML={{ __html: r.rendered_html }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(r.rendered_html) }}
                       />
                     </details>
                   )}
@@ -202,7 +203,7 @@ export default function AdminQuestionReportsPage() {
                     {snap.svg_content && (
                       <div
                         className="cb-diagram bg-background rounded-lg p-2 overflow-auto"
-                        dangerouslySetInnerHTML={{ __html: snap.svg_content }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeSvg(snap.svg_content) }}
                       />
                     )}
                     {snap.passage_text && (
