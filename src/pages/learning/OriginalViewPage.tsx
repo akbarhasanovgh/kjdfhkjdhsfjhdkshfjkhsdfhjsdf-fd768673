@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,9 +8,10 @@ import {
   ChevronDown,
   ChevronLeft,
   Clock,
-  NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   PenLine,
   Play,
   PlayCircle,
@@ -19,9 +20,10 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useSEO } from "@/hooks/useSEO";
-import { useAuth } from "@/lib/auth";
+
 import { useBoardStore } from "@/stores/boardStore";
 import { LogoLoader } from "@/components/LoadingSpinner";
+import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 
 interface Original {
   id: string;
@@ -55,23 +57,16 @@ interface Video {
   order_index: number;
 }
 
-const NOTE_MAX_WORDS = 1000;
-const NOTE_MAX_CHARS = 6000;
-
 export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+
   const { createBoard, setActiveBoard, addWidget } = useBoardStore();
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [notesOpen, setNotesOpen] = useState(true);
-  const [noteValue, setNoteValue] = useState("");
-  const [noteSavedAt, setNoteSavedAt] = useState<number | null>(null);
-  const [noteSyncing, setNoteSyncing] = useState(false);
-  const hydratedRef = useRef(false);
 
   const { data: original, isLoading } = useQuery({
     queryKey: ["original", slug],
@@ -190,76 +185,6 @@ export default function OriginalViewPage() {
   const totalVideos = videos?.length ?? 0;
   const progress = totalVideos ? Math.round((completed.size / totalVideos) * 100) : 0;
 
-  const itemId = activeVideo ? `course-video:${activeVideo.id}` : "";
-  const storageKey = activeVideo ? `course-notes:${activeVideo.id}` : "";
-
-  // Hydrate note for active video (local + cloud)
-  useEffect(() => {
-    if (!activeVideo) return;
-    hydratedRef.current = false;
-    let cancelled = false;
-    const local = (() => {
-      try { return localStorage.getItem(storageKey) ?? ""; } catch { return ""; }
-    })();
-    setNoteValue(local);
-    setNoteSavedAt(null);
-
-    if (user) {
-      supabase
-        .from("video_notes")
-        .select("content")
-        .eq("user_id", user.id)
-        .eq("item_id", itemId)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (cancelled) return;
-          if (data?.content && data.content !== local) {
-            setNoteValue(data.content);
-            try { localStorage.setItem(storageKey, data.content); } catch {}
-          }
-          hydratedRef.current = true;
-        });
-    } else {
-      hydratedRef.current = true;
-    }
-    return () => { cancelled = true; };
-  }, [itemId, storageKey, user, activeVideo]);
-
-  // Debounced save
-  useEffect(() => {
-    if (!activeVideo) return;
-    const t = setTimeout(() => {
-      try {
-        if (noteValue) localStorage.setItem(storageKey, noteValue);
-        else localStorage.removeItem(storageKey);
-      } catch {}
-      if (!user || !hydratedRef.current) {
-        setNoteSavedAt(Date.now());
-        return;
-      }
-      setNoteSyncing(true);
-      supabase
-        .from("video_notes")
-        .upsert(
-          { user_id: user.id, item_id: itemId, content: noteValue.slice(0, NOTE_MAX_CHARS) },
-          { onConflict: "user_id,item_id" }
-        )
-        .then(({ error }) => {
-          setNoteSyncing(false);
-          if (!error) setNoteSavedAt(Date.now());
-        });
-    }, 800);
-    return () => clearTimeout(t);
-  }, [noteValue, storageKey, itemId, user, activeVideo]);
-
-  const handleNoteChange = (next: string) => {
-    const words = next.trim() ? next.trim().split(/\s+/) : [];
-    let v = next.slice(0, NOTE_MAX_CHARS);
-    if (words.length > NOTE_MAX_WORDS) v = words.slice(0, NOTE_MAX_WORDS).join(" ");
-    setNoteValue(v);
-  };
-  const wordCount = noteValue.trim() ? noteValue.trim().split(/\s+/).length : 0;
-
   const toggleUnit = (id: string) => {
     setOpenUnits((prev) => {
       const n = new Set(prev);
@@ -349,9 +274,21 @@ export default function OriginalViewPage() {
             </span>
           </div>
           <button
+            onClick={() => setNotesOpen((s) => !s)}
+            className="hidden xl:inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            aria-label="Daftarcha / Doska"
+            title="Daftarcha / Doska"
+          >
+            {notesOpen ? (
+              <PanelRightClose className="h-4 w-4" strokeWidth={2.2} />
+            ) : (
+              <PanelRightOpen className="h-4 w-4" strokeWidth={2.2} />
+            )}
+          </button>
+          <button
             onClick={openInDoska}
             className="hidden sm:inline-flex h-9 px-3 items-center gap-1.5 rounded-full bg-secondary/70 hover:bg-secondary border border-border/40 text-xs font-medium text-foreground transition-colors"
-            title="Doska'da ochish"
+            title="To'liq doskada ochish"
           >
             <PenLine className="h-3.5 w-3.5" strokeWidth={2.4} />
             Doska
@@ -509,7 +446,7 @@ export default function OriginalViewPage() {
 
         {/* Main video area */}
         <main className="flex-1 min-w-0 overflow-y-auto">
-          <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6">
             <motion.div
               key={activeVideo?.id ?? "empty"}
               initial={{ opacity: 0, scale: 0.98 }}
@@ -579,44 +516,14 @@ export default function OriginalViewPage() {
           </div>
         </main>
 
-        {/* Right: Notes (Daftarcha) */}
-        {notesOpen && (
-          <aside className="hidden xl:flex flex-col w-[clamp(280px,24vw,360px)] shrink-0 border-l border-border/40 bg-card/40 backdrop-blur-xl">
-            <div className="px-5 py-4 border-b border-border/40">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <NotebookPen className="h-4 w-4 text-primary" strokeWidth={2.2} />
-                  <h3 className="text-sm font-semibold tracking-tight">Daftarcha</h3>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px]">
-                  {noteSyncing ? (
-                    <span className="text-muted-foreground">Saqlanmoqda…</span>
-                  ) : noteSavedAt ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                      <Check className="h-3 w-3" strokeWidth={2.6} /> Saqlandi
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-              <p className="mt-1.5 text-[11px] text-muted-foreground tabular-nums">
-                {wordCount}/{NOTE_MAX_WORDS} so'z
-              </p>
-            </div>
-            <textarea
-              value={noteValue}
-              onChange={(e) => handleNoteChange(e.target.value)}
-              placeholder={
-                activeVideo
-                  ? `"${activeVideo.title}" — asosiy g'oyalar, savollar, misollar...`
-                  : "Eslatmalaringiz..."
-              }
-              className="flex-1 w-full p-5 bg-transparent text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none resize-none"
+        {/* Right: Daftarcha / Doska pane */}
+        {notesOpen && activeVideo && (
+          <aside className="hidden xl:flex flex-col w-[clamp(320px,30vw,480px)] shrink-0 border-l border-border/40">
+            <BookDrawingPane
+              storageKey={`original-video:${activeVideo.id}`}
+              defaultMode="notebook"
+              className="h-full"
             />
-            <div className="px-5 py-3 border-t border-border/40 text-[11px] text-muted-foreground">
-              {user
-                ? "Hisobingizga sinxronlanadi"
-                : "Tizimga kiring — barcha qurilmalarga sinxronlanadi"}
-            </div>
           </aside>
         )}
       </div>
