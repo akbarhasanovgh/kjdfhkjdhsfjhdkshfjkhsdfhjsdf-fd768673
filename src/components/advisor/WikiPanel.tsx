@@ -348,7 +348,7 @@ function PageView({
           "[&_.mw-empty-elt]:hidden",
           "[&_.hatnote]:text-[12px] [&_.hatnote]:text-muted-foreground [&_.hatnote]:italic [&_.hatnote]:my-1.5",
         )}
-        dangerouslySetInnerHTML={{ __html: page.html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.html) }}
       />
     </div>
   );
