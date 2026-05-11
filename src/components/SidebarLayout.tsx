@@ -124,7 +124,11 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
             {/* Right cluster — pushed to the edge */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
               {/* Announcements */}
-              {user && <AnnouncementsBell />}
+              {user && (
+                <Suspense fallback={<HeaderSlotFallback />}>
+                  <AnnouncementsBell />
+                </Suspense>
+              )}
 
               {/* Theme toggle */}
               <Tooltip>
