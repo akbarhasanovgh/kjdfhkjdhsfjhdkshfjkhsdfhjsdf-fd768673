@@ -80,7 +80,7 @@ export function Header() {
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
-              <ProfileMenu />
+              <DeferredHeaderSlot><ProfileMenu /></DeferredHeaderSlot>
             </>
           ) : (
             <>
