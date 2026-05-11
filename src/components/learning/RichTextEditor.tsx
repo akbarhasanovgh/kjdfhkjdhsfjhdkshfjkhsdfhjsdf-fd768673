@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import DOMPurify from "dompurify";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -294,16 +294,13 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
       </div>
 
       {/* Editor */}
-      <div
-        ref={editorRef}
-        contentEditable
-        className="flex-1 p-4 outline-none overflow-auto prose prose-sm dark:prose-invert max-w-none"
+      <EditorSurface
+        editorRef={editorRef}
+        sanitizedValue={sanitizedValue}
         onInput={updateContent}
         onPaste={handlePaste}
         onKeyDown={handleKeyDown}
-        dangerouslySetInnerHTML={{ __html: sanitizedValue }}
-        data-placeholder={placeholder}
-        style={{ minHeight: "200px" }}
+        placeholder={placeholder}
       />
 
       <style>{`
