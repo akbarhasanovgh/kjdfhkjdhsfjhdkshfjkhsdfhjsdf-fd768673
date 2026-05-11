@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -6,15 +6,21 @@ import {
   ArrowLeft,
   Check,
   ChevronDown,
+  ChevronLeft,
   Clock,
+  NotebookPen,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PenLine,
   Play,
   PlayCircle,
-  Sparkles,
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useSEO } from "@/hooks/useSEO";
+import { useAuth } from "@/lib/auth";
+import { useBoardStore } from "@/stores/boardStore";
 import { LogoLoader } from "@/components/LoadingSpinner";
 
 interface Original {
@@ -49,12 +55,23 @@ interface Video {
   order_index: number;
 }
 
+const NOTE_MAX_WORDS = 1000;
+const NOTE_MAX_CHARS = 6000;
+
 export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { createBoard, setActiveBoard, addWidget } = useBoardStore();
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
   const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const [topicsOpen, setTopicsOpen] = useState(true);
+  const [notesOpen, setNotesOpen] = useState(true);
+  const [noteValue, setNoteValue] = useState("");
+  const [noteSavedAt, setNoteSavedAt] = useState<number | null>(null);
+  const [noteSyncing, setNoteSyncing] = useState(false);
+  const hydratedRef = useRef(false);
 
   const { data: original, isLoading } = useQuery({
     queryKey: ["original", slug],
@@ -100,7 +117,6 @@ export default function OriginalViewPage() {
     },
   });
 
-  // Group videos by course
   const videosByCourse = useMemo(() => {
     const map = new Map<string, Video[]>();
     (videos ?? []).forEach((v) => {
@@ -111,18 +127,38 @@ export default function OriginalViewPage() {
     return map;
   }, [videos]);
 
-  // Pick first video by default
+  // Restore last active video — fall back to first
   useEffect(() => {
-    if (activeVideoId || !units || !videos?.length) return;
-    for (const u of units) {
-      const list = videosByCourse.get(u.course_id);
-      if (list?.length) {
-        setActiveVideoId(list[0].id);
-        setOpenUnits(new Set([u.id]));
-        return;
+    if (activeVideoId || !original?.id || !units || !videos?.length) return;
+    let restored: string | null = null;
+    try {
+      const last = localStorage.getItem(`original-last-video:${original.id}`);
+      if (last && videos.some((v) => v.id === last)) restored = last;
+    } catch {}
+
+    const targetId = restored ?? (() => {
+      for (const u of units) {
+        const list = videosByCourse.get(u.course_id);
+        if (list?.length) return list[0].id;
       }
+      return null;
+    })();
+
+    if (targetId) {
+      setActiveVideoId(targetId);
+      const target = videos.find((v) => v.id === targetId);
+      const u = units.find((x) => x.course_id === target?.course_id);
+      if (u) setOpenUnits(new Set([u.id]));
     }
-  }, [units, videos, videosByCourse, activeVideoId]);
+  }, [original?.id, units, videos, videosByCourse, activeVideoId]);
+
+  // Persist last active video
+  useEffect(() => {
+    if (!original?.id || !activeVideoId) return;
+    try {
+      localStorage.setItem(`original-last-video:${original.id}`, activeVideoId);
+    } catch {}
+  }, [activeVideoId, original?.id]);
 
   // Completed persistence
   useEffect(() => {
@@ -144,9 +180,9 @@ export default function OriginalViewPage() {
   }, [completed, original?.id]);
 
   useSEO({
-    title: original ? `${original.title} – Originals` : "Originals",
+    title: original ? `${original.title} – To'liq kurs` : "To'liq kurs",
     description:
-      original?.description ?? "EduPath Originals — bir joyga jamlangan to'liq o'quv dasturi.",
+      original?.description ?? "EduPath — bir joyga jamlangan to'liq o'quv dasturi.",
   });
 
   const activeVideo = videos?.find((v) => v.id === activeVideoId) ?? null;
@@ -154,11 +190,80 @@ export default function OriginalViewPage() {
   const totalVideos = videos?.length ?? 0;
   const progress = totalVideos ? Math.round((completed.size / totalVideos) * 100) : 0;
 
+  const itemId = activeVideo ? `course-video:${activeVideo.id}` : "";
+  const storageKey = activeVideo ? `course-notes:${activeVideo.id}` : "";
+
+  // Hydrate note for active video (local + cloud)
+  useEffect(() => {
+    if (!activeVideo) return;
+    hydratedRef.current = false;
+    let cancelled = false;
+    const local = (() => {
+      try { return localStorage.getItem(storageKey) ?? ""; } catch { return ""; }
+    })();
+    setNoteValue(local);
+    setNoteSavedAt(null);
+
+    if (user) {
+      supabase
+        .from("video_notes")
+        .select("content")
+        .eq("user_id", user.id)
+        .eq("item_id", itemId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (cancelled) return;
+          if (data?.content && data.content !== local) {
+            setNoteValue(data.content);
+            try { localStorage.setItem(storageKey, data.content); } catch {}
+          }
+          hydratedRef.current = true;
+        });
+    } else {
+      hydratedRef.current = true;
+    }
+    return () => { cancelled = true; };
+  }, [itemId, storageKey, user, activeVideo]);
+
+  // Debounced save
+  useEffect(() => {
+    if (!activeVideo) return;
+    const t = setTimeout(() => {
+      try {
+        if (noteValue) localStorage.setItem(storageKey, noteValue);
+        else localStorage.removeItem(storageKey);
+      } catch {}
+      if (!user || !hydratedRef.current) {
+        setNoteSavedAt(Date.now());
+        return;
+      }
+      setNoteSyncing(true);
+      supabase
+        .from("video_notes")
+        .upsert(
+          { user_id: user.id, item_id: itemId, content: noteValue.slice(0, NOTE_MAX_CHARS) },
+          { onConflict: "user_id,item_id" }
+        )
+        .then(({ error }) => {
+          setNoteSyncing(false);
+          if (!error) setNoteSavedAt(Date.now());
+        });
+    }, 800);
+    return () => clearTimeout(t);
+  }, [noteValue, storageKey, itemId, user, activeVideo]);
+
+  const handleNoteChange = (next: string) => {
+    const words = next.trim() ? next.trim().split(/\s+/) : [];
+    let v = next.slice(0, NOTE_MAX_CHARS);
+    if (words.length > NOTE_MAX_WORDS) v = words.slice(0, NOTE_MAX_WORDS).join(" ");
+    setNoteValue(v);
+  };
+  const wordCount = noteValue.trim() ? noteValue.trim().split(/\s+/).length : 0;
+
   const toggleUnit = (id: string) => {
     setOpenUnits((prev) => {
       const n = new Set(prev);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
+      if (n.has(id)) n.delete(id); else n.add(id);
       return n;
     });
   };
@@ -166,8 +271,7 @@ export default function OriginalViewPage() {
   const toggleComplete = (vid: string) => {
     setCompleted((prev) => {
       const n = new Set(prev);
-      if (n.has(vid)) n.delete(vid);
-      else n.add(vid);
+      if (n.has(vid)) n.delete(vid); else n.add(vid);
       return n;
     });
   };
@@ -188,12 +292,20 @@ export default function OriginalViewPage() {
     }
   };
 
+  const openInDoska = () => {
+    if (!original) return;
+    const boardId = createBoard(original.title);
+    setActiveBoard(boardId);
+    if (activeUnit?.course_id) addWidget("course", { courseId: activeUnit.course_id });
+    navigate(`/learning/board/${boardId}`);
+  };
+
   if (isLoading) return <LogoLoader />;
 
   if (!original) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
-        <p className="text-base font-semibold tracking-tight text-foreground">Original topilmadi</p>
+        <p className="text-base font-semibold tracking-tight text-foreground">To'liq kurs topilmadi</p>
         <button
           onClick={() => navigate("/learning/courses")}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -209,6 +321,17 @@ export default function OriginalViewPage() {
       {/* Top bar */}
       <div className="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between border-b border-border/40 bg-background/85 backdrop-blur-xl shrink-0">
         <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={() => setTopicsOpen((s) => !s)}
+            className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            aria-label="Mavzular"
+          >
+            {topicsOpen ? (
+              <PanelLeftClose className="h-4 w-4" strokeWidth={2.2} />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" strokeWidth={2.2} />
+            )}
+          </button>
           <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase truncate">
               To'liq kurs · {original.category ?? "Program"}
@@ -226,6 +349,14 @@ export default function OriginalViewPage() {
             </span>
           </div>
           <button
+            onClick={openInDoska}
+            className="hidden sm:inline-flex h-9 px-3 items-center gap-1.5 rounded-full bg-secondary/70 hover:bg-secondary border border-border/40 text-xs font-medium text-foreground transition-colors"
+            title="Doska'da ochish"
+          >
+            <PenLine className="h-3.5 w-3.5" strokeWidth={2.4} />
+            Doska
+          </button>
+          <button
             onClick={() => navigate("/learning/courses")}
             className="inline-flex h-9 px-3 sm:px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] active:scale-[0.98] transition-transform"
           >
@@ -238,140 +369,143 @@ export default function OriginalViewPage() {
       {/* Body */}
       <div className="flex-1 flex min-h-0">
         {/* Sidebar — units list */}
-        <aside className="hidden md:flex flex-col w-[clamp(260px,28vw,340px)] shrink-0 border-r border-border/40 bg-card/40 backdrop-blur-xl">
-          <div className="px-5 py-4 border-b border-border/40">
-            <h3 className="text-sm font-semibold tracking-tight">Dastur tarkibi</h3>
-            <div className="mt-2.5 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-              <motion.div
-                className="h-full rounded-full bg-primary"
-                initial={false}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              {units?.length ?? 0} ta unit · {totalVideos} ta dars
-            </p>
-          </div>
+        <AnimatePresence initial={false}>
+          {topicsOpen && (
+            <motion.aside
+              initial={{ x: -320, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -320, opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden md:flex flex-col w-[clamp(260px,28vw,340px)] shrink-0 border-r border-border/40 bg-card/40 backdrop-blur-xl"
+            >
+              <div className="px-5 py-4 border-b border-border/40">
+                <h3 className="text-sm font-semibold tracking-tight">Dastur tarkibi</h3>
+                <div className="mt-2.5 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
+                  <motion.div
+                    className="h-full rounded-full bg-primary"
+                    initial={false}
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  {units?.length ?? 0} ta unit · {totalVideos} ta dars
+                </p>
+              </div>
 
-          <div className="flex-1 overflow-y-auto py-2">
-            {units?.map((u, ui) => {
-              const list = videosByCourse.get(u.course_id) ?? [];
-              const unitDone = list.length > 0 && list.every((v) => completed.has(v.id));
-              const isOpen = openUnits.has(u.id);
-              return (
-                <div key={u.id} className="border-b border-border/20 last:border-0">
-                  <button
-                    onClick={() => toggleUnit(u.id)}
-                    className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-secondary/50 transition-colors"
-                  >
-                    <span
-                      className={cn(
-                        "w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-semibold tabular-nums transition-all",
-                        unitDone
-                          ? "bg-emerald-500 text-white"
-                          : "bg-secondary text-muted-foreground"
-                      )}
-                    >
-                      {unitDone ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : ui + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                        {u.unit_label ?? `Unit ${ui + 1}`}
-                      </p>
-                      <p className="text-[13px] font-medium leading-snug line-clamp-2 tracking-tight text-foreground/90">
-                        {u.unit_title ?? u.course?.title ?? "—"}
-                      </p>
-                    </div>
-                    <ChevronDown
-                      className={cn(
-                        "h-4 w-4 text-muted-foreground transition-transform shrink-0",
-                        isOpen && "rotate-180"
-                      )}
-                      strokeWidth={2.2}
-                    />
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden bg-secondary/20"
+              <div className="flex-1 overflow-y-auto py-2">
+                {units?.map((u, ui) => {
+                  const list = videosByCourse.get(u.course_id) ?? [];
+                  const unitDone = list.length > 0 && list.every((v) => completed.has(v.id));
+                  const isOpen = openUnits.has(u.id);
+                  return (
+                    <div key={u.id} className="border-b border-border/20 last:border-0">
+                      <button
+                        onClick={() => toggleUnit(u.id)}
+                        className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-secondary/50 transition-colors"
                       >
-                        {list.length === 0 && (
-                          <p className="px-12 py-2 text-[11px] text-muted-foreground">
-                            Darslar yo'q
+                        <span
+                          className={cn(
+                            "w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-semibold tabular-nums transition-all",
+                            unitDone ? "bg-emerald-500 text-white" : "bg-secondary text-muted-foreground"
+                          )}
+                        >
+                          {unitDone ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : ui + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                            {u.unit_label ?? `Unit ${ui + 1}`}
                           </p>
-                        )}
-                        {list.map((v, vi) => {
-                          const isActive = v.id === activeVideoId;
-                          const isDone = completed.has(v.id);
-                          return (
-                            <button
-                              key={v.id}
-                              onClick={() => setActiveVideoId(v.id)}
-                              className={cn(
-                                "w-full text-left pl-12 pr-4 py-2.5 flex items-start gap-2.5 transition-colors",
-                                isActive ? "bg-primary/8" : "hover:bg-secondary/40"
-                              )}
-                            >
-                              <span
-                                className={cn(
-                                  "w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-semibold tabular-nums mt-0.5",
-                                  isDone
-                                    ? "bg-emerald-500 text-white"
-                                    : isActive
-                                    ? "bg-foreground text-background"
-                                    : "bg-secondary text-muted-foreground"
-                                )}
-                              >
-                                {isDone ? (
-                                  <Check className="h-3 w-3" strokeWidth={3} />
-                                ) : isActive ? (
-                                  <Play className="h-2.5 w-2.5 fill-current" />
-                                ) : (
-                                  vi + 1
-                                )}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <p
+                          <p className="text-[13px] font-medium leading-snug line-clamp-2 tracking-tight text-foreground/90">
+                            {u.unit_title ?? u.course?.title ?? "—"}
+                          </p>
+                        </div>
+                        <ChevronDown
+                          className={cn("h-4 w-4 text-muted-foreground transition-transform shrink-0", isOpen && "rotate-180")}
+                          strokeWidth={2.2}
+                        />
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden bg-secondary/20"
+                          >
+                            {list.length === 0 && (
+                              <p className="px-12 py-2 text-[11px] text-muted-foreground">Darslar yo'q</p>
+                            )}
+                            {list.map((v, vi) => {
+                              const isActive = v.id === activeVideoId;
+                              const isDone = completed.has(v.id);
+                              return (
+                                <button
+                                  key={v.id}
+                                  onClick={() => setActiveVideoId(v.id)}
                                   className={cn(
-                                    "text-[12px] font-medium leading-snug line-clamp-2 tracking-tight",
-                                    isActive
-                                      ? "text-foreground"
-                                      : isDone
-                                      ? "text-muted-foreground line-through decoration-1"
-                                      : "text-foreground/85"
+                                    "w-full text-left pl-12 pr-4 py-2.5 flex items-start gap-2.5 transition-colors",
+                                    isActive ? "bg-primary/8" : "hover:bg-secondary/40"
                                   )}
                                 >
-                                  {v.title}
-                                </p>
-                                {v.duration && (
-                                  <p className="text-[10px] text-muted-foreground inline-flex items-center gap-1 mt-0.5 font-medium">
-                                    <Clock className="h-2.5 w-2.5" strokeWidth={2.4} />
-                                    {v.duration}
-                                  </p>
-                                )}
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-            {units && units.length === 0 && (
-              <p className="px-5 py-6 text-xs text-muted-foreground text-center">
-                Bu dasturga hali kurslar qo'shilmagan
-              </p>
-            )}
-          </div>
-        </aside>
+                                  <span
+                                    className={cn(
+                                      "w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-semibold tabular-nums mt-0.5",
+                                      isDone
+                                        ? "bg-emerald-500 text-white"
+                                        : isActive
+                                        ? "bg-foreground text-background"
+                                        : "bg-secondary text-muted-foreground"
+                                    )}
+                                  >
+                                    {isDone ? (
+                                      <Check className="h-3 w-3" strokeWidth={3} />
+                                    ) : isActive ? (
+                                      <Play className="h-2.5 w-2.5 fill-current" />
+                                    ) : (
+                                      vi + 1
+                                    )}
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                    <p
+                                      className={cn(
+                                        "text-[12px] font-medium leading-snug line-clamp-2 tracking-tight",
+                                        isActive
+                                          ? "text-foreground"
+                                          : isDone
+                                          ? "text-muted-foreground line-through decoration-1"
+                                          : "text-foreground/85"
+                                      )}
+                                    >
+                                      {v.title}
+                                    </p>
+                                    {v.duration && (
+                                      <p className="text-[10px] text-muted-foreground inline-flex items-center gap-1 mt-0.5 font-medium">
+                                        <Clock className="h-2.5 w-2.5" strokeWidth={2.4} />
+                                        {v.duration}
+                                      </p>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+                {units && units.length === 0 && (
+                  <p className="px-5 py-6 text-xs text-muted-foreground text-center">
+                    Bu dasturga hali kurslar qo'shilmagan
+                  </p>
+                )}
+              </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
 
         {/* Main video area */}
         <main className="flex-1 min-w-0 overflow-y-auto">
@@ -432,13 +566,11 @@ export default function OriginalViewPage() {
                       {completed.has(activeVideo.id) ? "Tugatildi" : "Tugatdim"}
                     </button>
                     <button
-                      onClick={() => {
-                        if (!completed.has(activeVideo.id)) toggleComplete(activeVideo.id);
-                        goNext();
-                      }}
+                      onClick={goNext}
                       className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] transition-transform"
                     >
                       Keyingi
+                      <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
                     </button>
                   </div>
                 </div>
@@ -446,6 +578,47 @@ export default function OriginalViewPage() {
             )}
           </div>
         </main>
+
+        {/* Right: Notes (Daftarcha) */}
+        {notesOpen && (
+          <aside className="hidden xl:flex flex-col w-[clamp(280px,24vw,360px)] shrink-0 border-l border-border/40 bg-card/40 backdrop-blur-xl">
+            <div className="px-5 py-4 border-b border-border/40">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <NotebookPen className="h-4 w-4 text-primary" strokeWidth={2.2} />
+                  <h3 className="text-sm font-semibold tracking-tight">Daftarcha</h3>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  {noteSyncing ? (
+                    <span className="text-muted-foreground">Saqlanmoqda…</span>
+                  ) : noteSavedAt ? (
+                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                      <Check className="h-3 w-3" strokeWidth={2.6} /> Saqlandi
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              <p className="mt-1.5 text-[11px] text-muted-foreground tabular-nums">
+                {wordCount}/{NOTE_MAX_WORDS} so'z
+              </p>
+            </div>
+            <textarea
+              value={noteValue}
+              onChange={(e) => handleNoteChange(e.target.value)}
+              placeholder={
+                activeVideo
+                  ? `"${activeVideo.title}" — asosiy g'oyalar, savollar, misollar...`
+                  : "Eslatmalaringiz..."
+              }
+              className="flex-1 w-full p-5 bg-transparent text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none resize-none"
+            />
+            <div className="px-5 py-3 border-t border-border/40 text-[11px] text-muted-foreground">
+              {user
+                ? "Hisobingizga sinxronlanadi"
+                : "Tizimga kiring — barcha qurilmalarga sinxronlanadi"}
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );
