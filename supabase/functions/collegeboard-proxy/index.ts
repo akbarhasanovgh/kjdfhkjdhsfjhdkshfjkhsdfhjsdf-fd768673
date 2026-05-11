@@ -199,6 +199,23 @@ serve(async (req) => {
     // ── CACHE-WRITE: upsert normalized questions returned by the client ──
     if (action === "cache-write") {
       if (!admin) throw new Error("Cache unavailable: missing service role");
+
+      // Require an authenticated user (admin role) to prevent cache poisoning
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const token = authHeader.replace("Bearer ", "");
+      const anonClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!);
+      const { data: claimsData, error: claimsErr } = await anonClient.auth.getClaims(token);
+      if (claimsErr || !claimsData?.claims?.sub) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       const body = await req.json();
       const test: string = body.test;
       const domain_cd: string = body.domain_cd;
