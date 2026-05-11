@@ -11,6 +11,8 @@ import {
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   PenLine,
   Play,
   PlayCircle,
@@ -22,6 +24,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { useAuth } from "@/lib/auth";
 import { useBoardStore } from "@/stores/boardStore";
 import { LogoLoader } from "@/components/LoadingSpinner";
+import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 
 interface Original {
   id: string;
