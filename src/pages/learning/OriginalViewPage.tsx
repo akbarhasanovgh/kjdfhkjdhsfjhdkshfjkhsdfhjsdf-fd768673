@@ -20,7 +20,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useSEO } from "@/hooks/useSEO";
-import { useAuth } from "@/lib/auth";
+
 import { useBoardStore } from "@/stores/boardStore";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
