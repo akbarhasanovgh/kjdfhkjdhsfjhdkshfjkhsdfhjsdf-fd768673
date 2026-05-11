@@ -571,7 +571,7 @@ export default function MemoryMatchPage() {
               className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3.5 rounded-2xl bg-card/95 backdrop-blur-xl border border-border shadow-2xl flex items-center gap-3"
             >
               <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center">
-                <Trophy className="h-4.5 w-4.5 text-primary" />
+                <Trophy className="h-5 w-5 text-primary" />
               </div>
               <div className="text-left">
                 <div className="text-[13.5px] font-semibold tracking-tight">
