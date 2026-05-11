@@ -570,7 +570,7 @@ export default function CoursesPage() {
                     onClick={() => navigate(`/learning/originals/${o.slug}`)}
                     className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                   >
-                    <div className="relative aspect-video overflow-hidden bg-secondary/40">
+                    <div className="relative aspect-video overflow-hidden bg-white">
                       {o.cover_image_url ? (
                         <img
                           src={o.cover_image_url}
@@ -579,14 +579,12 @@ export default function CoursesPage() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 via-card to-accent/10">
-                          <GraduationCap className="h-10 w-10 text-foreground/40" strokeWidth={1.5} />
+                        <div className="w-full h-full flex items-center justify-center bg-white p-6">
+                          <span className="text-center text-base sm:text-lg font-semibold tracking-tight text-neutral-900 line-clamp-3 leading-snug">
+                            {o.title}
+                          </span>
                         </div>
                       )}
-                      <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/85 backdrop-blur-xl border border-border/40">
-                        <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.4} />
-                        <span className="text-[10px] font-semibold tracking-tight text-foreground">Original</span>
-                      </div>
                     </div>
                     <div className="p-4 sm:p-5">
                       {o.category && (
