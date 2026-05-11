@@ -320,8 +320,11 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
       <TooltipProvider delayDuration={200}>
-        <Sonner />
-        <OfflineBanner />
+        <Suspense fallback={null}>
+          <Sonner />
+          <Toaster />
+          <OfflineBanner />
+        </Suspense>
         <BrowserRouter>
           <AuthProvider>
             <BoardTransitionProvider>
