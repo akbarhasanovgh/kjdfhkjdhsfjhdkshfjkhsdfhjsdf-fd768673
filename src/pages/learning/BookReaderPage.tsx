@@ -452,7 +452,7 @@ export default function BookReaderPage() {
               transition={{ type: "spring", stiffness: 300, damping: 28 }}
               className="hidden lg:flex w-[45%] min-w-[320px] border-l border-border/60 shrink-0"
             >
-              <BookDrawingPane storageKey={book.id} className="w-full" />
+              <BookDrawingPane storageKey={book.id} documentTitle={book.title} className="w-full" />
             </motion.aside>
           )}
         </div>
@@ -460,7 +460,7 @@ export default function BookReaderPage() {
         {/* Mobile drawing drawer — only when user explicitly enables it */}
         {drawOpen && isMobile && (
           <div className="lg:hidden border-t border-border/60 h-[34vh] shrink-0">
-            <BookDrawingPane storageKey={book.id} className="w-full h-full" />
+            <BookDrawingPane storageKey={book.id} documentTitle={book.title} className="w-full h-full" />
           </div>
         )}
       </div>

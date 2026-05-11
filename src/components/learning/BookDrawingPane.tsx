@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X } from "lucide-react";
+import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X, FileDown, Loader2 } from "lucide-react";
 import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RichTextEditor } from "./RichTextEditor";
 import { useCloudStudySync } from "@/hooks/useCloudStudySync";
+import { exportNotebookHtmlToPdf, exportWhiteboardCanvasToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
+import { toast } from "sonner";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
 type Mode = "whiteboard" | "notebook";
@@ -52,10 +54,14 @@ interface Props {
   className?: string;
   defaultMode?: Mode;
   onClose?: () => void;
+  /** Document title used in the exported PDF header (e.g. the book title). */
+  documentTitle?: string;
 }
 
-export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose }: Props) {
+export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose, documentTitle }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
+  const whiteboardCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   // Load mode preference + notebook content (localStorage = instant cache)
   const [notebook, setNotebook] = useState("");
@@ -90,6 +96,35 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
     isEmpty: (v) => typeof v === "string" && v.trim().length === 0,
   });
 
+  const handleExportPdf = useCallback(async () => {
+    if (exporting) return;
+    const title = documentTitle?.trim() || "Daftar";
+    setExporting(true);
+    try {
+      if (mode === "notebook") {
+        if (!notebookHasContent(notebook)) {
+          toast.message("Daftar bo'sh", { description: "Avval biror narsa yozing." });
+          return;
+        }
+        await exportNotebookHtmlToPdf({ html: notebook, title, subtitle: "Daftar" });
+        toast.success("PDF tayyor");
+      } else {
+        const canvas = whiteboardCanvasRef.current;
+        if (!canvas) {
+          toast.error("Doska topilmadi");
+          return;
+        }
+        await exportWhiteboardCanvasToPdf({ canvas, title, subtitle: "Doska" });
+        toast.success("PDF tayyor");
+      }
+    } catch (e) {
+      console.error("PDF export failed", e);
+      toast.error("PDFga eksport qilib bo'lmadi");
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, mode, notebook, documentTitle]);
+
   return (
     <div className={cn("flex flex-col h-full bg-background", className)}>
       <div className="border-b border-border/60 bg-card/40 backdrop-blur-xl px-3 py-2 flex items-center gap-1.5">
@@ -113,10 +148,28 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
             <PencilLine className="h-3.5 w-3.5" /> Doska
           </button>
         </div>
+
+        <button
+          onClick={handleExportPdf}
+          disabled={exporting}
+          className={cn(
+            "ml-auto h-7 px-3 inline-flex items-center gap-1.5 rounded-full text-xs font-medium transition-colors",
+            "bg-foreground text-background hover:bg-foreground/90 disabled:opacity-60"
+          )}
+          title="Daftarni PDFga eksport qilish"
+        >
+          {exporting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <FileDown className="h-3.5 w-3.5" />
+          )}
+          PDF
+        </button>
+
         {onClose && (
           <button
             onClick={onClose}
-            className="ml-auto h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors"
             aria-label="Yopish"
             title="Yopish"
           >
@@ -126,7 +179,7 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
       </div>
 
       {mode === "whiteboard" ? (
-        <WhiteboardSurface storageKey={storageKey} />
+        <WhiteboardSurface storageKey={storageKey} externalCanvasRef={whiteboardCanvasRef} />
       ) : (
         <div className="flex-1 min-h-0 overflow-auto">
           <RichTextEditor
@@ -143,9 +196,16 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
 
 /* ──────────────────────────────────────────────────────────── */
 
-function WhiteboardSurface({ storageKey }: { storageKey?: string }) {
+function WhiteboardSurface({ storageKey, externalCanvasRef }: { storageKey?: string; externalCanvasRef?: React.MutableRefObject<HTMLCanvasElement | null> }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Mirror the canvas onto the parent ref so it can be used for PDF export.
+  useEffect(() => {
+    if (externalCanvasRef) externalCanvasRef.current = canvasRef.current;
+    return () => {
+      if (externalCanvasRef) externalCanvasRef.current = null;
+    };
+  });
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [size, setSize] = useState(3);
