@@ -257,11 +257,28 @@ export default function OriginalViewPage() {
   };
 
   const toggleComplete = (vid: string) => {
+    const video = videos?.find((v) => v.id === vid);
+    if (!video) return;
+    let nowDone = false;
     setCompleted((prev) => {
       const n = new Set(prev);
-      if (n.has(vid)) n.delete(vid); else n.add(vid);
+      if (n.has(vid)) { n.delete(vid); nowDone = false; }
+      else { n.add(vid); nowDone = true; }
       return n;
     });
+    // Cloud write — fire-and-forget upsert into learning_progress
+    if (userId) {
+      supabase.from("learning_progress").upsert(
+        {
+          user_id: userId,
+          course_id: video.course_id,
+          video_id: vid,
+          is_completed: nowDone,
+          last_watched_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,video_id" }
+      ).then(() => {});
+    }
   };
 
   const goNext = () => {
