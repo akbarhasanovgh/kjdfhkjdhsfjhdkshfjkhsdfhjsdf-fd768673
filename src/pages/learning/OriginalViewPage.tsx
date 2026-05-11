@@ -58,9 +58,6 @@ interface Video {
   order_index: number;
 }
 
-const NOTE_MAX_WORDS = 1000;
-const NOTE_MAX_CHARS = 6000;
-
 export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -71,10 +68,6 @@ export default function OriginalViewPage() {
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [notesOpen, setNotesOpen] = useState(true);
-  const [noteValue, setNoteValue] = useState("");
-  const [noteSavedAt, setNoteSavedAt] = useState<number | null>(null);
-  const [noteSyncing, setNoteSyncing] = useState(false);
-  const hydratedRef = useRef(false);
 
   const { data: original, isLoading } = useQuery({
     queryKey: ["original", slug],
