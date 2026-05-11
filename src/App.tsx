@@ -121,7 +121,7 @@ const MemoryMatchPage = lazy(() => import("./pages/games/MemoryMatchPage"));
 const FortuneWheelPage = lazy(() => import("./pages/games/FortuneWheelPage"));
 const FlagsGuessPage = lazy(() => import("./pages/games/FlagsGuessPage"));
 const CrosswordPage = lazy(() => import("./pages/games/CrosswordPage"));
-const ChessPage = lazy(() => import("./pages/games/ChessPage"));
+
 const SATBattlePage = lazy(() => import("./pages/games/SATBattlePage"));
 
 // Portfolio
