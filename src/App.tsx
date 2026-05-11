@@ -1,4 +1,4 @@
-import { Suspense, lazy, memo } from "react";
+import { Suspense, lazy, memo, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -132,7 +132,16 @@ const PublicPortfolioPage = lazy(() => import("./pages/PublicPortfolioPage"));
 // Memoized protected route to prevent re-renders
 const ProtectedRoute = memo(function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  
+
+  // Warm the cloud-sync delta cache once per session: a single RPC fetches
+  // everything (notes / drawings / kv) changed since the user's last pull.
+  // Cuts startup reads from O(items) to O(1) for the whole platform.
+  useEffect(() => {
+    if (user?.id) {
+      import("@/hooks/useCloudStudySync").then(m => m.prefetchSyncDelta(user.id));
+    }
+  }, [user?.id]);
+
   if (loading) {
     return <FullPageLoader />;
   }

@@ -4261,6 +4261,35 @@ export type Database = {
         Args: { new_user_id: string; referral_code_input: string }
         Returns: Json
       }
+      sync_hydrate_delta: {
+        Args: { since_ts: string }
+        Returns: {
+          item_key: string
+          payload: Json
+          source: string
+          updated_at: string
+        }[]
+      }
+      sync_upsert_drawing: {
+        Args: { p_base_updated_at: string; p_data: Json; p_item_id: string }
+        Returns: {
+          conflict: boolean
+          data: Json
+          updated_at: string
+        }[]
+      }
+      sync_upsert_note: {
+        Args: {
+          p_base_updated_at: string
+          p_content: string
+          p_item_id: string
+        }
+        Returns: {
+          conflict: boolean
+          content: string
+          updated_at: string
+        }[]
+      }
       unaccent_safe: { Args: { s: string }; Returns: string }
     }
     Enums: {
