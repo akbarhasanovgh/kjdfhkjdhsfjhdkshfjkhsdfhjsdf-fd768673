@@ -98,25 +98,21 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
 
   const handleExportPdf = useCallback(async () => {
     if (exporting) return;
+    if (mode !== "notebook") {
+      toast.message("Faqat Daftar PDFga eksport qilinadi", {
+        description: "Avval Daftar rejimiga o'ting.",
+      });
+      return;
+    }
+    if (!notebookHasContent(notebook)) {
+      toast.message("Daftar bo'sh", { description: "Avval biror narsa yozing." });
+      return;
+    }
     const title = documentTitle?.trim() || "Daftar";
     setExporting(true);
     try {
-      if (mode === "notebook") {
-        if (!notebookHasContent(notebook)) {
-          toast.message("Daftar bo'sh", { description: "Avval biror narsa yozing." });
-          return;
-        }
-        await exportNotebookHtmlToPdf({ html: notebook, title, subtitle: "Daftar" });
-        toast.success("PDF tayyor");
-      } else {
-        const canvas = whiteboardCanvasRef.current;
-        if (!canvas) {
-          toast.error("Doska topilmadi");
-          return;
-        }
-        await exportWhiteboardCanvasToPdf({ canvas, title, subtitle: "Doska" });
-        toast.success("PDF tayyor");
-      }
+      await exportNotebookHtmlToPdf({ html: notebook, title, subtitle: "Daftar" });
+      toast.success("PDF tayyor");
     } catch (e) {
       console.error("PDF export failed", e);
       toast.error("PDFga eksport qilib bo'lmadi");
