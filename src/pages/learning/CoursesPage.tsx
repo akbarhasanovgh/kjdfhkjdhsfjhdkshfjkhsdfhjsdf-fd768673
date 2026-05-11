@@ -559,15 +559,9 @@ export default function CoursesPage() {
               className="mb-10"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-accent" strokeWidth={2.4} />
-                  <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                    Originallar
-                  </h2>
-                </div>
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Curated programs
-                </span>
+                <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                  To'liq kurslar
+                </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {originals.map((o) => (
