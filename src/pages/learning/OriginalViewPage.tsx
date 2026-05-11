@@ -60,7 +60,7 @@ interface Video {
 export default function OriginalViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+
   const { createBoard, setActiveBoard, addWidget } = useBoardStore();
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
