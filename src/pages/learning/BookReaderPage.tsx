@@ -370,10 +370,7 @@ export default function BookReaderPage() {
               <canvas ref={canvasRef} className="shadow-2xl rounded-sm bg-white block" />
               <div
                 ref={textLayerRef}
-                className={cn(
-                  "textLayer absolute inset-0 leading-none",
-                  highlightMode && "highlight-mode"
-                )}
+                className="textLayer absolute inset-0 leading-none"
               />
             </div>
 
