@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ArrowLeft, Highlighter, Loader2, Presentation, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, ArrowLeft, Loader2, Presentation, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
-import { useBook, useBookProgress, useSaveBookProgress, type BookHighlight } from "@/hooks/useBooks";
+import { useBook, useBookProgress, useSaveBookProgress } from "@/hooks/useBooks";
 import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 import { useBoardStore } from "@/stores/boardStore";
@@ -60,7 +60,6 @@ export default function BookReaderPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [scale, setScale] = useState(1.2);
   const [pageLoading, setPageLoading] = useState(true);
-  const [highlightMode, setHighlightMode] = useState(false);
   const isMobile = useIsMobile();
   // Drawer defaults closed on phones — they don't get a useful split layout.
   // Use a lazy initial check so we don't briefly open on first paint.
@@ -71,9 +70,6 @@ export default function BookReaderPage() {
   const hydratedFromLsRef = useRef(false);
   const hydratedFromServerRef = useRef(false);
 
-  // Highlights are kept in local state, debounced into Supabase
-  const [highlights, setHighlights] = useState<BookHighlight[]>([]);
-  const debouncedHighlights = useDebounce(highlights, 1500);
   const debouncedPage = useDebounce(page, 800);
 
   // If id wasn't ready at first render, hydrate from localStorage once it is
@@ -93,7 +89,6 @@ export default function BookReaderPage() {
     // Take the larger (most recent) of the two so we never go backwards
     const target = Math.max(lsPage, serverPage);
     if (target > 1) setPage(target);
-    if (Array.isArray(progress.highlights)) setHighlights(progress.highlights);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress?.id]);
 
@@ -112,12 +107,6 @@ export default function BookReaderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedPage, book?.id]);
 
-  useEffect(() => {
-    if (!book?.id) return;
-    if (!hydratedFromServerRef.current && debouncedHighlights.length === 0) return;
-    saveProgress.mutate({ book_id: book.id, highlights: debouncedHighlights });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedHighlights, book?.id]);
 
   // Flush latest page to server on tab hide / unmount so we never lose it
   const pageRef = useRef(page);
