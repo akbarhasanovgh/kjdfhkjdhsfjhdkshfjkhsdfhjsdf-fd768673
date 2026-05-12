@@ -224,42 +224,6 @@ export default function BookReaderPage() {
     };
   }, [page, scale, totalPages, isMobile, drawOpen]);
 
-  // Re-apply highlights when page or list changes
-  useEffect(() => {
-    if (!textLayerRef.current || pageLoading) return;
-    const layer = textLayerRef.current;
-    const pageHls = highlights.filter((h) => h.page === page);
-    if (pageHls.length === 0) return;
-
-    const spans = layer.querySelectorAll("span");
-    pageHls.forEach((hl) => {
-      spans.forEach((span) => {
-        if (span.dataset.hlApplied === hl.id) return;
-        const txt = span.textContent || "";
-        if (!txt.trim()) return;
-        if (hl.text.toLowerCase().includes(txt.trim().toLowerCase()) && txt.trim().length > 1) {
-          span.dataset.hlApplied = hl.id;
-          span.classList.add("book-hl");
-        }
-      });
-    });
-  }, [highlights, page, pageLoading]);
-
-  const addHighlight = useCallback(
-    (text: string) => {
-      const hl: BookHighlight = {
-        id: `hl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        page,
-        text,
-        color: "yellow",
-        createdAt: new Date().toISOString(),
-      };
-      setHighlights((prev) => [...prev, hl]);
-      toast.success("Belgilandi");
-    },
-    [page],
-  );
-
   // Open this book inside a doska board as a widget
   const openInDoska = useCallback(() => {
     if (!book) return;
