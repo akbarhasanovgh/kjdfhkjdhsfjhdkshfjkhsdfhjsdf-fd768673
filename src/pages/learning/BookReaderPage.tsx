@@ -283,19 +283,6 @@ export default function BookReaderPage() {
 
             <div className="flex items-center gap-1 shrink-0">
               <Button
-                variant={highlightMode ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setHighlightMode((v) => !v)}
-                className={cn(
-                  "rounded-full h-8 px-3 gap-1.5",
-                  highlightMode && "bg-yellow-400/90 hover:bg-yellow-400 text-yellow-950"
-                )}
-                title="Belgilagich rejimi"
-              >
-                <Highlighter className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline text-xs">Belgilash</span>
-              </Button>
-              <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setDrawOpen((v) => !v)}
