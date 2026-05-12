@@ -316,12 +316,6 @@ export default function CrosswordPage() {
           transition={{ duration: 0.4 }}
           className="mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/[0.04] border border-border/50 mb-4">
-            <Grid3x3 className="h-3.5 w-3.5 text-primary" />
-            <span className="text-[11.5px] font-semibold tracking-wide uppercase text-muted-foreground">
-              Krossword studiyasi
-            </span>
-          </div>
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-foreground">
             Bir mavzu.{" "}
             <span className="text-primary">Yuzta</span> so'z. Bir krossword.
