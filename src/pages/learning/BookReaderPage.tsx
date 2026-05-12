@@ -428,13 +428,6 @@ export default function BookReaderPage() {
         .textLayer ::selection {
           background: rgba(0, 100, 255, 0.25);
         }
-        .textLayer.highlight-mode ::selection {
-          background: rgba(250, 204, 21, 0.55);
-        }
-        .textLayer .book-hl {
-          background-color: rgba(250, 204, 21, 0.45);
-          border-radius: 2px;
-        }
       `}</style>
     </SidebarLayout>
   );
