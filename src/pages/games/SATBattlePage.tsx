@@ -373,12 +373,6 @@ function Lobby() {
       </button>
 
       <header>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4">
-          <Swords className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[11.5px] font-semibold tracking-wide uppercase text-primary">
-            SAT Battle 1v1
-          </span>
-        </div>
         <h1 className="text-headline">
           Bilim{" "}
           <span className="text-primary">
