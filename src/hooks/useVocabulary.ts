@@ -405,7 +405,7 @@ export async function translateToUzbek(word: string): Promise<string> {
 
   if (sessionTranslateCache.has(w)) return sessionTranslateCache.get(w) ?? "";
 
-  // 1. Shared cache
+  // 1. Shared cache (always allowed; no API cost to us)
   try {
     const { data: cached } = await supabase
       .from("dictionary_cache")
@@ -422,22 +422,35 @@ export async function translateToUzbek(word: string): Promise<string> {
     // ignore — fall through to live API
   }
 
-  // 2. Live API
-  const fresh = await fetchFromTranslateAPI(w);
-  sessionTranslateCache.set(w, fresh);
-
-  // 3. Backfill (best effort) — upsert so it merges with any English data already cached
-  if (fresh) {
-    void supabase
-      .from("dictionary_cache")
-      .upsert(
-        { word: w, uzbek_translation: fresh },
-        { onConflict: "word" }
-      )
-      .then(() => {});
+  // 2. Tier-gated live API: free=0, scholar=50/mo, ivy=100/mo
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return "";
+    const { data: canTranslate, error: limitErr } = await supabase.rpc("check_usage_limit", {
+      target_user_id: user.id,
+      limit_type: "translation",
+    });
+    if (limitErr || canTranslate === false) {
+      return ""; // Silently empty — caller can show "tarjima mavjud emas"
+    }
+    const fresh = await fetchFromTranslateAPI(w);
+    sessionTranslateCache.set(w, fresh);
+    if (fresh) {
+      // Increment usage (best effort)
+      void supabase.rpc("increment_usage", {
+        target_user_id: user.id,
+        limit_type: "translation",
+      });
+      // Backfill shared cache
+      void supabase
+        .from("dictionary_cache")
+        .upsert({ word: w, uzbek_translation: fresh }, { onConflict: "word" })
+        .then(() => {});
+    }
+    return fresh;
+  } catch {
+    return "";
   }
-
-  return fresh;
 }
 
 // SRS algorithm (SM-2 based)
