@@ -119,15 +119,15 @@ export function ReferralSection() {
             </div>
           </div>
           <div className="rounded-2xl bg-gradient-to-br from-primary/15 to-primary/0 ring-1 ring-inset ring-primary/20 p-4 text-center">
-            <div className="text-2xl font-semibold tracking-tight text-primary">+{rewards.aiBonus}</div>
+            <div className="text-2xl font-semibold tracking-tight text-primary">+{rewards.aiBonusRemaining}</div>
             <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-0.5">
-              AI so'rov
+              AI bonus (qoldi)
             </div>
           </div>
           <div className="rounded-2xl bg-gradient-to-br from-primary/15 to-primary/0 ring-1 ring-inset ring-primary/20 p-4 text-center">
-            <div className="text-2xl font-semibold tracking-tight text-primary">+{rewards.boardBonus}</div>
+            <div className="text-2xl font-semibold tracking-tight text-primary">+{rewards.boardBonusRemaining}</div>
             <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-0.5">
-              Doska
+              Doska bonus (qoldi)
             </div>
           </div>
         </div>
