@@ -9,7 +9,6 @@ import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import { AnnouncementsBell } from "@/components/AnnouncementsBell";
 import { ProfileMenu } from "@/components/ProfileMenu";
-import { UsageDropdown } from "@/components/UsageDropdown";
 import edupathLogo from "@/assets/edupath-logo.png";
 
 export function Header() {
@@ -60,7 +59,6 @@ export function Header() {
                   </Button>
                 </Link>
               ))}
-              <UsageDropdown />
               <AnnouncementsBell />
               <Button
                 variant="ghost"
@@ -101,7 +99,6 @@ export function Header() {
 
         {/* Mobile Navigation */}
         <div className="flex md:hidden items-center gap-1.5">
-          {user && <UsageDropdown />}
           {user && <AnnouncementsBell />}
           <Button
             variant="ghost"

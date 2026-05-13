@@ -3044,33 +3044,6 @@ export type Database = {
         }
         Relationships: []
       }
-      referral_credits: {
-        Row: {
-          capability: string
-          created_at: string
-          credits_remaining: number
-          id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          capability: string
-          created_at?: string
-          credits_remaining?: number
-          id?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          capability?: string
-          created_at?: string
-          credits_remaining?: number
-          id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       referrals: {
         Row: {
           created_at: string
@@ -4225,16 +4198,6 @@ export type Database = {
       cleanup_old_board_documents: { Args: never; Returns: number }
       cleanup_stale_chess_games: { Args: never; Returns: number }
       cleanup_stale_sat_battles: { Args: never; Returns: number }
-      get_all_usage: {
-        Args: { target_user_id: string }
-        Returns: {
-          bonus: number
-          capability: string
-          max_limit: number
-          reset_at: string
-          used: number
-        }[]
-      }
       get_my_monthly_feedback_count: { Args: never; Returns: number }
       get_productivity_limits: {
         Args: { target_user_id: string }
