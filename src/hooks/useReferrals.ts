@@ -34,15 +34,37 @@ export function useReferrals() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // One-time bonus credits remaining (granted +5 AI / +1 board per completed referral)
+  const { data: credits } = useQuery({
+    queryKey: ["referral-credits", user?.id],
+    queryFn: async () => {
+      if (!user) return [] as Array<{ capability: string; credits_remaining: number }>;
+      const { data, error } = await supabase
+        .from("referral_credits")
+        .select("capability, credits_remaining")
+        .eq("user_id", user.id);
+      if (error) return [];
+      return (data ?? []) as Array<{ capability: string; credits_remaining: number }>;
+    },
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+
   const referralCode = profile?.referral_code || "";
   const referralLink = referralCode
     ? `https://edupath.uz/auth?mode=signup&ref=${referralCode}`
     : "";
 
-  // Milestone rewards
+  const aiBonusRemaining = credits?.find((c) => c.capability === "ai_requests")?.credits_remaining ?? 0;
+  const boardBonusRemaining = credits?.find((c) => c.capability === "boards_created")?.credits_remaining ?? 0;
+
+  // Milestone rewards (one-time bonuses + cosmetic milestones)
   const rewards = {
-    aiBonus: referralCount,
-    boardBonus: referralCount,
+    aiBonusRemaining,
+    boardBonusRemaining,
+    // Per completed referral you get +5 AI requests and +1 board (one-time, not monthly)
+    perReferralAi: 5,
+    perReferralBoards: 1,
     hasReferralistAvatar: referralCount >= 5,
     hasBadge10: referralCount >= 10,
     hasBadge50: referralCount >= 50,

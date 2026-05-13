@@ -34,9 +34,9 @@ export interface SubscriptionLimits {
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
-    ai_requests: 3,
-    notes_created: 5,
-    boards_created: 3,
+    ai_requests: 0,
+    notes_created: 0,
+    boards_created: 0,
   },
   premium: {
     ai_requests: 50,
@@ -44,7 +44,7 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     boards_created: 10,
   },
   elite: {
-    ai_requests: 100,
+    ai_requests: 70,
     notes_created: 100,
     boards_created: 30,
   },
@@ -101,12 +101,12 @@ export function useSubscription() {
   });
 
   const tier: SubscriptionTier = subscription?.tier || "free";
-  const { referralCount } = useReferrals();
+  const { rewards } = useReferrals();
   const { isAdmin } = useIsAdmin();
-  
+
   const getLimits = (): SubscriptionLimits => {
     const tierLimits = TIER_LIMITS[tier];
-    
+
     const getUsageForType = (type: string) => {
       const usageEntry = usage?.find(u => u.usage_type === type);
       if (usageEntry && new Date(usageEntry.reset_at) <= new Date()) {
@@ -116,15 +116,16 @@ export function useSubscription() {
     };
 
     const aiUsed = getUsageForType("ai_requests");
-    // Admins get a flat 200 AI requests regardless of tier (matches DB check_usage_limit)
-    const aiMax = isAdmin ? 200 : tierLimits.ai_requests + referralCount;
+    // Admins get flat 200; otherwise base monthly cap + remaining one-time referral credits
+    const aiMax = isAdmin ? 200 : tierLimits.ai_requests + (rewards.aiBonusRemaining ?? 0);
+    const boardMax = isAdmin ? 200 : tierLimits.boards_created + (rewards.boardBonusRemaining ?? 0);
 
     return {
       ai_requests: { used: aiUsed, max: aiMax },
       notes_created: { used: getUsageForType("notes_created"), max: tierLimits.notes_created },
       extracurricular_analysis: { used: aiUsed, max: aiMax },
       essay_analysis: { used: aiUsed, max: aiMax },
-      boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created + referralCount },
+      boards_created: { used: getUsageForType("boards_created"), max: boardMax },
     };
   };
 
