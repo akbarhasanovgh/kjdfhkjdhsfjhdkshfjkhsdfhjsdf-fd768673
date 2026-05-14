@@ -3,7 +3,7 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  Bot,
+  
   Play,
   Target,
   
