@@ -42,6 +42,37 @@ export default function SettingsPage() {
   const { profile, updateProfile } = useProfile();
   const { data: avatars } = useAvatarOptions();
   const currentAvatar = avatars?.find((a) => a.image_url === profile?.avatar_url);
+  const { isInstalled, toggle } = useSidebarWidgets();
+
+  const SIDEBAR_WIDGETS: {
+    id: SidebarWidgetId;
+    label: string;
+    description: string;
+    icon: typeof Sun;
+    iconClass: string;
+  }[] = [
+    {
+      id: "advisor",
+      label: "AI Ustoz",
+      description: "Shaxsiy AI suhbatdosh — sidebarga yorliq qo'shadi",
+      icon: Bot,
+      iconClass: "text-violet-500",
+    },
+    {
+      id: "games",
+      label: "O'yinlar",
+      description: "O'rganishni qiziqarli qiladigan mini o'yinlar",
+      icon: Gamepad2,
+      iconClass: "text-violet-500",
+    },
+    {
+      id: "scroll",
+      label: "Scroll",
+      description: "Qisqa kontent va qiziqarli faktlar lentasi",
+      icon: Flame,
+      iconClass: "text-orange-500",
+    },
+  ];
 
   const AMBIENT_OPTIONS: {
     id: "off" | "seasonal" | "space";
