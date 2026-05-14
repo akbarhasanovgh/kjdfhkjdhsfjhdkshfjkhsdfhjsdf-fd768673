@@ -7,8 +7,9 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Bot, Gamepad2, Flame, Plus, Minus } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
 type ThemeOption = {
   id: "light" | "dark";
