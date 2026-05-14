@@ -570,7 +570,7 @@ export default function CoursesPage() {
                     onClick={() => navigate(`/learning/originals/${o.slug}`)}
                     className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                   >
-                    <div className="relative aspect-video overflow-hidden bg-white">
+                    <div className="relative aspect-video overflow-hidden">
                       {o.cover_image_url ? (
                         <img
                           src={o.cover_image_url}
@@ -579,11 +579,7 @@ export default function CoursesPage() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-white p-6">
-                          <span className="text-center text-base sm:text-lg font-semibold tracking-tight text-neutral-900 line-clamp-3 leading-snug">
-                            {o.title}
-                          </span>
-                        </div>
+                        <OriginalCoverArt title={o.title} seed={o.id} category={o.category} />
                       )}
                     </div>
                     <div className="p-4 sm:p-5">
