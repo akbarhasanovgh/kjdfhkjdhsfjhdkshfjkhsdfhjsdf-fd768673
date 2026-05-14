@@ -570,7 +570,7 @@ export default function CoursesPage() {
                     onClick={() => navigate(`/learning/originals/${o.slug}`)}
                     className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                   >
-                    <div className="relative aspect-video overflow-hidden bg-white">
+                    <div className="relative aspect-video overflow-hidden">
                       {o.cover_image_url ? (
                         <img
                           src={o.cover_image_url}
@@ -579,11 +579,7 @@ export default function CoursesPage() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-white p-6">
-                          <span className="text-center text-base sm:text-lg font-semibold tracking-tight text-neutral-900 line-clamp-3 leading-snug">
-                            {o.title}
-                          </span>
-                        </div>
+                        <OriginalCoverArt title={o.title} seed={o.id} category={o.category} />
                       )}
                     </div>
                     <div className="p-4 sm:p-5">
@@ -772,5 +768,159 @@ export default function CoursesPage() {
         </div>
       </div>
     </SidebarLayout>
+  );
+}
+
+/* ─────────────────────────────────────
+   Generative cover art for Originals (no image)
+   Each course gets a deterministic, unique colorful cover.
+   ───────────────────────────────────── */
+function hashStr(s: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+const COVER_PALETTES: Array<[string, string, string]> = [
+  ["#FF5E5B", "#FFB400", "#FFD166"], // warm
+  ["#5B8CFF", "#A78BFA", "#F472B6"], // cool berry
+  ["#10B981", "#06B6D4", "#3B82F6"], // ocean teal
+  ["#F97316", "#EF4444", "#7C3AED"], // sunset
+  ["#22C55E", "#84CC16", "#EAB308"], // garden
+  ["#0EA5E9", "#22D3EE", "#A7F3D0"], // sky lagoon
+  ["#EC4899", "#F43F5E", "#FB923C"], // hibiscus
+  ["#6366F1", "#8B5CF6", "#EC4899"], // electric
+  ["#14B8A6", "#0EA5E9", "#6366F1"], // deep sea
+  ["#F59E0B", "#D946EF", "#8B5CF6"], // dusk
+];
+
+const COVER_PATTERNS = ["dots", "rings", "stripes", "bursts", "grid", "blob"] as const;
+
+function OriginalCoverArt({
+  title,
+  seed,
+  category,
+}: {
+  title: string;
+  seed: string;
+  category: string | null;
+}) {
+  const h = hashStr(seed || title);
+  const palette = COVER_PALETTES[h % COVER_PALETTES.length];
+  const pattern = COVER_PATTERNS[(h >> 4) % COVER_PATTERNS.length];
+  const angle = (h >> 8) % 360;
+  const initial = (title || "?").trim().charAt(0).toUpperCase();
+
+  const [c1, c2, c3] = palette;
+
+  return (
+    <div
+      className="relative w-full h-full overflow-hidden"
+      style={{
+        background: `linear-gradient(${angle}deg, ${c1} 0%, ${c2} 55%, ${c3} 100%)`,
+      }}
+    >
+      {/* Pattern layer */}
+      <svg
+        className="absolute inset-0 w-full h-full opacity-50 mix-blend-screen"
+        viewBox="0 0 400 225"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        {pattern === "dots" && (
+          <g fill="white">
+            {Array.from({ length: 40 }).map((_, i) => {
+              const x = ((h >> i) % 400);
+              const y = ((h >> (i + 3)) % 225);
+              const r = 2 + ((h >> (i + 5)) % 6);
+              return <circle key={i} cx={x} cy={y} r={r} opacity={0.35} />;
+            })}
+          </g>
+        )}
+        {pattern === "rings" && (
+          <g fill="none" stroke="white" strokeWidth="1.5">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <circle
+                key={i}
+                cx={60 + ((h >> i) % 280)}
+                cy={40 + ((h >> (i + 2)) % 150)}
+                r={20 + i * 14}
+                opacity={0.35}
+              />
+            ))}
+          </g>
+        )}
+        {pattern === "stripes" && (
+          <g stroke="white" strokeWidth="6" opacity={0.25}>
+            {Array.from({ length: 14 }).map((_, i) => (
+              <line key={i} x1={-50 + i * 40} y1="0" x2={50 + i * 40} y2="225" />
+            ))}
+          </g>
+        )}
+        {pattern === "bursts" && (
+          <g stroke="white" strokeWidth="2" opacity={0.4}>
+            {Array.from({ length: 24 }).map((_, i) => {
+              const a = (i / 24) * Math.PI * 2;
+              const cx = 200, cy = 110;
+              return (
+                <line
+                  key={i}
+                  x1={cx + Math.cos(a) * 30}
+                  y1={cy + Math.sin(a) * 30}
+                  x2={cx + Math.cos(a) * 140}
+                  y2={cy + Math.sin(a) * 140}
+                />
+              );
+            })}
+          </g>
+        )}
+        {pattern === "grid" && (
+          <g stroke="white" strokeWidth="1" opacity={0.3}>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <line key={`v${i}`} x1={i * 35} y1="0" x2={i * 35} y2="225" />
+            ))}
+            {Array.from({ length: 7 }).map((_, i) => (
+              <line key={`h${i}`} x1="0" y1={i * 35} x2="400" y2={i * 35} />
+            ))}
+          </g>
+        )}
+        {pattern === "blob" && (
+          <g fill="white" opacity={0.3}>
+            <circle cx={80 + (h % 120)} cy={60} r="80" />
+            <circle cx={320 - (h % 100)} cy={170} r="100" />
+          </g>
+        )}
+      </svg>
+
+      {/* Big initial monogram */}
+      <div className="absolute left-5 top-5">
+        <div className="h-12 w-12 rounded-2xl bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-lg">
+          <span
+            className="text-xl font-bold tracking-tight"
+            style={{ color: c1 }}
+          >
+            {initial}
+          </span>
+        </div>
+      </div>
+
+      {/* Title */}
+      <div className="absolute inset-x-5 bottom-5">
+        {category && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-[10px] font-semibold uppercase tracking-wider text-white mb-2">
+            {category}
+          </span>
+        )}
+        <h4 className="text-white text-base sm:text-lg font-semibold tracking-tight leading-snug line-clamp-2 drop-shadow-md">
+          {title}
+        </h4>
+      </div>
+
+      {/* Subtle vignette */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+    </div>
   );
 }

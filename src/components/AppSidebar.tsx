@@ -3,7 +3,7 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  Bot,
+  
   Play,
   Target,
   
@@ -81,9 +81,6 @@ export function AppSidebar() {
   const mainItems: NavItem[] = [
     { title: "Uy",          url: "/home",     icon: Home,    tone: "amber" },
     { title: "Kashf etish", url: "/explore",  icon: Compass, tone: "cyan" },
-    ...(isInstalled("advisor")
-      ? [{ title: "AI Ustoz", url: "/advisor", icon: Bot, tone: "purple" as ToneKey }]
-      : []),
   ];
 
   const learningItems: NavItem[] = [

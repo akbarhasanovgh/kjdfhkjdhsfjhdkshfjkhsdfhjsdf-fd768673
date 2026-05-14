@@ -1936,24 +1936,57 @@ function PracticePickerCard({
   disabled?: boolean;
   primaryLabel?: string;
 }) {
-  // Variant kept for future iconography decisions; visuals are now unified.
-  void variant;
+  // Colorful variants — SAT (red), IELTS (orange), Mine (green)
+  const V = {
+    sat: {
+      grad: "from-rose-500/15 via-rose-500/5 to-transparent",
+      ring: "ring-rose-500/20",
+      tile: "bg-rose-500/15 ring-rose-500/25 text-rose-600 dark:text-rose-400",
+      btn: "bg-rose-500 hover:bg-rose-500/90 text-white",
+      chipBg: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+      glow: "bg-rose-500/15",
+      border: "border-rose-500/20 hover:border-rose-500/40",
+    },
+    ielts: {
+      grad: "from-orange-500/15 via-orange-500/5 to-transparent",
+      ring: "ring-orange-500/20",
+      tile: "bg-orange-500/15 ring-orange-500/25 text-orange-600 dark:text-orange-400",
+      btn: "bg-orange-500 hover:bg-orange-500/90 text-white",
+      chipBg: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+      glow: "bg-orange-500/15",
+      border: "border-orange-500/20 hover:border-orange-500/40",
+    },
+    mine: {
+      grad: "from-emerald-500/15 via-emerald-500/5 to-transparent",
+      ring: "ring-emerald-500/20",
+      tile: "bg-emerald-500/15 ring-emerald-500/25 text-emerald-600 dark:text-emerald-400",
+      btn: "bg-emerald-500 hover:bg-emerald-500/90 text-white",
+      chipBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+      glow: "bg-emerald-500/15",
+      border: "border-emerald-500/20 hover:border-emerald-500/40",
+    },
+  }[variant];
 
   return (
     <motion.div
-      whileHover={disabled ? undefined : { y: -1 }}
+      whileHover={disabled ? undefined : { y: -2 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl bg-card border border-border text-foreground p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "group relative overflow-hidden rounded-2xl bg-card border text-foreground p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        V.border,
         disabled && "opacity-60",
       )}
     >
+      {/* Color wash */}
+      <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-br opacity-90", V.grad)} />
+      <div className={cn("pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full blur-3xl opacity-70", V.glow)} />
+
       <div className="relative flex flex-col h-full min-h-[240px]">
         <div className="flex items-start justify-between mb-4">
-          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center transition-colors group-hover:bg-primary/10">
-            <Icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" strokeWidth={2} />
+          <div className={cn("h-11 w-11 rounded-xl ring-1 ring-inset flex items-center justify-center", V.tile)}>
+            <Icon className="h-5 w-5" strokeWidth={2.2} />
           </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary text-[10px] font-bold uppercase tracking-wider text-muted-foreground border border-border">
+          <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border", V.chipBg)}>
             <InfinityIcon className="h-3 w-3" /> Cheksiz
           </span>
         </div>
@@ -1965,7 +1998,10 @@ function PracticePickerCard({
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className={cn(
+              "flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm",
+              V.btn
+            )}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
