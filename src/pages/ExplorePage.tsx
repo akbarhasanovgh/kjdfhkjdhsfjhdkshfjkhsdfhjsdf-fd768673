@@ -16,16 +16,16 @@ const RecommendationsTab = lazy(() => import("@/components/explore/Recommendatio
 type ExploreTab = "universities" | "scholarships" | "extracurriculars" | "recommendations";
 
 const tabConfig = [
+  { id: "recommendations" as const, label: "AI Tavsiyalar", icon: Sparkles },
   { id: "universities" as const, label: "Universitetlar", icon: Building2 },
   { id: "scholarships" as const, label: "Grantlar", icon: Award },
   { id: "extracurriculars" as const, label: "Faoliyatlar", icon: Lightbulb },
-  { id: "recommendations" as const, label: "AI Tavsiyalar", icon: Sparkles },
 ];
 
 export default function ExplorePage() {
   const { t } = useTranslation();
   const pt = usePT("explore");
-  const [activeTab, setActiveTab] = useState<ExploreTab>("universities");
+  const [activeTab, setActiveTab] = useState<ExploreTab>("recommendations");
 
   useSEO({
     title: "Universitetlar, grantlar va faoliyatlar",
