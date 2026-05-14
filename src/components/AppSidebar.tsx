@@ -34,6 +34,7 @@ import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSidebarWidgets } from "@/hooks/useSidebarWidgets";
 
 /**
  * OnePrep-inspired sidebar:
