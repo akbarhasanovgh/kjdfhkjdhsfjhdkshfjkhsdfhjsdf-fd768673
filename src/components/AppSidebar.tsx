@@ -72,6 +72,7 @@ export function AppSidebar() {
   const { user } = useAuth();
   const collapsed = state === "collapsed";
   const isMobile = useIsMobile();
+  const { isInstalled } = useSidebarWidgets();
 
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
@@ -80,7 +81,9 @@ export function AppSidebar() {
   const mainItems: NavItem[] = [
     { title: "Uy",          url: "/home",     icon: Home,    tone: "amber" },
     { title: "Kashf etish", url: "/explore",  icon: Compass, tone: "cyan" },
-    { title: "AI Ustoz",    url: "/advisor",  icon: Bot,     tone: "purple" },
+    ...(isInstalled("advisor")
+      ? [{ title: "AI Ustoz", url: "/advisor", icon: Bot, tone: "purple" as ToneKey }]
+      : []),
   ];
 
   const learningItems: NavItem[] = [
@@ -88,9 +91,13 @@ export function AppSidebar() {
     { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     tone: "green" },
     { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, tone: "pink" },
     { title: "Hikoyalar", url: "/learning/stories",     icon: Sparkles,   tone: "purple" },
-    { title: "Scroll",    url: "/learning/scroll",      icon: Flame,      tone: "orange" },
+    ...(isInstalled("scroll")
+      ? [{ title: "Scroll", url: "/learning/scroll", icon: Flame, tone: "orange" as ToneKey }]
+      : []),
     { title: "Kitoblar",  url: "/learning/books",       icon: BookOpen,   tone: "amber" },
-    { title: "O'yinlar",  url: "/games",                icon: Gamepad2,   tone: "purple" },
+    ...(isInstalled("games")
+      ? [{ title: "O'yinlar", url: "/games", icon: Gamepad2, tone: "purple" as ToneKey }]
+      : []),
     ...(!isMobile
       ? [{ title: "Doska", url: "/learning/board", icon: Presentation, tone: "indigo" as ToneKey }]
       : []),
