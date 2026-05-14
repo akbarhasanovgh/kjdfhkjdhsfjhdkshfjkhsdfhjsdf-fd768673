@@ -7,8 +7,9 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Bot, Gamepad2, Flame, Plus, Minus } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
 type ThemeOption = {
   id: "light" | "dark";
@@ -41,6 +42,37 @@ export default function SettingsPage() {
   const { profile, updateProfile } = useProfile();
   const { data: avatars } = useAvatarOptions();
   const currentAvatar = avatars?.find((a) => a.image_url === profile?.avatar_url);
+  const { isInstalled, toggle } = useSidebarWidgets();
+
+  const SIDEBAR_WIDGETS: {
+    id: SidebarWidgetId;
+    label: string;
+    description: string;
+    icon: typeof Sun;
+    iconClass: string;
+  }[] = [
+    {
+      id: "advisor",
+      label: "AI Ustoz",
+      description: "Shaxsiy AI suhbatdosh — sidebarga yorliq qo'shadi",
+      icon: Bot,
+      iconClass: "text-violet-500",
+    },
+    {
+      id: "games",
+      label: "O'yinlar",
+      description: "O'rganishni qiziqarli qiladigan mini o'yinlar",
+      icon: Gamepad2,
+      iconClass: "text-violet-500",
+    },
+    {
+      id: "scroll",
+      label: "Scroll",
+      description: "Qisqa kontent va qiziqarli faktlar lentasi",
+      icon: Flame,
+      iconClass: "text-orange-500",
+    },
+  ];
 
   const AMBIENT_OPTIONS: {
     id: "off" | "seasonal" | "space";
@@ -277,6 +309,67 @@ export default function SettingsPage() {
                 </a>{" "}
                 sahifasiga o'ting.
               </p>
+            </div>
+          </div>
+
+          {/* Sidebar widgets — installable shortcuts */}
+          <div>
+            <h2 className="text-[11px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/80 mb-3 px-1">
+              Sidebar vidjetlari
+            </h2>
+            <div className="rounded-3xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 sm:p-6">
+              <div className="mb-4">
+                <h3 className="text-base font-semibold tracking-tight">
+                  Yorliqlarni o'rnating
+                </h3>
+                <p className="text-[13px] text-muted-foreground mt-0.5">
+                  Bir bosishda sidebarga qo'shing yoki olib tashlang. Standart holatda hech qaysi yoqilmagan.
+                </p>
+              </div>
+              <div className="space-y-2">
+                {SIDEBAR_WIDGETS.map((w) => {
+                  const installed = isInstalled(w.id);
+                  const Icon = w.icon;
+                  return (
+                    <div
+                      key={w.id}
+                      className="flex items-center gap-3 rounded-2xl border border-border/50 p-3 sm:p-4"
+                    >
+                      <div className="h-10 w-10 rounded-xl bg-foreground/[0.04] flex items-center justify-center shrink-0">
+                        <Icon className={cn("h-5 w-5", w.iconClass)} strokeWidth={2.2} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[14px] font-semibold tracking-tight">{w.label}</div>
+                        <div className="text-[12px] text-muted-foreground truncate">
+                          {w.description}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => toggle(w.id)}
+                        aria-pressed={installed}
+                        className={cn(
+                          "shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12.5px] font-semibold tracking-tight transition-colors",
+                          installed
+                            ? "bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.1]"
+                            : "bg-foreground text-background hover:bg-foreground/90"
+                        )}
+                      >
+                        {installed ? (
+                          <>
+                            <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />
+                            O'chirish
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
+                            O'rnatish
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
