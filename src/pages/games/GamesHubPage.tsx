@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles, Layers, Disc3, Flag, Grid3x3, Swords } from "lucide-react";
+import { Sparkles, Layers, Disc3, Flag } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Card } from "@/components/ui/card";
 import { useSEO } from "@/hooks/useSEO";
@@ -31,18 +31,6 @@ const GAMES: Game[] = [
     title: "Bayroqlarni Top",
     description: "Davlatlar bayroqlarini taning. Vaqtga qarshi qiziqarli geografiya o'yini.",
     icon: Flag,
-  },
-  {
-    slug: "crossword",
-    title: "Krossword Yaratish",
-    description: "AI yordamida mavzu bo'yicha krossword yarating va PDF qilib yuklab oling.",
-    icon: Grid3x3,
-  },
-  {
-    slug: "sat-battle",
-    title: "SAT Battle 1v1",
-    description: "Do'st bilan kod orqali yoki tasodifiy raqib bilan SAT savollarida musobaqalashing.",
-    icon: Swords,
   },
 ];
 
