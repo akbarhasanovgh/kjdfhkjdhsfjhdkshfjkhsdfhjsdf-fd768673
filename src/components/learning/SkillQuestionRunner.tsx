@@ -32,7 +32,7 @@ import { useSATAttempts, useSaveSATAttempt, useToggleSATMark } from "@/hooks/use
 import { useAuth } from "@/lib/auth";
 import { stripMarkdown } from "@/lib/stripMarkdown";
 import { useProfile } from "@/hooks/useProfile";
-import { useAIAdvisor } from "@/hooks/useAIAdvisor";
+// AI advisor removed
 import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -152,7 +152,10 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
   const { user } = useAuth();
   const { profile } = useProfile();
-  const { messages: aiMessages, isLoading: aiLoading, sendMessage: aiSend, clearMessages: aiClear } = useAIAdvisor(profile || null);
+  const aiMessages: Array<{ role: string; content: string }> = [];
+  const aiLoading = false;
+  const aiSend = (..._args: unknown[]) => {};
+  const aiClear = () => {};
   const { canPerformAction, getLimits } = useSubscription();
 
   const { mutate: saveResult } = useSaveMockTestResult();
