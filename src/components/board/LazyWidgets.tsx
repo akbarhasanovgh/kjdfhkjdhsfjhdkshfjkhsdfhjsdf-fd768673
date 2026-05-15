@@ -13,24 +13,17 @@ const LazyFocus = lazy(() => import('@/components/board/widgets/FocusWidget').th
 const LazySATTest = lazy(() => import('@/components/board/widgets/SATTestWidget').then(m => ({ default: m.SATTestWidget })));
 const LazyPdfViewer = lazy(() => import('@/components/board/widgets/PdfViewerWidget').then(m => ({ default: m.PdfViewerWidget })));
 
-const LazyAITutor = lazy(() => import('@/components/board/widgets/AITutorWidget').then(m => ({ default: m.AITutorWidget })));
-const LazyWikipedia = lazy(() => import('@/components/board/widgets/WikipediaWidget').then(m => ({ default: m.WikipediaWidget })));
-const LazyPhET = lazy(() => import('@/components/board/widgets/PhETWidget').then(m => ({ default: m.PhETWidget })));
 const LazyPeriodicTable = lazy(() => import('@/components/board/widgets/PeriodicTableWidget').then(m => ({ default: m.PeriodicTableWidget })));
 const LazyDictionary = lazy(() => import('@/components/board/widgets/DictionaryWidget').then(m => ({ default: m.DictionaryWidget })));
 const LazyFlashcard = lazy(() => import('@/components/board/widgets/FlashcardWidget').then(m => ({ default: m.FlashcardWidget })));
-const LazyGeoGebra = lazy(() => import('@/components/board/widgets/GeoGebraWidget').then(m => ({ default: m.GeoGebraWidget })));
-const LazyDesmos = lazy(() => import('@/components/board/widgets/DesmosWidget').then(m => ({ default: m.DesmosWidget })));
 const LazyWebEmbed = lazy(() => import('@/components/board/widgets/WebEmbedWidget').then(m => ({ default: m.WebEmbedWidget })));
-const LazyEssay = lazy(() => import('@/components/board/widgets/EssayWidget').then(m => ({ default: m.EssayWidget })));
-const LazySymbolab = lazy(() => import('@/components/board/widgets/SymbolabWidget').then(m => ({ default: m.SymbolabWidget })));
-const LazyOPhysics = lazy(() => import('@/components/board/widgets/OPhysicsWidget').then(m => ({ default: m.OPhysicsWidget })));
 const LazyMolViewer = lazy(() => import('@/components/board/widgets/MolViewerWidget').then(m => ({ default: m.MolViewerWidget })));
 const LazyMolView = lazy(() => import('@/components/board/widgets/MolViewWidget').then(m => ({ default: m.MolViewWidget })));
 const LazyCourse = lazy(() => import('@/components/board/widgets/CourseWidget').then(m => ({ default: m.CourseWidget })));
 const LazyBook = lazy(() => import('@/components/board/widgets/BookWidget').then(m => ({ default: m.BookWidget })));
+const LazyPhET = lazy(() => import('@/components/board/widgets/PhETWidget').then(m => ({ default: m.PhETWidget })));
 
-export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId: string }>> = {
+export const LAZY_WIDGET_COMPONENTS: Partial<Record<WidgetType, ComponentType<{ widgetId: string }>>> = {
   'youtube': LazyYouTube,
   'notes': LazyNotes,
   'tasks': LazyTasks,
@@ -40,18 +33,11 @@ export const LAZY_WIDGET_COMPONENTS: Record<WidgetType, ComponentType<{ widgetId
   'focus': LazyFocus,
   'sat-test': LazySATTest,
   'pdf': LazyPdfViewer,
-  'ai-tutor': LazyAITutor,
-  'wikipedia': LazyWikipedia,
   'phet': LazyPhET,
   'periodic-table': LazyPeriodicTable,
   'dictionary': LazyDictionary,
   'flashcards': LazyFlashcard,
-  'geogebra': LazyGeoGebra,
-  'desmos': LazyDesmos,
   'web-embed': LazyWebEmbed,
-  'essay': LazyEssay,
-  'symbolab': LazySymbolab,
-  'ophysics': LazyOPhysics,
   'molviewer': LazyMolViewer,
   'molview': LazyMolView,
   'course': LazyCourse,

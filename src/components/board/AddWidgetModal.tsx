@@ -33,22 +33,16 @@ const WIDGETS: WidgetEntry[] = [
   { type: 'text', icon: Type, title: 'Matn', desc: 'Matn yorlig\'i', tone: 'indigo', group: 'Asosiy' },
 
   { type: 'youtube', icon: Youtube, title: 'YouTube', desc: 'Videolarni tomosha qiling', tone: 'rose', group: 'Media' },
-  { type: 'wikipedia', icon: Globe2, title: 'Wikipedia', desc: 'Maqolalar va faktlar', tone: 'sky', group: 'Media' },
   { type: 'web-embed', icon: Globe2, title: 'Web Embed', desc: 'Istalgan saytni embed qiling', tone: 'teal', group: 'Media' },
   { type: 'course', icon: Play, title: 'Kurslar', desc: 'Video kurslarni o\'rganing', tone: 'pink', group: 'Media' },
 
   { type: 'sat-test', icon: GraduationCap, title: 'SAT Test', desc: 'College Board savollari', tone: 'sky', group: 'O\'rganish' },
   { type: 'dictionary', icon: BookA, title: 'Lug\'at', desc: 'Tarjima va talaffuz', tone: 'emerald', group: 'O\'rganish' },
   { type: 'flashcards', icon: Layers, title: 'Flashcards', desc: 'Kartochkalar', tone: 'violet', group: 'O\'rganish' },
-  { type: 'essay', icon: PenLine, title: 'Insho Tahlili', desc: 'Yozing va AI tahlil qiling', tone: 'amber', group: 'O\'rganish' },
   { type: 'book', icon: BookOpen, title: 'Kitoblar', desc: 'Platforma kitoblarini o\'qing', tone: 'amber', group: 'O\'rganish' },
 
   { type: 'phet', icon: Atom, title: 'PhET', desc: 'Fan simulyatsiyalari', tone: 'indigo', group: 'Fan & Matematika' },
   { type: 'periodic-table', icon: FlaskConical, title: 'Davriy jadval', desc: '118 element', tone: 'rose', group: 'Fan & Matematika' },
-  { type: 'geogebra', icon: Ruler, title: 'GeoGebra', desc: 'Grafik & geometriya', tone: 'teal', group: 'Fan & Matematika' },
-  { type: 'desmos', icon: LineChart, title: 'Desmos', desc: 'Grafik kalkulyator', tone: 'sky', group: 'Fan & Matematika' },
-  { type: 'symbolab', icon: Calculator, title: 'Symbolab', desc: 'Qadam-baqadam yechim', tone: 'violet', group: 'Fan & Matematika' },
-  { type: 'ophysics', icon: Orbit, title: 'oPhysics', desc: 'Fizika simulyatsiyalari', tone: 'pink', group: 'Fan & Matematika' },
   { type: 'molviewer', icon: Hexagon, title: '3D Molekula', desc: 'Molekulyar vizualizatsiya', tone: 'emerald', group: 'Fan & Matematika' },
   { type: 'molview', icon: FlaskConical, title: 'MolView', desc: 'Molekula qurish', tone: 'amber', group: 'Fan & Matematika' },
 ];

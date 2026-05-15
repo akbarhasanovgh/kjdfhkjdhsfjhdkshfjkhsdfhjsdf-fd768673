@@ -20,7 +20,6 @@ import NotFound from "./pages/NotFound";
 // Lazy load all other pages for faster initial load
 // Dashboard merged into Profile
 const Profile = lazy(() => import("./pages/Profile"));
-const Advisor = lazy(() => import("./pages/Advisor"));
 
 // Explore page (merged)
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
@@ -29,7 +28,6 @@ const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
-const NotebookPage = lazy(() => import("./pages/learning/NotebookPage"));
 const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
@@ -120,9 +118,6 @@ const GamesHubPage = lazy(() => import("./pages/games/GamesHubPage"));
 const MemoryMatchPage = lazy(() => import("./pages/games/MemoryMatchPage"));
 const FortuneWheelPage = lazy(() => import("./pages/games/FortuneWheelPage"));
 const FlagsGuessPage = lazy(() => import("./pages/games/FlagsGuessPage"));
-const CrosswordPage = lazy(() => import("./pages/games/CrosswordPage"));
-
-const SATBattlePage = lazy(() => import("./pages/games/SATBattlePage"));
 
 // Portfolio
 const PortfolioBuilderPage = lazy(() => import("./pages/PortfolioBuilderPage"));
@@ -208,15 +203,15 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Search */}
       <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
       
-      {/* Tools */}
-      <Route path="/advisor" element={<ProtectedRoute><SuspenseWrapper><Advisor /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/advisor/history" element={<Navigate to="/advisor" replace />} />
+      {/* Advisor removed */}
+      <Route path="/advisor" element={<Navigate to="/explore" replace />} />
+      <Route path="/advisor/history" element={<Navigate to="/explore" replace />} />
       
       {/* Learning */}
       <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
       <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/learning/notebook" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/learning/notebook/:id" element={<ProtectedRoute><SuspenseWrapper><NotebookPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/notebook" element={<Navigate to="/learning" replace />} />
+      <Route path="/learning/notebook/:id" element={<Navigate to="/learning" replace />} />
       <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/courses" element={<ProtectedRoute><SuspenseWrapper><CoursesPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/originals/:slug" element={<ProtectedRoute><SuspenseWrapper><OriginalViewPage /></SuspenseWrapper></ProtectedRoute>} />
@@ -257,9 +252,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/games/memory-match" element={<ProtectedRoute><SuspenseWrapper><MemoryMatchPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/fortune-wheel" element={<ProtectedRoute><SuspenseWrapper><FortuneWheelPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/games/flags" element={<ProtectedRoute><SuspenseWrapper><FlagsGuessPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/games/crossword" element={<ProtectedRoute><SuspenseWrapper><CrosswordPage /></SuspenseWrapper></ProtectedRoute>} />
-      
-      <Route path="/games/sat-battle" element={<ProtectedRoute><SuspenseWrapper><SATBattlePage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/games/crossword" element={<Navigate to="/games" replace />} />
+      <Route path="/games/sat-battle" element={<Navigate to="/games" replace />} />
       
       
       {/* Legal */}
