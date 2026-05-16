@@ -30,7 +30,6 @@ interface Scholarship {
 
 export default function ScholarshipsTab() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const { user } = useAuth();
