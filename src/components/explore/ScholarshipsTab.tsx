@@ -1,12 +1,10 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { useScholarships, useSavedScholarships, useSaveScholarship } from "@/hooks/useScholarships";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award, Bot, ArrowUpRight, Sparkles } from "lucide-react";
-import { SeasonalIcon } from "@/components/SeasonalIcon";
+import { Search, ExternalLink, Heart, Calendar, DollarSign, MapPin, Award } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { format } from "date-fns";
