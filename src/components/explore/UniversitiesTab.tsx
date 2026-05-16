@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 import { EntityLogo } from "@/components/explore/EntityLogo";
 
 const UniversityCard = memo(function UniversityCard({
-  uni, index, onGetRoadmap, t,
-}: { uni: University; index: number; onGetRoadmap: (name: string) => void; t: (key: string) => string }) {
+  uni, index, t,
+}: { uni: University; index: number; t: (key: string) => string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -101,14 +101,6 @@ const UniversityCard = memo(function UniversityCard({
 
           {/* Actions */}
           <div className="mt-auto flex flex-col gap-2">
-            <button
-              onClick={() => onGetRoadmap(uni.name)}
-              className="group/btn inline-flex items-center justify-center gap-2 h-10 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Sparkles className="h-4 w-4" strokeWidth={2.2} />
-              <span>Roadmap olish</span>
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" strokeWidth={2.2} />
-            </button>
             {uni.website && (
               <a
                 href={uni.website}
@@ -140,29 +132,6 @@ export default function UniversitiesTab() {
 
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const handleGetRoadmap = useCallback((universityName: string) => {
-    const systemPrompt = `Men ${universityName} universitetiga qabul qilinish uchun batafsil va to'liq yo'l xaritasini xohlayman. Mening profil ma'lumotlarim (mamlakat, sinf, qiziqish sohasi, test ballari, maqsadli mamlakatlar va hozirgi faoliyatlarim) asosida quyidagilarni taqdim et:
-
-1. UNIVERSITET HAQIDA: ${universityName} haqida asosiy ma'lumotlar — qabul foizi, ular talabgorlardan nimani kutadi, qabul jarayonining o'ziga xos tomonlari.
-
-2. VAQT JADVALI VA BOSQICHLAR: Hozirdan ariza muddatigacha bo'lgan batafsil oy-oylik yoki semestr-semestrlik harakat rejasi, aniq vazifalar va muddatlar bilan.
-
-3. AKADEMIK TAYYORGARLIK: ${universityName} uchun qanday kurslar, GPA maqsadlari va standartlashtirilgan test ballari kerakligi.
-
-4. FAOLIYATLAR STRATEGIYASI: Mening qiziqish soham uchun ${universityName}ga arizamni ajralib turishi uchun 3-5 ta NOYOB va TA'SIRLI faoliyatlarni tavsiya et. Har bir faoliyat nima uchun qabul komissiyasini hayratga solishini tushuntir.
-
-5. ARIZA KOMPONENTLARI: ${universityName} uchun insho, tavsiya xatlari va intervyu bo'yicha maslahatlar.
-
-6. HAFTALIK VAZIFALAR: Bugundan boshlab bajariladigan amaliy haftalik odatlar va vazifalar.
-
-Bu yo'l xaritasini real, mening profilimga moslashtirilgan va chindan ham foydali qil. Umumiy maslahatlar o'rniga aniq nomlar, resurslar va amaliy qadamlarni ko'rsat.
-
-MUHIM KO'RSATMA:
-Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yordam berishdan juda xursandman!" kabi iliq so'zlar bilan tugat. Keyin yo'l xaritasini yanada shaxsiylashtirish uchun 2-3 ta qiziqarli savol ber.`;
-
-    const displayMessage = `${universityName} uchun shaxsiy yo'l xaritasi yaratish`;
-    navigate("/advisor", { state: { initialPrompt: systemPrompt, displayMessage, universityName } });
-  }, [navigate]);
 
   const { data: universities, isLoading } = useUniversities({ country: country || undefined });
   const debouncedSearch = useDebounce(search, 200);
@@ -255,7 +224,7 @@ Yo'l xaritasini bergandan so'ng, "${universityName}ga kirish yo'lida sizga yorda
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {visibleUniversities.map((uni, i) => (
-              <UniversityCard key={uni.id} uni={uni} index={i} onGetRoadmap={handleGetRoadmap} t={t} />
+              <UniversityCard key={uni.id} uni={uni} index={i} t={t} />
             ))}
           </div>
           {hasMore && (
