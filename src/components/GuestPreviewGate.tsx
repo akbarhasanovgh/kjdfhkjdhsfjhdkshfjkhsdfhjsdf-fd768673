@@ -17,7 +17,7 @@ const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
   "/learning/stories": { title: "Hikoyalar", description: "Daraja bo'yicha qisqa hikoyalar — har bir so'zni bosib tarjima qiling." },
   "/learning/vocabulary": { title: "Lug'at", description: "SRS tizimida ingliz so'zlarini yodlang." },
   "/learning/scroll": { title: "Skroll", description: "Ta'limiy reels va qiziqarli faktlar feed-i." },
-  "/learning/notebook": { title: "Insho", description: "IELTS va Common App esselarini AI bilan yozing." },
+  
   "/learning/mock-tests": { title: "Mock testlar", description: "Real Digital SAT va IELTS testlari." },
   "/learning/board": { title: "O'quv doskasi", description: "Cheksiz interaktiv doska." },
   "/learning/productivity": { title: "Mahsuldorlik", description: "Vazifalar, odatlar va Pomodoro." },
@@ -28,7 +28,7 @@ const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
   "/interactive": { title: "Interaktiv hub", description: "Ta'limiy o'yinlar va simulyatorlar." },
   "/stats": { title: "Statistika", description: "Faollik va taraqqiyotni kuzatish." },
   "/explore": { title: "Kashf etish", description: "Universitetlar va tanlovlar katalogi." },
-  "/advisor": { title: "Bot", description: "Shaxsiy AI maslahatchi." },
+  
   "/profile": { title: "Profil", description: "Akademik ma'lumotlar va yutuqlar." },
   "/pricing": { title: "Obuna rejalari", description: "Scholar va Ivy imkoniyatlari." },
   "/prepare/ielts": { title: "IELTS test", description: "Cambridge IELTS to'liq simulyatsiyasi." },
