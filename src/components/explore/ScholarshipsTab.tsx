@@ -53,45 +53,6 @@ export default function ScholarshipsTab() {
     toast.success(isSaved ? t("scholarships.saved") : t("scholarships.save"));
   };
 
-  const handleGetAIAdvice = (scholarship: Scholarship) => {
-    const hiddenContext = `Sen grant arizalari bo'yicha mutaxassissan. Talaba quyidagi grant haqida batafsil maslahat olmoqchi.
-
-GRANT MA'LUMOTLARI:
-- Nomi: ${scholarship.name}
-- Tashkilot: ${scholarship.provider}
-- Miqdori: ${scholarship.amount_text || "Ko'rsatilmagan"}
-- Muddat: ${scholarship.deadline ? format(new Date(scholarship.deadline), "d MMMM, yyyy") : "Aniqlanmagan"}
-- Mamlakatlar: ${scholarship.countries?.join(", ") || "Turli"}
-- Yo'nalishlar: ${scholarship.majors?.join(", ") || "Barcha yo'nalishlar"}
-- Talablar: ${scholarship.eligibility?.join("; ") || "Rasmiy saytga qarang"}
-- Tavsif: ${scholarship.description || "Tavsif mavjud emas"}
-- To'liq moliyalashtirish: ${scholarship.is_recurring ? "Ha" : "Yo'q"}
-
-VAZIFANG:
-1. Bu grant haqida qisqa va qiziqarli umumiy ko'rinish ber
-2. Asosiy talablarni batafsil tushuntir
-3. Ariza berish uchun bosqichma-bosqich strategiya va vaqt jadvali ber
-4. Arizani ajralib turishi uchun 3-5 ta maxsus maslahat ber (aniq va amaliy)
-5. Arizachilar yo'l qo'yadigan keng tarqalgan xatolar va ulardan qanday qochish kerakligini ayt
-6. Insho talab qilinsa, nimani ta'kidlash kerakligi bo'yicha aniq maslahat ber
-7. Arizaning zaif tomonlarini qanday mustahkamlash mumkinligini taklif et
-
-QOIDALAR:
-- Ishchan lekin professional bo'l
-- Faqat oddiy matn ishlat, ** yoki ## ishlatma
-- Raqamli ro'yxat va tireler ishlat
-- Maslahatdan so'ng, yanada shaxsiylashtirish uchun 2-3 ta aniq savol ber`;
-
-    const userMessage = `${scholarship.name} granti haqida ma'lumot bering va qanday muvaffaqiyatli ariza berish mumkin?`;
-    navigate("/advisor", {
-      state: {
-        initialMessage: userMessage,
-        hiddenContext,
-        topicName: scholarship.name,
-        topicType: "scholarship",
-      },
-    });
-  };
 
   const countries = useMemo(() =>
     [...new Set(scholarships?.flatMap((s) => s.countries || []))].sort(),
@@ -241,20 +202,12 @@ QOIDALAR:
 
                     {/* Actions */}
                     <div className="mt-auto flex flex-col gap-2">
-                      <button
-                        onClick={() => handleGetAIAdvice(scholarship as Scholarship)}
-                        className="group/btn inline-flex items-center justify-center gap-2 h-10 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                      >
-                        <SeasonalIcon className="h-4 w-4 transition-transform duration-300 group-hover/btn:rotate-[18deg]" strokeWidth={2.2} />
-                        <span>Maslahat olish</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" strokeWidth={2.2} />
-                      </button>
                       {scholarship.link && (
                         <a
                           href={scholarship.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 h-9 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 h-10 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all hover:scale-[1.02]"
                         >
                           {t("scholarships.apply")}
                           <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} />
