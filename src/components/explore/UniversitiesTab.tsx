@@ -124,7 +124,6 @@ const PAGE_SIZE = 18;
 export default function UniversitiesTab() {
   const { t } = useTranslation();
   const pt = usePT("universities");
-  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("ranking");
