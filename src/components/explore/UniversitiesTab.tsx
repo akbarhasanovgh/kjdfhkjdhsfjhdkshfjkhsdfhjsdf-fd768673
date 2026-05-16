@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
-import { Search, ExternalLink, MapPin, Building2, Sparkles, ArrowUpRight, Trophy } from "lucide-react";
+import { Search, ExternalLink, MapPin, Building2, Trophy } from "lucide-react";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
