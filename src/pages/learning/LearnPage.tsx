@@ -4,7 +4,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion } from "framer-motion";
-import { ClipboardCheck, Notebook, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
+import { ClipboardCheck, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -34,13 +34,6 @@ export default function LearnPage() {
       icon: ClipboardCheck,
       to: "/learning/mock-tests",
       tone: { bg: "bg-orange-500/10", ring: "ring-orange-500/20", text: "text-orange-500", glow: "bg-orange-500/30" },
-    },
-    {
-      title: "Insho",
-      description: "AI yordamida insho yozish — IELTS Writing va Common App esselari uchun tahlil va baho.",
-      icon: Notebook,
-      to: "/learning/notebook",
-      tone: { bg: "bg-violet-500/10", ring: "ring-violet-500/20", text: "text-violet-500", glow: "bg-violet-500/30" },
     },
     // Doska is desktop-only — phones don't get a useful whiteboard experience
     ...(!isMobile
