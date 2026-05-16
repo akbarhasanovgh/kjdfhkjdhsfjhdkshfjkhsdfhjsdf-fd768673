@@ -150,7 +150,7 @@ export default function PricingPage() {
 
   useSEO({
     title: "Narxlar – bepul va premium rejalar",
-    description: "EduPath bepul va premium rejalarini solishtiring. SAT, IELTS tayyorgarlik, AI maslahatchi va boshqa imkoniyatlar.",
+    description: "EduPath bepul va premium rejalarini solishtiring. SAT, IELTS tayyorgarlik, doska, lug'at va boshqa imkoniyatlar.",
     keywords: "EduPath narxlar, premium reja, bepul ta'lim, subscription, obuna",
   });
 
