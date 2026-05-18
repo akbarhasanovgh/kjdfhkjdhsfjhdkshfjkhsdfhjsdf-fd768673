@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
 import { AnnouncementsBell } from "./AnnouncementsBell";
 import { ProfileMenu } from "./ProfileMenu";
+import { LimitsPopover } from "./LimitsPopover";
 
 interface SidebarLayoutProps {
   children: ReactNode;
