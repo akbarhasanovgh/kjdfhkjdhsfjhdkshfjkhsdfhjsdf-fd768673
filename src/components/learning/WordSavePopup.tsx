@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { BookPlus, Loader2, Check } from "lucide-react";
+import { BookPlus, Loader2, Check, Lock } from "lucide-react";
 
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
 import { useAuth } from "@/lib/auth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { triggerSeasonalBurst, bounceElement } from "@/lib/seasonalBurst";
@@ -24,6 +25,10 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
   const popupRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const saveWord = useSaveVocabWord();
+  const { getLimits } = useSubscription();
+  const limits = user ? getLimits() : null;
+  const saveLimit = limits?.vocab_word_save;
+  const limitHit = !!saveLimit && saveLimit.used >= saveLimit.max;
 
   const handleMouseUp = useCallback(() => {
     const selection = window.getSelection();
@@ -78,14 +83,22 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
       toast.error("Avval tizimga kiring");
       return;
     }
+    if (limitHit) {
+      toast.error("Lug'atga so'z qo'shish limiti tugadi. Obunangizni yangilang.");
+      return;
+    }
 
     setSaving(true);
     try {
-      // Lookup definition and translate in parallel
-      const [dictResult, uzbekTranslation] = await Promise.all([
-        lookupWord(selectedWord),
-        translateToUzbek(selectedWord),
-      ]);
+      // Lookup definition and translate in parallel (translate may throw if cap hit)
+      const dictResult = await lookupWord(selectedWord);
+      let uzbekTranslation = "";
+      try {
+        uzbekTranslation = await translateToUzbek(selectedWord);
+      } catch (e) {
+        toast.error((e as Error).message || "Tarjima muvaffaqiyatsiz");
+        // Continue — save still proceeds without translation
+      }
 
       await saveWord.mutateAsync({
         word: selectedWord,
@@ -102,19 +115,12 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
 
       setSaved(true);
 
-      // 🌸 One seasonal petal arcs from the popup toward the sidebar
-      // Vocabulary icon, which then bounces once to "catch" it.
       const popupEl = popupRef.current;
       const vocabIcon = document.querySelector<HTMLElement>('[data-vocab-icon="true"]');
       if (popupEl) {
-        triggerSeasonalBurst({
-          from: popupEl,
-          to: vocabIcon,
-          count: 1,
-          ttl: 1100,
-        });
+        triggerSeasonalBurst({ from: popupEl, to: vocabIcon, count: 1, ttl: 1100 });
       }
-      if (vocabIcon) bounceElement(vocabIcon, 850); // bounce as the petal arrives
+      if (vocabIcon) bounceElement(vocabIcon, 850);
 
       setTimeout(() => setVisible(false), 1200);
     } catch {
@@ -139,14 +145,16 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
         "rounded-xl shadow-xl backdrop-blur-2xl border flex items-center p-1 transition-colors",
         saved
           ? "bg-emerald-500/95 border-emerald-400/40"
-          : "bg-foreground/95 border-foreground/20"
+          : limitHit
+            ? "bg-rose-500/95 border-rose-400/40"
+            : "bg-foreground/95 border-foreground/20"
       )}>
         <button
           onClick={handleSave}
-          disabled={saving || saved}
+          disabled={saving || saved || limitHit}
           className={cn(
             "h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors",
-            saved
+            saved || limitHit
               ? "text-white"
               : "text-background hover:bg-background/15"
           )}
@@ -155,16 +163,25 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : saved ? (
             <Check className="h-3.5 w-3.5" strokeWidth={3} />
+          ) : limitHit ? (
+            <Lock className="h-3.5 w-3.5" strokeWidth={2.6} />
           ) : (
             <BookPlus className="h-3.5 w-3.5" />
           )}
-          {saved ? "Saqlandi" : "Lug'atga qo'shish"}
+          {saved
+            ? "Saqlandi"
+            : limitHit
+              ? "Limit tugadi"
+              : "Lug'atga qo'shish"}
         </button>
       </div>
-      {/* Arrow */}
       <div className={cn(
         "w-0 h-0 mx-auto border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent transition-colors",
-        saved ? "border-t-emerald-500/95" : "border-t-foreground/95"
+        saved
+          ? "border-t-emerald-500/95"
+          : limitHit
+            ? "border-t-rose-500/95"
+            : "border-t-foreground/95"
       )} />
     </div>
   );

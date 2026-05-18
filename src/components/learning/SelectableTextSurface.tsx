@@ -218,7 +218,10 @@ export function SelectableTextSurface({
       const word = toolbar.word;
       const [dictResult, uzbekTranslation] = await Promise.all([
         lookupWord(word),
-        translateToUzbek(word),
+        translateToUzbek(word).catch((e) => {
+          toast.error((e as Error).message || "Tarjima muvaffaqiyatsiz");
+          return "";
+        }),
       ]);
       await saveWord.mutateAsync({
         word,
@@ -250,7 +253,10 @@ export function SelectableTextSurface({
     try {
       const [dictResult, uzbekTranslation] = await Promise.all([
         lookupWord(selectedWord),
-        translateToUzbek(selectedWord),
+        translateToUzbek(selectedWord).catch((e) => {
+          toast.error((e as Error).message || "Tarjima muvaffaqiyatsiz");
+          return "";
+        }),
       ]);
       await saveWord.mutateAsync({
         word: selectedWord,

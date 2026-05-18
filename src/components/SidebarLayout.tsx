@@ -6,15 +6,16 @@ import { MobileBottomNav } from "./MobileBottomNav";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/hooks/useTheme";
 import { useProfile } from "@/hooks/useProfile";
-import { useSubscription } from "@/hooks/useSubscription";
+
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { Menu, Search, Sun, Moon, Sparkles } from "lucide-react";
+import { Menu, Search, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
 import { AnnouncementsBell } from "./AnnouncementsBell";
 import { ProfileMenu } from "./ProfileMenu";
+import { LimitsPopover } from "./LimitsPopover";
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -30,7 +31,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { profile } = useProfile();
-  const { getLimits } = useSubscription();
+  // (limits moved to LimitsPopover)
 
   const [isMac, setIsMac] = useState(false);
   useEffect(() => {
@@ -53,7 +54,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
     return () => window.removeEventListener("keydown", onKey);
   }, [navigate]);
 
-  const limits = user ? getLimits() : null;
+  
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
@@ -144,31 +145,9 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
                 </TooltipContent>
               </Tooltip>
 
-              {/* AI credits chip (only when signed in) */}
-              {user && limits && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Link
-                      to="/pricing"
-                      className={cn(
-                        "hidden sm:inline-flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full",
-                        "bg-foreground/[0.05] hover:bg-foreground/[0.08]",
-                        "border border-border/40 hover:border-border/70",
-                        "transition-colors"
-                      )}
-                    >
-                      <span className="w-5 h-5 rounded-full bg-accent/15 flex items-center justify-center">
-                        <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.4} />
-                      </span>
-                      <span className="text-[12px] font-semibold tracking-tight tabular-nums">
-                        <span className="text-foreground">{limits.ai_requests.used}</span>
-                        <span className="text-muted-foreground/80">/{limits.ai_requests.max}</span>
-                      </span>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">AI so'rovlar</TooltipContent>
-                </Tooltip>
-              )}
+              {/* Limits popover (only when signed in) */}
+              {user && <LimitsPopover />}
+
 
               {/* Profile avatar — hover/click for menu */}
               {user ? (

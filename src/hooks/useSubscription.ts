@@ -24,30 +24,57 @@ export interface UserUsage {
   reset_at: string;
 }
 
+export interface LimitEntry { used: number; max: number }
 export interface SubscriptionLimits {
-  ai_requests: { used: number; max: number };
-  notes_created: { used: number; max: number };
-  extracurricular_analysis: { used: number; max: number };
-  essay_analysis: { used: number; max: number };
-  boards_created: { used: number; max: number };
+  ai_requests: LimitEntry;
+  ai_recommendations: LimitEntry;
+  translation: LimitEntry;
+  vocab_word_save: LimitEntry;
+  vocab_folders_created: LimitEntry;
+  notes_created: LimitEntry;
+  extracurricular_analysis: LimitEntry;
+  essay_analysis: LimitEntry;
+  boards_created: LimitEntry;
 }
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
-    ai_requests: 3,
-    notes_created: 5,
-    boards_created: 3,
+    ai_requests: 0,
+    ai_recommendations: 0,
+    translation: 0,
+    vocab_word_save: 20,
+    vocab_folders_created: 1,
+    notes_created: 0,
+    boards_created: 0,
   },
   premium: {
     ai_requests: 50,
+    ai_recommendations: 2,
+    translation: 50,
+    vocab_word_save: 150,
+    vocab_folders_created: 5,
     notes_created: 30,
     boards_created: 10,
   },
   elite: {
-    ai_requests: 100,
+    ai_requests: 70,
+    ai_recommendations: 5,
+    translation: 100,
+    vocab_word_save: 300,
+    vocab_folders_created: 10,
     notes_created: 100,
     boards_created: 30,
   },
+};
+
+const ADMIN_LIMITS: Record<string, number> = {
+  ai_requests: 200,
+  ai_recommendations: 50,
+  translation: 500,
+  vocab_word_save: 1000,
+  vocab_folders_created: 100,
+  notes_created: 200,
+  boards_created: 200,
 };
 
 export function useSubscription() {
@@ -81,8 +108,6 @@ export function useSubscription() {
   const subscription = subscriptionQuery.data;
   const subscriptionLoading = subscriptionQuery.isLoading;
 
-  // No realtime subscription - just refetch on page load via staleTime
-
   const { data: usage, isLoading: usageLoading } = useQuery({
     queryKey: ["usage", user?.id],
     queryFn: async () => {
@@ -96,8 +121,8 @@ export function useSubscription() {
       return data as UserUsage[];
     },
     enabled: !!user,
-    staleTime: 24 * 60 * 60 * 1000, // 1 day
-    gcTime: 2 * 24 * 60 * 60 * 1000, // 2 days
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
   });
 
   const tier: SubscriptionTier = subscription?.tier || "free";
@@ -106,25 +131,29 @@ export function useSubscription() {
   
   const getLimits = (): SubscriptionLimits => {
     const tierLimits = TIER_LIMITS[tier];
-    
+
     const getUsageForType = (type: string) => {
       const usageEntry = usage?.find(u => u.usage_type === type);
-      if (usageEntry && new Date(usageEntry.reset_at) <= new Date()) {
-        return 0;
-      }
+      if (usageEntry && new Date(usageEntry.reset_at) <= new Date()) return 0;
       return usageEntry?.usage_count || 0;
     };
 
+    const maxFor = (key: string) =>
+      isAdmin ? (ADMIN_LIMITS[key] ?? tierLimits[key] ?? 0) : (tierLimits[key] ?? 0);
+
     const aiUsed = getUsageForType("ai_requests");
-    // Admins get a flat 200 AI requests regardless of tier (matches DB check_usage_limit)
-    const aiMax = isAdmin ? 200 : tierLimits.ai_requests + referralCount;
+    const aiMax = maxFor("ai_requests") + (isAdmin ? 0 : referralCount);
 
     return {
       ai_requests: { used: aiUsed, max: aiMax },
-      notes_created: { used: getUsageForType("notes_created"), max: tierLimits.notes_created },
+      ai_recommendations: { used: getUsageForType("ai_recommendations"), max: maxFor("ai_recommendations") },
+      translation: { used: getUsageForType("translation"), max: maxFor("translation") },
+      vocab_word_save: { used: getUsageForType("vocab_word_save"), max: maxFor("vocab_word_save") },
+      vocab_folders_created: { used: getUsageForType("vocab_folders_created"), max: maxFor("vocab_folders_created") },
+      notes_created: { used: getUsageForType("notes_created"), max: maxFor("notes_created") },
       extracurricular_analysis: { used: aiUsed, max: aiMax },
       essay_analysis: { used: aiUsed, max: aiMax },
-      boards_created: { used: getUsageForType("boards_created"), max: tierLimits.boards_created + referralCount },
+      boards_created: { used: getUsageForType("boards_created"), max: maxFor("boards_created") + (isAdmin ? 0 : referralCount) },
     };
   };
 

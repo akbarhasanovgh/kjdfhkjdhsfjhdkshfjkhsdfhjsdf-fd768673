@@ -302,7 +302,7 @@ export function StorySelectionLookup({
     if (!d?.definition || !t) {
       const [fetchedDict, fetchedUz] = await Promise.all([
         d?.definition ? Promise.resolve(d) : lookupWord(selectedWord),
-        t ? Promise.resolve(t) : translateToUzbek(selectedWord),
+        t ? Promise.resolve(t) : translateToUzbek(selectedWord).catch(() => ""),
       ]);
       d = fetchedDict ?? d;
       t = fetchedUz || t;

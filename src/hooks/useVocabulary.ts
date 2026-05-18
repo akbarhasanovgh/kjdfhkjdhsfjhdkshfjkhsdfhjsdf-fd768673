@@ -405,7 +405,7 @@ export async function translateToUzbek(word: string): Promise<string> {
 
   if (sessionTranslateCache.has(w)) return sessionTranslateCache.get(w) ?? "";
 
-  // 1. Shared cache
+  // 1. Shared cache (cache hits are free, don't count toward the tier limit)
   try {
     const { data: cached } = await supabase
       .from("dictionary_cache")
@@ -419,15 +419,31 @@ export async function translateToUzbek(word: string): Promise<string> {
       return decoded;
     }
   } catch {
-    // ignore — fall through to live API
+    // ignore — fall through
   }
 
-  // 2. Live API
+  // 2. Cache miss → counts as a translation. Enforce the per-month tier cap.
+  const uid = (await supabase.auth.getUser()).data.user?.id;
+  if (uid) {
+    const { data: canTranslate } = await supabase.rpc("check_usage_limit", {
+      target_user_id: uid,
+      limit_type: "translation",
+    });
+    if (canTranslate === false) {
+      sessionTranslateCache.set(w, "");
+      throw new Error("Tarjima limiti tugadi. Obunangizni yangilang yoki keyingi oyda urinib ko'ring.");
+    }
+  }
+
+  // 3. Live API
   const fresh = await fetchFromTranslateAPI(w);
   sessionTranslateCache.set(w, fresh);
 
-  // 3. Backfill (best effort) — upsert so it merges with any English data already cached
-  if (fresh) {
+  if (fresh && uid) {
+    void supabase.rpc("increment_usage", {
+      target_user_id: uid,
+      limit_type: "translation",
+    });
     void supabase
       .from("dictionary_cache")
       .upsert(
