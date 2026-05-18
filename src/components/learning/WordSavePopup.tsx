@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { BookPlus, Loader2, Check } from "lucide-react";
+import { BookPlus, Loader2, Check, Lock } from "lucide-react";
 
 import { useSaveVocabWord, lookupWord, translateToUzbek } from "@/hooks/useVocabulary";
 import { useAuth } from "@/lib/auth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { triggerSeasonalBurst, bounceElement } from "@/lib/seasonalBurst";
