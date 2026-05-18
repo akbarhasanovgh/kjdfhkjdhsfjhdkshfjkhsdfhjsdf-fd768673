@@ -25,6 +25,10 @@ export function WordSavePopup({ containerRef, source = "sat_test", sourceContext
   const popupRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const saveWord = useSaveVocabWord();
+  const { getLimits } = useSubscription();
+  const limits = user ? getLimits() : null;
+  const saveLimit = limits?.vocab_word_save;
+  const limitHit = !!saveLimit && saveLimit.used >= saveLimit.max;
 
   const handleMouseUp = useCallback(() => {
     const selection = window.getSelection();
