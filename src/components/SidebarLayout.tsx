@@ -10,7 +10,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { Menu, Search, Sun, Moon, Sparkles } from "lucide-react";
+import { Menu, Search, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
 import { AnnouncementsBell } from "./AnnouncementsBell";
@@ -31,7 +31,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { profile } = useProfile();
-  const { getLimits } = useSubscription();
+  // (limits moved to LimitsPopover)
 
   const [isMac, setIsMac] = useState(false);
   useEffect(() => {
@@ -54,7 +54,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
     return () => window.removeEventListener("keydown", onKey);
   }, [navigate]);
 
-  const limits = user ? getLimits() : null;
+  
   const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
   const profileInitial = profileName.charAt(0).toUpperCase();
 
