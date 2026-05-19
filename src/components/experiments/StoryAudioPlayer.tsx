@@ -1,8 +1,10 @@
 // StoryAudioPlayer — minimal native audio player surfaced in the story
-// reader header. Renders only when the story has an uploaded ElevenLabs
-// narration. Apple-style pill button + sticky controls.
+// reader header. When the inline player scrolls out of view a sticky
+// Apple-Music-style mini bar slides up from the bottom so the user keeps
+// full transport control without scrolling back to the top.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Pause, Play, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,11 +14,13 @@ interface Props {
 
 export function StoryAudioPlayer({ src }: Props) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const inlineRef = useRef<HTMLDivElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0); // 0..1
   const [duration, setDuration] = useState(0);
   const [current, setCurrent] = useState(0);
   const [rate, setRate] = useState(1);
+  const [showMini, setShowMini] = useState(false);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -43,6 +47,20 @@ export function StoryAudioPlayer({ src }: Props) {
     setProgress(0);
     setCurrent(0);
   }, [src]);
+
+  // Watch the inline player — when it leaves the viewport, surface a
+  // fixed mini-bar at the bottom (only while audio has been engaged at
+  // least once, to avoid surprising users who never opened it).
+  useEffect(() => {
+    const node = inlineRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setShowMini(!entry.isIntersecting),
+      { rootMargin: "-8px 0px 0px 0px", threshold: 0 }
+    );
+    obs.observe(node);
+    return () => obs.disconnect();
+  }, []);
 
   function toggle() {
     const el = audioRef.current;
@@ -78,51 +96,127 @@ export function StoryAudioPlayer({ src }: Props) {
     return `${m}:${r.toString().padStart(2, "0")}`;
   }
 
-  return (
-    <div className="rounded-2xl bg-card/70 backdrop-blur-xl border border-border/60 p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
-      <audio ref={audioRef} src={src} preload="metadata" />
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={playing ? "Pauza" : "Audio versiyani tinglash"}
-        className={cn(
-          "h-11 w-11 sm:h-12 sm:w-12 rounded-full flex items-center justify-center shrink-0",
-          "bg-foreground text-background transition-transform active:scale-95",
-          "shadow-[0_4px_18px_-4px_hsl(var(--foreground)/0.4)]",
-        )}
-      >
-        {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
-      </button>
+  // Mini-bar only appears once the user has actually started playback —
+  // before that we don't want a persistent dock distracting them.
+  const hasEngaged = current > 0 || playing;
+  const showFloating = showMini && hasEngaged;
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Volume2 className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-            Audio versiya
-          </span>
-        </div>
-        <div
-          onClick={seek}
-          className="relative h-1.5 rounded-full bg-muted cursor-pointer overflow-hidden"
+  return (
+    <>
+      <div
+        ref={inlineRef}
+        className="rounded-2xl bg-card/70 backdrop-blur-xl border border-border/60 p-3 sm:p-4 flex items-center gap-3 sm:gap-4"
+      >
+        <audio ref={audioRef} src={src} preload="metadata" />
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? "Pauza" : "Audio versiyani tinglash"}
+          className={cn(
+            "h-11 w-11 sm:h-12 sm:w-12 rounded-full flex items-center justify-center shrink-0",
+            "bg-foreground text-background transition-transform active:scale-95",
+            "shadow-[0_4px_18px_-4px_hsl(var(--foreground)/0.4)]",
+          )}
         >
+          {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
+        </button>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1.5">
+            <Volume2 className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+              Audio versiya
+            </span>
+          </div>
           <div
-            className="absolute inset-y-0 left-0 bg-primary rounded-full transition-[width] duration-100"
-            style={{ width: `${progress * 100}%` }}
-          />
+            onClick={seek}
+            className="relative h-1.5 rounded-full bg-muted cursor-pointer overflow-hidden"
+          >
+            <div
+              className="absolute inset-y-0 left-0 bg-primary rounded-full transition-[width] duration-100"
+              style={{ width: `${progress * 100}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-1 tabular-nums">
+            <span>{fmt(current)}</span>
+            <span>{fmt(duration)}</span>
+          </div>
         </div>
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-1 tabular-nums">
-          <span>{fmt(current)}</span>
-          <span>{fmt(duration)}</span>
-        </div>
+
+        <button
+          type="button"
+          onClick={cycleRate}
+          className="h-8 px-2.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
+        >
+          {rate}×
+        </button>
       </div>
 
-      <button
-        type="button"
-        onClick={cycleRate}
-        className="h-8 px-2.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
-      >
-        {rate}×
-      </button>
-    </div>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <div
+            aria-hidden={!showFloating}
+            className={cn(
+              "fixed inset-x-0 z-40 px-3 sm:px-4 pointer-events-none",
+              // Sit just above the mobile bottom nav (h-16 + safe area).
+              "bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] sm:bottom-4",
+              "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              showFloating
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-3"
+            )}
+          >
+            <div
+              className={cn(
+                "mx-auto max-w-2xl pointer-events-auto",
+                "flex items-center gap-3 px-3 py-2.5 rounded-2xl",
+                "bg-card/85 backdrop-blur-2xl border border-border/70",
+                "shadow-[0_18px_50px_-12px_hsl(var(--foreground)/0.25)]"
+              )}
+            >
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? "Pauza" : "Davom etish"}
+                className={cn(
+                  "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
+                  "bg-foreground text-background transition-transform active:scale-95"
+                )}
+              >
+                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+              </button>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-[11px] font-semibold tracking-wide uppercase text-muted-foreground truncate">
+                    Audio versiya
+                  </span>
+                  <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                    {fmt(current)} / {fmt(duration)}
+                  </span>
+                </div>
+                <div
+                  onClick={seek}
+                  className="relative h-1 rounded-full bg-muted cursor-pointer overflow-hidden"
+                >
+                  <div
+                    className="absolute inset-y-0 left-0 bg-primary rounded-full transition-[width] duration-100"
+                    style={{ width: `${progress * 100}%` }}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={cycleRate}
+                className="h-8 px-2.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
+              >
+                {rate}×
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
