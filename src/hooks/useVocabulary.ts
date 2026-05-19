@@ -209,10 +209,6 @@ export function useSaveVocabWord() {
 
       return data;
     },
-
-
-      return data;
-    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-vocab-words"] });
       queryClient.invalidateQueries({ queryKey: ["usage"] });
