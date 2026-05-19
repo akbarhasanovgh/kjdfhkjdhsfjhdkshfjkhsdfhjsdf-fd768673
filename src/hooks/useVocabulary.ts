@@ -140,19 +140,30 @@ export function useSaveVocabWord() {
       source_context?: string;
       exam_type?: string;
       difficulty?: string;
+      /**
+       * Skip the monthly `vocab_word_save` limit. Use this for saves that
+       * originate from our own curated sets (SAT/IELTS must-know, etc.) —
+       * those are unlimited. The limit only applies to user-initiated saves
+       * from stories / reading (where the user highlights a word).
+       */
+      skipLimit?: boolean;
     }) => {
       if (!user) throw new Error("Not authenticated");
 
-      // Enforce monthly vocab save limit (Free: 5, Premium: 50, Elite: 100)
-      const { data: canSave, error: limitErr } = await supabase.rpc("check_usage_limit", {
-        target_user_id: user.id,
-        limit_type: "vocab_word_save",
-      });
-      if (limitErr) throw limitErr;
-      if (canSave === false) {
-        throw new Error(
-          "Lug'at saqlash limiti tugadi. Obunangizni yangilang yoki keyingi oyda qayta urinib ko'ring!"
-        );
+      const { skipLimit, ...payload } = word;
+
+      // Enforce monthly vocab save limit only for ad-hoc saves (stories, manual).
+      if (!skipLimit) {
+        const { data: canSave, error: limitErr } = await supabase.rpc("check_usage_limit", {
+          target_user_id: user.id,
+          limit_type: "vocab_word_save",
+        });
+        if (limitErr) throw limitErr;
+        if (canSave === false) {
+          throw new Error(
+            "Lug'at saqlash limiti tugadi. Obunangizni yangilang yoki keyingi oyda qayta urinib ko'ring!"
+          );
+        }
       }
 
       // Check if word already exists
@@ -160,7 +171,7 @@ export function useSaveVocabWord() {
         .from("user_vocab_words")
         .select("id")
         .eq("user_id", user.id)
-        .eq("word", word.word.toLowerCase().trim())
+        .eq("word", payload.word.toLowerCase().trim())
         .maybeSingle();
 
       if (existing) {
@@ -171,28 +182,34 @@ export function useSaveVocabWord() {
         .from("user_vocab_words")
         .insert({
           user_id: user.id,
-          word: word.word.toLowerCase().trim(),
-          definition: word.definition || null,
-          uzbek_translation: word.uzbek_translation || null,
-          example_sentence: word.example_sentence || null,
-          part_of_speech: word.part_of_speech || null,
-          pronunciation: word.pronunciation || null,
-          audio_url: word.audio_url || null,
-          source: word.source || "manual",
-          source_context: word.source_context || null,
-          exam_type: word.exam_type || null,
-          difficulty: word.difficulty || "medium",
+          word: payload.word.toLowerCase().trim(),
+          definition: payload.definition || null,
+          uzbek_translation: payload.uzbek_translation || null,
+          example_sentence: payload.example_sentence || null,
+          part_of_speech: payload.part_of_speech || null,
+          pronunciation: payload.pronunciation || null,
+          audio_url: payload.audio_url || null,
+          source: payload.source || "manual",
+          source_context: payload.source_context || null,
+          exam_type: payload.exam_type || null,
+          difficulty: payload.difficulty || "medium",
         })
         .select()
         .single();
 
       if (error) throw error;
 
-      // Increment usage counter (don't fail save if this fails)
-      await supabase.rpc("increment_usage", {
-        target_user_id: user.id,
-        limit_type: "vocab_word_save",
-      });
+      // Increment usage counter only when the limit applied.
+      if (!skipLimit) {
+        await supabase.rpc("increment_usage", {
+          target_user_id: user.id,
+          limit_type: "vocab_word_save",
+        });
+      }
+
+      return data;
+    },
+
 
       return data;
     },
