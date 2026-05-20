@@ -15,7 +15,6 @@ const ROWS: Row[] = [
   { key: "vocab_word_save", label: "Lug'atga so'z qo'shish", icon: BookPlus },
   { key: "vocab_folders_created", label: "Jild yaratish", icon: FolderPlus },
   { key: "translation", label: "Tarjima", icon: Languages },
-  { key: "ai_requests", label: "AI so'rovlar", icon: Sparkles },
 ];
 
 export function LimitsPopover() {
