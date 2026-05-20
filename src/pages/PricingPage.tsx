@@ -299,8 +299,14 @@ export default function PricingPage() {
                       </div>
 
                       <h3 className="text-2xl font-semibold tracking-tight">{plan.name}</h3>
-                      <p className="text-sm text-muted-foreground mt-1 mb-6">
+                      <p className="text-sm text-muted-foreground mt-1">
                         {plan.description}
+                      </p>
+                      <p className={cn(
+                        "text-[11.5px] font-semibold uppercase tracking-wider mt-3 mb-5",
+                        plan.highlighted ? "text-primary" : plan.key === "elite" ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground/80"
+                      )}>
+                        {plan.valueLine}
                       </p>
 
                       {/* Price block */}
