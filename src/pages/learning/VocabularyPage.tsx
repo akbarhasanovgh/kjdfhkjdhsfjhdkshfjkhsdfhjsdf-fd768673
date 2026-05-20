@@ -88,6 +88,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { SatLogo, IeltsLogo } from "@/components/ExamLogo";
 
 /* ===================== Add Word Modal ===================== */
 function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void }) {
