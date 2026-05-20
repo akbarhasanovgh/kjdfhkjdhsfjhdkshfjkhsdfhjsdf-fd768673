@@ -473,41 +473,32 @@ export default function MockTestsPage() {
     {
       key: "english" as const,
       title: "SAT English",
+      subtitle: "Reading & Writing",
+      desc: "Mock testlar, College Board savollari, batafsil tahlil.",
       onClick: () => setView("cb-english"),
       enabled: true,
-      tone: {
-        grad: "from-rose-500/15 via-rose-500/5 to-transparent",
-        glow: "bg-rose-500/20",
-        border: "border-rose-500/20 hover:border-rose-500/50",
-        chevron: "group-hover:border-rose-500 group-hover:text-rose-600 dark:group-hover:text-rose-400",
-        accent: "text-rose-600 dark:text-rose-400",
-      },
+      color: "#0b3d8c",
+      logo: <SatLogo size="lg" />,
     },
     {
       key: "math" as const,
       title: "SAT Math",
+      subtitle: "Algebra · Advanced Math",
+      desc: "Barcha domainlar bo'yicha sinov va mashqlar.",
       onClick: () => setView("cb-math"),
       enabled: true,
-      tone: {
-        grad: "from-orange-500/15 via-orange-500/5 to-transparent",
-        glow: "bg-orange-500/20",
-        border: "border-orange-500/20 hover:border-orange-500/50",
-        chevron: "group-hover:border-orange-500 group-hover:text-orange-600 dark:group-hover:text-orange-400",
-        accent: "text-orange-600 dark:text-orange-400",
-      },
+      color: "#0b3d8c",
+      logo: <SatLogo size="lg" />,
     },
     {
       key: "ielts" as const,
       title: "IELTS",
+      subtitle: "Reading · Listening · Writing",
+      desc: "To'liq IELTS mock testlar tez kunda.",
       onClick: () => {},
       enabled: false,
-      tone: {
-        grad: "from-emerald-500/15 via-emerald-500/5 to-transparent",
-        glow: "bg-emerald-500/20",
-        border: "border-emerald-500/20",
-        chevron: "",
-        accent: "text-emerald-600 dark:text-emerald-400",
-      },
+      color: "#c8102e",
+      logo: <IeltsLogo size="lg" />,
     },
   ];
 
@@ -525,7 +516,7 @@ export default function MockTestsPage() {
           >
             <h1 className="text-display mb-3">Testlar</h1>
             <p className="text-body-lg text-muted-foreground max-w-xl">
-              Natijalaringizni o'stirish uchun testlardan foydalaning.
+              SAT va IELTS — rasmiy savollar bilan mashq qiling.
             </p>
           </motion.div>
         </div>
@@ -543,43 +534,44 @@ export default function MockTestsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.06 + idx * 0.06, duration: 0.35 }}
                 className={cn(
-                  "group relative text-left rounded-2xl border bg-card overflow-hidden",
-                  "flex flex-col justify-between min-h-[220px] sm:min-h-[260px] p-6 sm:p-7",
+                  "group relative text-left rounded-2xl border border-border bg-card overflow-hidden",
+                  "flex flex-col min-h-[240px] p-6 sm:p-7",
                   "transition-all duration-300 shadow-xs",
-                  card.tone.border,
                   card.enabled
                     ? "hover:-translate-y-px hover:shadow-md cursor-pointer"
-                    : "opacity-60 cursor-not-allowed"
+                    : "opacity-60 cursor-not-allowed",
                 )}
               >
-                {/* Color wash */}
-                <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-br", card.tone.grad)} />
-                <div className={cn("pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full blur-3xl opacity-70", card.tone.glow)} />
-
-                <div className="relative flex-1 flex items-start">
-                  <h3 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.05]">
-                    {card.title}
-                  </h3>
+                <div className="flex items-start justify-between mb-5">
+                  {card.logo}
+                  {!card.enabled && (
+                    <span
+                      className="inline-flex items-center h-7 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white"
+                      style={{ background: card.color }}
+                    >
+                      Tez kunda
+                    </span>
+                  )}
                 </div>
 
-                {card.enabled ? (
-                  <div className="relative mt-6">
+                <h3 className="text-2xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
+                  {card.title}
+                </h3>
+                <p className="text-[13px] font-medium text-muted-foreground mt-1">
+                  {card.subtitle}
+                </p>
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                  {card.desc}
+                </p>
+
+                {card.enabled && (
+                  <div className="mt-auto pt-5">
                     <span
-                      className={cn(
-                        "inline-flex items-center justify-between gap-3 w-full h-11 px-4 rounded-full",
-                        "border border-border bg-background/60 backdrop-blur-sm text-sm font-semibold text-foreground",
-                        "transition-all duration-200",
-                        card.tone.chevron
-                      )}
+                      className="inline-flex items-center justify-between gap-3 w-full h-11 px-4 rounded-xl text-sm font-semibold text-white shadow-sm transition-transform group-hover:translate-y-[-1px]"
+                      style={{ background: card.color }}
                     >
                       <span>Boshlash</span>
                       <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                ) : (
-                  <div className="relative mt-6">
-                    <span className={cn("inline-flex items-center h-11 px-4 rounded-full border border-border bg-background/60 backdrop-blur-sm text-xs font-semibold uppercase tracking-wider", card.tone.accent)}>
-                      Tez kunda
                     </span>
                   </div>
                 )}
