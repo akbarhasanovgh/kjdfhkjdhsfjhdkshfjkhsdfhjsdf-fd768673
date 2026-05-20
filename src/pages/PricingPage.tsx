@@ -193,17 +193,27 @@ export default function PricingPage() {
         <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,6vw,5rem)] pb-[clamp(3rem,6vw,4rem)]">
           {/* Header */}
           <motion.div {...fadeIn} className="mb-[clamp(2.5rem,5vw,4rem)] text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-5">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">Narxlar</span>
-            </div>
             <h1 className="text-display mb-3">
               O'zingizga mos rejani tanlang
             </h1>
             <p className="text-muted-foreground text-body max-w-xl mx-auto">
               Bepul boshlang, kerak bo'lganda Scholar yoki Ivy rejasiga o'ting.
-              Istalgan vaqtda bekor qiling.
+              Istalgan vaqtda bekor qiling — yashirin to'lovlar yo'q.
             </p>
+
+            {/* Quick value strip — high-converting micro-trust */}
+            <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] text-foreground/70">
+              {[
+                "Cheksiz SAT mock testlar",
+                "Cheksiz Must-Know to'plamlar",
+                "Telegram orqali 1 daqiqada faollashtirish",
+              ].map((t) => (
+                <span key={t} className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-primary" strokeWidth={3} />
+                  {t}
+                </span>
+              ))}
+            </div>
           </motion.div>
 
           {/* Pricing Cards — tablet shows all 3 cards side by side */}
