@@ -421,6 +421,45 @@ export default function PricingPage() {
             <PromocodeInput />
           </motion.div>
 
+          {/* FAQ — conversion accelerator */}
+          <motion.div {...fadeIn} transition={{ delay: 0.32 }} className="max-w-2xl mx-auto mb-14">
+            <h2 className="text-center text-xl sm:text-2xl font-semibold tracking-[-0.02em] mb-6">
+              Tez-tez beriladigan savollar
+            </h2>
+            <div className="space-y-3">
+              {[
+                {
+                  q: "Bepul reja qancha vaqtga ishlaydi?",
+                  a: "Bepul reja muddatsiz. Asosiy darslar, SAT mock testlar va Must-Know to'plamlarga doimo kirish bor.",
+                },
+                {
+                  q: "Obunani istalgan vaqtda bekor qila olamanmi?",
+                  a: "Ha. Telegram orqali bitta xabar — obuna bekor qilinadi, qo'shimcha to'lov olinmaydi.",
+                },
+                {
+                  q: "AI tavsiyalar nima?",
+                  a: "Explore sahifasidagi universitet, grant va faoliyat tavsiyalari — sizning profilingiz asosida tayyorlanadi. Scholar — 2/oy, Ivy — 5/oy.",
+                },
+                {
+                  q: "SAT va IELTS Must-Know to'plamlari cheklangan emasmi?",
+                  a: "Yo'q. Tayyor to'plamlardan istalgan miqdorda so'z saqlash mumkin — limit faqat hikoyalardan qo'shilgan shaxsiy so'zlarga taalluqli.",
+                },
+              ].map((item) => (
+                <details
+                  key={item.q}
+                  className="group rounded-2xl bg-card/70 backdrop-blur-xl border border-border/60 px-5 py-4 transition-colors hover:bg-card/90"
+                >
+                  <summary className="flex items-center justify-between cursor-pointer text-sm font-semibold text-foreground list-none">
+                    {item.q}
+                    <span className="text-muted-foreground transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+                  </summary>
+                  <p className="text-sm text-muted-foreground leading-relaxed mt-3">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </motion.div>
+
+
           {/* Contact Card */}
           <motion.div {...fadeIn} transition={{ delay: 0.35 }} className="max-w-lg mx-auto">
             <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_20px_70px_-20px_hsl(var(--foreground)/0.18)] overflow-hidden">
