@@ -1917,7 +1917,6 @@ function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: strin
 }
 
 /* ===================== Practice Picker Card (above-the-fold hero choices) ===================== */
-import { SatLogo, IeltsLogo } from "@/components/ExamLogo";
 
 function PracticePickerCard({
   variant,
