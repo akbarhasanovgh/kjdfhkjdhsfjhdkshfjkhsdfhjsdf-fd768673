@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSubscription, type SubscriptionLimits } from "@/hooks/useSubscription";
-import { Gauge, BookPlus, FolderPlus, Languages, Telescope, Sparkles } from "lucide-react";
+import { Gauge, BookPlus, FolderPlus, Languages, Telescope } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Row = {
   key: keyof SubscriptionLimits;
   label: string;
-  icon: typeof Sparkles;
+  icon: typeof Gauge;
 };
 
 const ROWS: Row[] = [
@@ -15,7 +15,6 @@ const ROWS: Row[] = [
   { key: "vocab_word_save", label: "Lug'atga so'z qo'shish", icon: BookPlus },
   { key: "vocab_folders_created", label: "Jild yaratish", icon: FolderPlus },
   { key: "translation", label: "Tarjima", icon: Languages },
-  { key: "ai_requests", label: "AI so'rovlar", icon: Sparkles },
 ];
 
 export function LimitsPopover() {

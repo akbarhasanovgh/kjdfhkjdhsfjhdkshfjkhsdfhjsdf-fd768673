@@ -85,49 +85,62 @@ const basePlans = [
     currency: "SO'M",
     period: "/abadiy",
     icon: Zap,
+    valueLine: "Tanishuv uchun zarur narsa",
     features: [
-      "3 ta doska/oy (cloud sinxronizatsiya)",
-      "5 ta lug'at so'zi/oy (SAT/IELTS)",
-      "IELTS/SAT/DTM/AP — bepul darslar",
-      "SAT/IELTS mock testlar (cheklangan)",
-      "Universitetlar va tanlovlarni ko'rish",
-      "Cheksiz kurs ko'rish (Study Hub)",
+      "3 ta doska / oy",
+      "20 ta lug'atga so'z qo'shish / oy",
+      "1 ta yangi jild / oy",
+      "SAT mock testlar — cheksiz",
+      "SAT & IELTS Must-Know to'plamlari — cheksiz",
+      "Cheksiz darslar va kurslar (Study Hub)",
+      "Universitetlar va tanlovlar bazasi",
+    ],
+    notIncluded: [
+      "Tarjima",
+      "AI tavsiyalar (Explore)",
     ],
     highlighted: false,
   },
   {
     key: "premium" as const,
     name: "Scholar",
-    description: "Ambitsiyali talabalar uchun",
+    description: "Faol o'quvchilar uchun",
     basePrice: 50000,
     currency: "SO'M",
     period: "/oy",
     icon: Sparkles,
+    valueLine: "Eng ko'p tanlanadigan reja",
     features: [
-      "10 ta doska/oy (cloud sinxronizatsiya)",
-      "50 ta lug'at so'zi/oy (SAT/IELTS)",
-      "IELTS/SAT/DTM/AP — barcha darslar",
-      "SAT/IELTS mock testlarga to'liq kirish",
+      "10 ta doska / oy",
+      "150 ta lug'atga so'z qo'shish / oy",
+      "5 ta yangi jild / oy",
+      "50 ta tarjima / oy",
+      "2 ta AI tavsiyalar / oy",
+      "SAT mock testlar — cheksiz, to'liq kirish",
+      "SAT & IELTS Must-Know — cheksiz",
+      "Barcha darslar va kurslar (Study Hub)",
       "Universitetlar va tanlovlarga to'liq kirish",
-      "Cheksiz kurs ko'rish (Study Hub)",
     ],
     highlighted: true,
   },
   {
     key: "elite" as const,
     name: "Ivy",
-    description: "Maksimal imkoniyat",
+    description: "Eng yuqori natijaga",
     basePrice: 85000,
     currency: "SO'M",
     period: "/oy",
     icon: Crown,
+    valueLine: "Cheklovlarsiz ishlash uchun",
     features: [
-      "30 ta doska/oy (cloud sinxronizatsiya)",
-      "100 ta lug'at so'zi/oy (SAT/IELTS)",
-      "IELTS/SAT/DTM/AP — barcha + eksklyuziv materiallar",
-      "SAT/IELTS mock testlarga to'liq kirish",
-      "Universitetlar va tanlovlarga to'liq kirish",
-      "Cheksiz kurs ko'rish (Study Hub)",
+      "30 ta doska / oy",
+      "300 ta lug'atga so'z qo'shish / oy",
+      "10 ta yangi jild / oy",
+      "100 ta tarjima / oy",
+      "5 ta AI tavsiyalar / oy",
+      "SAT mock testlar — cheksiz, to'liq kirish",
+      "Barcha to'plamlar — cheksiz",
+      "Eksklyuziv tayyorgarlik materiallari",
       "Ustuvor qo'llab-quvvatlash",
     ],
     highlighted: false,
@@ -180,17 +193,27 @@ export default function PricingPage() {
         <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,6vw,5rem)] pb-[clamp(3rem,6vw,4rem)]">
           {/* Header */}
           <motion.div {...fadeIn} className="mb-[clamp(2.5rem,5vw,4rem)] text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3 py-1 mb-5">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">Narxlar</span>
-            </div>
             <h1 className="text-display mb-3">
               O'zingizga mos rejani tanlang
             </h1>
             <p className="text-muted-foreground text-body max-w-xl mx-auto">
               Bepul boshlang, kerak bo'lganda Scholar yoki Ivy rejasiga o'ting.
-              Istalgan vaqtda bekor qiling.
+              Istalgan vaqtda bekor qiling — yashirin to'lovlar yo'q.
             </p>
+
+            {/* Quick value strip — high-converting micro-trust */}
+            <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] text-foreground/70">
+              {[
+                "Cheksiz SAT mock testlar",
+                "Cheksiz Must-Know to'plamlar",
+                "Telegram orqali 1 daqiqada faollashtirish",
+              ].map((t) => (
+                <span key={t} className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-primary" strokeWidth={3} />
+                  {t}
+                </span>
+              ))}
+            </div>
           </motion.div>
 
           {/* Pricing Cards — tablet shows all 3 cards side by side */}
@@ -276,8 +299,14 @@ export default function PricingPage() {
                       </div>
 
                       <h3 className="text-2xl font-semibold tracking-tight">{plan.name}</h3>
-                      <p className="text-sm text-muted-foreground mt-1 mb-6">
+                      <p className="text-sm text-muted-foreground mt-1">
                         {plan.description}
+                      </p>
+                      <p className={cn(
+                        "text-[11.5px] font-semibold uppercase tracking-wider mt-3 mb-5",
+                        plan.highlighted ? "text-primary" : plan.key === "elite" ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground/80"
+                      )}>
+                        {plan.valueLine}
                       </p>
 
                       {/* Price block */}
@@ -391,6 +420,45 @@ export default function PricingPage() {
           <motion.div {...fadeIn} transition={{ delay: 0.3 }} className="max-w-lg mx-auto mb-12">
             <PromocodeInput />
           </motion.div>
+
+          {/* FAQ — conversion accelerator */}
+          <motion.div {...fadeIn} transition={{ delay: 0.32 }} className="max-w-2xl mx-auto mb-14">
+            <h2 className="text-center text-xl sm:text-2xl font-semibold tracking-[-0.02em] mb-6">
+              Tez-tez beriladigan savollar
+            </h2>
+            <div className="space-y-3">
+              {[
+                {
+                  q: "Bepul reja qancha vaqtga ishlaydi?",
+                  a: "Bepul reja muddatsiz. Asosiy darslar, SAT mock testlar va Must-Know to'plamlarga doimo kirish bor.",
+                },
+                {
+                  q: "Obunani istalgan vaqtda bekor qila olamanmi?",
+                  a: "Ha. Telegram orqali bitta xabar — obuna bekor qilinadi, qo'shimcha to'lov olinmaydi.",
+                },
+                {
+                  q: "AI tavsiyalar nima?",
+                  a: "Explore sahifasidagi universitet, grant va faoliyat tavsiyalari — sizning profilingiz asosida tayyorlanadi. Scholar — 2/oy, Ivy — 5/oy.",
+                },
+                {
+                  q: "SAT va IELTS Must-Know to'plamlari cheklangan emasmi?",
+                  a: "Yo'q. Tayyor to'plamlardan istalgan miqdorda so'z saqlash mumkin — limit faqat hikoyalardan qo'shilgan shaxsiy so'zlarga taalluqli.",
+                },
+              ].map((item) => (
+                <details
+                  key={item.q}
+                  className="group rounded-2xl bg-card/70 backdrop-blur-xl border border-border/60 px-5 py-4 transition-colors hover:bg-card/90"
+                >
+                  <summary className="flex items-center justify-between cursor-pointer text-sm font-semibold text-foreground list-none">
+                    {item.q}
+                    <span className="text-muted-foreground transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+                  </summary>
+                  <p className="text-sm text-muted-foreground leading-relaxed mt-3">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </motion.div>
+
 
           {/* Contact Card */}
           <motion.div {...fadeIn} transition={{ delay: 0.35 }} className="max-w-lg mx-auto">
