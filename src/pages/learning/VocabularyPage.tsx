@@ -1917,6 +1917,8 @@ function SectionHeader({ eyebrow, title, desc }: { eyebrow: string; title: strin
 }
 
 /* ===================== Practice Picker Card (above-the-fold hero choices) ===================== */
+import { SatLogo, IeltsLogo } from "@/components/ExamLogo";
+
 function PracticePickerCard({
   variant,
   title,
@@ -1940,61 +1942,50 @@ function PracticePickerCard({
   disabled?: boolean;
   primaryLabel?: string;
 }) {
-  // Colorful variants — SAT (red), IELTS (orange), Mine (green)
+  // Solid, calm color identities — no gradients, no glows.
+  // SAT  → College Board blue
+  // IELTS → British Council red
+  // Mine → academic green
   const V = {
-    sat: {
-      grad: "from-rose-500/15 via-rose-500/5 to-transparent",
-      ring: "ring-rose-500/20",
-      tile: "bg-rose-500/15 ring-rose-500/25 text-rose-600 dark:text-rose-400",
-      btn: "bg-rose-500 hover:bg-rose-500/90 text-white",
-      chipBg: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
-      glow: "bg-rose-500/15",
-      border: "border-rose-500/20 hover:border-rose-500/40",
-    },
-    ielts: {
-      grad: "from-orange-500/15 via-orange-500/5 to-transparent",
-      ring: "ring-orange-500/20",
-      tile: "bg-orange-500/15 ring-orange-500/25 text-orange-600 dark:text-orange-400",
-      btn: "bg-orange-500 hover:bg-orange-500/90 text-white",
-      chipBg: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
-      glow: "bg-orange-500/15",
-      border: "border-orange-500/20 hover:border-orange-500/40",
-    },
-    mine: {
-      grad: "from-emerald-500/15 via-emerald-500/5 to-transparent",
-      ring: "ring-emerald-500/20",
-      tile: "bg-emerald-500/15 ring-emerald-500/25 text-emerald-600 dark:text-emerald-400",
-      btn: "bg-emerald-500 hover:bg-emerald-500/90 text-white",
-      chipBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-      glow: "bg-emerald-500/15",
-      border: "border-emerald-500/20 hover:border-emerald-500/40",
-    },
+    sat:   { color: "#0b3d8c", soft: "rgba(11,61,140,0.08)", chip: "rgba(11,61,140,0.10)", text: "#0b3d8c" },
+    ielts: { color: "#c8102e", soft: "rgba(200,16,46,0.08)", chip: "rgba(200,16,46,0.10)", text: "#c8102e" },
+    mine:  { color: "hsl(var(--primary))", soft: "hsl(var(--primary) / 0.08)", chip: "hsl(var(--primary) / 0.10)", text: "hsl(var(--primary))" },
   }[variant];
+
+  const LogoOrIcon =
+    variant === "sat" ? <SatLogo size="md" />
+    : variant === "ielts" ? <IeltsLogo size="md" />
+    : (
+      <div
+        className="h-11 w-11 rounded-xl flex items-center justify-center"
+        style={{ background: V.soft, color: V.color as string }}
+      >
+        <Icon className="h-5 w-5" strokeWidth={2.2} />
+      </div>
+    );
 
   return (
     <motion.div
       whileHover={disabled ? undefined : { y: -2 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl bg-card border text-foreground p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-        V.border,
+        "group relative overflow-hidden rounded-2xl bg-card border border-border p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
         disabled && "opacity-60",
       )}
     >
-      {/* Color wash */}
-      <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-br opacity-90", V.grad)} />
-      <div className={cn("pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full blur-3xl opacity-70", V.glow)} />
-
       <div className="relative flex flex-col h-full min-h-[240px]">
         <div className="flex items-start justify-between mb-4">
-          <div className={cn("h-11 w-11 rounded-xl ring-1 ring-inset flex items-center justify-center", V.tile)}>
-            <Icon className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border", V.chipBg)}>
+          {LogoOrIcon}
+          <span
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
+            style={{ background: V.chip, color: V.text as string }}
+          >
             <InfinityIcon className="h-3 w-3" /> Cheksiz
           </span>
         </div>
-        <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight">{title}</h3>
+        <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
+          {title}
+        </h3>
         <p className="text-[13px] font-medium text-muted-foreground mt-0.5">{subtitle}</p>
         <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{caption}</p>
 
@@ -2002,10 +1993,8 @@ function PracticePickerCard({
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className={cn(
-              "flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm",
-              V.btn
-            )}
+            className="flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-50 text-white shadow-sm hover:opacity-90"
+            style={{ background: V.color as string }}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
