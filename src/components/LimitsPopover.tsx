@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type Row = {
   key: keyof SubscriptionLimits;
   label: string;
-  icon: typeof Sparkles;
+  icon: typeof Gauge;
 };
 
 const ROWS: Row[] = [
