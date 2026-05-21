@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { SatLogo, IeltsLogo } from "@/components/ExamLogo";
+// (Exam wordmark logos intentionally removed from picker cards)
 
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
