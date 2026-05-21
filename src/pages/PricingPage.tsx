@@ -318,5 +318,3 @@ export default function PricingPage() {
   );
 }
 
-// (kept for potential future use; unused tones live below)
-const TONES: Record<string, unknown> = { free: {}, premium: {}, elite: {} };
