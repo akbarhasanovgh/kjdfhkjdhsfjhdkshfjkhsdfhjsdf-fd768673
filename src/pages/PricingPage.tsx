@@ -133,7 +133,6 @@ export default function PricingPage() {
           {/* Pricing Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
             {PLANS.map((plan, idx) => {
-              const tone = TONES[plan.key];
               const hasDiscount = discountPercent > 0 && plan.basePrice > 0;
               const discountedPrice = hasDiscount
                 ? Math.round(plan.basePrice * (1 - discountPercent / 100))
