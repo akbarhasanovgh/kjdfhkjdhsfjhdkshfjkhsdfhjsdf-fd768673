@@ -1,11 +1,8 @@
 import { Layout } from "@/components/Layout";
-import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import {
-  Check, Crown, Sparkles, Zap, ExternalLink, MessageCircle, ArrowUpRight
-} from "lucide-react";
+import { Check, ArrowUpRight, MessageCircle } from "lucide-react";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { PromocodeInput } from "@/components/pricing/PromocodeInput";
@@ -40,110 +37,59 @@ function useUserPromoDiscount() {
   });
 }
 
-type PlanTone = {
-  badge: string;
-  iconWrap: string;
-  iconColor: string;
-  ctaBtn: string;
-  ringHover: string;
-  priceText: string;
+type Plan = {
+  key: "free" | "premium" | "elite";
+  name: string;
+  tagline: string;
+  basePrice: number;
+  features: string[];
+  highlighted?: boolean;
 };
 
-const TONES: Record<"free" | "premium" | "elite", PlanTone> = {
-  free: {
-    badge: "bg-muted text-foreground/70 ring-border/60",
-    iconWrap: "bg-muted ring-border/60",
-    iconColor: "text-foreground/70",
-    ctaBtn: "",
-    ringHover: "hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.15)]",
-    priceText: "text-foreground",
-  },
-  premium: {
-    badge: "bg-primary/10 text-primary ring-primary/20",
-    iconWrap: "bg-gradient-to-br from-primary/20 to-primary/10 ring-primary/20",
-    iconColor: "text-primary",
-    ctaBtn: "bg-foreground text-background hover:bg-foreground/90",
-    ringHover: "hover:shadow-[0_24px_70px_-20px_hsl(var(--primary)/0.35)]",
-    priceText: "text-foreground",
-  },
-  elite: {
-    badge: "bg-gradient-to-r from-amber-500/15 to-primary/10 text-amber-600 dark:text-amber-400 ring-amber-500/20",
-    iconWrap: "bg-gradient-to-br from-amber-500/20 to-primary/10 ring-amber-500/20",
-    iconColor: "text-amber-500",
-    ctaBtn: "bg-gradient-to-r from-amber-500 to-primary text-white hover:opacity-90",
-    ringHover: "hover:shadow-[0_24px_70px_-20px_hsl(40_90%_55%/0.40)]",
-    priceText: "text-foreground",
-  },
-};
-
-const basePlans = [
+const PLANS: Plan[] = [
   {
-    key: "free" as const,
+    key: "free",
     name: "Bepul",
-    description: "Sayohatingizni boshlang",
+    tagline: "Boshlash uchun",
     basePrice: 0,
-    currency: "SO'M",
-    period: "/abadiy",
-    icon: Zap,
-    valueLine: "Tanishuv uchun zarur narsa",
     features: [
-      "3 ta doska / oy",
-      "20 ta lug'atga so'z qo'shish / oy",
-      "1 ta yangi jild / oy",
       "SAT mock testlar — cheksiz",
       "SAT & IELTS Must-Know to'plamlari — cheksiz",
-      "Cheksiz darslar va kurslar (Study Hub)",
-      "Universitetlar va tanlovlar bazasi",
+      "Barcha darslar va kurslar",
+      "20 ta lug'atga so'z qo'shish / oy",
+      "1 ta yangi jild / oy",
+      "3 ta doska / oy",
     ],
-    notIncluded: [
-      "Tarjima",
-      "AI tavsiyalar (Explore)",
-    ],
-    highlighted: false,
   },
   {
-    key: "premium" as const,
+    key: "premium",
     name: "Scholar",
-    description: "Faol o'quvchilar uchun",
+    tagline: "Faol o'quvchilar uchun",
     basePrice: 50000,
-    currency: "SO'M",
-    period: "/oy",
-    icon: Sparkles,
-    valueLine: "Eng ko'p tanlanadigan reja",
+    highlighted: true,
     features: [
-      "10 ta doska / oy",
+      "Bepul rejadagi hamma narsa",
       "150 ta lug'atga so'z qo'shish / oy",
       "5 ta yangi jild / oy",
       "50 ta tarjima / oy",
+      "10 ta doska / oy",
       "2 ta AI tavsiyalar / oy",
-      "SAT mock testlar — cheksiz, to'liq kirish",
-      "SAT & IELTS Must-Know — cheksiz",
-      "Barcha darslar va kurslar (Study Hub)",
-      "Universitetlar va tanlovlarga to'liq kirish",
     ],
-    highlighted: true,
   },
   {
-    key: "elite" as const,
+    key: "elite",
     name: "Ivy",
-    description: "Eng yuqori natijaga",
+    tagline: "Maksimal natija uchun",
     basePrice: 85000,
-    currency: "SO'M",
-    period: "/oy",
-    icon: Crown,
-    valueLine: "Cheklovlarsiz ishlash uchun",
     features: [
-      "30 ta doska / oy",
+      "Scholar rejadagi hamma narsa",
       "300 ta lug'atga so'z qo'shish / oy",
       "10 ta yangi jild / oy",
       "100 ta tarjima / oy",
+      "30 ta doska / oy",
       "5 ta AI tavsiyalar / oy",
-      "SAT mock testlar — cheksiz, to'liq kirish",
-      "Barcha to'plamlar — cheksiz",
-      "Eksklyuziv tayyorgarlik materiallari",
       "Ustuvor qo'llab-quvvatlash",
     ],
-    highlighted: false,
   },
 ];
 
@@ -153,7 +99,7 @@ function formatPrice(price: number): string {
 }
 
 const fadeIn = {
-  initial: { opacity: 0, y: 12 },
+  initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
 };
 
@@ -171,327 +117,199 @@ export default function PricingPage() {
 
   return (
     <Layout>
-      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-        <SeasonalBackdrop />
-        {/* Ambient background glows */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[760px] rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-transparent blur-3xl" />
-          <div className="absolute top-80 -right-32 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-amber-500/15 via-primary/10 to-transparent blur-3xl" />
-          <div className="absolute top-[600px] -left-24 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-primary/10 to-transparent blur-3xl" />
-        </div>
-
-        {/* Subtle dot grid */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: "radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-
-        <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,6vw,5rem)] pb-[clamp(3rem,6vw,4rem)]">
+      <div className="min-h-[calc(100vh-3.5rem)] bg-background">
+        <div className="container-app max-w-5xl pt-[clamp(2.5rem,6vw,4.5rem)] pb-[clamp(3rem,6vw,4rem)]">
           {/* Header */}
-          <motion.div {...fadeIn} className="mb-[clamp(2.5rem,5vw,4rem)] text-center">
-            <h1 className="text-display mb-3">
+          <motion.div {...fadeIn} className="mb-12 sm:mb-14 text-center">
+            <h1 className="text-[2rem] sm:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.05] text-foreground">
               O'zingizga mos rejani tanlang
             </h1>
-            <p className="text-muted-foreground text-body max-w-xl mx-auto">
-              Bepul boshlang, kerak bo'lganda Scholar yoki Ivy rejasiga o'ting.
-              Istalgan vaqtda bekor qiling — yashirin to'lovlar yo'q.
+            <p className="mt-3 text-foreground/65 text-[15px] sm:text-base max-w-xl mx-auto leading-relaxed">
+              Bepul boshlang. Kerak bo'lganda Scholar yoki Ivy rejasiga o'ting.
+              Istalgan vaqtda bekor qiling.
             </p>
-
-            {/* Quick value strip — high-converting micro-trust */}
-            <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] text-foreground/70">
-              {[
-                "Cheksiz SAT mock testlar",
-                "Cheksiz Must-Know to'plamlar",
-                "Telegram orqali 1 daqiqada faollashtirish",
-              ].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-primary" strokeWidth={3} />
-                  {t}
-                </span>
-              ))}
-            </div>
           </motion.div>
 
-          {/* Pricing Cards — tablet shows all 3 cards side by side */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-14 sm:mb-16">
-            {basePlans.map((plan, index) => {
-              const tone = TONES[plan.key];
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
+            {PLANS.map((plan, idx) => {
               const hasDiscount = discountPercent > 0 && plan.basePrice > 0;
               const discountedPrice = hasDiscount
                 ? Math.round(plan.basePrice * (1 - discountPercent / 100))
                 : plan.basePrice;
-              const displayPrice = formatPrice(discountedPrice);
               const isCurrent = tier === plan.key;
-              const Icon = plan.icon;
 
               return (
                 <motion.div
-                  key={plan.name}
-                  initial={{ opacity: 0, y: 20 }}
+                  key={plan.key}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn(
-                    "relative",
-                    plan.highlighted && "md:-mt-4"
-                  )}
+                  transition={{ delay: idx * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative"
                 >
-                  {/* "Popular" floating badge for premium */}
                   {plan.highlighted && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                      <div className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-primary px-3 py-1 text-[11px] font-medium text-white shadow-lg shadow-primary/30">
-                        <Sparkles className="h-3 w-3" /> Eng mashhur
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Discount sticker */}
-                  {hasDiscount && (
-                    <div className="absolute -top-2 right-4 z-10">
-                      <div className="inline-flex items-center rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-medium text-white ring-2 ring-background">
-                        −{discountPercent}%
+                    <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10">
+                      <div className="px-2.5 py-0.5 rounded-full bg-foreground text-background text-[10.5px] font-semibold uppercase tracking-[0.1em]">
+                        Eng mashhur
                       </div>
                     </div>
                   )}
 
                   <div
                     className={cn(
-                      "relative h-full flex flex-col rounded-[2rem] backdrop-blur-xl overflow-hidden transition-all duration-300",
+                      "relative h-full flex flex-col rounded-2xl border bg-card p-7 transition-all duration-300 shadow-xs",
                       plan.highlighted
-                        ? "bg-card/85 border border-primary/30 shadow-[0_24px_70px_-20px_hsl(var(--primary)/0.30)] ring-1 ring-inset ring-primary/15"
-                        : "bg-card/70 border border-border/60 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.12)]",
-                      tone.ringHover,
-                      isCurrent && "ring-2 ring-primary/40"
+                        ? "border-foreground/25 shadow-md"
+                        : "border-border hover:shadow-md hover:-translate-y-px",
+                      isCurrent && "ring-2 ring-primary/40",
                     )}
                   >
-                    {/* Top inner glow */}
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 opacity-70"
-                      style={{
-                        background: plan.highlighted
-                          ? "radial-gradient(ellipse 80% 50% at 50% 0%, hsl(var(--primary) / 0.12), transparent 70%)"
-                          : plan.key === "elite"
-                            ? "radial-gradient(ellipse 80% 50% at 50% 0%, hsl(40 90% 55% / 0.10), transparent 70%)"
-                            : "radial-gradient(ellipse 80% 50% at 50% 0%, hsl(var(--foreground) / 0.04), transparent 70%)",
-                      }}
-                    />
-
-                    <div className="relative p-7 sm:p-8 flex-1 flex flex-col">
-                      {/* Plan icon + name */}
-                      <div className="flex items-start justify-between mb-5">
-                        <div
-                          className={cn(
-                            "h-12 w-12 rounded-2xl flex items-center justify-center ring-1 ring-inset",
-                            tone.iconWrap
-                          )}
-                        >
-                          <Icon className={cn("h-5 w-5", tone.iconColor)} />
-                        </div>
+                    {/* Header */}
+                    <div className="mb-5">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                          {plan.name}
+                        </h3>
                         {isCurrent && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 dark:text-amber-600 dark:text-amber-400 ring-1 ring-inset ring-amber-500/20">
-                            <Check className="h-3 w-3" /> Joriy
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary ring-1 ring-inset ring-primary/20">
+                            <Check className="h-2.5 w-2.5" strokeWidth={3} /> Joriy
                           </span>
                         )}
                       </div>
+                      <p className="text-[13px] text-foreground/60">{plan.tagline}</p>
+                    </div>
 
-                      <h3 className="text-2xl font-semibold tracking-tight">{plan.name}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {plan.description}
-                      </p>
-                      <p className={cn(
-                        "text-[11.5px] font-semibold uppercase tracking-wider mt-3 mb-5",
-                        plan.highlighted ? "text-primary" : plan.key === "elite" ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground/80"
-                      )}>
-                        {plan.valueLine}
-                      </p>
-
-                      {/* Price block */}
-                      <div className="mb-7">
-                        {hasDiscount && (
-                          <div className="text-sm text-muted-foreground/70 line-through mb-1">
-                            {formatPrice(plan.basePrice)} {plan.currency}
-                          </div>
-                        )}
-                        <div className="flex items-baseline gap-1.5">
-                          <span className={cn("text-5xl font-semibold tracking-tight", tone.priceText)}>
-                            {displayPrice}
-                          </span>
-                          <div className="flex flex-col">
-                            <span className="text-xs font-medium text-muted-foreground">
-                              {plan.currency}
-                            </span>
-                            <span className="text-xs text-muted-foreground/70">
-                              {plan.period}
-                            </span>
-                          </div>
+                    {/* Price */}
+                    <div className="mb-6 pb-6 border-b border-border/70">
+                      {hasDiscount && (
+                        <div className="text-[13px] text-foreground/40 line-through mb-1">
+                          {formatPrice(plan.basePrice)} so'm
                         </div>
-                      </div>
-
-                      {/* Features */}
-                      <ul className="space-y-3 flex-1 mb-7">
-                        {plan.features.map((feature, i) => (
-                          <li key={i} className="flex items-start gap-2.5 text-sm">
-                            <div
-                              className={cn(
-                                "h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ring-1 ring-inset",
-                                plan.highlighted
-                                  ? "bg-primary/15 ring-primary/30 text-primary"
-                                  : plan.key === "elite"
-                                    ? "bg-amber-500/15 ring-amber-500/30 text-amber-500"
-                                    : "bg-muted ring-border/60 text-foreground/60"
-                              )}
-                            >
-                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                            </div>
-                            <span className="text-foreground/75 leading-snug">
-                              {feature}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* CTA */}
-                      <div className="mt-auto">
-                        {isCurrent ? (
-                          <Button
-                            disabled
-                            className="w-full h-11 rounded-full text-sm font-medium bg-muted text-foreground/60"
-                          >
-                            Joriy reja
-                          </Button>
-                        ) : plan.key === "free" ? (
-                          <Button
-                            disabled
-                            variant="ghost"
-                            className="w-full h-11 rounded-full text-sm font-medium bg-muted/50 text-foreground/60 hover:bg-muted/50"
-                          >
-                            Standart reja
-                          </Button>
-                        ) : (
-                          <Button
-                            asChild
-                            className={cn(
-                              "w-full h-11 rounded-full text-sm font-medium gap-1.5 group transition-all",
-                              tone.ctaBtn
-                            )}
-                          >
-                            <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
-                              {plan.name} olish
-                              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </a>
-                          </Button>
-                        )}
+                      )}
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-[2.5rem] font-semibold tracking-[-0.03em] text-foreground leading-none">
+                          {formatPrice(discountedPrice)}
+                        </span>
+                        <span className="text-sm font-medium text-foreground/60">
+                          {plan.basePrice === 0 ? "so'm" : "so'm / oy"}
+                        </span>
                       </div>
                     </div>
+
+                    {/* Features */}
+                    <ul className="space-y-2.5 flex-1 mb-7">
+                      {plan.features.map((feature, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-[13.5px]">
+                          <Check
+                            className={cn(
+                              "h-4 w-4 shrink-0 mt-0.5",
+                              plan.highlighted ? "text-foreground" : "text-foreground/55",
+                            )}
+                            strokeWidth={2.5}
+                          />
+                          <span className="text-foreground/80 leading-snug">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* CTA */}
+                    {isCurrent ? (
+                      <Button
+                        disabled
+                        className="w-full h-11 rounded-xl text-sm font-semibold bg-muted text-foreground/60 hover:bg-muted"
+                      >
+                        Joriy reja
+                      </Button>
+                    ) : plan.key === "free" ? (
+                      <Button
+                        disabled
+                        variant="ghost"
+                        className="w-full h-11 rounded-xl text-sm font-semibold bg-muted/50 text-foreground/60 hover:bg-muted/50"
+                      >
+                        Standart reja
+                      </Button>
+                    ) : (
+                      <Button
+                        asChild
+                        className={cn(
+                          "w-full h-11 rounded-xl text-sm font-semibold gap-1.5 group",
+                          plan.highlighted
+                            ? "bg-foreground text-background hover:bg-foreground/90"
+                            : "bg-secondary text-foreground border border-border hover:bg-muted",
+                        )}
+                      >
+                        <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+                          {plan.name} olish
+                          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </a>
+                      </Button>
+                    )}
                   </div>
                 </motion.div>
               );
             })}
           </div>
 
-          {/* Trust row */}
-          <motion.div
-            {...fadeIn}
-            transition={{ delay: 0.25 }}
-            className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm mb-14"
-          >
-            {[
-              "Tezkor faollashtirish",
-              "Istalgan vaqtda bekor qilish",
-              "Telegram orqali xavfsiz to'lov",
-            ].map((text) => (
-              <span
-                key={text}
-                className="inline-flex items-center gap-2 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 px-3.5 py-1.5 text-xs font-medium text-foreground/75"
-              >
-                <div className="h-4 w-4 rounded-full bg-amber-500/15 ring-1 ring-inset ring-amber-500/30 flex items-center justify-center">
-                  <Check className="h-2.5 w-2.5 text-amber-600 dark:text-amber-400" strokeWidth={3} />
-                </div>
-                {text}
-              </span>
-            ))}
-          </motion.div>
-
-          {/* Promocode Section */}
-          <motion.div {...fadeIn} transition={{ delay: 0.3 }} className="max-w-lg mx-auto mb-12">
+          {/* Promocode */}
+          <motion.div {...fadeIn} transition={{ delay: 0.2 }} className="max-w-md mx-auto mb-14">
             <PromocodeInput />
           </motion.div>
 
-          {/* FAQ — conversion accelerator */}
-          <motion.div {...fadeIn} transition={{ delay: 0.32 }} className="max-w-2xl mx-auto mb-14">
-            <h2 className="text-center text-xl sm:text-2xl font-semibold tracking-[-0.02em] mb-6">
+          {/* FAQ */}
+          <motion.div {...fadeIn} transition={{ delay: 0.25 }} className="max-w-2xl mx-auto mb-14">
+            <h2 className="text-center text-xl sm:text-2xl font-semibold tracking-[-0.025em] mb-6 text-foreground">
               Tez-tez beriladigan savollar
             </h2>
-            <div className="space-y-3">
+            <div className="divide-y divide-border border-y border-border">
               {[
                 {
-                  q: "Bepul reja qancha vaqtga ishlaydi?",
-                  a: "Bepul reja muddatsiz. Asosiy darslar, SAT mock testlar va Must-Know to'plamlarga doimo kirish bor.",
+                  q: "Bepul reja muddatlimi?",
+                  a: "Yo'q, bepul reja muddatsiz. SAT mock testlar va Must-Know to'plamlar har doim ochiq.",
                 },
                 {
-                  q: "Obunani istalgan vaqtda bekor qila olamanmi?",
-                  a: "Ha. Telegram orqali bitta xabar — obuna bekor qilinadi, qo'shimcha to'lov olinmaydi.",
+                  q: "Obunani qanday bekor qilaman?",
+                  a: "Telegram orqali bitta xabar — obuna bekor qilinadi, keyingi oydan to'lov olinmaydi.",
                 },
                 {
-                  q: "AI tavsiyalar nima?",
-                  a: "Explore sahifasidagi universitet, grant va faoliyat tavsiyalari — sizning profilingiz asosida tayyorlanadi. Scholar — 2/oy, Ivy — 5/oy.",
+                  q: "Must-Know to'plamlarida limit bormi?",
+                  a: "Yo'q. SAT va IELTS Must-Know to'plamlaridan istalgan miqdorda so'z saqlash mumkin.",
                 },
                 {
-                  q: "SAT va IELTS Must-Know to'plamlari cheklangan emasmi?",
-                  a: "Yo'q. Tayyor to'plamlardan istalgan miqdorda so'z saqlash mumkin — limit faqat hikoyalardan qo'shilgan shaxsiy so'zlarga taalluqli.",
+                  q: "To'lov qanday amalga oshiriladi?",
+                  a: "Telegram orqali. Obuna 1-2 daqiqada faollashtiriladi.",
                 },
               ].map((item) => (
-                <details
-                  key={item.q}
-                  className="group rounded-2xl bg-card/70 backdrop-blur-xl border border-border/60 px-5 py-4 transition-colors hover:bg-card/90"
-                >
-                  <summary className="flex items-center justify-between cursor-pointer text-sm font-semibold text-foreground list-none">
+                <details key={item.q} className="group py-4">
+                  <summary className="flex items-center justify-between cursor-pointer text-[14.5px] font-semibold text-foreground list-none">
                     {item.q}
-                    <span className="text-muted-foreground transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+                    <span className="text-foreground/40 transition-transform group-open:rotate-45 text-lg leading-none">
+                      +
+                    </span>
                   </summary>
-                  <p className="text-sm text-muted-foreground leading-relaxed mt-3">{item.a}</p>
+                  <p className="text-[13.5px] text-foreground/65 leading-relaxed mt-2.5">{item.a}</p>
                 </details>
               ))}
             </div>
           </motion.div>
 
-
-          {/* Contact Card */}
-          <motion.div {...fadeIn} transition={{ delay: 0.35 }} className="max-w-lg mx-auto">
-            <div className="relative rounded-[2rem] bg-card/70 backdrop-blur-xl border border-border/60 shadow-[0_20px_70px_-20px_hsl(var(--foreground)/0.18)] overflow-hidden">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-70"
-                style={{
-                  background: "radial-gradient(ellipse 80% 60% at 50% 0%, hsl(350 85% 60% / 0.10), transparent 70%)",
-                }}
-              />
-              <div className="relative py-10 px-8 text-center">
-                <div className="h-14 w-14 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
-                  <MessageCircle className="h-7 w-7 text-primary" />
-                </div>
-                <h3 className="text-2xl font-semibold tracking-tight mb-2">
-                  Tayyormisiz?
-                </h3>
-                <p className="text-sm text-muted-foreground mb-7 max-w-sm mx-auto">
-                  Telegramda bizga yozing va obunangizni bir necha daqiqada faollashtiramiz.
-                </p>
-                <Button
-                  asChild
-                  size="lg"
-                  className="rounded-full h-11 px-6 gap-2 group bg-foreground text-background hover:bg-foreground/90 text-sm font-medium"
-                >
-                  <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-4 w-4" />
-                    {TELEGRAM_HANDLE} ga yozish
-                    <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </a>
-                </Button>
-              </div>
+          {/* Contact CTA */}
+          <motion.div {...fadeIn} transition={{ delay: 0.3 }} className="max-w-md mx-auto">
+            <div className="rounded-2xl border border-border bg-card p-7 text-center">
+              <h3 className="text-lg font-semibold tracking-tight text-foreground mb-1.5">
+                Savol bormi?
+              </h3>
+              <p className="text-[13.5px] text-foreground/65 mb-5">
+                Telegramda yozing — obunani bir necha daqiqada faollashtiramiz.
+              </p>
+              <Button
+                asChild
+                className="rounded-xl h-11 px-5 gap-2 bg-foreground text-background hover:bg-foreground/90 text-sm font-semibold"
+              >
+                <a href={TELEGRAM_LINK} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="h-4 w-4" />
+                  {TELEGRAM_HANDLE}
+                </a>
+              </Button>
             </div>
           </motion.div>
         </div>
@@ -499,3 +317,4 @@ export default function PricingPage() {
     </Layout>
   );
 }
+

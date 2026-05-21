@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { SatLogo, IeltsLogo } from "@/components/ExamLogo";
+// (Exam wordmark logos intentionally removed from picker cards)
 
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
 import { SkillQuestionRunner } from "@/components/learning/SkillQuestionRunner";
@@ -469,6 +469,7 @@ export default function MockTestsPage() {
   }
 
   // ── Home view ──
+  // Three distinct tinted cards — no exam wordmark boxes.
   const examCards = [
     {
       key: "english" as const,
@@ -477,8 +478,10 @@ export default function MockTestsPage() {
       desc: "Mock testlar, College Board savollari, batafsil tahlil.",
       onClick: () => setView("cb-english"),
       enabled: true,
-      color: "#0b3d8c",
-      logo: <SatLogo size="lg" />,
+      color: "#059669",       // emerald
+      cardBg: "#ecfdf5",
+      border: "rgba(5,150,105,0.20)",
+      iconBg: "rgba(5,150,105,0.12)",
     },
     {
       key: "math" as const,
@@ -487,8 +490,10 @@ export default function MockTestsPage() {
       desc: "Barcha domainlar bo'yicha sinov va mashqlar.",
       onClick: () => setView("cb-math"),
       enabled: true,
-      color: "#0b3d8c",
-      logo: <SatLogo size="lg" />,
+      color: "#7c3aed",       // violet
+      cardBg: "#f5f3ff",
+      border: "rgba(124,58,237,0.20)",
+      iconBg: "rgba(124,58,237,0.12)",
     },
     {
       key: "ielts" as const,
@@ -497,8 +502,10 @@ export default function MockTestsPage() {
       desc: "To'liq IELTS mock testlar tez kunda.",
       onClick: () => {},
       enabled: false,
-      color: "#c8102e",
-      logo: <IeltsLogo size="lg" />,
+      color: "#d97706",       // amber
+      cardBg: "#fffbeb",
+      border: "rgba(217,119,6,0.20)",
+      iconBg: "rgba(217,119,6,0.14)",
     },
   ];
 
@@ -534,16 +541,22 @@ export default function MockTestsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.06 + idx * 0.06, duration: 0.35 }}
                 className={cn(
-                  "group relative text-left rounded-2xl border border-border bg-card overflow-hidden",
+                  "group relative text-left rounded-2xl border overflow-hidden",
                   "flex flex-col min-h-[240px] p-6 sm:p-7",
                   "transition-all duration-300 shadow-xs",
                   card.enabled
                     ? "hover:-translate-y-px hover:shadow-md cursor-pointer"
                     : "opacity-60 cursor-not-allowed",
                 )}
+                style={{ background: card.cardBg, borderColor: card.border }}
               >
                 <div className="flex items-start justify-between mb-5">
-                  {card.logo}
+                  <div
+                    className="h-11 w-11 rounded-xl flex items-center justify-center"
+                    style={{ background: card.iconBg, color: card.color }}
+                  >
+                    <BookOpen className="h-5 w-5" strokeWidth={2.2} />
+                  </div>
                   {!card.enabled && (
                     <span
                       className="inline-flex items-center h-7 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white"
@@ -557,10 +570,10 @@ export default function MockTestsPage() {
                 <h3 className="text-2xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
                   {card.title}
                 </h3>
-                <p className="text-[13px] font-medium text-muted-foreground mt-1">
+                <p className="text-[13px] font-medium text-foreground/70 mt-1">
                   {card.subtitle}
                 </p>
-                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                <p className="text-xs text-foreground/60 mt-2 leading-relaxed">
                   {card.desc}
                 </p>
 
