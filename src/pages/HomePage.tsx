@@ -91,8 +91,8 @@ function GoalTile({
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
-        <div className="absolute inset-0 bg-secondary flex items-center justify-center">
-          <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground/40">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-violet-500/10 to-rose-500/15 flex items-center justify-center">
+          <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground/60">
             {u.name.charAt(0)}
           </span>
         </div>
@@ -146,8 +146,8 @@ function GoalHero({
         onClick={onPick}
         className={cn(
           "group relative w-full h-56 sm:h-64 rounded-3xl overflow-hidden",
-          "border border-dashed border-border hover:border-foreground/40",
-          "bg-secondary/40",
+          "border border-dashed border-border/60 hover:border-foreground/40",
+          "bg-gradient-to-br from-secondary/40 via-card to-secondary/30",
           "flex flex-col items-center justify-center gap-3 transition-colors"
         )}
       >
