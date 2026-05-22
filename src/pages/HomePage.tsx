@@ -146,8 +146,8 @@ function GoalHero({
         onClick={onPick}
         className={cn(
           "group relative w-full h-56 sm:h-64 rounded-3xl overflow-hidden",
-          "border border-dashed border-border/60 hover:border-foreground/40",
-          "bg-gradient-to-br from-secondary/40 via-card to-secondary/30",
+          "border border-dashed border-border hover:border-foreground/40",
+          "bg-secondary/40",
           "flex flex-col items-center justify-center gap-3 transition-colors"
         )}
       >
