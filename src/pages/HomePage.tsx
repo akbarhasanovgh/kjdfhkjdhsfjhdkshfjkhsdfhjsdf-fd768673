@@ -91,8 +91,8 @@ function GoalTile({
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-violet-500/10 to-rose-500/15 flex items-center justify-center">
-          <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground/60">
+        <div className="absolute inset-0 bg-secondary flex items-center justify-center">
+          <span className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground/40">
             {u.name.charAt(0)}
           </span>
         </div>
