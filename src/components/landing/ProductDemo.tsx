@@ -323,8 +323,8 @@ export const ProductDemo = () => {
               onClick={handleNext}
               className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium bg-foreground text-background hover:opacity-90 shadow-md transition-all"
             >
-              <Sparkles className="w-4 h-4" />
               Tavsiyalarni olish
+              <ArrowRight className="w-4 h-4" />
             </button>
           )}
 
