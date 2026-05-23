@@ -18,7 +18,7 @@ import {
 
 const TESTS = [
   { id: "sat",    label: "SAT",    desc: "AQSh universitetlari uchun",       icon: "📘", tone: "from-sky-500/15 to-sky-500/5", ring: "ring-sky-500/30" },
-  { id: "ielts",  label: "IELTS",  desc: "Ingliz tili sertifikati",          icon: "🌍", tone: "from-violet-500/15 to-violet-500/5", ring: "ring-violet-500/30" },
+  { id: "ielts",  label: "IELTS",  desc: "Ingliz tili sertifikati",          icon: "🌍", tone: "from-rose-500/15 to-rose-500/5", ring: "ring-rose-500/30" },
   { id: "ap",     label: "AP",     desc: "Advanced Placement fanlari",       icon: "🎓", tone: "from-amber-500/15 to-amber-500/5", ring: "ring-amber-500/30" },
   { id: "dtm",    label: "DTM",    desc: "O'zbekiston davlat imtihoni",      icon: "🏛️", tone: "from-emerald-500/15 to-emerald-500/5", ring: "ring-emerald-500/30" },
 ] as const;
