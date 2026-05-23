@@ -66,7 +66,7 @@ export function PodcastPlayer({ podcastId, title, description, subtitleText, aud
         </div>
 
         {active ? (
-          <div className="aspect-video rounded-2xl overflow-hidden bg-foreground shadow-[0_10px_30px_-10px_hsl(270_70%_50%/0.4)]">
+          <div className="aspect-video rounded-2xl overflow-hidden bg-foreground shadow-sm">
             <iframe
               key={active.id}
               src={`https://www.youtube.com/embed/${active.youtube_video_id}?rel=0`}
