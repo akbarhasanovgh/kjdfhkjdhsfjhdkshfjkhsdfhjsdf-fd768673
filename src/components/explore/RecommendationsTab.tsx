@@ -438,7 +438,6 @@ function ReportView({ report }: { report: any }) {
           </p>
           {score.verdict && (
             <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground/5 text-sm">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span className="font-medium">{score.verdict}</span>
             </div>
           )}
