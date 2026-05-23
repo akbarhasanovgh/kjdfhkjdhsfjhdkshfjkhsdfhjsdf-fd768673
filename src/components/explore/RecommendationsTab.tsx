@@ -478,7 +478,7 @@ function ReportView({ report }: { report: any }) {
           </div>
         </Section>
         <Section icon={Zap} title="Keyingi 7 kun">
-          <div className="rounded-3xl border border-border/40 bg-gradient-to-br from-primary/5 to-violet-500/5 backdrop-blur-sm p-5">
+          <div className="rounded-3xl border border-border bg-card p-5">
             <ol className="space-y-2.5">
               {next7.map((task: string, i: number) => (
                 <li key={i} className="flex items-start gap-3 text-sm">
