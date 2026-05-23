@@ -228,9 +228,8 @@ function IntakeForm({
           onClick={() => onSubmit(data)}
           disabled={!canSubmit}
           className={cn(
-            "w-full h-14 rounded-full text-base font-semibold shadow-xl",
-            "bg-gradient-to-r from-primary via-primary to-violet-500 text-primary-foreground",
-            "hover:shadow-2xl transition-shadow"
+            "w-full h-14 rounded-full text-base font-semibold shadow-md",
+            "bg-foreground text-background hover:opacity-90 transition-opacity"
           )}
         >
           {isSubmitting ? (
@@ -240,7 +239,6 @@ function IntakeForm({
             </>
           ) : (
             <>
-              <Sparkles className="mr-2 h-5 w-5" />
               Mening shaxsiy planimni yarating
             </>
           )}
