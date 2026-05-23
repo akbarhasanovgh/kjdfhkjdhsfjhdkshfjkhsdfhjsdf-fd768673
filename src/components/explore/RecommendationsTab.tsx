@@ -321,15 +321,14 @@ function ResearchProgress({ status, error }: { status: string; error: string | n
   }
 
   return (
-    <div className="rounded-3xl border border-border/40 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl p-8 sm:p-10 text-center overflow-hidden relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-violet-500/5 pointer-events-none" />
+    <div className="rounded-3xl border border-border bg-card p-8 sm:p-10 text-center overflow-hidden relative">
       <div className="relative">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-          className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary to-violet-500 mb-6"
+          className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 ring-1 ring-primary/20 mb-6"
         >
-          <Sparkles className="h-7 w-7 text-primary-foreground" />
+          <Loader2 className="h-7 w-7 text-primary" />
         </motion.div>
         <h3 className="text-xl sm:text-2xl font-semibold tracking-tight mb-2">
           Chuqur tadqiqot davom etmoqda
