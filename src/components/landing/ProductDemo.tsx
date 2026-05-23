@@ -510,9 +510,6 @@ function ResultPanel({
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-center gap-2">
               <h4 className="font-semibold text-foreground">Universitet va profil tavsiyalari</h4>
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-primary bg-primary/10 ring-1 ring-primary/20 rounded-full px-2 py-0.5">
-                <Sparkles className="w-2.5 h-2.5" /> AI
-              </span>
             </div>
             {field && (
               <div className="text-sm text-muted-foreground">
