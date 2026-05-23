@@ -898,14 +898,11 @@ export default function RecommendationsTab() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="rounded-3xl border border-border/40 bg-gradient-to-br from-primary/5 via-card/60 to-violet-500/5 backdrop-blur-xl p-6 sm:p-10 relative overflow-hidden"
+            className="rounded-3xl border border-border bg-card p-6 sm:p-10 relative overflow-hidden"
           >
-            <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
             <div className="relative max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border/40 text-xs font-medium mb-4">
-                <Sparkles className="h-3 w-3 text-primary" />
-                AI Deep Research
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4">
+                Chuqur tahlil
               </div>
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
                 Sizga moslashtirilgan tavsiyalar
