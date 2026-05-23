@@ -54,10 +54,10 @@ export function PodcastPlayer({ podcastId, title, description, subtitleText, aud
 
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl bg-gradient-to-br from-violet-500/15 via-purple-500/10 to-fuchsia-500/15 border border-violet-500/20 p-5 sm:p-6">
+      <div className="rounded-3xl bg-card border border-border p-5 sm:p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-2xl bg-violet-500/20 flex items-center justify-center">
-            <Headphones className="h-5 w-5 text-violet-600 dark:text-violet-400" strokeWidth={2.2} />
+          <div className="w-11 h-11 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <Headphones className="h-5 w-5 text-primary" strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground leading-snug truncate">{title}</h2>
