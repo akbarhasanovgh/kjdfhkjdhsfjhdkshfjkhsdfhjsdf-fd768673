@@ -89,8 +89,6 @@ export default function WelcomePage() {
       <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
         <SeasonalBackdrop />
 
-        <div className="pointer-events-none absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-primary/15 blur-3xl opacity-60" />
-        <div className="pointer-events-none absolute top-20 right-10 w-[360px] h-[360px] rounded-full bg-violet-500/10 blur-3xl opacity-50" />
 
         <div className="relative container-app max-w-[62rem] py-[clamp(1.75rem,4vw,3rem)]">
           {/* Video first */}
