@@ -464,12 +464,6 @@ function FlashcardReview({
           className="w-full text-left"
         >
         <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            <div className={cn(
-              "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
-              flipped ? "bg-violet-500/10" : "bg-primary/10"
-            )} />
-          </div>
 
           <AnimatePresence mode="wait">
             {!flipped ? (
