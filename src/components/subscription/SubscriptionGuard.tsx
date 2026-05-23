@@ -88,7 +88,7 @@ export function SubscriptionGuard({
           {tier !== "elite" && (
             <Button asChild className="gap-2">
               <Link to="/pricing">
-                <Sparkles className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" />
                 OBUNA OLISH
               </Link>
             </Button>
