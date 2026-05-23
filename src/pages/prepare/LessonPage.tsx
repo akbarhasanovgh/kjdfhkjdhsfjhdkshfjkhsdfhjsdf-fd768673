@@ -96,7 +96,7 @@ export default function LessonPage() {
       <div className="min-h-screen bg-background">
         {/* Hero */}
         <div className="relative overflow-hidden">
-          <div className={cn("pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-80 w-[700px] rounded-full blur-3xl opacity-40 bg-gradient-to-br", tone.glow)} />
+          
 
           <div className="relative container mx-auto px-4 py-6 max-w-4xl">
             <Link
