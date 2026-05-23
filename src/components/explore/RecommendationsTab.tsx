@@ -228,9 +228,8 @@ function IntakeForm({
           onClick={() => onSubmit(data)}
           disabled={!canSubmit}
           className={cn(
-            "w-full h-14 rounded-full text-base font-semibold shadow-xl",
-            "bg-gradient-to-r from-primary via-primary to-violet-500 text-primary-foreground",
-            "hover:shadow-2xl transition-shadow"
+            "w-full h-14 rounded-full text-base font-semibold shadow-md",
+            "bg-foreground text-background hover:opacity-90 transition-opacity"
           )}
         >
           {isSubmitting ? (
@@ -240,7 +239,6 @@ function IntakeForm({
             </>
           ) : (
             <>
-              <Sparkles className="mr-2 h-5 w-5" />
               Mening shaxsiy planimni yarating
             </>
           )}
@@ -323,15 +321,14 @@ function ResearchProgress({ status, error }: { status: string; error: string | n
   }
 
   return (
-    <div className="rounded-3xl border border-border/40 bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl p-8 sm:p-10 text-center overflow-hidden relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-violet-500/5 pointer-events-none" />
+    <div className="rounded-3xl border border-border bg-card p-8 sm:p-10 text-center overflow-hidden relative">
       <div className="relative">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-          className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary to-violet-500 mb-6"
+          className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 ring-1 ring-primary/20 mb-6"
         >
-          <Sparkles className="h-7 w-7 text-primary-foreground" />
+          <Loader2 className="h-7 w-7 text-primary" />
         </motion.div>
         <h3 className="text-xl sm:text-2xl font-semibold tracking-tight mb-2">
           Chuqur tadqiqot davom etmoqda
@@ -441,7 +438,6 @@ function ReportView({ report }: { report: any }) {
           </p>
           {score.verdict && (
             <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground/5 text-sm">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span className="font-medium">{score.verdict}</span>
             </div>
           )}
@@ -482,7 +478,7 @@ function ReportView({ report }: { report: any }) {
           </div>
         </Section>
         <Section icon={Zap} title="Keyingi 7 kun">
-          <div className="rounded-3xl border border-border/40 bg-gradient-to-br from-primary/5 to-violet-500/5 backdrop-blur-sm p-5">
+          <div className="rounded-3xl border border-border bg-card p-5">
             <ol className="space-y-2.5">
               {next7.map((task: string, i: number) => (
                 <li key={i} className="flex items-start gap-3 text-sm">
@@ -902,21 +898,18 @@ export default function RecommendationsTab() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="rounded-3xl border border-border/40 bg-gradient-to-br from-primary/5 via-card/60 to-violet-500/5 backdrop-blur-xl p-6 sm:p-10 relative overflow-hidden"
+            className="rounded-3xl border border-border bg-card p-6 sm:p-10 relative overflow-hidden"
           >
-            <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
             <div className="relative max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border/40 text-xs font-medium mb-4">
-                <Sparkles className="h-3 w-3 text-primary" />
-                AI Deep Research
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4">
+                Chuqur tahlil
               </div>
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
                 Sizga moslashtirilgan tavsiyalar
               </h1>
               <p className="text-base text-muted-foreground leading-relaxed mb-6">
-                AI sizning to'liq profilingizni o'rganadi va sizga eng mos universitetlar, stipendiyalar,
-                musobaqalar va 12 oylik shaxsiy yo'l xaritasini topib beradi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
+                Sizning to'liq profilingiz o'rganiladi va eng mos universitetlar, stipendiyalar,
+                musobaqalar va 12 oylik shaxsiy yo'l xaritasi tayyorlanadi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button

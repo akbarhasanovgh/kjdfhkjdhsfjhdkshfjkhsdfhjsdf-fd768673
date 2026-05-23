@@ -16,10 +16,6 @@ export function Footer() {
 
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-border/60 bg-background">
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[320px] w-[640px] rounded-full bg-gradient-to-br from-primary/10 via-sky-500/5 to-transparent blur-3xl" />
-      </div>
 
       <div className="relative container mx-auto px-4 sm:px-6">
         {/* Main */}

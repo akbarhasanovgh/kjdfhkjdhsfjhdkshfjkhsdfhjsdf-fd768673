@@ -61,7 +61,7 @@ export function BookPdfThumb({ pdfUrl, alt, className }: Props) {
 
   if (failed) {
     return (
-      <div className={"w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-500/20 via-orange-400/15 to-rose-500/20 " + (className ?? "")}>
+      <div className={"w-full h-full flex items-center justify-center bg-muted " + (className ?? "")}>
         <BookOpen className="h-10 w-10 text-foreground/30" />
       </div>
     );

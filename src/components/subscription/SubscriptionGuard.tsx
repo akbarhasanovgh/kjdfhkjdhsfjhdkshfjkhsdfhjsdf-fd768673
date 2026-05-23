@@ -3,7 +3,7 @@ import { useSubscription, SubscriptionTier } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Lock, Crown, Sparkles } from "lucide-react";
+import { Lock, Crown, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 interface SubscriptionGuardProps {
@@ -57,7 +57,7 @@ export function SubscriptionGuard({
         <CardContent className="text-center pb-6">
           <Button asChild className="gap-2">
             <Link to="/pricing">
-              <Sparkles className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" />
               OBUNA BO'LISH
             </Link>
           </Button>
@@ -88,7 +88,7 @@ export function SubscriptionGuard({
           {tier !== "elite" && (
             <Button asChild className="gap-2">
               <Link to="/pricing">
-                <Sparkles className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" />
                 OBUNA OLISH
               </Link>
             </Button>
@@ -143,8 +143,8 @@ export function TierBadge() {
   
   if (tier === "premium") {
     return (
-      <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0">
-        <Sparkles className="h-3 w-3 mr-1" />
+      <Badge className="bg-foreground text-background border-0">
+        <Crown className="h-3 w-3 mr-1" />
         Scholar
       </Badge>
     );

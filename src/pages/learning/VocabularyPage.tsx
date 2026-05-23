@@ -159,9 +159,6 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-md p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
-          <div className="absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-        </div>
         <DialogHeader className="px-6 pt-6 pb-2">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
@@ -370,9 +367,6 @@ function FlashcardReview({
         animate={{ opacity: 1, scale: 1 }}
         className="relative rounded-2xl bg-card border border-border shadow-xs p-10 text-center overflow-hidden"
       >
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-12 left-1/3 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
-        </div>
         <div className="relative h-24 w-24 mx-auto mb-5">
           <svg className="h-24 w-24 -rotate-90" viewBox="0 0 36 36">
             <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
@@ -470,12 +464,6 @@ function FlashcardReview({
           className="w-full text-left"
         >
         <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            <div className={cn(
-              "absolute -top-12 left-1/4 h-48 w-48 rounded-full blur-3xl transition-colors",
-              flipped ? "bg-violet-500/10" : "bg-primary/10"
-            )} />
-          </div>
 
           <AnimatePresence mode="wait">
             {!flipped ? (
@@ -1414,9 +1402,7 @@ export default function VocabularyPage() {
     return (
       <SidebarLayout>
         <div className="relative min-h-screen">
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute -top-40 left-1/4 h-[460px] w-[460px] rounded-full bg-primary/10 blur-3xl" />
-          </div>
+          <div className="pointer-events-none absolute inset-0 -z-10" />
           <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
             <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
               <Button
@@ -1495,10 +1481,6 @@ export default function VocabularyPage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-screen">
-        {/* Ambient wash — single quiet emerald glow, Apple restraint */}
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-32 left-1/3 h-[520px] w-[520px] rounded-full bg-primary/8 blur-3xl" />
-        </div>
 
         <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
           {/* ===== ABOVE-THE-FOLD: title + 3 picker cards ===== */}

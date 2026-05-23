@@ -47,9 +47,6 @@ export default function PrivacyPolicyPage() {
     <div className="relative min-h-screen overflow-hidden bg-background">
       {/* Ambient glows */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[760px] rounded-full bg-gradient-to-br from-primary/15 via-sky-500/10 to-transparent blur-3xl" />
-        <div className="absolute top-96 -left-32 h-[320px] w-[320px] rounded-full bg-gradient-to-br from-violet-500/10 to-transparent blur-3xl" />
-        <div className="absolute bottom-40 -right-32 h-[280px] w-[280px] rounded-full bg-gradient-to-br from-emerald-500/10 to-transparent blur-3xl" />
       </div>
 
       {/* Sticky topbar */}

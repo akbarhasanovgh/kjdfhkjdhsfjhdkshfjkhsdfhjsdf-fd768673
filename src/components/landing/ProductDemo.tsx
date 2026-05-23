@@ -18,7 +18,7 @@ import {
 
 const TESTS = [
   { id: "sat",    label: "SAT",    desc: "AQSh universitetlari uchun",       icon: "📘", tone: "from-sky-500/15 to-sky-500/5", ring: "ring-sky-500/30" },
-  { id: "ielts",  label: "IELTS",  desc: "Ingliz tili sertifikati",          icon: "🌍", tone: "from-violet-500/15 to-violet-500/5", ring: "ring-violet-500/30" },
+  { id: "ielts",  label: "IELTS",  desc: "Ingliz tili sertifikati",          icon: "🌍", tone: "from-rose-500/15 to-rose-500/5", ring: "ring-rose-500/30" },
   { id: "ap",     label: "AP",     desc: "Advanced Placement fanlari",       icon: "🎓", tone: "from-amber-500/15 to-amber-500/5", ring: "ring-amber-500/30" },
   { id: "dtm",    label: "DTM",    desc: "O'zbekiston davlat imtihoni",      icon: "🏛️", tone: "from-emerald-500/15 to-emerald-500/5", ring: "ring-emerald-500/30" },
 ] as const;
@@ -229,8 +229,7 @@ export const ProductDemo = () => {
                   <ScoreInput kind="toefl" label="TOEFL" placeholder="100" value={scores.toefl}
                     onChange={v => setScores(s => ({ ...s, toefl: v }))} />
                 </div>
-                <p className="text-xs text-muted-foreground mt-5 inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-primary" />
+                <p className="text-xs text-muted-foreground mt-5">
                   Natijalaringiz reja va universitet tavsiyalarini aniqroq qiladi.
                 </p>
               </StepFrame>
@@ -324,8 +323,8 @@ export const ProductDemo = () => {
               onClick={handleNext}
               className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium bg-foreground text-background hover:opacity-90 shadow-md transition-all"
             >
-              <Sparkles className="w-4 h-4" />
               Tavsiyalarni olish
+              <ArrowRight className="w-4 h-4" />
             </button>
           )}
 
@@ -485,9 +484,6 @@ function ResultPanel({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h4 className="font-semibold text-foreground">{r.title}</h4>
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-primary bg-primary/10 ring-1 ring-primary/20 rounded-full px-2 py-0.5">
-                <Sparkles className="w-2.5 h-2.5" /> AI
-              </span>
             </div>
             <ul className="mt-2 space-y-1">
               {r.items.map(it => (
@@ -514,9 +510,6 @@ function ResultPanel({
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-center gap-2">
               <h4 className="font-semibold text-foreground">Universitet va profil tavsiyalari</h4>
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-primary bg-primary/10 ring-1 ring-primary/20 rounded-full px-2 py-0.5">
-                <Sparkles className="w-2.5 h-2.5" /> AI
-              </span>
             </div>
             {field && (
               <div className="text-sm text-muted-foreground">

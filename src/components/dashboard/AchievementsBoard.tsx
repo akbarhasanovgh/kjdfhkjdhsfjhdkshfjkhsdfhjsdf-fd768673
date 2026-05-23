@@ -8,22 +8,22 @@ import { Trophy } from "lucide-react";
 
 const categoryTone: Record<string, { ring: string; bg: string; text: string; glow: string }> = {
   profile: {
-    ring: "ring-sky-500/25",
-    bg: "bg-gradient-to-br from-sky-500/20 to-sky-500/5",
-    text: "text-sky-500",
-    glow: "shadow-[0_0_24px_-4px_hsl(var(--primary)/0.35)]",
+    ring: "ring-border",
+    bg: "bg-secondary",
+    text: "text-foreground",
+    glow: "",
   },
   learning: {
-    ring: "ring-emerald-500/25",
-    bg: "bg-gradient-to-br from-emerald-500/20 to-emerald-500/5",
-    text: "text-emerald-500",
-    glow: "shadow-[0_0_24px_-4px_hsl(160_84%_45%/0.35)]",
+    ring: "ring-border",
+    bg: "bg-secondary",
+    text: "text-foreground",
+    glow: "",
   },
   achievement: {
-    ring: "ring-rose-400/25",
-    bg: "bg-gradient-to-br from-rose-400/20 to-rose-400/5",
-    text: "text-rose-500",
-    glow: "shadow-[0_0_24px_-4px_hsl(350_85%_60%/0.35)]",
+    ring: "ring-border",
+    bg: "bg-secondary",
+    text: "text-foreground",
+    glow: "",
   },
 };
 
