@@ -3,7 +3,7 @@ import { useSubscription, SubscriptionTier } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Lock, Crown, Sparkles } from "lucide-react";
+import { Lock, Crown, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 interface SubscriptionGuardProps {
