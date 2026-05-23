@@ -57,7 +57,7 @@ export function SubscriptionGuard({
         <CardContent className="text-center pb-6">
           <Button asChild className="gap-2">
             <Link to="/pricing">
-              <Sparkles className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" />
               OBUNA BO'LISH
             </Link>
           </Button>
