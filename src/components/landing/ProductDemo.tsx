@@ -229,8 +229,7 @@ export const ProductDemo = () => {
                   <ScoreInput kind="toefl" label="TOEFL" placeholder="100" value={scores.toefl}
                     onChange={v => setScores(s => ({ ...s, toefl: v }))} />
                 </div>
-                <p className="text-xs text-muted-foreground mt-5 inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-primary" />
+                <p className="text-xs text-muted-foreground mt-5">
                   Natijalaringiz reja va universitet tavsiyalarini aniqroq qiladi.
                 </p>
               </StepFrame>
