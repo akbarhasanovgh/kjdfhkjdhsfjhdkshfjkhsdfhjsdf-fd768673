@@ -55,7 +55,7 @@ export default function IELTSPracticePage() {
       <div className="min-h-screen bg-background">
         {/* Hero */}
         <div className="relative overflow-hidden">
-          <div className={cn("pointer-events-none absolute -top-32 left-1/4 h-[480px] w-[800px] rounded-full blur-3xl opacity-50 bg-gradient-to-br", ROSE.glow)} />
+          
 
           <div className="relative container mx-auto px-4 pt-8 pb-6 sm:pt-10 sm:pb-8">
             <Link
