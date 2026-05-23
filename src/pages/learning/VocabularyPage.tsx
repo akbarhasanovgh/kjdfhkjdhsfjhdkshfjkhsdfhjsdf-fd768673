@@ -367,9 +367,6 @@ function FlashcardReview({
         animate={{ opacity: 1, scale: 1 }}
         className="relative rounded-2xl bg-card border border-border shadow-xs p-10 text-center overflow-hidden"
       >
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-12 left-1/3 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
-        </div>
         <div className="relative h-24 w-24 mx-auto mb-5">
           <svg className="h-24 w-24 -rotate-90" viewBox="0 0 36 36">
             <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--border))" strokeWidth="3" />
