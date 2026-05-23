@@ -159,9 +159,6 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-md p-0 rounded-2xl overflow-hidden border-border bg-background shadow-lg">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl">
-          <div className="absolute -top-20 left-1/4 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-        </div>
         <DialogHeader className="px-6 pt-6 pb-2">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
