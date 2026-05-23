@@ -468,12 +468,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
             {/* Hero result card */}
             <div className="relative rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden mb-6">
-              <div
-                className={cn(
-                  "absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-50",
-                  passed ? "bg-emerald-500/40" : "bg-amber-500/40"
-                )}
-              />
               <div className="relative p-8 text-center">
                 <div
                   className={cn(
