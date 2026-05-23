@@ -1481,10 +1481,6 @@ export default function VocabularyPage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-screen">
-        {/* Ambient wash — single quiet emerald glow, Apple restraint */}
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-32 left-1/3 h-[520px] w-[520px] rounded-full bg-primary/8 blur-3xl" />
-        </div>
 
         <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
           {/* ===== ABOVE-THE-FOLD: title + 3 picker cards ===== */}
