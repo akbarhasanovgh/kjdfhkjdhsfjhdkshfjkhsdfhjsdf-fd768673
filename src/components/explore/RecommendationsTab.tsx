@@ -908,8 +908,8 @@ export default function RecommendationsTab() {
                 Sizga moslashtirilgan tavsiyalar
               </h1>
               <p className="text-base text-muted-foreground leading-relaxed mb-6">
-                AI sizning to'liq profilingizni o'rganadi va sizga eng mos universitetlar, stipendiyalar,
-                musobaqalar va 12 oylik shaxsiy yo'l xaritasini topib beradi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
+                Sizning to'liq profilingiz o'rganiladi va eng mos universitetlar, stipendiyalar,
+                musobaqalar va 12 oylik shaxsiy yo'l xaritasi tayyorlanadi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
