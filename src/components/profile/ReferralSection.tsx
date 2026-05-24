@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useReferrals } from "@/hooks/useReferrals";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Copy, Check, Users, Share2, ArrowRight } from "lucide-react";
+import { Copy, Check, Users, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MILESTONES = [
