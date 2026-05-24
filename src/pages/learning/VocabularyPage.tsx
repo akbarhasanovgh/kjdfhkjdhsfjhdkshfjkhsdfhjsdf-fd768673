@@ -1924,12 +1924,26 @@ function PracticePickerCard({
   disabled?: boolean;
   primaryLabel?: string;
 }) {
-  // Three distinct tinted card identities — no academic blue.
-  // SAT  → rose/red    IELTS → amber/orange    Mine → emerald/green
+  // Tailwind palette tokens that adapt to dark mode automatically.
   const V = {
-    sat:   { color: "#e11d48", cardBg: "#fff1f2", iconBg: "rgba(225,29,72,0.12)", border: "rgba(225,29,72,0.18)" },
-    ielts: { color: "#d97706", cardBg: "#fffbeb", iconBg: "rgba(217,119,6,0.14)",  border: "rgba(217,119,6,0.20)" },
-    mine:  { color: "#059669", cardBg: "#ecfdf5", iconBg: "rgba(5,150,105,0.12)",  border: "rgba(5,150,105,0.20)" },
+    sat: {
+      card: "bg-rose-50 dark:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/50",
+      icon: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+      btn:  "bg-rose-600 hover:bg-rose-500 text-white",
+      ghost:"bg-background/70 hover:bg-background border-rose-200/70 dark:border-rose-900/50",
+    },
+    ielts: {
+      card: "bg-amber-50 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50",
+      icon: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+      btn:  "bg-amber-600 hover:bg-amber-500 text-white",
+      ghost:"bg-background/70 hover:bg-background border-amber-200/70 dark:border-amber-900/50",
+    },
+    mine: {
+      card: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50",
+      icon: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+      btn:  "bg-emerald-600 hover:bg-emerald-500 text-white",
+      ghost:"bg-background/70 hover:bg-background border-emerald-200/70 dark:border-emerald-900/50",
+    },
   }[variant];
 
   return (
@@ -1938,16 +1952,13 @@ function PracticePickerCard({
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "group relative overflow-hidden rounded-2xl border p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        V.card,
         disabled && "opacity-60",
       )}
-      style={{ background: V.cardBg, borderColor: V.border }}
     >
       <div className="relative flex flex-col h-full min-h-[240px]">
         <div className="flex items-start justify-between mb-4">
-          <div
-            className="h-11 w-11 rounded-xl flex items-center justify-center"
-            style={{ background: V.iconBg, color: V.color }}
-          >
+          <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", V.icon)}>
             <Icon className="h-5 w-5" strokeWidth={2.2} />
           </div>
         </div>
@@ -1961,8 +1972,10 @@ function PracticePickerCard({
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className="flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-50 text-white shadow-sm hover:opacity-90"
-            style={{ background: V.color }}
+            className={cn(
+              "flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-50 shadow-sm",
+              V.btn,
+            )}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1975,8 +1988,10 @@ function PracticePickerCard({
           </button>
           <button
             onClick={onBrowse}
-            className="h-10 px-3.5 rounded-xl bg-white/70 text-foreground font-semibold text-xs hover:bg-white border transition-colors"
-            style={{ borderColor: V.border }}
+            className={cn(
+              "h-10 px-3.5 rounded-xl text-foreground font-semibold text-xs border transition-colors",
+              V.ghost,
+            )}
             title="Barcha so'zlarni ko'rish"
           >
             Ro'yxat

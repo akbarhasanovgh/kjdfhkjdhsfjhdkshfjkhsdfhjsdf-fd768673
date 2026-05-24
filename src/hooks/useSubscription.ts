@@ -45,7 +45,7 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     vocab_word_save: 20,
     vocab_folders_created: 1,
     notes_created: 0,
-    boards_created: 0,
+    boards_created: 3,
   },
   premium: {
     ai_requests: 50,
