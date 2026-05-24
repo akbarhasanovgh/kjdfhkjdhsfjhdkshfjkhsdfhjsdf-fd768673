@@ -41,12 +41,7 @@ const BooksPage = lazy(() => import("./pages/learning/BooksPage"));
 const BookReaderPage = lazy(() => import("./pages/learning/BookReaderPage"));
 const OriginalViewPage = lazy(() => import("./pages/learning/OriginalViewPage"));
 
-// Prepare pages
-const PreparePage = lazy(() => import("./pages/prepare/PreparePage"));
-const ExamPrepPage = lazy(() => import("./pages/prepare/ExamPrepPage"));
-const LessonPage = lazy(() => import("./pages/prepare/LessonPage"));
-const IELTSPracticePage = lazy(() => import("./pages/prepare/IELTSPracticePage"));
-const IELTSTestPage = lazy(() => import("./pages/prepare/IELTSTestPage"));
+// Prepare pages — removed
 
 // Content pages
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -229,12 +224,8 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/books" element={<ProtectedRoute><SuspenseWrapper><BooksPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/books/:id" element={<ProtectedRoute><SuspenseWrapper><BookReaderPage /></SuspenseWrapper></ProtectedRoute>} />
       
-      {/* Prepare */}
-      <Route path="/prepare" element={<ProtectedRoute><SuspenseWrapper><PreparePage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/prepare/:examType" element={<ProtectedRoute><SuspenseWrapper><ExamPrepPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/prepare/:examType/lesson/:lessonId" element={<ProtectedRoute><SuspenseWrapper><LessonPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/prepare/ielts" element={<ProtectedRoute><SuspenseWrapper><IELTSPracticePage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/prepare/ielts/test/:testId" element={<ProtectedRoute><SuspenseWrapper><IELTSTestPage /></SuspenseWrapper></ProtectedRoute>} />
+
+
       
       {/* Content */}
       <Route path="/blog" element={<SuspenseWrapper><BlogPage /></SuspenseWrapper>} />
