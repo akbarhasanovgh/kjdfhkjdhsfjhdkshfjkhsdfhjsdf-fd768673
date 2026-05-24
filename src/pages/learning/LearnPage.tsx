@@ -4,7 +4,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion } from "framer-motion";
-import { ClipboardCheck, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
+import { ClipboardCheck, ArrowUpRight, Presentation, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
