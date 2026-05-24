@@ -468,8 +468,7 @@ export default function MockTestsPage() {
     );
   }
 
-  // ── Home view ──
-  // Three distinct tinted cards — no exam wordmark boxes.
+  // ── Home view ── Tailwind classes adapt automatically to dark mode.
   const examCards = [
     {
       key: "english" as const,
@@ -478,10 +477,10 @@ export default function MockTestsPage() {
       desc: "Mock testlar, College Board savollari, batafsil tahlil.",
       onClick: () => setView("cb-english"),
       enabled: true,
-      color: "#059669",       // emerald
-      cardBg: "#ecfdf5",
-      border: "rgba(5,150,105,0.20)",
-      iconBg: "rgba(5,150,105,0.12)",
+      card: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50",
+      icon: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+      btn:  "bg-emerald-600 hover:bg-emerald-500",
+      pill: "bg-emerald-600",
     },
     {
       key: "math" as const,
@@ -490,10 +489,10 @@ export default function MockTestsPage() {
       desc: "Barcha domainlar bo'yicha sinov va mashqlar.",
       onClick: () => setView("cb-math"),
       enabled: true,
-      color: "#7c3aed",       // violet
-      cardBg: "#f5f3ff",
-      border: "rgba(124,58,237,0.20)",
-      iconBg: "rgba(124,58,237,0.12)",
+      card: "bg-violet-50 dark:bg-violet-950/30 border-violet-200/70 dark:border-violet-900/50",
+      icon: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+      btn:  "bg-violet-600 hover:bg-violet-500",
+      pill: "bg-violet-600",
     },
     {
       key: "ielts" as const,
@@ -502,10 +501,10 @@ export default function MockTestsPage() {
       desc: "To'liq IELTS mock testlar tez kunda.",
       onClick: () => {},
       enabled: false,
-      color: "#d97706",       // amber
-      cardBg: "#fffbeb",
-      border: "rgba(217,119,6,0.20)",
-      iconBg: "rgba(217,119,6,0.14)",
+      card: "bg-amber-50 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50",
+      icon: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+      btn:  "bg-amber-600 hover:bg-amber-500",
+      pill: "bg-amber-600",
     },
   ];
 
@@ -513,7 +512,6 @@ export default function MockTestsPage() {
     <SidebarLayout>
       {premiumDialog}
       <div className="relative min-h-[calc(100vh-4rem)]">
-        {/* Hero */}
         <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,5vw,4rem)] pb-[clamp(1.5rem,3vw,2.5rem)]">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -528,7 +526,6 @@ export default function MockTestsPage() {
           </motion.div>
         </div>
 
-        {/* Exam cards */}
         <div className="container-app max-w-6xl pb-[clamp(2rem,4vw,3rem)]">
           <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
             {examCards.map((card, idx) => (
@@ -544,24 +541,18 @@ export default function MockTestsPage() {
                   "group relative text-left rounded-2xl border overflow-hidden",
                   "flex flex-col min-h-[240px] p-6 sm:p-7",
                   "transition-all duration-300 shadow-xs",
+                  card.card,
                   card.enabled
                     ? "hover:-translate-y-px hover:shadow-md cursor-pointer"
                     : "opacity-60 cursor-not-allowed",
                 )}
-                style={{ background: card.cardBg, borderColor: card.border }}
               >
                 <div className="flex items-start justify-between mb-5">
-                  <div
-                    className="h-11 w-11 rounded-xl flex items-center justify-center"
-                    style={{ background: card.iconBg, color: card.color }}
-                  >
+                  <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", card.icon)}>
                     <BookOpen className="h-5 w-5" strokeWidth={2.2} />
                   </div>
                   {!card.enabled && (
-                    <span
-                      className="inline-flex items-center h-7 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white"
-                      style={{ background: card.color }}
-                    >
+                    <span className={cn("inline-flex items-center h-7 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white", card.pill)}>
                       Tez kunda
                     </span>
                   )}
@@ -579,10 +570,10 @@ export default function MockTestsPage() {
 
                 {card.enabled && (
                   <div className="mt-auto pt-5">
-                    <span
-                      className="inline-flex items-center justify-between gap-3 w-full h-11 px-4 rounded-xl text-sm font-semibold text-white shadow-sm transition-transform group-hover:translate-y-[-1px]"
-                      style={{ background: card.color }}
-                    >
+                    <span className={cn(
+                      "inline-flex items-center justify-between gap-3 w-full h-11 px-4 rounded-xl text-sm font-semibold text-white shadow-sm transition-transform group-hover:translate-y-[-1px]",
+                      card.btn,
+                    )}>
                       <span>Boshlash</span>
                       <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </span>

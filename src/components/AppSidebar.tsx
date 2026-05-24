@@ -100,9 +100,6 @@ export function AppSidebar() {
       : []),
   ];
 
-  const prepareItems: NavItem[] = [
-    { title: "Tayyorgarlik", url: "/prepare", icon: Flame, tone: "orange" },
-  ];
 
   const renderItem = (item: NavItem) => {
     const active = isActive(item.url);
@@ -194,7 +191,6 @@ export function AppSidebar() {
       <SidebarContent className="px-3 py-3 overflow-y-auto scrollbar-thin">
         {renderSection(null, mainItems)}
         {renderSection("O'rganish", learningItems)}
-        {renderSection("Tayyorgarlik", prepareItems)}
 
         {!user && !collapsed && (
           <div className="mt-3 px-1">

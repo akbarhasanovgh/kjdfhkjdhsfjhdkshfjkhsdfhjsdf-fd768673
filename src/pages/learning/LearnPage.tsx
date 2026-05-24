@@ -4,7 +4,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion } from "framer-motion";
-import { ClipboardCheck, ArrowUpRight, Presentation, Play, Flame } from "lucide-react";
+import { ClipboardCheck, ArrowUpRight, Presentation, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -45,13 +45,6 @@ export default function LearnPage() {
           tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", text: "text-amber-500", glow: "bg-amber-500/30" },
         }]
       : []),
-    {
-      title: "Tayyorgarlik",
-      description: "IELTS, SAT, DTM va AP imtihonlari uchun tematik darslar, mashqlar va tushuntirishlar.",
-      icon: Flame,
-      to: "/prepare",
-      tone: { bg: "bg-rose-500/10", ring: "ring-rose-500/20", text: "text-rose-500", glow: "bg-rose-500/30" },
-    },
   ];
 
   return (

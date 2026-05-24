@@ -216,7 +216,7 @@ export default function StatsPage() {
               {stats.domains.length === 0 ? (
                 <div className="text-sm text-muted-foreground py-4">
                   Hali SAT savollarini yechmagansiz.{" "}
-                  <Link to="/prepare/sat" className="text-foreground font-medium hover:underline">
+                  <Link to="/learning/mock-tests" className="text-foreground font-medium hover:underline">
                     Boshlash →
                   </Link>
                 </div>
@@ -311,7 +311,7 @@ export default function StatsPage() {
                 </div>
               </div>
               {filteredErrors.length > 0 && (
-                <Link to="/prepare/sat">
+                <Link to="/learning/mock-tests">
                   <Button className="rounded-full bg-foreground text-background hover:bg-foreground/90 h-10 px-5 gap-2 text-xs font-semibold">
                     <Sparkles className="w-3.5 h-3.5" /> Mashq qilish
                   </Button>
@@ -403,7 +403,7 @@ export default function StatsPage() {
                       </div>
                     </div>
                     <Link
-                      to="/prepare/sat"
+                      to="/learning/mock-tests"
                       className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-foreground/70 hover:text-foreground"
                     >
                       Mashq <ArrowUpRight className="w-3 h-3" />
