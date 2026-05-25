@@ -59,7 +59,6 @@ const PLANS: Plan[] = [
       "20 ta lug'atga so'z qo'shish / oy",
       "1 ta yangi jild / oy",
       "3 ta doska / oy",
-      "Portfolio — Scholar yoki Ivy bilan",
     ],
   },
   {
