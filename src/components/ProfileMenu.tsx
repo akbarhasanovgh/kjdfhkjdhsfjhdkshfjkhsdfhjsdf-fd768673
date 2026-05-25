@@ -233,7 +233,7 @@ export function ProfileMenu() {
           <PopoverContent
             align="end"
             sideOffset={8}
-            className="p-0 rounded-2xl border-border/60 shadow-2xl"
+            className="p-0 rounded-2xl border-border/60 shadow-2xl overflow-hidden bg-popover"
           >
             {MenuPanel}
           </PopoverContent>
@@ -244,7 +244,7 @@ export function ProfileMenu() {
           <HoverCardContent
             align="end"
             sideOffset={8}
-            className="p-0 rounded-2xl border-border/60 shadow-2xl"
+            className="p-0 rounded-2xl border-border/60 shadow-2xl overflow-hidden bg-popover"
           >
             {MenuPanel}
           </HoverCardContent>
