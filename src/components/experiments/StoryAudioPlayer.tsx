@@ -1,11 +1,11 @@
 // StoryAudioPlayer — minimal native audio player surfaced in the story
 // reader header. When the inline player scrolls out of view a sticky
-// Apple-Music-style mini bar slides up from the bottom so the user keeps
-// full transport control without scrolling back to the top.
+// Spotify-style bottom bar appears, horizontally constrained to the
+// story content column so it never overflows the sidebar.
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Pause, Play, Volume2 } from "lucide-react";
+import { Pause, Play, Volume2, Rewind, FastForward } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -21,6 +21,7 @@ export function StoryAudioPlayer({ src }: Props) {
   const [current, setCurrent] = useState(0);
   const [rate, setRate] = useState(1);
   const [showMini, setShowMini] = useState(false);
+  const [anchor, setAnchor] = useState<{ left: number; width: number } | null>(null);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -48,9 +49,8 @@ export function StoryAudioPlayer({ src }: Props) {
     setCurrent(0);
   }, [src]);
 
-  // Watch the inline player — when it leaves the viewport, surface a
-  // fixed mini-bar at the bottom (only while audio has been engaged at
-  // least once, to avoid surprising users who never opened it).
+  // Watch the inline player — when it leaves the viewport, surface the
+  // floating bottom bar.
   useEffect(() => {
     const node = inlineRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
@@ -60,6 +60,27 @@ export function StoryAudioPlayer({ src }: Props) {
     );
     obs.observe(node);
     return () => obs.disconnect();
+  }, []);
+
+  // Measure the inline element's horizontal bounds so the floating bar
+  // perfectly aligns with the story content column on every viewport.
+  useEffect(() => {
+    const node = inlineRef.current;
+    if (!node) return;
+    const measure = () => {
+      const r = node.getBoundingClientRect();
+      setAnchor({ left: r.left, width: r.width });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(node);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
+    };
   }, []);
 
   function toggle() {
@@ -72,6 +93,12 @@ export function StoryAudioPlayer({ src }: Props) {
       el.pause();
       setPlaying(false);
     }
+  }
+
+  function skip(delta: number) {
+    const el = audioRef.current;
+    if (!el || !duration) return;
+    el.currentTime = Math.max(0, Math.min(duration, el.currentTime + delta));
   }
 
   function seek(e: React.MouseEvent<HTMLDivElement>) {
@@ -96,10 +123,15 @@ export function StoryAudioPlayer({ src }: Props) {
     return `${m}:${r.toString().padStart(2, "0")}`;
   }
 
-  // Mini-bar only appears once the user has actually started playback —
-  // before that we don't want a persistent dock distracting them.
   const hasEngaged = current > 0 || playing;
   const showFloating = showMini && hasEngaged;
+
+  // Compute the floating bar's horizontal bounds. We mirror the inline
+  // player's column so the bar stays inside the story content area on
+  // every device — never overlapping the sidebar.
+  const floatStyle: React.CSSProperties = anchor
+    ? { left: anchor.left, width: anchor.width }
+    : { left: "50%", transform: "translateX(-50%)", width: "min(720px, calc(100vw - 1.5rem))" };
 
   return (
     <>
@@ -156,51 +188,66 @@ export function StoryAudioPlayer({ src }: Props) {
         createPortal(
           <div
             aria-hidden={!showFloating}
+            style={floatStyle}
             className={cn(
               "fixed z-40 pointer-events-none",
-              // Pin to bottom-right, never overflow viewport, sit above mobile nav.
-              "right-[max(env(safe-area-inset-right,0px),0.75rem)]",
-              "left-auto",
-              "bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] md:bottom-4",
-              "w-[min(360px,calc(100vw-1.5rem))]",
+              "bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] md:bottom-6",
               "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-              showFloating
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-3"
+              showFloating ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
             )}
           >
             <div
               className={cn(
-                "pointer-events-auto w-full",
-                "flex items-center gap-2.5 px-2.5 py-2 rounded-2xl",
-                "bg-card/90 backdrop-blur-2xl border border-border/70",
-                "shadow-[0_18px_50px_-12px_hsl(var(--foreground)/0.25)]"
+                "pointer-events-auto w-full mx-auto",
+                "max-w-[720px]",
+                "flex items-center gap-3 sm:gap-4 px-3 sm:px-5 py-3 rounded-2xl",
+                "bg-card/95 backdrop-blur-2xl border border-border/70",
+                "shadow-[0_24px_60px_-18px_hsl(var(--foreground)/0.35)]"
               )}
             >
+              <button
+                type="button"
+                onClick={() => skip(-15)}
+                aria-label="15s orqaga"
+                className="hidden sm:flex h-10 w-10 rounded-full items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
+              >
+                <Rewind className="h-4 w-4" />
+              </button>
+
               <button
                 type="button"
                 onClick={toggle}
                 aria-label={playing ? "Pauza" : "Davom etish"}
                 className={cn(
-                  "h-9 w-9 rounded-full flex items-center justify-center shrink-0",
-                  "bg-foreground text-background transition-transform active:scale-95"
+                  "h-12 w-12 sm:h-14 sm:w-14 rounded-full flex items-center justify-center shrink-0",
+                  "bg-foreground text-background transition-transform active:scale-95",
+                  "shadow-[0_6px_22px_-6px_hsl(var(--foreground)/0.45)]"
                 )}
               >
-                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+                {playing ? <Pause className="h-5 w-5 sm:h-6 sm:w-6" /> : <Play className="h-5 w-5 sm:h-6 sm:w-6 ml-0.5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => skip(15)}
+                aria-label="15s oldinga"
+                className="hidden sm:flex h-10 w-10 rounded-full items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted/60 transition-colors shrink-0"
+              >
+                <FastForward className="h-4 w-4" />
               </button>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10.5px] font-semibold tracking-wide uppercase text-muted-foreground truncate">
-                    Audio
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground truncate">
+                    Audio versiya
                   </span>
-                  <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                  <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
                     {fmt(current)} / {fmt(duration)}
                   </span>
                 </div>
                 <div
                   onClick={seek}
-                  className="relative h-1 rounded-full bg-muted cursor-pointer overflow-hidden"
+                  className="relative h-1.5 rounded-full bg-muted cursor-pointer overflow-hidden"
                 >
                   <div
                     className="absolute inset-y-0 left-0 bg-primary rounded-full transition-[width] duration-100"
@@ -212,7 +259,7 @@ export function StoryAudioPlayer({ src }: Props) {
               <button
                 type="button"
                 onClick={cycleRate}
-                className="h-7 px-2 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
+                className="h-8 px-2.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
               >
                 {rate}×
               </button>
