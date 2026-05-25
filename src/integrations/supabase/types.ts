@@ -800,6 +800,33 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_icons: {
+        Row: {
+          created_at: string
+          icon_key: string
+          id: string
+          image_url: string
+          label: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          icon_key: string
+          id?: string
+          image_url: string
+          label: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          icon_key?: string
+          id?: string
+          image_url?: string
+          label?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       custom_test_questions: {
         Row: {
           correct_answer: number

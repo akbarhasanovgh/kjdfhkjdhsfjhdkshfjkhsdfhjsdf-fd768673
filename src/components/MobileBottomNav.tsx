@@ -7,9 +7,12 @@ import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
+import { CustomIcon } from "@/components/CustomIcon";
+import type { IconKey } from "@/hooks/useCustomIcons";
 
 interface NavItem {
   icon?: React.ElementType;
+  iconKey?: IconKey;
   labelKey: string;
   defaultLabel: string;
   path: string;
@@ -17,9 +20,9 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Compass, labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore" },
-  { icon: Target, labelKey: "tests", defaultLabel: "Testlar", path: "/learning/mock-tests" },
-  { icon: Play, labelKey: "learn", defaultLabel: "O'rganish", path: "/learning" },
+  { icon: Compass, iconKey: "nav.explore", labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore" },
+  { icon: Target, iconKey: "nav.tests", labelKey: "tests", defaultLabel: "Testlar", path: "/learning/mock-tests" },
+  { icon: Play, iconKey: "nav.learn", labelKey: "learn", defaultLabel: "O'rganish", path: "/learning" },
   { labelKey: "profile", defaultLabel: "Profil", path: "/profile", isProfile: true },
 ];
 
@@ -90,8 +93,10 @@ function MobileBottomNavComponent() {
                     active && "bg-foreground/[0.08]"
                   )}
                 >
-                  {item.icon && (
-                    <item.icon
+                  {item.icon && item.iconKey && (
+                    <CustomIcon
+                      iconKey={item.iconKey}
+                      fallback={item.icon as any}
                       className={cn(
                         "transition-all duration-200",
                         active ? "w-[22px] h-[22px]" : "w-5 h-5"

@@ -25,6 +25,8 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { Settings, MessageSquare, FileText, Crown, LogOut, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { CustomIcon } from "@/components/CustomIcon";
+import type { IconKey } from "@/hooks/useCustomIcons";
 
 const FEEDBACK_MONTHLY_LIMIT = 10;
 const TELEGRAM_SUPPORT_URL = "https://t.me/edupath_support";
@@ -33,6 +35,7 @@ interface MenuItem {
   to?: string;
   onClick?: () => void;
   icon: typeof Settings;
+  iconKey: IconKey;
   label: string;
 }
 
@@ -72,10 +75,10 @@ export function ProfileMenu() {
   const profileInitial = profileName.charAt(0).toUpperCase();
 
   const items: MenuItem[] = [
-    { to: "/settings", icon: Settings, label: "Sozlamalar" },
-    { onClick: () => setFeedbackOpen(true), icon: MessageSquare, label: "Fikr bildirish" },
-    { to: "/portfolio", icon: FileText, label: "Portfolio" },
-    { to: "/pricing", icon: Crown, label: "Obuna" },
+    { to: "/settings", icon: Settings, iconKey: "profile.settings", label: "Sozlamalar" },
+    { onClick: () => setFeedbackOpen(true), icon: MessageSquare, iconKey: "profile.feedback", label: "Fikr bildirish" },
+    { to: "/portfolio", icon: FileText, iconKey: "profile.portfolio", label: "Portfolio" },
+    { to: "/pricing", icon: Crown, iconKey: "profile.subscription", label: "Obuna" },
   ];
 
 
@@ -173,11 +176,15 @@ export function ProfileMenu() {
       {/* Menu items */}
       <div className="space-y-0.5">
         {items.map((item) => {
-          const Icon = item.icon;
           const content = (
             <>
               <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-secondary group-hover:bg-secondary/80 transition-colors">
-                <Icon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={2} />
+                <CustomIcon
+                  iconKey={item.iconKey}
+                  fallback={item.icon}
+                  className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors"
+                  strokeWidth={2}
+                />
               </div>
               <span className="text-[13.5px] font-medium tracking-tight">
                 {item.label}
@@ -209,7 +216,7 @@ export function ProfileMenu() {
         className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-destructive/10 transition-colors w-full text-left text-destructive"
       >
         <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-destructive/10">
-          <LogOut className="h-4 w-4" strokeWidth={2.2} />
+          <CustomIcon iconKey="profile.logout" fallback={LogOut} className="h-4 w-4" strokeWidth={2.2} />
         </div>
         <span className="text-[13.5px] font-medium tracking-tight">
           Chiqish
