@@ -35,6 +35,8 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarWidgets } from "@/hooks/useSidebarWidgets";
+import { CustomIcon } from "@/components/CustomIcon";
+import type { IconKey } from "@/hooks/useCustomIcons";
 
 /**
  * OnePrep-inspired sidebar:
@@ -48,6 +50,7 @@ type NavItem = {
   title: string;
   url: string;
   icon: LucideIcon;
+  iconKey: IconKey;
   /** Tailwind color stem used for the icon tile, e.g. "blue", "orange", "purple". */
   tone: ToneKey;
 };
@@ -79,24 +82,24 @@ export function AppSidebar() {
 
   // Hardcoded Uzbek titles — avoids flash from i18n/platform-text loading.
   const mainItems: NavItem[] = [
-    { title: "Uy",          url: "/home",     icon: Home,    tone: "amber" },
-    { title: "Kashf etish", url: "/explore",  icon: Compass, tone: "cyan" },
+    { title: "Uy",          url: "/home",     icon: Home,    iconKey: "sidebar.home",    tone: "amber" },
+    { title: "Kashf etish", url: "/explore",  icon: Compass, iconKey: "sidebar.explore", tone: "cyan" },
   ];
 
   const learningItems: NavItem[] = [
-    { title: "Kurslar",   url: "/learning/courses",     icon: Play,       tone: "rose" },
-    { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     tone: "green" },
-    { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, tone: "pink" },
-    { title: "Hikoyalar", url: "/learning/stories",     icon: Sparkles,   tone: "purple" },
+    { title: "Kurslar",   url: "/learning/courses",     icon: Play,       iconKey: "sidebar.courses",    tone: "rose" },
+    { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     iconKey: "sidebar.tests",      tone: "green" },
+    { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, iconKey: "sidebar.vocabulary", tone: "pink" },
+    { title: "Hikoyalar", url: "/learning/stories",     icon: Sparkles,   iconKey: "sidebar.stories",    tone: "purple" },
     ...(isInstalled("scroll")
-      ? [{ title: "Scroll", url: "/learning/scroll", icon: Flame, tone: "orange" as ToneKey }]
+      ? [{ title: "Scroll", url: "/learning/scroll", icon: Flame, iconKey: "sidebar.scroll" as IconKey, tone: "orange" as ToneKey }]
       : []),
-    { title: "Kitoblar",  url: "/learning/books",       icon: BookOpen,   tone: "amber" },
+    { title: "Kitoblar",  url: "/learning/books",       icon: BookOpen,   iconKey: "sidebar.books",      tone: "amber" },
     ...(isInstalled("games")
-      ? [{ title: "O'yinlar", url: "/games", icon: Gamepad2, tone: "purple" as ToneKey }]
+      ? [{ title: "O'yinlar", url: "/games", icon: Gamepad2, iconKey: "sidebar.games" as IconKey, tone: "purple" as ToneKey }]
       : []),
     ...(!isMobile
-      ? [{ title: "Doska", url: "/learning/board", icon: Presentation, tone: "indigo" as ToneKey }]
+      ? [{ title: "Doska", url: "/learning/board", icon: Presentation, iconKey: "sidebar.board" as IconKey, tone: "indigo" as ToneKey }]
       : []),
   ];
 
@@ -125,8 +128,9 @@ export function AppSidebar() {
           >
             {/* Monochrome icon — gray when inactive, blue when active */}
             <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
-              <item.icon
-                data-vocab-icon={item.url === "/learning/vocabulary" ? "true" : undefined}
+              <CustomIcon
+                iconKey={item.iconKey}
+                fallback={item.icon}
                 className={cn(
                   "h-[18px] w-[18px] transition-colors",
                   active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
