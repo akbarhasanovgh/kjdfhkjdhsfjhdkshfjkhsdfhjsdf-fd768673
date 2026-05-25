@@ -142,18 +142,18 @@ export function useSubscription() {
       isAdmin ? (ADMIN_LIMITS[key] ?? tierLimits[key] ?? 0) : (tierLimits[key] ?? 0);
 
     const aiUsed = getUsageForType("ai_requests");
-    const aiMax = maxFor("ai_requests") + (isAdmin ? 0 : referralCount);
+    const aiMax = maxFor("ai_requests");
 
     return {
       ai_requests: { used: aiUsed, max: aiMax },
       ai_recommendations: { used: getUsageForType("ai_recommendations"), max: maxFor("ai_recommendations") },
       translation: { used: getUsageForType("translation"), max: maxFor("translation") },
-      vocab_word_save: { used: getUsageForType("vocab_word_save"), max: maxFor("vocab_word_save") },
-      vocab_folders_created: { used: getUsageForType("vocab_folders_created"), max: maxFor("vocab_folders_created") },
+      vocab_word_save: { used: getUsageForType("vocab_word_save"), max: maxFor("vocab_word_save") + (isAdmin ? 0 : referralCount * 10) },
+      vocab_folders_created: { used: getUsageForType("vocab_folders_created"), max: maxFor("vocab_folders_created") + (isAdmin ? 0 : referralCount * 1) },
       notes_created: { used: getUsageForType("notes_created"), max: maxFor("notes_created") },
       extracurricular_analysis: { used: aiUsed, max: aiMax },
       essay_analysis: { used: aiUsed, max: aiMax },
-      boards_created: { used: getUsageForType("boards_created"), max: maxFor("boards_created") + (isAdmin ? 0 : referralCount) },
+      boards_created: { used: getUsageForType("boards_created"), max: maxFor("boards_created") },
     };
   };
 
