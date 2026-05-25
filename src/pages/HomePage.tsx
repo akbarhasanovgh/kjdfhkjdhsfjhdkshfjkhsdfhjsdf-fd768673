@@ -984,9 +984,22 @@ export default function HomePage() {
 
           {/* Greeting — fluid type scales smoothly across viewports */}
           <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
-            <h1 className="text-headline text-foreground">
-              {greeting}{firstName ? `, ${firstName}` : ""} 👋
+            <h1 className="text-headline text-foreground inline-flex items-baseline gap-2 flex-wrap">
+              <span>{greeting}{firstName ? `, ${firstName}` : ""}</span>
+              <span
+                aria-hidden="true"
+                className="inline-block origin-[70%_70%] animate-[wave_1.6s_ease-in-out_infinite] text-primary"
+                style={{ filter: "none" }}
+              >
+                <svg viewBox="0 0 24 24" fill="none" className="inline h-[0.9em] w-[0.9em]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 11V6.5a1.5 1.5 0 0 0-3 0" />
+                  <path d="M15 6.5V4a1.5 1.5 0 0 0-3 0v2.5" />
+                  <path d="M12 6.5V3a1.5 1.5 0 0 0-3 0v8" />
+                  <path d="M9 11V7.5a1.5 1.5 0 0 0-3 0V16a6 6 0 0 0 12 0v-4a1.5 1.5 0 0 0-3 0" />
+                </svg>
+              </span>
             </h1>
+
             <p className="text-body-lg text-muted-foreground mt-1.5 tracking-tight">
               Bugun maqsadingiz tomon yana bir qadam tashlaymiz.
             </p>
