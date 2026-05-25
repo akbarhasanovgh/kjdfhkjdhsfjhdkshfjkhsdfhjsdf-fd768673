@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Copy, Check, Users, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CustomIcon } from "@/components/CustomIcon";
 
 const MILESTONES = [
   { count: 5,   label: "5 do'st",   reward: "Maxsus 'Referralist' avatar" },
