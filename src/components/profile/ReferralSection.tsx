@@ -48,7 +48,7 @@ export function ReferralSection() {
       {/* Header */}
       <header className="px-6 pt-6 pb-4 flex items-center gap-3">
         <div className="h-10 w-10 rounded-xl bg-secondary border border-border flex items-center justify-center">
-          <Users className="h-[18px] w-[18px] text-foreground" strokeWidth={2} />
+          <CustomIcon iconKey="profile.referral" fallback={Users} className="h-[18px] w-[18px] text-foreground" strokeWidth={2} />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-base font-semibold tracking-tight">Do'stlarni taklif qiling</h3>
