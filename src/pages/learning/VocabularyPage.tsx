@@ -1959,7 +1959,12 @@ function PracticePickerCard({
       <div className="relative flex flex-col h-full min-h-[240px]">
         <div className="flex items-start justify-between mb-4">
           <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", V.icon)}>
-            <Icon className="h-5 w-5" strokeWidth={2.2} />
+            <CustomIcon
+              iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
+              fallback={Icon}
+              className="h-5 w-5"
+              strokeWidth={2.2}
+            />
           </div>
         </div>
         <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
