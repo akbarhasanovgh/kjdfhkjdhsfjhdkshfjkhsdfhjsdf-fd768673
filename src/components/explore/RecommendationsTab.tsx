@@ -850,7 +850,8 @@ export default function RecommendationsTab() {
   const latestCompleted = completedReports[0];
 
   return (
-    <div className="px-4 sm:px-6 lg:px-10 max-w-6xl mx-auto pb-20">
+    <div className="container-app max-w-7xl pb-20">
+
       {/* Top bar */}
       {view !== "list" && (
         <div className="flex items-center justify-between mb-6">
