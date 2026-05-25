@@ -172,7 +172,8 @@ export default function TermsOfServicePage() {
               <li><strong>Lug'at, hikoyalar, kitoblar</strong> — asosiy kollektsiya.</li>
               <li><strong>Universitet va grant ma'lumotlar bazasi</strong> — to'liq kirish, qidiruv.</li>
               <li><strong>Insho tahlili</strong> — oyiga AI kvotasi doirasida.</li>
-              <li><strong>Profil va portfolio</strong> — to'liq.</li>
+              <li><strong>Profil</strong> — to'liq. <em>Portfolio builder faqat Scholar va Ivy obunalari uchun ochiq.</em></li>
+              <li><strong>Referral bonusi</strong> — har bir tasdiqlangan taklif uchun +10 lug'at so'zi va +1 jild yaratish (har bonus 30 kun amal qiladi).</li>
             </ul>
 
             <h3 className="font-semibold text-foreground mt-4">3.3. Premium obuna — 50 000 (ellik ming) so'm/oy:</h3>
