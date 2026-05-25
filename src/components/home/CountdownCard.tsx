@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CustomIcon } from "@/components/CustomIcon";
 import { format } from "date-fns";
 import {
   sanitizeSatInput, normalizeSatScore,
