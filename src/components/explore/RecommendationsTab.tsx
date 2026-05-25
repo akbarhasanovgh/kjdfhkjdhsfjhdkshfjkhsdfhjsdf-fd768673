@@ -901,8 +901,9 @@ export default function RecommendationsTab() {
             transition={{ duration: 0.5 }}
             className="rounded-3xl border border-border bg-card p-6 sm:p-10 relative overflow-hidden"
           >
-            <div className="relative grid gap-8 lg:grid-cols-[1.4fr,1fr] items-center">
+            <div className="relative grid gap-8 xl:grid-cols-[1.4fr,1fr] items-center">
               <div className="min-w-0">
+
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4">
                   Chuqur tahlil
                 </div>
@@ -937,7 +938,7 @@ export default function RecommendationsTab() {
                   )}
                 </div>
               </div>
-              <div className="hidden lg:grid grid-cols-2 gap-3">
+              <div className="hidden xl:grid grid-cols-2 gap-3">
                 {[
                   { icon: GraduationCap, label: "Universitetlar" },
                   { icon: Award, label: "Stipendiyalar" },
