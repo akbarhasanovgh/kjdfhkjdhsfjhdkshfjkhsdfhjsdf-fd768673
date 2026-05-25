@@ -129,7 +129,7 @@ export default function PrivacyPolicyPage() {
               <li>Yosh, mamlakat, sinf darajasi;</li>
               <li>Ta'lim sohasi va maqsadli mamlakatlar;</li>
               <li>SAT, IELTS, TOEFL, AP ballari;</li>
-              <li>Qo'shimcha faoliyatlar ro'yxati va portfolio;</li>
+              <li>Qo'shimcha faoliyatlar ro'yxati va portfolio (portfolio builder faqat Scholar va Ivy obunachilari uchun);</li>
               <li>Profil rasmi (avatar).</li>
             </ul>
 

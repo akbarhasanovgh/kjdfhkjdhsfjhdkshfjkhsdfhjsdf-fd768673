@@ -39,10 +39,10 @@ export function useReferrals() {
     ? `https://edupath.uz/auth?mode=signup&ref=${referralCode}`
     : "";
 
-  // Milestone rewards
+  // Per-referral bonus (lifetime totals, the actual credits expire after 30 days)
   const rewards = {
-    aiBonus: referralCount,
-    boardBonus: referralCount,
+    vocabWordsBonus: referralCount * 10,
+    vocabFolderBonus: referralCount * 1,
     hasReferralistAvatar: referralCount >= 5,
     hasBadge10: referralCount >= 10,
     hasBadge50: referralCount >= 50,
