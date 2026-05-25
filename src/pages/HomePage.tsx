@@ -988,9 +988,10 @@ export default function HomePage() {
               <span>{greeting}{firstName ? `, ${firstName}` : ""}</span>
               <span
                 aria-hidden="true"
-                className="inline-block origin-[70%_70%] animate-[wave_1.6s_ease-in-out_infinite] text-primary"
+                className="inline-block origin-[70%_70%] animate-wave text-primary"
                 style={{ filter: "none" }}
               >
+
                 <svg viewBox="0 0 24 24" fill="none" className="inline h-[0.9em] w-[0.9em]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 11V6.5a1.5 1.5 0 0 0-3 0" />
                   <path d="M15 6.5V4a1.5 1.5 0 0 0-3 0v2.5" />
