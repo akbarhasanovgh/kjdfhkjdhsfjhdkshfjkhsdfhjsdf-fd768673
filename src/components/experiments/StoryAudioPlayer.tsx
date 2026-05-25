@@ -157,9 +157,12 @@ export function StoryAudioPlayer({ src }: Props) {
           <div
             aria-hidden={!showFloating}
             className={cn(
-              "fixed inset-x-0 z-40 px-3 sm:px-4 pointer-events-none",
-              // Sit just above the mobile bottom nav (h-16 + safe area).
-              "bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] sm:bottom-4",
+              "fixed z-40 pointer-events-none",
+              // Pin to bottom-right, never overflow viewport, sit above mobile nav.
+              "right-[max(env(safe-area-inset-right,0px),0.75rem)]",
+              "left-auto",
+              "bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] md:bottom-4",
+              "w-[min(360px,calc(100vw-1.5rem))]",
               "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
               showFloating
                 ? "opacity-100 translate-y-0"
@@ -168,9 +171,9 @@ export function StoryAudioPlayer({ src }: Props) {
           >
             <div
               className={cn(
-                "mx-auto max-w-2xl pointer-events-auto",
-                "flex items-center gap-3 px-3 py-2.5 rounded-2xl",
-                "bg-card/85 backdrop-blur-2xl border border-border/70",
+                "pointer-events-auto w-full",
+                "flex items-center gap-2.5 px-2.5 py-2 rounded-2xl",
+                "bg-card/90 backdrop-blur-2xl border border-border/70",
                 "shadow-[0_18px_50px_-12px_hsl(var(--foreground)/0.25)]"
               )}
             >
@@ -179,7 +182,7 @@ export function StoryAudioPlayer({ src }: Props) {
                 onClick={toggle}
                 aria-label={playing ? "Pauza" : "Davom etish"}
                 className={cn(
-                  "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
+                  "h-9 w-9 rounded-full flex items-center justify-center shrink-0",
                   "bg-foreground text-background transition-transform active:scale-95"
                 )}
               >
@@ -188,8 +191,8 @@ export function StoryAudioPlayer({ src }: Props) {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[11px] font-semibold tracking-wide uppercase text-muted-foreground truncate">
-                    Audio versiya
+                  <span className="text-[10.5px] font-semibold tracking-wide uppercase text-muted-foreground truncate">
+                    Audio
                   </span>
                   <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
                     {fmt(current)} / {fmt(duration)}
@@ -209,7 +212,7 @@ export function StoryAudioPlayer({ src }: Props) {
               <button
                 type="button"
                 onClick={cycleRate}
-                className="h-8 px-2.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
+                className="h-7 px-2 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 hover:bg-muted/70 transition-colors tabular-nums shrink-0"
               >
                 {rate}×
               </button>

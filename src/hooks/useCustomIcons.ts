@@ -17,16 +17,30 @@ export const ICON_REGISTRY = {
   "sidebar.books": "Sidebar — Kitoblar",
   "sidebar.games": "Sidebar — O'yinlar",
   "sidebar.board": "Sidebar — Doska",
+  "sidebar.limits": "Sidebar — Limitlar",
   // Profile menu
   "profile.settings": "Profil — Sozlamalar",
   "profile.feedback": "Profil — Fikr bildirish",
   "profile.portfolio": "Profil — Portfolio",
   "profile.subscription": "Profil — Obuna",
   "profile.logout": "Profil — Chiqish",
+  "profile.referral": "Profil — Do'stlarni taklif qilish",
   // Mobile bottom nav
   "nav.explore": "Mobil — Kashf etish",
   "nav.tests": "Mobil — Testlar",
   "nav.learn": "Mobil — O'rganish",
+  // Home page
+  "home.deadlines": "Home — Yaqinlashayotgan muddatlar",
+  // Vocabulary page picker cards
+  "vocab.sat": "Lug'at — SAT Must-Know",
+  "vocab.ielts": "Lug'at — IELTS Must-Know",
+  "vocab.mine": "Lug'at — Mening so'zlarim",
+  // Tests page exam cards
+  "tests.sat-english": "Testlar — SAT English",
+  "tests.sat-math": "Testlar — SAT Math",
+  "tests.ielts": "Testlar — IELTS",
+  // Portfolio
+  "portfolio.builder": "Portfolio — Builder",
 } as const;
 
 export type IconKey = keyof typeof ICON_REGISTRY;

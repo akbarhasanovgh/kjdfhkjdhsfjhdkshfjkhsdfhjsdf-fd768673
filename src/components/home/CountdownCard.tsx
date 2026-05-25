@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { CalendarClock, Plus, Trash2, GraduationCap, Award, FileEdit, Pin, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CustomIcon } from "@/components/CustomIcon";
 import { format } from "date-fns";
 import {
   sanitizeSatInput, normalizeSatScore,
@@ -189,7 +190,7 @@ export function CountdownCard() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/50">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-              <CalendarClock className="w-[18px] h-[18px] text-primary" strokeWidth={2.2} />
+              <CustomIcon iconKey="home.deadlines" fallback={CalendarClock} className="w-[18px] h-[18px] text-primary" strokeWidth={2.2} />
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight">Yaqinlashayotgan muddatlar</div>
