@@ -209,6 +209,7 @@ export default {
         "marquee": "marquee 30s linear infinite",
         "bounce-subtle": "bounce-subtle 2s ease-in-out infinite",
         "shimmer": "shimmer 1.4s infinite",
+        "wave": "wave 1.8s ease-in-out infinite",
       },
       transitionTimingFunction: {
         'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
