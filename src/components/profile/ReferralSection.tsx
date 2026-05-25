@@ -55,7 +55,7 @@ export function ReferralSection() {
         <div className="flex-1 min-w-0">
           <h3 className="text-base font-semibold tracking-tight">Do'stlarni taklif qiling</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Har bir taklif uchun +1 doska limiti.
+            {BONUS_LABEL}
           </p>
         </div>
       </header>
@@ -63,8 +63,8 @@ export function ReferralSection() {
       {/* Stats row */}
       <div className="px-6 pb-4 grid grid-cols-3 gap-2">
         <StatCell value={referralCount} label="Tasdiqlangan" />
-        <StatCell value={`+${rewards.boardBonus}`} label="Doska bonusi" accent />
-        <StatCell value={`${referralCount}/${next.count}`} label="Keyingi maqsad" />
+        <StatCell value={`+${rewards.vocabWordsBonus}`} label="Lug'at so'zi (30 kun)" accent />
+        <StatCell value={`+${rewards.vocabFolderBonus}`} label="Yangi jild (30 kun)" accent />
       </div>
 
       {/* Link */}
