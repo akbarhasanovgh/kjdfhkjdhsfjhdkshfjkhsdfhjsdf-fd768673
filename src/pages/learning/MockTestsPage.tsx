@@ -471,9 +471,22 @@ export default function MockTestsPage() {
   }
 
   // ── Home view ── Tailwind classes adapt automatically to dark mode.
-  const examCards = [
+  const examCards: Array<{
+    key: "english" | "math" | "ielts";
+    iconKey: IconKey;
+    title: string;
+    subtitle: string;
+    desc: string;
+    onClick: () => void;
+    enabled: boolean;
+    card: string;
+    icon: string;
+    btn: string;
+    pill: string;
+  }> = [
     {
-      key: "english" as const,
+      key: "english",
+      iconKey: "tests.sat-english",
       title: "SAT English",
       subtitle: "Reading & Writing",
       desc: "Mock testlar, College Board savollari, batafsil tahlil.",
@@ -485,7 +498,8 @@ export default function MockTestsPage() {
       pill: "bg-emerald-600",
     },
     {
-      key: "math" as const,
+      key: "math",
+      iconKey: "tests.sat-math",
       title: "SAT Math",
       subtitle: "Algebra · Advanced Math",
       desc: "Barcha domainlar bo'yicha sinov va mashqlar.",
@@ -497,7 +511,8 @@ export default function MockTestsPage() {
       pill: "bg-violet-600",
     },
     {
-      key: "ielts" as const,
+      key: "ielts",
+      iconKey: "tests.ielts",
       title: "IELTS",
       subtitle: "Reading · Listening · Writing",
       desc: "To'liq IELTS mock testlar tez kunda.",
