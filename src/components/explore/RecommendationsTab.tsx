@@ -901,41 +901,62 @@ export default function RecommendationsTab() {
             transition={{ duration: 0.5 }}
             className="rounded-3xl border border-border bg-card p-6 sm:p-10 relative overflow-hidden"
           >
-            <div className="relative max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4">
-                Chuqur tahlil
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
-                Sizga moslashtirilgan tavsiyalar
-              </h1>
-              <p className="text-base text-muted-foreground leading-relaxed mb-6">
-                Sizning to'liq profilingiz o'rganiladi va eng mos universitetlar, stipendiyalar,
-                musobaqalar va 12 oylik shaxsiy yo'l xaritasi tayyorlanadi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
-                  onClick={openFreshForm}
-                  className="rounded-full bg-foreground text-background hover:bg-foreground/90"
-                  disabled={generate.isPending}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Yangi shaxsiy plan yarating
-                </Button>
-                {latestCompleted && (
+            <div className="relative grid gap-8 lg:grid-cols-[1.4fr,1fr] items-center">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4">
+                  Chuqur tahlil
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
+                  Sizga moslashtirilgan tavsiyalar
+                </h1>
+                <p className="text-base text-muted-foreground leading-relaxed mb-6">
+                  Sizning to'liq profilingiz o'rganiladi va eng mos universitetlar, stipendiyalar,
+                  musobaqalar va 12 oylik shaxsiy yo'l xaritasi tayyorlanadi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
                   <Button
                     size="lg"
-                    variant="outline"
-                    onClick={() => openFormWithPrevious(latestCompleted)}
-                    className="rounded-full"
+                    onClick={openFreshForm}
+                    className="rounded-full bg-foreground text-background hover:bg-foreground/90"
                     disabled={generate.isPending}
                   >
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Avvalgi javoblar bilan
+                    <Plus className="h-4 w-4 mr-2" />
+                    Yangi shaxsiy plan yarating
                   </Button>
-                )}
+                  {latestCompleted && (
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      onClick={() => openFormWithPrevious(latestCompleted)}
+                      className="rounded-full"
+                      disabled={generate.isPending}
+                    >
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Avvalgi javoblar bilan
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <div className="hidden lg:grid grid-cols-2 gap-3">
+                {[
+                  { icon: GraduationCap, label: "Universitetlar" },
+                  { icon: Award, label: "Stipendiyalar" },
+                  { icon: Trophy, label: "Musobaqalar" },
+                  { icon: CalendarDays, label: "12 oylik plan" },
+                ].map(({ icon: Icon, label }) => (
+                  <div
+                    key={label}
+                    className="rounded-2xl border border-border/60 bg-background/60 p-4 flex items-center gap-3"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm font-medium leading-tight">{label}</div>
+                  </div>
+                ))}
               </div>
             </div>
+
           </motion.div>
 
           {/* Pending */}
