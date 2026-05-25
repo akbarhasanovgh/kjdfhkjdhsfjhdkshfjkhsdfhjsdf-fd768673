@@ -88,6 +88,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { CustomIcon } from "@/components/CustomIcon";
 // (Exam wordmark logos intentionally removed from picker cards)
 
 /* ===================== Add Word Modal ===================== */
