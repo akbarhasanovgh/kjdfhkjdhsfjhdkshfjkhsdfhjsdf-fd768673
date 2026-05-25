@@ -189,6 +189,12 @@ export default {
         "shimmer": {
           "100%": { transform: "translateX(100%)" },
         },
+        "wave": {
+          "0%, 60%, 100%": { transform: "rotate(0deg)" },
+          "10%, 30%": { transform: "rotate(14deg)" },
+          "20%, 40%": { transform: "rotate(-8deg)" },
+          "50%": { transform: "rotate(10deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.3s ease-out",
@@ -203,6 +209,7 @@ export default {
         "marquee": "marquee 30s linear infinite",
         "bounce-subtle": "bounce-subtle 2s ease-in-out infinite",
         "shimmer": "shimmer 1.4s infinite",
+        "wave": "wave 1.8s ease-in-out infinite",
       },
       transitionTimingFunction: {
         'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
