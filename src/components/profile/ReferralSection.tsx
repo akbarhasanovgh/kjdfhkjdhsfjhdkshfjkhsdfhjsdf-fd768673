@@ -13,6 +13,8 @@ const MILESTONES = [
   { count: 100, label: "100 do'st", reward: "1 oy Scholar + Platinum nishon" },
 ];
 
+const BONUS_LABEL = "Har bir taklif uchun +10 lug'at so'zi va +1 jild (30 kun amal qiladi).";
+
 export function ReferralSection() {
   const { referralCode, referralLink, referralCount, rewards } = useReferrals();
   const [copied, setCopied] = useState(false);
