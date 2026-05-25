@@ -938,7 +938,7 @@ export default function RecommendationsTab() {
                   )}
                 </div>
               </div>
-              <div className="hidden lg:grid grid-cols-2 gap-3">
+              <div className="hidden xl:grid grid-cols-2 gap-3">
                 {[
                   { icon: GraduationCap, label: "Universitetlar" },
                   { icon: Award, label: "Stipendiyalar" },
