@@ -189,6 +189,12 @@ export default {
         "shimmer": {
           "100%": { transform: "translateX(100%)" },
         },
+        "wave": {
+          "0%, 60%, 100%": { transform: "rotate(0deg)" },
+          "10%, 30%": { transform: "rotate(14deg)" },
+          "20%, 40%": { transform: "rotate(-8deg)" },
+          "50%": { transform: "rotate(10deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.3s ease-out",
