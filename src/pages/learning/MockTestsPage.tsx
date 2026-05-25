@@ -15,6 +15,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { CustomIcon } from "@/components/CustomIcon";
+import type { IconKey } from "@/hooks/useCustomIcons";
 // (Exam wordmark logos intentionally removed from picker cards)
 
 import { useCBLookup, useCBQuestionsWithProgress } from "@/hooks/useCollegeBoard";
