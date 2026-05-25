@@ -566,7 +566,7 @@ export default function MockTestsPage() {
               >
                 <div className="flex items-start justify-between mb-5">
                   <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", card.icon)}>
-                    <BookOpen className="h-5 w-5" strokeWidth={2.2} />
+                    <CustomIcon iconKey={card.iconKey} fallback={BookOpen} className="h-5 w-5" strokeWidth={2.2} />
                   </div>
                   {!card.enabled && (
                     <span className={cn("inline-flex items-center h-7 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white", card.pill)}>
