@@ -43,19 +43,22 @@ export function Header() {
           {user ? (
             <>
               {[
-                { to: "/explore", label: pt("explore", "Kashf etish") },
-                { to: "/home", label: "Uy" },
-              ].map((item) => (
+                { to: "/explore", label: pt("explore", "Kashf etish"), Icon: Compass },
+                { to: "/home", label: "Uy", Icon: HomeIcon },
+              ].map(({ to, label, Icon }) => (
                 <Link
-                  key={item.to}
-                  to={item.to}
-                  {...prefetchOnHover(item.to)}
+                  key={to}
+                  to={to}
+                  {...prefetchOnHover(to)}
+                  aria-label={label}
+                  title={label}
                 >
                   <Button
                     variant="ghost"
-                    className="h-9 px-4 rounded-full text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-card/60"
+                    size="icon"
+                    className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground"
                   >
-                    {item.label}
+                    <Icon className="w-4 h-4" />
                   </Button>
                 </Link>
               ))}
