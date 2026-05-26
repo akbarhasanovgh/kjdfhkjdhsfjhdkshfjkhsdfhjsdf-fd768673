@@ -134,8 +134,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const [questionElapsed, setQuestionElapsed] = useState(0);
-  const [showAI, setShowAI] = useState(false);
-  const [aiInput, setAiInput] = useState("");
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const passageLookupRef = useRef<HTMLDivElement>(null);
@@ -143,15 +141,9 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
-  const aiChatEndRef = useRef<HTMLDivElement>(null);
 
   const { user } = useAuth();
   const { profile } = useProfile();
-  const aiMessages: Array<{ role: string; content: string }> = [];
-  const aiLoading = false;
-  const aiSend = (..._args: unknown[]) => {};
-  const aiClear = () => {};
-  const { canPerformAction, getLimits } = useSubscription();
 
   const { mutate: saveResult } = useSaveMockTestResult();
   const { mutate: saveAttempt } = useSaveSATAttempt();
