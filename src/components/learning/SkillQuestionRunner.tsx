@@ -380,9 +380,9 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       return;
     }
 
-    if (!canPerformAction('ai_requests')) {
+    if (!canPerformAction('ai_recommendations')) {
       const limits = getLimits();
-      toast.error(`AI so'rovlar limiti tugadi (${limits.ai_requests.used}/${limits.ai_requests.max}). Obunangizni yangilang.`);
+      toast.error(`AI so'rovlar limiti tugadi (${limits.ai_recommendations.used}/${limits.ai_recommendations.max}). Obunangizni yangilang.`);
       return;
     }
 
@@ -1055,7 +1055,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                     <p className="text-[10px] text-muted-foreground tabular-nums">
                       {(() => {
                         const l = getLimits();
-                        return `${l.ai_requests.used}/${l.ai_requests.max} so'rov`;
+                        return `${l.ai_recommendations.used}/${l.ai_recommendations.max} so'rov`;
                       })()}
                     </p>
                   </div>

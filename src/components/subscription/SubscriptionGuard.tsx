@@ -10,7 +10,7 @@ interface SubscriptionGuardProps {
   children: ReactNode;
   requiredTier?: SubscriptionTier;
   featureName?: string;
-  usageType?: "ai_requests" | "notes_created" | "extracurricular_analysis";
+  usageType?: "ai_recommendations" | "notes_created" | "extracurricular_analysis";
   showUpgradePrompt?: boolean;
 }
 
@@ -109,7 +109,7 @@ export function SubscriptionGuard({
 export function UsageBadge({ 
   usageType 
 }: { 
-  usageType: "ai_requests" | "notes_created" | "extracurricular_analysis" 
+  usageType: "ai_recommendations" | "notes_created" | "extracurricular_analysis" 
 }) {
   const { getLimits, tier } = useSubscription();
   const limits = getLimits();
