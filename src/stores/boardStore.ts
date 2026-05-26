@@ -108,6 +108,10 @@ const WIDGET_DEFAULTS: Record<WidgetType, { w: number; h: number }> = {
   'molview': { w: 580, h: 500 },
   'course': { w: 480, h: 560 },
   'book': { w: 520, h: 640 },
+  'stories': { w: 460, h: 560 },
+  'vocab-sat': { w: 400, h: 520 },
+  'vocab-ielts': { w: 400, h: 520 },
+  'vocab-revision': { w: 400, h: 520 },
 };
 
 export type BoardTheme = 'light' | 'dark';
