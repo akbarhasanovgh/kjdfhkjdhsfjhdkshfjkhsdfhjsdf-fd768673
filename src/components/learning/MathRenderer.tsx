@@ -1,10 +1,16 @@
-import { useMemo, CSSProperties } from "react";
+import { useMemo, CSSProperties, memo } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
 /**
  * Production-grade math rendering engine for CollegeBoard SAT questions.
  * Pipeline: Raw Input → Sanitize → Hard Normalize → Split Inline Tables → Detect Blocks → Render
+ *
+ * Performance: results of the expensive sanitize+normalize+KaTeX pipeline are
+ * cached in module-level LRU maps keyed by the raw text input, so repeated
+ * fragments (options, explanations, identical passages) across questions reuse
+ * the same parsed blocks and KaTeX HTML instead of recomputing. Components are
+ * wrapped in React.memo so unchanged text props skip re-renders.
  */
 
 // ─── Public Components ────────────────────────────────────────────
@@ -13,14 +19,31 @@ type ContentBlock =
   | { type: "text"; value: string }
   | { type: "table"; value: string };
 
-export function MathRenderer({ text, className }: { text: string; className?: string }) {
-  const blocks = useMemo(() => {
-    if (!text) return [];
-    const sanitized = sanitize(text);
-    const hardNorm = hardNormalize(sanitized);
-    const parts = splitInlineTable(hardNorm);
-    return detectBlocks(parts);
-  }, [text]);
+// ─── Module-level LRU cache for parsed blocks ─────────────────────
+const BLOCK_CACHE_MAX = 600;
+const blockCache = new Map<string, ContentBlock[]>();
+
+function getCachedBlocks(text: string): ContentBlock[] {
+  const cached = blockCache.get(text);
+  if (cached) {
+    blockCache.delete(text);
+    blockCache.set(text, cached);
+    return cached;
+  }
+  const sanitized = sanitize(text);
+  const hardNorm = hardNormalize(sanitized);
+  const parts = splitInlineTable(hardNorm);
+  const blocks = detectBlocks(parts);
+  blockCache.set(text, blocks);
+  if (blockCache.size > BLOCK_CACHE_MAX) {
+    const firstKey = blockCache.keys().next().value;
+    if (firstKey !== undefined) blockCache.delete(firstKey);
+  }
+  return blocks;
+}
+
+function MathRendererImpl({ text, className }: { text: string; className?: string }) {
+  const blocks = useMemo(() => (text ? getCachedBlocks(text) : []), [text]);
 
   if (blocks.length === 0) return null;
 
@@ -31,7 +54,6 @@ export function MathRenderer({ text, className }: { text: string; className?: st
           const tableData = parseXYTable(block.value);
           return tableData ? <TableRenderer key={i} data={tableData} /> : null;
         }
-        // Text block → math pipeline
         const html = renderMathPipeline(block.value);
         return html ? <span key={i} dangerouslySetInnerHTML={{ __html: html }} /> : null;
       })}
@@ -39,7 +61,9 @@ export function MathRenderer({ text, className }: { text: string; className?: st
   );
 }
 
-export function MathBlock({ text, className }: { text: string; className?: string }) {
+export const MathRenderer = memo(MathRendererImpl);
+
+function MathBlockImpl({ text, className }: { text: string; className?: string }) {
   if (!text) return null;
   const lines = text.split("\n").filter(l => l.trim());
   if (lines.length <= 1) {
@@ -56,6 +80,8 @@ export function MathBlock({ text, className }: { text: string; className?: strin
     </span>
   );
 }
+
+export const MathBlock = memo(MathBlockImpl);
 
 // ─── Block Detection ──────────────────────────────────────────────
 
@@ -204,10 +230,25 @@ function TableRenderer({ data, className }: { data: { headers: string[]; rows: s
 
 // ─── Math Rendering Pipeline ──────────────────────────────────────
 
+const PIPELINE_CACHE_MAX = 1000;
+const pipelineCache = new Map<string, string>();
+
 function renderMathPipeline(input: string): string {
   if (!input) return "";
+  const cached = pipelineCache.get(input);
+  if (cached !== undefined) {
+    pipelineCache.delete(input);
+    pipelineCache.set(input, cached);
+    return cached;
+  }
   const blocks = parseMathBlocks(input);
-  return blocks.map(renderMathBlock).join("");
+  const html = blocks.map(renderMathBlock).join("");
+  pipelineCache.set(input, html);
+  if (pipelineCache.size > PIPELINE_CACHE_MAX) {
+    const firstKey = pipelineCache.keys().next().value;
+    if (firstKey !== undefined) pipelineCache.delete(firstKey);
+  }
+  return html;
 }
 
 // ─── Sanitize ─────────────────────────────────────────────────────
