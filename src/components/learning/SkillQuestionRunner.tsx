@@ -12,11 +12,6 @@ import {
   RotateCcw,
   Clock,
   ArrowLeft,
-  Bot,
-  Send,
-  X,
-  Sparkles,
-  Loader2,
   Highlighter,
   LayoutGrid,
   FunctionSquare,
@@ -30,10 +25,8 @@ import { NormalizedQuestion } from "@/hooks/usePineSAT";
 import { useSaveMockTestResult } from "@/hooks/useMockTests";
 import { useSATAttempts, useSaveSATAttempt, useToggleSATMark } from "@/hooks/useSATAttempts";
 import { useAuth } from "@/lib/auth";
-import { stripMarkdown } from "@/lib/stripMarkdown";
 import { useProfile } from "@/hooks/useProfile";
 // AI advisor removed
-import { useSubscription } from "@/hooks/useSubscription";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
@@ -139,8 +132,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const [questionElapsed, setQuestionElapsed] = useState(0);
-  const [showAI, setShowAI] = useState(false);
-  const [aiInput, setAiInput] = useState("");
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const passageLookupRef = useRef<HTMLDivElement>(null);
@@ -148,15 +139,9 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
-  const aiChatEndRef = useRef<HTMLDivElement>(null);
 
   const { user } = useAuth();
   const { profile } = useProfile();
-  const aiMessages: Array<{ role: string; content: string }> = [];
-  const aiLoading = false;
-  const aiSend = (..._args: unknown[]) => {};
-  const aiClear = () => {};
-  const { canPerformAction, getLimits } = useSubscription();
 
   const { mutate: saveResult } = useSaveMockTestResult();
   const { mutate: saveAttempt } = useSaveSATAttempt();
@@ -217,11 +202,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     }, 1000);
     return () => clearInterval(timerRef.current);
   }, [questionStartTime]);
-
-  // Auto-scroll AI chat
-  useEffect(() => {
-    aiChatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [aiMessages]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
@@ -371,44 +351,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         onError: () => toast.error("Natijalarni saqlashda xatolik"),
       }
     );
-  };
-
-  const handleAskAI = async (customPrompt?: string) => {
-    if (!current) return;
-    if (!user) {
-      toast.error("AI Ustozdan foydalanish uchun tizimga kiring");
-      return;
-    }
-
-    if (!canPerformAction('ai_recommendations')) {
-      const limits = getLimits();
-      toast.error(`AI so'rovlar limiti tugadi (${limits.ai_recommendations.used}/${limits.ai_recommendations.max}). Obunangizni yangilang.`);
-      return;
-    }
-
-    const questionContext = `
-QUESTION CONTEXT (use this to explain, don't show raw data to the user):
-Test type: ${isMath ? "SAT Math" : "SAT English"}
-Domain: ${domain}
-Difficulty: ${current.difficulty}
-${current.passage_text ? `Passage: ${current.passage_text.substring(0, 500)}...` : ""}
-Question: ${current.question_text}
-Options: ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join(" | ")}
-Correct answer: ${String.fromCharCode(65 + current.correct_answer)}) ${current.options[current.correct_answer]}
-${selectedOption !== null ? `Student's current selection: ${String.fromCharCode(65 + selectedOption)}) ${current.options[selectedOption]}` : ""}
-${(wrongTried[currentIndex]?.size ?? 0) > 0 ? `Student previously tried (incorrect): ${Array.from(wrongTried[currentIndex]).map(i => String.fromCharCode(65 + i)).join(", ")}` : ""}
-
-IMPORTANT: Explain this question step-by-step in clear, simple English. If the student answered incorrectly, explain why their answer is wrong and why the correct answer is right. FORMATTING: Never use **, ##, ###. Write in plain text only.`;
-
-    const prompt = customPrompt || "Explain this question to me step by step";
-    aiSend(prompt, prompt, questionContext);
-  };
-
-  const handleAISubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!aiInput.trim() || aiLoading) return;
-    handleAskAI(aiInput.trim());
-    setAiInput("");
   };
 
   const getDifficultyChip = (diff?: string) => {
@@ -786,7 +728,7 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
 
       {/* ── Main content area ── */}
       <div className="flex-1 flex overflow-hidden">
-        <div className={cn("flex-1 overflow-y-auto", showAI ? "hidden lg:block" : "")}>
+        <div className="flex-1 overflow-y-auto">
           <div className="max-w-6xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
             {/* Domain breadcrumb */}
             <div className="mb-4 flex items-center gap-2 text-xs font-medium text-foreground/80">
@@ -1006,23 +948,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
                           </p>
                         </div>
                       )}
-
-                      {/* AI Tutor quick action */}
-                      {(isSolved || checkResult === "incorrect") && (
-                        <Button
-                          onClick={() => {
-                            setShowAI(true);
-                            if (aiMessages.length === 0) {
-                              handleAskAI();
-                            }
-                          }}
-                          variant="outline"
-                          className="mt-3 w-full rounded-full h-10 border-border/60 bg-card/60 hover:bg-card text-sm font-medium gap-2"
-                        >
-                          <Sparkles className="h-3.5 w-3.5 text-primary" />
-                          AI Tutor bilan tushuntir
-                        </Button>
-                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -1030,144 +955,6 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             </div>
           </div>
         </div>
-
-        {/* ── AI Ustoz Panel ── */}
-        <AnimatePresence>
-          {showAI && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: "100%", opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              className="lg:max-w-[420px] lg:w-[420px] w-full border-l-0 lg:border-l border-border/60 bg-card/80 backdrop-blur-xl flex flex-col h-[calc(100vh-3.5rem-3.5rem)] max-h-[calc(100vh-3.5rem-3.5rem)]"
-            >
-              {/* AI Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 shrink-0">
-                <div className="flex items-center gap-2.5">
-                  <div className="relative w-9 h-9">
-                    <div className="absolute inset-0 rounded-2xl bg-primary/30 blur-md opacity-60" />
-                    <div className="relative w-full h-full rounded-2xl bg-primary/15 ring-1 ring-primary/30 flex items-center justify-center">
-                      <Bot className="h-4 w-4 text-primary" />
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold tracking-tight">AI Tutor</p>
-                    <p className="text-[10px] text-muted-foreground tabular-nums">
-                      {(() => {
-                        const l = getLimits();
-                        return `${l.ai_recommendations.used}/${l.ai_recommendations.max} so'rov`;
-                      })()}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => aiClear()}
-                    className="rounded-full h-8 w-8 text-muted-foreground"
-                    title="Chatni tozalash"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setShowAI(false)}
-                    className="rounded-full h-8 w-8"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* AI Messages */}
-              <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3">
-                {aiMessages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full py-6 text-center">
-                    <div className="relative w-14 h-14 mb-4">
-                      <div className="absolute inset-0 rounded-3xl bg-primary/30 blur-xl opacity-50" />
-                      <div className="relative w-full h-full rounded-2xl bg-primary/15 ring-1 ring-primary/30 flex items-center justify-center">
-                        <Sparkles className="h-6 w-6 text-primary" />
-                      </div>
-                    </div>
-                    <p className="text-sm font-semibold mb-1 tracking-tight">AI Tutor</p>
-                    <p className="text-xs text-muted-foreground mb-5 max-w-[240px] leading-relaxed">
-                      Savol bering yoki quyidagi tezkor amallardan birini tanlang
-                    </p>
-                    <div className="space-y-2 w-full">
-                      {[
-                        { emoji: "📖", text: "Explain the question", prompt: "Explain this question to me step by step" },
-                        { emoji: "🔍", text: "Analyze answer choices", prompt: "Analyze each answer choice and explain why the correct answer is right" },
-                        { emoji: "💡", text: "Teach me the strategy", prompt: "Teach me the general strategy and approach for solving this type of question" },
-                      ].map((q) => (
-                        <button
-                          key={q.text}
-                          onClick={() => handleAskAI(q.prompt)}
-                          className="w-full text-left text-xs p-3 rounded-2xl border border-border/60 bg-background/60 hover:bg-secondary/60 hover:border-border transition-all flex items-center gap-2.5"
-                        >
-                          <span className="text-base">{q.emoji}</span>
-                          <span className="font-medium">{q.text}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {aiMessages.map((msg, idx) => (
-                      <div
-                        key={idx}
-                        className={cn("text-sm", msg.role === "user" ? "flex justify-end" : "")}
-                      >
-                        {msg.role === "user" ? (
-                          <div className="bg-foreground text-background px-3.5 py-2.5 rounded-2xl rounded-br-md max-w-[85%] text-xs">
-                            {msg.content}
-                          </div>
-                        ) : (
-                          <div className="bg-secondary/70 border border-border/40 px-3.5 py-2.5 rounded-2xl rounded-bl-md text-xs leading-relaxed whitespace-pre-wrap">
-                            {stripMarkdown(msg.content)}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                    {aiLoading && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                        AI Tutor yozmoqda...
-                      </div>
-                    )}
-                    <div ref={aiChatEndRef} />
-                  </div>
-                )}
-              </div>
-
-              {/* AI Input */}
-              <form
-                onSubmit={handleAISubmit}
-                className="border-t border-border/60 p-3 shrink-0"
-              >
-                <div className="flex items-center gap-2 h-11 px-2 pr-1 rounded-full bg-secondary/60 border border-border/60 focus-within:border-primary/50 focus-within:bg-background transition-colors">
-                  <input
-                    type="text"
-                    value={aiInput}
-                    onChange={(e) => setAiInput(e.target.value)}
-                    placeholder="Savol bering..."
-                    className="flex-1 text-sm px-2 bg-transparent focus:outline-none placeholder:text-muted-foreground"
-                    disabled={aiLoading}
-                  />
-                  <Button
-                    type="submit"
-                    size="icon"
-                    disabled={!aiInput.trim() || aiLoading}
-                    className="rounded-full h-9 w-9 bg-primary hover:bg-primary/90 text-primary-foreground"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* ── Footer nav ── */}
