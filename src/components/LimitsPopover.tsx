@@ -20,7 +20,6 @@ type Row = {
 };
 
 const ROWS: Row[] = [
-  { key: "ai_requests", label: "AI so'rovlar", icon: Bot },
   { key: "ai_recommendations", label: "AI tavsiyalar", icon: Telescope },
   { key: "translation", label: "Tarjima", icon: Languages },
   { key: "vocab_word_save", label: "Lug'atga so'z qo'shish", icon: BookPlus },
