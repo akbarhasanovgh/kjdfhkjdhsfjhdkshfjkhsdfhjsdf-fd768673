@@ -1,8 +1,11 @@
 // youtube-transcript — returns YouTube video metadata (title, duration, thumbnail).
 // Captions are handled natively by YouTube's embedded player on the client.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
