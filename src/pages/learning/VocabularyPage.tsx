@@ -110,10 +110,13 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
     if (!word.trim()) return;
     setLoading(true);
     try {
-      const [dictResult, uzbekTranslation] = await Promise.all([
-        lookupWord(word),
-        translateToUzbek(word),
-      ]);
+      const dictResult = await lookupWord(word);
+      let uzbekTranslation = "";
+      try {
+        uzbekTranslation = await translateToUzbek(word);
+      } catch (e: any) {
+        toast.error(e?.message || "Tarjima limiti tugadi");
+      }
       setLooked({
         definition: dictResult?.definition || "",
         part_of_speech: dictResult?.part_of_speech || "",
@@ -428,13 +431,6 @@ function FlashcardReview({
 
   return (
     <div className="space-y-4">
-      {title && (
-        <div className="text-center mb-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/20 text-[11px] font-semibold text-primary">
-            <InfinityIcon className="h-3 w-3" /> {title}
-          </span>
-        </div>
-      )}
       {/* Top bar */}
       <div className="flex items-center justify-between gap-3">
         <Button
