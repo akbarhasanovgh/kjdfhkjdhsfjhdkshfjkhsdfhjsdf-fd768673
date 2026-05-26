@@ -259,6 +259,8 @@ export function useFlashcardImage(
  */
 export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
   if (violatesSafePolicy(ctx)) return;
+  // Same gate as the hook: never prefetch for user-added words.
+  if (!ctx.vocabWordId) return;
   const key = buildCacheKey(ctx);
   if (!key) return;
   if (MEM_CACHE.has(key)) return;
