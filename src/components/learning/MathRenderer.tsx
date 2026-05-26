@@ -230,10 +230,25 @@ function TableRenderer({ data, className }: { data: { headers: string[]; rows: s
 
 // ─── Math Rendering Pipeline ──────────────────────────────────────
 
+const PIPELINE_CACHE_MAX = 1000;
+const pipelineCache = new Map<string, string>();
+
 function renderMathPipeline(input: string): string {
   if (!input) return "";
+  const cached = pipelineCache.get(input);
+  if (cached !== undefined) {
+    pipelineCache.delete(input);
+    pipelineCache.set(input, cached);
+    return cached;
+  }
   const blocks = parseMathBlocks(input);
-  return blocks.map(renderMathBlock).join("");
+  const html = blocks.map(renderMathBlock).join("");
+  pipelineCache.set(input, html);
+  if (pipelineCache.size > PIPELINE_CACHE_MAX) {
+    const firstKey = pipelineCache.keys().next().value;
+    if (firstKey !== undefined) pipelineCache.delete(firstKey);
+  }
+  return html;
 }
 
 // ─── Sanitize ─────────────────────────────────────────────────────
