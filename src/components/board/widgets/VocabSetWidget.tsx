@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Loader2, Volume2, ChevronLeft, ChevronRight, GraduationCap, Globe, ArrowLeft } from 'lucide-react';
 import { useVocabSets, useVocabWords } from '@/hooks/useVocabulary';
 
