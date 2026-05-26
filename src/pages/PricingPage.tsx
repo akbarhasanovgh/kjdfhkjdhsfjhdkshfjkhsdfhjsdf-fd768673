@@ -59,6 +59,7 @@ const PLANS: Plan[] = [
       "20 ta lug'atga so'z qo'shish / oy",
       "1 ta yangi jild / oy",
       "3 ta doska / oy",
+      "2 ta YouTube video doskaga / oy",
     ],
   },
   {
@@ -73,6 +74,7 @@ const PLANS: Plan[] = [
       "5 ta yangi jild / oy",
       "50 ta tarjima / oy",
       "10 ta doska / oy",
+      "10 ta YouTube video doskaga / oy",
       "2 ta AI tavsiyalar / oy",
       "Portfolio builder — to'liq",
     ],
@@ -88,6 +90,7 @@ const PLANS: Plan[] = [
       "10 ta yangi jild / oy",
       "100 ta tarjima / oy",
       "30 ta doska / oy",
+      "30 ta YouTube video doskaga / oy",
       "5 ta AI tavsiyalar / oy",
       "Portfolio builder — to'liq",
       "Ustuvor qo'llab-quvvatlash",
