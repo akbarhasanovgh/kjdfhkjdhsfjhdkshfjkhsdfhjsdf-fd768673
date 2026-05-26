@@ -110,6 +110,19 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
     if (!word.trim()) return;
     setLoading(true);
     try {
+      // Enforce + count tarjima for every search (cache hits included)
+      const uid = (await supabase.auth.getUser()).data.user?.id;
+      if (uid) {
+        const { data: canTranslate } = await supabase.rpc("check_usage_limit", {
+          target_user_id: uid,
+          limit_type: "translation",
+        });
+        if (canTranslate === false) {
+          toast.error("Tarjima limiti tugadi. Obunangizni yangilang yoki keyingi oyda urinib ko'ring.");
+          return;
+        }
+      }
+
       const dictResult = await lookupWord(word);
       let uzbekTranslation = "";
       try {
@@ -117,6 +130,14 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
       } catch (e: any) {
         toast.error(e?.message || "Tarjima limiti tugadi");
       }
+
+      if (uid && uzbekTranslation) {
+        void supabase.rpc("increment_usage", {
+          target_user_id: uid,
+          limit_type: "translation",
+        });
+      }
+
       setLooked({
         definition: dictResult?.definition || "",
         part_of_speech: dictResult?.part_of_speech || "",
