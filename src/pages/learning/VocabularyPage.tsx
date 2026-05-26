@@ -110,10 +110,13 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
     if (!word.trim()) return;
     setLoading(true);
     try {
-      const [dictResult, uzbekTranslation] = await Promise.all([
-        lookupWord(word),
-        translateToUzbek(word),
-      ]);
+      const dictResult = await lookupWord(word);
+      let uzbekTranslation = "";
+      try {
+        uzbekTranslation = await translateToUzbek(word);
+      } catch (e: any) {
+        toast.error(e?.message || "Tarjima limiti tugadi");
+      }
       setLooked({
         definition: dictResult?.definition || "",
         part_of_speech: dictResult?.part_of_speech || "",
