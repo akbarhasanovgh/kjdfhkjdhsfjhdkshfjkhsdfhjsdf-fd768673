@@ -39,18 +39,38 @@ export function DictionaryWidget({ widgetId: _widgetId }: { widgetId: string }) 
   const [history, setHistory] = useState<string[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
   const lookup = async (word: string) => {
     const w = word.trim().toLowerCase();
     if (!w) return;
+    if (!user) {
+      toast({ title: 'Avval tizimga kiring', variant: 'destructive' });
+      return;
+    }
     setLoading(true);
     setError('');
     setEntries([]);
     try {
+      const { data: canTranslate, error: chErr } = await supabase.rpc('check_usage_limit', {
+        target_user_id: user.id,
+        limit_type: 'translation',
+      });
+      if (chErr) throw chErr;
+      if (!canTranslate) {
+        setError('Tarjima limiti tugadi. Obunangizni yangilang.');
+        return;
+      }
       const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`);
       if (!res.ok) throw new Error(res.status === 404 ? `"${w}" topilmadi` : 'Xatolik yuz berdi');
       const data: DictEntry[] = await res.json();
       setEntries(data);
       setHistory(prev => [w, ...prev.filter(h => h !== w)].slice(0, 12));
+      void supabase.rpc('increment_usage', {
+        target_user_id: user.id,
+        limit_type: 'translation',
+      }).then(() => queryClient.invalidateQueries({ queryKey: ['usage', user.id] }));
     } catch (e: any) {
       setError(e.message || 'Xatolik');
     } finally {
