@@ -1184,30 +1184,9 @@ IMPORTANT: Explain this question step-by-step in clear, simple English. If the s
             Oldingi
           </Button>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant={showAI ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                setShowAI(!showAI);
-                if (!showAI && aiMessages.length === 0 && (isSolved || (wrongTried[currentIndex]?.size ?? 0) > 0)) {
-                  handleAskAI();
-                }
-              }}
-              className={cn(
-                "rounded-full h-9 px-4 text-xs font-medium gap-1.5",
-                showAI
-                  ? "bg-primary hover:bg-primary/90 text-primary-foreground border-transparent"
-                  : "border-border/60 bg-card/60 text-primary"
-              )}
-            >
-              <Bot className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">AI Tutor</span>
-            </Button>
-            <span className="hidden xs:inline text-[11px] font-medium text-muted-foreground tabular-nums">
-              {Object.keys(answers).length}/{totalQuestions}
-            </span>
-          </div>
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+            {Object.keys(answers).length}/{totalQuestions}
+          </span>
 
           {currentIndex === totalQuestions - 1 ? (
             <Button
