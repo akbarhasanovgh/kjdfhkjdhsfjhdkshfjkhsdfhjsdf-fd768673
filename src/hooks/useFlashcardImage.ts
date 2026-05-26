@@ -211,6 +211,13 @@ export function useFlashcardImage(
       setUrl(null);
       return;
     }
+    // Images are ONLY served for admin-curated collections (vocab_words).
+    // User-added words ("Mening so'zlarim", personal folders) never get an
+    // image — no backend call at all.
+    if (!ctx.vocabWordId) {
+      setUrl(null);
+      return;
+    }
     if (MEM_CACHE.has(key)) {
       setUrl(MEM_CACHE.get(key) ?? null);
       return;
