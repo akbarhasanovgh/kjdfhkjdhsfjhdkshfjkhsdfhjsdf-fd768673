@@ -772,8 +772,11 @@ export default function CoursesPage() {
 }
 
 /* ─────────────────────────────────────
-   Generative cover art for Originals (no image)
-   Each course gets a deterministic, unique colorful cover.
+   Quiet cover for Originals (no image).
+   Jony Ive / Dieter Rams sensibility: paper-neutral surface,
+   a single thin-stroke geometric mark, no text, no badges.
+   The category and title live below the cover, so the art
+   stays silent and lets the typography lead.
    ───────────────────────────────────── */
 function hashStr(s: string): number {
   let h = 2166136261 >>> 0;
@@ -784,143 +787,62 @@ function hashStr(s: string): number {
   return h >>> 0;
 }
 
-const COVER_PALETTES: Array<[string, string, string]> = [
-  ["#FF5E5B", "#FFB400", "#FFD166"], // warm
-  ["#5B8CFF", "#A78BFA", "#F472B6"], // cool berry
-  ["#10B981", "#06B6D4", "#3B82F6"], // ocean teal
-  ["#F97316", "#EF4444", "#7C3AED"], // sunset
-  ["#22C55E", "#84CC16", "#EAB308"], // garden
-  ["#0EA5E9", "#22D3EE", "#A7F3D0"], // sky lagoon
-  ["#EC4899", "#F43F5E", "#FB923C"], // hibiscus
-  ["#6366F1", "#8B5CF6", "#EC4899"], // electric
-  ["#14B8A6", "#0EA5E9", "#6366F1"], // deep sea
-  ["#F59E0B", "#D946EF", "#8B5CF6"], // dusk
-];
-
-const COVER_PATTERNS = ["dots", "rings", "stripes", "bursts", "grid", "blob"] as const;
+const COVER_MARKS = ["circle", "ring", "arc", "cross", "square", "triangle"] as const;
 
 function OriginalCoverArt({
   title,
   seed,
-  category,
 }: {
   title: string;
   seed: string;
-  category: string | null;
+  category?: string | null;
 }) {
   const h = hashStr(seed || title);
-  const palette = COVER_PALETTES[h % COVER_PALETTES.length];
-  const pattern = COVER_PATTERNS[(h >> 4) % COVER_PATTERNS.length];
-  const angle = (h >> 8) % 360;
-  const initial = (title || "?").trim().charAt(0).toUpperCase();
-
-  const [c1, c2, c3] = palette;
+  const mark = COVER_MARKS[h % COVER_MARKS.length];
+  // Subtle drift so each cover sits slightly differently — hand-placed feel
+  const dx = ((h >> 3) % 40) - 20;
+  const dy = ((h >> 7) % 24) - 12;
+  const rot = ((h >> 11) % 30) - 15;
 
   return (
-    <div
-      className="relative w-full h-full overflow-hidden"
-      style={{
-        background: `linear-gradient(${angle}deg, ${c1} 0%, ${c2} 55%, ${c3} 100%)`,
-      }}
-    >
-      {/* Pattern layer */}
+    <div className="relative w-full h-full overflow-hidden bg-secondary">
+      {/* Hairline inset frame — the only "decoration" */}
+      <div className="absolute inset-3 sm:inset-4 border border-border/60 rounded-xl pointer-events-none" />
+
+      {/* Single quiet mark, ink-on-paper */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-50 mix-blend-screen"
+        className="absolute inset-0 w-full h-full text-foreground/[0.13]"
         viewBox="0 0 400 225"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
       >
-        {pattern === "dots" && (
-          <g fill="white">
-            {Array.from({ length: 40 }).map((_, i) => {
-              const x = ((h >> i) % 400);
-              const y = ((h >> (i + 3)) % 225);
-              const r = 2 + ((h >> (i + 5)) % 6);
-              return <circle key={i} cx={x} cy={y} r={r} opacity={0.35} />;
-            })}
-          </g>
-        )}
-        {pattern === "rings" && (
-          <g fill="none" stroke="white" strokeWidth="1.5">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <circle
-                key={i}
-                cx={60 + ((h >> i) % 280)}
-                cy={40 + ((h >> (i + 2)) % 150)}
-                r={20 + i * 14}
-                opacity={0.35}
-              />
-            ))}
-          </g>
-        )}
-        {pattern === "stripes" && (
-          <g stroke="white" strokeWidth="6" opacity={0.25}>
-            {Array.from({ length: 14 }).map((_, i) => (
-              <line key={i} x1={-50 + i * 40} y1="0" x2={50 + i * 40} y2="225" />
-            ))}
-          </g>
-        )}
-        {pattern === "bursts" && (
-          <g stroke="white" strokeWidth="2" opacity={0.4}>
-            {Array.from({ length: 24 }).map((_, i) => {
-              const a = (i / 24) * Math.PI * 2;
-              const cx = 200, cy = 110;
-              return (
-                <line
-                  key={i}
-                  x1={cx + Math.cos(a) * 30}
-                  y1={cy + Math.sin(a) * 30}
-                  x2={cx + Math.cos(a) * 140}
-                  y2={cy + Math.sin(a) * 140}
-                />
-              );
-            })}
-          </g>
-        )}
-        {pattern === "grid" && (
-          <g stroke="white" strokeWidth="1" opacity={0.3}>
-            {Array.from({ length: 12 }).map((_, i) => (
-              <line key={`v${i}`} x1={i * 35} y1="0" x2={i * 35} y2="225" />
-            ))}
-            {Array.from({ length: 7 }).map((_, i) => (
-              <line key={`h${i}`} x1="0" y1={i * 35} x2="400" y2={i * 35} />
-            ))}
-          </g>
-        )}
-        {pattern === "blob" && (
-          <g fill="white" opacity={0.3}>
-            <circle cx={80 + (h % 120)} cy={60} r="80" />
-            <circle cx={320 - (h % 100)} cy={170} r="100" />
-          </g>
-        )}
+        <g
+          transform={`translate(${200 + dx} ${112 + dy}) rotate(${rot})`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeLinecap="round"
+        >
+          {mark === "circle" && <circle r="58" />}
+          {mark === "ring" && (
+            <>
+              <circle r="58" />
+              <circle r="38" />
+            </>
+          )}
+          {mark === "arc" && <path d="M -64 0 A 64 64 0 0 1 64 0" />}
+          {mark === "cross" && (
+            <>
+              <line x1="-72" y1="0" x2="72" y2="0" />
+              <line x1="0" y1="-44" x2="0" y2="44" />
+            </>
+          )}
+          {mark === "square" && <rect x="-52" y="-52" width="104" height="104" />}
+          {mark === "triangle" && (
+            <path d="M 0 -56 L 56 40 L -56 40 Z" strokeLinejoin="round" />
+          )}
+        </g>
       </svg>
-
-      {/* Big initial monogram */}
-      <div className="absolute left-5 top-5">
-        <div className="h-12 w-12 rounded-2xl bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-lg">
-          <span
-            className="text-xl font-bold tracking-tight"
-            style={{ color: c1 }}
-          >
-            {initial}
-          </span>
-        </div>
-      </div>
-
-      {/* Title */}
-      <div className="absolute inset-x-5 bottom-5">
-        {category && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-[10px] font-semibold uppercase tracking-wider text-white mb-2">
-            {category}
-          </span>
-        )}
-        <h4 className="text-white text-base sm:text-lg font-semibold tracking-tight leading-snug line-clamp-2 drop-shadow-md">
-          {title}
-        </h4>
-      </div>
-
-      {/* Subtle vignette */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
     </div>
   );
 }
