@@ -1,5 +1,9 @@
 import { useState, useRef } from 'react';
 import { Search, Volume2, BookOpen, ArrowRight, Loader2, RotateCcw, Sparkles } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth';
+import { toast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface Phonetic {
   text?: string;
