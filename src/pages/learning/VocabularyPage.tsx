@@ -1233,7 +1233,6 @@ export default function VocabularyPage() {
                 ? ((word as { audio_url: string | null }).audio_url ?? undefined)
                 : undefined,
             source: "set",
-            skipLimit: true,
 
           });
           userWordId = (saved as { id: string }).id;
