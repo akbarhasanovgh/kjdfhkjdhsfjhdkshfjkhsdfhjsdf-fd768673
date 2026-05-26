@@ -105,6 +105,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
   } | null>(null);
 
   const saveWord = useSaveVocabWord();
+  const queryClient = useQueryClient();
 
   const handleLookup = async () => {
     if (!word.trim()) return;
