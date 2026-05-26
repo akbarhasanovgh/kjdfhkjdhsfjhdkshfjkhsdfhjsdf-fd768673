@@ -17,12 +17,7 @@ serve(async (req) => {
     const { action, articleTitle, articleExtract, question, articles, searchQuery } =
       await req.json();
 
-    // YouTube search doesn't require auth or usage limits
-    if (action === "youtube-search") {
-      return await handleYouTubeSearch(searchQuery || articleTitle, corsHeaders);
-    }
-
-    // All AI actions require authentication
+    // All actions require authentication (including youtube-search, which uses the server YouTube API key)
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(
@@ -46,6 +41,11 @@ serve(async (req) => {
       );
     }
     const user = { id: claimsData.claims.sub as string };
+
+    // YouTube search: authenticated but doesn't consume AI usage limits
+    if (action === "youtube-search") {
+      return await handleYouTubeSearch(searchQuery || articleTitle, corsHeaders);
+    }
 
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
