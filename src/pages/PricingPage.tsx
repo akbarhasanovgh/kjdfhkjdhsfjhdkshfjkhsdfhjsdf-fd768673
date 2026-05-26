@@ -77,6 +77,7 @@ const PLANS: Plan[] = [
       "10 ta doska / oy",
       "10 ta YouTube video doskaga / oy",
       "2 ta AI tavsiyalar / oy",
+      "25 ta daftar yozuvi / oy",
       "Portfolio builder — to'liq",
     ],
   },
