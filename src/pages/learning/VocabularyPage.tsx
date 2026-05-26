@@ -123,6 +123,13 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
           toast.error("Tarjima limiti tugadi. Obunangizni yangilang yoki keyingi oyda urinib ko'ring.");
           return;
         }
+        // Count BEFORE translate so cache hits + failures still increment
+        await supabase.rpc("increment_usage", {
+          target_user_id: uid,
+          limit_type: "translation",
+        });
+        await queryClient.invalidateQueries({ queryKey: ["usage", uid] });
+        await queryClient.refetchQueries({ queryKey: ["usage", uid] });
       }
 
       const dictResult = await lookupWord(word);
@@ -131,14 +138,6 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
         uzbekTranslation = await translateToUzbek(word);
       } catch (e: any) {
         toast.error(e?.message || "Tarjima limiti tugadi");
-      }
-
-      if (uid && uzbekTranslation) {
-        await supabase.rpc("increment_usage", {
-          target_user_id: uid,
-          limit_type: "translation",
-        });
-        queryClient.invalidateQueries({ queryKey: ["usage"] });
       }
 
       setLooked({
