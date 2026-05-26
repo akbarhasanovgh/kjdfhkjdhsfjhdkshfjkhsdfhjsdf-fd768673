@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { SidebarLayout } from "@/components/SidebarLayout";
@@ -105,6 +106,7 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
   } | null>(null);
 
   const saveWord = useSaveVocabWord();
+  const queryClient = useQueryClient();
 
   const handleLookup = async () => {
     if (!word.trim()) return;
@@ -132,10 +134,11 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
       }
 
       if (uid && uzbekTranslation) {
-        void supabase.rpc("increment_usage", {
+        await supabase.rpc("increment_usage", {
           target_user_id: uid,
           limit_type: "translation",
         });
+        queryClient.invalidateQueries({ queryKey: ["usage"] });
       }
 
       setLooked({
@@ -1233,7 +1236,6 @@ export default function VocabularyPage() {
                 ? ((word as { audio_url: string | null }).audio_url ?? undefined)
                 : undefined,
             source: "set",
-            skipLimit: true,
 
           });
           userWordId = (saved as { id: string }).id;
@@ -1331,7 +1333,7 @@ export default function VocabularyPage() {
             ? ((word as { audio_url: string | null }).audio_url ?? undefined)
             : undefined,
         source: "set",
-        skipLimit: true,
+        
 
       });
       toast.success("Mening so'zlarimga saqlandi");
