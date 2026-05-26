@@ -248,7 +248,6 @@ const LONG_DESC: Partial<Record<WidgetType, string>> = {
   wikipedia: 'Wikipedia maqolalari, mundarija va rasm galereyasi bilan.',
   'web-embed': 'Istalgan veb-saytni iframe sifatida embed qiling.',
   course: 'Platforma kurslarini doskaga qo\'shing va o\'rganing.',
-  course: 'Platforma kurslarini doskaga qo\'shing va o\'rganing.',
   'sat-test': 'College Board\'dan haqiqiy SAT savollari. AI ustoz qo\'llab-quvvatlaydi.',
   dictionary: 'So\'z tarjimasi, talaffuz, sinonim va misollar.',
   flashcards: 'Spaced repetition kartochkalar. O\'rganish samaradorligini oshiring.',
