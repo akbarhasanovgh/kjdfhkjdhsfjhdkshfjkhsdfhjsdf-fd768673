@@ -134,10 +134,11 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
       }
 
       if (uid && uzbekTranslation) {
-        void supabase.rpc("increment_usage", {
+        await supabase.rpc("increment_usage", {
           target_user_id: uid,
           limit_type: "translation",
         });
+        queryClient.invalidateQueries({ queryKey: ["usage"] });
       }
 
       setLooked({
