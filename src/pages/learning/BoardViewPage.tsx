@@ -157,20 +157,7 @@ export default function BoardViewPage() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button
-              onClick={toggleClassroomMode}
-              className={`hidden sm:flex items-center gap-1.5 rounded-xl transition-all font-medium ${
-                isLargeScreen ? 'h-11 px-4 text-sm' : 'h-9 px-3 text-xs'
-              } ${
-                classroomMode
-                  ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/30'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-accent/60'
-              }`}
-              title="Sinf rejimi"
-            >
-              <Monitor className={isLargeScreen ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
-              Sinf
-            </button>
+            {/* Sinf rejimi button removed per design */}
             <button
               onClick={() => setFocusMode(true)}
               className={`flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all ${isLargeScreen ? 'h-11 w-11' : 'h-9 w-9'}`}
