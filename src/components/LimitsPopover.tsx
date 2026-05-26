@@ -1,7 +1,16 @@
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSubscription, type SubscriptionLimits } from "@/hooks/useSubscription";
-import { Gauge, BookPlus, FolderPlus, Languages, Telescope } from "lucide-react";
+import {
+  Gauge,
+  BookPlus,
+  FolderPlus,
+  Languages,
+  Telescope,
+  Bot,
+  StickyNote,
+  LayoutDashboard,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Row = {
@@ -11,19 +20,26 @@ type Row = {
 };
 
 const ROWS: Row[] = [
+  { key: "ai_requests", label: "AI so'rovlar", icon: Bot },
   { key: "ai_recommendations", label: "AI tavsiyalar", icon: Telescope },
+  { key: "translation", label: "Tarjima", icon: Languages },
   { key: "vocab_word_save", label: "Lug'atga so'z qo'shish", icon: BookPlus },
   { key: "vocab_folders_created", label: "Jild yaratish", icon: FolderPlus },
-  { key: "translation", label: "Tarjima", icon: Languages },
+  { key: "notes_created", label: "Daftar yozuvlari", icon: StickyNote },
+  { key: "boards_created", label: "Doskalar", icon: LayoutDashboard },
 ];
 
 export function LimitsPopover() {
   const { getLimits, tier } = useSubscription();
   const limits = getLimits();
 
-  // "Headline" number for the chip — show the tightest used/max pair so users
-  // notice when they're running out. Default to vocab_word_save (most-used cap).
-  const headline = limits.vocab_word_save;
+  // Sum every used and max across all limit types for the headline chip
+  let totalUsed = 0;
+  let totalMax = 0;
+  for (const key of Object.keys(limits) as (keyof SubscriptionLimits)[]) {
+    totalUsed += limits[key].used;
+    totalMax += limits[key].max;
+  }
 
   return (
     <Popover>
@@ -41,8 +57,8 @@ export function LimitsPopover() {
             <Gauge className="h-3 w-3 text-accent" strokeWidth={2.4} />
           </span>
           <span className="text-[12px] font-semibold tracking-tight tabular-nums">
-            <span className="text-foreground">{headline.used}</span>
-            <span className="text-muted-foreground/80">/{headline.max}</span>
+            <span className="text-foreground">{totalUsed}</span>
+            <span className="text-muted-foreground/80">/{totalMax}</span>
           </span>
         </button>
       </PopoverTrigger>
