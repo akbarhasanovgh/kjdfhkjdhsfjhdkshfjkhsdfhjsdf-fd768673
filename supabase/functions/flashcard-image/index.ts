@@ -276,9 +276,7 @@ Deno.serve(async (req) => {
       ? body.vocabWordId
       : null;
 
-    // Generation is gated by JWT auth + per-user `ai_requests` usage limit
-    // (see check_usage_limit RPC below). Admin pre-gen tool sets allowGenerate.
-    const GENERATION_ENABLED = true;
+    // Generation is admin-only. The admin pre-gen tool sets allowGenerate=true.
     const allowGenerate = body.allowGenerate === true;
 
     if (!term) {
