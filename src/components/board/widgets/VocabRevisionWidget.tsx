@@ -51,7 +51,7 @@ export function VocabRevisionWidget({ widgetId: _widgetId }: { widgetId: string 
   const onPrev = () => { setShowDef(false); setIdx(i => (i > 0 ? i - 1 : total - 1)); };
   const onNext = () => { setShowDef(false); setIdx(i => (i + 1) % total); };
   const markLearned = async () => {
-    await toggleLearned.mutateAsync({ id: word.id, isLearned: true });
+    await toggleLearned.mutateAsync({ wordId: word.id, isLearned: true });
     setShowDef(false);
     setIdx(i => (total > 1 ? i % (total - 1) : 0));
   };
