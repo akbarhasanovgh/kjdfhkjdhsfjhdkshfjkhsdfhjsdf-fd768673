@@ -211,6 +211,13 @@ export function useFlashcardImage(
       setUrl(null);
       return;
     }
+    // Images are ONLY served for admin-curated collections (vocab_words).
+    // User-added words ("Mening so'zlarim", personal folders) never get an
+    // image — no backend call at all.
+    if (!ctx.vocabWordId) {
+      setUrl(null);
+      return;
+    }
     if (MEM_CACHE.has(key)) {
       setUrl(MEM_CACHE.get(key) ?? null);
       return;
@@ -252,6 +259,8 @@ export function useFlashcardImage(
  */
 export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
   if (violatesSafePolicy(ctx)) return;
+  // Same gate as the hook: never prefetch for user-added words.
+  if (!ctx.vocabWordId) return;
   const key = buildCacheKey(ctx);
   if (!key) return;
   if (MEM_CACHE.has(key)) return;

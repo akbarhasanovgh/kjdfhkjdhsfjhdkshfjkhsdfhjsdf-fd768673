@@ -276,9 +276,7 @@ Deno.serve(async (req) => {
       ? body.vocabWordId
       : null;
 
-    // Generation is gated by JWT auth + per-user `ai_requests` usage limit
-    // (see check_usage_limit RPC below). Admin pre-gen tool sets allowGenerate.
-    const GENERATION_ENABLED = true;
+    // Generation is admin-only. The admin pre-gen tool sets allowGenerate=true.
     const allowGenerate = body.allowGenerate === true;
 
     if (!term) {
@@ -318,6 +316,15 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Images only exist for admin-curated collections (SAT/IELTS must-know,
+    // etc.). User-added words never have an image — refuse early.
+    if (!isAdminCurated) {
+      return new Response(
+        JSON.stringify({ url: null, source: "none", reason: "not_admin_curated" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const fingerprint = definitionFingerprint(definition);
     const wordLc = term.toLowerCase();
 
@@ -331,8 +338,8 @@ Deno.serve(async (req) => {
         .maybeSingle()).data;
 
     // 1) Cache lookup — always try first. Cache is shared across ALL users:
-    //    once any user (admin or not) has paid for an AI image of this
-    //    word/sense, every other user gets the same illustration for free.
+    //    once an admin has pre-generated an image for this word/sense,
+    //    every learner gets the same illustration for free.
     const cached = await readCache();
 
     if (cached && cached.image_url && cached.source === "ai") {
@@ -346,30 +353,25 @@ Deno.serve(async (req) => {
       );
     }
 
-    // No negative caching — if a previous attempt failed (image_url IS NULL),
-    // we always retry. Failures are usually transient (rate limit, timeout,
-    // model returning text-only). The client also dedupes via INFLIGHT map.
-
-    // KILL SWITCH — block all new generation unless admin pre-gen opted in.
-    if (!GENERATION_ENABLED && !allowGenerate) {
+    // Generation is admin-only. Regular learners only ever read the cache —
+    // if it's empty, they see no image until an admin runs the pre-gen tool.
+    if (!allowGenerate) {
       return new Response(
-        JSON.stringify({ url: null, source: "none", reason: "generation_disabled" }),
+        JSON.stringify({ url: null, source: "none", reason: "generation_admin_only" }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
-    // Per-user usage gating (only when actually about to generate; cache hits already returned above).
-    if (!allowGenerate) {
-      const { data: canUse } = await admin.rpc("check_usage_limit", {
-        target_user_id: userId,
-        limit_type: "ai_requests",
-      });
-      if (canUse === false) {
-        return new Response(
-          JSON.stringify({ url: null, source: "none", reason: "limit_exceeded" }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
+    // Verify the caller is actually an admin before spending AI credits.
+    const { data: isAdmin } = await admin.rpc("has_role", {
+      _user_id: userId,
+      _role: "admin",
+    });
+    if (isAdmin !== true) {
+      return new Response(
+        JSON.stringify({ error: "Admin only" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
 
