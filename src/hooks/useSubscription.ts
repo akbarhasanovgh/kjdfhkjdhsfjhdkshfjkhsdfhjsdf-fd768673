@@ -26,7 +26,6 @@ export interface UserUsage {
 
 export interface LimitEntry { used: number; max: number }
 export interface SubscriptionLimits {
-  ai_requests: LimitEntry;
   ai_recommendations: LimitEntry;
   translation: LimitEntry;
   vocab_word_save: LimitEntry;
@@ -39,36 +38,32 @@ export interface SubscriptionLimits {
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
-    ai_requests: 0,
     ai_recommendations: 0,
     translation: 0,
     vocab_word_save: 20,
     vocab_folders_created: 1,
-    notes_created: 0,
+    notes_created: 5,
     boards_created: 3,
   },
   premium: {
-    ai_requests: 50,
     ai_recommendations: 2,
     translation: 50,
     vocab_word_save: 150,
     vocab_folders_created: 5,
-    notes_created: 30,
+    notes_created: 25,
     boards_created: 10,
   },
   elite: {
-    ai_requests: 70,
     ai_recommendations: 5,
     translation: 100,
     vocab_word_save: 300,
     vocab_folders_created: 10,
-    notes_created: 100,
+    notes_created: 50,
     boards_created: 30,
   },
 };
 
 const ADMIN_LIMITS: Record<string, number> = {
-  ai_requests: 200,
   ai_recommendations: 50,
   translation: 500,
   vocab_word_save: 1000,
