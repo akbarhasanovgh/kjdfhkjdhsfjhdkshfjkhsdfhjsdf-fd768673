@@ -16,12 +16,15 @@ const LazyPdfViewer = lazy(() => import('@/components/board/widgets/PdfViewerWid
 const LazyPeriodicTable = lazy(() => import('@/components/board/widgets/PeriodicTableWidget').then(m => ({ default: m.PeriodicTableWidget })));
 const LazyDictionary = lazy(() => import('@/components/board/widgets/DictionaryWidget').then(m => ({ default: m.DictionaryWidget })));
 const LazyFlashcard = lazy(() => import('@/components/board/widgets/FlashcardWidget').then(m => ({ default: m.FlashcardWidget })));
-const LazyWebEmbed = lazy(() => import('@/components/board/widgets/WebEmbedWidget').then(m => ({ default: m.WebEmbedWidget })));
 const LazyMolViewer = lazy(() => import('@/components/board/widgets/MolViewerWidget').then(m => ({ default: m.MolViewerWidget })));
 const LazyMolView = lazy(() => import('@/components/board/widgets/MolViewWidget').then(m => ({ default: m.MolViewWidget })));
 const LazyCourse = lazy(() => import('@/components/board/widgets/CourseWidget').then(m => ({ default: m.CourseWidget })));
 const LazyBook = lazy(() => import('@/components/board/widgets/BookWidget').then(m => ({ default: m.BookWidget })));
 const LazyPhET = lazy(() => import('@/components/board/widgets/PhETWidget').then(m => ({ default: m.PhETWidget })));
+const LazyStories = lazy(() => import('@/components/board/widgets/StoriesWidget').then(m => ({ default: m.StoriesWidget })));
+const LazyVocabSAT = lazy(() => import('@/components/board/widgets/VocabSetWidget').then(m => ({ default: m.VocabSATWidget })));
+const LazyVocabIELTS = lazy(() => import('@/components/board/widgets/VocabSetWidget').then(m => ({ default: m.VocabIELTSWidget })));
+const LazyVocabRevision = lazy(() => import('@/components/board/widgets/VocabRevisionWidget').then(m => ({ default: m.VocabRevisionWidget })));
 
 export const LAZY_WIDGET_COMPONENTS: Partial<Record<WidgetType, ComponentType<{ widgetId: string }>>> = {
   'youtube': LazyYouTube,
@@ -37,11 +40,14 @@ export const LAZY_WIDGET_COMPONENTS: Partial<Record<WidgetType, ComponentType<{ 
   'periodic-table': LazyPeriodicTable,
   'dictionary': LazyDictionary,
   'flashcards': LazyFlashcard,
-  'web-embed': LazyWebEmbed,
   'molviewer': LazyMolViewer,
   'molview': LazyMolView,
   'course': LazyCourse,
   'book': LazyBook,
+  'stories': LazyStories,
+  'vocab-sat': LazyVocabSAT,
+  'vocab-ielts': LazyVocabIELTS,
+  'vocab-revision': LazyVocabRevision,
 };
 
 export function WidgetFallback() {
