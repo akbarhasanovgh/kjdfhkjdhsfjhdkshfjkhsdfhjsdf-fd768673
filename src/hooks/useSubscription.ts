@@ -136,12 +136,11 @@ export function useSubscription() {
     const maxFor = (key: string) =>
       isAdmin ? (ADMIN_LIMITS[key] ?? tierLimits[key] ?? 0) : (tierLimits[key] ?? 0);
 
-    const aiUsed = getUsageForType("ai_requests");
-    const aiMax = maxFor("ai_requests");
+    const aiUsed = getUsageForType("ai_recommendations");
+    const aiMax = maxFor("ai_recommendations");
 
     return {
-      ai_requests: { used: aiUsed, max: aiMax },
-      ai_recommendations: { used: getUsageForType("ai_recommendations"), max: maxFor("ai_recommendations") },
+      ai_recommendations: { used: aiUsed, max: aiMax },
       translation: { used: getUsageForType("translation"), max: maxFor("translation") },
       vocab_word_save: { used: getUsageForType("vocab_word_save"), max: maxFor("vocab_word_save") + (isAdmin ? 0 : referralCount * 10) },
       vocab_folders_created: { used: getUsageForType("vocab_folders_created"), max: maxFor("vocab_folders_created") + (isAdmin ? 0 : referralCount * 1) },
