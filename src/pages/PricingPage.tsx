@@ -60,6 +60,7 @@ const PLANS: Plan[] = [
       "1 ta yangi jild / oy",
       "3 ta doska / oy",
       "2 ta YouTube video doskaga / oy",
+      "5 ta daftar yozuvi / oy",
     ],
   },
   {
