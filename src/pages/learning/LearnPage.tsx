@@ -2,12 +2,26 @@ import { useTranslation } from "react-i18next";
 import { usePT } from "@/hooks/usePlatformTexts";
 import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion } from "framer-motion";
-import { ClipboardCheck, ArrowUpRight, Presentation, Play } from "lucide-react";
+import {
+  ClipboardCheck,
+  ArrowUpRight,
+  Presentation,
+  Play,
+  BookOpen,
+  BookText,
+  Languages,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+type Section = {
+  title: string;
+  description: string;
+  icon: typeof Play;
+  to: string;
+};
 
 export default function LearnPage() {
   const { t } = useTranslation();
@@ -16,117 +30,126 @@ export default function LearnPage() {
 
   useSEO({
     title: "O'rganish – SAT, IELTS tayyorgarlik va kurslar",
-    description: "EduPath orqali SAT, IELTS, TOEFL testlariga tayyorlaning. Mock testlar, video kurslar va insho tahlili.",
-    keywords: "SAT tayyorgarlik, IELTS tayyorgarlik, mock test, online kurslar, test prep, insho yozish",
+    description:
+      "EduPath orqali SAT, IELTS, TOEFL testlariga tayyorlaning. Mock testlar, video kurslar, kitoblar, hikoyalar va lug'at.",
+    keywords:
+      "SAT tayyorgarlik, IELTS tayyorgarlik, mock test, online kurslar, kitoblar, hikoyalar, lug'at",
   });
 
-  const sections = [
+  const sections: Section[] = [
     {
       title: pt("courses", "Kurslar"),
-      description: "YouTube playlistlardan tuzilgan video darslar — SAT, IELTS, AP va boshqalar uchun bosqichma-bosqich.",
+      description:
+        "YouTube playlistlardan tuzilgan video darslar — SAT, IELTS, AP va boshqalar uchun bosqichma-bosqich.",
       icon: Play,
       to: "/learning/courses",
-      tone: { bg: "bg-sky-500/10", ring: "ring-sky-500/20", text: "text-sky-500", glow: "bg-sky-500/30" },
+    },
+    // Testlar — hidden on mobile (already in bottom navbar)
+    ...(!isMobile
+      ? [
+          {
+            title: pt("tests", "Testlar"),
+            description:
+              "Real SAT va IELTS mock testlari. Har bir savolga batafsil tushuntirish va tahlil.",
+            icon: ClipboardCheck,
+            to: "/learning/mock-tests",
+          } as Section,
+        ]
+      : []),
+    // Doska — desktop only
+    ...(!isMobile
+      ? [
+          {
+            title: "Doska",
+            description:
+              "Cheksiz interaktiv doska — chizing, formulalarni yeching, PDF va veb-saytlarni qo'shing.",
+            icon: Presentation,
+            to: "/learning/board",
+          } as Section,
+        ]
+      : []),
+    {
+      title: "Kitoblar",
+      description:
+        "Tanlangan ingliz tilidagi kitoblar — har sahifada lug'at va talaffuz yordami bilan o'qing.",
+      icon: BookOpen,
+      to: "/learning/books",
     },
     {
-      title: pt("tests", "Testlar"),
-      description: "Real SAT va IELTS mock testlari. Har bir savolga batafsil tushuntirish va tahlil.",
-      icon: ClipboardCheck,
-      to: "/learning/mock-tests",
-      tone: { bg: "bg-orange-500/10", ring: "ring-orange-500/20", text: "text-orange-500", glow: "bg-orange-500/30" },
+      title: "Hikoyalar",
+      description:
+        "Qisqa hikoyalar — daraja bo'yicha tanlang va o'qib, so'z boyligini oshiring.",
+      icon: BookText,
+      to: "/learning/stories",
     },
-    // Doska is desktop-only — phones don't get a useful whiteboard experience
-    ...(!isMobile
-      ? [{
-          title: "Doska",
-          description: "Cheksiz interaktiv doska — chizing, formulalarni yeching, PDF va veb-saytlarni qo'shing.",
-          icon: Presentation,
-          to: "/learning/board",
-          tone: { bg: "bg-amber-500/10", ring: "ring-amber-500/20", text: "text-amber-500", glow: "bg-amber-500/30" },
-        }]
-      : []),
+    {
+      title: "Lug'at",
+      description:
+        "Shaxsiy lug'atingiz — yangi so'zlarni saqlang, takrorlang va SRS tizimi orqali yodlang.",
+      icon: Languages,
+      to: "/learning/vocabulary",
+    },
   ];
 
   return (
     <SidebarLayout>
-      <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-        <SeasonalBackdrop />
-
-        {/* Hero — Apple/OnePrep style, no rectangle card */}
-        <div className="relative overflow-hidden">
-          <div className="absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-sky-500/20 blur-3xl opacity-40 pointer-events-none" />
-          <div className="absolute -top-24 right-12 w-[360px] h-[360px] rounded-full bg-orange-500/20 blur-3xl opacity-40 pointer-events-none" />
-          <div className="absolute top-10 left-1/3 w-[280px] h-[280px] rounded-full bg-violet-500/15 blur-3xl opacity-40 pointer-events-none" />
-
-          <div className="container-app relative max-w-6xl py-[clamp(2rem,5vw,4rem)]">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-2xl"
-            >
-              <h1 className="text-display mb-3">
-                {pt("title", t("nav.learning"))}
-              </h1>
-              <p className="text-body-lg text-muted-foreground max-w-xl">
-                {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz bir joyda.")}
-              </p>
-            </motion.div>
-          </div>
+      <div className="relative min-h-[calc(100vh-3.5rem)] bg-background">
+        {/* Hero — V4 mono: no gradient blobs, just type */}
+        <div className="container-app max-w-6xl pt-[clamp(2rem,5vw,4rem)] pb-[clamp(1.5rem,3vw,2.5rem)]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-2xl"
+          >
+            <h1 className="font-semibold tracking-[-0.04em] text-foreground text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] mb-3">
+              {pt("title", t("nav.learning"))}
+            </h1>
+            <p className="text-muted-foreground text-[clamp(0.95rem,1.4vw,1.05rem)] max-w-xl">
+              {pt("subtitle", "Test tayyorgarligi va o'quv vositalaringiz bir joyda.")}
+            </p>
+          </motion.div>
         </div>
 
-        {/* Section grid */}
-        <div className="container-app relative max-w-6xl pb-[clamp(3rem,6vw,4rem)]">
-          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+        {/* Section grid — borderless tiles separated by hairlines */}
+        <div className="container-app max-w-6xl pb-[clamp(3rem,6vw,4rem)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-2xl overflow-hidden border border-border">
             {sections.map((section, i) => {
-              const { Icon } = { Icon: section.icon };
+              const Icon = section.icon;
               return (
                 <motion.div
                   key={section.to}
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 + i * 0.06, duration: 0.35 }}
+                  transition={{ delay: 0.05 + i * 0.05, duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  className="bg-background"
                 >
                   <Link
                     to={section.to}
                     className={cn(
-                      "group relative block text-left rounded-3xl border border-border/60 bg-card/70 backdrop-blur-xl overflow-hidden p-6 h-full",
-                      "transition-all duration-300",
-                      "hover:-translate-y-1 hover:border-border hover:shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.15)]"
+                      "group relative flex flex-col h-full p-6 sm:p-7 min-h-[180px]",
+                      "transition-colors duration-200",
+                      "hover:bg-secondary/60 focus-visible:bg-secondary/60",
+                      "focus:outline-none"
                     )}
                   >
-                    {/* ambient glow */}
-                    <div
-                      className={cn(
-                        "absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-40 transition-opacity group-hover:opacity-70",
-                        section.tone.glow
-                      )}
-                    />
-
-                    <div className="relative flex flex-col h-full">
-                      <div className="flex items-start justify-between mb-5">
-                        <div
-                          className={cn(
-                            "w-12 h-12 rounded-2xl flex items-center justify-center ring-1",
-                            section.tone.bg,
-                            section.tone.ring
-                          )}
-                        >
-                          <Icon className={cn("h-6 w-6", section.tone.text)} strokeWidth={2.2} />
-                        </div>
-                        <ArrowUpRight
-                          className="h-5 w-5 text-muted-foreground/60 transition-all duration-200 group-hover:text-foreground group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                          strokeWidth={2.2}
-                        />
-                      </div>
-
-                      <h3 className="text-2xl font-semibold tracking-tight mb-1.5">
-                        {section.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {section.description}
-                      </p>
+                    <div className="flex items-start justify-between mb-6">
+                      <Icon
+                        className="h-6 w-6 text-foreground"
+                        strokeWidth={1.75}
+                      />
+                      <ArrowUpRight
+                        className="h-4 w-4 text-muted-foreground transition-all duration-200 group-hover:text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        strokeWidth={2}
+                      />
                     </div>
+
+                    <h3 className="text-xl sm:text-[1.35rem] font-semibold tracking-[-0.02em] text-foreground mb-1.5">
+                      {section.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {section.description}
+                    </p>
                   </Link>
                 </motion.div>
               );
