@@ -305,12 +305,13 @@ export default function OriginalViewPage() {
     : -1;
   const isLastVideo =
     activeFlatIdx >= 0 && activeFlatIdx === flatVideos.length - 1;
+  const allDone =
+    flatVideos.length > 0 && flatVideos.every((v) => completed.has(v.id));
 
   const goNext = () => {
     if (!activeVideoId) return;
     if (isLastVideo) {
-      if (!completed.has(activeVideoId)) toggleComplete(activeVideoId);
-      setCertOpen(true);
+      if (allDone) setCertOpen(true);
       return;
     }
     if (activeFlatIdx >= 0 && activeFlatIdx < flatVideos.length - 1) {
@@ -320,6 +321,7 @@ export default function OriginalViewPage() {
       if (u) setOpenUnits((prev) => new Set([...prev, u.id]));
     }
   };
+
 
 
 
@@ -414,18 +416,11 @@ export default function OriginalViewPage() {
             >
               <div className="px-5 py-4 border-b border-border/40">
                 <h3 className="text-sm font-semibold tracking-tight">Dastur tarkibi</h3>
-                <div className="mt-2.5 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-primary"
-                    initial={false}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
                   {units?.length ?? 0} ta unit · {totalVideos} ta dars
                 </p>
               </div>
+
 
               <div className="flex-1 overflow-y-auto py-2">
                 {units?.map((u, ui) => {
@@ -602,11 +597,17 @@ export default function OriginalViewPage() {
                     {isLastVideo ? (
                       <button
                         onClick={() => {
-                          if (!completed.has(activeVideo.id))
-                            toggleComplete(activeVideo.id);
+                          if (!allDone) return;
                           setCertOpen(true);
                         }}
-                        className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:scale-[1.02] transition-transform"
+                        disabled={!allDone}
+                        title={!allDone ? "Avval barcha darslarni tugating" : "Tugatish"}
+                        className={cn(
+                          "inline-flex h-9 px-4 items-center gap-1.5 rounded-full text-xs font-medium transition-transform",
+                          allDone
+                            ? "bg-primary text-primary-foreground hover:scale-[1.02]"
+                            : "bg-secondary text-muted-foreground cursor-not-allowed opacity-60"
+                        )}
                       >
                         Tugatish
                         <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -620,6 +621,7 @@ export default function OriginalViewPage() {
                         <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
                       </button>
                     )}
+
                   </div>
                 </div>
               </div>
