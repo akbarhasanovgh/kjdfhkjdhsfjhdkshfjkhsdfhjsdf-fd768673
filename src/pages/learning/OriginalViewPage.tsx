@@ -22,6 +22,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { LogoLoader } from "@/components/LoadingSpinner";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 import { useAuth } from "@/lib/auth";
+import { useSubscription } from "@/hooks/useSubscription";
 
 interface Original {
   id: string;
