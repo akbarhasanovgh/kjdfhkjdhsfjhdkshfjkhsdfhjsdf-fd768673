@@ -137,7 +137,8 @@ export default function AuthPage() {
         }
 
         toast.success(t("auth.accountCreated"));
-        navigate("/hello");
+        try { sessionStorage.setItem("edupath_just_signed_up", "1"); } catch { /* noop */ }
+        navigate("/hello", { replace: true });
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
