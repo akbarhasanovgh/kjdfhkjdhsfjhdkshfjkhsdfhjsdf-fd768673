@@ -21,7 +21,7 @@ function useIsLargeScreen() {
   return isLarge;
 }
 
-export default function BoardViewPage() {
+function BoardViewPageInner() {
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
   const setActiveBoard = useBoardStore(s => s.setActiveBoard);

@@ -13,7 +13,7 @@ import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
 import { motion } from 'framer-motion';
 
-export default function BoardDashboard() {
+function BoardDashboardInner() {
   const boards = useBoardStore(s => s.boards);
   const createBoard = useBoardStore(s => s.createBoard);
   const deleteBoard = useBoardStore(s => s.deleteBoard);
