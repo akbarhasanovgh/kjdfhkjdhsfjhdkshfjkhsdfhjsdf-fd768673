@@ -715,27 +715,9 @@ export default function CoursesPage() {
                       onClick={() => setSelectedCourse(course)}
                       className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                     >
-                      {/* Thumbnail */}
-                      <div className="relative aspect-video overflow-hidden bg-secondary/40">
-                        {course.thumbnail_url ? (
-                          <img
-                            src={course.thumbnail_url}
-                            alt={course.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <BookOpen className="h-10 w-10 text-muted-foreground/40" strokeWidth={1.5} />
-                          </div>
-                        )}
-                        {/* Hover play overlay */}
-                        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/15 transition-colors duration-300 flex items-center justify-center">
-                          <div className="w-12 h-12 rounded-full bg-background/90 backdrop-blur-xl flex items-center justify-center scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 shadow-[0_8px_24px_-4px_hsl(var(--foreground)/0.3)]">
-                            <Play className="h-5 w-5 text-foreground fill-current ml-0.5" />
-                          </div>
-                        </div>
-                      </div>
+                      {/* Colorful cover with centered title */}
+                      <CourseCover title={course.title} category={course.category} />
+
 
                       {/* Body */}
                       <div className="p-4 sm:p-5">
