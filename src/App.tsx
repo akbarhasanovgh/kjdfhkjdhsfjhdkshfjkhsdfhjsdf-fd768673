@@ -257,6 +257,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
       <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/hello" element={<ProtectedRoute><SuspenseWrapper><HelloWelcome /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><SuspenseWrapper><SettingsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Portfolio */}
