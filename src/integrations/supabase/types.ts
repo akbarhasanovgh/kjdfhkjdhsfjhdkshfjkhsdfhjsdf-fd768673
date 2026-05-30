@@ -1249,6 +1249,30 @@ export type Database = {
         }
         Relationships: []
       }
+      http_response_cache: {
+        Row: {
+          cache_key: string
+          created_at: string
+          expires_at: string
+          namespace: string
+          payload: Json
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          expires_at: string
+          namespace: string
+          payload: Json
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          expires_at?: string
+          namespace?: string
+          payload?: Json
+        }
+        Relationships: []
+      }
       ielts_listening_questions: {
         Row: {
           correct_answer: string
@@ -4252,6 +4276,7 @@ export type Database = {
         Args: { limit_type: string; target_user_id: string }
         Returns: boolean
       }
+      cleanup_audit_data: { Args: never; Returns: Json }
       cleanup_old_board_documents: { Args: never; Returns: number }
       cleanup_stale_chess_games: { Args: never; Returns: number }
       cleanup_stale_sat_battles: { Args: never; Returns: number }
@@ -4298,6 +4323,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      http_cache_get: { Args: { p_key: string }; Returns: Json }
       import_ai_stories: { Args: { stories: Json }; Returns: Json }
       increment_meme_view: {
         Args: { target_meme_id: string }

@@ -1,13 +1,21 @@
 // youtube-transcript — returns YouTube video metadata (title, duration, thumbnail).
 // Captions are handled natively by YouTube's embedded player on the client.
+// Server-cached per videoId so the YouTube Data API quota is barely touched.
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { cacheGet, cacheSet, cdnCacheControl, weakEtag } from "../_shared/httpCache.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, if-none-match",
+  "Access-Control-Expose-Headers": "etag",
 };
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL") ?? "",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  { auth: { persistSession: false } },
+);
 
 function extractVideoId(input: string): string | null {
   if (!input) return null;
@@ -49,7 +57,6 @@ async function fetchVideoMeta(videoId: string): Promise<{ title?: string; durati
       }
     }
   } catch {/* ignore */}
-  // oEmbed fallback (no duration)
   try {
     const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
     if (r.ok) {
@@ -63,7 +70,6 @@ async function fetchVideoMeta(videoId: string): Promise<{ title?: string; durati
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    // Require authentication to protect the server-side YouTube API key from quota abuse
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -88,9 +94,31 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const meta = await fetchVideoMeta(videoId);
-    return new Response(JSON.stringify({ videoId, ...meta }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+
+    const key = `yt:meta:${videoId}`;
+    let payload = await cacheGet<{ videoId: string; title?: string; duration?: number; thumbnail?: string }>(admin, key);
+    if (!payload) {
+      const meta = await fetchVideoMeta(videoId);
+      payload = { videoId, ...meta };
+      // Video metadata is effectively immutable (title may rarely change). 30 days is safe.
+      await cacheSet(admin, key, payload, 60 * 60 * 24 * 30, "yt-meta");
+    }
+
+    const etag = await weakEtag(payload);
+    const ifNoneMatch = req.headers.get("if-none-match");
+    if (ifNoneMatch === etag) {
+      return new Response(null, {
+        status: 304,
+        headers: { ...corsHeaders, ETag: etag, "Cache-Control": cdnCacheControl(60 * 60 * 24 * 7) },
+      });
+    }
+    return new Response(JSON.stringify(payload), {
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        "Cache-Control": cdnCacheControl(60 * 60 * 24 * 7, 60 * 60 * 24 * 30),
+        ETag: etag,
+      },
     });
   } catch (e) {
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
