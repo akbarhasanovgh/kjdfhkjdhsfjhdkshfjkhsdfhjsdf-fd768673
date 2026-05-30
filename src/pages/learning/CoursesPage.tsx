@@ -715,27 +715,9 @@ export default function CoursesPage() {
                       onClick={() => setSelectedCourse(course)}
                       className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                     >
-                      {/* Thumbnail */}
-                      <div className="relative aspect-video overflow-hidden bg-secondary/40">
-                        {course.thumbnail_url ? (
-                          <img
-                            src={course.thumbnail_url}
-                            alt={course.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <BookOpen className="h-10 w-10 text-muted-foreground/40" strokeWidth={1.5} />
-                          </div>
-                        )}
-                        {/* Hover play overlay */}
-                        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/15 transition-colors duration-300 flex items-center justify-center">
-                          <div className="w-12 h-12 rounded-full bg-background/90 backdrop-blur-xl flex items-center justify-center scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 shadow-[0_8px_24px_-4px_hsl(var(--foreground)/0.3)]">
-                            <Play className="h-5 w-5 text-foreground fill-current ml-0.5" />
-                          </div>
-                        </div>
-                      </div>
+                      {/* Colorful cover with centered title */}
+                      <CourseCover title={course.title} category={course.category} />
+
 
                       {/* Body */}
                       <div className="p-4 sm:p-5">
@@ -843,6 +825,83 @@ function OriginalCoverArt({
           )}
         </g>
       </svg>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────
+   Colorful course cover with centered title.
+   Deterministic palette per course (orange/red/green/purple),
+   balanced — not childish, not corporate.
+   ───────────────────────────────────── */
+const COURSE_PALETTES = [
+  // orange
+  { from: "#FF8A3D", to: "#F25C2C", ink: "#2A1206" },
+  // red
+  { from: "#FF6B6B", to: "#D63848", ink: "#2A0A0F" },
+  // green
+  { from: "#5BC98E", to: "#1F9D62", ink: "#06251A" },
+  // purple
+  { from: "#A78BFA", to: "#6D45E0", ink: "#160C2E" },
+] as const;
+
+function CourseCover({ title, category }: { title: string; category?: string | null }) {
+  const seed = hashStr(`${title}|${category ?? ""}`);
+  const p = COURSE_PALETTES[seed % COURSE_PALETTES.length];
+  const len = title.length;
+  // Responsive type sizing inside the cover
+  const sizeClass =
+    len <= 18
+      ? "text-[clamp(1.25rem,3.6vw,2.25rem)]"
+      : len <= 36
+      ? "text-[clamp(1rem,2.8vw,1.75rem)]"
+      : "text-[clamp(0.9rem,2.2vw,1.35rem)]";
+
+  return (
+    <div
+      className="relative aspect-video overflow-hidden"
+      style={{ background: `linear-gradient(135deg, ${p.from} 0%, ${p.to} 100%)` }}
+    >
+      {/* soft geometric texture */}
+      <svg
+        viewBox="0 0 400 225"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full opacity-[0.18] mix-blend-overlay"
+        aria-hidden
+      >
+        <circle cx={(seed % 300) + 50} cy={((seed >> 3) % 120) + 40} r="120" fill="white" />
+        <circle cx={((seed >> 5) % 380) + 10} cy={((seed >> 7) % 200) + 20} r="60" fill="white" />
+      </svg>
+
+      {/* category chip */}
+      {category && (
+        <span
+          className="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full backdrop-blur-md"
+          style={{ background: "rgba(255,255,255,0.22)", color: "white" }}
+        >
+          {category}
+        </span>
+      )}
+
+      {/* centered title */}
+      <div className="absolute inset-0 flex items-center justify-center px-5 sm:px-7 text-center">
+        <h3
+          className={cn(
+            sizeClass,
+            "font-semibold tracking-[-0.025em] leading-[1.1] line-clamp-3 drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)]"
+          )}
+          style={{ color: "white" }}
+        >
+          {title}
+        </h3>
+      </div>
+
+      {/* hover play overlay */}
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-300 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-white/95 backdrop-blur-xl flex items-center justify-center scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 shadow-[0_8px_24px_-4px_rgba(0,0,0,0.35)]">
+          <Play className="h-5 w-5 fill-current ml-0.5" style={{ color: p.ink }} />
+        </div>
+      </div>
     </div>
   );
 }
