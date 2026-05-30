@@ -1,13 +1,23 @@
-// scroll-facts — fetches "Why did X happen?" historical & curiosity facts.
-// Sources (all free, no key): Wikipedia OnThisDay REST API + uselessfacts API.
-// Returns normalized fact items the Scroll feed can mix with reels/wiki.
+// scroll-facts — "Bugun tarixda" + curiosity facts for the Scroll feed.
+// Sources: Wikipedia OnThisDay + uselessfacts. Server-cached daily (OnThisDay
+// rotates per UTC day; curiosity facts are sampled fresh per request but the
+// OnThisDay block is the bulk of the payload).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { cacheGet, cacheSet, cdnCacheControl, weakEtag } from "../_shared/httpCache.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, if-none-match",
+  "Access-Control-Expose-Headers": "etag",
 };
+
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL") ?? "",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  { auth: { persistSession: false } },
+);
 
 interface FactItem {
   id: string;
@@ -78,10 +88,34 @@ async function fetchCuriosityFacts(n: number): Promise<FactItem[]> {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const [otd, curio] = await Promise.all([fetchOnThisDay(), fetchCuriosityFacts(5)]);
-    const items = [...otd, ...curio];
-    return new Response(JSON.stringify({ items }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const ifNoneMatch = req.headers.get("if-none-match");
+    // Cache by UTC day. OnThisDay rotates daily; serve identical payload to
+    // all users in the same UTC day so we hit Wikipedia at most once/day.
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `scroll-facts:${day}`;
+
+    let payload = await cacheGet<{ items: FactItem[] }>(admin, key);
+    if (!payload) {
+      const [otd, curio] = await Promise.all([fetchOnThisDay(), fetchCuriosityFacts(5)]);
+      payload = { items: [...otd, ...curio] };
+      // Keep until tomorrow + small safety margin
+      await cacheSet(admin, key, payload, 60 * 60 * 26, "scroll-facts");
+    }
+
+    const etag = await weakEtag(payload);
+    if (ifNoneMatch === etag) {
+      return new Response(null, {
+        status: 304,
+        headers: { ...corsHeaders, ETag: etag, "Cache-Control": cdnCacheControl(3600) },
+      });
+    }
+    return new Response(JSON.stringify(payload), {
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        "Cache-Control": cdnCacheControl(3600, 60 * 60 * 24),
+        ETag: etag,
+      },
     });
   } catch (e) {
     return new Response(JSON.stringify({ items: [], error: String(e) }), {
