@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CinemaPlayer } from "@/components/learning/CinemaPlayer";
-import { CourseFocusMode } from "@/components/learning/CourseFocusMode";
+import { CourseProgramView } from "@/components/learning/CourseProgramView";
 import { Focus } from "lucide-react";
 
 interface LearningCourse {
@@ -213,7 +213,7 @@ export default function CoursesPage() {
       );
     }
     return (
-      <CourseFocusMode
+      <CourseProgramView
         course={selectedCourse}
         videos={videos}
         initialVideoId={activeVideoId}
