@@ -161,6 +161,35 @@ function isBundleAsset(request) {
   return url.pathname.match(/\.(js|css)$/) || url.pathname.includes('/assets/');
 }
 
+// PDFs from Supabase Storage (books bucket) or any same-origin .pdf
+function isPdfRequest(request, url) {
+  if (url.pathname.endsWith('.pdf')) return true;
+  // Supabase storage public objects path
+  if (url.pathname.includes('/storage/v1/object/') && url.pathname.includes('/books/')) return true;
+  return false;
+}
+
+// Cache-first for PDFs. Skips Range requests (browser/pdf.js may send them) — those go to network.
+async function pdfCacheFirst(request) {
+  // pdf.js typically requests full body, but if a Range header is present we can't satisfy from a full-body cache reliably.
+  if (request.headers.get('range')) {
+    try { return await fetch(request); } catch { return offlineFallback(); }
+  }
+  const cache = await caches.open(PDF_CACHE);
+  const cached = await cache.match(request, { ignoreVary: true });
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.status === 200) {
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    const fallback = await cache.match(request, { ignoreVary: true });
+    return fallback || offlineFallback();
+  }
+}
+
 // Offline fallback page with EduPath branding
 function offlineFallback() {
   const html = `<!DOCTYPE html>
