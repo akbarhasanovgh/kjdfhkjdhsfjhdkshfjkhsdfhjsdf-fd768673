@@ -214,13 +214,13 @@ export function CourseProgramView({
     ? videos.findIndex((v) => v.id === activeVideoId)
     : -1;
   const isLastVideo = activeIdx >= 0 && activeIdx === videos.length - 1;
+  const allDone = videos.length > 0 && videos.every((v) => completed.has(v.id));
+
 
   const goNext = () => {
     if (!activeVideoId) return;
     if (isLastVideo) {
-      // Auto-complete last video then show certificate.
-      if (!completed.has(activeVideoId)) toggleComplete(activeVideoId);
-      setCertOpen(true);
+      if (allDone) setCertOpen(true);
       return;
     }
     if (activeIdx >= 0 && activeIdx < videos.length - 1) {
@@ -228,10 +228,20 @@ export function CourseProgramView({
     }
   };
 
+
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Top bar */}
       <div className="relative h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between border-b border-border/40 bg-background/85 backdrop-blur-xl shrink-0">
+        {/* Jobs-style hairline progress */}
+        <motion.div
+          aria-hidden
+          className="absolute left-0 bottom-0 h-[2px] bg-primary"
+          initial={false}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        />
+
 
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -424,11 +434,17 @@ export function CourseProgramView({
                     {isLastVideo ? (
                       <button
                         onClick={() => {
-                          if (!completed.has(activeVideo.id))
-                            toggleComplete(activeVideo.id);
+                          if (!allDone) return;
                           setCertOpen(true);
                         }}
-                        className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:scale-[1.02] transition-transform"
+                        disabled={!allDone}
+                        title={!allDone ? "Avval barcha darslarni tugating" : "Tugatish"}
+                        className={cn(
+                          "inline-flex h-9 px-4 items-center gap-1.5 rounded-full text-xs font-medium transition-transform",
+                          allDone
+                            ? "bg-primary text-primary-foreground hover:scale-[1.02]"
+                            : "bg-secondary text-muted-foreground cursor-not-allowed opacity-60"
+                        )}
                       >
                         Tugatish
                         <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -442,6 +458,7 @@ export function CourseProgramView({
                         <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
                       </button>
                     )}
+
                   </div>
                 </div>
               </div>
