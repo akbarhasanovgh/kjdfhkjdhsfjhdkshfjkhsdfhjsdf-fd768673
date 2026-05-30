@@ -869,9 +869,10 @@ function CourseCover({ title, category }: { title: string; category?: string | n
 
   return (
     <div
-      className="relative aspect-video overflow-hidden"
+      className="relative block w-full aspect-video overflow-hidden"
       style={{ background: `linear-gradient(135deg, ${p.from} 0%, ${p.to} 100%)` }}
     >
+
       {/* soft geometric texture */}
       <svg
         viewBox="0 0 400 225"
