@@ -1,25 +1,130 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import confetti from "canvas-confetti";
 
 /**
- * Apple-style "Hello" splash shown ONCE to newly registered users.
- * After a brief, calm intro it forwards to /onboarding.
+ * Apple-style "Hello" splash shown once to newly registered users.
+ * - Inter typography (project default)
+ * - Course-completion confetti (academic palette)
+ * - Netflix-style "ta-dum" intro via WebAudio
+ * - Fully responsive via clamp()
  */
+
+// Synthesize Netflix-ish "ta-dum": short percussive low pulse, then a
+// deeper sustained boom. Two sine oscillators with quick attack + decay.
+function playTaDum(ctx: AudioContext) {
+  const master = ctx.createGain();
+  master.gain.value = 0.6;
+  master.connect(ctx.destination);
+
+  const note = (freq: number, start: number, dur: number, peak: number) => {
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator(); // sub-octave for body
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 900;
+
+    osc.type = "sine";
+    sub.type = "sine";
+    osc.frequency.setValueAtTime(freq * 1.5, start);
+    osc.frequency.exponentialRampToValueAtTime(freq, start + 0.06);
+    sub.frequency.setValueAtTime(freq / 2, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    osc.connect(filter);
+    sub.connect(filter);
+    filter.connect(gain);
+    gain.connect(master);
+
+    osc.start(start);
+    sub.start(start);
+    osc.stop(start + dur + 0.05);
+    sub.stop(start + dur + 0.05);
+  };
+
+  const t0 = ctx.currentTime + 0.05;
+  // "ta" — short, brighter
+  note(98, t0, 0.22, 0.7);
+  // "dum" — deeper, sustained
+  note(61.7, t0 + 0.28, 1.4, 0.9);
+}
+
 export default function HelloWelcome() {
   const navigate = useNavigate();
+  const audioRef = useRef<AudioContext | null>(null);
+  const firedRef = useRef(false);
 
   useEffect(() => {
-    const t = setTimeout(() => navigate("/onboarding", { replace: true }), 4200);
+    const t = setTimeout(() => navigate("/onboarding", { replace: true }), 4800);
     return () => clearTimeout(t);
   }, [navigate]);
+
+  useEffect(() => {
+    if (firedRef.current) return;
+    firedRef.current = true;
+
+    // Course-completion academic palette
+    const colors = ["#2D6BFF", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6"];
+    const duration = 2400;
+    const end = Date.now() + duration;
+
+    // Audio — Netflix "ta-dum"
+    try {
+      const AC =
+        (window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+      audioRef.current = new AC();
+      const ctx = audioRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+      playTaDum(ctx);
+    } catch {
+      /* audio is best-effort — autoplay may be blocked until interaction */
+    }
+
+    const tick = () => {
+      const timeLeft = end - Date.now();
+      if (timeLeft <= 0) return;
+      const particleCount = 6;
+      confetti({
+        particleCount,
+        angle: 60,
+        spread: 78,
+        startVelocity: 60,
+        origin: { x: 0, y: 0.72 },
+        colors,
+        scalar: 0.95,
+        ticks: 240,
+      });
+      confetti({
+        particleCount,
+        angle: 120,
+        spread: 78,
+        startVelocity: 60,
+        origin: { x: 1, y: 0.72 },
+        colors,
+        scalar: 0.95,
+        ticks: 240,
+      });
+      requestAnimationFrame(tick);
+    };
+    tick();
+
+    return () => {
+      try { audioRef.current?.close(); } catch { /* noop */ }
+    };
+  }, []);
 
   return (
     <main
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background"
       aria-label="Xush kelibsiz"
     >
-      {/* soft ambient wash */}
+      {/* ambient wash */}
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -32,17 +137,15 @@ export default function HelloWelcome() {
         }}
       />
 
-      <div className="relative flex flex-col items-center px-6 text-center">
-        {/* Cursive "Xush kelibsiz" — drawn-on look */}
+      <div className="relative flex flex-col items-center px-6 text-center max-w-[92vw]">
         <motion.h1
-          initial={{ opacity: 0, y: 8, filter: "blur(8px)" }}
+          initial={{ opacity: 0, y: 10, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-          className="font-[ui-serif,Georgia,serif] italic text-foreground tracking-[-0.04em]"
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          className="font-sans font-semibold text-foreground tracking-[-0.05em]"
           style={{
-            fontSize: "clamp(3.5rem, 12vw, 9rem)",
-            lineHeight: 1,
-            fontWeight: 400,
+            fontSize: "clamp(2.75rem, 11vw, 8rem)",
+            lineHeight: 1.02,
           }}
         >
           Xush kelibsiz
@@ -51,8 +154,8 @@ export default function HelloWelcome() {
         <motion.p
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.8, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 text-sm text-muted-foreground tracking-wide"
+          transition={{ delay: 1.6, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 sm:mt-6 text-xs sm:text-sm text-muted-foreground tracking-wide"
         >
           EduPath’ga xush kelibsiz
         </motion.p>
@@ -60,9 +163,9 @@ export default function HelloWelcome() {
         <motion.button
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 2.6, duration: 0.6 }}
+          transition={{ delay: 2.4, duration: 0.6 }}
           onClick={() => navigate("/onboarding", { replace: true })}
-          className="mt-10 text-xs text-muted-foreground hover:text-foreground transition-colors tracking-widest uppercase"
+          className="mt-8 sm:mt-10 text-[11px] sm:text-xs text-muted-foreground hover:text-foreground transition-colors tracking-[0.2em] uppercase"
         >
           Boshlash
         </motion.button>
