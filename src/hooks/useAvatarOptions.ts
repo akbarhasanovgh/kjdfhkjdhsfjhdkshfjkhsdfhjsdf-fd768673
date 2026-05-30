@@ -110,7 +110,7 @@ export function useAdminAvatarOptions() {
 
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from("avatars")
-        .upload(fileName, compressed, { cacheControl: "3600", upsert: false });
+        .upload(fileName, compressed, { cacheControl: "31536000, immutable", upsert: false });
 
       if (uploadError) throw uploadError;
 
