@@ -229,6 +229,13 @@ export default function BookReaderPage() {
   // Open this book inside a doska board as a widget
   const openInDoska = useCallback(() => {
     if (!book) return;
+    if (!isPremium) {
+      toast.error("Doska faqat Scholar yoki Ivy obunasi uchun", {
+        description: "Obunani yangilang va kitobni doskada oching.",
+        action: { label: "Obuna", onClick: () => navigate("/pricing") },
+      });
+      return;
+    }
     let boardId = boards[0]?.id;
     if (!boardId) {
       boardId = createBoard("Yangi doska");
@@ -237,7 +244,7 @@ export default function BookReaderPage() {
     addWidget("book", { bookId: book.id });
     toast.success("Doskaga qo'shildi");
     navigate(`/learning/board/${boardId}`);
-  }, [book, boards, createBoard, setActiveBoard, addWidget, navigate]);
+  }, [book, boards, createBoard, setActiveBoard, addWidget, navigate, isPremium]);
 
   if (isLoading) {
     return (
