@@ -189,6 +189,7 @@ export async function uploadBookFile(file: File, kind: "pdf" | "cover"): Promise
   const { error } = await supabase.storage.from("books").upload(path, file, {
     contentType: file.type,
     upsert: false,
+    cacheControl: "31536000, immutable",
   });
   if (error) throw error;
   const { data } = supabase.storage.from("books").getPublicUrl(path);
