@@ -90,28 +90,36 @@ export default function HelloWelcome() {
     const tick = () => {
       const timeLeft = end - Date.now();
       if (timeLeft <= 0) return;
-      const particleCount = 6;
+      const particleCount = isMobile ? 2 : 6;
+      const spread = isMobile ? 55 : 78;
+      const startVelocity = isMobile ? 42 : 60;
+      const scalar = isMobile ? 0.75 : 0.95;
       confetti({
         particleCount,
         angle: 60,
-        spread: 78,
-        startVelocity: 60,
+        spread,
+        startVelocity,
         origin: { x: 0, y: 0.72 },
         colors,
-        scalar: 0.95,
-        ticks: 240,
+        scalar,
+        ticks: 200,
       });
       confetti({
         particleCount,
         angle: 120,
-        spread: 78,
-        startVelocity: 60,
+        spread,
+        startVelocity,
         origin: { x: 1, y: 0.72 },
         colors,
-        scalar: 0.95,
-        ticks: 240,
+        scalar,
+        ticks: 200,
       });
-      requestAnimationFrame(tick);
+      // Throttle on mobile to ~30fps via setTimeout instead of rAF
+      if (isMobile) {
+        setTimeout(tick, 120);
+      } else {
+        requestAnimationFrame(tick);
+      }
     };
     tick();
 
