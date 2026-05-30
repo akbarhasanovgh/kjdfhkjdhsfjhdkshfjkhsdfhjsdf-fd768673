@@ -178,16 +178,13 @@ export function CourseProgramView({
   const toggleComplete = (vid: string) => {
     const video = videos.find((v) => v.id === vid);
     if (!video) return;
-    let nowDone = false;
+    // Derive next state from CURRENT state (avoid StrictMode double-invoke
+    // side-effect bug where a flag set inside the updater becomes inverted).
+    const nowDone = !completed.has(vid);
     setCompleted((prev) => {
       const n = new Set(prev);
-      if (n.has(vid)) {
-        n.delete(vid);
-        nowDone = false;
-      } else {
-        n.add(vid);
-        nowDone = true;
-      }
+      if (nowDone) n.add(vid);
+      else n.delete(vid);
       return n;
     });
     if (userId) {
@@ -203,7 +200,9 @@ export function CourseProgramView({
           },
           { onConflict: "user_id,video_id" }
         )
-        .then(() => {});
+        .then(({ error }) => {
+          if (error) console.error("[course] save progress failed", error);
+        });
     }
   };
 
