@@ -443,7 +443,9 @@ export default function Profile() {
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-foreground">{tierLabel} reja</div>
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  Rejani ko'rish va o'zgartirish
+                  {tier === "free" && "SAT mock testlar, Must-Know to'plamlari, 20 ta so'z / oy"}
+                  {tier === "premium" && "Doska funksiyasi va 30 ta doska / oy, 150 ta so'z, 50 ta tarjima"}
+                  {tier === "elite" && "Doska funksiyasi va 70 ta doska / oy, 300 ta so'z, 100 ta tarjima"}
                 </div>
               </div>
               <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
