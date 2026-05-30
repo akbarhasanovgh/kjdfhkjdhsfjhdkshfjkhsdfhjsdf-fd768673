@@ -61,6 +61,8 @@ export default function OriginalViewPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const userId = user?.id;
+  const { isPremium, isAdmin } = useSubscription();
+  const lockBoard = !isPremium && !isAdmin;
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [openUnits, setOpenUnits] = useState<Set<string>>(new Set());
