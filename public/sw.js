@@ -37,7 +37,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys
-          .filter((key) => key !== STATIC_CACHE && key !== DYNAMIC_CACHE && key !== API_CACHE)
+          .filter((key) => key !== STATIC_CACHE && key !== DYNAMIC_CACHE && key !== API_CACHE && key !== PDF_CACHE)
           .map((key) => caches.delete(key))
       );
     })
@@ -55,6 +55,13 @@ self.addEventListener('fetch', (event) => {
 
   // Skip chrome-extension and other non-http requests
   if (!url.protocol.startsWith('http')) return;
+
+  // PDFs (books) — cache-first, forever. Once a book is opened it works offline.
+  // Also covers Range requests gracefully by passing through to the network when the cached response can't satisfy them.
+  if (isPdfRequest(request, url)) {
+    event.respondWith(pdfCacheFirst(request));
+    return;
+  }
 
   // API requests - network first with cache fallback
   if (url.pathname.includes('/rest/') || url.pathname.includes('/functions/')) {
