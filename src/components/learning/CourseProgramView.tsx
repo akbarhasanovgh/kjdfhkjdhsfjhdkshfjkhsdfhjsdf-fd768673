@@ -178,16 +178,13 @@ export function CourseProgramView({
   const toggleComplete = (vid: string) => {
     const video = videos.find((v) => v.id === vid);
     if (!video) return;
-    let nowDone = false;
+    // Derive next state from CURRENT state (avoid StrictMode double-invoke
+    // side-effect bug where a flag set inside the updater becomes inverted).
+    const nowDone = !completed.has(vid);
     setCompleted((prev) => {
       const n = new Set(prev);
-      if (n.has(vid)) {
-        n.delete(vid);
-        nowDone = false;
-      } else {
-        n.add(vid);
-        nowDone = true;
-      }
+      if (nowDone) n.add(vid);
+      else n.delete(vid);
       return n;
     });
     if (userId) {
@@ -203,7 +200,9 @@ export function CourseProgramView({
           },
           { onConflict: "user_id,video_id" }
         )
-        .then(() => {});
+        .then(({ error }) => {
+          if (error) console.error("[course] save progress failed", error);
+        });
     }
   };
 
@@ -219,14 +218,7 @@ export function CourseProgramView({
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Top bar */}
       <div className="relative h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between border-b border-border/40 bg-background/85 backdrop-blur-xl shrink-0">
-        {/* Jobs-style hairline progress */}
-        <motion.div
-          aria-hidden
-          className="absolute left-0 bottom-0 h-[2px] bg-primary"
-          initial={false}
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        />
+
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setTopicsOpen((s) => !s)}
@@ -293,16 +285,8 @@ export function CourseProgramView({
                 <h3 className="text-sm font-semibold tracking-tight">
                   Dastur tarkibi
                 </h3>
-                <div className="mt-2.5 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-primary"
-                    initial={false}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {totalVideos} ta dars
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  {totalVideos} ta dars · {completed.size} tugatildi
                 </p>
               </div>
 

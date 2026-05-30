@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { CinemaPlayer } from "@/components/learning/CinemaPlayer";
 import { CourseProgramView } from "@/components/learning/CourseProgramView";
 import { Focus } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
 interface LearningCourse {
   id: string;
@@ -145,6 +146,49 @@ export default function CoursesPage() {
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Array<{ id: string; title: string; slug: string; description: string | null; cover_image_url: string | null; category: string | null }>;
+    },
+  });
+
+  const { user } = useAuth();
+
+  // Per-course progress: total videos & completed videos for current user.
+  const { data: courseProgress } = useQuery({
+    queryKey: ["learning_course_progress", user?.id],
+    staleTime: 60 * 1000,
+    enabled: !!courses?.length,
+    queryFn: async () => {
+      const courseIds = courses!.map((c) => c.id);
+      const { data: vids } = await supabase
+        .from("learning_videos")
+        .select("id, course_id")
+        .in("course_id", courseIds);
+      const totals = new Map<string, number>();
+      const idToCourse = new Map<string, string>();
+      (vids ?? []).forEach((v: any) => {
+        totals.set(v.course_id, (totals.get(v.course_id) ?? 0) + 1);
+        idToCourse.set(v.id, v.course_id);
+      });
+
+      const done = new Map<string, number>();
+      if (user?.id && vids?.length) {
+        const { data: prog } = await supabase
+          .from("learning_progress")
+          .select("video_id, is_completed")
+          .eq("user_id", user.id)
+          .eq("is_completed", true)
+          .in("video_id", vids.map((v: any) => v.id));
+        (prog ?? []).forEach((p: any) => {
+          const cid = idToCourse.get(p.video_id);
+          if (cid) done.set(cid, (done.get(cid) ?? 0) + 1);
+        });
+      }
+      const out = new Map<string, { done: number; total: number; pct: number }>();
+      courseIds.forEach((cid) => {
+        const t = totals.get(cid) ?? 0;
+        const d = done.get(cid) ?? 0;
+        out.set(cid, { done: d, total: t, pct: t ? Math.round((d / t) * 100) : 0 });
+      });
+      return out;
     },
   });
 
@@ -458,6 +502,18 @@ export default function CoursesPage() {
                       <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.4} />
                       <span className="text-[10px] font-semibold tracking-tight text-foreground">Tavsiya</span>
                     </div>
+                    {(() => {
+                      const p = courseProgress?.get(featuredCourse.id);
+                      if (!p || p.total === 0 || p.pct === 0) return null;
+                      return (
+                        <div
+                          aria-hidden
+                          className="absolute left-0 bottom-0 h-[2px] bg-primary"
+                          style={{ width: `${p.pct}%` }}
+                          title={`${p.done}/${p.total} dars tugatildi`}
+                        />
+                      );
+                    })()}
                   </div>
                   <div className="p-6 sm:p-8 flex flex-col justify-center">
                     <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight text-foreground leading-tight">
@@ -562,6 +618,19 @@ export default function CoursesPage() {
                             <Play className="h-5 w-5 text-foreground fill-current ml-0.5" />
                           </div>
                         </div>
+                        {/* Jobs-style hairline progress */}
+                        {(() => {
+                          const p = courseProgress?.get(course.id);
+                          if (!p || p.total === 0 || p.pct === 0) return null;
+                          return (
+                            <div
+                              aria-hidden
+                              className="absolute left-0 bottom-0 h-[2px] bg-primary"
+                              style={{ width: `${p.pct}%` }}
+                              title={`${p.done}/${p.total} dars tugatildi`}
+                            />
+                          );
+                        })()}
                       </div>
 
 
