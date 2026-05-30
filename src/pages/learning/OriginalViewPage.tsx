@@ -322,7 +322,15 @@ export default function OriginalViewPage() {
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Top bar */}
-      <div className="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between border-b border-border/40 bg-background/85 backdrop-blur-xl shrink-0">
+      <div className="relative h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between border-b border-border/40 bg-background/85 backdrop-blur-xl shrink-0">
+        {/* Jobs-style hairline progress */}
+        <motion.div
+          aria-hidden
+          className="absolute left-0 bottom-0 h-[2px] bg-primary"
+          initial={false}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        />
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setTopicsOpen((s) => !s)}
