@@ -12,6 +12,7 @@ import { useBoardStore } from "@/stores/boardStore";
 import { useSEO } from "@/hooks/useSEO";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -35,6 +36,7 @@ export default function BookReaderPage() {
   const boards = useBoardStore((s) => s.boards);
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard);
   const createBoard = useBoardStore((s) => s.createBoard);
+  const { isPremium } = useSubscription();
 
   useSEO({
     title: book?.title ? `${book.title} — Kitoblar` : "Kitob",
@@ -227,6 +229,13 @@ export default function BookReaderPage() {
   // Open this book inside a doska board as a widget
   const openInDoska = useCallback(() => {
     if (!book) return;
+    if (!isPremium) {
+      toast.error("Doska faqat Scholar yoki Ivy obunasi uchun", {
+        description: "Obunani yangilang va kitobni doskada oching.",
+        action: { label: "Obuna", onClick: () => navigate("/pricing") },
+      });
+      return;
+    }
     let boardId = boards[0]?.id;
     if (!boardId) {
       boardId = createBoard("Yangi doska");
@@ -235,7 +244,7 @@ export default function BookReaderPage() {
     addWidget("book", { bookId: book.id });
     toast.success("Doskaga qo'shildi");
     navigate(`/learning/board/${boardId}`);
-  }, [book, boards, createBoard, setActiveBoard, addWidget, navigate]);
+  }, [book, boards, createBoard, setActiveBoard, addWidget, navigate, isPremium]);
 
   if (isLoading) {
     return (
@@ -292,16 +301,18 @@ export default function BookReaderPage() {
                 {drawOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
                 <span className="hidden sm:inline text-xs">Daftarcha</span>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={openInDoska}
-                className="rounded-full h-8 px-3 gap-1.5"
-                title="Doskada ochish"
-              >
-                <Presentation className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline text-xs">Doskada ochish</span>
-              </Button>
+              {isPremium && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={openInDoska}
+                  className="rounded-full h-8 px-3 gap-1.5"
+                  title="Doskada ochish"
+                >
+                  <Presentation className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline text-xs">Doskada ochish</span>
+                </Button>
+              )}
             </div>
           </div>
 
