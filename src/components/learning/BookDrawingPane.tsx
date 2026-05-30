@@ -57,12 +57,22 @@ interface Props {
   onClose?: () => void;
   /** Document title used in the exported PDF header (e.g. the book title). */
   documentTitle?: string;
+  /** When true, Doska (whiteboard) mode is gated behind a paid plan. */
+  lockBoard?: boolean;
+  /** Hard cap on notebook characters (text only, HTML tags excluded). Default 6000. */
+  maxChars?: number;
+  /** Called the first time the notebook gets non-empty content for this storageKey.
+   *  Should return true to allow the write, false to block (e.g. quota exhausted). */
+  onFirstUse?: () => Promise<boolean> | boolean;
 }
 
-export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose, documentTitle }: Props) {
+export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose, documentTitle, lockBoard, maxChars = 6000, onFirstUse }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
   const whiteboardCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [exporting, setExporting] = useState(false);
+  const navigate = useNavigate();
+  const firstUseFiredRef = useRef(false);
+  const [blocked, setBlocked] = useState(false);
 
   // Load mode preference + notebook content (localStorage = instant cache)
   const [notebook, setNotebook] = useState("");
