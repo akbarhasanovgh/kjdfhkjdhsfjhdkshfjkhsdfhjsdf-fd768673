@@ -476,6 +476,12 @@ export function CourseProgramView({
           </aside>
         )}
       </div>
+      <CompletionCertificate
+        open={certOpen}
+        onClose={() => setCertOpen(false)}
+        courseName={course.title}
+        userName={profile?.full_name ?? user?.email?.split("@")[0] ?? "O'quvchi"}
+      />
     </div>
   );
 }
