@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X, FileDown, Loader2 } from "lucide-react";
+import { Pen, Eraser, Trash2, Undo2, Redo2, Download, Hand, MousePointer2, Plus, Minus, Locate, NotebookPen, PencilLine, X, FileDown, Loader2, Lock, Sparkles } from "lucide-react";
 import getStroke from "perfect-freehand";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { RichTextEditor } from "./RichTextEditor";
 import { useCloudStudySync } from "@/hooks/useCloudStudySync";
 import { exportNotebookHtmlToPdf, notebookHasContent } from "@/lib/notebookPdfExport";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 type Tool = "pen" | "eraser" | "hand" | "select";
 type Mode = "whiteboard" | "notebook";
@@ -56,12 +57,22 @@ interface Props {
   onClose?: () => void;
   /** Document title used in the exported PDF header (e.g. the book title). */
   documentTitle?: string;
+  /** When true, Doska (whiteboard) mode is gated behind a paid plan. */
+  lockBoard?: boolean;
+  /** Hard cap on notebook characters (text only, HTML tags excluded). Default 6000. */
+  maxChars?: number;
+  /** Called the first time the notebook gets non-empty content for this storageKey.
+   *  Should return true to allow the write, false to block (e.g. quota exhausted). */
+  onFirstUse?: () => Promise<boolean> | boolean;
 }
 
-export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose, documentTitle }: Props) {
+export function BookDrawingPane({ storageKey, className, defaultMode = "notebook", onClose, documentTitle, lockBoard, maxChars = 6000, onFirstUse }: Props) {
   const [mode, setMode] = useState<Mode>(defaultMode);
   const whiteboardCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [exporting, setExporting] = useState(false);
+  const navigate = useNavigate();
+  const firstUseFiredRef = useRef(false);
+  const [blocked, setBlocked] = useState(false);
 
   // Load mode preference + notebook content (localStorage = instant cache)
   const [notebook, setNotebook] = useState("");
@@ -121,6 +132,61 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
     }
   }, [exporting, mode, notebook, documentTitle]);
 
+  // Strip HTML to count real characters
+  const plainText = useMemo(() => {
+    if (!notebook) return "";
+    if (typeof document === "undefined") return notebook;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = notebook;
+    return (tmp.textContent || tmp.innerText || "").trim();
+  }, [notebook]);
+  const chars = plainText.length;
+  const overLimit = chars >= maxChars;
+
+  const handleNotebookChange = useCallback(
+    async (next: string) => {
+      // Char cap: reject input that exceeds maxChars (HTML-tag aware)
+      if (typeof document !== "undefined") {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = next;
+        const len = (tmp.textContent || tmp.innerText || "").trim().length;
+        if (len > maxChars && len > chars) {
+          toast.error(`Daftar belgilar chegarasi (${maxChars}) ga yetdi.`);
+          return;
+        }
+      }
+
+      // First non-empty write → count as one "daftar yozuvi" (notes_created)
+      if (!firstUseFiredRef.current && storageKey && onFirstUse) {
+        const empty = !next || !next.replace(/<[^>]*>/g, "").trim();
+        if (!empty) {
+          let countedKey = `book-counted:${storageKey}`;
+          let already = false;
+          try { already = localStorage.getItem(countedKey) === "1"; } catch {}
+          if (!already) {
+            firstUseFiredRef.current = true;
+            const ok = await onFirstUse();
+            if (!ok) {
+              setBlocked(true);
+              toast.error("Daftarlar limiti tugadi. Obunangizni yangilang.");
+              return;
+            }
+            try { localStorage.setItem(countedKey, "1"); } catch {}
+          } else {
+            firstUseFiredRef.current = true;
+          }
+        }
+      }
+      setNotebook(next);
+    },
+    [chars, maxChars, onFirstUse, storageKey]
+  );
+
+  const handleSelectBoard = () => {
+    if (lockBoard) return;
+    setMode("whiteboard");
+  };
+
   return (
     <div className={cn("flex flex-col h-full bg-background", className)}>
       <div className="border-b border-border/60 bg-card/40 backdrop-blur-xl px-3 py-2 flex items-center gap-1.5">
@@ -135,17 +201,23 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
             <NotebookPen className="h-3.5 w-3.5" /> Daftar
           </button>
           <button
-            onClick={() => setMode("whiteboard")}
+            onClick={handleSelectBoard}
             className={cn(
-              "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all",
-              mode === "whiteboard" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+              "rounded-full h-7 px-3 text-xs font-medium gap-1.5 inline-flex items-center transition-all relative",
+              mode === "whiteboard" && !lockBoard
+                ? "bg-background shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+              lockBoard && "opacity-90"
             )}
+            title={lockBoard ? "Doska — Premium funksiya" : "Doska"}
           >
-            <PencilLine className="h-3.5 w-3.5" /> Doska
+            <PencilLine className="h-3.5 w-3.5" />
+            Doska
+            {lockBoard && <Lock className="h-3 w-3 ml-0.5 text-muted-foreground" strokeWidth={2.4} />}
           </button>
         </div>
 
-        {mode === "notebook" && (
+        {mode === "notebook" && !lockBoard && (
           <button
             onClick={handleExportPdf}
             disabled={exporting}
@@ -169,7 +241,7 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
             onClick={onClose}
             className={cn(
               "h-7 w-7 inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors",
-              mode !== "notebook" && "ml-auto"
+              (mode !== "notebook" || lockBoard) && "ml-auto"
             )}
             aria-label="Yopish"
             title="Yopish"
@@ -179,21 +251,67 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
         )}
       </div>
 
-      {mode === "whiteboard" ? (
+      {lockBoard && mode === "whiteboard" ? (
+        <BoardLockedPreview onUpgrade={() => navigate("/pricing")} />
+      ) : mode === "whiteboard" ? (
         <WhiteboardSurface storageKey={storageKey} externalCanvasRef={whiteboardCanvasRef} />
       ) : (
-        <div className="flex-1 min-h-0 overflow-auto">
+        <div className="flex-1 min-h-0 overflow-auto flex flex-col">
           <RichTextEditor
             value={notebook}
-            onChange={setNotebook}
+            onChange={handleNotebookChange}
             placeholder="Bu yerga yozing yoki kitobdan nusxa olib qo'ying..."
-            className="min-h-full"
+            className="min-h-full flex-1"
           />
+          <div
+            className={cn(
+              "px-4 py-1.5 border-t border-border/40 bg-card/30 backdrop-blur-sm flex items-center justify-end text-[10px] tabular-nums font-medium",
+              overLimit ? "text-destructive" : "text-muted-foreground"
+            )}
+          >
+            {chars} / {maxChars}
+          </div>
+          {blocked && (
+            <div className="px-4 py-2 text-[11px] text-destructive bg-destructive/5 border-t border-destructive/20">
+              Daftarlar limiti tugadi. Obunangizni yangilang.
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
+
+/* ─────────────────────────────────────
+   Small, refined upgrade card for locked Doska.
+   ───────────────────────────────────── */
+function BoardLockedPreview({ onUpgrade }: { onUpgrade: () => void }) {
+  return (
+    <div className="flex-1 min-h-0 flex items-center justify-center p-6 bg-secondary/20">
+      <div className="max-w-[280px] text-center space-y-4">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <Lock className="h-5 w-5" strokeWidth={2.2} />
+        </div>
+        <div className="space-y-1.5">
+          <h3 className="text-sm font-semibold tracking-tight text-foreground">
+            Doska — Premium funksiya
+          </h3>
+          <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+            Doskada chizish, diagrammalar va matematik ifodalar uchun Scholar yoki Ivy obunasi kerak.
+          </p>
+        </div>
+        <button
+          onClick={onUpgrade}
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] active:scale-[0.98] transition-transform"
+        >
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={2.4} />
+          Obunani ko'rish
+        </button>
+      </div>
+    </div>
+  );
+}
+
 
 /* ──────────────────────────────────────────────────────────── */
 
