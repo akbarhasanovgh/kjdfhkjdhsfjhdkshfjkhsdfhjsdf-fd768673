@@ -654,6 +654,12 @@ export default function OriginalViewPage() {
           </aside>
         )}
       </div>
+      <CompletionCertificate
+        open={certOpen}
+        onClose={() => setCertOpen(false)}
+        courseName={original.title}
+        userName={profile?.full_name ?? user?.email?.split("@")[0] ?? "O'quvchi"}
+      />
     </div>
   );
 }
