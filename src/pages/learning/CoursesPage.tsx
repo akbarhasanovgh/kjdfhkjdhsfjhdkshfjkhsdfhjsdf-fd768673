@@ -149,6 +149,49 @@ export default function CoursesPage() {
     },
   });
 
+  const { user } = useAuth();
+
+  // Per-course progress: total videos & completed videos for current user.
+  const { data: courseProgress } = useQuery({
+    queryKey: ["learning_course_progress", user?.id],
+    staleTime: 60 * 1000,
+    enabled: !!courses?.length,
+    queryFn: async () => {
+      const courseIds = courses!.map((c) => c.id);
+      const { data: vids } = await supabase
+        .from("learning_videos")
+        .select("id, course_id")
+        .in("course_id", courseIds);
+      const totals = new Map<string, number>();
+      const idToCourse = new Map<string, string>();
+      (vids ?? []).forEach((v: any) => {
+        totals.set(v.course_id, (totals.get(v.course_id) ?? 0) + 1);
+        idToCourse.set(v.id, v.course_id);
+      });
+
+      const done = new Map<string, number>();
+      if (user?.id && vids?.length) {
+        const { data: prog } = await supabase
+          .from("learning_progress")
+          .select("video_id, is_completed")
+          .eq("user_id", user.id)
+          .eq("is_completed", true)
+          .in("video_id", vids.map((v: any) => v.id));
+        (prog ?? []).forEach((p: any) => {
+          const cid = idToCourse.get(p.video_id);
+          if (cid) done.set(cid, (done.get(cid) ?? 0) + 1);
+        });
+      }
+      const out = new Map<string, { done: number; total: number; pct: number }>();
+      courseIds.forEach((cid) => {
+        const t = totals.get(cid) ?? 0;
+        const d = done.get(cid) ?? 0;
+        out.set(cid, { done: d, total: t, pct: t ? Math.round((d / t) * 100) : 0 });
+      });
+      return out;
+    },
+  });
+
   const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
 
   const handleOpenInDoska = (course: LearningCourse) => {
