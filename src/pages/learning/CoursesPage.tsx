@@ -502,6 +502,18 @@ export default function CoursesPage() {
                       <Sparkles className="h-3 w-3 text-accent" strokeWidth={2.4} />
                       <span className="text-[10px] font-semibold tracking-tight text-foreground">Tavsiya</span>
                     </div>
+                    {(() => {
+                      const p = courseProgress?.get(featuredCourse.id);
+                      if (!p || p.total === 0 || p.pct === 0) return null;
+                      return (
+                        <div
+                          aria-hidden
+                          className="absolute left-0 bottom-0 h-[2px] bg-primary"
+                          style={{ width: `${p.pct}%` }}
+                          title={`${p.done}/${p.total} dars tugatildi`}
+                        />
+                      );
+                    })()}
                   </div>
                   <div className="p-6 sm:p-8 flex flex-col justify-center">
                     <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-semibold tracking-tight text-foreground leading-tight">
