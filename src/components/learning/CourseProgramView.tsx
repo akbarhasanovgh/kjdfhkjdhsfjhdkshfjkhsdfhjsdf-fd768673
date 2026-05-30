@@ -285,16 +285,8 @@ export function CourseProgramView({
                 <h3 className="text-sm font-semibold tracking-tight">
                   Dastur tarkibi
                 </h3>
-                <div className="mt-2.5 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-primary"
-                    initial={false}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {totalVideos} ta dars
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  {totalVideos} ta dars · {completed.size} tugatildi
                 </p>
               </div>
 
