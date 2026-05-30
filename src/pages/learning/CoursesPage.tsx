@@ -213,7 +213,7 @@ export default function CoursesPage() {
       );
     }
     return (
-      <CourseFocusMode
+      <CourseProgramView
         course={selectedCourse}
         videos={videos}
         initialVideoId={activeVideoId}
