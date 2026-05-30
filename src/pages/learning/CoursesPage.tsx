@@ -178,213 +178,50 @@ export default function CoursesPage() {
   };
 
   /* ─────────────────────────────────────
-     COURSE DETAIL VIEW
+     COURSE DETAIL — directly opens CourseFocusMode (full program interface).
      ───────────────────────────────────── */
   if (selectedCourse) {
+    const close = () => {
+      setSelectedCourse(null);
+      setActiveVideoId(null);
+    };
+    if (!videos) {
+      return (
+        <SidebarLayout>
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="text-center">
+              <PlayCircle className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" strokeWidth={1.5} />
+              <p className="text-sm text-muted-foreground">Yuklanmoqda…</p>
+            </div>
+          </div>
+        </SidebarLayout>
+      );
+    }
+    if (videos.length === 0) {
+      return (
+        <SidebarLayout>
+          <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+            <p className="text-sm text-muted-foreground">Bu kursda hali darslar yo'q.</p>
+            <button
+              onClick={close}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.4} /> Barcha kurslar
+            </button>
+          </div>
+        </SidebarLayout>
+      );
+    }
     return (
-      <SidebarLayout>
-        <div className="relative min-h-screen overflow-hidden">
-          {/* Header */}
-          <div className="relative">
-           {/* No ambient gradients */}
-
-
-            <div className="container-app relative max-w-7xl pt-[clamp(1.5rem,3vw,2.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
-              <button
-                onClick={() => {
-                  setSelectedCourse(null);
-                  setActiveVideoId(null);
-                }}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors mb-5 group"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
-                Barcha kurslar
-              </button>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-end justify-between gap-4 flex-wrap"
-              >
-                <div className="min-w-0 max-w-3xl">
-                  <h1 className="text-headline text-foreground">
-                    {selectedCourse.title}
-                  </h1>
-                  <div className="flex items-center gap-4 mt-4 text-xs font-medium text-muted-foreground">
-                    {selectedCourse.instructor && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <User className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        {selectedCourse.instructor}
-                      </span>
-                    )}
-                    {videos && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <PlayCircle className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        {videos.length} ta dars
-                      </span>
-                    )}
-                    {selectedCourse.total_duration && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        {selectedCourse.total_duration}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setFocusMode(true)}
-                    disabled={!videos?.length}
-                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_8px_24px_-8px_hsl(var(--primary)/0.5)]"
-                  >
-                    <Focus className="h-4 w-4" strokeWidth={2.2} />
-                    Diqqat rejimi
-                  </button>
-                  <button
-                    onClick={() => handleOpenInDoska(selectedCourse)}
-                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-foreground text-background text-sm font-medium tracking-tight transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)]"
-                  >
-                    <Layout className="h-4 w-4" strokeWidth={2.2} />
-                    Doskada ochish
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-
-          {focusMode && videos && videos.length > 0 && (
-            <CourseFocusMode
-              course={selectedCourse}
-              videos={videos}
-              initialVideoId={activeVideoId}
-              onClose={() => setFocusMode(false)}
-            />
-          )}
-
-          {/* Video Player + Playlist */}
-          <div className="container-app max-w-7xl py-[clamp(1.5rem,3vw,2.5rem)]">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Player */}
-              <div className="lg:col-span-2 space-y-4">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.4 }}
-                  className="aspect-video rounded-3xl overflow-hidden bg-foreground shadow-[0_20px_60px_-20px_hsl(var(--foreground)/0.3)] border border-border/40"
-                >
-                  {activeVideo ? (
-                    <iframe
-                      key={activeVideo.id}
-                      src={`https://www.youtube.com/embed/${activeVideo.youtube_video_id}?rel=0`}
-                      title={activeVideo.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="w-full h-full"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-background/60">
-                      <div className="text-center">
-                        <PlayCircle className="h-12 w-12 mx-auto mb-2 opacity-50" strokeWidth={1.5} />
-                        <p className="text-sm">Videolar yuklanmoqda...</p>
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-
-                {activeVideo && (
-                  <motion.div
-                    key={activeVideo.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="rounded-3xl bg-card/60 backdrop-blur-sm border border-border/50 p-5 sm:p-6"
-                  >
-                    <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground leading-snug">
-                      {activeVideo.title}
-                    </h2>
-                    {activeVideo.duration && (
-                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground mt-2">
-                        <Clock className="h-3 w-3" strokeWidth={2.4} />
-                        {activeVideo.duration}
-                      </p>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Playlist */}
-              <div className="lg:col-span-1">
-                <div className="rounded-3xl bg-card/60 backdrop-blur-sm border border-border/50 overflow-hidden lg:sticky lg:top-4">
-                  <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold tracking-tight text-foreground">Darslar</h3>
-                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                      {videos?.length || 0} ta
-                    </span>
-                  </div>
-                  <div className="max-h-[60vh] lg:max-h-[calc(100vh-220px)] overflow-y-auto">
-                    {videos?.map((video, i) => {
-                      const isActive = activeVideo?.id === video.id;
-                      return (
-                        <button
-                          key={video.id}
-                          onClick={() => setActiveVideoId(video.id)}
-                          className={cn(
-                            "w-full text-left p-3.5 flex items-start gap-3 transition-all duration-200 border-b border-border/30 last:border-b-0",
-                            isActive ? "bg-accent/8" : "hover:bg-secondary/40"
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "w-8 h-8 flex items-center justify-center text-xs font-semibold shrink-0 rounded-xl transition-all tabular-nums",
-                              isActive
-                                ? "bg-foreground text-background scale-105"
-                                : "bg-secondary/70 text-muted-foreground"
-                            )}
-                          >
-                            {isActive ? (
-                              <Play className="h-3.5 w-3.5 fill-current" />
-                            ) : (
-                              i + 1
-                            )}
-                          </span>
-                          <div className="min-w-0 flex-1 pt-0.5">
-                            <p
-                              className={cn(
-                                "text-sm font-medium leading-snug line-clamp-2 tracking-tight transition-colors",
-                                isActive ? "text-foreground" : "text-foreground/85"
-                              )}
-                            >
-                              {video.title}
-                            </p>
-                            {video.duration && (
-                              <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1 font-medium">
-                                <Clock className="h-2.5 w-2.5" strokeWidth={2.4} />
-                                {video.duration}
-                              </p>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                    {!videos?.length && (
-                      <div className="p-8 text-center">
-                        <div className="inline-flex w-10 h-10 rounded-2xl bg-secondary/60 items-center justify-center mb-3">
-                          <PlayCircle className="h-5 w-5 text-muted-foreground" strokeWidth={1.8} />
-                        </div>
-                        <p className="text-xs text-muted-foreground">Darslar yuklanmoqda...</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </SidebarLayout>
+      <CourseFocusMode
+        course={selectedCourse}
+        videos={videos}
+        initialVideoId={activeVideoId}
+        onClose={close}
+      />
     );
   }
+
 
   /* ─────────────────────────────────────
      COURSES LIST VIEW
