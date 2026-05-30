@@ -52,6 +52,8 @@ export function CourseProgramView({
 }) {
   const { user } = useAuth();
   const userId = user?.id;
+  const { isPremium, isAdmin } = useSubscription();
+  const lockBoard = !isPremium && !isAdmin;
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(
     initialVideoId ?? videos[0]?.id ?? null
