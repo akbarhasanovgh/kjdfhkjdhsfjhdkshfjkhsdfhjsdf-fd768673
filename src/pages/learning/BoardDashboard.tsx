@@ -303,7 +303,7 @@ function BoardCard({ board, index, onDelete }: { board: { id: string; title: str
 
 // Subscription gate: free users get the locked preview view (with demo video).
 // Scholar/Ivy (premium/elite) and admins go straight in.
-import { useSubscription as _useSubGate } from "@/hooks/useSubscription";
+// useSubscription already imported at top of file
 import { BoardLockedView } from "@/components/BoardLockedView";
 import { SidebarLayout as _BoardSidebarLayout } from "@/components/SidebarLayout";
 
