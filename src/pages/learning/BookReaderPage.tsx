@@ -301,16 +301,18 @@ export default function BookReaderPage() {
                 {drawOpen ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
                 <span className="hidden sm:inline text-xs">Daftarcha</span>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={openInDoska}
-                className="rounded-full h-8 px-3 gap-1.5"
-                title="Doskada ochish"
-              >
-                <Presentation className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline text-xs">Doskada ochish</span>
-              </Button>
+              {isPremium && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={openInDoska}
+                  className="rounded-full h-8 px-3 gap-1.5"
+                  title="Doskada ochish"
+                >
+                  <Presentation className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline text-xs">Doskada ochish</span>
+                </Button>
+              )}
             </div>
           </div>
 
