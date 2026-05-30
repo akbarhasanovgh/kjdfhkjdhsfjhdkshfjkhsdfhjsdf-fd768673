@@ -36,6 +36,7 @@ export default function BookReaderPage() {
   const boards = useBoardStore((s) => s.boards);
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard);
   const createBoard = useBoardStore((s) => s.createBoard);
+  const { isPremium } = useSubscription();
 
   useSEO({
     title: book?.title ? `${book.title} — Kitoblar` : "Kitob",
