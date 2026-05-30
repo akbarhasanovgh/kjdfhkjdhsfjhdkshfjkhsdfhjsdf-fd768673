@@ -606,6 +606,19 @@ export default function CoursesPage() {
                             <Play className="h-5 w-5 text-foreground fill-current ml-0.5" />
                           </div>
                         </div>
+                        {/* Jobs-style hairline progress */}
+                        {(() => {
+                          const p = courseProgress?.get(course.id);
+                          if (!p || p.total === 0 || p.pct === 0) return null;
+                          return (
+                            <div
+                              aria-hidden
+                              className="absolute left-0 bottom-0 h-[2px] bg-primary"
+                              style={{ width: `${p.pct}%` }}
+                              title={`${p.done}/${p.total} dars tugatildi`}
+                            />
+                          );
+                        })()}
                       </div>
 
 
