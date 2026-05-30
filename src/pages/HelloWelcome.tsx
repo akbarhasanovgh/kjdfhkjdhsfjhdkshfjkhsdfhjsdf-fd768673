@@ -70,7 +70,8 @@ export default function HelloWelcome() {
 
     // Course-completion academic palette
     const colors = ["#2D6BFF", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6"];
-    const duration = 2400;
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    const duration = isMobile ? 1600 : 2400;
     const end = Date.now() + duration;
 
     // Audio — Netflix "ta-dum"
@@ -89,28 +90,36 @@ export default function HelloWelcome() {
     const tick = () => {
       const timeLeft = end - Date.now();
       if (timeLeft <= 0) return;
-      const particleCount = 6;
+      const particleCount = isMobile ? 2 : 6;
+      const spread = isMobile ? 55 : 78;
+      const startVelocity = isMobile ? 42 : 60;
+      const scalar = isMobile ? 0.75 : 0.95;
       confetti({
         particleCount,
         angle: 60,
-        spread: 78,
-        startVelocity: 60,
+        spread,
+        startVelocity,
         origin: { x: 0, y: 0.72 },
         colors,
-        scalar: 0.95,
-        ticks: 240,
+        scalar,
+        ticks: 200,
       });
       confetti({
         particleCount,
         angle: 120,
-        spread: 78,
-        startVelocity: 60,
+        spread,
+        startVelocity,
         origin: { x: 1, y: 0.72 },
         colors,
-        scalar: 0.95,
-        ticks: 240,
+        scalar,
+        ticks: 200,
       });
-      requestAnimationFrame(tick);
+      // Throttle on mobile to ~30fps via setTimeout instead of rAF
+      if (isMobile) {
+        setTimeout(tick, 120);
+      } else {
+        requestAnimationFrame(tick);
+      }
     };
     tick();
 
