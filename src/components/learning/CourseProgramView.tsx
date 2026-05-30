@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useProfile } from "@/hooks/useProfile";
+import { CompletionCertificate } from "@/components/learning/CompletionCertificate";
 
 interface Video {
   id: string;
