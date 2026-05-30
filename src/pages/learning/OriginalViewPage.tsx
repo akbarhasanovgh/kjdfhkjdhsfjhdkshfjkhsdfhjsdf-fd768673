@@ -266,14 +266,14 @@ export default function OriginalViewPage() {
   const toggleComplete = (vid: string) => {
     const video = videos?.find((v) => v.id === vid);
     if (!video) return;
-    let nowDone = false;
+    // Derive nowDone from current state — avoids StrictMode double-invoke bug.
+    const nowDone = !completed.has(vid);
     setCompleted((prev) => {
       const n = new Set(prev);
-      if (n.has(vid)) { n.delete(vid); nowDone = false; }
-      else { n.add(vid); nowDone = true; }
+      if (nowDone) n.add(vid);
+      else n.delete(vid);
       return n;
     });
-    // Cloud write — fire-and-forget upsert into learning_progress
     if (userId) {
       supabase.from("learning_progress").upsert(
         {
@@ -284,20 +284,37 @@ export default function OriginalViewPage() {
           last_watched_at: new Date().toISOString(),
         },
         { onConflict: "user_id,video_id" }
-      ).then(() => {});
+      ).then(({ error }) => {
+        if (error) console.error("[original] save progress failed", error);
+      });
     }
   };
 
-  const goNext = () => {
-    if (!videos || !activeVideoId) return;
-    const flat: Video[] = [];
-    units?.forEach((u) => {
+  // Flat ordering used by next + last-video detection.
+  const flatVideos: Video[] = (() => {
+    if (!videos || !units) return [];
+    const out: Video[] = [];
+    units.forEach((u) => {
       const list = videosByCourse.get(u.course_id) ?? [];
-      flat.push(...list);
+      out.push(...list);
     });
-    const idx = flat.findIndex((v) => v.id === activeVideoId);
-    if (idx >= 0 && idx < flat.length - 1) {
-      const next = flat[idx + 1];
+    return out;
+  })();
+  const activeFlatIdx = activeVideoId
+    ? flatVideos.findIndex((v) => v.id === activeVideoId)
+    : -1;
+  const isLastVideo =
+    activeFlatIdx >= 0 && activeFlatIdx === flatVideos.length - 1;
+
+  const goNext = () => {
+    if (!activeVideoId) return;
+    if (isLastVideo) {
+      if (!completed.has(activeVideoId)) toggleComplete(activeVideoId);
+      setCertOpen(true);
+      return;
+    }
+    if (activeFlatIdx >= 0 && activeFlatIdx < flatVideos.length - 1) {
+      const next = flatVideos[activeFlatIdx + 1];
       setActiveVideoId(next.id);
       const u = units?.find((x) => x.course_id === next.course_id);
       if (u) setOpenUnits((prev) => new Set([...prev, u.id]));
