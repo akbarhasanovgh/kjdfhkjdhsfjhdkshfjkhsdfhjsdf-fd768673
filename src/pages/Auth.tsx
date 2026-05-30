@@ -137,7 +137,7 @@ export default function AuthPage() {
         }
 
         toast.success(t("auth.accountCreated"));
-        navigate("/onboarding");
+        navigate("/hello");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -197,7 +197,7 @@ export default function AuthPage() {
       }
 
       toast.success(t("auth.accountCreated"));
-      navigate("/onboarding");
+      navigate("/hello");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid or expired code";
       toast.error(message);

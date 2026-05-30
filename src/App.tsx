@@ -25,6 +25,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
 const WelcomePage = lazy(() => import("./pages/WelcomePage"));
+const HelloWelcome = lazy(() => import("./pages/HelloWelcome"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
@@ -256,6 +257,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
       <Route path="/profile" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/onboarding" element={<ProtectedRoute><SuspenseWrapper><Profile /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/hello" element={<ProtectedRoute><SuspenseWrapper><HelloWelcome /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><SuspenseWrapper><SettingsPage /></SuspenseWrapper></ProtectedRoute>} />
 
       {/* Portfolio */}
