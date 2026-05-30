@@ -13,7 +13,7 @@ import { useBoardSync } from '@/hooks/useBoardSync';
 import { useBoardTransition } from '@/lib/boardTransition';
 import { motion } from 'framer-motion';
 
-export default function BoardDashboard() {
+function BoardDashboardInner() {
   const boards = useBoardStore(s => s.boards);
   const createBoard = useBoardStore(s => s.createBoard);
   const deleteBoard = useBoardStore(s => s.deleteBoard);
@@ -299,4 +299,19 @@ function BoardCard({ board, index, onDelete }: { board: { id: string; title: str
       </button>
     </motion.div>
   );
+}
+
+// Subscription gate: free users get the locked preview view (with demo video).
+// Scholar/Ivy (premium/elite) and admins go straight in.
+// useSubscription already imported at top of file
+import { BoardLockedView } from "@/components/BoardLockedView";
+import { SidebarLayout as _BoardSidebarLayout } from "@/components/SidebarLayout";
+
+export default function BoardDashboard() {
+  const { isPremium, isLoading, isAdmin } = useSubscription();
+  if (isLoading) {
+    return <_BoardSidebarLayout><div className="min-h-[60vh]" /></_BoardSidebarLayout>;
+  }
+  if (!isPremium && !isAdmin) return <BoardLockedView />;
+  return <BoardDashboardInner />;
 }

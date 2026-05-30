@@ -1,9 +1,10 @@
 // Service Worker for EduPath - Caching & Offline Support
 // Version 2 - Performance optimized
-const CACHE_NAME = 'edupath-v4';
-const STATIC_CACHE = 'edupath-static-v4';
-const DYNAMIC_CACHE = 'edupath-dynamic-v4';
-const API_CACHE = 'edupath-api-v4';
+const CACHE_NAME = 'edupath-v5';
+const STATIC_CACHE = 'edupath-static-v5';
+const DYNAMIC_CACHE = 'edupath-dynamic-v5';
+const API_CACHE = 'edupath-api-v5';
+const PDF_CACHE = 'edupath-pdf-v1';
 
 // Static assets to cache immediately
 const STATIC_ASSETS = [
@@ -36,7 +37,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys
-          .filter((key) => key !== STATIC_CACHE && key !== DYNAMIC_CACHE && key !== API_CACHE)
+          .filter((key) => key !== STATIC_CACHE && key !== DYNAMIC_CACHE && key !== API_CACHE && key !== PDF_CACHE)
           .map((key) => caches.delete(key))
       );
     })
@@ -54,6 +55,13 @@ self.addEventListener('fetch', (event) => {
 
   // Skip chrome-extension and other non-http requests
   if (!url.protocol.startsWith('http')) return;
+
+  // PDFs (books) — cache-first, forever. Once a book is opened it works offline.
+  // Also covers Range requests gracefully by passing through to the network when the cached response can't satisfy them.
+  if (isPdfRequest(request, url)) {
+    event.respondWith(pdfCacheFirst(request));
+    return;
+  }
 
   // API requests - network first with cache fallback
   if (url.pathname.includes('/rest/') || url.pathname.includes('/functions/')) {
@@ -151,6 +159,35 @@ function isStaticAsset(request) {
 function isBundleAsset(request) {
   const url = new URL(request.url);
   return url.pathname.match(/\.(js|css)$/) || url.pathname.includes('/assets/');
+}
+
+// PDFs from Supabase Storage (books bucket) or any same-origin .pdf
+function isPdfRequest(request, url) {
+  if (url.pathname.endsWith('.pdf')) return true;
+  // Supabase storage public objects path
+  if (url.pathname.includes('/storage/v1/object/') && url.pathname.includes('/books/')) return true;
+  return false;
+}
+
+// Cache-first for PDFs. Skips Range requests (browser/pdf.js may send them) — those go to network.
+async function pdfCacheFirst(request) {
+  // pdf.js typically requests full body, but if a Range header is present we can't satisfy from a full-body cache reliably.
+  if (request.headers.get('range')) {
+    try { return await fetch(request); } catch { return offlineFallback(); }
+  }
+  const cache = await caches.open(PDF_CACHE);
+  const cached = await cache.match(request, { ignoreVary: true });
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.status === 200) {
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    const fallback = await cache.match(request, { ignoreVary: true });
+    return fallback || offlineFallback();
+  }
 }
 
 // Offline fallback page with EduPath branding

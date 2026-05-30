@@ -21,7 +21,7 @@ function useIsLargeScreen() {
   return isLarge;
 }
 
-export default function BoardViewPage() {
+function BoardViewPageInner() {
   const { boardId } = useParams<{ boardId: string }>();
   const navigate = useNavigate();
   const setActiveBoard = useBoardStore(s => s.setActiveBoard);
@@ -301,4 +301,17 @@ export default function BoardViewPage() {
     </div>
     </>
   );
+}
+
+import { useSubscription } from "@/hooks/useSubscription";
+import { BoardLockedView } from "@/components/BoardLockedView";
+import { SidebarLayout as _BoardViewSidebarLayout } from "@/components/SidebarLayout";
+
+export default function BoardViewPage() {
+  const { isPremium, isLoading, isAdmin } = useSubscription();
+  if (isLoading) {
+    return <_BoardViewSidebarLayout><div className="min-h-[60vh]" /></_BoardViewSidebarLayout>;
+  }
+  if (!isPremium && !isAdmin) return <BoardLockedView />;
+  return <BoardViewPageInner />;
 }
