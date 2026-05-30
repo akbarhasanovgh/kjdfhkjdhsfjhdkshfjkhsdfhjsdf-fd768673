@@ -25,8 +25,10 @@ export function useUniversities(filters?: {
 }) {
   return useQuery({
     queryKey: ["universities", filters],
-    staleTime: 24 * 60 * 60 * 1000, // Universities almost never change - 24h (was already 24h, kept)
-    gcTime: 48 * 60 * 60 * 1000, // Keep in cache 48 hours
+    // Universities are admin-curated and effectively static. Cache 1 year in
+    // memory; admin mutations explicitly invalidate ["universities"].
+    staleTime: 365 * 24 * 60 * 60 * 1000,
+    gcTime: 365 * 24 * 60 * 60 * 1000,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     queryFn: async () => {

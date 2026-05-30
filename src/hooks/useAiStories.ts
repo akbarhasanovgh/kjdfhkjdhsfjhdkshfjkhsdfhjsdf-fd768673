@@ -54,7 +54,12 @@ export function useAiStories(filter?: {
       if (error) throw error;
       return (data ?? []) as unknown as AiStory[];
     },
-    staleTime: 5 * 60 * 1000,
+    // Stories are admin-curated; text never changes after publish. Cache 1 year.
+    // Admin write paths explicitly invalidate ["ai-stories"].
+    staleTime: 365 * 24 * 60 * 60 * 1000,
+    gcTime: 365 * 24 * 60 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -71,7 +76,11 @@ export function useAiStory(id: string | undefined) {
       if (error) throw error;
       return data as unknown as AiStory | null;
     },
-    staleTime: 10 * 60 * 1000,
+    // A single story's body is immutable once published — cache 1 year.
+    staleTime: 365 * 24 * 60 * 60 * 1000,
+    gcTime: 365 * 24 * 60 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   });
 }
 
