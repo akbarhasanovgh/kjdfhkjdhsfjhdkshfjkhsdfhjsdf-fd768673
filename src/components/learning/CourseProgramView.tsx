@@ -210,11 +210,24 @@ export function CourseProgramView({
     }
   };
 
+  const activeIdx = activeVideoId
+    ? videos.findIndex((v) => v.id === activeVideoId)
+    : -1;
+  const isLastVideo = activeIdx >= 0 && activeIdx === videos.length - 1;
+  // "All completed" once user has marked every video, including the last one.
+  const allCompleted =
+    totalVideos > 0 && completed.size >= totalVideos;
+
   const goNext = () => {
     if (!activeVideoId) return;
-    const idx = videos.findIndex((v) => v.id === activeVideoId);
-    if (idx >= 0 && idx < videos.length - 1) {
-      setActiveVideoId(videos[idx + 1].id);
+    if (isLastVideo) {
+      // Auto-complete last video then show certificate.
+      if (!completed.has(activeVideoId)) toggleComplete(activeVideoId);
+      setCertOpen(true);
+      return;
+    }
+    if (activeIdx >= 0 && activeIdx < videos.length - 1) {
+      setActiveVideoId(videos[activeIdx + 1].id);
     }
   };
 
