@@ -28,6 +28,11 @@ export const queryClient = new QueryClient({
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
       refetchOnWindowFocus: false,
+      // Within staleTime window, mounting a hook reuses cache instead of refetching.
+      // Cuts duplicate round-trips when the user navigates between pages that share
+      // hooks (profile / subscription / usage / badges). Override per-hook
+      // (refetchOnMount: 'always') where freshness is critical (e.g. live counters).
+      refetchOnMount: false,
       refetchOnReconnect: "always",
       placeholderData: (previousData: unknown) => previousData,
       networkMode: "offlineFirst",

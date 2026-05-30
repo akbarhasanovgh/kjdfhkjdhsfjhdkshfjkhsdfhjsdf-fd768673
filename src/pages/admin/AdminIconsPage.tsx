@@ -63,7 +63,7 @@ export default function AdminIconsPage() {
       const path = `${key}-${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("icons")
-        .upload(path, file, { cacheControl: "3600", upsert: true });
+        .upload(path, file, { cacheControl: "31536000, immutable", upsert: true });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from("icons").getPublicUrl(path);
       await upsert.mutateAsync({ key, label, url: pub.publicUrl });
