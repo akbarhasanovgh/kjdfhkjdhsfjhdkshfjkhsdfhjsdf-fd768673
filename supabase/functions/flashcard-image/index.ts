@@ -213,7 +213,13 @@ async function uploadAiImage(
 
     const { error: upErr } = await supabaseAdmin.storage
       .from(STORAGE_BUCKET)
-      .upload(path, bytes, { contentType: mime, upsert: true });
+      .upload(path, bytes, {
+        contentType: mime,
+        upsert: true,
+        // 1 year + immutable: filename is uniquely keyed by (word, fingerprint, timestamp)
+        // so the URL is effectively content-addressed → safe to cache forever at the CDN.
+        cacheControl: "31536000, immutable",
+      });
     if (upErr) {
       console.error("storage upload failed:", upErr);
       return null;
