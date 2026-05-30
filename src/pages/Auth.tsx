@@ -137,7 +137,8 @@ export default function AuthPage() {
         }
 
         toast.success(t("auth.accountCreated"));
-        navigate("/hello");
+        try { sessionStorage.setItem("edupath_just_signed_up", "1"); } catch { /* noop */ }
+        navigate("/hello", { replace: true });
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -197,7 +198,8 @@ export default function AuthPage() {
       }
 
       toast.success(t("auth.accountCreated"));
-      navigate("/hello");
+      try { sessionStorage.setItem("edupath_just_signed_up", "1"); } catch { /* noop */ }
+      navigate("/hello", { replace: true });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Invalid or expired code";
       toast.error(message);
