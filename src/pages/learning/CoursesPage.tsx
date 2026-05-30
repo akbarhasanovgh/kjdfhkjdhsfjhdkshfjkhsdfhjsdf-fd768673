@@ -192,6 +192,56 @@ export default function CoursesPage() {
     },
   });
 
+  // Per-original progress: aggregate over all child courses (originals_courses → learning_videos).
+  const { data: originalProgress } = useQuery({
+    queryKey: ["originals_progress", user?.id, originals?.map((o) => o.id).join(",")],
+    staleTime: 60 * 1000,
+    enabled: !!originals?.length,
+    queryFn: async () => {
+      const origIds = originals!.map((o) => o.id);
+      const { data: links } = await supabase
+        .from("originals_courses")
+        .select("original_id, course_id")
+        .in("original_id", origIds);
+      const courseToOrig = new Map<string, string>();
+      (links ?? []).forEach((l: any) => courseToOrig.set(l.course_id, l.original_id));
+      const courseIds = Array.from(courseToOrig.keys());
+      const out = new Map<string, { done: number; total: number; pct: number }>();
+      origIds.forEach((id) => out.set(id, { done: 0, total: 0, pct: 0 }));
+      if (!courseIds.length) return out;
+
+      const { data: vids } = await supabase
+        .from("learning_videos")
+        .select("id, course_id")
+        .in("course_id", courseIds);
+      const vidToOrig = new Map<string, string>();
+      (vids ?? []).forEach((v: any) => {
+        const oid = courseToOrig.get(v.course_id);
+        if (oid) {
+          vidToOrig.set(v.id, oid);
+          const cur = out.get(oid)!;
+          cur.total += 1;
+        }
+      });
+      if (user?.id && vids?.length) {
+        const { data: prog } = await supabase
+          .from("learning_progress")
+          .select("video_id")
+          .eq("user_id", user.id)
+          .eq("is_completed", true)
+          .in("video_id", vids.map((v: any) => v.id));
+        (prog ?? []).forEach((p: any) => {
+          const oid = vidToOrig.get(p.video_id);
+          if (oid) out.get(oid)!.done += 1;
+        });
+      }
+      out.forEach((v) => {
+        v.pct = v.total ? Math.round((v.done / v.total) * 100) : 0;
+      });
+      return out;
+    },
+  });
+
   const selectedCinema = cinemaClips?.find((c) => c.id === selectedCinemaId);
 
   const handleOpenInDoska = (course: LearningCourse) => {
@@ -451,7 +501,22 @@ export default function CoursesPage() {
                     onClick={() => navigate(`/learning/originals/${o.slug}`)}
                     className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                   >
-                    <CourseCover title={o.title} category={o.category} />
+                    <div className="relative block w-full">
+                      <CourseCover title={o.title} category={o.category} />
+                      {(() => {
+                        const p = originalProgress?.get(o.id);
+                        if (!p || p.total === 0 || p.pct === 0) return null;
+                        return (
+                          <div
+                            aria-hidden
+                            className="absolute left-0 bottom-0 h-[2px] bg-primary"
+                            style={{ width: `${p.pct}%` }}
+                            title={`${p.done}/${p.total} dars tugatildi`}
+                          />
+                        );
+                      })()}
+                    </div>
+
 
                     <div className="p-4 sm:p-5">
                       {o.category && (

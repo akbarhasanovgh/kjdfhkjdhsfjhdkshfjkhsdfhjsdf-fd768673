@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { BookDrawingPane } from "@/components/learning/BookDrawingPane";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useProfile } from "@/hooks/useProfile";
+import { CompletionCertificate } from "@/components/learning/CompletionCertificate";
 
 interface Video {
   id: string;
@@ -53,6 +55,7 @@ export function CourseProgramView({
   const { user } = useAuth();
   const userId = user?.id;
   const { isPremium, isAdmin } = useSubscription();
+  const { profile } = useProfile();
   const lockBoard = !isPremium && !isAdmin;
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(
@@ -61,6 +64,7 @@ export function CourseProgramView({
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [notesOpen, setNotesOpen] = useState(true);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const [certOpen, setCertOpen] = useState(false);
   const cloudHydratedRef = useRef<{ completed: boolean; lastVideo: boolean }>({
     completed: false,
     lastVideo: false,
@@ -206,11 +210,21 @@ export function CourseProgramView({
     }
   };
 
+  const activeIdx = activeVideoId
+    ? videos.findIndex((v) => v.id === activeVideoId)
+    : -1;
+  const isLastVideo = activeIdx >= 0 && activeIdx === videos.length - 1;
+
   const goNext = () => {
     if (!activeVideoId) return;
-    const idx = videos.findIndex((v) => v.id === activeVideoId);
-    if (idx >= 0 && idx < videos.length - 1) {
-      setActiveVideoId(videos[idx + 1].id);
+    if (isLastVideo) {
+      // Auto-complete last video then show certificate.
+      if (!completed.has(activeVideoId)) toggleComplete(activeVideoId);
+      setCertOpen(true);
+      return;
+    }
+    if (activeIdx >= 0 && activeIdx < videos.length - 1) {
+      setActiveVideoId(videos[activeIdx + 1].id);
     }
   };
 
@@ -407,13 +421,27 @@ export function CourseProgramView({
                       <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
                       {completed.has(activeVideo.id) ? "Tugatildi" : "Tugatdim"}
                     </button>
-                    <button
-                      onClick={goNext}
-                      className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] transition-transform"
-                    >
-                      Keyingi
-                      <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
-                    </button>
+                    {isLastVideo ? (
+                      <button
+                        onClick={() => {
+                          if (!completed.has(activeVideo.id))
+                            toggleComplete(activeVideo.id);
+                          setCertOpen(true);
+                        }}
+                        className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:scale-[1.02] transition-transform"
+                      >
+                        Tugatish
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={goNext}
+                        className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] transition-transform"
+                      >
+                        Keyingi
+                        <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -448,6 +476,12 @@ export function CourseProgramView({
           </aside>
         )}
       </div>
+      <CompletionCertificate
+        open={certOpen}
+        onClose={() => setCertOpen(false)}
+        courseName={course.title}
+        userName={profile?.full_name ?? user?.email?.split("@")[0] ?? "O'quvchi"}
+      />
     </div>
   );
 }
