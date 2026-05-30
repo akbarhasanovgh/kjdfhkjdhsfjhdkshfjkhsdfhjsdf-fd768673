@@ -501,7 +501,22 @@ export default function CoursesPage() {
                     onClick={() => navigate(`/learning/originals/${o.slug}`)}
                     className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                   >
-                    <CourseCover title={o.title} category={o.category} />
+                    <div className="relative block w-full">
+                      <CourseCover title={o.title} category={o.category} />
+                      {(() => {
+                        const p = originalProgress?.get(o.id);
+                        if (!p || p.total === 0 || p.pct === 0) return null;
+                        return (
+                          <div
+                            aria-hidden
+                            className="absolute left-0 bottom-0 h-[2px] bg-primary"
+                            style={{ width: `${p.pct}%` }}
+                            title={`${p.done}/${p.total} dars tugatildi`}
+                          />
+                        );
+                      })()}
+                    </div>
+
 
                     <div className="p-4 sm:p-5">
                       {o.category && (
