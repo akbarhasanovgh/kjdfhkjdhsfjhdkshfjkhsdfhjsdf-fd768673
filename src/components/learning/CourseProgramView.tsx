@@ -214,9 +214,6 @@ export function CourseProgramView({
     ? videos.findIndex((v) => v.id === activeVideoId)
     : -1;
   const isLastVideo = activeIdx >= 0 && activeIdx === videos.length - 1;
-  // "All completed" once user has marked every video, including the last one.
-  const allCompleted =
-    totalVideos > 0 && completed.size >= totalVideos;
 
   const goNext = () => {
     if (!activeVideoId) return;
