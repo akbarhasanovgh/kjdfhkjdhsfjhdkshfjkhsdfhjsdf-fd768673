@@ -445,6 +445,21 @@ export function CourseProgramView({
               defaultMode="notebook"
               onClose={() => setNotesOpen(false)}
               className="h-full"
+              lockBoard={lockBoard}
+              maxChars={6000}
+              onFirstUse={async () => {
+                if (!userId) return true;
+                const { data: canCreate } = await supabase.rpc("check_usage_limit", {
+                  target_user_id: userId,
+                  limit_type: "notes_created",
+                });
+                if (!canCreate) return false;
+                await supabase.rpc("increment_usage", {
+                  target_user_id: userId,
+                  limit_type: "notes_created",
+                });
+                return true;
+              }}
             />
           </aside>
         )}
