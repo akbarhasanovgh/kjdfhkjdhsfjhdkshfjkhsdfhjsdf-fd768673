@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { CinemaPlayer } from "@/components/learning/CinemaPlayer";
 import { CourseProgramView } from "@/components/learning/CourseProgramView";
 import { Focus } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
 interface LearningCourse {
   id: string;
