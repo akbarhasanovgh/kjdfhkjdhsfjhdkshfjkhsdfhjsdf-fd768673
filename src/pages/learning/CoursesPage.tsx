@@ -710,38 +710,62 @@ function CourseCover({ title, category }: { title: string; category?: string | n
       style={{ background: `linear-gradient(135deg, ${p.from} 0%, ${p.to} 100%)` }}
     >
 
-      {/* soft geometric texture */}
+      {/* soft animated geometric texture — slow breathing/drifting circles */}
       <svg
         viewBox="0 0 400 225"
         preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 w-full h-full opacity-[0.18] mix-blend-overlay"
+        className="absolute inset-0 w-full h-full opacity-[0.20] mix-blend-overlay"
         aria-hidden
       >
-        <circle cx={(seed % 300) + 50} cy={((seed >> 3) % 120) + 40} r="120" fill="white" />
-        <circle cx={((seed >> 5) % 380) + 10} cy={((seed >> 7) % 200) + 20} r="60" fill="white" />
+        <motion.circle
+          cx={(seed % 300) + 50}
+          cy={((seed >> 3) % 120) + 40}
+          r="120"
+          fill="white"
+          animate={{
+            cx: [(seed % 300) + 50, (seed % 300) + 70, (seed % 300) + 50],
+            cy: [((seed >> 3) % 120) + 40, ((seed >> 3) % 120) + 55, ((seed >> 3) % 120) + 40],
+            opacity: [0.9, 1, 0.9],
+          }}
+          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.circle
+          cx={((seed >> 5) % 380) + 10}
+          cy={((seed >> 7) % 200) + 20}
+          r="60"
+          fill="white"
+          animate={{
+            cx: [((seed >> 5) % 380) + 10, ((seed >> 5) % 380) - 10, ((seed >> 5) % 380) + 10],
+            cy: [((seed >> 7) % 200) + 20, ((seed >> 7) % 200) + 35, ((seed >> 7) % 200) + 20],
+            opacity: [0.8, 1, 0.8],
+          }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+        />
       </svg>
 
       {/* category chip */}
       {category && (
         <span
-          className="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full backdrop-blur-md"
+          className="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full backdrop-blur-md z-10"
           style={{ background: "rgba(255,255,255,0.22)", color: "white" }}
         >
           {category}
         </span>
       )}
 
-      {/* centered title */}
-      <div className="absolute inset-0 flex items-center justify-center px-5 sm:px-7 text-center">
-        <h3
+      {/* centered title with subtle breathing */}
+      <div className="absolute inset-0 flex items-center justify-center px-5 sm:px-7 text-center z-10">
+        <motion.h3
           className={cn(
             sizeClass,
             "font-semibold tracking-[-0.025em] leading-[1.1] line-clamp-3 drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)]"
           )}
           style={{ color: "white" }}
+          animate={{ y: [0, -2, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
         >
           {title}
-        </h3>
+        </motion.h3>
       </div>
 
       {/* hover play overlay */}
