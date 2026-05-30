@@ -57,6 +57,11 @@ export function usePublishedBooks() {
       if (error) throw error;
       return (data ?? []) as Book[];
     },
+    // Books are admin-curated; metadata stable. Cache 1 year (admin mutations invalidate).
+    staleTime: 365 * 24 * 60 * 60 * 1000,
+    gcTime: 365 * 24 * 60 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -87,6 +92,11 @@ export function useBook(id?: string) {
       if (error) throw error;
       return data as Book | null;
     },
+    // A single book's metadata is stable. Cache 1 year.
+    staleTime: 365 * 24 * 60 * 60 * 1000,
+    gcTime: 365 * 24 * 60 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   });
 }
 

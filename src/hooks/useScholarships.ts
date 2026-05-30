@@ -25,8 +25,9 @@ export function useScholarships(filters?: {
 }) {
   return useQuery({
     queryKey: ["scholarships", filters],
-    staleTime: 24 * 60 * 60 * 1000, // Scholarships rarely change - 24h
-    gcTime: 48 * 60 * 60 * 1000,
+    // Admin-curated, change infrequently. Cache 1 year; admin mutations invalidate.
+    staleTime: 365 * 24 * 60 * 60 * 1000,
+    gcTime: 365 * 24 * 60 * 60 * 1000,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     queryFn: async () => {
