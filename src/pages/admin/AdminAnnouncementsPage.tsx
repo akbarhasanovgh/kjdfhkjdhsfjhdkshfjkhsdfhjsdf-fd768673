@@ -56,7 +56,7 @@ function AnnouncementImageField({
         .slice(2, 8)}.${ext}`;
       const { error } = await supabase.storage
         .from("announcements")
-        .upload(path, file, { cacheControl: "3600", upsert: false });
+        .upload(path, file, { cacheControl: "31536000, immutable", upsert: false });
       if (error) throw error;
       const { data } = supabase.storage.from("announcements").getPublicUrl(path);
       onChange(data.publicUrl);
