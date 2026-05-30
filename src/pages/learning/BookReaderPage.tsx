@@ -12,6 +12,7 @@ import { useBoardStore } from "@/stores/boardStore";
 import { useSEO } from "@/hooks/useSEO";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
