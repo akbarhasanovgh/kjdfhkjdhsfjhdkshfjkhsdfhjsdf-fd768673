@@ -25,6 +25,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
 const WelcomePage = lazy(() => import("./pages/WelcomePage"));
+const HelloWelcome = lazy(() => import("./pages/HelloWelcome"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
