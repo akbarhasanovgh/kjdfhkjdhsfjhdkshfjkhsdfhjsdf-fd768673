@@ -55,6 +55,7 @@ export function CourseProgramView({
   const { user } = useAuth();
   const userId = user?.id;
   const { isPremium, isAdmin } = useSubscription();
+  const { profile } = useProfile();
   const lockBoard = !isPremium && !isAdmin;
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(
@@ -63,6 +64,7 @@ export function CourseProgramView({
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [notesOpen, setNotesOpen] = useState(true);
   const [completed, setCompleted] = useState<Set<string>>(new Set());
+  const [certOpen, setCertOpen] = useState(false);
   const cloudHydratedRef = useRef<{ completed: boolean; lastVideo: boolean }>({
     completed: false,
     lastVideo: false,
