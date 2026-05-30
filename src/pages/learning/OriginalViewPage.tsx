@@ -599,13 +599,27 @@ export default function OriginalViewPage() {
                       <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
                       {completed.has(activeVideo.id) ? "Tugatildi" : "Tugatdim"}
                     </button>
-                    <button
-                      onClick={goNext}
-                      className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] transition-transform"
-                    >
-                      Keyingi
-                      <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
-                    </button>
+                    {isLastVideo ? (
+                      <button
+                        onClick={() => {
+                          if (!completed.has(activeVideo.id))
+                            toggleComplete(activeVideo.id);
+                          setCertOpen(true);
+                        }}
+                        className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:scale-[1.02] transition-transform"
+                      >
+                        Tugatish
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={goNext}
+                        className="inline-flex h-9 px-4 items-center gap-1.5 rounded-full bg-foreground text-background text-xs font-medium hover:scale-[1.02] transition-transform"
+                      >
+                        Keyingi
+                        <ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.4} />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
