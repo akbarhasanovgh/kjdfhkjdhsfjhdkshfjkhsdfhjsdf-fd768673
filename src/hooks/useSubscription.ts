@@ -176,6 +176,7 @@ export function useSubscription() {
     canAccessEliteBlogs,
     isPremium: tier === "premium" || tier === "elite",
     isElite: tier === "elite",
+    isAdmin,
   };
 }
 
