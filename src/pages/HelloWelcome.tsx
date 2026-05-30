@@ -70,7 +70,8 @@ export default function HelloWelcome() {
 
     // Course-completion academic palette
     const colors = ["#2D6BFF", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6"];
-    const duration = 2400;
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    const duration = isMobile ? 1600 : 2400;
     const end = Date.now() + duration;
 
     // Audio — Netflix "ta-dum"
