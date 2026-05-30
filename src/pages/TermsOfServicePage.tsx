@@ -165,7 +165,7 @@ export default function TermsOfServicePage() {
             <h3 className="font-semibold text-foreground mt-4">3.2. Bepul reja (Free) — to'lovsiz taqdim etiladi:</h3>
             <ul className="list-disc pl-6 space-y-1">
               <li><strong>AI Bot (Maslahatchi va Tutor)</strong> — oyiga 3 ta so'rov (umumiy hovuz).</li>
-              <li><strong>Doska</strong> — 3 tagacha doska, asosiy widgetlar.</li>
+              <li><strong>Doska</strong> — faqat <strong>Scholar</strong> va <strong>Ivy</strong> obunalari uchun. Bepul rejada doska ochilmaydi (demo va oldindan ko'rish mavjud).</li>
               <li><strong>SAT mock testlar</strong> — cheklovsiz kirish (tan olingan testlar).</li>
               <li><strong>IELTS mashqlari</strong> — cheklangan to'plam.</li>
               <li><strong>AP/DTM darslari</strong> — boshlang'ich modullar.</li>
@@ -180,7 +180,7 @@ export default function TermsOfServicePage() {
             <p>Bepul rejadagi barcha imkoniyatlar saqlanib, qo'shimcha ravishda quyidagilar taqdim etiladi:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li><strong>AI Bot</strong> — oyiga 50 ta so'rov (umumiy hovuz).</li>
-              <li><strong>Doska</strong> — kengaytirilgan limit, barcha widgetlar (PDF, PPTX, Wiki, PhET, Periodic Table, Symbolab va boshqalar).</li>
+              <li><strong>Doska</strong> — oyiga <strong>30 ta</strong> doska yaratish, barcha widgetlar (PDF, PPTX, Wiki, PhET, Periodic Table, Symbolab va boshqalar).</li>
               <li><strong>To'liq IELTS Cambridge to'plami</strong> (10–19-kitoblar) — Reading, Listening, Writing, Speaking.</li>
               <li><strong>Kengaytirilgan SAT/AP/DTM kontenti</strong> — barcha mavzular va tushuntirishlar.</li>
               <li><strong>Insho tahlili</strong> — kengaytirilgan kvota va batafsil fikr-mulohaza.</li>
@@ -192,6 +192,7 @@ export default function TermsOfServicePage() {
             <p>Premium rejadagi barcha imkoniyatlar saqlanib, qo'shimcha ravishda:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li><strong>AI Bot</strong> — oyiga 100 ta so'rov.</li>
+              <li><strong>Doska</strong> — oyiga <strong>70 ta</strong> doska yaratish, barcha widgetlar.</li>
               <li><strong>Eksklyuziv materiallar</strong> — yopiq kontent va ilg'or mock testlar.</li>
               <li><strong>Ustuvor qo'llab-quvvatlash</strong> — Telegram orqali tezkor javob.</li>
               <li><strong>Eksklyuziv ilova ikonkalari</strong> va profil sozlamalari.</li>

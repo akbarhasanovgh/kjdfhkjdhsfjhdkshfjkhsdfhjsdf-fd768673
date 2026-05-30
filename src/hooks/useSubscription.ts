@@ -43,7 +43,7 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     vocab_word_save: 20,
     vocab_folders_created: 1,
     notes_created: 5,
-    boards_created: 3,
+    boards_created: 0,
   },
   premium: {
     ai_recommendations: 2,
@@ -51,7 +51,7 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     vocab_word_save: 150,
     vocab_folders_created: 5,
     notes_created: 25,
-    boards_created: 10,
+    boards_created: 30,
   },
   elite: {
     ai_recommendations: 5,
@@ -59,7 +59,7 @@ const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
     vocab_word_save: 300,
     vocab_folders_created: 10,
     notes_created: 50,
-    boards_created: 30,
+    boards_created: 70,
   },
 };
 
