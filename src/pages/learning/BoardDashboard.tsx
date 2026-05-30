@@ -300,3 +300,18 @@ function BoardCard({ board, index, onDelete }: { board: { id: string; title: str
     </motion.div>
   );
 }
+
+// Subscription gate: free users get the locked preview view (with demo video).
+// Scholar/Ivy (premium/elite) and admins go straight in.
+import { useSubscription } from "@/hooks/useSubscription";
+import { BoardLockedView } from "@/components/BoardLockedView";
+import { SidebarLayout as _BoardSidebarLayout } from "@/components/SidebarLayout";
+
+export default function BoardDashboard() {
+  const { isPremium, isLoading, isAdmin } = useSubscription();
+  if (isLoading) {
+    return <_BoardSidebarLayout><div className="min-h-[60vh]" /></_BoardSidebarLayout>;
+  }
+  if (!isPremium && !isAdmin) return <BoardLockedView />;
+  return <BoardDashboardInner />;
+}

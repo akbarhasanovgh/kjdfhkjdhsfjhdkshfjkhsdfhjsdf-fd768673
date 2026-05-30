@@ -302,3 +302,16 @@ function BoardViewPageInner() {
     </>
   );
 }
+
+import { useSubscription } from "@/hooks/useSubscription";
+import { BoardLockedView } from "@/components/BoardLockedView";
+import { SidebarLayout as _BoardViewSidebarLayout } from "@/components/SidebarLayout";
+
+export default function BoardViewPage() {
+  const { isPremium, isLoading, isAdmin } = useSubscription();
+  if (isLoading) {
+    return <_BoardViewSidebarLayout><div className="min-h-[60vh]" /></_BoardViewSidebarLayout>;
+  }
+  if (!isPremium && !isAdmin) return <BoardLockedView />;
+  return <BoardViewPageInner />;
+}
