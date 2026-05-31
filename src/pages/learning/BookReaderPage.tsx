@@ -34,9 +34,12 @@ export default function BookReaderPage() {
   const saveProgress = useSaveBookProgress();
   const addWidget = useBoardStore((s) => s.addWidget);
   const boards = useBoardStore((s) => s.boards);
+  const widgets = useBoardStore((s) => s.widgets);
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard);
   const createBoard = useBoardStore((s) => s.createBoard);
   const { isPremium } = useSubscription();
+  const incrementUsage = useIncrementUsage();
+  const checkLimit = useCheckUsageLimit();
 
   useSEO({
     title: book?.title ? `${book.title} — Kitoblar` : "Kitob",
