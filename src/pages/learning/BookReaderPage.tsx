@@ -12,7 +12,7 @@ import { useBoardStore } from "@/stores/boardStore";
 import { useSEO } from "@/hooks/useSEO";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useSubscription } from "@/hooks/useSubscription";
+import { useSubscription, useIncrementUsage, useCheckUsageLimit } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -34,9 +34,12 @@ export default function BookReaderPage() {
   const saveProgress = useSaveBookProgress();
   const addWidget = useBoardStore((s) => s.addWidget);
   const boards = useBoardStore((s) => s.boards);
+  const widgets = useBoardStore((s) => s.widgets);
   const setActiveBoard = useBoardStore((s) => s.setActiveBoard);
   const createBoard = useBoardStore((s) => s.createBoard);
   const { isPremium } = useSubscription();
+  const incrementUsage = useIncrementUsage();
+  const checkLimit = useCheckUsageLimit();
 
   useSEO({
     title: book?.title ? `${book.title} — Kitoblar` : "Kitob",
@@ -226,8 +229,10 @@ export default function BookReaderPage() {
     };
   }, [page, scale, totalPages, isMobile, drawOpen]);
 
-  // Open this book inside a doska board as a widget
-  const openInDoska = useCallback(() => {
+  // Open this book inside a doska board as a widget.
+  // One board per book — reuse if it already exists, otherwise create a new
+  // book-specific board (counted against the user's doska quota).
+  const openInDoska = useCallback(async () => {
     if (!book) return;
     if (!isPremium) {
       toast.error("Doska faqat Scholar yoki Ivy obunasi uchun", {
@@ -236,15 +241,43 @@ export default function BookReaderPage() {
       });
       return;
     }
-    let boardId = boards[0]?.id;
-    if (!boardId) {
-      boardId = createBoard("Yangi doska");
+
+    // Look for an existing board that already hosts this book as a widget
+    const existingWidget = widgets.find(
+      (w) => w.type === "book" && (w.config as any)?.bookId === book.id
+    );
+    const existingBoard = existingWidget
+      ? boards.find((b) => b.id === existingWidget.boardId)
+      : undefined;
+
+    if (existingBoard) {
+      setActiveBoard(existingBoard.id);
+      navigate(`/learning/board/${existingBoard.id}`);
+      return;
     }
-    setActiveBoard(boardId);
-    addWidget("book", { bookId: book.id });
-    toast.success("Doskaga qo'shildi");
-    navigate(`/learning/board/${boardId}`);
-  }, [book, boards, createBoard, setActiveBoard, addWidget, navigate, isPremium]);
+
+    // Need a new board — gate on quota first
+    try {
+      const allowed = await checkLimit.mutateAsync("boards_created");
+      if (!allowed) {
+        toast.error("Doskalar limiti tugadi", {
+          description: "Obunangizni yangilang yoki eski doskalarni o'chiring.",
+          action: { label: "Obuna", onClick: () => navigate("/pricing") },
+        });
+        return;
+      }
+      const boardTitle = book.title?.slice(0, 60) || "Kitob doskasi";
+      const boardId = createBoard(boardTitle);
+      setActiveBoard(boardId);
+      addWidget("book", { bookId: book.id });
+      await incrementUsage.mutateAsync("boards_created");
+      toast.success("Yangi doska yaratildi");
+      navigate(`/learning/board/${boardId}`);
+    } catch (err: any) {
+      console.error("[openInDoska]", err);
+      toast.error(err?.message || "Doska yaratishda xatolik yuz berdi");
+    }
+  }, [book, boards, widgets, createBoard, setActiveBoard, addWidget, navigate, isPremium, checkLimit, incrementUsage]);
 
   if (isLoading) {
     return (
