@@ -502,7 +502,7 @@ export default function CoursesPage() {
                     className="group text-left rounded-3xl overflow-hidden bg-card/70 backdrop-blur-sm border border-border/50 hover:border-foreground/20 hover:shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.18)] hover:-translate-y-1 transition-all duration-300"
                   >
                     <div className="relative block w-full">
-                      <CourseCover title={o.title} category={o.category} />
+                      <CourseCover title={o.title} />
                       {(() => {
                         const p = originalProgress?.get(o.id);
                         if (!p || p.total === 0 || p.pct === 0) return null;
