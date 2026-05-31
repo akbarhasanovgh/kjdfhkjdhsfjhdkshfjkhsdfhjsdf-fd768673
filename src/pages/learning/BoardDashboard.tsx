@@ -45,7 +45,7 @@ function BoardDashboardInner() {
       return;
     }
     if (!canCreate) {
-      toast.error(`Oylik limit tugadi (${boardsMax}/${boardsMax}). Obunangizni yangilang.`);
+      toast.error(`Oylik limit tugadi (${boardsUsed}/${boardsMax}). Obunangizni yangilang.`);
       return;
     }
     try {
@@ -57,10 +57,16 @@ function BoardDashboardInner() {
       const name = title.trim() || `Doska ${boards.length + 1}`;
       const id = createBoard(name);
       setTitle('');
-      await incrementUsage.mutateAsync('boards_created');
+      try {
+        await incrementUsage.mutateAsync('boards_created');
+      } catch (incErr) {
+        // Non-fatal — the cloud-sync trigger will increment on first upsert.
+        console.warn('[BoardDashboard] increment_usage failed (will be re-tried by sync trigger)', incErr);
+      }
       navigate(`/learning/board/${id}`);
-    } catch {
-      toast.error("Xatolik yuz berdi");
+    } catch (err: any) {
+      console.error('[BoardDashboard] handleCreate error', err);
+      toast.error(err?.message || "Doska yaratishda xatolik yuz berdi");
     }
   };
 
