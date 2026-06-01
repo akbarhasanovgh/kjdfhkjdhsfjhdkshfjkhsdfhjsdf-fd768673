@@ -32,13 +32,15 @@ export function LimitsPopover() {
   const { getLimits, tier } = useSubscription();
   const limits = getLimits();
 
-  // Sum every used and max across all limit types for the headline chip
+  // Sum across only the rows we display (avoids double-counting aliased keys like
+  // extracurricular_analysis / essay_analysis which both share ai_recommendations).
   let totalUsed = 0;
   let totalMax = 0;
-  for (const key of Object.keys(limits) as (keyof SubscriptionLimits)[]) {
+  for (const { key } of ROWS) {
     totalUsed += limits[key].used;
     totalMax += limits[key].max;
   }
+
 
   return (
     <Popover>

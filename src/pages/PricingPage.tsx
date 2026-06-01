@@ -73,7 +73,7 @@ const PLANS: Plan[] = [
       "150 ta lug'atga so'z qo'shish / oy",
       "5 ta yangi jild / oy",
       "50 ta tarjima / oy",
-      "30 ta doska / oy — to'liq funksiya (barcha widgetlar, kitob, PDF, AI yordamchi)",
+      "30 ta doska / oy — to'liq funksiya (barcha widgetlar, kitob, PDF)",
       "10 ta YouTube video doskaga / oy",
 
       "2 ta AI tavsiyalar / oy",
@@ -91,7 +91,7 @@ const PLANS: Plan[] = [
       "300 ta lug'atga so'z qo'shish / oy",
       "10 ta yangi jild / oy",
       "100 ta tarjima / oy",
-      "70 ta doska / oy — to'liq funksiya (barcha widgetlar, kitob, PDF, AI yordamchi)",
+      "70 ta doska / oy — to'liq funksiya (barcha widgetlar, kitob, PDF)",
       "30 ta YouTube video doskaga / oy",
 
       "5 ta AI tavsiyalar / oy",
