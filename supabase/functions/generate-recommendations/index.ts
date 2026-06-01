@@ -346,6 +346,15 @@ serve(async (req) => {
           .update({ status: "generating", stage_log: stageLog })
           .eq("id", reportId);
 
+        // Deduct quota as soon as the AI actually starts working,
+        // so the user sees the counter tick down immediately.
+        await serviceClient.rpc("increment_usage", {
+          target_user_id: userId,
+          limit_type: "ai_recommendations",
+        });
+
+
+
         const messages = [
           { role: "system", content: buildSystemPrompt() },
           { role: "user", content: buildUserPrompt(profile, safeIntake) },
@@ -397,11 +406,9 @@ serve(async (req) => {
           })
           .eq("id", reportId);
 
-        // Deduct quota only on success.
-        await serviceClient.rpc("increment_usage", {
-          target_user_id: userId,
-          limit_type: "ai_recommendations",
-        });
+        // (Quota already deducted at start when the AI began working.)
+
+
 
       } catch (e) {
         console.error("generation failed", e);
