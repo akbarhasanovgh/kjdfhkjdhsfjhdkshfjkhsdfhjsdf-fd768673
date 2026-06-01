@@ -270,9 +270,10 @@ export default function BookReaderPage() {
       const boardId = createBoard(boardTitle);
       setActiveBoard(boardId);
       addWidget("book", { bookId: book.id });
-      await incrementUsage.mutateAsync("boards_created");
+      // Usage is incremented by the DB trigger on first cloud sync — do NOT double-count here.
       toast.success("Yangi doska yaratildi");
       navigate(`/learning/board/${boardId}`);
+
     } catch (err: any) {
       console.error("[openInDoska]", err);
       toast.error(err?.message || "Doska yaratishda xatolik yuz berdi");

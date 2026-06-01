@@ -289,17 +289,18 @@ serve(async (req) => {
     }
     const userId = claimsData.claims.sub as string;
 
-    // --- Quota ---
+    // --- Quota (uses dedicated ai_recommendations bucket so users see it tick down) ---
     const { data: canUse } = await serviceClient.rpc("check_usage_limit", {
       target_user_id: userId,
-      limit_type: "ai_requests",
+      limit_type: "ai_recommendations",
     });
     if (canUse === false) {
       return new Response(
-        JSON.stringify({ error: "AI so'rovlar limiti tugadi. Obunangizni yangilang!" }),
+        JSON.stringify({ error: "AI tavsiyalar limiti tugadi. Obunangizni yangilang!" }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
 
     // --- Body ---
     const { intake } = (await req.json()) as { intake?: Record<string, unknown> };
@@ -399,8 +400,9 @@ serve(async (req) => {
         // Deduct quota only on success.
         await serviceClient.rpc("increment_usage", {
           target_user_id: userId,
-          limit_type: "ai_requests",
+          limit_type: "ai_recommendations",
         });
+
       } catch (e) {
         console.error("generation failed", e);
         stageLog.push({ stage: "failed", at: new Date().toISOString(), error: (e as Error).message });
