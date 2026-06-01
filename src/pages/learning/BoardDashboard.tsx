@@ -57,17 +57,13 @@ function BoardDashboardInner() {
       const name = title.trim() || `Doska ${boards.length + 1}`;
       const id = createBoard(name);
       setTitle('');
-      try {
-        await incrementUsage.mutateAsync('boards_created');
-      } catch (incErr) {
-        // Non-fatal — the cloud-sync trigger will increment on first upsert.
-        console.warn('[BoardDashboard] increment_usage failed (will be re-tried by sync trigger)', incErr);
-      }
+      // Usage is incremented by the DB trigger on first cloud sync — do NOT double-count here.
       navigate(`/learning/board/${id}`);
     } catch (err: any) {
       console.error('[BoardDashboard] handleCreate error', err);
       toast.error(err?.message || "Doska yaratishda xatolik yuz berdi");
     }
+
   };
 
   // Handoff from AI Advisor: ?topic=... pre-fills the board title once.
