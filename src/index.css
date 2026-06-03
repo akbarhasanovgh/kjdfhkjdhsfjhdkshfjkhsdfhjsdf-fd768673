@@ -916,25 +916,3 @@
 .cb-diagram svg tspan {
   fill: #111;
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Ambient backdrop integration
-   When the user has picked an ambient mode (Gargantua, Aurora,
-   Nebula, etc.) the global <SeasonalBackdrop /> is rendered as a
-   fixed -z-0 canvas at the document root. Pages and layout
-   wrappers normally use `bg-background` which is opaque and would
-   hide the canvas. These rules make the full-page background
-   layers transparent so the ambient art shows through, while
-   keeping cards, popovers, dialogs (which use bg-card / bg-popover
-   etc.) fully opaque for readability.
-   ───────────────────────────────────────────────────────────── */
-html[data-ambient]:not([data-ambient="off"]) body,
-html[data-ambient]:not([data-ambient="off"]) .bg-background {
-  background-color: transparent !important;
-}
-/* Slightly more frosted sticky/header bars so content stays
-   readable over the moving art. */
-html[data-ambient]:not([data-ambient="off"]) .bg-background\/85 {
-  background-color: hsl(var(--background) / 0.55) !important;
-  backdrop-filter: blur(20px);
-}

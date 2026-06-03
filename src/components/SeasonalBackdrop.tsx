@@ -1,23 +1,19 @@
 import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
 import { SpaceBackdrop } from "@/components/SpaceBackdrop";
-import { BlackHoleBackdrop } from "@/components/BlackHoleBackdrop";
-import {
-  AuroraBackdrop,
-  NebulaBackdrop,
-  SunsetBackdrop,
-  MeshBackdrop,
-  OceanBackdrop,
-} from "@/components/AmbientScenes";
 import { cn } from "@/lib/utils";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 
 /**
- * SeasonalBackdrop — global ambient layer. Mounted ONCE at the app root so
- * it persists across route changes (no canvas re-init / no flash on
- * navigation). Pages should NOT render this themselves.
+ * SeasonalBackdrop — global ambient layer for "chill" surfaces
+ * (Profile, Sozlamalar, Pricing, Explore, Home).
  *
- * Default is "off" (clean white surface) — only the user can opt in from
- * Sozlamalar.
+ * Switches between three modes based on user preference:
+ *   "off"      → renders nothing
+ *   "seasonal" → SeasonalAtmosphere (snow/petal/leaf/sunray)
+ *   "space"    → SpaceBackdrop (quiet starfield, Grok-inspired)
+ *
+ * Render this as the FIRST child inside a `relative` container; siblings
+ * should sit on `relative z-10`.
  */
 export interface SeasonalBackdropProps {
   className?: string;
@@ -31,12 +27,6 @@ export function SeasonalBackdrop({
   const { mode } = useSeasonalAnimations();
   if (mode === "off") return null;
   if (mode === "space") return <SpaceBackdrop className={className} intensity={intensity} />;
-  if (mode === "blackhole") return <BlackHoleBackdrop className={className} intensity={intensity} />;
-  if (mode === "aurora") return <AuroraBackdrop className={className} intensity={intensity} />;
-  if (mode === "nebula") return <NebulaBackdrop className={className} intensity={intensity} />;
-  if (mode === "sunset") return <SunsetBackdrop className={className} intensity={intensity} />;
-  if (mode === "mesh") return <MeshBackdrop className={className} intensity={intensity} />;
-  if (mode === "ocean") return <OceanBackdrop className={className} intensity={intensity} />;
   return (
     <SeasonalAtmosphere
       intensity="subtle"

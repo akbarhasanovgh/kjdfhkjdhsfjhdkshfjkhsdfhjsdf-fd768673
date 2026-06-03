@@ -195,18 +195,6 @@ export default {
           "20%, 40%": { transform: "rotate(-8deg)" },
           "50%": { transform: "rotate(10deg)" },
         },
-        "mesh-a": {
-          "0%, 100%": { transform: "translate(0,0) scale(1)" },
-          "50%": { transform: "translate(8%, 12%) scale(1.1)" },
-        },
-        "mesh-b": {
-          "0%, 100%": { transform: "translate(0,0) scale(1)" },
-          "50%": { transform: "translate(-10%, -8%) scale(1.05)" },
-        },
-        "mesh-c": {
-          "0%, 100%": { transform: "translate(0,0) scale(1)" },
-          "50%": { transform: "translate(-6%, 10%) scale(1.15)" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.3s ease-out",
@@ -222,9 +210,6 @@ export default {
         "bounce-subtle": "bounce-subtle 2s ease-in-out infinite",
         "shimmer": "shimmer 1.4s infinite",
         "wave": "wave 1.8s ease-in-out infinite",
-        "mesh-a": "mesh-a 22s ease-in-out infinite",
-        "mesh-b": "mesh-b 28s ease-in-out infinite",
-        "mesh-c": "mesh-c 25s ease-in-out infinite",
       },
       transitionTimingFunction: {
         'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',

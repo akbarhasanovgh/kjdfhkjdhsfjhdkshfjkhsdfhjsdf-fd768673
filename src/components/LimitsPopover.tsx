@@ -7,62 +7,11 @@ import {
   FolderPlus,
   Languages,
   Telescope,
+  Bot,
   StickyNote,
   LayoutDashboard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-/**
- * EduPathLimitsMark — unique branded gauge.
- * A red ring with a dynamic arc + central dot. Reads as "limits / fuel"
- * at a glance and is unmistakably ours.
- */
-function EduPathLimitsMark({ pct = 0.5 }: { pct?: number }) {
-  // Render a 3/4 arc that fills based on `pct` (0..1).
-  const size = 18;
-  const stroke = 2.4;
-  const r = (size - stroke) / 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const startAngle = 135; // degrees, bottom-left
-  const sweep = 270; // 3/4 circle
-  const endAngle = startAngle + sweep * Math.max(0, Math.min(1, pct));
-  const toXY = (a: number) => {
-    const rad = (a * Math.PI) / 180;
-    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)] as const;
-  };
-  const [sx, sy] = toXY(startAngle);
-  const [ex, ey] = toXY(endAngle);
-  const [tx, ty] = toXY(startAngle + sweep);
-  const largeFill = endAngle - startAngle > 180 ? 1 : 0;
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      width={size}
-      height={size}
-      fill="none"
-      aria-hidden
-    >
-      {/* Track */}
-      <path
-        d={`M ${sx} ${sy} A ${r} ${r} 0 1 1 ${tx} ${ty}`}
-        stroke="currentColor"
-        strokeOpacity={0.18}
-        strokeWidth={stroke}
-        strokeLinecap="round"
-      />
-      {/* Fill */}
-      <path
-        d={`M ${sx} ${sy} A ${r} ${r} 0 ${largeFill} 1 ${ex} ${ey}`}
-        stroke="hsl(0 84% 55%)"
-        strokeWidth={stroke}
-        strokeLinecap="round"
-      />
-      <circle cx={cx} cy={cy} r={1.6} fill="hsl(0 84% 55%)" />
-    </svg>
-  );
-}
-
 
 type Row = {
   key: keyof SubscriptionLimits;
@@ -93,22 +42,20 @@ export function LimitsPopover() {
   }
 
 
-  const pct = totalMax > 0 ? totalUsed / totalMax : 0;
-
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           className={cn(
-            "hidden sm:inline-flex items-center gap-1.5 h-9 pl-1.5 pr-3 rounded-full",
+            "hidden sm:inline-flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full",
             "bg-foreground/[0.05] hover:bg-foreground/[0.08]",
             "border border-border/40 hover:border-border/70",
             "transition-colors"
           )}
           aria-label="Limitlar"
         >
-          <span className="w-6 h-6 rounded-full bg-rose-500/10 flex items-center justify-center text-foreground">
-            <EduPathLimitsMark pct={pct} />
+          <span className="w-5 h-5 rounded-full bg-accent/15 flex items-center justify-center">
+            <Gauge className="h-3 w-3 text-accent" strokeWidth={2.4} />
           </span>
           <span className="text-[12px] font-semibold tracking-tight tabular-nums">
             <span className="text-foreground">{totalUsed}</span>

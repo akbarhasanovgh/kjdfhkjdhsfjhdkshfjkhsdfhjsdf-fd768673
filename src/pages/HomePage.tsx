@@ -21,7 +21,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
-
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useSEO } from "@/hooks/useSEO";
 import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/hooks/useProfile";
@@ -979,7 +979,7 @@ export default function HomePage() {
     <SidebarLayout>
       <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
         {/* Ambient backdrop — user-selectable (off / seasonal / space) */}
-
+        <SeasonalBackdrop intensity="subtle" />
         <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
 
           {/* Greeting — fluid type scales smoothly across viewports */}
