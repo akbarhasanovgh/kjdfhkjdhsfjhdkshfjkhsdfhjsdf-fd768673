@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Layout } from "@/components/Layout";
 import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,8 @@ type Plan = {
   key: "free" | "premium" | "elite";
   name: string;
   tagline: string;
-  basePrice: number;
+  monthlyPrice: number;
+  yearlyPrice: number;
   features: string[];
   highlighted?: boolean;
 };
@@ -51,7 +53,8 @@ const PLANS: Plan[] = [
     key: "free",
     name: "Bepul",
     tagline: "Boshlash uchun",
-    basePrice: 0,
+    monthlyPrice: 0,
+    yearlyPrice: 0,
     features: [
       "SAT mock testlar — cheksiz",
       "SAT & IELTS Must-Know to'plamlari — cheksiz",
@@ -66,7 +69,8 @@ const PLANS: Plan[] = [
     key: "premium",
     name: "Scholar",
     tagline: "Faol o'quvchilar uchun",
-    basePrice: 50000,
+    monthlyPrice: 49000,
+    yearlyPrice: 399000,
     highlighted: true,
     features: [
       "Bepul rejadagi hamma narsa",
@@ -85,7 +89,8 @@ const PLANS: Plan[] = [
     key: "elite",
     name: "Ivy",
     tagline: "Maksimal natija uchun",
-    basePrice: 85000,
+    monthlyPrice: 79000,
+    yearlyPrice: 799000,
     features: [
       "Scholar rejadagi hamma narsa",
       "300 ta lug'atga so'z qo'shish / oy",
@@ -115,6 +120,7 @@ const fadeIn = {
 export default function PricingPage() {
   const { tier } = useSubscription();
   const { data: promoDiscount } = useUserPromoDiscount();
+  const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
 
   useSEO({
     title: "Narxlar – bepul va premium rejalar",
@@ -129,7 +135,7 @@ export default function PricingPage() {
       <div className="min-h-[calc(100vh-3.5rem)] bg-background">
         <div className="container-app max-w-5xl pt-[clamp(2.5rem,6vw,4.5rem)] pb-[clamp(3rem,6vw,4rem)]">
           {/* Header */}
-          <motion.div {...fadeIn} className="mb-12 sm:mb-14 text-center">
+          <motion.div {...fadeIn} className="mb-8 sm:mb-10 text-center">
             <h1 className="text-[2rem] sm:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.05] text-foreground">
               O'zingizga mos rejani tanlang
             </h1>
@@ -139,14 +145,51 @@ export default function PricingPage() {
             </p>
           </motion.div>
 
+          {/* Billing cycle toggle */}
+          <div className="mb-10 flex justify-center">
+            <div className="inline-flex items-center rounded-full border border-border bg-card p-1">
+              {(["monthly", "yearly"] as const).map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setCycle(c)}
+                  className={cn(
+                    "relative px-4 py-1.5 rounded-full text-[13px] font-semibold tracking-tight transition-colors",
+                    cycle === c
+                      ? "bg-foreground text-background"
+                      : "text-foreground/65 hover:text-foreground"
+                  )}
+                >
+                  {c === "monthly" ? "Oylik" : "Yillik"}
+                  {c === "yearly" && (
+                    <span
+                      className={cn(
+                        "ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em]",
+                        cycle === "yearly"
+                          ? "bg-background/15 text-background"
+                          : "bg-primary/10 text-primary"
+                      )}
+                    >
+                      −30%
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Pricing Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
             {PLANS.map((plan, idx) => {
-              const hasDiscount = discountPercent > 0 && plan.basePrice > 0;
+              const isYearly = cycle === "yearly" && plan.monthlyPrice > 0;
+              const basePrice = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
+              const hasDiscount = discountPercent > 0 && basePrice > 0;
               const discountedPrice = hasDiscount
-                ? Math.round(plan.basePrice * (1 - discountPercent / 100))
-                : plan.basePrice;
+                ? Math.round(basePrice * (1 - discountPercent / 100))
+                : basePrice;
               const isCurrent = tier === plan.key;
+              const yearlySavings = isYearly
+                ? plan.monthlyPrice * 12 - plan.yearlyPrice
+                : 0;
 
               return (
                 <motion.div
@@ -192,7 +235,7 @@ export default function PricingPage() {
                     <div className="mb-6 pb-6 border-b border-border/70">
                       {hasDiscount && (
                         <div className="text-[13px] text-foreground/40 line-through mb-1">
-                          {formatPrice(plan.basePrice)} so'm
+                          {formatPrice(basePrice)} so'm
                         </div>
                       )}
                       <div className="flex items-baseline gap-1.5">
@@ -200,10 +243,25 @@ export default function PricingPage() {
                           {formatPrice(discountedPrice)}
                         </span>
                         <span className="text-sm font-medium text-foreground/60">
-                          {plan.basePrice === 0 ? "so'm" : "so'm / oy"}
+                          {basePrice === 0
+                            ? "so'm"
+                            : isYearly
+                              ? "so'm / yil"
+                              : "so'm / oy"}
                         </span>
                       </div>
+                      {isYearly && yearlySavings > 0 && (
+                        <div className="mt-2 inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary ring-1 ring-inset ring-primary/20">
+                          {formatPrice(yearlySavings)} so'm tejaysiz
+                        </div>
+                      )}
+                      {!isYearly && plan.monthlyPrice > 0 && (
+                        <div className="mt-2 text-[11.5px] text-foreground/50">
+                          yoki yillik {formatPrice(plan.yearlyPrice)} so'm
+                        </div>
+                      )}
                     </div>
+
 
                     {/* Features */}
                     <ul className="space-y-2.5 flex-1 mb-7">

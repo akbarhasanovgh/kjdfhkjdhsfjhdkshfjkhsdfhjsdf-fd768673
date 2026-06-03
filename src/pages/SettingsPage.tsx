@@ -52,6 +52,13 @@ export default function SettingsPage() {
     iconClass: string;
   }[] = [
     {
+      id: "stories",
+      label: "Hikoyalar",
+      description: "AI ingliz tilidagi qisqa hikoyalar va lug'at amaliyoti",
+      icon: Sparkles,
+      iconClass: "text-violet-500",
+    },
+    {
       id: "games",
       label: "O'yinlar",
       description: "O'rganishni qiziqarli qiladigan mini o'yinlar",
