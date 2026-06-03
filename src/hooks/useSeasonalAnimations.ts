@@ -49,6 +49,13 @@ function read(): AmbientMode {
 export function useSeasonalAnimations() {
   const [mode, setModeState] = useState<AmbientMode>(() => read());
 
+  // Sync the active mode onto <html data-ambient="..."> so global CSS can
+  // make opaque wrappers transparent when an ambient backdrop is active.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.dataset.ambient = mode;
+  }, [mode]);
+
   useEffect(() => {
     const onChange = () => setModeState(read());
     window.addEventListener(EVENT, onChange);
