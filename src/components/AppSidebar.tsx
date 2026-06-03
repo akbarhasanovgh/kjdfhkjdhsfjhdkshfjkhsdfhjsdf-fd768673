@@ -90,7 +90,9 @@ export function AppSidebar() {
     { title: "Kurslar",   url: "/learning/courses",     icon: Play,       iconKey: "sidebar.courses",    tone: "rose" },
     { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     iconKey: "sidebar.tests",      tone: "green" },
     { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, iconKey: "sidebar.vocabulary", tone: "pink" },
-    { title: "Hikoyalar", url: "/learning/stories",     icon: Sparkles,   iconKey: "sidebar.stories",    tone: "purple" },
+    ...(isInstalled("stories")
+      ? [{ title: "Hikoyalar", url: "/learning/stories", icon: Sparkles, iconKey: "sidebar.stories" as IconKey, tone: "purple" as ToneKey }]
+      : []),
     ...(isInstalled("scroll")
       ? [{ title: "Scroll", url: "/learning/scroll", icon: Flame, iconKey: "sidebar.scroll" as IconKey, tone: "orange" as ToneKey }]
       : []),
