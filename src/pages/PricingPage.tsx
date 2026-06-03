@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Layout } from "@/components/Layout";
 import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,8 @@ type Plan = {
   key: "free" | "premium" | "elite";
   name: string;
   tagline: string;
-  basePrice: number;
+  monthlyPrice: number;
+  yearlyPrice: number;
   features: string[];
   highlighted?: boolean;
 };
@@ -51,7 +53,8 @@ const PLANS: Plan[] = [
     key: "free",
     name: "Bepul",
     tagline: "Boshlash uchun",
-    basePrice: 0,
+    monthlyPrice: 0,
+    yearlyPrice: 0,
     features: [
       "SAT mock testlar — cheksiz",
       "SAT & IELTS Must-Know to'plamlari — cheksiz",
@@ -66,7 +69,8 @@ const PLANS: Plan[] = [
     key: "premium",
     name: "Scholar",
     tagline: "Faol o'quvchilar uchun",
-    basePrice: 50000,
+    monthlyPrice: 49000,
+    yearlyPrice: 399000,
     highlighted: true,
     features: [
       "Bepul rejadagi hamma narsa",
@@ -85,7 +89,8 @@ const PLANS: Plan[] = [
     key: "elite",
     name: "Ivy",
     tagline: "Maksimal natija uchun",
-    basePrice: 85000,
+    monthlyPrice: 79000,
+    yearlyPrice: 799000,
     features: [
       "Scholar rejadagi hamma narsa",
       "300 ta lug'atga so'z qo'shish / oy",
