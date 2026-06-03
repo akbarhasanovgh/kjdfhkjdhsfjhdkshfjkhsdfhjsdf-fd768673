@@ -1,5 +1,5 @@
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
+
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
@@ -7,7 +7,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus, Orbit } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus, Orbit, Waves, Cloud, Sunset as SunsetIcon, Palette, Anchor } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
@@ -75,7 +75,7 @@ export default function SettingsPage() {
   ];
 
   const AMBIENT_OPTIONS: {
-    id: "off" | "seasonal" | "space" | "blackhole";
+    id: "off" | "seasonal" | "space" | "blackhole" | "aurora" | "nebula" | "sunset" | "mesh" | "ocean";
     label: string;
     description: string;
     icon: typeof Sun;
@@ -108,11 +108,51 @@ export default function SettingsPage() {
     },
     {
       id: "blackhole",
-      label: "Qora tuynuklar",
-      description: "Sekin aylanuvchi akkretsion disklar bilan kinematik fon",
+      label: "Gargantua",
+      description: "Interstellar uslubidagi qora tuynuk va Einstein halqasi",
       icon: Orbit,
-      swatch: "bg-[radial-gradient(circle_at_30%_40%,#f59e0b_0%,#7c2d12_25%,#000_60%)] border-slate-800",
+      swatch: "bg-[radial-gradient(circle_at_62%_50%,#fbbf24_0%,#7c2d12_18%,#000_28%,#000_55%,#1c1917_100%)] border-slate-800",
       iconClass: "text-amber-300",
+    },
+    {
+      id: "aurora",
+      label: "Aurora",
+      description: "Shimoliy chiroqlar — yashil va siyohrang lentalar",
+      icon: Waves,
+      swatch: "bg-[linear-gradient(135deg,#064e3b_0%,#0d9488_40%,#6366f1_75%,#1e1b4b_100%)] border-emerald-800",
+      iconClass: "text-emerald-300",
+    },
+    {
+      id: "nebula",
+      label: "Nebula",
+      description: "Yumshoq nafas oluvchi kosmik bulutlar",
+      icon: Cloud,
+      swatch: "bg-[radial-gradient(circle_at_30%_30%,#a855f7_0%,transparent_50%),radial-gradient(circle_at_70%_70%,#06b6d4_0%,transparent_50%),#1e1b4b] border-violet-800",
+      iconClass: "text-fuchsia-300",
+    },
+    {
+      id: "sunset",
+      label: "Quyosh botishi",
+      description: "Iliq ufq, sokin gradient harakati",
+      icon: SunsetIcon,
+      swatch: "bg-[linear-gradient(to_bottom,#312e81_0%,#ea580c_55%,#7c2d12_100%)] border-orange-800",
+      iconClass: "text-orange-300",
+    },
+    {
+      id: "mesh",
+      label: "Mesh gradient",
+      description: "Sekin oqib turuvchi rangli xira shakllar",
+      icon: Palette,
+      swatch: "bg-[radial-gradient(circle_at_25%_30%,#3b82f6_0%,transparent_50%),radial-gradient(circle_at_75%_70%,#ec4899_0%,transparent_50%),radial-gradient(circle_at_50%_50%,#10b981_0%,transparent_40%),#0f172a] border-slate-700",
+      iconClass: "text-sky-300",
+    },
+    {
+      id: "ocean",
+      label: "Okean",
+      description: "Sekin to'lqinlar — chuqur ko'k va turkuaz",
+      icon: Anchor,
+      swatch: "bg-[linear-gradient(to_bottom,#082f49_0%,#0c4a6e_50%,#1e3a8a_100%)] border-blue-900",
+      iconClass: "text-cyan-300",
     },
   ];
   useSEO({ title: "Sozlamalar — EduPath", description: "Hisob va interfeys sozlamalari" });
@@ -124,7 +164,7 @@ export default function SettingsPage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-        <SeasonalBackdrop />
+
         <div className="container-app relative z-10 max-w-3xl py-[clamp(1.5rem,4vw,2.5rem)]">
         {/* Header */}
         <motion.div

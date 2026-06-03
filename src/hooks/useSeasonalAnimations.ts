@@ -16,13 +16,27 @@ const MODE_KEY = "ambient-background-mode";
 const LEGACY_KEY = "seasonal-animations-enabled";
 const EVENT = "seasonal-animations-changed";
 
-export type AmbientMode = "off" | "seasonal" | "space" | "blackhole";
+export type AmbientMode =
+  | "off"
+  | "seasonal"
+  | "space"
+  | "blackhole"
+  | "aurora"
+  | "nebula"
+  | "sunset"
+  | "mesh"
+  | "ocean";
+
+const VALID: AmbientMode[] = [
+  "off", "seasonal", "space", "blackhole",
+  "aurora", "nebula", "sunset", "mesh", "ocean",
+];
 
 function read(): AmbientMode {
   if (typeof window === "undefined") return "off";
   try {
-    const v = window.localStorage.getItem(MODE_KEY);
-    if (v === "off" || v === "seasonal" || v === "space" || v === "blackhole") return v;
+    const v = window.localStorage.getItem(MODE_KEY) as AmbientMode | null;
+    if (v && VALID.includes(v)) return v;
     // migrate legacy boolean flag
     const legacy = window.localStorage.getItem(LEGACY_KEY);
     if (legacy === "true") return "seasonal";
@@ -34,6 +48,13 @@ function read(): AmbientMode {
 
 export function useSeasonalAnimations() {
   const [mode, setModeState] = useState<AmbientMode>(() => read());
+
+  // Sync the active mode onto <html data-ambient="..."> so global CSS can
+  // make opaque wrappers transparent when an ambient backdrop is active.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.dataset.ambient = mode;
+  }, [mode]);
 
   useEffect(() => {
     const onChange = () => setModeState(read());
