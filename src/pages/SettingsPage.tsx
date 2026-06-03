@@ -7,7 +7,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus } from "lucide-react";
+import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus, Orbit } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
@@ -75,7 +75,7 @@ export default function SettingsPage() {
   ];
 
   const AMBIENT_OPTIONS: {
-    id: "off" | "seasonal" | "space";
+    id: "off" | "seasonal" | "space" | "blackhole";
     label: string;
     description: string;
     icon: typeof Sun;
@@ -105,6 +105,14 @@ export default function SettingsPage() {
       icon: Stars,
       swatch: "bg-gradient-to-br from-slate-900 to-indigo-950 border-slate-700",
       iconClass: "text-white",
+    },
+    {
+      id: "blackhole",
+      label: "Qora tuynuklar",
+      description: "Sekin aylanuvchi akkretsion disklar bilan kinematik fon",
+      icon: Orbit,
+      swatch: "bg-[radial-gradient(circle_at_30%_40%,#f59e0b_0%,#7c2d12_25%,#000_60%)] border-slate-800",
+      iconClass: "text-amber-300",
     },
   ];
   useSEO({ title: "Sozlamalar — EduPath", description: "Hisob va interfeys sozlamalari" });
