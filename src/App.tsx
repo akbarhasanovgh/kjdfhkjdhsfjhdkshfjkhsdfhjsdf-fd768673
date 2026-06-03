@@ -11,6 +11,7 @@ import { queryClient } from "@/lib/queryConfig";
 import { BoardTransitionProvider } from "@/lib/boardTransition";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { GuestPreviewGate } from "@/components/GuestPreviewGate";
+import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { useIsAdmin } from "@/hooks/useAdmin";
 
 // Eagerly load critical pages
@@ -315,6 +316,9 @@ const App = () => (
       <TooltipProvider delayDuration={200}>
         <Sonner />
         <OfflineBanner />
+        {/* Global ambient layer — mounted once so canvas does not re-init on
+            route changes (prevents flash/glitch). Default mode is "off". */}
+        <SeasonalBackdrop />
         <BrowserRouter>
           <AuthProvider>
             <BoardTransitionProvider>
