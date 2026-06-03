@@ -38,10 +38,8 @@ function useCanvas(
     let w = 0, h = 0, raf = 0;
     const isDark = () => document.documentElement.classList.contains("dark");
     const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      w = parent.clientWidth;
-      h = parent.clientHeight;
+      w = window.innerWidth;
+      h = window.innerHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
@@ -56,15 +54,14 @@ function useCanvas(
     };
     if (reduceMotion) draw(ctx, 0, w, h, isDark());
     else raf = requestAnimationFrame(frame);
-    const ro = new ResizeObserver(resize);
-    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener("resize", resize);
     const tm = new MutationObserver(() => {
       if (reduceMotion) draw(ctx, 0, w, h, isDark());
     });
     tm.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      window.removeEventListener("resize", resize);
       tm.disconnect();
     };
   }, [draw, init]);

@@ -253,8 +253,7 @@ export function BlackHoleBackdrop({ className, intensity = "lively" }: BlackHole
       raf = requestAnimationFrame(tick);
     }
 
-    const ro = new ResizeObserver(resize);
-    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener("resize", resize);
     const themeObserver = new MutationObserver(() => {
       if (reduceMotion) drawFrame(0);
     });
@@ -265,7 +264,7 @@ export function BlackHoleBackdrop({ className, intensity = "lively" }: BlackHole
 
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      window.removeEventListener("resize", resize);
       themeObserver.disconnect();
     };
   }, [intensity]);
