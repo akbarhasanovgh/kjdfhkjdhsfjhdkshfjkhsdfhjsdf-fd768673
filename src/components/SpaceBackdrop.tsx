@@ -56,10 +56,8 @@ export function SpaceBackdrop({ className, intensity = "lively" }: SpaceBackdrop
     };
 
     const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      width = parent.clientWidth;
-      height = parent.clientHeight;
+      width = window.innerWidth;
+      height = window.innerHeight;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
@@ -116,8 +114,7 @@ export function SpaceBackdrop({ className, intensity = "lively" }: SpaceBackdrop
       raf = requestAnimationFrame(tick);
     }
 
-    const ro = new ResizeObserver(resize);
-    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener("resize", resize);
 
     // Re-render on theme toggle so stars switch color cleanly.
     const themeObserver = new MutationObserver(() => {
@@ -127,7 +124,7 @@ export function SpaceBackdrop({ className, intensity = "lively" }: SpaceBackdrop
 
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      window.removeEventListener("resize", resize);
       themeObserver.disconnect();
     };
   }, [intensity]);
