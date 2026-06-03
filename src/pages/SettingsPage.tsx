@@ -1,5 +1,5 @@
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
+
 import { useTheme } from "@/hooks/useTheme";
 import { useSEO } from "@/hooks/useSEO";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
@@ -124,7 +124,7 @@ export default function SettingsPage() {
   return (
     <SidebarLayout>
       <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-        <SeasonalBackdrop />
+
         <div className="container-app relative z-10 max-w-3xl py-[clamp(1.5rem,4vw,2.5rem)]">
         {/* Header */}
         <motion.div
