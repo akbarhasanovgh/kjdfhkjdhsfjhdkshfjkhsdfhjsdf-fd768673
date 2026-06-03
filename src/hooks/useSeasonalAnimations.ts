@@ -16,13 +16,13 @@ const MODE_KEY = "ambient-background-mode";
 const LEGACY_KEY = "seasonal-animations-enabled";
 const EVENT = "seasonal-animations-changed";
 
-export type AmbientMode = "off" | "seasonal" | "space";
+export type AmbientMode = "off" | "seasonal" | "space" | "blackhole";
 
 function read(): AmbientMode {
   if (typeof window === "undefined") return "off";
   try {
     const v = window.localStorage.getItem(MODE_KEY);
-    if (v === "off" || v === "seasonal" || v === "space") return v;
+    if (v === "off" || v === "seasonal" || v === "space" || v === "blackhole") return v;
     // migrate legacy boolean flag
     const legacy = window.localStorage.getItem(LEGACY_KEY);
     if (legacy === "true") return "seasonal";

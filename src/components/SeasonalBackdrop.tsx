@@ -1,5 +1,6 @@
 import { SeasonalAtmosphere } from "@/components/landing/SeasonalAtmosphere";
 import { SpaceBackdrop } from "@/components/SpaceBackdrop";
+import { BlackHoleBackdrop } from "@/components/BlackHoleBackdrop";
 import { cn } from "@/lib/utils";
 import { useSeasonalAnimations } from "@/hooks/useSeasonalAnimations";
 
@@ -27,6 +28,7 @@ export function SeasonalBackdrop({
   const { mode } = useSeasonalAnimations();
   if (mode === "off") return null;
   if (mode === "space") return <SpaceBackdrop className={className} intensity={intensity} />;
+  if (mode === "blackhole") return <BlackHoleBackdrop className={className} intensity={intensity} />;
   return (
     <SeasonalAtmosphere
       intensity="subtle"
