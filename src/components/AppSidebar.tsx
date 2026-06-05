@@ -155,12 +155,8 @@ export function AppSidebar() {
   };
 
 
-  let globalIndex = 0;
-
   const renderSection = (label: string | null, items: NavItem[]) => {
-    const start = globalIndex;
-    const rendered = items.map((item, i) => renderItem(item, start + i));
-    globalIndex = start + items.length;
+    const rendered = items.map((item) => renderItem(item));
     return (
       <SidebarGroup className="mb-1">
         {label && !collapsed && (
