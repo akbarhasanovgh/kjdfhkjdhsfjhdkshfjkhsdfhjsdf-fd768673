@@ -485,11 +485,43 @@ function FlashcardReview({
 
       {/* Card */}
       <div className="relative">
-        <button
-          onClick={() => setFlipped(!flipped)}
-          className="w-full text-left"
+        <motion.div
+          key={`card-${safeIndex}`}
+          drag={flipped ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.6}
+          style={{ x: dragX, rotate: cardRotate }}
+          onDragEnd={(_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+            const threshold = 120;
+            if (info.offset.x > threshold || info.velocity.x > 600) {
+              handleAnswer(true);
+              dragX.set(0);
+            } else if (info.offset.x < -threshold || info.velocity.x < -600) {
+              handleAnswer(false);
+              dragX.set(0);
+            }
+          }}
+          onClick={() => { if (Math.abs(dragX.get()) < 6) setFlipped(!flipped); }}
+          className={`w-full text-left ${flipped ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
         >
         <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
+          {/* Swipe hint overlays — only visible while dragging */}
+          {flipped && (
+            <>
+              <motion.div
+                style={{ opacity: yesOpacity }}
+                className="pointer-events-none absolute top-4 left-4 rounded-xl border-2 border-emerald-500 px-3 py-1 rotate-[-12deg] text-emerald-500 font-bold text-sm tracking-wider"
+              >
+                BILDIM
+              </motion.div>
+              <motion.div
+                style={{ opacity: noOpacity }}
+                className="pointer-events-none absolute top-4 right-4 rounded-xl border-2 border-rose-500 px-3 py-1 rotate-[12deg] text-rose-500 font-bold text-sm tracking-wider"
+              >
+                BILMADIM
+              </motion.div>
+            </>
+          )}
 
           <AnimatePresence mode="wait">
             {!flipped ? (
