@@ -77,6 +77,7 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const isMobile = useIsMobile();
   const { isInstalled } = useSidebarWidgets();
+  const [ripple, setRipple] = useState<RippleState>(null);
 
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
