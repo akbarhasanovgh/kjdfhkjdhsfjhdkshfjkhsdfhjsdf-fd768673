@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -370,6 +370,12 @@ function FlashcardReview({
     }
   }, [safeIndex, words]);
 
+  // ---- Swipe-to-answer (motion values) ----
+  const dragX = useMotionValue(0);
+  const cardRotate = useTransform(dragX, [-220, 0, 220], [-12, 0, 12]);
+  const yesOpacity = useTransform(dragX, [40, 140], [0, 1]);
+  const noOpacity = useTransform(dragX, [-140, -40], [1, 0]);
+
   // ---- Early returns are safe below this line ----
   if (words.length === 0) {
     return (
@@ -479,11 +485,43 @@ function FlashcardReview({
 
       {/* Card */}
       <div className="relative">
-        <button
-          onClick={() => setFlipped(!flipped)}
-          className="w-full text-left"
+        <motion.div
+          key={`card-${safeIndex}`}
+          drag={flipped ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.6}
+          style={{ x: dragX, rotate: cardRotate }}
+          onDragEnd={(_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+            const threshold = 120;
+            if (info.offset.x > threshold || info.velocity.x > 600) {
+              handleAnswer(true);
+              dragX.set(0);
+            } else if (info.offset.x < -threshold || info.velocity.x < -600) {
+              handleAnswer(false);
+              dragX.set(0);
+            }
+          }}
+          onClick={() => { if (Math.abs(dragX.get()) < 6) setFlipped(!flipped); }}
+          className={`w-full text-left ${flipped ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
         >
         <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
+          {/* Swipe hint overlays — only visible while dragging */}
+          {flipped && (
+            <>
+              <motion.div
+                style={{ opacity: yesOpacity }}
+                className="pointer-events-none absolute top-4 left-4 rounded-xl border-2 border-emerald-500 px-3 py-1 rotate-[-12deg] text-emerald-500 font-bold text-sm tracking-wider"
+              >
+                BILDIM
+              </motion.div>
+              <motion.div
+                style={{ opacity: noOpacity }}
+                className="pointer-events-none absolute top-4 right-4 rounded-xl border-2 border-rose-500 px-3 py-1 rotate-[12deg] text-rose-500 font-bold text-sm tracking-wider"
+              >
+                BILMADIM
+              </motion.div>
+            </>
+          )}
 
           <AnimatePresence mode="wait">
             {!flipped ? (
@@ -575,7 +613,7 @@ function FlashcardReview({
             )}
           </AnimatePresence>
         </div>
-        </button>
+        </motion.div>
 
         {/* Quick-add control — small pill in top-right of the card.
             Only renders on the back face so it doesn't distract from
