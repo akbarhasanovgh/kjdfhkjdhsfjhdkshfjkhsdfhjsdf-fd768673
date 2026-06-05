@@ -71,6 +71,50 @@ const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
   rose:    { bg: "bg-rose-500/10",   icon: "text-rose-500",   ring: "ring-rose-500/20" },
 };
 
+/* ── Apple-like wave physics ─────────────────────────────── */
+const WAVE = {
+  stiffness: 280,
+  damping: 22,
+  mass: 0.8,
+  spread: 3,          // how many neighbors feel the wave
+  maxShift: 6,          // px — peak vertical nudge
+  maxScale: 0.985,      // subtle press on origin
+  decay: 0.35,          // amplitude multiplier per step away
+  delayPerStep: 22,     // ms stagger
+};
+
+function useWaveMotion(globalIndex: number, ripple: RippleState) {
+  const springY = useSpring(0, { stiffness: WAVE.stiffness, damping: WAVE.damping, mass: WAVE.mass });
+  const springScale = useSpring(1, { stiffness: WAVE.stiffness * 1.2, damping: WAVE.damping * 0.9, mass: WAVE.mass });
+  const lastRipple = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!ripple) return;
+    if (lastRipple.current === ripple.at) return;
+    lastRipple.current = ripple.at;
+
+    const distance = Math.abs(globalIndex - ripple.index);
+    if (distance > WAVE.spread) return;
+
+    const delay = distance * WAVE.delayPerStep;
+    const amplitude = Math.pow(WAVE.decay, distance);
+
+    const yTarget = distance === 0 ? 0 : (globalIndex < ripple.index ? -1 : 1) * WAVE.maxShift * amplitude;
+    const scaleTarget = distance === 0 ? WAVE.maxScale : 1 + (1 - WAVE.maxScale) * amplitude * 0.6;
+
+    const t1 = setTimeout(() => springY.set(yTarget), delay);
+    const t2 = setTimeout(() => springScale.set(scaleTarget), delay);
+
+    const settle = delay + 180;
+    const t3 = setTimeout(() => springY.set(0), settle);
+    const t4 = setTimeout(() => springScale.set(1), settle);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
+  }, [ripple, globalIndex, springY, springScale]);
+
+  return { y: springY, scale: springScale };
+}
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
