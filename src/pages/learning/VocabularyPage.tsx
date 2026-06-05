@@ -370,6 +370,12 @@ function FlashcardReview({
     }
   }, [safeIndex, words]);
 
+  // ---- Swipe-to-answer (motion values) ----
+  const dragX = useMotionValue(0);
+  const cardRotate = useTransform(dragX, [-220, 0, 220], [-12, 0, 12]);
+  const yesOpacity = useTransform(dragX, [40, 140], [0, 1]);
+  const noOpacity = useTransform(dragX, [-140, -40], [1, 0]);
+
   // ---- Early returns are safe below this line ----
   if (words.length === 0) {
     return (
