@@ -3,10 +3,10 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  
+
   Play,
   Target,
-  
+
   Presentation,
   BookMarked,
   BookOpen,
@@ -32,11 +32,12 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { motion, useSpring, useTransform } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarWidgets } from "@/hooks/useSidebarWidgets";
 import { CustomIcon } from "@/components/CustomIcon";
 import type { IconKey } from "@/hooks/useCustomIcons";
+import { useRef, useState, useCallback, useEffect } from "react";
 
 /**
  * OnePrep-inspired sidebar:
