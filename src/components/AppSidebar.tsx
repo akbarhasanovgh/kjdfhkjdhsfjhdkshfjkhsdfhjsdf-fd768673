@@ -57,6 +57,7 @@ type NavItem = {
 };
 
 type ToneKey = "cyan" | "orange" | "purple" | "green" | "indigo" | "pink" | "amber" | "rose";
+type RippleState = { index: number; at: number } | null;
 
 /* Per-tone styles. Soft tinted bg + saturated icon. Works in light & dark. */
 const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
