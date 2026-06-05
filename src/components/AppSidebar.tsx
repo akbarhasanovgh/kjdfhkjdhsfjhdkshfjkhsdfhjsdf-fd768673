@@ -212,18 +212,25 @@ export function AppSidebar() {
     );
   };
 
-  const renderSection = (label: string | null, items: NavItem[]) => (
-    <SidebarGroup className="mb-1">
-      {label && !collapsed && (
-        <SidebarGroupLabel className="px-3 mb-1 h-6 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/70">
-          {label}
-        </SidebarGroupLabel>
-      )}
-      <SidebarGroupContent>
-        <SidebarMenu className="space-y-0.5">{items.map(renderItem)}</SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  );
+  let globalIndex = 0;
+
+  const renderSection = (label: string | null, items: NavItem[]) => {
+    const start = globalIndex;
+    const rendered = items.map((item, i) => renderItem(item, start + i));
+    globalIndex = start + items.length;
+    return (
+      <SidebarGroup className="mb-1">
+        {label && !collapsed && (
+          <SidebarGroupLabel className="px-3 mb-1 h-6 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/70">
+            {label}
+          </SidebarGroupLabel>
+        )}
+        <SidebarGroupContent>
+          <SidebarMenu className="space-y-0.5">{rendered}</SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    );
+  };
 
   return (
     <Sidebar
