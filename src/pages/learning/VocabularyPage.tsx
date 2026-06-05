@@ -613,7 +613,7 @@ function FlashcardReview({
             )}
           </AnimatePresence>
         </div>
-        </button>
+        </motion.div>
 
         {/* Quick-add control — small pill in top-right of the card.
             Only renders on the back face so it doesn't distract from
