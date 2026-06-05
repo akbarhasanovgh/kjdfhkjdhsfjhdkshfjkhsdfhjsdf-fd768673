@@ -153,54 +153,61 @@ export function AppSidebar() {
   ];
 
 
-  const renderItem = (item: NavItem) => {
+  const renderItem = (item: NavItem, globalIndex: number) => {
     const active = isActive(item.url);
     const tone = TONE[item.tone];
+    const { y, scale } = useWaveMotion(globalIndex, ripple);
 
     return (
       <SidebarMenuItem key={item.url}>
-        <SidebarMenuButton
-          asChild
-          isActive={active}
-          tooltip={collapsed ? item.title : undefined}
-          className="h-auto p-0 hover:bg-transparent data-[active=true]:bg-transparent"
+        <motion.div
+          style={{ y, scale }}
+          className="will-change-transform"
         >
-          <NavLink
-            to={item.url}
-            className={cn(
-              "group relative flex items-center gap-3 rounded-xl px-2.5 py-2",
-              "transition-colors duration-150 ease-out",
-              active
-                ? "bg-sidebar-accent text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60"
-            )}
+          <SidebarMenuButton
+            asChild
+            isActive={active}
+            tooltip={collapsed ? item.title : undefined}
+            className="h-auto p-0 hover:bg-transparent data-[active=true]:bg-transparent"
           >
-            {/* Monochrome icon — gray when inactive, blue when active */}
-            <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
-              <CustomIcon
-                iconKey={item.iconKey}
-                fallback={item.icon}
-                className={cn(
-                  "h-[18px] w-[18px] transition-colors",
-                  active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                )}
-                strokeWidth={2}
-              />
-            </div>
+            <NavLink
+              to={item.url}
+              onClick={() => setRipple({ index: globalIndex, at: Date.now() })}
+              className={cn(
+                "group relative flex items-center gap-3 rounded-xl px-2.5 py-2",
+                "transition-colors duration-150 ease-out",
+                active
+                  ? "bg-sidebar-accent text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60"
+              )}
+            >
+              {/* Monochrome icon — gray when inactive, blue when active */}
+              <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                <CustomIcon
+                  iconKey={item.iconKey}
+                  fallback={item.icon}
+                  className={cn(
+                    "h-[18px] w-[18px] transition-colors",
+                    active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  )}
+                  strokeWidth={2}
+                />
+              </div>
 
-            {!collapsed && (
-              <span
-                className={cn(
-                  "text-[14px] tracking-tight truncate",
-                  active ? "font-semibold" : "font-medium"
-                )}
-              >
-                {item.title}
-              </span>
-            )}
+              {!collapsed && (
+                <span
+                  className={cn(
+                    "text-[14px] tracking-tight truncate",
+                    active ? "font-semibold" : "font-medium"
+                  )}
+                >
+                  {item.title}
+                </span>
+              )}
 
-          </NavLink>
-        </SidebarMenuButton>
+            </NavLink>
+          </SidebarMenuButton>
+        </motion.div>
       </SidebarMenuItem>
     );
   };
