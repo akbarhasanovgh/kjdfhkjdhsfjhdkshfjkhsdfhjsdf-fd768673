@@ -3,10 +3,10 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  
+
   Play,
   Target,
-  
+
   Presentation,
   BookMarked,
   BookOpen,
@@ -32,11 +32,12 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { motion, useSpring, useTransform } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarWidgets } from "@/hooks/useSidebarWidgets";
 import { CustomIcon } from "@/components/CustomIcon";
 import type { IconKey } from "@/hooks/useCustomIcons";
+import { useRef, useState, useCallback, useEffect } from "react";
 
 /**
  * OnePrep-inspired sidebar:
@@ -56,6 +57,7 @@ type NavItem = {
 };
 
 type ToneKey = "cyan" | "orange" | "purple" | "green" | "indigo" | "pink" | "amber" | "rose";
+type RippleState = { index: number; at: number } | null;
 
 /* Per-tone styles. Soft tinted bg + saturated icon. Works in light & dark. */
 const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
@@ -69,6 +71,50 @@ const TONE: Record<ToneKey, { bg: string; icon: string; ring: string }> = {
   rose:    { bg: "bg-rose-500/10",   icon: "text-rose-500",   ring: "ring-rose-500/20" },
 };
 
+/* ── Apple-like wave physics ─────────────────────────────── */
+const WAVE = {
+  stiffness: 280,
+  damping: 22,
+  mass: 0.8,
+  spread: 3,          // how many neighbors feel the wave
+  maxShift: 6,          // px — peak vertical nudge
+  maxScale: 0.985,      // subtle press on origin
+  decay: 0.35,          // amplitude multiplier per step away
+  delayPerStep: 22,     // ms stagger
+};
+
+function useWaveMotion(globalIndex: number, ripple: RippleState) {
+  const springY = useSpring(0, { stiffness: WAVE.stiffness, damping: WAVE.damping, mass: WAVE.mass });
+  const springScale = useSpring(1, { stiffness: WAVE.stiffness * 1.2, damping: WAVE.damping * 0.9, mass: WAVE.mass });
+  const lastRipple = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!ripple) return;
+    if (lastRipple.current === ripple.at) return;
+    lastRipple.current = ripple.at;
+
+    const distance = Math.abs(globalIndex - ripple.index);
+    if (distance > WAVE.spread) return;
+
+    const delay = distance * WAVE.delayPerStep;
+    const amplitude = Math.pow(WAVE.decay, distance);
+
+    const yTarget = distance === 0 ? 0 : (globalIndex < ripple.index ? -1 : 1) * WAVE.maxShift * amplitude;
+    const scaleTarget = distance === 0 ? WAVE.maxScale : 1 + (1 - WAVE.maxScale) * amplitude * 0.6;
+
+    const t1 = setTimeout(() => springY.set(yTarget), delay);
+    const t2 = setTimeout(() => springScale.set(scaleTarget), delay);
+
+    const settle = delay + 180;
+    const t3 = setTimeout(() => springY.set(0), settle);
+    const t4 = setTimeout(() => springScale.set(1), settle);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
+  }, [ripple, globalIndex, springY, springScale]);
+
+  return { y: springY, scale: springScale };
+}
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
@@ -76,6 +122,7 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const isMobile = useIsMobile();
   const { isInstalled } = useSidebarWidgets();
+  const [ripple, setRipple] = useState<RippleState>(null);
 
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
@@ -106,70 +153,84 @@ export function AppSidebar() {
   ];
 
 
-  const renderItem = (item: NavItem) => {
+  const renderItem = (item: NavItem, globalIndex: number) => {
     const active = isActive(item.url);
     const tone = TONE[item.tone];
+    const { y, scale } = useWaveMotion(globalIndex, ripple);
 
     return (
       <SidebarMenuItem key={item.url}>
-        <SidebarMenuButton
-          asChild
-          isActive={active}
-          tooltip={collapsed ? item.title : undefined}
-          className="h-auto p-0 hover:bg-transparent data-[active=true]:bg-transparent"
+        <motion.div
+          style={{ y, scale }}
+          className="will-change-transform"
         >
-          <NavLink
-            to={item.url}
-            className={cn(
-              "group relative flex items-center gap-3 rounded-xl px-2.5 py-2",
-              "transition-colors duration-150 ease-out",
-              active
-                ? "bg-sidebar-accent text-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60"
-            )}
+          <SidebarMenuButton
+            asChild
+            isActive={active}
+            tooltip={collapsed ? item.title : undefined}
+            className="h-auto p-0 hover:bg-transparent data-[active=true]:bg-transparent"
           >
-            {/* Monochrome icon — gray when inactive, blue when active */}
-            <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
-              <CustomIcon
-                iconKey={item.iconKey}
-                fallback={item.icon}
-                className={cn(
-                  "h-[18px] w-[18px] transition-colors",
-                  active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                )}
-                strokeWidth={2}
-              />
-            </div>
+            <NavLink
+              to={item.url}
+              onClick={() => setRipple({ index: globalIndex, at: Date.now() })}
+              className={cn(
+                "group relative flex items-center gap-3 rounded-xl px-2.5 py-2",
+                "transition-colors duration-150 ease-out",
+                active
+                  ? "bg-sidebar-accent text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60"
+              )}
+            >
+              {/* Monochrome icon — gray when inactive, blue when active */}
+              <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                <CustomIcon
+                  iconKey={item.iconKey}
+                  fallback={item.icon}
+                  className={cn(
+                    "h-[18px] w-[18px] transition-colors",
+                    active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  )}
+                  strokeWidth={2}
+                />
+              </div>
 
-            {!collapsed && (
-              <span
-                className={cn(
-                  "text-[14px] tracking-tight truncate",
-                  active ? "font-semibold" : "font-medium"
-                )}
-              >
-                {item.title}
-              </span>
-            )}
+              {!collapsed && (
+                <span
+                  className={cn(
+                    "text-[14px] tracking-tight truncate",
+                    active ? "font-semibold" : "font-medium"
+                  )}
+                >
+                  {item.title}
+                </span>
+              )}
 
-          </NavLink>
-        </SidebarMenuButton>
+            </NavLink>
+          </SidebarMenuButton>
+        </motion.div>
       </SidebarMenuItem>
     );
   };
 
-  const renderSection = (label: string | null, items: NavItem[]) => (
-    <SidebarGroup className="mb-1">
-      {label && !collapsed && (
-        <SidebarGroupLabel className="px-3 mb-1 h-6 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/70">
-          {label}
-        </SidebarGroupLabel>
-      )}
-      <SidebarGroupContent>
-        <SidebarMenu className="space-y-0.5">{items.map(renderItem)}</SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  );
+  let globalIndex = 0;
+
+  const renderSection = (label: string | null, items: NavItem[]) => {
+    const start = globalIndex;
+    const rendered = items.map((item, i) => renderItem(item, start + i));
+    globalIndex = start + items.length;
+    return (
+      <SidebarGroup className="mb-1">
+        {label && !collapsed && (
+          <SidebarGroupLabel className="px-3 mb-1 h-6 text-[10.5px] font-semibold tracking-[0.08em] uppercase text-muted-foreground/70">
+            {label}
+          </SidebarGroupLabel>
+        )}
+        <SidebarGroupContent>
+          <SidebarMenu className="space-y-0.5">{rendered}</SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    );
+  };
 
   return (
     <Sidebar
