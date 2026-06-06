@@ -792,23 +792,6 @@ function Section({
 
 // ---------- Main tab ----------
 
-const heroStagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.08 } },
-};
-
-const heroRise = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const } },
-};
-
-const HERO_FEATURES = [
-  { icon: GraduationCap, label: "Universitetlar" },
-  { icon: Award, label: "Stipendiyalar" },
-  { icon: Trophy, label: "Musobaqalar" },
-  { icon: CalendarDays, label: "12 oylik plan" },
-];
-
 export default function RecommendationsTab() {
   const { profile } = useProfile();
   const { data: reports, isLoading: reportsLoading } = useRecommendationReports();
@@ -913,61 +896,32 @@ export default function RecommendationsTab() {
         <div className="space-y-8">
           {/* Hero */}
           <motion.div
-            variants={heroStagger}
-            initial="hidden"
-            animate="show"
-            className="group/hero rounded-3xl border border-border bg-card p-6 sm:p-10 relative overflow-hidden"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="rounded-3xl border border-border bg-card p-6 sm:p-10 relative overflow-hidden"
           >
-            {/* Faded dotted grid — quiet editorial texture, not an AI glow */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-dots opacity-50 dark:opacity-[0.18] [mask-image:radial-gradient(130%_120%_at_88%_0%,black,transparent_68%)]"
-            />
-            {/* Single monochrome wash anchored to a corner (no rainbow mesh) */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-foreground/[0.04] blur-3xl"
-            />
-            {/* Hairline that draws across the top edge on mount */}
-            <motion.span
-              aria-hidden
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-              className="pointer-events-none absolute inset-x-6 sm:inset-x-10 top-0 h-px origin-left bg-gradient-to-r from-transparent via-foreground/25 to-transparent"
-            />
-
             <div className="relative grid gap-8 xl:grid-cols-[1.4fr,1fr] items-center">
               <div className="min-w-0">
 
-                <motion.div
-                  variants={heroRise}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse-subtle" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 border border-border text-xs font-medium mb-4">
                   Chuqur tahlil
-                </motion.div>
-                <motion.h1
-                  variants={heroRise}
-                  className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3"
-                >
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
                   Sizga moslashtirilgan tavsiyalar
-                </motion.h1>
-                <motion.p
-                  variants={heroRise}
-                  className="text-base text-muted-foreground leading-relaxed mb-6"
-                >
+                </h1>
+                <p className="text-base text-muted-foreground leading-relaxed mb-6">
                   Sizning to'liq profilingiz o'rganiladi va eng mos universitetlar, stipendiyalar,
                   musobaqalar va 12 oylik shaxsiy yo'l xaritasi tayyorlanadi. Bir necha daqiqa, lekin natijasi yillab xizmat qiladi.
-                </motion.p>
-                <motion.div variants={heroRise} className="flex flex-wrap items-center gap-3">
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
                   <Button
                     size="lg"
                     onClick={openFreshForm}
-                    className="group/cta rounded-full bg-foreground text-background hover:bg-foreground/90"
+                    className="rounded-full bg-foreground text-background hover:bg-foreground/90"
                     disabled={generate.isPending}
                   >
-                    <Plus className="h-4 w-4 mr-2 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:rotate-90" />
+                    <Plus className="h-4 w-4 mr-2" />
                     Yangi shaxsiy plan yarating
                   </Button>
                   {latestCompleted && (
@@ -975,32 +929,31 @@ export default function RecommendationsTab() {
                       size="lg"
                       variant="outline"
                       onClick={() => openFormWithPrevious(latestCompleted)}
-                      className="group/reuse rounded-full"
+                      className="rounded-full"
                       disabled={generate.isPending}
                     >
-                      <RefreshCw className="h-4 w-4 mr-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/reuse:-rotate-180" />
+                      <RefreshCw className="h-4 w-4 mr-2" />
                       Avvalgi javoblar bilan
                     </Button>
                   )}
-                </motion.div>
+                </div>
               </div>
               <div className="hidden xl:grid grid-cols-2 gap-3">
-                {HERO_FEATURES.map(({ icon: Icon, label }, i) => (
-                  <motion.div
+                {[
+                  { icon: GraduationCap, label: "Universitetlar" },
+                  { icon: Award, label: "Stipendiyalar" },
+                  { icon: Trophy, label: "Musobaqalar" },
+                  { icon: CalendarDays, label: "12 oylik plan" },
+                ].map(({ icon: Icon, label }) => (
+                  <div
                     key={label}
-                    variants={heroRise}
-                    whileHover={{ y: -4 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                    className="group/tile relative overflow-hidden rounded-2xl border border-border/60 bg-background/60 p-4 flex items-center gap-3 hover:border-foreground/25 hover:bg-background/80 transition-colors"
+                    className="rounded-2xl border border-border/60 bg-background/60 p-4 flex items-center gap-3"
                   >
-                    <span className="absolute right-3 top-2.5 font-mono text-[10px] tabular-nums text-muted-foreground/40 transition-colors group-hover/tile:text-muted-foreground/70">
-                      0{i + 1}
-                    </span>
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/tile:scale-110 group-hover/tile:-rotate-3">
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="text-sm font-medium leading-tight">{label}</div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
