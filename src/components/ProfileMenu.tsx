@@ -47,7 +47,7 @@ export function ProfileMenu() {
     avatarOptions?.find((a) => a.image_url === profile?.avatar_url)?.object_position || "center";
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { isMobile } = useResponsive();
+  const { isMobile, isTouchDevice } = useResponsive();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
