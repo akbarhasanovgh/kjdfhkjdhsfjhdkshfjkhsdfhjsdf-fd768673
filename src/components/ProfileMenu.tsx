@@ -47,7 +47,7 @@ export function ProfileMenu() {
     avatarOptions?.find((a) => a.image_url === profile?.avatar_url)?.object_position || "center";
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { isMobile } = useResponsive();
+  const { isMobile, isTouchDevice } = useResponsive();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
@@ -115,9 +115,11 @@ export function ProfileMenu() {
     }
   };
 
+  const usePopover = isMobile || isTouchDevice;
+
   const Trigger = (
     <button
-      onClick={() => navigate("/profile")}
+      onClick={usePopover ? undefined : () => navigate("/profile")}
       className={cn(
         "ml-0.5 h-9 w-9 rounded-full overflow-hidden",
         "ring-1 ring-border/60 hover:ring-foreground/30",
@@ -227,7 +229,7 @@ export function ProfileMenu() {
 
   return (
     <>
-      {isMobile ? (
+      {usePopover ? (
         <Popover>
           <PopoverTrigger asChild>{Trigger}</PopoverTrigger>
           <PopoverContent
