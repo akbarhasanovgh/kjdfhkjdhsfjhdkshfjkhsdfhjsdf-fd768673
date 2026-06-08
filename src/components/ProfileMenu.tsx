@@ -229,7 +229,7 @@ export function ProfileMenu() {
 
   return (
     <>
-      {isMobile ? (
+      {usePopover ? (
         <Popover>
           <PopoverTrigger asChild>{Trigger}</PopoverTrigger>
           <PopoverContent
