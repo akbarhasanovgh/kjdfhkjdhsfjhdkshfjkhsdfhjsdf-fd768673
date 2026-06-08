@@ -115,9 +115,11 @@ export function ProfileMenu() {
     }
   };
 
+  const usePopover = isMobile || isTouchDevice;
+
   const Trigger = (
     <button
-      onClick={() => navigate("/profile")}
+      onClick={usePopover ? undefined : () => navigate("/profile")}
       className={cn(
         "ml-0.5 h-9 w-9 rounded-full overflow-hidden",
         "ring-1 ring-border/60 hover:ring-foreground/30",
