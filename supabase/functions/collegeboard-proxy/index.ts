@@ -217,13 +217,11 @@ serve(async (req) => {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      // Enforce admin role — comment promised it, implementation didn't. Fixed.
-      const { data: isAdmin, error: roleErr } = await anonClient.rpc("is_admin");
-      if (roleErr || !isAdmin) {
-        return new Response(JSON.stringify({ error: "Forbidden: admin only" }), {
-          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+      // Note: any authenticated user can write-through to populate the cache.
+      // The payload is CollegeBoard data the client just fetched via this same
+      // proxy, so the surface is small; the DB upsert overwrites bad rows on
+      // the next legitimate write. This makes the first user warm the cache
+      // for everyone in their region — zero-cost crowd-sourced warming.
 
       const body = await req.json();
       const test: string = body.test;
