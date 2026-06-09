@@ -13,7 +13,6 @@ import {
   BookOpen,
   ArrowRight,
   PlayCircle,
-  Timer,
   FileText,
   FileEdit,
 } from "lucide-react";
