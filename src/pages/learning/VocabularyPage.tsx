@@ -1663,7 +1663,8 @@ export default function VocabularyPage() {
                     ? () => startReview(primaryReviewWords)
                     : () => setAddModalOpen(true)
                 }
-                onBrowse={() => setAddModalOpen(true)}
+                onBrowse={() => setMyWordsOpen(true)}
+                onAdd={() => setAddModalOpen(true)}
                 loading={false}
                 primaryLabel={hasAnyWords ? "Mashqni boshlash" : "So'z qo'shish"}
               />
