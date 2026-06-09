@@ -1580,7 +1580,7 @@ export default function VocabularyPage() {
                   isUserWord
                   onDelete={() => deleteWord.mutate(w.id)}
                   onToggleLearned={() =>
-                    toggleLearned.mutate({ id: w.id, isLearned: !w.is_learned })
+                    toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })
                   }
                   folders={folders}
                   folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
