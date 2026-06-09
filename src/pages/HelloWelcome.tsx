@@ -173,7 +173,7 @@ export default function HelloWelcome() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2.4, duration: 0.6 }}
-          onClick={() => navigate("/onboarding", { replace: true })}
+          onClick={() => navigate("/home", { replace: true })}
           className="mt-8 sm:mt-10 text-[11px] sm:text-xs text-muted-foreground hover:text-foreground transition-colors tracking-[0.2em] uppercase"
         >
           Boshlash
