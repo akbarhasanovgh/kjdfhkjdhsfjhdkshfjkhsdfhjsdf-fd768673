@@ -1825,6 +1825,7 @@ function PracticePickerCard({
   loading,
   disabled,
   primaryLabel,
+  count,
 }: {
   variant: "sat" | "ielts" | "mine";
   title: string;
@@ -1836,81 +1837,61 @@ function PracticePickerCard({
   loading?: boolean;
   disabled?: boolean;
   primaryLabel?: string;
+  count?: number;
 }) {
-  // Tailwind palette tokens that adapt to dark mode automatically.
-  const V = {
-    sat: {
-      card: "bg-rose-50 dark:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/50",
-      icon: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-      btn:  "bg-rose-600 hover:bg-rose-500 text-white",
-      ghost:"bg-background/70 hover:bg-background border-rose-200/70 dark:border-rose-900/50",
-    },
-    ielts: {
-      card: "bg-amber-50 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50",
-      icon: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-      btn:  "bg-amber-600 hover:bg-amber-500 text-white",
-      ghost:"bg-background/70 hover:bg-background border-amber-200/70 dark:border-amber-900/50",
-    },
-    mine: {
-      card: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50",
-      icon: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-      btn:  "bg-emerald-600 hover:bg-emerald-500 text-white",
-      ghost:"bg-background/70 hover:bg-background border-emerald-200/70 dark:border-emerald-900/50",
-    },
-  }[variant];
+  const eyebrow =
+    variant === "sat" ? "SAT" : variant === "ielts" ? "IELTS" : "Shaxsiy";
 
   return (
     <motion.div
-      whileHover={disabled ? undefined : { y: -2 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={disabled ? undefined : { y: -4 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-        V.card,
+        "group relative overflow-hidden rounded-2xl border border-border bg-card p-7 transition-[border-color,box-shadow,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary hover:shadow-md",
         disabled && "opacity-60",
       )}
     >
-      <div className="relative flex flex-col h-full min-h-[240px]">
-        <div className="flex items-start justify-between mb-4">
-          <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", V.icon)}>
+      <div className="flex flex-col h-full min-h-[260px]">
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center">
             <CustomIcon
               iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
               fallback={Icon}
-              className="h-5 w-5"
-              strokeWidth={2.2}
+              className="h-5 w-5 text-foreground"
+              strokeWidth={2}
             />
           </div>
+          {typeof count === "number" && count > 0 && (
+            <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+              {count}
+            </span>
+          )}
         </div>
-        <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
+
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          {eyebrow}
+        </div>
+        <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground mt-1.5">
           {title}
         </h3>
-        <p className="text-[13px] font-medium text-foreground/70 mt-0.5">{subtitle}</p>
-        <p className="text-xs text-foreground/60 mt-2 leading-relaxed">{caption}</p>
+        <p className="text-[13px] text-muted-foreground mt-2">{subtitle}</p>
+        <p className="text-xs text-muted-foreground/80 mt-3 leading-relaxed">{caption}</p>
 
-        <div className="mt-auto pt-5 flex items-center gap-2">
+        <div className="mt-auto pt-6 flex items-center justify-between border-t border-border/60">
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className={cn(
-              "flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-50 shadow-sm",
-              V.btn,
-            )}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-transform group-hover:translate-x-0.5 disabled:opacity-50"
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Yuklanmoqda</>
             ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                {primaryLabel ?? "Mashqni boshlash"}
-              </>
+              <>{primaryLabel ?? "Boshlash"} <ArrowRight className="h-3.5 w-3.5" /></>
             )}
           </button>
           <button
             onClick={onBrowse}
-            className={cn(
-              "h-10 px-3.5 rounded-xl text-foreground font-semibold text-xs border transition-colors",
-              V.ghost,
-            )}
-            title="Barcha so'zlarni ko'rish"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             Ro'yxat
           </button>
@@ -1919,6 +1900,7 @@ function PracticePickerCard({
     </motion.div>
   );
 }
+
 
 
 /* ===================== Helpers ===================== */
