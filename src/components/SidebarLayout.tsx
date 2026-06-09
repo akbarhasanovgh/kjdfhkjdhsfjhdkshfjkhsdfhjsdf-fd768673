@@ -23,7 +23,7 @@ interface SidebarLayoutProps {
 
 /**
  * OnePrep-inspired top header:
- *   [menu] [logo on mobile]   [— centered search pill —]   [theme] [credits chip] [avatar]
+ *   [menu]   [search] [announcements] [theme] [credits] [avatar]
  */
 function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayoutProps) {
   const { user } = useAuth();
