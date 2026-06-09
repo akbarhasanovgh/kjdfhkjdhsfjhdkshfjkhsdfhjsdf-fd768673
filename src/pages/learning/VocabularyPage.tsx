@@ -1961,41 +1961,39 @@ function FlashcardCTA({
   disabled?: boolean;
   primary?: boolean;
 }) {
-  const t = TONE_MAP[tone] ?? TONES[0];
+  void tone;
   return (
     <motion.button
       onClick={onClick}
       disabled={disabled}
-      whileHover={disabled ? undefined : { y: -2 }}
+      whileHover={disabled ? undefined : { y: -4 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative rounded-2xl border p-5 text-left overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-        primary
-          ? "bg-primary/5 border-primary/20 hover:border-primary/40 shadow-xs hover:shadow-md"
-          : "bg-card border-border shadow-xs hover:shadow-md hover:-translate-y-[1px]",
-        disabled && "opacity-40 cursor-not-allowed"
+        "group relative rounded-2xl border border-border bg-card p-6 text-left overflow-hidden transition-[border-color,box-shadow,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary hover:shadow-md",
+        primary && "ring-1 ring-primary/20",
+        disabled && "opacity-40 cursor-not-allowed hover:border-border hover:shadow-none"
       )}
     >
-      <div className={`absolute -top-12 -right-12 h-32 w-32 rounded-full ${t.bg} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity`} />
-      <div className="relative flex items-start gap-3 mb-3">
-        <div className={`h-11 w-11 rounded-xl ${t.bg} ring-1 ring-inset ${t.ring} flex items-center justify-center`}>
-          <Icon className={`h-5 w-5 ${t.icon}`} strokeWidth={2.2} />
+      <div className="flex items-center justify-between mb-5">
+        <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center">
+          <Icon className="h-5 w-5 text-foreground" strokeWidth={2} />
         </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
-          <p className="text-xs text-muted-foreground leading-snug mt-0.5">{desc}</p>
-        </div>
-      </div>
-      <div className="relative flex items-center justify-between pt-3 border-t border-border/40">
-        <span className="text-xs text-muted-foreground">
-          <span className="font-bold text-foreground tabular-nums">{count}</span> ta so'z
+        <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+          {count}
         </span>
-        <span className={`text-xs font-semibold ${t.icon} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
+      </div>
+      <h3 className="text-base font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+      <p className="text-xs text-muted-foreground leading-snug mt-1">{desc}</p>
+      <div className="mt-5 pt-4 border-t border-border/60 flex items-center justify-between">
+        <span className="text-[11px] text-muted-foreground tabular-nums">{count} so'z</span>
+        <span className="text-xs font-semibold text-primary inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5">
           Boshlash <ArrowRight className="h-3 w-3" />
         </span>
       </div>
     </motion.button>
   );
 }
+
 
 // Suppress ScrollArea unused (we may add back later)
 void ScrollArea;
