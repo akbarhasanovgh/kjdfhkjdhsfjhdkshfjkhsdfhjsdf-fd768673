@@ -95,20 +95,8 @@ function BoardDashboardInner() {
         </div>
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          {/* Hero */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mb-8"
-          >
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-2">
-              Doska
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-xl">
-              Cheksiz kanvasda eslatma, video, vazifa va AI vositalarini birlashtiring.
-            </p>
-          </motion.div>
+          {/* Hero removed per design */}
+
 
           {/* Create + usage card */}
           <motion.div

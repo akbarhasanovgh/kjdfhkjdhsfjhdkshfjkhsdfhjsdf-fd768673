@@ -2,58 +2,33 @@
 // teach SAT/IELTS vocabulary in context. Apple/OnePrep visual language:
 // glassmorphic cards, pill chips, soft springs, single ambient wash.
 
-import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   BookOpen,
-  Search,
   ArrowRight,
   Headphones,
 } from "lucide-react";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAiStories, type AiStory } from "@/hooks/useAiStories";
 import { useSEO } from "@/hooks/useSEO";
-import { cn } from "@/lib/utils";
-
-type ExamFilter = "all" | "sat" | "ielts" | "general";
-
-const EXAM_TABS: { value: ExamFilter; label: string }[] = [
-  { value: "all", label: "Hammasi" },
-  { value: "sat", label: "SAT" },
-  { value: "ielts", label: "IELTS" },
-];
 
 export default function StoriesPage() {
-  const [exam, setExam] = useState<ExamFilter>("all");
-  const [query, setQuery] = useState("");
-
   useSEO({
     title: "Hikoyalar — So'zlarni kontekstda o'rganish | EduPath",
     description:
       "AI yordamida yaratilgan qisqa hikoyalar orqali SAT va IELTS so'zlarini tabiiy kontekstda o'rganing.",
   });
 
-  const { data: stories, isLoading } = useAiStories({ examType: exam });
-
-  const filtered = useMemo(() => {
-    if (!stories) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return stories;
-    return stories.filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        s.vibe?.toLowerCase().includes(q),
-    );
-  }, [stories, query]);
-
+  const { data: stories, isLoading } = useAiStories({ examType: "all" });
+  const filtered = stories ?? [];
   const featured = filtered[0];
   const rest = filtered.slice(1);
+
 
   return (
     <SidebarLayout>
@@ -68,58 +43,7 @@ export default function StoriesPage() {
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 pb-24 md:pb-12">
-        {/* Header */}
-        <motion.header
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-6 sm:mb-10"
-        >
-          <h1 className="text-[1.9rem] sm:text-5xl font-semibold tracking-[-0.04em] mb-2 leading-[1.05]">
-            Hikoyalar
-          </h1>
-          <p className="text-muted-foreground text-sm sm:text-lg max-w-2xl">
-            So'zlarni quruq ro'yxatdan emas — qiziqarli hikoyalar kontekstida o'rganing.
-          </p>
-        </motion.header>
 
-        {/* Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col sm:flex-row gap-3 mb-6 sm:mb-8"
-        >
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Hikoya nomi yoki mavzusi..."
-              className="pl-11 h-11 rounded-2xl bg-card border-border"
-            />
-          </div>
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-secondary border border-border overflow-x-auto">
-            {EXAM_TABS.map((tab) => {
-              const active = exam === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  onClick={() => setExam(tab.value)}
-                  className={cn(
-                    "px-4 h-9 rounded-xl text-sm font-medium whitespace-nowrap",
-                    "transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    active
-                      ? "bg-card text-primary shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </motion.div>
 
         {/* Loading */}
         {isLoading && (

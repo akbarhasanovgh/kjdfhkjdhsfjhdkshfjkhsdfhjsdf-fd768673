@@ -319,21 +319,28 @@ export default function CoursesPage() {
   /* Selected cinema clip — fullscreen course-like view */
   if (selectedCinema) {
     return (
-      <SidebarLayout>
-        <div className="min-h-[calc(100vh-4rem)]">
-          <div className="container-app max-w-5xl pt-6 pb-12 space-y-5">
-            <button
-              onClick={() => setSelectedCinemaId(null)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
-              Barcha kurslar
-            </button>
+      <div className="fixed inset-0 z-50 bg-background flex flex-col">
+        <div className="flex items-center gap-3 px-4 sm:px-6 h-14 border-b border-border bg-card/80 backdrop-blur shrink-0">
+          <button
+            onClick={() => setSelectedCinemaId(null)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group"
+          >
+            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
+            Barcha kurslar
+          </button>
+          <div className="ml-2 truncate">
+            <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase mr-2">
+              Film bilan ingliz tili
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-foreground truncate">
+              {selectedCinema.title}
+            </span>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto">
+          <div className="container-app max-w-5xl py-6 space-y-5">
             <div>
-              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Boshqalar · Film bilan ingliz tili
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mt-1.5">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                 {selectedCinema.title}
               </h1>
               {selectedCinema.description && (
@@ -349,9 +356,10 @@ export default function CoursesPage() {
             />
           </div>
         </div>
-      </SidebarLayout>
+      </div>
     );
   }
+
 
 
   /* ─────────────────────────────────────
