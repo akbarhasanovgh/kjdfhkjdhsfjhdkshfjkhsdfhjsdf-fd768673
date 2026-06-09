@@ -1540,39 +1540,14 @@ export default function VocabularyPage() {
       <div className="relative min-h-screen">
 
         <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
-          {/* ===== ABOVE-THE-FOLD: title + 3 picker cards ===== */}
+          {/* ===== Hero picker cards ===== */}
           <motion.section
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="pt-2"
           >
-            <div className="flex items-start justify-between gap-3 flex-wrap">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary">
-                    Lug'at
-                  </span>
-                  <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-                  <span className="text-[10.5px] font-medium text-muted-foreground">
-                    Cheksiz kartochkalar
-                  </span>
-                </div>
-                <h1 className="text-[1.75rem] sm:text-[2.6rem] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground">
-                  Nimani{" "}
-                  <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
-                    o'rganamiz
-                  </span>
-                  ?
-                </h1>
-                <p className="mt-2 text-[13px] sm:text-base text-muted-foreground max-w-xl">
-                  Bittasini tanlang va darhol mashq boshlanadi.
-                </p>
-              </div>
-            </div>
-
-            {/* Three giant picker cards — the "obvious choice" UI */}
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-3">
               {satSet && (
                 <PracticePickerCard
                   variant="sat"
@@ -1583,6 +1558,7 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(satSet.id)}
                   onBrowse={() => setSelectedSetId(satSet.id)}
                   loading={practiceSetId === satSet.id && practiceSetLoading}
+                  count={satSet.word_count}
                 />
               )}
               {ieltsSet && (
@@ -1595,6 +1571,7 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(ieltsSet.id)}
                   onBrowse={() => setSelectedSetId(ieltsSet.id)}
                   loading={practiceSetId === ieltsSet.id && practiceSetLoading}
+                  count={ieltsSet.word_count}
                 />
               )}
               <PracticePickerCard
@@ -1612,18 +1589,16 @@ export default function VocabularyPage() {
                     ? () => startReview(primaryReviewWords)
                     : () => setAddModalOpen(true)
                 }
-                onBrowse={() => {
-                  document
-                    .getElementById("my-words-section")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
+                onBrowse={() => setAddModalOpen(true)}
                 loading={false}
                 disabled={false}
                 primaryLabel={hasAnyWords ? "Mashqni boshlash" : "So'z qo'shish"}
+                count={totalCount}
               />
             </div>
 
           </motion.section>
+
 
           {/* Other sets (rare, e.g. category-specific) — kept low-attention */}
           {otherSets.length > 0 && (
@@ -1671,117 +1646,8 @@ export default function VocabularyPage() {
             </motion.section>
           )}
 
-          {/* ===== MENING SO'ZLARIM (full database, lower priority) ===== */}
-          <motion.section
-            id="my-words-section"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-12"
-          >
-            <div className="flex items-end justify-between gap-3 mb-5 flex-wrap">
-              <SectionHeader
-                eyebrow="Mening so'zlarim"
-                title="To'liq lug'atingiz"
-                desc="Saqlagan so'zlar, jildlar va o'rganish holati"
-              />
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  onClick={() => setCreateFolderOpen(true)}
-                  className="h-9 px-4 rounded-2xl bg-secondary hover:bg-muted text-foreground font-medium text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
-                >
-                  <FolderPlus className="h-3.5 w-3.5 mr-1.5" /> Jild
-                </Button>
-                <Button
-                  onClick={() => setAddModalOpen(true)}
-                  className="h-9 px-4 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-xs shadow-xs hover:shadow-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1.5" /> So'z qo'shish
-                </Button>
-              </div>
-            </div>
 
-            {folders.length > 0 && (
-              <div className="mb-4">
-                <FolderBar
-                  folders={folders}
-                  countsByFolder={countsByFolder}
-                  totalCount={userWords.length}
-                  activeFolderId={activeFolderId}
-                  onSelect={setActiveFolderId}
-                  onRename={handleRenameFolder}
-                  onDelete={handleDeleteFolder}
-                />
-              </div>
-            )}
 
-            <div className="relative mb-4">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="So'z, ta'rif yoki tarjima bo'yicha qidiring..."
-                className="h-11 pl-11 rounded-2xl bg-secondary border-border focus-visible:ring-primary/30"
-              />
-            </div>
-
-            {userWordsLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              </div>
-            ) : filteredUserWords.length === 0 ? (
-              <div className="rounded-2xl bg-secondary border border-dashed border-border px-6 py-12 text-center">
-                <div className="h-12 w-12 mx-auto mb-3 rounded-2xl bg-primary/10 ring-1 ring-inset ring-primary/20 flex items-center justify-center">
-                  <BookOpen className="h-5 w-5 text-primary" strokeWidth={2} />
-                </div>
-                <h3 className="text-base font-semibold text-foreground mb-1.5">
-                  {searchQuery ? "Hech narsa topilmadi" : "Hali so'z qo'shilmagan"}
-                </h3>
-                <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-5">
-                  {searchQuery
-                    ? "Boshqa so'z bilan urinib ko'ring"
-                    : "Yuqoridagi to'plamlardan birini tanlang yoki o'z so'zingizni qo'shing"}
-                </p>
-                {!searchQuery && (
-                  <Button
-                    onClick={() => setAddModalOpen(true)}
-                    className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold"
-                  >
-                    <Plus className="h-4 w-4 mr-1.5" /> Birinchi so'z
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {visibleMyWords.map((w) => (
-                    <WordCard
-                      key={w.id}
-                      word={w}
-                      isUserWord
-                      onDelete={() => deleteWord.mutate(w.id)}
-                      onToggleLearned={() => toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })}
-                      folders={folders}
-                      folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
-                      onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
-                      onCreateFolder={() => setCreateFolderOpen(true)}
-                    />
-                  ))}
-                </div>
-                {filteredUserWords.length > 6 && (
-                  <div className="mt-5 flex justify-center">
-                    <Button
-                      onClick={() => setShowAllMyWords((v) => !v)}
-                      className="h-10 px-5 rounded-2xl bg-secondary hover:bg-muted text-foreground font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
-                    >
-                      {showAllMyWords ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${filteredUserWords.length})`}
-                      <ChevronRight className={cn("h-4 w-4 ml-1.5 transition-transform", showAllMyWords && "rotate-90")} />
-                    </Button>
-                  </div>
-                )}
-              </>
-            )}
-          </motion.section>
 
           {/* ===== Per-folder mashq (compact) ===== */}
           {folders.length > 0 && hasAnyWords && (
@@ -1791,10 +1657,8 @@ export default function VocabularyPage() {
               transition={{ duration: 0.5, delay: 0.25 }}
               className="mt-10"
             >
-              <SectionHeader
-                eyebrow="Jildlar bo'yicha mashq"
-                title="Maqsadli takrorlash"
-              />
+
+
               <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 {folders.map((f, i) => {
                   const tone = TONES[i % TONES.length];
@@ -1961,6 +1825,7 @@ function PracticePickerCard({
   loading,
   disabled,
   primaryLabel,
+  count,
 }: {
   variant: "sat" | "ielts" | "mine";
   title: string;
@@ -1972,81 +1837,61 @@ function PracticePickerCard({
   loading?: boolean;
   disabled?: boolean;
   primaryLabel?: string;
+  count?: number;
 }) {
-  // Tailwind palette tokens that adapt to dark mode automatically.
-  const V = {
-    sat: {
-      card: "bg-rose-50 dark:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/50",
-      icon: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-      btn:  "bg-rose-600 hover:bg-rose-500 text-white",
-      ghost:"bg-background/70 hover:bg-background border-rose-200/70 dark:border-rose-900/50",
-    },
-    ielts: {
-      card: "bg-amber-50 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50",
-      icon: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-      btn:  "bg-amber-600 hover:bg-amber-500 text-white",
-      ghost:"bg-background/70 hover:bg-background border-amber-200/70 dark:border-amber-900/50",
-    },
-    mine: {
-      card: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50",
-      icon: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-      btn:  "bg-emerald-600 hover:bg-emerald-500 text-white",
-      ghost:"bg-background/70 hover:bg-background border-emerald-200/70 dark:border-emerald-900/50",
-    },
-  }[variant];
+  const eyebrow =
+    variant === "sat" ? "SAT" : variant === "ielts" ? "IELTS" : "Shaxsiy";
 
   return (
     <motion.div
-      whileHover={disabled ? undefined : { y: -2 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={disabled ? undefined : { y: -4 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border p-6 shadow-xs hover:shadow-md transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-        V.card,
+        "group relative overflow-hidden rounded-2xl border border-border bg-card p-7 transition-[border-color,box-shadow,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary hover:shadow-md",
         disabled && "opacity-60",
       )}
     >
-      <div className="relative flex flex-col h-full min-h-[240px]">
-        <div className="flex items-start justify-between mb-4">
-          <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", V.icon)}>
+      <div className="flex flex-col h-full min-h-[260px]">
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center">
             <CustomIcon
               iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
               fallback={Icon}
-              className="h-5 w-5"
-              strokeWidth={2.2}
+              className="h-5 w-5 text-foreground"
+              strokeWidth={2}
             />
           </div>
+          {typeof count === "number" && count > 0 && (
+            <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+              {count}
+            </span>
+          )}
         </div>
-        <h3 className="text-xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
+
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          {eyebrow}
+        </div>
+        <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground mt-1.5">
           {title}
         </h3>
-        <p className="text-[13px] font-medium text-foreground/70 mt-0.5">{subtitle}</p>
-        <p className="text-xs text-foreground/60 mt-2 leading-relaxed">{caption}</p>
+        <p className="text-[13px] text-muted-foreground mt-2">{subtitle}</p>
+        <p className="text-xs text-muted-foreground/80 mt-3 leading-relaxed">{caption}</p>
 
-        <div className="mt-auto pt-5 flex items-center gap-2">
+        <div className="mt-auto pt-6 flex items-center justify-between border-t border-border/60">
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className={cn(
-              "flex-1 h-10 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition-opacity disabled:opacity-50 shadow-sm",
-              V.btn,
-            )}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-transform group-hover:translate-x-0.5 disabled:opacity-50"
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Yuklanmoqda</>
             ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                {primaryLabel ?? "Mashqni boshlash"}
-              </>
+              <>{primaryLabel ?? "Boshlash"} <ArrowRight className="h-3.5 w-3.5" /></>
             )}
           </button>
           <button
             onClick={onBrowse}
-            className={cn(
-              "h-10 px-3.5 rounded-xl text-foreground font-semibold text-xs border transition-colors",
-              V.ghost,
-            )}
-            title="Barcha so'zlarni ko'rish"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             Ro'yxat
           </button>
@@ -2055,6 +1900,7 @@ function PracticePickerCard({
     </motion.div>
   );
 }
+
 
 
 /* ===================== Helpers ===================== */
@@ -2115,41 +1961,39 @@ function FlashcardCTA({
   disabled?: boolean;
   primary?: boolean;
 }) {
-  const t = TONE_MAP[tone] ?? TONES[0];
+  void tone;
   return (
     <motion.button
       onClick={onClick}
       disabled={disabled}
-      whileHover={disabled ? undefined : { y: -2 }}
+      whileHover={disabled ? undefined : { y: -4 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative rounded-2xl border p-5 text-left overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-        primary
-          ? "bg-primary/5 border-primary/20 hover:border-primary/40 shadow-xs hover:shadow-md"
-          : "bg-card border-border shadow-xs hover:shadow-md hover:-translate-y-[1px]",
-        disabled && "opacity-40 cursor-not-allowed"
+        "group relative rounded-2xl border border-border bg-card p-6 text-left overflow-hidden transition-[border-color,box-shadow,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary hover:shadow-md",
+        primary && "ring-1 ring-primary/20",
+        disabled && "opacity-40 cursor-not-allowed hover:border-border hover:shadow-none"
       )}
     >
-      <div className={`absolute -top-12 -right-12 h-32 w-32 rounded-full ${t.bg} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity`} />
-      <div className="relative flex items-start gap-3 mb-3">
-        <div className={`h-11 w-11 rounded-xl ${t.bg} ring-1 ring-inset ${t.ring} flex items-center justify-center`}>
-          <Icon className={`h-5 w-5 ${t.icon}`} strokeWidth={2.2} />
+      <div className="flex items-center justify-between mb-5">
+        <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center">
+          <Icon className="h-5 w-5 text-foreground" strokeWidth={2} />
         </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
-          <p className="text-xs text-muted-foreground leading-snug mt-0.5">{desc}</p>
-        </div>
-      </div>
-      <div className="relative flex items-center justify-between pt-3 border-t border-border/40">
-        <span className="text-xs text-muted-foreground">
-          <span className="font-bold text-foreground tabular-nums">{count}</span> ta so'z
+        <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+          {count}
         </span>
-        <span className={`text-xs font-semibold ${t.icon} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
+      </div>
+      <h3 className="text-base font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+      <p className="text-xs text-muted-foreground leading-snug mt-1">{desc}</p>
+      <div className="mt-5 pt-4 border-t border-border/60 flex items-center justify-between">
+        <span className="text-[11px] text-muted-foreground tabular-nums">{count} so'z</span>
+        <span className="text-xs font-semibold text-primary inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5">
           Boshlash <ArrowRight className="h-3 w-3" />
         </span>
       </div>
     </motion.button>
   );
 }
+
 
 // Suppress ScrollArea unused (we may add back later)
 void ScrollArea;
