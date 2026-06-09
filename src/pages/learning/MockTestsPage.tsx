@@ -470,58 +470,48 @@ export default function MockTestsPage() {
     );
   }
 
-  // ── Home view ── Tailwind classes adapt automatically to dark mode.
-  const examCards: Array<{
-    key: "english" | "math" | "ielts";
-    iconKey: IconKey;
-    title: string;
-    subtitle: string;
-    desc: string;
-    onClick: () => void;
-    enabled: boolean;
-    card: string;
-    icon: string;
-    btn: string;
-    pill: string;
-  }> = [
+  // ── Home view ── Vocabulary-style colored picker cards.
+  const rwDomains = cbLookup?.lookupData?.domain?.["R&W"] || [];
+  const mathDomains = cbLookup?.lookupData?.domain?.Math || [];
+
+  const startMixed = (test: "rw" | "math") => {
+    const domains = test === "rw" ? rwDomains : mathDomains;
+    if (domains.length === 0) return;
+    const allIds = domains.map((d) => d.primaryClassCd).join(",");
+    const name = test === "rw" ? "SAT English — Barchasi" : "SAT Math — Barchasi";
+    startCBDomain(test, allIds, name);
+  };
+
+  const examCards = [
     {
-      key: "english",
-      iconKey: "tests.sat-english",
+      key: "english" as const,
+      test: "rw" as const,
+      iconKey: "tests.sat-english" as IconKey,
       title: "SAT English",
       subtitle: "Reading & Writing",
-      desc: "Mock testlar, College Board savollari, batafsil tahlil.",
-      onClick: () => setView("cb-english"),
-      enabled: true,
-      card: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900/50",
-      icon: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-      btn:  "bg-emerald-600 hover:bg-emerald-500",
-      pill: "bg-emerald-600",
+      domains: rwDomains,
+      palette: {
+        surface: "bg-rose-50 border-rose-100",
+        chip: "bg-rose-100",
+        chipIcon: "text-rose-600",
+        btn: "bg-rose-500 hover:bg-rose-600 text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]",
+        catBtn: "border-rose-200 text-rose-800 hover:bg-rose-100 bg-white/80",
+      },
     },
     {
-      key: "math",
-      iconKey: "tests.sat-math",
+      key: "math" as const,
+      test: "math" as const,
+      iconKey: "tests.sat-math" as IconKey,
       title: "SAT Math",
       subtitle: "Algebra · Advanced Math",
-      desc: "Barcha domainlar bo'yicha sinov va mashqlar.",
-      onClick: () => setView("cb-math"),
-      enabled: true,
-      card: "bg-violet-50 dark:bg-violet-950/30 border-violet-200/70 dark:border-violet-900/50",
-      icon: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
-      btn:  "bg-violet-600 hover:bg-violet-500",
-      pill: "bg-violet-600",
-    },
-    {
-      key: "ielts",
-      iconKey: "tests.ielts",
-      title: "IELTS",
-      subtitle: "Reading · Listening · Writing",
-      desc: "To'liq IELTS mock testlar tez kunda.",
-      onClick: () => {},
-      enabled: false,
-      card: "bg-amber-50 dark:bg-amber-950/30 border-amber-200/70 dark:border-amber-900/50",
-      icon: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-      btn:  "bg-amber-600 hover:bg-amber-500",
-      pill: "bg-amber-600",
+      domains: mathDomains,
+      palette: {
+        surface: "bg-violet-50 border-violet-100",
+        chip: "bg-violet-100",
+        chipIcon: "text-violet-600",
+        btn: "bg-violet-500 hover:bg-violet-600 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]",
+        catBtn: "border-violet-200 text-violet-800 hover:bg-violet-100 bg-white/80",
+      },
     },
   ];
 
@@ -529,74 +519,65 @@ export default function MockTestsPage() {
     <SidebarLayout>
       {premiumDialog}
       <div className="relative min-h-[calc(100vh-4rem)]">
-        <div className="container-app relative max-w-6xl pt-[clamp(2.5rem,5vw,4rem)] pb-[clamp(1.5rem,3vw,2.5rem)]">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="max-w-2xl"
-          >
-            <h1 className="text-display mb-3">Testlar</h1>
-            <p className="text-body-lg text-muted-foreground max-w-xl">
-              SAT va IELTS — rasmiy savollar bilan mashq qiling.
-            </p>
-          </motion.div>
-        </div>
-
-        <div className="container-app max-w-6xl pb-[clamp(2rem,4vw,3rem)]">
-          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+        <div className="container-app max-w-6xl pt-[clamp(2.5rem,5vw,4rem)] pb-[clamp(2rem,4vw,3rem)]">
+          <div className="grid gap-5 sm:grid-cols-2">
             {examCards.map((card, idx) => (
-              <motion.button
+              <motion.div
                 key={card.key}
-                type="button"
-                onClick={card.onClick}
-                disabled={!card.enabled}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.06 + idx * 0.06, duration: 0.35 }}
+                transition={{ delay: 0.06 + idx * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -4 }}
                 className={cn(
-                  "group relative text-left rounded-2xl border overflow-hidden",
-                  "flex flex-col min-h-[240px] p-6 sm:p-7",
-                  "transition-all duration-300 shadow-xs",
-                  card.card,
-                  card.enabled
-                    ? "hover:-translate-y-px hover:shadow-md cursor-pointer"
-                    : "opacity-60 cursor-not-allowed",
+                  "group relative overflow-hidden rounded-3xl border p-6 sm:p-7 transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)]",
+                  card.palette.surface,
                 )}
               >
-                <div className="flex items-start justify-between mb-5">
-                  <div className={cn("h-11 w-11 rounded-xl flex items-center justify-center", card.icon)}>
-                    <CustomIcon iconKey={card.iconKey} fallback={BookOpen} className="h-5 w-5" strokeWidth={2.2} />
+                <div className="flex flex-col h-full min-h-[320px]">
+                  <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center mb-6", card.palette.chip)}>
+                    <CustomIcon iconKey={card.iconKey} fallback={BookOpen} className={cn("h-6 w-6", card.palette.chipIcon)} strokeWidth={2.2} />
                   </div>
-                  {!card.enabled && (
-                    <span className={cn("inline-flex items-center h-7 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white", card.pill)}>
-                      Tez kunda
-                    </span>
-                  )}
+
+                  <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground">
+                    {card.title}
+                  </h3>
+                  <p className="text-[13px] text-muted-foreground mt-2 mb-5">{card.subtitle}</p>
+
+                  <div className="grid grid-cols-2 gap-2 mb-6">
+                    {cbLookupLoading || card.domains.length === 0 ? (
+                      Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="h-16 rounded-2xl bg-white/50 border border-white animate-pulse" />
+                      ))
+                    ) : (
+                      card.domains.slice(0, 4).map((d) => (
+                        <button
+                          key={d.id}
+                          onClick={() => startCBDomain(card.test, d.primaryClassCd, d.text)}
+                          className={cn(
+                            "text-left rounded-2xl border px-3 py-2.5 text-[12px] font-semibold leading-snug transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] min-h-[64px] flex items-center",
+                            card.palette.catBtn,
+                          )}
+                        >
+                          {d.text}
+                        </button>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="mt-auto">
+                    <button
+                      onClick={() => startMixed(card.test)}
+                      disabled={cbLookupLoading || card.domains.length === 0}
+                      className={cn(
+                        "w-full inline-flex items-center justify-center gap-2 h-12 rounded-2xl text-[14px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-60",
+                        card.palette.btn,
+                      )}
+                    >
+                      Boshlash <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-
-                <h3 className="text-2xl font-semibold tracking-[-0.02em] leading-tight text-foreground">
-                  {card.title}
-                </h3>
-                <p className="text-[13px] font-medium text-foreground/70 mt-1">
-                  {card.subtitle}
-                </p>
-                <p className="text-xs text-foreground/60 mt-2 leading-relaxed">
-                  {card.desc}
-                </p>
-
-                {card.enabled && (
-                  <div className="mt-auto pt-5">
-                    <span className={cn(
-                      "inline-flex items-center justify-between gap-3 w-full h-11 px-4 rounded-xl text-sm font-semibold text-white shadow-sm transition-transform group-hover:translate-y-[-1px]",
-                      card.btn,
-                    )}>
-                      <span>Boshlash</span>
-                      <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                )}
-              </motion.button>
+              </motion.div>
             ))}
           </div>
         </div>
