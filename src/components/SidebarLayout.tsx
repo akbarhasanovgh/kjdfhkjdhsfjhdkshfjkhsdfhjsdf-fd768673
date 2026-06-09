@@ -32,13 +32,6 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
   const { profile } = useProfile();
   // (limits moved to LimitsPopover)
 
-  const [isMac, setIsMac] = useState(false);
-  useEffect(() => {
-    if (typeof navigator !== "undefined") {
-      setIsMac(/mac/i.test(navigator.platform));
-    }
-  }, []);
-
   const handleSearchClick = useCallback(() => navigate("/search"), [navigate]);
 
   /* ⌘K / Ctrl+K shortcut */
