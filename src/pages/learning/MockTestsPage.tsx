@@ -550,7 +550,7 @@ export default function MockTestsPage() {
                   <div className="grid grid-cols-2 gap-2 mb-6">
                     {cbLookupLoading || card.domains.length === 0 ? (
                       Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="h-16 rounded-2xl bg-white/50 border border-white animate-pulse" />
+                        <div key={i} className={cn("h-16 rounded-2xl border animate-pulse", card.palette.skeleton)} />
                       ))
                     ) : (
                       card.domains.slice(0, 4).map((d) => (
