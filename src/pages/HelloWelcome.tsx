@@ -60,7 +60,7 @@ export default function HelloWelcome() {
   const firedRef = useRef(false);
 
   useEffect(() => {
-    const t = setTimeout(() => navigate("/onboarding", { replace: true }), 4800);
+    const t = setTimeout(() => navigate("/home", { replace: true }), 4800);
     return () => clearTimeout(t);
   }, [navigate]);
 
