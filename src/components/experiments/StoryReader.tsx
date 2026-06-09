@@ -205,14 +205,7 @@ export const StoryReader = memo(function StoryReader({ story }: Props) {
 
       {/* Header */}
       <header className="mb-6 sm:mb-8 space-y-3 sm:space-y-4">
-        {story.audio_url && (
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
-              <Headphones className="h-3 w-3" />
-              Audio mavjud
-            </span>
-          </div>
-        )}
+
 
         <h1 className="text-[1.7rem] sm:text-4xl font-semibold tracking-[-0.04em] leading-[1.1]">
           {story.title}
