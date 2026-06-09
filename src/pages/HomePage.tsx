@@ -1098,7 +1098,7 @@ export default function HomePage() {
 
 
           {/* Greeting — fluid type scales smoothly across viewports */}
-          <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
+          <header className="mb-[clamp(0.75rem,1.5vw,1.25rem)] shrink-0">
             <h1 className="text-headline text-foreground inline-flex items-baseline gap-2 flex-wrap">
               <span>{greeting}{firstName ? `, ${firstName}` : ""}</span>
               <span
