@@ -5,7 +5,7 @@ const routeImports: Record<string, () => Promise<unknown>> = {
   "/profile": () => import("@/pages/Profile"),
   "/learning": () => import("@/pages/learning/LearnPage"),
   "/learning/mock-tests": () => import("@/pages/learning/MockTestsPage"),
-  "/learning/productivity": () => import("@/pages/learning/ProductivityPage"),
+  
   "/blog": () => import("@/pages/BlogPage"),
   "/search": () => import("@/pages/SearchPage"),
 };

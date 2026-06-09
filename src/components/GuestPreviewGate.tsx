@@ -20,7 +20,7 @@ const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
   
   "/learning/mock-tests": { title: "Mock testlar", description: "Real Digital SAT va IELTS testlari." },
   "/learning/board": { title: "O'quv doskasi", description: "Cheksiz interaktiv doska." },
-  "/learning/productivity": { title: "Mahsuldorlik", description: "Vazifalar, odatlar va Pomodoro." },
+  
   "/learning/courses": { title: "Kurslar", description: "AP, IELTS va SAT bo'yicha tematik kurslar." },
   "/learning/books": { title: "Kitoblar", description: "PDF kitoblarni o'qing va so'zlarni saqlang." },
   "/learning": { title: "O'rganish hududi", description: "Kurslar, testlar, lug'at va doska." },

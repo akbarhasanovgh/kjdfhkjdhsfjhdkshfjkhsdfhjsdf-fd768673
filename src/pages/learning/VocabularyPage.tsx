@@ -1558,7 +1558,6 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(satSet.id)}
                   onBrowse={() => setSelectedSetId(satSet.id)}
                   loading={practiceSetId === satSet.id && practiceSetLoading}
-                  count={satSet.word_count}
                 />
               )}
               {ieltsSet && (
@@ -1571,7 +1570,6 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(ieltsSet.id)}
                   onBrowse={() => setSelectedSetId(ieltsSet.id)}
                   loading={practiceSetId === ieltsSet.id && practiceSetLoading}
-                  count={ieltsSet.word_count}
                 />
               )}
               <PracticePickerCard
@@ -1591,13 +1589,32 @@ export default function VocabularyPage() {
                 }
                 onBrowse={() => setAddModalOpen(true)}
                 loading={false}
-                disabled={false}
                 primaryLabel={hasAnyWords ? "Mashqni boshlash" : "So'z qo'shish"}
-                count={totalCount}
+              />
+            </div>
+
+            {/* Quick actions — add word + create folder, same card language */}
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <QuickActionCard
+                variant="add"
+                title="So'z qo'shish"
+                caption="O'zingiz uchragan yangi so'zni lug'atga qo'shing"
+                icon={Plus}
+                primaryLabel="Qo'shish"
+                onPrimary={() => setAddModalOpen(true)}
+              />
+              <QuickActionCard
+                variant="folder"
+                title="Yangi jild"
+                caption="So'zlaringizni mavzular bo'yicha tartiblang"
+                icon={FolderPlus}
+                primaryLabel="Yaratish"
+                onPrimary={() => setCreateFolderOpen(true)}
               />
             </div>
 
           </motion.section>
+
 
 
           {/* Other sets (rare, e.g. category-specific) — kept low-attention */}
@@ -1825,7 +1842,6 @@ function PracticePickerCard({
   loading,
   disabled,
   primaryLabel,
-  count,
 }: {
   variant: "sat" | "ielts" | "mine";
   title: string;
@@ -1837,61 +1853,78 @@ function PracticePickerCard({
   loading?: boolean;
   disabled?: boolean;
   primaryLabel?: string;
-  count?: number;
 }) {
-  const eyebrow =
-    variant === "sat" ? "SAT" : variant === "ielts" ? "IELTS" : "Shaxsiy";
+  const palette = {
+    sat: {
+      surface: "bg-rose-50 border-rose-100",
+      chip: "bg-rose-100",
+      chipIcon: "text-rose-600",
+      btn: "bg-rose-500 hover:bg-rose-600 text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]",
+      outlineBtn: "border-rose-200 text-rose-700 hover:bg-rose-100/70 bg-white",
+    },
+    ielts: {
+      surface: "bg-amber-50 border-amber-100",
+      chip: "bg-amber-100",
+      chipIcon: "text-amber-600",
+      btn: "bg-amber-500 hover:bg-amber-600 text-white shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]",
+      outlineBtn: "border-amber-200 text-amber-700 hover:bg-amber-100/70 bg-white",
+    },
+    mine: {
+      surface: "bg-emerald-50 border-emerald-100",
+      chip: "bg-emerald-100",
+      chipIcon: "text-emerald-700",
+      btn: "bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]",
+      outlineBtn: "border-emerald-200 text-emerald-800 hover:bg-emerald-100/70 bg-white",
+    },
+  }[variant];
 
   return (
     <motion.div
       whileHover={disabled ? undefined : { y: -4 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border bg-card p-7 transition-[border-color,box-shadow,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary hover:shadow-md",
+        "group relative overflow-hidden rounded-3xl border p-6 sm:p-7 transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)]",
+        palette.surface,
         disabled && "opacity-60",
       )}
     >
       <div className="flex flex-col h-full min-h-[260px]">
-        <div className="flex items-center justify-between mb-6">
-          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center">
-            <CustomIcon
-              iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
-              fallback={Icon}
-              className="h-5 w-5 text-foreground"
-              strokeWidth={2}
-            />
-          </div>
-          {typeof count === "number" && count > 0 && (
-            <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-              {count}
-            </span>
-          )}
+        <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center mb-6", palette.chip)}>
+          <CustomIcon
+            iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
+            fallback={Icon}
+            className={cn("h-6 w-6", palette.chipIcon)}
+            strokeWidth={2.2}
+          />
         </div>
 
-        <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          {eyebrow}
-        </div>
-        <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground mt-1.5">
+        <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground">
           {title}
         </h3>
         <p className="text-[13px] text-muted-foreground mt-2">{subtitle}</p>
-        <p className="text-xs text-muted-foreground/80 mt-3 leading-relaxed">{caption}</p>
+        <p className="text-xs text-muted-foreground/80 mt-2 leading-relaxed">{caption}</p>
 
-        <div className="mt-auto pt-6 flex items-center justify-between border-t border-border/60">
+        <div className="mt-auto pt-6 flex items-center gap-2">
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-transform group-hover:translate-x-0.5 disabled:opacity-50"
+            className={cn(
+              "flex-1 inline-flex items-center justify-center gap-2 h-12 rounded-2xl text-[14px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-60",
+              palette.btn,
+            )}
           >
             {loading ? (
-              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Yuklanmoqda</>
+              <><Loader2 className="h-4 w-4 animate-spin" /> Yuklanmoqda</>
             ) : (
-              <>{primaryLabel ?? "Boshlash"} <ArrowRight className="h-3.5 w-3.5" /></>
+              <><Play className="h-4 w-4 fill-current" /> {primaryLabel ?? "Mashqni boshlash"}</>
             )}
           </button>
           <button
             onClick={onBrowse}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className={cn(
+              "inline-flex items-center justify-center h-12 px-4 rounded-2xl text-[13px] font-semibold border transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]",
+              palette.outlineBtn,
+            )}
           >
             Ro'yxat
           </button>
@@ -1900,6 +1933,72 @@ function PracticePickerCard({
     </motion.div>
   );
 }
+
+/* ===================== Quick Action Card (add word / new folder) ===================== */
+
+function QuickActionCard({
+  variant,
+  title,
+  caption,
+  icon: Icon,
+  primaryLabel,
+  onPrimary,
+}: {
+  variant: "add" | "folder";
+  title: string;
+  caption: string;
+  icon: typeof BookOpen;
+  primaryLabel: string;
+  onPrimary: () => void;
+}) {
+  const palette =
+    variant === "add"
+      ? {
+          surface: "bg-sky-50 border-sky-100",
+          chip: "bg-sky-100",
+          chipIcon: "text-sky-600",
+          btn: "bg-sky-500 hover:bg-sky-600 text-white shadow-[0_8px_20px_-8px_rgba(14,165,233,0.55)]",
+        }
+      : {
+          surface: "bg-violet-50 border-violet-100",
+          chip: "bg-violet-100",
+          chipIcon: "text-violet-600",
+          btn: "bg-violet-500 hover:bg-violet-600 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]",
+        };
+
+  return (
+    <motion.div
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "group relative overflow-hidden rounded-3xl border p-5 sm:p-6 transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)]",
+        palette.surface,
+      )}
+    >
+      <div className="flex items-center gap-4">
+        <div className={cn("h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center", palette.chip)}>
+          <Icon className={cn("h-6 w-6", palette.chipIcon)} strokeWidth={2.2} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground leading-tight">
+            {title}
+          </h3>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{caption}</p>
+        </div>
+        <button
+          onClick={onPrimary}
+          className={cn(
+            "inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-2xl text-[13px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shrink-0",
+            palette.btn,
+          )}
+        >
+          <Plus className="h-4 w-4" /> {primaryLabel}
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
 
 
 
