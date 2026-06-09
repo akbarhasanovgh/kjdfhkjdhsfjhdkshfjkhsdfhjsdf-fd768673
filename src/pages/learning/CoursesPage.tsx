@@ -420,64 +420,43 @@ export default function CoursesPage() {
         <div className="container-app max-w-7xl pb-[clamp(3rem,5vw,3.5rem)]">
           {/* OTHERS (Boshqalar) — Learn English with Movies */}
           {activeCategory === OTHER_KEY && (
-            <div className="space-y-6">
-              {selectedCinema ? (
-                <div className="space-y-4">
-                  <button
-                    onClick={() => setSelectedCinemaId(null)}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
-                    Orqaga
-                  </button>
-                  <CinemaPlayer
-                    cinemaId={selectedCinema.id}
-                    title={selectedCinema.title}
-                    description={selectedCinema.description}
-                    subtitleText={selectedCinema.subtitle_text}
-                    fallbackVideoId={selectedCinema.youtube_video_id}
-                  />
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {cinemaClips?.map((c) => (
-                    <button
-                      key={c.id}
-                      onClick={() => setSelectedCinemaId(c.id)}
-                      className="group text-left rounded-2xl overflow-hidden bg-card border border-border shadow-xs hover:shadow-md hover:-translate-y-[1px] transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    >
-                      <div className="relative aspect-video overflow-hidden bg-secondary">
-                        {c.thumbnail_url ? (
-                          <img src={c.thumbnail_url} alt={c.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
-                        ) : (
-                          <img
-                            src={`https://img.youtube.com/vi/${c.youtube_video_id}/hqdefault.jpg`}
-                            alt={c.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                          />
-                        )}
-                      </div>
-                      <div className="p-4 sm:p-5">
-                        <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                          Boshqalar
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {cinemaClips?.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => setSelectedCinemaId(c.id)}
+                  className="group text-left rounded-2xl overflow-hidden bg-card border border-border shadow-xs hover:shadow-md hover:-translate-y-[1px] transition-all duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                >
+                  <div className="relative aspect-video overflow-hidden bg-secondary">
+                    {c.thumbnail_url ? (
+                      <img src={c.thumbnail_url} alt={c.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+                    ) : (
+                      <img
+                        src={`https://img.youtube.com/vi/${c.youtube_video_id}/hqdefault.jpg`}
+                        alt={c.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                      />
+                    )}
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      Boshqalar
+                    </span>
+                    <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 line-clamp-2 leading-snug">
+                      {c.title}
+                    </h3>
+                    {c.duration && (
+                      <div className="flex items-center justify-end mt-3.5 pt-3.5 border-t border-border/40">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground shrink-0">
+                          <Clock className="h-3 w-3" strokeWidth={2.4} />
+                          {c.duration}
                         </span>
-                        <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground mt-1.5 line-clamp-2 leading-snug">
-                          {c.title}
-                        </h3>
-                        {c.duration && (
-                          <div className="flex items-center justify-end mt-3.5 pt-3.5 border-t border-border/40">
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground shrink-0">
-                              <Clock className="h-3 w-3" strokeWidth={2.4} />
-                              {c.duration}
-                            </span>
-                          </div>
-                        )}
                       </div>
-                    </button>
-                  ))}
-                </div>
-              )}
+                    )}
+                  </div>
+                </button>
+              ))}
             </div>
           )}
 
