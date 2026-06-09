@@ -316,6 +316,43 @@ export default function CoursesPage() {
     );
   }
 
+  /* Selected cinema clip — fullscreen course-like view */
+  if (selectedCinema) {
+    return (
+      <SidebarLayout>
+        <div className="min-h-[calc(100vh-4rem)]">
+          <div className="container-app max-w-5xl pt-6 pb-12 space-y-5">
+            <button
+              onClick={() => setSelectedCinemaId(null)}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 group-hover:-translate-x-0.5 transition-transform" strokeWidth={2.4} />
+              Barcha kurslar
+            </button>
+            <div>
+              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Boshqalar · Film bilan ingliz tili
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mt-1.5">
+                {selectedCinema.title}
+              </h1>
+              {selectedCinema.description && (
+                <p className="text-sm text-muted-foreground mt-2 max-w-2xl">{selectedCinema.description}</p>
+              )}
+            </div>
+            <CinemaPlayer
+              cinemaId={selectedCinema.id}
+              title={selectedCinema.title}
+              description={selectedCinema.description}
+              subtitleText={selectedCinema.subtitle_text}
+              fallbackVideoId={selectedCinema.youtube_video_id}
+            />
+          </div>
+        </div>
+      </SidebarLayout>
+    );
+  }
+
 
   /* ─────────────────────────────────────
      COURSES LIST VIEW
