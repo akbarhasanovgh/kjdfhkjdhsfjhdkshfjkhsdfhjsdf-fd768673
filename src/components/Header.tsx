@@ -56,7 +56,7 @@ export function Header() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground"
+                    className="h-9 w-9 rounded-full text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06]"
                   >
                     <Icon className="w-4 h-4" />
                   </Button>
@@ -67,7 +67,7 @@ export function Header() {
                 variant="ghost"
                 size="icon"
                 onClick={toggleTheme}
-                className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground"
+                className="h-9 w-9 rounded-full text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06]"
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
@@ -79,7 +79,7 @@ export function Header() {
                 variant="ghost"
                 size="icon"
                 onClick={toggleTheme}
-                className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground"
+                className="h-9 w-9 rounded-full text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06]"
               >
                 {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </Button>
@@ -107,7 +107,7 @@ export function Header() {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80"
+            className="h-9 w-9 rounded-full text-foreground/80 hover:bg-foreground/[0.06]"
           >
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </Button>
