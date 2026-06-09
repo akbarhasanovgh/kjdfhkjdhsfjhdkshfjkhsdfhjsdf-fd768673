@@ -1520,6 +1520,81 @@ export default function VocabularyPage() {
     );
   }
 
+  // MY WORDS LIST — when "Mening so'zlarim" Ro'yxat is opened
+  if (myWordsOpen) {
+    const primary = notLearnedWords.length > 0 ? notLearnedWords : userWords;
+    return (
+      <SidebarLayout>
+        <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
+          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+            <Button
+              variant="ghost"
+              onClick={() => setMyWordsOpen(false)}
+              className="h-9 px-3 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/60"
+            >
+              ← Lug'at
+            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={() => setAddModalOpen(true)}
+                variant="outline"
+                className="h-11 px-4 rounded-full"
+              >
+                <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
+              </Button>
+              <Button
+                onClick={() => startReview(primary)}
+                disabled={userWords.length === 0}
+                className="h-11 px-5 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm"
+              >
+                <Play className="h-4 w-4 mr-2 fill-white" /> Mashqni boshlash
+              </Button>
+            </div>
+          </div>
+
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground">
+              Mening so'zlarim
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1.5">
+              {userWords.length} ta so'z · {notLearnedWords.length} ta takror kerak
+            </p>
+          </div>
+
+          {userWords.length === 0 ? (
+            <div className="rounded-2xl bg-card border border-border shadow-xs p-12 text-center">
+              <p className="text-sm text-muted-foreground mb-4">Hali so'z qo'shmagansiz</p>
+              <Button
+                onClick={() => setAddModalOpen(true)}
+                className="rounded-xl bg-primary hover:bg-primary/90 text-white"
+              >
+                <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
+              </Button>
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {filteredUserWords.map((w) => (
+                <WordCard
+                  key={w.id}
+                  word={w}
+                  isUserWord
+                  onDelete={() => deleteWord.mutate(w.id)}
+                  onToggleLearned={() =>
+                    toggleLearned.mutate({ id: w.id, isLearned: !w.is_learned })
+                  }
+                  folders={folders}
+                  folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
+                  onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                  onCreateFolder={() => setCreateFolderOpen(true)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </SidebarLayout>
+    );
+  }
+
   // MAIN DASHBOARD
   // Smart "continue learning" priority: not-learned > all
   const primaryReviewWords = notLearnedWords.length > 0 ? notLearnedWords : userWords;
