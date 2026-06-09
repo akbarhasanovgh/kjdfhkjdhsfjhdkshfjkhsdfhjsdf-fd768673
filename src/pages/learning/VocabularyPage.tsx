@@ -1916,6 +1916,7 @@ function PracticePickerCard({
   icon: Icon,
   onPractice,
   onBrowse,
+  onAdd,
   loading,
   disabled,
   primaryLabel,
@@ -1927,6 +1928,7 @@ function PracticePickerCard({
   icon: typeof BookOpen;
   onPractice: () => void;
   onBrowse: () => void;
+  onAdd?: () => void;
   loading?: boolean;
   disabled?: boolean;
   primaryLabel?: string;
@@ -1934,27 +1936,30 @@ function PracticePickerCard({
   const palette = {
     sat: {
       surface: "bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-900/60",
-      chip: "bg-rose-100 dark:bg-rose-900/60",
+      chip: "bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 dark:hover:bg-rose-900/80",
       chipIcon: "text-rose-600 dark:text-rose-300",
       btn: "bg-rose-500 hover:bg-rose-600 text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]",
       outlineBtn:
         "border-rose-200 text-rose-700 hover:bg-rose-100/70 bg-white dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-900/40",
+      add: "bg-rose-500/90 hover:bg-rose-600 text-white",
     },
     ielts: {
       surface: "bg-amber-50 border-amber-100 dark:bg-amber-950/40 dark:border-amber-900/60",
-      chip: "bg-amber-100 dark:bg-amber-900/60",
+      chip: "bg-amber-100 dark:bg-amber-900/60 hover:bg-amber-200 dark:hover:bg-amber-900/80",
       chipIcon: "text-amber-600 dark:text-amber-300",
       btn: "bg-amber-500 hover:bg-amber-600 text-white shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]",
       outlineBtn:
         "border-amber-200 text-amber-700 hover:bg-amber-100/70 bg-white dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/40",
+      add: "bg-amber-500/90 hover:bg-amber-600 text-white",
     },
     mine: {
       surface: "bg-emerald-50 border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900/60",
-      chip: "bg-emerald-100 dark:bg-emerald-900/60",
+      chip: "bg-emerald-100 dark:bg-emerald-900/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/80",
       chipIcon: "text-emerald-700 dark:text-emerald-300",
       btn: "bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]",
       outlineBtn:
         "border-emerald-200 text-emerald-800 hover:bg-emerald-100/70 bg-white dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-900/40",
+      add: "bg-emerald-600/90 hover:bg-emerald-700 text-white",
     },
   }[variant];
 
@@ -1968,15 +1973,41 @@ function PracticePickerCard({
         disabled && "opacity-60",
       )}
     >
+      {/* + button in top-right (only for mine variant when onAdd present) */}
+      {onAdd && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onAdd(); }}
+          className={cn(
+            "absolute top-4 right-4 z-10 h-9 w-9 rounded-full inline-flex items-center justify-center shadow-md transition-all active:scale-95",
+            palette.add,
+          )}
+          title="So'z qo'shish"
+          aria-label="So'z qo'shish"
+        >
+          <Plus className="h-4 w-4" strokeWidth={2.4} />
+        </button>
+      )}
+
       <div className="flex flex-col h-full min-h-[260px]">
-        <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center mb-6", palette.chip)}>
+        <button
+          type="button"
+          onClick={onPractice}
+          disabled={disabled || loading}
+          className={cn(
+            "h-12 w-12 rounded-2xl flex items-center justify-center mb-6 transition-colors active:scale-95",
+            palette.chip,
+          )}
+          title={primaryLabel ?? "Mashqni boshlash"}
+          aria-label={primaryLabel ?? "Mashqni boshlash"}
+        >
           <CustomIcon
             iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
             fallback={Icon}
             className={cn("h-6 w-6", palette.chipIcon)}
             strokeWidth={2.2}
           />
-        </div>
+        </button>
 
         <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground">
           {title}
