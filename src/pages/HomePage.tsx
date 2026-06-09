@@ -1212,24 +1212,6 @@ export default function HomePage() {
                 },
                 { key: "deadlines", label: "Yaqinlashayotgan muddatlar", content: <CountdownCard /> },
                 { key: "stats", label: "Statistika", content: <HomeStatsSummary /> },
-                {
-                  key: "productivity",
-                  label: "Mahsuldorlik",
-                  content: (
-                    <div>
-                      <ProductivityPanel />
-                      {!profile?.onboarding_completed && (
-                        <button
-                          onClick={() => navigate("/profile")}
-                          className="mt-5 w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
-                        >
-                          <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
-                          <div className="text-[11px] text-muted-foreground mt-1">Maqsadlaringiz va ma'lumotlaringizni qo'shing — uy sahifangiz yanada shaxsiyroq bo'ladi.</div>
-                        </button>
-                      )}
-                    </div>
-                  ),
-                },
               ]}
             />
           </div>
