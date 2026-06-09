@@ -933,12 +933,11 @@ function SnapStage({
   };
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <div
         ref={scrollerRef}
-        className="snap-y snap-mandatory overflow-y-auto scrollbar-none scroll-smooth"
+        className="snap-y snap-mandatory overflow-y-auto scrollbar-hide scroll-smooth h-full"
         style={{
-          height: "calc(100dvh - 14rem)",
           scrollBehavior: "smooth",
           WebkitOverflowScrolling: "touch",
         }}
@@ -949,15 +948,15 @@ function SnapStage({
             ref={(el) => (panelRefs.current[i] = el)}
             data-active={i === active}
             className={cn(
-              "snap-start flex items-center justify-center px-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "snap-start h-full flex items-center justify-center px-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
               i === active ? "opacity-100 scale-100" : "opacity-40 scale-[0.985]"
             )}
-            style={{ minHeight: "calc(100dvh - 14rem)" }}
           >
             <div className="w-full">{p.content}</div>
           </div>
         ))}
       </div>
+
 
       {/* Dot indicator */}
       <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-2 flex items-center gap-1.5">
@@ -1092,13 +1091,14 @@ export default function HomePage() {
 
   return (
     <SidebarLayout>
-      <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
+      <div className="relative h-[calc(100dvh-3.5rem)] bg-background overflow-hidden flex flex-col">
         {/* Ambient backdrop — user-selectable (off / seasonal / space) */}
         <SeasonalBackdrop intensity="subtle" />
-        <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
+        <div className="container-app relative z-10 max-w-5xl flex-1 min-h-0 flex flex-col py-[clamp(1rem,2vw,1.75rem)] animate-fade-in">
+
 
           {/* Greeting — fluid type scales smoothly across viewports */}
-          <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
+          <header className="mb-[clamp(0.75rem,1.5vw,1.25rem)] shrink-0">
             <h1 className="text-headline text-foreground inline-flex items-baseline gap-2 flex-wrap">
               <span>{greeting}{firstName ? `, ${firstName}` : ""}</span>
               <span
@@ -1122,56 +1122,59 @@ export default function HomePage() {
           </header>
 
           {/* Apple-style snap stage — one focused panel at a time, up/down nav */}
-          <SnapStage
-            panels={[
-              {
-                key: "goals",
-                label: "Maqsadimdagi universitetlar",
-                content: (
-                  <section>
-                    <div className="flex items-center justify-between mb-3 px-1">
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                        Maqsadimdagi universitetlar
+          <div className="flex-1 min-h-0">
+            <SnapStage
+              panels={[
+                {
+                  key: "goals",
+                  label: "Maqsadimdagi universitetlar",
+                  content: (
+                    <section>
+                      <div className="flex items-center justify-between mb-3 px-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                          Maqsadimdagi universitetlar
+                        </div>
+                        {goals.length > 0 && (
+                          <button
+                            onClick={() => setPickerOpen(true)}
+                            className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                          >
+                            Tahrirlash <ArrowUpRight className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
-                      {goals.length > 0 && (
+                      <GoalHero
+                        goals={goals}
+                        onPick={() => setPickerOpen(true)}
+                        onRemove={removeGoal}
+                      />
+                    </section>
+                  ),
+                },
+                { key: "deadlines", label: "Yaqinlashayotgan muddatlar", content: <CountdownCard /> },
+                { key: "stats", label: "Statistika", content: <HomeStatsSummary /> },
+                {
+                  key: "productivity",
+                  label: "Mahsuldorlik",
+                  content: (
+                    <div>
+                      <ProductivityPanel />
+                      {!profile?.onboarding_completed && (
                         <button
-                          onClick={() => setPickerOpen(true)}
-                          className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                          onClick={() => navigate("/profile")}
+                          className="mt-5 w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
                         >
-                          Tahrirlash <ArrowUpRight className="w-3 h-3" />
+                          <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
+                          <div className="text-[11px] text-muted-foreground mt-1">Maqsadlaringiz va ma'lumotlaringizni qo'shing — uy sahifangiz yanada shaxsiyroq bo'ladi.</div>
                         </button>
                       )}
                     </div>
-                    <GoalHero
-                      goals={goals}
-                      onPick={() => setPickerOpen(true)}
-                      onRemove={removeGoal}
-                    />
-                  </section>
-                ),
-              },
-              { key: "deadlines", label: "Yaqinlashayotgan muddatlar", content: <CountdownCard /> },
-              { key: "stats", label: "Statistika", content: <HomeStatsSummary /> },
-              {
-                key: "productivity",
-                label: "Mahsuldorlik",
-                content: (
-                  <div>
-                    <ProductivityPanel />
-                    {!profile?.onboarding_completed && (
-                      <button
-                        onClick={() => navigate("/profile")}
-                        className="mt-5 w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
-                      >
-                        <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
-                        <div className="text-[11px] text-muted-foreground mt-1">Maqsadlaringiz va ma'lumotlaringizni qo'shing — uy sahifangiz yanada shaxsiyroq bo'ladi.</div>
-                      </button>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
-          />
+                  ),
+                },
+              ]}
+            />
+          </div>
+
 
         </div>
       </div>
