@@ -1091,10 +1091,11 @@ export default function HomePage() {
 
   return (
     <SidebarLayout>
-      <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background overflow-hidden">
+      <div className="relative h-[calc(100dvh-3.5rem)] bg-background overflow-hidden flex flex-col">
         {/* Ambient backdrop — user-selectable (off / seasonal / space) */}
         <SeasonalBackdrop intensity="subtle" />
-        <div className="container-app relative z-10 max-w-5xl py-[clamp(1.25rem,3vw,2.5rem)] animate-fade-in">
+        <div className="container-app relative z-10 max-w-5xl flex-1 min-h-0 flex flex-col py-[clamp(1rem,2vw,1.75rem)] animate-fade-in">
+
 
           {/* Greeting — fluid type scales smoothly across viewports */}
           <header className="mb-[clamp(1.25rem,2.5vw,2rem)]">
