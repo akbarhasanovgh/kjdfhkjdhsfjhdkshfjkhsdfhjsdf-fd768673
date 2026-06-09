@@ -1,8 +1,9 @@
+import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSubscription, type SubscriptionLimits } from "@/hooks/useSubscription";
+import edupathLogo from "@/assets/edupath-logo.png";
 import {
-  Gauge,
   BookPlus,
   FolderPlus,
   Languages,
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 type Row = {
   key: keyof SubscriptionLimits;
   label: string;
-  icon: typeof Gauge;
+  icon: LucideIcon;
 };
 
 const ROWS: Row[] = [
@@ -55,7 +56,12 @@ export function LimitsPopover() {
           aria-label="Limitlar"
         >
           <span className="w-5 h-5 rounded-full bg-accent/15 flex items-center justify-center">
-            <Gauge className="h-3 w-3 text-accent" strokeWidth={2.4} />
+            <img
+              src={edupathLogo}
+              alt=""
+              className="h-3.5 w-3.5 object-contain"
+              style={{ filter: 'brightness(0) saturate(100%) invert(47%) sepia(99%) saturate(7490%) hue-rotate(210deg)' }}
+            />
           </span>
           <span className="text-[12px] font-semibold tracking-tight tabular-nums">
             <span className="text-foreground">{totalUsed}</span>
