@@ -1165,6 +1165,7 @@ export default function VocabularyPage() {
   const [reviewWords, setReviewWords] = useState<(UserVocabWord | VocabWord)[]>([]);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [showAllMyWords, setShowAllMyWords] = useState(false);
+  const [myWordsOpen, setMyWordsOpen] = useState(false);
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
