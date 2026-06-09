@@ -1540,39 +1540,14 @@ export default function VocabularyPage() {
       <div className="relative min-h-screen">
 
         <div className="max-w-6xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
-          {/* ===== ABOVE-THE-FOLD: title + 3 picker cards ===== */}
+          {/* ===== Hero picker cards ===== */}
           <motion.section
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="pt-2"
           >
-            <div className="flex items-start justify-between gap-3 flex-wrap">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary">
-                    Lug'at
-                  </span>
-                  <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-                  <span className="text-[10.5px] font-medium text-muted-foreground">
-                    Cheksiz kartochkalar
-                  </span>
-                </div>
-                <h1 className="text-[1.75rem] sm:text-[2.6rem] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground">
-                  Nimani{" "}
-                  <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
-                    o'rganamiz
-                  </span>
-                  ?
-                </h1>
-                <p className="mt-2 text-[13px] sm:text-base text-muted-foreground max-w-xl">
-                  Bittasini tanlang va darhol mashq boshlanadi.
-                </p>
-              </div>
-            </div>
-
-            {/* Three giant picker cards — the "obvious choice" UI */}
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-3">
               {satSet && (
                 <PracticePickerCard
                   variant="sat"
@@ -1583,6 +1558,7 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(satSet.id)}
                   onBrowse={() => setSelectedSetId(satSet.id)}
                   loading={practiceSetId === satSet.id && practiceSetLoading}
+                  count={satSet.word_count}
                 />
               )}
               {ieltsSet && (
@@ -1595,6 +1571,7 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(ieltsSet.id)}
                   onBrowse={() => setSelectedSetId(ieltsSet.id)}
                   loading={practiceSetId === ieltsSet.id && practiceSetLoading}
+                  count={ieltsSet.word_count}
                 />
               )}
               <PracticePickerCard
@@ -1612,18 +1589,16 @@ export default function VocabularyPage() {
                     ? () => startReview(primaryReviewWords)
                     : () => setAddModalOpen(true)
                 }
-                onBrowse={() => {
-                  document
-                    .getElementById("my-words-section")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
+                onBrowse={() => setAddModalOpen(true)}
                 loading={false}
                 disabled={false}
                 primaryLabel={hasAnyWords ? "Mashqni boshlash" : "So'z qo'shish"}
+                count={totalCount}
               />
             </div>
 
           </motion.section>
+
 
           {/* Other sets (rare, e.g. category-specific) — kept low-attention */}
           {otherSets.length > 0 && (
