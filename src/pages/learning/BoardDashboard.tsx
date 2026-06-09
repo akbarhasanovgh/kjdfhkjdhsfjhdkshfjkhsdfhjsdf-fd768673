@@ -62,6 +62,8 @@ function BoardDashboardInner() {
       };
       const name = (presetTitle || defaults[template]).trim();
       const id = createBoard(name);
+      // Only count toward the monthly limit on successful creation.
+      incrementUsage.mutate('boards_created');
       navigate(`/learning/board/${id}?template=${template}`);
     } catch (err: any) {
       console.error('[BoardDashboard] handleCreate error', err);
