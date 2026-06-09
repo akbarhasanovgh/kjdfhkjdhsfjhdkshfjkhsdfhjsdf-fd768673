@@ -29,8 +29,6 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
   const { user } = useAuth();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const { profile } = useProfile();
-  // (limits moved to LimitsPopover)
 
   const handleSearchClick = useCallback(() => navigate("/search"), [navigate]);
 
