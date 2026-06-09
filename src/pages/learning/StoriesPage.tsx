@@ -2,58 +2,33 @@
 // teach SAT/IELTS vocabulary in context. Apple/OnePrep visual language:
 // glassmorphic cards, pill chips, soft springs, single ambient wash.
 
-import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   BookOpen,
-  Search,
   ArrowRight,
   Headphones,
 } from "lucide-react";
 
 import { SidebarLayout } from "@/components/SidebarLayout";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAiStories, type AiStory } from "@/hooks/useAiStories";
 import { useSEO } from "@/hooks/useSEO";
-import { cn } from "@/lib/utils";
-
-type ExamFilter = "all" | "sat" | "ielts" | "general";
-
-const EXAM_TABS: { value: ExamFilter; label: string }[] = [
-  { value: "all", label: "Hammasi" },
-  { value: "sat", label: "SAT" },
-  { value: "ielts", label: "IELTS" },
-];
 
 export default function StoriesPage() {
-  const [exam, setExam] = useState<ExamFilter>("all");
-  const [query, setQuery] = useState("");
-
   useSEO({
     title: "Hikoyalar — So'zlarni kontekstda o'rganish | EduPath",
     description:
       "AI yordamida yaratilgan qisqa hikoyalar orqali SAT va IELTS so'zlarini tabiiy kontekstda o'rganing.",
   });
 
-  const { data: stories, isLoading } = useAiStories({ examType: exam });
-
-  const filtered = useMemo(() => {
-    if (!stories) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return stories;
-    return stories.filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        s.vibe?.toLowerCase().includes(q),
-    );
-  }, [stories, query]);
-
+  const { data: stories, isLoading } = useAiStories({ examType: "all" });
+  const filtered = stories ?? [];
   const featured = filtered[0];
   const rest = filtered.slice(1);
+
 
   return (
     <SidebarLayout>
