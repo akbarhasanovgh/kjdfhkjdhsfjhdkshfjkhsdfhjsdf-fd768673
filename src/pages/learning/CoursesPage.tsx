@@ -131,7 +131,7 @@ export default function CoursesPage() {
       if (error) throw error;
       return data as CinemaClip[];
     },
-    enabled: activeCategory === OTHER_KEY,
+    enabled: true,
   });
 
   const { data: originals } = useQuery({
