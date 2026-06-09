@@ -329,47 +329,12 @@ export default function CoursesPage() {
 
 
           <div className="container-app relative max-w-7xl pt-[clamp(2rem,4vw,3.5rem)] pb-[clamp(1.5rem,3vw,2rem)]">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <h1 className="text-display text-foreground">
-                Kurslar
-              </h1>
-              <p className="text-body-lg text-muted-foreground mt-3 max-w-2xl">
-                IELTS, SAT, AP va matematika bo'yicha eng yaxshi YouTube playlistlardan tuzilgan tizimli darslar.
-              </p>
-            </motion.div>
-
-            {/* Search */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-6 max-w-xl"
-            >
-              <div className="relative">
-                <Search
-                  className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-                  strokeWidth={2.4}
-                />
-                <input
-                  type="text"
-                  placeholder="Kurs qidirish..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-12 pl-11 pr-4 rounded-full bg-card/80 backdrop-blur-2xl border border-border/50 text-sm font-medium text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground/30 focus:shadow-[0_8px_30px_-10px_hsl(var(--foreground)/0.15)] transition-all"
-                />
-              </div>
-            </motion.div>
-
             {/* Category pills */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="mt-5 flex flex-wrap gap-2"
+              transition={{ duration: 0.5 }}
+              className="flex flex-wrap gap-2"
             >
               {categories.map((cat) => {
                 const isActive = activeCategory === cat.key;
