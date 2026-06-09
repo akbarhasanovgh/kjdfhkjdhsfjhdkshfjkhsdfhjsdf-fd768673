@@ -209,7 +209,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/notebook" element={<Navigate to="/learning" replace />} />
       <Route path="/learning/notebook/:id" element={<Navigate to="/learning" replace />} />
-      <Route path="/learning/productivity" element={<ProtectedRoute><SuspenseWrapper><ProductivityPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/learning/productivity" element={<Navigate to="/home" replace />} />
       <Route path="/learning/courses" element={<ProtectedRoute><SuspenseWrapper><CoursesPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/originals/:slug" element={<ProtectedRoute><SuspenseWrapper><OriginalViewPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/board" element={<ProtectedRoute><SuspenseWrapper><BoardDashboard /></SuspenseWrapper></ProtectedRoute>} />
