@@ -1856,25 +1856,28 @@ function PracticePickerCard({
 }) {
   const palette = {
     sat: {
-      surface: "bg-rose-50 border-rose-100",
-      chip: "bg-rose-100",
-      chipIcon: "text-rose-600",
+      surface: "bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-900/60",
+      chip: "bg-rose-100 dark:bg-rose-900/60",
+      chipIcon: "text-rose-600 dark:text-rose-300",
       btn: "bg-rose-500 hover:bg-rose-600 text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]",
-      outlineBtn: "border-rose-200 text-rose-700 hover:bg-rose-100/70 bg-white",
+      outlineBtn:
+        "border-rose-200 text-rose-700 hover:bg-rose-100/70 bg-white dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-900/40",
     },
     ielts: {
-      surface: "bg-amber-50 border-amber-100",
-      chip: "bg-amber-100",
-      chipIcon: "text-amber-600",
+      surface: "bg-amber-50 border-amber-100 dark:bg-amber-950/40 dark:border-amber-900/60",
+      chip: "bg-amber-100 dark:bg-amber-900/60",
+      chipIcon: "text-amber-600 dark:text-amber-300",
       btn: "bg-amber-500 hover:bg-amber-600 text-white shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]",
-      outlineBtn: "border-amber-200 text-amber-700 hover:bg-amber-100/70 bg-white",
+      outlineBtn:
+        "border-amber-200 text-amber-700 hover:bg-amber-100/70 bg-white dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/40",
     },
     mine: {
-      surface: "bg-emerald-50 border-emerald-100",
-      chip: "bg-emerald-100",
-      chipIcon: "text-emerald-700",
+      surface: "bg-emerald-50 border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900/60",
+      chip: "bg-emerald-100 dark:bg-emerald-900/60",
+      chipIcon: "text-emerald-700 dark:text-emerald-300",
       btn: "bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]",
-      outlineBtn: "border-emerald-200 text-emerald-800 hover:bg-emerald-100/70 bg-white",
+      outlineBtn:
+        "border-emerald-200 text-emerald-800 hover:bg-emerald-100/70 bg-white dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-900/40",
     },
   }[variant];
 
