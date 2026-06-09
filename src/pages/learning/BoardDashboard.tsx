@@ -1,9 +1,8 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
 import {
-  Plus, Trash2, Layout as LayoutIcon, Lock, Clock,
-  StickyNote, ListChecks, Lightbulb, ArrowRight,
+  Plus, Trash2, Layout as LayoutIcon, Lock, Clock, ArrowRight,
 } from 'lucide-react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { useSEO } from '@/hooks/useSEO';
@@ -63,6 +62,8 @@ function BoardDashboardInner() {
       };
       const name = (presetTitle || defaults[template]).trim();
       const id = createBoard(name);
+      // Only count toward the monthly limit on successful creation.
+      incrementUsage.mutate('boards_created');
       navigate(`/learning/board/${id}?template=${template}`);
     } catch (err: any) {
       console.error('[BoardDashboard] handleCreate error', err);
@@ -83,119 +84,43 @@ function BoardDashboardInner() {
     handleCreate('blank', topic.charAt(0).toUpperCase() + topic.slice(1));
   }, [searchParams, setSearchParams, handleCreate]);
 
-  const templates: Array<{
-    key: TemplateKey;
-    icon: typeof LayoutIcon;
-    title: string;
-    subtitle: string;
-    palette: {
-      surface: string;
-      chip: string;
-      chipIcon: string;
-      btn: string;
-    };
-    isPrimary?: boolean;
-  }> = [
-    {
-      key: 'blank',
-      icon: LayoutIcon,
-      title: 'Bo\'sh doska',
-      subtitle: 'Toza kanvasdan boshlang — chizing, yozing, qo\'shing',
-      isPrimary: true,
-      palette: {
-        surface: 'bg-sky-50 border-sky-100 dark:bg-sky-950/40 dark:border-sky-900/60',
-        chip: 'bg-sky-100 dark:bg-sky-900/60',
-        chipIcon: 'text-sky-600 dark:text-sky-300',
-        btn: 'bg-sky-500 hover:bg-sky-600 text-white shadow-[0_8px_20px_-8px_rgba(14,165,233,0.55)]',
-      },
-    },
-    {
-      key: 'sticky',
-      icon: StickyNote,
-      title: 'Stiker tahta',
-      subtitle: 'Brainstorm va eslatmalar uchun',
-      palette: {
-        surface: 'bg-amber-50 border-amber-100 dark:bg-amber-950/40 dark:border-amber-900/60',
-        chip: 'bg-amber-100 dark:bg-amber-900/60',
-        chipIcon: 'text-amber-600 dark:text-amber-300',
-        btn: 'bg-amber-500 hover:bg-amber-600 text-white shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]',
-      },
-    },
-    {
-      key: 'kanban',
-      icon: ListChecks,
-      title: 'Kanban',
-      subtitle: 'Vazifalarni ustunlarda boshqaring',
-      palette: {
-        surface: 'bg-emerald-50 border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900/60',
-        chip: 'bg-emerald-100 dark:bg-emerald-900/60',
-        chipIcon: 'text-emerald-600 dark:text-emerald-300',
-        btn: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]',
-      },
-    },
-    {
-      key: 'mindmap',
-      icon: Lightbulb,
-      title: 'Aql xaritasi',
-      subtitle: 'G\'oyalarni bog\'lab tahlil qiling',
-      palette: {
-        surface: 'bg-violet-50 border-violet-100 dark:bg-violet-950/40 dark:border-violet-900/60',
-        chip: 'bg-violet-100 dark:bg-violet-900/60',
-        chipIcon: 'text-violet-600 dark:text-violet-300',
-        btn: 'bg-violet-500 hover:bg-violet-600 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]',
-      },
-    },
-  ];
-
   return (
     <SidebarLayout>
       <div className="relative min-h-[calc(100vh-4rem)]">
-        <div className="container-app max-w-6xl pt-[clamp(2rem,4vw,3rem)] pb-[clamp(2rem,4vw,3rem)]">
-          {/* Templates grid — Miro-style picker */}
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {templates.map((t, idx) => {
-              const Icon = t.icon;
-              return (
-                <motion.button
-                  key={t.key}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 + idx * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={{ y: -4 }}
-                  onClick={() => handleCreate(t.key)}
-                  disabled={!canCreate || checkLimit.isPending || incrementUsage.isPending}
-                  className={cn(
-                    "group relative overflow-hidden rounded-3xl border p-6 text-left transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)] disabled:opacity-60 disabled:cursor-not-allowed flex flex-col min-h-[260px]",
-                    t.palette.surface,
-                  )}
-                >
-                  <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center mb-5", t.palette.chip)}>
-                    <Icon className={cn("h-6 w-6", t.palette.chipIcon)} strokeWidth={2.2} />
-                  </div>
+        <div className="container-app max-w-5xl pt-[clamp(2rem,4vw,3rem)] pb-[clamp(2rem,4vw,3rem)]">
+          {/* Single hero card — Bo'sh doska */}
+          <motion.button
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -3 }}
+            onClick={() => handleCreate('blank')}
+            disabled={!canCreate || checkLimit.isPending || incrementUsage.isPending}
+            className="group relative w-full overflow-hidden rounded-3xl border border-sky-100 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/40 p-6 sm:p-10 md:p-14 text-left transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_24px_56px_-22px_rgba(15,23,42,0.28)] disabled:opacity-60 disabled:cursor-not-allowed flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-10 min-h-[200px] md:min-h-[240px]"
+          >
+            <div className="flex items-center gap-5 md:gap-7 min-w-0">
+              <div className="h-14 w-14 md:h-20 md:w-20 rounded-2xl bg-sky-100 dark:bg-sky-900/60 flex items-center justify-center shrink-0">
+                <LayoutIcon className="h-7 w-7 md:h-10 md:w-10 text-sky-600 dark:text-sky-300" strokeWidth={2} />
+              </div>
+              <h2 className="text-[26px] sm:text-[34px] md:text-[44px] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground">
+                Bo'sh doska
+              </h2>
+            </div>
 
-                  <h3 className="text-[20px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground">
-                    {t.title}
-                  </h3>
-                  <p className="text-[13px] text-muted-foreground mt-2">{t.subtitle}</p>
+            <span className={cn(
+              "inline-flex items-center justify-center gap-2 h-14 md:h-16 px-7 md:px-9 rounded-2xl text-[15px] md:text-[17px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0",
+              "bg-sky-500 hover:bg-sky-600 text-white shadow-[0_10px_24px_-10px_rgba(14,165,233,0.6)]",
+            )}>
+              {!canCreate ? <Lock className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+              {!canCreate ? 'Limit' : 'Doska yaratish'}
+            </span>
 
-                  <div className="mt-auto pt-6">
-                    <span className={cn(
-                      "inline-flex items-center justify-center gap-2 h-11 px-5 rounded-2xl text-[13px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                      t.palette.btn,
-                    )}>
-                      {!canCreate ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                      {!canCreate ? 'Limit' : 'Boshlash'}
-                    </span>
-                  </div>
+            {/* Ambient hint */}
+            <div aria-hidden className="pointer-events-none absolute -bottom-10 -right-10 opacity-[0.06] dark:opacity-[0.12]">
+              <LayoutIcon className="h-48 w-48 text-foreground" strokeWidth={1} />
+            </div>
+          </motion.button>
 
-                  {/* Mini canvas hint pattern */}
-                  <div aria-hidden className="pointer-events-none absolute -bottom-6 -right-6 opacity-[0.06] dark:opacity-[0.12]">
-                    <Icon className="h-32 w-32 text-foreground" strokeWidth={1} />
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
 
           {/* Usage line */}
           <div className="mt-5 flex items-center justify-between gap-3 px-1 text-[12px] text-muted-foreground">

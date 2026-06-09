@@ -76,7 +76,7 @@ export function TelegramLoginButton({ referralCode, disabled = false, disabledRe
           }
         }
 
-        // Check onboarding status
+        // New users go through the welcome splash; returning users go home.
         const { data: profile } = await supabase
           .from("profiles")
           .select("onboarding_completed")
@@ -84,7 +84,7 @@ export function TelegramLoginButton({ referralCode, disabled = false, disabledRe
           .maybeSingle();
 
         toast.success("Telegram orqali muvaffaqiyatli kirdingiz");
-        navigate(profile?.onboarding_completed ? "/dashboard" : "/onboarding");
+        navigate(profile?.onboarding_completed ? "/home" : "/hello");
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Telegram orqali kirish muvaffaqiyatsiz";
         toast.error(msg);
