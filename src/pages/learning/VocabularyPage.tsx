@@ -744,16 +744,16 @@ function FlashcardReview({
           >
             <button
               onClick={() => handleAnswer(false)}
-              className="group h-12 rounded-2xl bg-secondary hover:bg-muted text-foreground/80 hover:text-foreground font-medium text-[14px] tracking-tight inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
+              className="group h-12 md:h-14 lg:h-16 rounded-2xl bg-secondary hover:bg-muted text-foreground/80 hover:text-foreground font-medium text-[14px] md:text-base lg:text-lg tracking-tight inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
             >
-              <RotateCcw className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" strokeWidth={2.2} />
+              <RotateCcw className="h-4 w-4 md:h-5 md:w-5 transition-transform duration-300 group-hover:-rotate-45" strokeWidth={2.2} />
               Bilmadim
             </button>
             <button
               onClick={() => handleAnswer(true)}
-              className="group h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-[14px] tracking-tight inline-flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all duration-200 active:scale-[0.98]"
+              className="group h-12 md:h-14 lg:h-16 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-[14px] md:text-base lg:text-lg tracking-tight inline-flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all duration-200 active:scale-[0.98]"
             >
-              <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} />
+              <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.2} />
               Bildim
             </button>
           </motion.div>
