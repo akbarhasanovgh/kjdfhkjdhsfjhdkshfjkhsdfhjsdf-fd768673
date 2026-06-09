@@ -29,7 +29,7 @@ const HelloWelcome = lazy(() => import("./pages/HelloWelcome"));
 
 // Learning pages
 const LearnPage = lazy(() => import("./pages/learning/LearnPage"));
-const ProductivityPage = lazy(() => import("./pages/learning/ProductivityPage"));
+
 const MockTestsPage = lazy(() => import("./pages/learning/MockTestsPage"));
 const CoursesPage = lazy(() => import("./pages/learning/CoursesPage"));
 const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
