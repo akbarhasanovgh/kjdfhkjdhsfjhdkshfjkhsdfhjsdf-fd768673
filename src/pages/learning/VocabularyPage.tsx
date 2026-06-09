@@ -504,7 +504,7 @@ function FlashcardReview({
           onClick={() => { if (Math.abs(dragX.get()) < 6) setFlipped(!flipped); }}
           className={`w-full text-left ${flipped ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
         >
-        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 min-h-[300px] sm:min-h-[360px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 md:p-14 lg:p-16 min-h-[300px] sm:min-h-[360px] md:min-h-[460px] lg:min-h-[540px] flex flex-col items-center justify-center text-center overflow-hidden">
           {/* Swipe hint overlays — only visible while dragging */}
           {flipped && (
             <>
@@ -532,7 +532,7 @@ function FlashcardReview({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="text-[2rem] sm:text-5xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
+                <div className="text-[2rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
                   {wordText}
                 </div>
                 <p className="text-xs text-muted-foreground">Javobni ko'rish uchun bosing</p>
@@ -744,16 +744,16 @@ function FlashcardReview({
           >
             <button
               onClick={() => handleAnswer(false)}
-              className="group h-12 rounded-2xl bg-secondary hover:bg-muted text-foreground/80 hover:text-foreground font-medium text-[14px] tracking-tight inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
+              className="group h-12 md:h-14 lg:h-16 rounded-2xl bg-secondary hover:bg-muted text-foreground/80 hover:text-foreground font-medium text-[14px] md:text-base lg:text-lg tracking-tight inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
             >
-              <RotateCcw className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-45" strokeWidth={2.2} />
+              <RotateCcw className="h-4 w-4 md:h-5 md:w-5 transition-transform duration-300 group-hover:-rotate-45" strokeWidth={2.2} />
               Bilmadim
             </button>
             <button
               onClick={() => handleAnswer(true)}
-              className="group h-12 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-[14px] tracking-tight inline-flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all duration-200 active:scale-[0.98]"
+              className="group h-12 md:h-14 lg:h-16 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-[14px] md:text-base lg:text-lg tracking-tight inline-flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all duration-200 active:scale-[0.98]"
             >
-              <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} />
+              <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.2} />
               Bildim
             </button>
           </motion.div>
@@ -1165,6 +1165,7 @@ export default function VocabularyPage() {
   const [reviewWords, setReviewWords] = useState<(UserVocabWord | VocabWord)[]>([]);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [showAllMyWords, setShowAllMyWords] = useState(false);
+  const [myWordsOpen, setMyWordsOpen] = useState(false);
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
@@ -1429,7 +1430,7 @@ export default function VocabularyPage() {
   if (reviewMode) {
     return (
       <SidebarLayout>
-        <div className="max-w-2xl mx-auto p-4 md:p-8">
+        <div className="max-w-2xl md:max-w-3xl lg:max-w-4xl mx-auto p-4 md:p-8">
           <FlashcardReview
             words={reviewWords}
             onClose={() => setReviewMode(false)}
@@ -1519,6 +1520,81 @@ export default function VocabularyPage() {
     );
   }
 
+  // MY WORDS LIST — when "Mening so'zlarim" Ro'yxat is opened
+  if (myWordsOpen) {
+    const primary = notLearnedWords.length > 0 ? notLearnedWords : userWords;
+    return (
+      <SidebarLayout>
+        <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
+          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+            <Button
+              variant="ghost"
+              onClick={() => setMyWordsOpen(false)}
+              className="h-9 px-3 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/60"
+            >
+              ← Lug'at
+            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={() => setAddModalOpen(true)}
+                variant="outline"
+                className="h-11 px-4 rounded-full"
+              >
+                <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
+              </Button>
+              <Button
+                onClick={() => startReview(primary)}
+                disabled={userWords.length === 0}
+                className="h-11 px-5 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm"
+              >
+                <Play className="h-4 w-4 mr-2 fill-white" /> Mashqni boshlash
+              </Button>
+            </div>
+          </div>
+
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground">
+              Mening so'zlarim
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1.5">
+              {userWords.length} ta so'z · {notLearnedWords.length} ta takror kerak
+            </p>
+          </div>
+
+          {userWords.length === 0 ? (
+            <div className="rounded-2xl bg-card border border-border shadow-xs p-12 text-center">
+              <p className="text-sm text-muted-foreground mb-4">Hali so'z qo'shmagansiz</p>
+              <Button
+                onClick={() => setAddModalOpen(true)}
+                className="rounded-xl bg-primary hover:bg-primary/90 text-white"
+              >
+                <Plus className="h-4 w-4 mr-1.5" /> So'z qo'shish
+              </Button>
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {filteredUserWords.map((w) => (
+                <WordCard
+                  key={w.id}
+                  word={w}
+                  isUserWord
+                  onDelete={() => deleteWord.mutate(w.id)}
+                  onToggleLearned={() =>
+                    toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })
+                  }
+                  folders={folders}
+                  folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
+                  onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                  onCreateFolder={() => setCreateFolderOpen(true)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </SidebarLayout>
+    );
+  }
+
   // MAIN DASHBOARD
   // Smart "continue learning" priority: not-learned > all
   const primaryReviewWords = notLearnedWords.length > 0 ? notLearnedWords : userWords;
@@ -1587,7 +1663,8 @@ export default function VocabularyPage() {
                     ? () => startReview(primaryReviewWords)
                     : () => setAddModalOpen(true)
                 }
-                onBrowse={() => setAddModalOpen(true)}
+                onBrowse={() => setMyWordsOpen(true)}
+                onAdd={() => setAddModalOpen(true)}
                 loading={false}
                 primaryLabel={hasAnyWords ? "Mashqni boshlash" : "So'z qo'shish"}
               />
@@ -1667,7 +1744,7 @@ export default function VocabularyPage() {
 
 
           {/* ===== Per-folder mashq (compact) ===== */}
-          {folders.length > 0 && hasAnyWords && (
+          {folders.length > 0 && (
             <motion.section
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1839,6 +1916,7 @@ function PracticePickerCard({
   icon: Icon,
   onPractice,
   onBrowse,
+  onAdd,
   loading,
   disabled,
   primaryLabel,
@@ -1850,6 +1928,7 @@ function PracticePickerCard({
   icon: typeof BookOpen;
   onPractice: () => void;
   onBrowse: () => void;
+  onAdd?: () => void;
   loading?: boolean;
   disabled?: boolean;
   primaryLabel?: string;
@@ -1857,27 +1936,30 @@ function PracticePickerCard({
   const palette = {
     sat: {
       surface: "bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-900/60",
-      chip: "bg-rose-100 dark:bg-rose-900/60",
+      chip: "bg-rose-100 dark:bg-rose-900/60 hover:bg-rose-200 dark:hover:bg-rose-900/80",
       chipIcon: "text-rose-600 dark:text-rose-300",
       btn: "bg-rose-500 hover:bg-rose-600 text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]",
       outlineBtn:
         "border-rose-200 text-rose-700 hover:bg-rose-100/70 bg-white dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-900/40",
+      add: "bg-rose-500/90 hover:bg-rose-600 text-white",
     },
     ielts: {
       surface: "bg-amber-50 border-amber-100 dark:bg-amber-950/40 dark:border-amber-900/60",
-      chip: "bg-amber-100 dark:bg-amber-900/60",
+      chip: "bg-amber-100 dark:bg-amber-900/60 hover:bg-amber-200 dark:hover:bg-amber-900/80",
       chipIcon: "text-amber-600 dark:text-amber-300",
       btn: "bg-amber-500 hover:bg-amber-600 text-white shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]",
       outlineBtn:
         "border-amber-200 text-amber-700 hover:bg-amber-100/70 bg-white dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/40",
+      add: "bg-amber-500/90 hover:bg-amber-600 text-white",
     },
     mine: {
       surface: "bg-emerald-50 border-emerald-100 dark:bg-emerald-950/40 dark:border-emerald-900/60",
-      chip: "bg-emerald-100 dark:bg-emerald-900/60",
+      chip: "bg-emerald-100 dark:bg-emerald-900/60 hover:bg-emerald-200 dark:hover:bg-emerald-900/80",
       chipIcon: "text-emerald-700 dark:text-emerald-300",
       btn: "bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]",
       outlineBtn:
         "border-emerald-200 text-emerald-800 hover:bg-emerald-100/70 bg-white dark:bg-emerald-950/30 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-900/40",
+      add: "bg-emerald-600/90 hover:bg-emerald-700 text-white",
     },
   }[variant];
 
@@ -1891,15 +1973,41 @@ function PracticePickerCard({
         disabled && "opacity-60",
       )}
     >
+      {/* + button in top-right (only for mine variant when onAdd present) */}
+      {onAdd && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onAdd(); }}
+          className={cn(
+            "absolute top-4 right-4 z-10 h-9 w-9 rounded-full inline-flex items-center justify-center shadow-md transition-all active:scale-95",
+            palette.add,
+          )}
+          title="So'z qo'shish"
+          aria-label="So'z qo'shish"
+        >
+          <Plus className="h-4 w-4" strokeWidth={2.4} />
+        </button>
+      )}
+
       <div className="flex flex-col h-full min-h-[260px]">
-        <div className={cn("h-12 w-12 rounded-2xl flex items-center justify-center mb-6", palette.chip)}>
+        <button
+          type="button"
+          onClick={onPractice}
+          disabled={disabled || loading}
+          className={cn(
+            "h-12 w-12 rounded-2xl flex items-center justify-center mb-6 transition-colors active:scale-95",
+            palette.chip,
+          )}
+          title={primaryLabel ?? "Mashqni boshlash"}
+          aria-label={primaryLabel ?? "Mashqni boshlash"}
+        >
           <CustomIcon
             iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
             fallback={Icon}
             className={cn("h-6 w-6", palette.chipIcon)}
             strokeWidth={2.2}
           />
-        </div>
+        </button>
 
         <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground">
           {title}
@@ -1970,16 +2078,18 @@ function QuickActionCard({
         };
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
+      onClick={onPrimary}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-3xl border p-5 sm:p-6 transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)]",
+        "group relative overflow-hidden rounded-3xl border p-5 sm:p-6 text-left w-full transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)] active:scale-[0.99]",
         palette.surface,
       )}
     >
       <div className="flex items-center gap-4">
-        <div className={cn("h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center", palette.chip)}>
+        <div className={cn("h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105", palette.chip)}>
           <Icon className={cn("h-6 w-6", palette.chipIcon)} strokeWidth={2.2} />
         </div>
         <div className="min-w-0 flex-1">
@@ -1988,17 +2098,16 @@ function QuickActionCard({
           </h3>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{caption}</p>
         </div>
-        <button
-          onClick={onPrimary}
+        <span
           className={cn(
-            "inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-2xl text-[13px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shrink-0",
+            "inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-2xl text-[13px] font-semibold shrink-0",
             palette.btn,
           )}
         >
           <Plus className="h-4 w-4" /> {primaryLabel}
-        </button>
+        </span>
       </div>
-    </motion.div>
+    </motion.button>
   );
 }
 
