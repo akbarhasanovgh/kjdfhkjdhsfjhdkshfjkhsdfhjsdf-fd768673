@@ -1,14 +1,13 @@
-import { ReactNode, memo, useCallback, useEffect, useState } from "react";
+import { ReactNode, memo, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/hooks/useTheme";
-import { useProfile } from "@/hooks/useProfile";
+
 
 import { Button } from "./ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Menu, Search, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,21 +23,12 @@ interface SidebarLayoutProps {
 
 /**
  * OnePrep-inspired top header:
- *   [menu] [logo on mobile]   [— centered search pill —]   [theme] [credits chip] [avatar]
+ *   [menu]   [search] [announcements] [theme] [credits] [avatar]
  */
 function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayoutProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const { profile } = useProfile();
-  // (limits moved to LimitsPopover)
-
-  const [isMac, setIsMac] = useState(false);
-  useEffect(() => {
-    if (typeof navigator !== "undefined") {
-      setIsMac(/mac/i.test(navigator.platform));
-    }
-  }, []);
 
   const handleSearchClick = useCallback(() => navigate("/search"), [navigate]);
 
@@ -55,9 +45,6 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
   }, [navigate]);
 
   
-  const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
-  const profileInitial = profileName.charAt(0).toUpperCase();
-
   return (
     <SidebarProvider>
       <div className="h-[100svh] flex w-full bg-background overflow-hidden">
@@ -86,36 +73,29 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
               <Menu className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </SidebarTrigger>
 
-            {/* Search pill — left side, fixed max width */}
-            <button
-              onClick={handleSearchClick}
-              className={cn(
-                "group flex items-center gap-2.5 h-9 px-3.5",
-                "flex-1 max-w-md",
-                "rounded-full bg-foreground/[0.05] hover:bg-foreground/[0.08]",
-                "border border-border/40 hover:border-border/70",
-                "text-muted-foreground hover:text-foreground",
-                "transition-colors text-left"
-              )}
-              aria-label="Qidirish"
-            >
-              <Search className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-              <span className="text-[13px] font-medium truncate flex-1">
-                Qidirish...
-              </span>
-              <kbd
-                className={cn(
-                  "hidden sm:inline-flex h-5 select-none items-center gap-0.5 px-1.5 rounded-md",
-                  "bg-foreground/[0.08] text-muted-foreground/80",
-                  "font-sans text-[10px] font-semibold tracking-wide"
-                )}
-              >
-                {isMac ? "⌘" : "Ctrl"} K
-              </kbd>
-            </button>
-
             {/* Right cluster — pushed to the edge */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+              {/* Search */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleSearchClick}
+                    className={cn(
+                      "h-9 w-9 rounded-xl border-0",
+                      "hover:bg-foreground/[0.06] active:scale-95",
+                      "transition-all duration-200",
+                      "text-muted-foreground hover:text-foreground"
+                    )}
+                    aria-label="Qidirish"
+                  >
+                    <Search className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Qidirish</TooltipContent>
+              </Tooltip>
+
               {/* Announcements */}
               {user && <AnnouncementsBell />}
 
