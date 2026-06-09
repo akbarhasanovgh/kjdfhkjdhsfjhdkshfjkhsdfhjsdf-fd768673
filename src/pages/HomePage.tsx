@@ -933,12 +933,11 @@ function SnapStage({
   };
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <div
         ref={scrollerRef}
-        className="snap-y snap-mandatory overflow-y-auto scrollbar-none scroll-smooth"
+        className="snap-y snap-mandatory overflow-y-auto scrollbar-hide scroll-smooth h-full"
         style={{
-          height: "calc(100dvh - 14rem)",
           scrollBehavior: "smooth",
           WebkitOverflowScrolling: "touch",
         }}
@@ -949,15 +948,15 @@ function SnapStage({
             ref={(el) => (panelRefs.current[i] = el)}
             data-active={i === active}
             className={cn(
-              "snap-start flex items-center justify-center px-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "snap-start h-full flex items-center justify-center px-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
               i === active ? "opacity-100 scale-100" : "opacity-40 scale-[0.985]"
             )}
-            style={{ minHeight: "calc(100dvh - 14rem)" }}
           >
             <div className="w-full">{p.content}</div>
           </div>
         ))}
       </div>
+
 
       {/* Dot indicator */}
       <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-2 flex items-center gap-1.5">
