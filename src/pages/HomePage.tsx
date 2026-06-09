@@ -1122,56 +1122,59 @@ export default function HomePage() {
           </header>
 
           {/* Apple-style snap stage — one focused panel at a time, up/down nav */}
-          <SnapStage
-            panels={[
-              {
-                key: "goals",
-                label: "Maqsadimdagi universitetlar",
-                content: (
-                  <section>
-                    <div className="flex items-center justify-between mb-3 px-1">
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                        Maqsadimdagi universitetlar
+          <div className="flex-1 min-h-0">
+            <SnapStage
+              panels={[
+                {
+                  key: "goals",
+                  label: "Maqsadimdagi universitetlar",
+                  content: (
+                    <section>
+                      <div className="flex items-center justify-between mb-3 px-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                          Maqsadimdagi universitetlar
+                        </div>
+                        {goals.length > 0 && (
+                          <button
+                            onClick={() => setPickerOpen(true)}
+                            className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                          >
+                            Tahrirlash <ArrowUpRight className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
-                      {goals.length > 0 && (
+                      <GoalHero
+                        goals={goals}
+                        onPick={() => setPickerOpen(true)}
+                        onRemove={removeGoal}
+                      />
+                    </section>
+                  ),
+                },
+                { key: "deadlines", label: "Yaqinlashayotgan muddatlar", content: <CountdownCard /> },
+                { key: "stats", label: "Statistika", content: <HomeStatsSummary /> },
+                {
+                  key: "productivity",
+                  label: "Mahsuldorlik",
+                  content: (
+                    <div>
+                      <ProductivityPanel />
+                      {!profile?.onboarding_completed && (
                         <button
-                          onClick={() => setPickerOpen(true)}
-                          className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                          onClick={() => navigate("/profile")}
+                          className="mt-5 w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
                         >
-                          Tahrirlash <ArrowUpRight className="w-3 h-3" />
+                          <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
+                          <div className="text-[11px] text-muted-foreground mt-1">Maqsadlaringiz va ma'lumotlaringizni qo'shing — uy sahifangiz yanada shaxsiyroq bo'ladi.</div>
                         </button>
                       )}
                     </div>
-                    <GoalHero
-                      goals={goals}
-                      onPick={() => setPickerOpen(true)}
-                      onRemove={removeGoal}
-                    />
-                  </section>
-                ),
-              },
-              { key: "deadlines", label: "Yaqinlashayotgan muddatlar", content: <CountdownCard /> },
-              { key: "stats", label: "Statistika", content: <HomeStatsSummary /> },
-              {
-                key: "productivity",
-                label: "Mahsuldorlik",
-                content: (
-                  <div>
-                    <ProductivityPanel />
-                    {!profile?.onboarding_completed && (
-                      <button
-                        onClick={() => navigate("/profile")}
-                        className="mt-5 w-full text-left rounded-2xl border border-dashed border-border/60 bg-secondary/30 hover:bg-secondary/50 p-4 transition-colors"
-                      >
-                        <div className="text-sm font-semibold tracking-tight">Profilingizni to'ldiring</div>
-                        <div className="text-[11px] text-muted-foreground mt-1">Maqsadlaringiz va ma'lumotlaringizni qo'shing — uy sahifangiz yanada shaxsiyroq bo'ladi.</div>
-                      </button>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
-          />
+                  ),
+                },
+              ]}
+            />
+          </div>
+
 
         </div>
       </div>
