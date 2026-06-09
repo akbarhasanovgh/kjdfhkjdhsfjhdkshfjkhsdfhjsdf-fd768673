@@ -1861,64 +1861,111 @@ function PracticePickerCard({
   const eyebrow =
     variant === "sat" ? "SAT" : variant === "ielts" ? "IELTS" : "Shaxsiy";
 
+  const eyebrowSub =
+    variant === "sat"
+      ? "Akademik"
+      : variant === "ielts"
+      ? "Imtihon"
+      : "Shaxsiy to'plam";
+
   return (
     <motion.div
-      whileHover={disabled ? undefined : { y: -4 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={disabled ? undefined : { y: -6 }}
+      transition={{ type: "spring", stiffness: 320, damping: 26 }}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border bg-card p-7 transition-[border-color,box-shadow,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary hover:shadow-md",
+        "group relative isolate rounded-[22px] border border-border bg-card transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/60 hover:shadow-[0_20px_60px_-20px_rgba(45,107,255,0.25)]",
         disabled && "opacity-60",
       )}
     >
-      <div className="flex flex-col h-full min-h-[260px]">
-        <div className="flex items-center justify-between mb-6">
-          <div className="h-11 w-11 rounded-xl bg-secondary border border-border flex items-center justify-center">
+      {/* Layered "stack" hint — second card peeking on hover */}
+      <div
+        aria-hidden
+        className="absolute inset-x-3 -bottom-2 h-6 rounded-b-[22px] border border-border bg-card opacity-0 -z-10 translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-y-2"
+      />
+
+      {/* Hover spotlight — radial wash from top-right */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[22px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+        style={{
+          background:
+            "radial-gradient(600px 200px at 100% 0%, hsl(var(--primary) / 0.08), transparent 60%)",
+        }}
+      />
+
+      {/* Top zone: hero numeral + meta */}
+      <div className="relative px-6 pt-6 pb-5">
+        <div className="flex items-start justify-between">
+          <div className="flex flex-col gap-1">
+            <div className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary/70 group-hover:bg-primary transition-colors" />
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                {eyebrow}
+              </span>
+            </div>
+            <span className="text-[11px] text-muted-foreground/70">{eyebrowSub}</span>
+          </div>
+
+          <div className="h-10 w-10 rounded-xl bg-secondary border border-border flex items-center justify-center transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
             <CustomIcon
-              iconKey={variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"}
+              iconKey={
+                variant === "sat" ? "vocab.sat" : variant === "ielts" ? "vocab.ielts" : "vocab.mine"
+              }
               fallback={Icon}
-              className="h-5 w-5 text-foreground"
+              className="h-[18px] w-[18px] text-foreground"
               strokeWidth={2}
             />
           </div>
-          {typeof count === "number" && count > 0 && (
-            <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
-              {count}
-            </span>
-          )}
         </div>
 
-        <div className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          {eyebrow}
+        {/* Giant tabular numeral — the hero element */}
+        <div className="mt-5 flex items-baseline gap-2">
+          <span className="text-[64px] leading-none font-semibold tracking-[-0.06em] tabular-nums text-foreground transition-colors duration-300 group-hover:text-primary">
+            {typeof count === "number" ? count : 0}
+          </span>
+          <span className="text-[11px] text-muted-foreground mb-1.5">so'z</span>
         </div>
-        <h3 className="text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] text-foreground mt-1.5">
+      </div>
+
+      {/* Bottom zone: title + caption + CTA */}
+      <div className="relative px-6 pb-6 pt-4 border-t border-border/60">
+        <h3 className="text-[17px] font-semibold tracking-[-0.02em] leading-tight text-foreground">
           {title}
         </h3>
-        <p className="text-[13px] text-muted-foreground mt-2">{subtitle}</p>
-        <p className="text-xs text-muted-foreground/80 mt-3 leading-relaxed">{caption}</p>
+        <p className="text-[12px] text-muted-foreground mt-1.5 leading-relaxed line-clamp-2">
+          {caption}
+        </p>
 
-        <div className="mt-auto pt-6 flex items-center justify-between border-t border-border/60">
+        <div className="mt-5 flex items-center justify-between">
           <button
             onClick={onPractice}
             disabled={disabled || loading}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-transform group-hover:translate-x-0.5 disabled:opacity-50"
+            className="relative inline-flex items-center gap-1.5 h-9 pl-3.5 pr-3 rounded-full bg-foreground text-background text-[12.5px] font-semibold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-primary group-hover:pr-4 group-hover:shadow-[0_8px_20px_-8px_rgba(45,107,255,0.6)] disabled:opacity-50"
           >
             {loading ? (
-              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Yuklanmoqda</>
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Yuklanmoqda
+              </>
             ) : (
-              <>{primaryLabel ?? "Boshlash"} <ArrowRight className="h-3.5 w-3.5" /></>
+              <>
+                {primaryLabel ?? "Boshlash"}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </>
             )}
           </button>
           <button
             onClick={onBrowse}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="text-[11.5px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            Ro'yxat
+            {subtitle.includes("Hali") ? "Qo'shish" : "Ro'yxat"}
           </button>
         </div>
       </div>
     </motion.div>
   );
 }
+
 
 
 
