@@ -2078,16 +2078,18 @@ function QuickActionCard({
         };
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
+      onClick={onPrimary}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "group relative overflow-hidden rounded-3xl border p-5 sm:p-6 transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)]",
+        "group relative overflow-hidden rounded-3xl border p-5 sm:p-6 text-left w-full transition-shadow duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_18px_44px_-22px_rgba(15,23,42,0.25)] active:scale-[0.99]",
         palette.surface,
       )}
     >
       <div className="flex items-center gap-4">
-        <div className={cn("h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center", palette.chip)}>
+        <div className={cn("h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105", palette.chip)}>
           <Icon className={cn("h-6 w-6", palette.chipIcon)} strokeWidth={2.2} />
         </div>
         <div className="min-w-0 flex-1">
@@ -2096,17 +2098,16 @@ function QuickActionCard({
           </h3>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{caption}</p>
         </div>
-        <button
-          onClick={onPrimary}
+        <span
           className={cn(
-            "inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-2xl text-[13px] font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shrink-0",
+            "inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-2xl text-[13px] font-semibold shrink-0",
             palette.btn,
           )}
         >
           <Plus className="h-4 w-4" /> {primaryLabel}
-        </button>
+        </span>
       </div>
-    </motion.div>
+    </motion.button>
   );
 }
 
