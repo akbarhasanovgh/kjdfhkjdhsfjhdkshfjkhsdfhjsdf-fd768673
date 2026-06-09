@@ -992,22 +992,24 @@ function SnapStage({
                   "transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             >
-              <button
-                type="button"
-                onClick={() => delta === 1 && goTo(active + 1)}
-                disabled={delta !== 1}
+              <div
+                role={delta === 1 ? "button" : undefined}
+                tabIndex={delta === 1 ? 0 : -1}
+                onClick={delta === 1 ? () => goTo(active + 1) : undefined}
+                onKeyDown={delta === 1 ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTo(active + 1); } } : undefined}
                 aria-label={delta === 1 ? `${p.label} ga o'tish` : undefined}
                 className={cn(
-                  "block w-full h-full text-left rounded-3xl bg-background border border-border/60",
+                  "w-full h-full rounded-3xl bg-background border border-border/60",
                   "px-4 sm:px-6 py-5 sm:py-7 overflow-hidden",
-                  delta === 1 && "cursor-pointer hover:translate-y-[-2px] transition-transform"
+                  delta === 1 && "cursor-pointer hover:-translate-y-0.5 transition-transform"
                 )}
                 style={{ boxShadow: shadow }}
               >
                 <div className="h-full flex items-center justify-center">
                   <div className="w-full max-w-3xl">{p.content}</div>
                 </div>
-              </button>
+              </div>
+
             </div>
           );
         })}
