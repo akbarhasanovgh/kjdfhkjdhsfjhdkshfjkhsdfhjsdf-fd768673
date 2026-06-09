@@ -1558,7 +1558,6 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(satSet.id)}
                   onBrowse={() => setSelectedSetId(satSet.id)}
                   loading={practiceSetId === satSet.id && practiceSetLoading}
-                  count={satSet.word_count}
                 />
               )}
               {ieltsSet && (
@@ -1571,7 +1570,6 @@ export default function VocabularyPage() {
                   onPractice={() => setPracticeSetId(ieltsSet.id)}
                   onBrowse={() => setSelectedSetId(ieltsSet.id)}
                   loading={practiceSetId === ieltsSet.id && practiceSetLoading}
-                  count={ieltsSet.word_count}
                 />
               )}
               <PracticePickerCard
@@ -1591,13 +1589,32 @@ export default function VocabularyPage() {
                 }
                 onBrowse={() => setAddModalOpen(true)}
                 loading={false}
-                disabled={false}
                 primaryLabel={hasAnyWords ? "Mashqni boshlash" : "So'z qo'shish"}
-                count={totalCount}
+              />
+            </div>
+
+            {/* Quick actions — add word + create folder, same card language */}
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <QuickActionCard
+                variant="add"
+                title="So'z qo'shish"
+                caption="O'zingiz uchragan yangi so'zni lug'atga qo'shing"
+                icon={Plus}
+                primaryLabel="Qo'shish"
+                onPrimary={() => setAddModalOpen(true)}
+              />
+              <QuickActionCard
+                variant="folder"
+                title="Yangi jild"
+                caption="So'zlaringizni mavzular bo'yicha tartiblang"
+                icon={FolderPlus}
+                primaryLabel="Yaratish"
+                onPrimary={() => setCreateFolderOpen(true)}
               />
             </div>
 
           </motion.section>
+
 
 
           {/* Other sets (rare, e.g. category-specific) — kept low-attention */}
