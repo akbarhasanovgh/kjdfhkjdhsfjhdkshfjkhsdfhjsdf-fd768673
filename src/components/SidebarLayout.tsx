@@ -45,9 +45,6 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
   }, [navigate]);
 
   
-  const profileName = profile?.full_name || user?.email?.split("@")[0] || "Foydalanuvchi";
-  const profileInitial = profileName.charAt(0).toUpperCase();
-
   return (
     <SidebarProvider>
       <div className="h-[100svh] flex w-full bg-background overflow-hidden">
