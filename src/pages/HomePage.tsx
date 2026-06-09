@@ -1150,14 +1150,11 @@ export default function HomePage() {
 
   return (
     <SidebarLayout>
-      <div className="relative h-[calc(100dvh-3.5rem)] bg-background overflow-hidden flex flex-col">
-        {/* Ambient backdrop — user-selectable (off / seasonal / space) */}
+      <div className="relative min-h-[calc(100dvh-3.5rem)] bg-background">
         <SeasonalBackdrop intensity="subtle" />
-        <div className="container-app relative z-10 max-w-5xl flex-1 min-h-0 flex flex-col py-[clamp(1rem,2vw,1.75rem)] animate-fade-in">
+        <div className="container-app relative z-10 max-w-5xl py-[clamp(1rem,2vw,1.75rem)] animate-fade-in space-y-8">
 
-
-          {/* Greeting — fluid type scales smoothly across viewports */}
-          <header className="mb-[clamp(0.75rem,1.5vw,1.25rem)] shrink-0">
+          <header>
             <h1 className="text-headline text-foreground inline-flex items-baseline gap-2 flex-wrap">
               <span>{greeting}{firstName ? `, ${firstName}` : ""}</span>
               <span
@@ -1165,7 +1162,6 @@ export default function HomePage() {
                 className="inline-block origin-[70%_70%] animate-wave text-primary"
                 style={{ filter: "none" }}
               >
-
                 <svg viewBox="0 0 24 24" fill="none" className="inline h-[0.9em] w-[0.9em]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 11V6.5a1.5 1.5 0 0 0-3 0" />
                   <path d="M15 6.5V4a1.5 1.5 0 0 0-3 0v2.5" />
@@ -1174,48 +1170,39 @@ export default function HomePage() {
                 </svg>
               </span>
             </h1>
-
             <p className="text-body-lg text-muted-foreground mt-1.5 tracking-tight">
               Bugun maqsadingiz tomon yana bir qadam tashlaymiz.
             </p>
           </header>
 
-          {/* Apple-style snap stage — one focused panel at a time, up/down nav */}
-          <div className="flex-1 min-h-0">
-            <SnapStage
-              panels={[
-                {
-                  key: "goals",
-                  label: "Maqsadimdagi universitetlar",
-                  content: (
-                    <section>
-                      <div className="flex items-center justify-between mb-3 px-1">
-                        <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                          Maqsadimdagi universitetlar
-                        </div>
-                        {goals.length > 0 && (
-                          <button
-                            onClick={() => setPickerOpen(true)}
-                            className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-                          >
-                            Tahrirlash <ArrowUpRight className="w-3 h-3" />
-                          </button>
-                        )}
-                      </div>
-                      <GoalHero
-                        goals={goals}
-                        onPick={() => setPickerOpen(true)}
-                        onRemove={removeGoal}
-                      />
-                    </section>
-                  ),
-                },
-                { key: "deadlines", label: "Yaqinlashayotgan muddatlar", content: <CountdownCard /> },
-                { key: "stats", label: "Statistika", content: <HomeStatsSummary /> },
-              ]}
+          <section>
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                Maqsadimdagi universitetlar
+              </div>
+              {goals.length > 0 && (
+                <button
+                  onClick={() => setPickerOpen(true)}
+                  className="text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+                >
+                  Tahrirlash <ArrowUpRight className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+            <GoalHero
+              goals={goals}
+              onPick={() => setPickerOpen(true)}
+              onRemove={removeGoal}
             />
-          </div>
+          </section>
 
+          <section>
+            <CountdownCard />
+          </section>
+
+          <section>
+            <HomeStatsSummary />
+          </section>
 
         </div>
       </div>
