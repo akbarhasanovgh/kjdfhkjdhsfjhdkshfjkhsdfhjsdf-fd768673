@@ -1657,10 +1657,8 @@ export default function VocabularyPage() {
               transition={{ duration: 0.5, delay: 0.25 }}
               className="mt-10"
             >
-              <SectionHeader
-                eyebrow="Jildlar bo'yicha mashq"
-                title="Maqsadli takrorlash"
-              />
+
+
               <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 {folders.map((f, i) => {
                   const tone = TONES[i % TONES.length];
