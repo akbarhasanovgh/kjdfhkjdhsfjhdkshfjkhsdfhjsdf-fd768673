@@ -491,11 +491,13 @@ export default function MockTestsPage() {
       subtitle: "Reading & Writing",
       domains: rwDomains,
       palette: {
-        surface: "bg-rose-50 border-rose-100",
-        chip: "bg-rose-100",
-        chipIcon: "text-rose-600",
+        surface: "bg-rose-50 border-rose-100 dark:bg-rose-950/40 dark:border-rose-900/60",
+        chip: "bg-rose-100 dark:bg-rose-900/60",
+        chipIcon: "text-rose-600 dark:text-rose-300",
         btn: "bg-rose-500 hover:bg-rose-600 text-white shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]",
-        catBtn: "border-rose-200 text-rose-800 hover:bg-rose-100 bg-white/80",
+        catBtn:
+          "border-rose-200 text-rose-800 hover:bg-rose-100 bg-white/80 dark:bg-rose-950/30 dark:border-rose-800 dark:text-rose-100 dark:hover:bg-rose-900/40",
+        skeleton: "bg-white/50 border-white dark:bg-rose-900/20 dark:border-rose-900/40",
       },
     },
     {
@@ -506,11 +508,13 @@ export default function MockTestsPage() {
       subtitle: "Algebra · Advanced Math",
       domains: mathDomains,
       palette: {
-        surface: "bg-violet-50 border-violet-100",
-        chip: "bg-violet-100",
-        chipIcon: "text-violet-600",
+        surface: "bg-violet-50 border-violet-100 dark:bg-violet-950/40 dark:border-violet-900/60",
+        chip: "bg-violet-100 dark:bg-violet-900/60",
+        chipIcon: "text-violet-600 dark:text-violet-300",
         btn: "bg-violet-500 hover:bg-violet-600 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]",
-        catBtn: "border-violet-200 text-violet-800 hover:bg-violet-100 bg-white/80",
+        catBtn:
+          "border-violet-200 text-violet-800 hover:bg-violet-100 bg-white/80 dark:bg-violet-950/30 dark:border-violet-800 dark:text-violet-100 dark:hover:bg-violet-900/40",
+        skeleton: "bg-white/50 border-white dark:bg-violet-900/20 dark:border-violet-900/40",
       },
     },
   ];
@@ -546,7 +550,7 @@ export default function MockTestsPage() {
                   <div className="grid grid-cols-2 gap-2 mb-6">
                     {cbLookupLoading || card.domains.length === 0 ? (
                       Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="h-16 rounded-2xl bg-white/50 border border-white animate-pulse" />
+                        <div key={i} className={cn("h-16 rounded-2xl border animate-pulse", card.palette.skeleton)} />
                       ))
                     ) : (
                       card.domains.slice(0, 4).map((d) => (
