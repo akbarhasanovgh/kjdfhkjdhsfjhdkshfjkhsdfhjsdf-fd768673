@@ -18,7 +18,7 @@
 // beyond a single fade-in.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
