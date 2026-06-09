@@ -1015,8 +1015,8 @@ function SnapStage({
         })}
       </div>
 
-      {/* Dot indicator */}
-      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-1 flex items-center gap-1.5 z-[200]">
+      {/* Dot indicator — sits inside the bottom edge of the main card */}
+      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-4 sm:bottom-5 flex items-center gap-1.5 z-[200]">
         {panels.map((p, i) => (
           <span
             key={p.key}
@@ -1027,6 +1027,7 @@ function SnapStage({
           />
         ))}
       </div>
+
 
       {/* Up / Down nav */}
       <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[200]">
