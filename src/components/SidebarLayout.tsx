@@ -1,4 +1,4 @@
-import { ReactNode, memo, useCallback, useEffect, useState } from "react";
+import { ReactNode, memo, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
@@ -8,7 +8,6 @@ import { useTheme } from "@/hooks/useTheme";
 import { useProfile } from "@/hooks/useProfile";
 
 import { Button } from "./ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Menu, Search, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
