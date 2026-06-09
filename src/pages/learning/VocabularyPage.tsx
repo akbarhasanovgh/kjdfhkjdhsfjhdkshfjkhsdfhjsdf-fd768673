@@ -1743,7 +1743,7 @@ export default function VocabularyPage() {
 
 
           {/* ===== Per-folder mashq (compact) ===== */}
-          {folders.length > 0 && hasAnyWords && (
+          {folders.length > 0 && (
             <motion.section
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
