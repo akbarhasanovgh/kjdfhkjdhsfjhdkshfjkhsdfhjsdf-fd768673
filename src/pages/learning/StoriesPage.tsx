@@ -68,58 +68,7 @@ export default function StoriesPage() {
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-12 pb-24 md:pb-12">
-        {/* Header */}
-        <motion.header
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-6 sm:mb-10"
-        >
-          <h1 className="text-[1.9rem] sm:text-5xl font-semibold tracking-[-0.04em] mb-2 leading-[1.05]">
-            Hikoyalar
-          </h1>
-          <p className="text-muted-foreground text-sm sm:text-lg max-w-2xl">
-            So'zlarni quruq ro'yxatdan emas — qiziqarli hikoyalar kontekstida o'rganing.
-          </p>
-        </motion.header>
 
-        {/* Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col sm:flex-row gap-3 mb-6 sm:mb-8"
-        >
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Hikoya nomi yoki mavzusi..."
-              className="pl-11 h-11 rounded-2xl bg-card border-border"
-            />
-          </div>
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-secondary border border-border overflow-x-auto">
-            {EXAM_TABS.map((tab) => {
-              const active = exam === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  onClick={() => setExam(tab.value)}
-                  className={cn(
-                    "px-4 h-9 rounded-xl text-sm font-medium whitespace-nowrap",
-                    "transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    active
-                      ? "bg-card text-primary shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </motion.div>
 
         {/* Loading */}
         {isLoading && (
