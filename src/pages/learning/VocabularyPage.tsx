@@ -1957,15 +1957,15 @@ function QuickActionCard({
   const palette =
     variant === "add"
       ? {
-          surface: "bg-sky-50 border-sky-100",
-          chip: "bg-sky-100",
-          chipIcon: "text-sky-600",
+          surface: "bg-sky-50 border-sky-100 dark:bg-sky-950/40 dark:border-sky-900/60",
+          chip: "bg-sky-100 dark:bg-sky-900/60",
+          chipIcon: "text-sky-600 dark:text-sky-300",
           btn: "bg-sky-500 hover:bg-sky-600 text-white shadow-[0_8px_20px_-8px_rgba(14,165,233,0.55)]",
         }
       : {
-          surface: "bg-violet-50 border-violet-100",
-          chip: "bg-violet-100",
-          chipIcon: "text-violet-600",
+          surface: "bg-violet-50 border-violet-100 dark:bg-violet-950/40 dark:border-violet-900/60",
+          chip: "bg-violet-100 dark:bg-violet-900/60",
+          chipIcon: "text-violet-600 dark:text-violet-300",
           btn: "bg-violet-500 hover:bg-violet-600 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]",
         };
 
