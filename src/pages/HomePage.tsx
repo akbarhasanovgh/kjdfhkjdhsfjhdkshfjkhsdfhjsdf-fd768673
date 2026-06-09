@@ -41,8 +41,9 @@ import { cn } from "@/lib/utils";
 import {
   Target, Plus, X, Flame, Sparkles, ArrowUpRight, Loader2,
   Check, Search, MapPin, ListTodo, CheckCircle2, TrendingUp,
-  Repeat, Crown, Trash2, Calendar as CalendarIcon,
+  Repeat, Crown, Trash2, Calendar as CalendarIcon, ChevronUp, ChevronDown,
 } from "lucide-react";
+
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
