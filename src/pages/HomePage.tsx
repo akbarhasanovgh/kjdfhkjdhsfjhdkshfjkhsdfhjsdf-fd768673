@@ -893,73 +893,130 @@ function ProductivityPanel() {
 }
 
 
-// ─── SnapStage: Apple-style one-focused-panel scroller ───────────────────────
-// Vertical scroll-snap container. Each panel fills the stage; only the active
-// panel is fully opaque (others gently dim) and up/down buttons smooth-scroll
-// between panels. Wheel, touch, keyboard (↑/↓/PgUp/PgDn) all work natively.
+// ─── SnapStage: Apple-style stacked card deck ────────────────────────────────
+// One panel is "main" (full, sharp shadow); the next one peeks below it like a
+// card waiting underneath. Clicking ↓ promotes the next panel to main; the
+// previous one slides up and out. Mouse wheel / swipe also work.
 function SnapStage({
   panels,
 }: {
   panels: { key: string; label: string; content: React.ReactNode }[];
 }) {
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const root = scrollerRef.current;
-    if (!root) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        // Pick the entry with highest intersection ratio
-        let best: IntersectionObserverEntry | null = null;
-        for (const e of entries) {
-          if (!best || e.intersectionRatio > best.intersectionRatio) best = e;
-        }
-        if (best && best.isIntersecting) {
-          const idx = panelRefs.current.findIndex((el) => el === best!.target);
-          if (idx >= 0) setActive(idx);
-        }
-      },
-      { root, threshold: [0.55, 0.75, 0.95] }
-    );
-    panelRefs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
-  }, [panels.length]);
+  const lastWheelRef = useRef(0);
 
   const goTo = (idx: number) => {
     const clamped = Math.max(0, Math.min(panels.length - 1, idx));
-    panelRefs.current[clamped]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActive(clamped);
   };
 
+  // Wheel + touch swipe navigation
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 20) return;
+      const now = Date.now();
+      if (now - lastWheelRef.current < 550) return;
+      lastWheelRef.current = now;
+      goTo(active + (e.deltaY > 0 ? 1 : -1));
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); goTo(active + 1); }
+      else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); goTo(active - 1); }
+    };
+    const el = containerRef.current;
+    el?.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      el?.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [active, panels.length]);
+
+  // Touch swipe
+  const touchStart = useRef<number | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => { touchStart.current = e.touches[0].clientY; };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStart.current == null) return;
+    const dy = e.changedTouches[0].clientY - touchStart.current;
+    if (Math.abs(dy) > 40) goTo(active + (dy < 0 ? 1 : -1));
+    touchStart.current = null;
+  };
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
   return (
-    <div className="relative h-full">
-      <div
-        ref={scrollerRef}
-        className="snap-y snap-mandatory overflow-y-auto scrollbar-hide scroll-smooth h-full"
-        style={{
-          scrollBehavior: "smooth",
-          WebkitOverflowScrolling: "touch",
-        }}
-      >
-        {panels.map((p, i) => (
-          <div
-            key={p.key}
-            ref={(el) => (panelRefs.current[i] = el)}
-            data-active={i === active}
-            className={cn(
-              "snap-start h-full flex items-center justify-center px-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-              i === active ? "opacity-100 scale-100" : "opacity-40 scale-[0.985]"
-            )}
-          >
-            <div className="w-full">{p.content}</div>
-          </div>
-        ))}
+    <div className="relative h-full" ref={containerRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {/* Card stack — each panel positioned by its delta from active */}
+      <div className="relative h-full" style={{ perspective: "1400px" }}>
+        {panels.map((p, i) => {
+          const delta = i - active;
+          // Layered transforms:
+          //  delta <  0 → already-seen, slides up and out
+          //  delta == 0 → main card, full size, sharp shadow
+          //  delta == 1 → peeking next card (top edge visible below main)
+          //  delta >  1 → further below, hidden behind the peek
+          let transform = "";
+          let opacity = 1;
+          let zIndex = 100 - Math.abs(delta);
+          let pointerEvents: "auto" | "none" = "auto";
+          let shadow = "0 30px 60px -20px hsl(0 0% 0% / 0.55), 0 12px 24px -12px hsl(0 0% 0% / 0.4)";
+
+          if (delta < 0) {
+            transform = `translateY(-110%) scale(0.94)`;
+            opacity = 0;
+            pointerEvents = "none";
+          } else if (delta === 0) {
+            transform = `translateY(0) scale(1)`;
+          } else if (delta === 1) {
+            // Peek ~72px from the bottom of the stage
+            transform = `translateY(calc(100% - 72px)) scale(0.95)`;
+            opacity = 0.92;
+            pointerEvents = "none";
+            shadow = "0 -10px 30px -10px hsl(0 0% 0% / 0.35)";
+          } else {
+            transform = `translateY(calc(100% - 72px + ${(delta - 1) * 14}px)) scale(${0.95 - (delta - 1) * 0.02})`;
+            opacity = 0;
+            pointerEvents = "none";
+          }
+
+          return (
+            <div
+              key={p.key}
+              className="absolute inset-0 will-change-transform"
+              style={{
+                transform,
+                opacity,
+                zIndex,
+                pointerEvents,
+                transition:
+                  "transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            >
+              <div
+                role={delta === 1 ? "button" : undefined}
+                tabIndex={delta === 1 ? 0 : -1}
+                onClick={delta === 1 ? () => goTo(active + 1) : undefined}
+                onKeyDown={delta === 1 ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTo(active + 1); } } : undefined}
+                aria-label={delta === 1 ? `${p.label} ga o'tish` : undefined}
+                className={cn(
+                  "w-full h-full rounded-3xl bg-background border border-border/60",
+                  "px-4 sm:px-6 py-5 sm:py-7 overflow-hidden",
+                  delta === 1 && "cursor-pointer hover:-translate-y-0.5 transition-transform"
+                )}
+                style={{ boxShadow: shadow }}
+              >
+                <div className="h-full flex items-center justify-center">
+                  <div className="w-full max-w-3xl">{p.content}</div>
+                </div>
+              </div>
+
+            </div>
+          );
+        })}
       </div>
 
-
       {/* Dot indicator */}
-      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-2 flex items-center gap-1.5">
+      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-1 flex items-center gap-1.5 z-[200]">
         {panels.map((p, i) => (
           <span
             key={p.key}
@@ -972,7 +1029,7 @@ function SnapStage({
       </div>
 
       {/* Up / Down nav */}
-      <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+      <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-[200]">
         <button
           type="button"
           onClick={() => goTo(active - 1)}
@@ -1003,6 +1060,7 @@ function SnapStage({
     </div>
   );
 }
+
 
 
 // ─── Page ────────────────────────────────────────────────────────────────────
