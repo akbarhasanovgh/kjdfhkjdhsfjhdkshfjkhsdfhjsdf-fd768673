@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSubscription, type SubscriptionLimits } from "@/hooks/useSubscription";
+import edupathLogo from "@/assets/edupath-logo.png";
 import {
-  Gauge,
   BookPlus,
   FolderPlus,
   Languages,
