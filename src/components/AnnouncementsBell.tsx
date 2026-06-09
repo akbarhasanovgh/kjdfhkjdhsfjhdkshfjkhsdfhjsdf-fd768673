@@ -133,7 +133,10 @@ export function AnnouncementsBell({ className }: AnnouncementsBellProps) {
           size="icon"
           aria-label="E'lonlar"
           className={cn(
-            "relative h-9 w-9 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-foreground/80 hover:text-foreground",
+            "relative h-9 w-9 rounded-xl border-0",
+            "hover:bg-foreground/[0.06] active:scale-95",
+            "transition-all duration-200",
+            "text-muted-foreground hover:text-foreground",
             className
           )}
         >
