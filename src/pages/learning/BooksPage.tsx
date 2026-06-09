@@ -16,28 +16,13 @@ export default function BooksPage() {
 
   return (
     <SidebarLayout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16">
-        {/* Header — Apple/editorial restraint, no icon chip, no border */}
-        <motion.header
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-12 sm:mb-16"
-        >
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-[-0.04em] text-foreground">
-            Kitoblar
-          </h1>
-          <p className="mt-3 text-[15px] sm:text-base text-muted-foreground max-w-xl leading-relaxed">
-            Saralangan PDF kitoblar to'plami. O'qing, matnni belgilang, notanish so'zlarni bir bosishda lug'atingizga saqlang — barchasi brauzerda.
-          </p>
-        </motion.header>
-
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-5 gap-y-8 sm:gap-y-10">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="space-y-3">
                 <Skeleton className="aspect-[3/4] rounded-xl" />
-                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3.5 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
               </div>
             ))}
@@ -48,13 +33,14 @@ export default function BooksPage() {
             <p className="text-muted-foreground text-sm">Hozircha kitob qo'shilmagan.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-5 gap-y-8 sm:gap-y-10">
             {books.map((book, i) => (
               <motion.div
                 key={book.id}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.5, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                className={i % 2 === 1 ? "sm:translate-y-0 translate-y-6" : ""}
               >
                 <Link to={`/learning/books/${book.id}`} className="group block">
                   {/* Cover — taller 3:4, soft shadow, lifts on hover */}
@@ -70,25 +56,25 @@ export default function BooksPage() {
                       <BookPdfThumb pdfUrl={book.pdf_url} alt={book.title} />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-primary/15 via-primary/5 to-transparent flex items-center justify-center">
-                        <BookOpen className="h-12 w-12 text-foreground/20" strokeWidth={1.5} />
+                        <BookOpen className="h-10 w-10 text-foreground/20" strokeWidth={1.5} />
                       </div>
                     )}
                   </div>
 
-                  {/* Meta — generous spacing, editorial typography */}
-                  <div className="mt-5 flex items-start justify-between gap-3">
+                  {/* Meta */}
+                  <div className="mt-3.5 flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors duration-300">
+                      <h3 className="text-[13px] sm:text-[14px] font-semibold tracking-[-0.01em] text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors duration-300">
                         {book.title}
                       </h3>
                       {book.author && (
-                        <p className="text-[13px] text-muted-foreground mt-1.5 truncate">
+                        <p className="text-[11px] sm:text-[12px] text-muted-foreground mt-1 truncate">
                           {book.author}
                         </p>
                       )}
                     </div>
                     <ArrowUpRight
-                      className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-primary transition-all duration-300"
+                      className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-primary transition-all duration-300"
                       strokeWidth={2}
                     />
                   </div>
@@ -98,6 +84,7 @@ export default function BooksPage() {
           </div>
         )}
       </div>
+
     </SidebarLayout>
   );
 }
