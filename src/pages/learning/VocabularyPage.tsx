@@ -1547,6 +1547,24 @@ export default function VocabularyPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="pt-2"
           >
+            {/* Action bar — quiet, aligned right */}
+            <div className="flex items-center justify-end gap-1.5 mb-4">
+              <button
+                onClick={() => setCreateFolderOpen(true)}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+              >
+                <FolderPlus className="h-3.5 w-3.5" strokeWidth={2} />
+                Jild yaratish
+              </button>
+              <button
+                onClick={() => setAddModalOpen(true)}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-xs"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
+                So'z qo'shish
+              </button>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-3">
               {satSet && (
                 <PracticePickerCard
@@ -1598,6 +1616,7 @@ export default function VocabularyPage() {
             </div>
 
           </motion.section>
+
 
 
           {/* Other sets (rare, e.g. category-specific) — kept low-attention */}
