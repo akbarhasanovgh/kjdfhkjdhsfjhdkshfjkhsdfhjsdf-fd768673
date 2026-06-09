@@ -893,7 +893,121 @@ function ProductivityPanel() {
 }
 
 
+// ─── SnapStage: Apple-style one-focused-panel scroller ───────────────────────
+// Vertical scroll-snap container. Each panel fills the stage; only the active
+// panel is fully opaque (others gently dim) and up/down buttons smooth-scroll
+// between panels. Wheel, touch, keyboard (↑/↓/PgUp/PgDn) all work natively.
+function SnapStage({
+  panels,
+}: {
+  panels: { key: string; label: string; content: React.ReactNode }[];
+}) {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const root = scrollerRef.current;
+    if (!root) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        // Pick the entry with highest intersection ratio
+        let best: IntersectionObserverEntry | null = null;
+        for (const e of entries) {
+          if (!best || e.intersectionRatio > best.intersectionRatio) best = e;
+        }
+        if (best && best.isIntersecting) {
+          const idx = panelRefs.current.findIndex((el) => el === best!.target);
+          if (idx >= 0) setActive(idx);
+        }
+      },
+      { root, threshold: [0.55, 0.75, 0.95] }
+    );
+    panelRefs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [panels.length]);
+
+  const goTo = (idx: number) => {
+    const clamped = Math.max(0, Math.min(panels.length - 1, idx));
+    panelRefs.current[clamped]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div className="relative">
+      <div
+        ref={scrollerRef}
+        className="snap-y snap-mandatory overflow-y-auto scrollbar-none scroll-smooth"
+        style={{
+          height: "calc(100dvh - 14rem)",
+          scrollBehavior: "smooth",
+          WebkitOverflowScrolling: "touch",
+        }}
+      >
+        {panels.map((p, i) => (
+          <div
+            key={p.key}
+            ref={(el) => (panelRefs.current[i] = el)}
+            data-active={i === active}
+            className={cn(
+              "snap-start flex items-center justify-center px-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              i === active ? "opacity-100 scale-100" : "opacity-40 scale-[0.985]"
+            )}
+            style={{ minHeight: "calc(100dvh - 14rem)" }}
+          >
+            <div className="w-full">{p.content}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Dot indicator */}
+      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-2 flex items-center gap-1.5">
+        {panels.map((p, i) => (
+          <span
+            key={p.key}
+            className={cn(
+              "h-1.5 rounded-full transition-all duration-300",
+              i === active ? "w-5 bg-foreground" : "w-1.5 bg-foreground/25"
+            )}
+          />
+        ))}
+      </div>
+
+      {/* Up / Down nav */}
+      <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => goTo(active - 1)}
+          disabled={active === 0}
+          aria-label="Yuqoriga"
+          className={cn(
+            "h-10 w-10 rounded-full bg-card/80 backdrop-blur border border-border/60 flex items-center justify-center transition-all",
+            "hover:bg-card hover:border-foreground/30 active:scale-95",
+            "disabled:opacity-30 disabled:cursor-not-allowed"
+          )}
+        >
+          <ChevronUp className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => goTo(active + 1)}
+          disabled={active === panels.length - 1}
+          aria-label="Pastga"
+          className={cn(
+            "h-10 w-10 rounded-full bg-card/80 backdrop-blur border border-border/60 flex items-center justify-center transition-all",
+            "hover:bg-card hover:border-foreground/30 active:scale-95",
+            "disabled:opacity-30 disabled:cursor-not-allowed"
+          )}
+        >
+          <ChevronDown className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
 // ─── Page ────────────────────────────────────────────────────────────────────
+
 export default function HomePage() {
   useSEO({
     title: "Uy – shaxsiy boshqaruv paneli",
