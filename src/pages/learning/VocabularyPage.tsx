@@ -544,7 +544,7 @@ function FlashcardReview({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="space-y-3 max-w-md w-full flex flex-col items-center"
+                className="space-y-3 md:space-y-5 max-w-md md:max-w-xl lg:max-w-2xl w-full flex flex-col items-center"
               >
                 {/* Visual slot — three states:
                     1. Loading → shimmer skeleton.
@@ -557,7 +557,7 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2 }}
-                    className="relative w-full max-w-[260px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
+                    className="relative w-full max-w-[260px] md:max-w-[360px] lg:max-w-[420px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
                   >
                     {imageLoading ? (
                       <>
@@ -588,23 +588,23 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.275] }}
-                    className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/10 via-primary/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
+                    className="relative w-20 h-20 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-2xl bg-gradient-to-br from-primary/10 via-primary/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
                     aria-hidden="true"
                   >
-                    <span className="text-4xl leading-none select-none" role="img">
+                    <span className="text-4xl md:text-6xl lg:text-7xl leading-none select-none" role="img">
                       {fallbackEmoji}
                     </span>
                   </motion.div>
                 ) : null}
                 {uzbek && (
-                  <div className="text-2xl font-bold text-primary">{uzbek}</div>
+                  <div className="text-2xl md:text-4xl lg:text-5xl font-bold text-primary tracking-tight">{uzbek}</div>
                 )}
                 {definition && (
-                  <p className="text-base text-foreground leading-relaxed">{definition}</p>
+                  <p className="text-base md:text-xl lg:text-2xl text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
                   <div className="w-full flex justify-center pt-1">
-                    <p className="text-sm italic text-muted-foreground text-center max-w-sm px-4 py-2 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
+                    <p className="text-sm md:text-lg lg:text-xl italic text-muted-foreground text-center max-w-sm md:max-w-xl px-4 md:px-6 py-2 md:py-3 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
                       "{example}"
                     </p>
                   </div>
