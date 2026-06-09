@@ -7,7 +7,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Settings as SettingsIcon, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus } from "lucide-react";
+import { Sun, Moon, Sparkles, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
@@ -125,15 +125,10 @@ export default function SettingsPage() {
           transition={{ duration: 0.35 }}
           className="mb-8"
         >
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 rounded-2xl bg-foreground/[0.06] flex items-center justify-center">
-              <SettingsIcon className="h-5 w-5" strokeWidth={2.2} />
-            </div>
-            <h1 className="text-headline">
-              Sozlamalar
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground ml-13">
+          <h1 className="text-headline mb-2">
+            Sozlamalar
+          </h1>
+          <p className="text-sm text-muted-foreground">
             Interfeys va hisobingizni sozlang
           </p>
         </motion.div>
