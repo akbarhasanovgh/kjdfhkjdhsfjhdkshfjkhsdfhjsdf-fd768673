@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useSubscription, type SubscriptionLimits } from "@/hooks/useSubscription";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 type Row = {
   key: keyof SubscriptionLimits;
   label: string;
-  icon: typeof Gauge;
+  icon: LucideIcon;
 };
 
 const ROWS: Row[] = [
