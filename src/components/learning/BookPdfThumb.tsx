@@ -10,8 +10,16 @@ const getPdfjs = async () => {
   return pdfjsLib;
 };
 
-// Simple in-memory cache so the same PDF isn't re-rendered every mount
+// Two-tier cache: localStorage (survives reloads) → in-memory (fast hot path).
+// Data URLs for a single PDF page at ~400px JPEG ≈ 30-80KB, so 9 books ≈ <1MB.
+const LS_PREFIX = "bookcover:v1:";
 const thumbCache = new Map<string, string>();
+const lsGet = (key: string): string | null => {
+  try { return localStorage.getItem(LS_PREFIX + key); } catch { return null; }
+};
+const lsSet = (key: string, val: string) => {
+  try { localStorage.setItem(LS_PREFIX + key, val); } catch { /* quota — ignore */ }
+};
 
 interface Props {
   pdfUrl: string;
