@@ -1,9 +1,8 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useBoardStore } from '@/stores/boardStore';
 import {
-  Plus, Trash2, Layout as LayoutIcon, Lock, Clock,
-  StickyNote, ListChecks, Lightbulb, ArrowRight,
+  Plus, Trash2, Layout as LayoutIcon, Lock, Clock, ArrowRight,
 } from 'lucide-react';
 import { SidebarLayout } from '@/components/SidebarLayout';
 import { useSEO } from '@/hooks/useSEO';
