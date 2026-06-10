@@ -32,7 +32,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
+
 import { useSidebarWidgets } from "@/hooks/useSidebarWidgets";
 import { CustomIcon } from "@/components/CustomIcon";
 import type { IconKey } from "@/hooks/useCustomIcons";
