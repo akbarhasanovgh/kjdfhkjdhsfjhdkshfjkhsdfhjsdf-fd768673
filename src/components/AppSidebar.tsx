@@ -90,13 +90,13 @@ export function AppSidebar() {
     { title: "Kurslar",   url: "/learning/courses",     icon: Play,       iconKey: "sidebar.courses",    tone: "rose" },
     { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     iconKey: "sidebar.tests",      tone: "green" },
     { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, iconKey: "sidebar.vocabulary", tone: "pink" },
-    ...(isInstalled("stories")
-      ? [{ title: "Hikoyalar", url: "/learning/stories", icon: Sparkles, iconKey: "sidebar.stories" as IconKey, tone: "purple" as ToneKey }]
-      : []),
+    { title: "Hikoyalar", url: "/learning/stories",     icon: Sparkles,   iconKey: "sidebar.stories",    tone: "purple" },
     ...(isInstalled("scroll")
       ? [{ title: "Scroll", url: "/learning/scroll", icon: Flame, iconKey: "sidebar.scroll" as IconKey, tone: "orange" as ToneKey }]
       : []),
-    { title: "Kitoblar",  url: "/learning/books",       icon: BookOpen,   iconKey: "sidebar.books",      tone: "amber" },
+    ...(isInstalled("books")
+      ? [{ title: "Kitoblar", url: "/learning/books", icon: BookOpen, iconKey: "sidebar.books" as IconKey, tone: "amber" as ToneKey }]
+      : []),
     ...(isInstalled("games")
       ? [{ title: "O'yinlar", url: "/games", icon: Gamepad2, iconKey: "sidebar.games" as IconKey, tone: "purple" as ToneKey }]
       : []),
