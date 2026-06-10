@@ -74,7 +74,6 @@ export function AppSidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const collapsed = state === "collapsed";
-  const isMobile = useIsMobile();
   const { isInstalled } = useSidebarWidgets();
 
   const isActive = (path: string) =>
