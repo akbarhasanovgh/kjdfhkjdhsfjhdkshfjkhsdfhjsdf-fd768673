@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type SidebarWidgetId = "games" | "scroll" | "books";
+export type SidebarWidgetId = "games" | "scroll" | "books" | "board";
 
 const STORAGE_KEY = "edupath:sidebar-widgets:v1";
 const DEFAULT_INSTALLED: SidebarWidgetId[] = []; // none by default
