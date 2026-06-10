@@ -7,7 +7,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus } from "lucide-react";
+import { Sun, Moon, Sparkles, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus, Presentation } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
@@ -52,6 +52,13 @@ export default function SettingsPage() {
     iconClass: string;
   }[] = [
     {
+      id: "board",
+      label: "Doska",
+      description: "O'quv doskasi — chizish, yozish va test yechish",
+      icon: Presentation,
+      iconClass: "text-indigo-500",
+    },
+    {
       id: "books",
       label: "Kitoblar",
       description: "Ingliz tilidagi kitoblar — lug'at va talaffuz yordami bilan o'qing",
@@ -59,18 +66,18 @@ export default function SettingsPage() {
       iconClass: "text-amber-500",
     },
     {
-      id: "games",
-      label: "O'yinlar",
-      description: "O'rganishni qiziqarli qiladigan mini o'yinlar",
-      icon: Gamepad2,
-      iconClass: "text-violet-500",
-    },
-    {
       id: "scroll",
       label: "Scroll",
       description: "Qisqa kontent va qiziqarli faktlar lentasi",
       icon: Flame,
       iconClass: "text-orange-500",
+    },
+    {
+      id: "games",
+      label: "O'yinlar",
+      description: "O'rganishni qiziqarli qiladigan mini o'yinlar",
+      icon: Gamepad2,
+      iconClass: "text-violet-500",
     },
   ];
 

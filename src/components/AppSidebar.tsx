@@ -32,7 +32,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
+
 import { useSidebarWidgets } from "@/hooks/useSidebarWidgets";
 import { CustomIcon } from "@/components/CustomIcon";
 import type { IconKey } from "@/hooks/useCustomIcons";
@@ -74,7 +74,6 @@ export function AppSidebar() {
   const location = useLocation();
   const { user } = useAuth();
   const collapsed = state === "collapsed";
-  const isMobile = useIsMobile();
   const { isInstalled } = useSidebarWidgets();
 
   const isActive = (path: string) =>
@@ -94,14 +93,14 @@ export function AppSidebar() {
     ...(isInstalled("scroll")
       ? [{ title: "Scroll", url: "/learning/scroll", icon: Flame, iconKey: "sidebar.scroll" as IconKey, tone: "orange" as ToneKey }]
       : []),
+    ...(isInstalled("board")
+      ? [{ title: "Doska", url: "/learning/board", icon: Presentation, iconKey: "sidebar.board" as IconKey, tone: "indigo" as ToneKey }]
+      : []),
     ...(isInstalled("books")
       ? [{ title: "Kitoblar", url: "/learning/books", icon: BookOpen, iconKey: "sidebar.books" as IconKey, tone: "amber" as ToneKey }]
       : []),
     ...(isInstalled("games")
       ? [{ title: "O'yinlar", url: "/games", icon: Gamepad2, iconKey: "sidebar.games" as IconKey, tone: "purple" as ToneKey }]
-      : []),
-    ...(!isMobile
-      ? [{ title: "Doska", url: "/learning/board", icon: Presentation, iconKey: "sidebar.board" as IconKey, tone: "indigo" as ToneKey }]
       : []),
   ];
 
