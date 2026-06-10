@@ -52,11 +52,11 @@ export default function SettingsPage() {
     iconClass: string;
   }[] = [
     {
-      id: "stories",
-      label: "Hikoyalar",
-      description: "AI ingliz tilidagi qisqa hikoyalar va lug'at amaliyoti",
+      id: "books",
+      label: "Kitoblar",
+      description: "Ingliz tilidagi kitoblar — lug'at va talaffuz yordami bilan o'qing",
       icon: Sparkles,
-      iconClass: "text-violet-500",
+      iconClass: "text-amber-500",
     },
     {
       id: "games",
