@@ -3,7 +3,7 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-
+  Network,
   Play,
   Target,
 
@@ -81,8 +81,11 @@ export function AppSidebar() {
 
   // Hardcoded Uzbek titles — avoids flash from i18n/platform-text loading.
   const mainItems: NavItem[] = [
-    { title: "Uy",          url: "/home",     icon: Home,    iconKey: "sidebar.home",    tone: "amber" },
-    { title: "Kashf etish", url: "/explore",  icon: Compass, iconKey: "sidebar.explore", tone: "cyan" },
+    { title: "Uy",     url: "/home",   icon: Home,    iconKey: "sidebar.home",   tone: "amber" },
+    { title: "Tarmoq", url: "/tarmoq", icon: Network, iconKey: "sidebar.tarmoq", tone: "cyan"  },
+    ...(isInstalled("explore")
+      ? [{ title: "Kashf etish", url: "/explore", icon: Compass, iconKey: "sidebar.explore" as IconKey, tone: "indigo" as ToneKey }]
+      : []),
   ];
 
   const learningItems: NavItem[] = [

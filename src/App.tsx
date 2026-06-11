@@ -23,6 +23,8 @@ const Profile = lazy(() => import("./pages/Profile"));
 
 // Explore page (merged)
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
+const TarmoqPage = lazy(() => import("./pages/TarmoqPage"));
+const AdminTarmoqPage = lazy(() => import("./pages/admin/AdminTarmoqPage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
 const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 const HelloWelcome = lazy(() => import("./pages/HelloWelcome"));
@@ -196,6 +198,9 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/explore/scholarships" element={<Navigate to="/explore" replace />} />
       <Route path="/universities" element={<Navigate to="/explore" replace />} />
       <Route path="/extracurriculars" element={<Navigate to="/explore" replace />} />
+
+      {/* Tarmoq (Community) */}
+      <Route path="/tarmoq" element={<ProtectedRoute><SuspenseWrapper><TarmoqPage /></SuspenseWrapper></ProtectedRoute>} />
       
       {/* Search */}
       <Route path="/search" element={<SuspenseWrapper><SearchPage /></SuspenseWrapper>} />
