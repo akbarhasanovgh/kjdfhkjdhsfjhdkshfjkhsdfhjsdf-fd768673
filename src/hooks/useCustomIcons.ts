@@ -17,6 +17,7 @@ export const ICON_REGISTRY = {
   "sidebar.books": "Sidebar — Kitoblar",
   "sidebar.games": "Sidebar — O'yinlar",
   "sidebar.board": "Sidebar — Doska",
+  "sidebar.tarmoq": "Sidebar — Tarmoq",
   "sidebar.limits": "Sidebar — Limitlar",
   // Profile menu
   "profile.settings": "Profil — Sozlamalar",

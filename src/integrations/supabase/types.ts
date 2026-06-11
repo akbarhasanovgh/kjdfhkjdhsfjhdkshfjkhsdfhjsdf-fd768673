@@ -2785,6 +2785,7 @@ export type Database = {
           referral_code: string | null
           sat_score: number | null
           target_countries: string[] | null
+          tarmoq_consent_at: string | null
           toefl_score: number | null
           updated_at: string
           user_id: string
@@ -2807,6 +2808,7 @@ export type Database = {
           referral_code?: string | null
           sat_score?: number | null
           target_countries?: string[] | null
+          tarmoq_consent_at?: string | null
           toefl_score?: number | null
           updated_at?: string
           user_id: string
@@ -2829,6 +2831,7 @@ export type Database = {
           referral_code?: string | null
           sat_score?: number | null
           target_countries?: string[] | null
+          tarmoq_consent_at?: string | null
           toefl_score?: number | null
           updated_at?: string
           user_id?: string
@@ -3467,6 +3470,102 @@ export type Database = {
           item_id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      tarmoq_profiles: {
+        Row: {
+          admin_notes: string | null
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          experience: string | null
+          goals: string | null
+          grade: string | null
+          id: string
+          interests: string[]
+          skills: string[]
+          status: Database["public"]["Enums"]["tarmoq_status"]
+          telegram_username: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          avatar_url?: string | null
+          created_at?: string
+          display_name: string
+          experience?: string | null
+          goals?: string | null
+          grade?: string | null
+          id?: string
+          interests?: string[]
+          skills?: string[]
+          status?: Database["public"]["Enums"]["tarmoq_status"]
+          telegram_username: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          experience?: string | null
+          goals?: string | null
+          grade?: string | null
+          id?: string
+          interests?: string[]
+          skills?: string[]
+          status?: Database["public"]["Enums"]["tarmoq_status"]
+          telegram_username?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tarmoq_projects: {
+        Row: {
+          admin_notes: string | null
+          category: string | null
+          contact_telegram: string
+          cover_emoji: string | null
+          created_at: string
+          description: string
+          id: string
+          needed_roles: string[]
+          status: Database["public"]["Enums"]["tarmoq_status"]
+          submitter_user_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          category?: string | null
+          contact_telegram: string
+          cover_emoji?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          needed_roles?: string[]
+          status?: Database["public"]["Enums"]["tarmoq_status"]
+          submitter_user_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          category?: string | null
+          contact_telegram?: string
+          cover_emoji?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          needed_roles?: string[]
+          status?: Database["public"]["Enums"]["tarmoq_status"]
+          submitter_user_id?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -4388,6 +4487,7 @@ export type Database = {
     Enums: {
       app_role: "user" | "admin"
       subscription_tier: "free" | "premium" | "elite"
+      tarmoq_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4517,6 +4617,7 @@ export const Constants = {
     Enums: {
       app_role: ["user", "admin"],
       subscription_tier: ["free", "premium", "elite"],
+      tarmoq_status: ["pending", "approved", "rejected"],
     },
   },
 } as const
