@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type SidebarWidgetId = "games" | "scroll" | "books" | "board";
+export type SidebarWidgetId = "games" | "scroll" | "books" | "board" | "explore";
 
 const STORAGE_KEY = "edupath:sidebar-widgets:v1";
 const DEFAULT_INSTALLED: SidebarWidgetId[] = []; // none by default
@@ -13,7 +13,7 @@ function read(): SidebarWidgetId[] {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return DEFAULT_INSTALLED;
     return parsed.filter((x): x is SidebarWidgetId =>
-      x === "games" || x === "scroll" || x === "books" || x === "board"
+      x === "games" || x === "scroll" || x === "books" || x === "board" || x === "explore"
     );
   } catch {
     return DEFAULT_INSTALLED;
