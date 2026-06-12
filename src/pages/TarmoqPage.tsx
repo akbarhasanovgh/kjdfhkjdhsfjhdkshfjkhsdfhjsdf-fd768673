@@ -70,14 +70,14 @@ export default function TarmoqPage() {
   return (
     <SidebarLayout>
       <div className="container-app max-w-6xl py-[clamp(1.5rem,4vw,2.5rem)]">
-        {/* Header */}
+        {/* Header — title hidden on mobile, button centered */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
-          className="mb-6 flex flex-wrap items-end justify-between gap-4"
+          className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
         >
-          <div>
+          <div className="hidden sm:block">
             <h1 className="text-headline mb-1.5">Tarmoq</h1>
             <p className="text-sm text-muted-foreground">
               Hamfikr talabalar va loyihalar bilan tanishing
@@ -85,21 +85,23 @@ export default function TarmoqPage() {
           </div>
           <Button
             onClick={() => setSubmitOpen(true)}
-            className="h-10 rounded-full font-semibold gap-1.5"
+            className="h-10 rounded-full font-semibold gap-1.5 mx-auto sm:mx-0"
           >
             <Plus className="h-4 w-4" strokeWidth={2.6} />
             {tab === "people" ? "Profilingizni yuboring" : "Loyiha yuborish"}
           </Button>
         </motion.div>
 
-        {/* Tabs */}
-        <div className="mb-6 inline-flex h-10 items-center rounded-full border border-border/60 bg-card/50 p-1">
-          <TabBtn active={tab === "people"} onClick={() => setTab("people")} icon={Users}>
-            Odamlar
-          </TabBtn>
-          <TabBtn active={tab === "projects"} onClick={() => setTab("projects")} icon={Rocket}>
-            Loyihalar
-          </TabBtn>
+        {/* Tabs — centered on mobile */}
+        <div className="mb-6 flex sm:block justify-center">
+          <div className="inline-flex h-10 items-center rounded-full border border-border/60 bg-card/50 p-1">
+            <TabBtn active={tab === "people"} onClick={() => setTab("people")} icon={Users}>
+              Odamlar
+            </TabBtn>
+            <TabBtn active={tab === "projects"} onClick={() => setTab("projects")} icon={Rocket}>
+              Loyihalar
+            </TabBtn>
+          </div>
         </div>
 
         <AnimatePresence mode="wait">
