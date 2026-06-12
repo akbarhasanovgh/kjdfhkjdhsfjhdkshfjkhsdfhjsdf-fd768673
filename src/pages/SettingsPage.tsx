@@ -59,13 +59,6 @@ export default function SettingsPage() {
       iconClass: "text-indigo-500",
     },
     {
-      id: "explore",
-      label: "Kashf etish",
-      description: "Universitetlar, stipendiyalar va to'garaklar katalogi",
-      icon: Compass,
-      iconClass: "text-cyan-500",
-    },
-    {
       id: "books",
       label: "Kitoblar",
       description: "Ingliz tilidagi kitoblar — lug'at va talaffuz yordami bilan o'qing",
