@@ -532,7 +532,7 @@ function FlashcardReview({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="text-[2rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
+                <div className="text-[2rem] sm:text-5xl md:text-[3.375rem] lg:text-[4rem] font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
                   {wordText}
                 </div>
                 <p className="text-xs text-muted-foreground">Javobni ko'rish uchun bosing</p>
