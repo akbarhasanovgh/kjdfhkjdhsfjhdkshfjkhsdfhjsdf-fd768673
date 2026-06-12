@@ -159,50 +159,50 @@ function TabBtn({
 function ConsentGate({ onAccept, loading }: { onAccept: () => void; loading: boolean }) {
   const [agreed, setAgreed] = useState(false);
   return (
-    <div className="container-app max-w-xl py-[clamp(1.25rem,3vw,2rem)]">
+    <div className="container-app max-w-2xl py-[clamp(1.5rem,4vw,3rem)] px-4">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="rounded-3xl border border-border/60 bg-card p-5 sm:p-6"
+        className="rounded-3xl border border-border/60 bg-card p-6 sm:p-8"
       >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="h-10 w-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Shield className="h-5 w-5" strokeWidth={2.2} />
+        <div className="flex items-center gap-3 sm:gap-4 mb-5">
+          <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Shield className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.2} />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-[-0.02em] leading-tight">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] leading-tight">
               Tarmoqqa qo'shilish
             </h1>
-            <p className="text-[12.5px] text-muted-foreground leading-snug">
+            <p className="text-[13px] sm:text-sm text-muted-foreground leading-snug mt-0.5">
               Davom etishdan oldin shartlarga rozilik bering
             </p>
           </div>
         </div>
 
-        <ul className="grid gap-1.5 mb-4">
+        <ul className="grid gap-2.5 sm:gap-3 mb-5">
           <Bullet>Ma'lumotlaringiz tasdiqlangach <b>ommaviy</b> ko'rinadi.</Bullet>
           <Bullet>Faqat <b>haqiqiy</b> ma'lumot yuboring — spam rad etiladi.</Bullet>
           <Bullet>Tanishuv natijasidagi oqibatlar uchun <b>EduPath javobgar emas</b>.</Bullet>
           <Bullet>Tahrir yoki o'chirish uchun <b>@edupath_support</b>'ga yozing.</Bullet>
         </ul>
 
-        <label className="flex items-start gap-2.5 rounded-2xl border border-border/60 p-3 cursor-pointer hover:bg-foreground/[0.02] transition-colors">
+        <label className="flex items-start gap-3 rounded-2xl border border-border/60 p-3.5 sm:p-4 cursor-pointer hover:bg-foreground/[0.02] transition-colors">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-primary"
+            className="mt-0.5 h-4 w-4 accent-primary shrink-0"
           />
-          <span className="text-[13px] leading-snug">
-            O'qib chiqdim va roziman.
+          <span className="text-[13.5px] sm:text-sm leading-snug">
+            O'qib chiqdim va shartlarga roziman.
           </span>
         </label>
 
         <Button
           onClick={onAccept}
           disabled={!agreed || loading}
-          className="w-full mt-3 h-11 rounded-full font-semibold"
+          className="w-full mt-4 h-12 rounded-full font-semibold text-[14px]"
         >
           {loading ? "Yuklanmoqda..." : "Roziman va davom etaman"}
         </Button>
@@ -213,8 +213,8 @@ function ConsentGate({ onAccept, loading }: { onAccept: () => void; loading: boo
 
 function Bullet({ children }: { children: React.ReactNode }) {
   return (
-    <li className="flex gap-2 text-[13px] leading-snug">
-      <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" strokeWidth={2.4} />
+    <li className="flex gap-2.5 text-[13.5px] sm:text-sm leading-relaxed">
+      <CheckCircle2 className="h-4 w-4 sm:h-[18px] sm:w-[18px] text-primary mt-0.5 shrink-0" strokeWidth={2.4} />
       <span className="text-foreground/85">{children}</span>
     </li>
   );
