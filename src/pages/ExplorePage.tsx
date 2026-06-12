@@ -41,7 +41,7 @@ export default function ExplorePage() {
         <div className="relative">
           {/* No ambient gradients — keep the surface clean */}
 
-          <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
+          <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1rem,2vw,1.5rem)] hidden sm:block">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -56,9 +56,9 @@ export default function ExplorePage() {
             </motion.div>
           </div>
 
-          {/* Pill tab navigation — sticky, glassmorphic, centered, horizontally scrollable on mobile */}
-          <div className="sticky top-0 z-30 container-app max-w-7xl pb-4">
-            <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0">
+          {/* Pill tab navigation — sticky, glassmorphic; centered on mobile */}
+          <div className="sticky top-0 z-30 container-app max-w-7xl pt-4 sm:pt-0 pb-4">
+            <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex justify-center sm:justify-start">
               <div className="inline-flex items-center gap-1 p-1 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
                 {tabConfig.map((tab) => {
                   const isActive = activeTab === tab.id;
