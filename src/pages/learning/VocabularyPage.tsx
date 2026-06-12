@@ -557,7 +557,7 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2 }}
-                    className="relative w-full max-w-[260px] md:max-w-[360px] lg:max-w-[420px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
+                    className="relative w-full max-w-[260px] md:max-w-[324px] lg:max-w-[378px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
                   >
                     {imageLoading ? (
                       <>
