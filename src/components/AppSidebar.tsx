@@ -81,11 +81,9 @@ export function AppSidebar() {
 
   // Hardcoded Uzbek titles — avoids flash from i18n/platform-text loading.
   const mainItems: NavItem[] = [
-    { title: "Uy",     url: "/home",   icon: Home,    iconKey: "sidebar.home",   tone: "amber" },
-    { title: "Tarmoq", url: "/tarmoq", icon: Network, iconKey: "sidebar.tarmoq", tone: "cyan"  },
-    ...(isInstalled("explore")
-      ? [{ title: "Kashf etish", url: "/explore", icon: Compass, iconKey: "sidebar.explore" as IconKey, tone: "indigo" as ToneKey }]
-      : []),
+    { title: "Uy",          url: "/home",    icon: Home,    iconKey: "sidebar.home",    tone: "amber"  },
+    { title: "Kashf etish", url: "/explore", icon: Compass, iconKey: "sidebar.explore", tone: "indigo" },
+    { title: "Tarmoq",      url: "/tarmoq",  icon: Network, iconKey: "sidebar.tarmoq",  tone: "cyan"   },
   ];
 
   const learningItems: NavItem[] = [
