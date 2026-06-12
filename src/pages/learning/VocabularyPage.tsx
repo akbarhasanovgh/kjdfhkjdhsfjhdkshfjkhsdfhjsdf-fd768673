@@ -588,10 +588,10 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.275] }}
-                    className="relative w-20 h-20 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-2xl bg-gradient-to-br from-primary/10 via-primary/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
+                    className="relative w-20 h-20 md:w-[6.3rem] md:h-[6.3rem] lg:w-[7.2rem] lg:h-[7.2rem] rounded-2xl bg-gradient-to-br from-primary/10 via-primary/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
                     aria-hidden="true"
                   >
-                    <span className="text-4xl md:text-6xl lg:text-7xl leading-none select-none" role="img">
+                    <span className="text-4xl md:text-[3.375rem] lg:text-[4rem] leading-none select-none" role="img">
                       {fallbackEmoji}
                     </span>
                   </motion.div>
