@@ -597,14 +597,14 @@ function FlashcardReview({
                   </motion.div>
                 ) : null}
                 {uzbek && (
-                  <div className="text-2xl md:text-4xl lg:text-5xl font-bold text-primary tracking-tight">{uzbek}</div>
+                  <div className="text-2xl md:text-[2rem] lg:text-[2.7rem] font-bold text-primary tracking-tight">{uzbek}</div>
                 )}
                 {definition && (
-                  <p className="text-base md:text-xl lg:text-2xl text-foreground leading-relaxed">{definition}</p>
+                  <p className="text-base md:text-lg lg:text-xl text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
                   <div className="w-full flex justify-center pt-1">
-                    <p className="text-sm md:text-lg lg:text-xl italic text-muted-foreground text-center max-w-sm md:max-w-xl px-4 md:px-6 py-2 md:py-3 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
+                    <p className="text-sm md:text-base lg:text-lg italic text-muted-foreground text-center max-w-sm md:max-w-lg px-4 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
                       "{example}"
                     </p>
                   </div>
