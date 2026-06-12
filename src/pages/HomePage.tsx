@@ -1154,7 +1154,7 @@ export default function HomePage() {
         <SeasonalBackdrop intensity="subtle" />
         <div className="container-app relative z-10 max-w-5xl py-[clamp(1rem,2vw,1.75rem)] animate-fade-in space-y-8">
 
-          <header>
+          <header className="hidden sm:block">
             <h1 className="text-headline text-foreground inline-flex items-baseline gap-2 flex-wrap">
               <span>{greeting}{firstName ? `, ${firstName}` : ""}</span>
               <span

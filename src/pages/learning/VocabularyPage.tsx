@@ -504,7 +504,7 @@ function FlashcardReview({
           onClick={() => { if (Math.abs(dragX.get()) < 6) setFlipped(!flipped); }}
           className={`w-full text-left ${flipped ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
         >
-        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 md:p-14 lg:p-16 min-h-[300px] sm:min-h-[360px] md:min-h-[460px] lg:min-h-[540px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 md:p-12 lg:p-14 min-h-[300px] sm:min-h-[360px] md:min-h-[414px] lg:min-h-[486px] flex flex-col items-center justify-center text-center overflow-hidden">
           {/* Swipe hint overlays — only visible while dragging */}
           {flipped && (
             <>
@@ -532,7 +532,7 @@ function FlashcardReview({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <div className="text-[2rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
+                <div className="text-[2rem] sm:text-5xl md:text-[3.375rem] lg:text-[4rem] font-bold text-foreground tracking-tight mb-3 break-words max-w-full">
                   {wordText}
                 </div>
                 <p className="text-xs text-muted-foreground">Javobni ko'rish uchun bosing</p>
@@ -557,7 +557,7 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2 }}
-                    className="relative w-full max-w-[260px] md:max-w-[360px] lg:max-w-[420px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
+                    className="relative w-full max-w-[260px] md:max-w-[324px] lg:max-w-[378px] aspect-[16/10] rounded-2xl overflow-hidden bg-muted/40 ring-1 ring-inset ring-border/60 mb-1"
                   >
                     {imageLoading ? (
                       <>
@@ -588,23 +588,23 @@ function FlashcardReview({
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.2, ease: [0.175, 0.885, 0.32, 1.275] }}
-                    className="relative w-20 h-20 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-2xl bg-gradient-to-br from-primary/10 via-primary/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
+                    className="relative w-20 h-20 md:w-[6.3rem] md:h-[6.3rem] lg:w-[7.2rem] lg:h-[7.2rem] rounded-2xl bg-gradient-to-br from-primary/10 via-primary/10 to-primary/5 ring-1 ring-inset ring-primary/20 flex items-center justify-center mb-1"
                     aria-hidden="true"
                   >
-                    <span className="text-4xl md:text-6xl lg:text-7xl leading-none select-none" role="img">
+                    <span className="text-4xl md:text-[3.375rem] lg:text-[4rem] leading-none select-none" role="img">
                       {fallbackEmoji}
                     </span>
                   </motion.div>
                 ) : null}
                 {uzbek && (
-                  <div className="text-2xl md:text-4xl lg:text-5xl font-bold text-primary tracking-tight">{uzbek}</div>
+                  <div className="text-2xl md:text-[2rem] lg:text-[2.7rem] font-bold text-primary tracking-tight">{uzbek}</div>
                 )}
                 {definition && (
-                  <p className="text-base md:text-xl lg:text-2xl text-foreground leading-relaxed">{definition}</p>
+                  <p className="text-base md:text-lg lg:text-xl text-foreground leading-relaxed">{definition}</p>
                 )}
                 {example && (
                   <div className="w-full flex justify-center pt-1">
-                    <p className="text-sm md:text-lg lg:text-xl italic text-muted-foreground text-center max-w-sm md:max-w-xl px-4 md:px-6 py-2 md:py-3 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
+                    <p className="text-sm md:text-base lg:text-lg italic text-muted-foreground text-center max-w-sm md:max-w-lg px-4 md:px-5 py-2 md:py-2.5 rounded-xl bg-primary/5 ring-1 ring-inset ring-primary/15">
                       "{example}"
                     </p>
                   </div>
@@ -1430,7 +1430,7 @@ export default function VocabularyPage() {
   if (reviewMode) {
     return (
       <SidebarLayout>
-        <div className="max-w-2xl md:max-w-3xl lg:max-w-4xl mx-auto p-4 md:p-8">
+        <div className="max-w-2xl md:max-w-2xl lg:max-w-3xl mx-auto p-4 md:p-7">
           <FlashcardReview
             words={reviewWords}
             onClose={() => setReviewMode(false)}
