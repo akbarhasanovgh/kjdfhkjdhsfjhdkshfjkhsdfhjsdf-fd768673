@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { useSEO } from "@/hooks/useSEO";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,8 +14,6 @@ import {
   type TarmoqProject,
 } from "@/hooks/useTarmoq";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -23,15 +21,43 @@ import { Users, Rocket, Shield, Send, CheckCircle2, Clock, XCircle, Plus, Shield
 
 type Tab = "people" | "projects";
 
+/* ============================ Clean form primitives ============================
+   Quiet inputs — no brutalist border, no bouncy ease. Aligned with Lug'at.    */
+const fieldInput =
+  "flex h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-[14px] text-foreground " +
+  "placeholder:text-muted-foreground/70 " +
+  "focus-visible:outline-none focus-visible:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/20 " +
+  "hover:border-border/80 disabled:cursor-not-allowed disabled:opacity-50 " +
+  "transition-colors duration-150";
+
+const fieldTextarea =
+  "flex min-h-[88px] w-full rounded-2xl border border-border bg-card px-4 py-3 text-[14px] text-foreground " +
+  "placeholder:text-muted-foreground/70 " +
+  "focus-visible:outline-none focus-visible:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/20 " +
+  "hover:border-border/80 disabled:cursor-not-allowed disabled:opacity-50 " +
+  "transition-colors duration-150 resize-y";
+
 export default function TarmoqPage() {
   useSEO({
     title: "Tarmoq — EduPath",
     description: "EduPath talabalar tarmog'i: hamfikrlar va loyihalar bilan tanishing",
   });
 
-  const { hasConsented, accept } = useTarmoqConsent();
+  const { hasConsented, isReady, accept } = useTarmoqConsent();
   const [tab, setTab] = useState<Tab>("people");
   const [submitOpen, setSubmitOpen] = useState(false);
+
+  // Avoid flashing the consent gate while the initial query is still loading.
+  if (!isReady) {
+    return (
+      <SidebarLayout>
+        <div className="container-app max-w-6xl py-[clamp(1.5rem,4vw,2.5rem)]">
+          <div className="h-8 w-40 rounded-lg bg-muted/60 animate-pulse mb-3" />
+          <div className="h-4 w-72 rounded bg-muted/40 animate-pulse" />
+        </div>
+      </SidebarLayout>
+    );
+  }
 
   if (!hasConsented) {
     return (
@@ -114,10 +140,13 @@ function TabBtn({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={cn(
         "inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-[13px] font-semibold tracking-tight transition-colors",
-        active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+        active
+          ? "bg-primary text-primary-foreground shadow-xs"
+          : "text-muted-foreground hover:text-foreground"
       )}
     >
       <Icon className="h-3.5 w-3.5" strokeWidth={2.4} />
@@ -130,63 +159,50 @@ function TabBtn({
 function ConsentGate({ onAccept, loading }: { onAccept: () => void; loading: boolean }) {
   const [agreed, setAgreed] = useState(false);
   return (
-    <div className="container-app max-w-2xl py-[clamp(2rem,6vw,4rem)]">
+    <div className="container-app max-w-xl py-[clamp(1.25rem,3vw,2rem)]">
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl p-6 sm:p-8"
+        transition={{ duration: 0.35 }}
+        className="rounded-3xl border border-border/60 bg-card p-5 sm:p-6"
       >
-        <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-          <Shield className="h-6 w-6" strokeWidth={2.2} />
-        </div>
-        <h1 className="text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.04em] mb-2">
-          Tarmoqqa qo'shilishdan oldin
-        </h1>
-        <p className="text-sm text-muted-foreground mb-6">
-          Tarmoq — talabalar bir-biri bilan tanishadigan va loyihalarni topadigan jamoa joyi.
-          Qo'shilishdan oldin quyidagilarni o'qing va tushuning.
-        </p>
-
-        <div className="space-y-3 mb-6">
-          <Term
-            title="Ma'lumotlaringiz ochiq bo'ladi"
-            body="Tarmoqda yuborgan ma'lumotlaringiz (ism, telegram, qiziqishlar, ko'nikmalar, tajriba, maqsadlar) tasdiqlangach platformaning boshqa foydalanuvchilariga ko'rinadi."
-          />
-          <Term
-            title="Faqat haqiqiy ma'lumot"
-            body="Soxta yoki boshqa odamning ma'lumotlarini yubormang. Spam, haqorat yoki noto'g'ri kontent rad etiladi."
-          />
-          <Term
-            title="EduPath javobgar emas"
-            body="Tarmoq orqali tanishgan odamlar yoki loyihalar bilan o'zaro munosabatlaringiz natijasida yuzaga keladigan har qanday huquqiy, moliyaviy yoki shaxsiy oqibatlar uchun EduPath javobgarlik olmaydi. Tanlov va xavf to'liq sizning zimmangizda."
-          />
-          <Term
-            title="Admin tasdig'i kerak"
-            body="Profilingiz va loyihalaringiz admin tomonidan ko'rib chiqilgach ommaviy bo'ladi. O'zingiz tahrirlay olmaysiz — o'zgartirish kerak bo'lsa @edupath_support'ga yozing."
-          />
-          <Term
-            title="Istalgan vaqtda olib tashlash"
-            body="Profilingizni tarmoqdan olib tashlash uchun @edupath_support'ga yozing. So'rovingiz 48 soat ichida bajariladi."
-          />
+        <div className="flex items-center gap-3 mb-3">
+          <div className="h-10 w-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Shield className="h-5 w-5" strokeWidth={2.2} />
+          </div>
+          <div>
+            <h1 className="text-lg font-semibold tracking-[-0.02em] leading-tight">
+              Tarmoqqa qo'shilish
+            </h1>
+            <p className="text-[12.5px] text-muted-foreground leading-snug">
+              Davom etishdan oldin shartlarga rozilik bering
+            </p>
+          </div>
         </div>
 
-        <label className="flex items-start gap-3 rounded-2xl border border-border/50 p-4 cursor-pointer hover:bg-foreground/[0.02] transition-colors">
+        <ul className="grid gap-1.5 mb-4">
+          <Bullet>Ma'lumotlaringiz tasdiqlangach <b>ommaviy</b> ko'rinadi.</Bullet>
+          <Bullet>Faqat <b>haqiqiy</b> ma'lumot yuboring — spam rad etiladi.</Bullet>
+          <Bullet>Tanishuv natijasidagi oqibatlar uchun <b>EduPath javobgar emas</b>.</Bullet>
+          <Bullet>Tahrir yoki o'chirish uchun <b>@edupath_support</b>'ga yozing.</Bullet>
+        </ul>
+
+        <label className="flex items-start gap-2.5 rounded-2xl border border-border/60 p-3 cursor-pointer hover:bg-foreground/[0.02] transition-colors">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
             className="mt-0.5 h-4 w-4 accent-primary"
           />
-          <span className="text-sm leading-relaxed">
-            Yuqoridagi shartlarni o'qib chiqdim va roziman. Ma'lumotlarim ochiq ko'rsatilishiga va EduPath javobgar emasligiga roziman.
+          <span className="text-[13px] leading-snug">
+            O'qib chiqdim va roziman.
           </span>
         </label>
 
         <Button
           onClick={onAccept}
           disabled={!agreed || loading}
-          className="w-full mt-5 h-11 rounded-full font-semibold"
+          className="w-full mt-3 h-11 rounded-full font-semibold"
         >
           {loading ? "Yuklanmoqda..." : "Roziman va davom etaman"}
         </Button>
@@ -195,15 +211,12 @@ function ConsentGate({ onAccept, loading }: { onAccept: () => void; loading: boo
   );
 }
 
-function Term({ title, body }: { title: string; body: string }) {
+function Bullet({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-2xl border border-border/40 p-3.5">
+    <li className="flex gap-2 text-[13px] leading-snug">
       <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" strokeWidth={2.4} />
-      <div>
-        <div className="text-[13.5px] font-semibold tracking-tight">{title}</div>
-        <div className="text-[12.5px] text-muted-foreground mt-0.5 leading-relaxed">{body}</div>
-      </div>
-    </div>
+      <span className="text-foreground/85">{children}</span>
+    </li>
   );
 }
 
@@ -214,7 +227,9 @@ function PeopleTab() {
 
   return (
     <div className="space-y-5">
-      {myProfile && <MyStatusCard kind="profile" status={myProfile.status} notes={myProfile.admin_notes} />}
+      {myProfile && myProfile.status !== "approved" && (
+        <MyStatusCard kind="profile" status={myProfile.status} notes={myProfile.admin_notes} />
+      )}
 
       {isLoading ? (
         <SkeletonGrid />
@@ -238,7 +253,7 @@ function PersonCard({ profile }: { profile: TarmoqProfile }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       whileHover={{ y: -2 }}
-      className="group rounded-2xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 hover:border-primary/60 transition-colors"
+      className="group rounded-2xl border border-border/60 bg-card p-5 hover:border-primary/60 transition-colors"
     >
       <div className="flex items-center gap-3 mb-3">
         <div className="h-12 w-12 rounded-full bg-secondary border border-border/60 flex items-center justify-center overflow-hidden shrink-0">
@@ -328,7 +343,7 @@ function ProjectCard({ project }: { project: TarmoqProject }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       whileHover={{ y: -2 }}
-      className="group rounded-2xl border border-border/60 bg-card/50 backdrop-blur-xl p-5 hover:border-primary/60 transition-colors"
+      className="group rounded-2xl border border-border/60 bg-card p-5 hover:border-primary/60 transition-colors"
     >
       <div className="flex items-start gap-3 mb-3">
         <div className="h-11 w-11 rounded-2xl bg-primary/[0.08] flex items-center justify-center shrink-0 text-xl">
@@ -359,7 +374,7 @@ function ProjectCard({ project }: { project: TarmoqProject }) {
         href={`https://t.me/${project.contact_telegram}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-foreground text-background hover:bg-foreground/90 text-[12px] font-semibold transition-colors"
+        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-[12px] font-semibold transition-colors"
       >
         <Send className="h-3 w-3" strokeWidth={2.6} />
         Qo'shilish — @{project.contact_telegram}
@@ -458,12 +473,22 @@ function SubmitDialog({
   initialTab: Tab;
 }) {
   const [kind, setKind] = useState<Tab>(initialTab);
+
+  // Sync with the tab the user opened from each time the dialog opens.
+  useEffect(() => {
+    if (open) setKind(initialTab);
+  }, [open, initialTab]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{kind === "people" ? "Profilingizni yuboring" : "Loyiha yuboring"}</DialogTitle>
-          <DialogDescription>
+      <DialogContent
+        className="max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border-border/60 bg-card p-6 shadow-xl sm:rounded-3xl gap-3"
+      >
+        <DialogHeader className="text-left space-y-1">
+          <DialogTitle className="text-lg font-semibold tracking-[-0.02em]">
+            {kind === "people" ? "Profilingizni yuboring" : "Loyiha yuboring"}
+          </DialogTitle>
+          <DialogDescription className="text-[12.5px] text-muted-foreground leading-snug">
             Admin ko'rib chiqqach tasdiqlanadi. Tahrirlash uchun @edupath_support'ga yozing.
           </DialogDescription>
         </DialogHeader>
@@ -530,10 +555,11 @@ function ProfileForm({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <Field label="Ism *" required>
-        <Input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} maxLength={60} required />
+        <input className={fieldInput} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} maxLength={60} required />
       </Field>
       <Field label="Telegram username * (@ yo'q)" required>
-        <Input
+        <input
+          className={fieldInput}
           value={form.telegram_username}
           onChange={(e) => setForm({ ...form, telegram_username: e.target.value.replace(/^@/, "") })}
           placeholder="masalan: alimov_ali"
@@ -542,19 +568,19 @@ function ProfileForm({ onDone }: { onDone: () => void }) {
         />
       </Field>
       <Field label="Sinf / kurs">
-        <Input value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} placeholder="masalan: 11-sinf yoki 2-kurs" />
+        <input className={fieldInput} value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} placeholder="masalan: 11-sinf yoki 2-kurs" />
       </Field>
       <Field label="Qiziqishlar (vergul bilan)">
-        <Input value={form.interests} onChange={(e) => setForm({ ...form, interests: e.target.value })} placeholder="dasturlash, dizayn, sport" />
+        <input className={fieldInput} value={form.interests} onChange={(e) => setForm({ ...form, interests: e.target.value })} placeholder="dasturlash, dizayn, sport" />
       </Field>
       <Field label="Ko'nikmalar (vergul bilan)">
-        <Input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} placeholder="Python, Figma, ingliz tili" />
+        <input className={fieldInput} value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} placeholder="Python, Figma, ingliz tili" />
       </Field>
       <Field label="Tajriba">
-        <Textarea value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} maxLength={1000} rows={3} />
+        <textarea className={fieldTextarea} value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} maxLength={1000} rows={3} />
       </Field>
       <Field label="Maqsadlar">
-        <Textarea value={form.goals} onChange={(e) => setForm({ ...form, goals: e.target.value })} maxLength={1000} rows={3} />
+        <textarea className={fieldTextarea} value={form.goals} onChange={(e) => setForm({ ...form, goals: e.target.value })} maxLength={1000} rows={3} />
       </Field>
 
       <DialogFooter>
@@ -596,10 +622,11 @@ function ProjectForm({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <Field label="Loyiha nomi *" required>
-        <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={120} required />
+        <input className={fieldInput} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={120} required />
       </Field>
       <Field label="Tavsif * (kamida 20 belgi)" required>
-        <Textarea
+        <textarea
+          className={fieldTextarea}
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
           minLength={20}
@@ -609,13 +636,14 @@ function ProjectForm({ onDone }: { onDone: () => void }) {
         />
       </Field>
       <Field label="Kategoriya">
-        <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="ta'lim, startap, ijtimoiy..." />
+        <input className={fieldInput} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="ta'lim, startap, ijtimoiy..." />
       </Field>
       <Field label="Kerakli rollar (vergul bilan)">
-        <Input value={form.needed_roles} onChange={(e) => setForm({ ...form, needed_roles: e.target.value })} placeholder="dasturchi, dizayner, mentor" />
+        <input className={fieldInput} value={form.needed_roles} onChange={(e) => setForm({ ...form, needed_roles: e.target.value })} placeholder="dasturchi, dizayner, mentor" />
       </Field>
       <Field label="Telegram aloqa * (@ yo'q)" required>
-        <Input
+        <input
+          className={fieldInput}
           value={form.contact_telegram}
           onChange={(e) => setForm({ ...form, contact_telegram: e.target.value.replace(/^@/, "") })}
           pattern="[A-Za-z0-9_]{4,32}"
@@ -623,7 +651,7 @@ function ProjectForm({ onDone }: { onDone: () => void }) {
         />
       </Field>
       <Field label="Emoji">
-        <Input value={form.cover_emoji} onChange={(e) => setForm({ ...form, cover_emoji: e.target.value })} maxLength={4} />
+        <input className={fieldInput} value={form.cover_emoji} onChange={(e) => setForm({ ...form, cover_emoji: e.target.value })} maxLength={4} />
       </Field>
 
       <DialogFooter>
@@ -636,7 +664,7 @@ function ProjectForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+function Field({ label, required: _required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
       <Label className="text-[12px] font-semibold tracking-tight">{label}</Label>
