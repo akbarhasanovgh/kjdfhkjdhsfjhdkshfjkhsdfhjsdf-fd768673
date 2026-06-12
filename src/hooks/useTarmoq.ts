@@ -179,7 +179,7 @@ export function useTarmoqConsent() {
   const { user } = useAuth();
   const qc = useQueryClient();
 
-  const { data: profile } = useQuery({
+  const { data: profile, isFetched } = useQuery({
     queryKey: ["tarmoq", "consent", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -192,6 +192,7 @@ export function useTarmoqConsent() {
       return data;
     },
     staleTime: Infinity,
+    gcTime: Infinity,
   });
 
   const accept = useMutation({
@@ -203,12 +204,28 @@ export function useTarmoqConsent() {
         .eq("user_id", user.id);
       if (error) throw error;
     },
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: ["tarmoq", "consent", user?.id] });
+      const prev = qc.getQueryData(["tarmoq", "consent", user?.id]);
+      qc.setQueryData(["tarmoq", "consent", user?.id], {
+        tarmoq_consent_at: new Date().toISOString(),
+      });
+      return { prev };
+    },
+    onError: (e: any, _v, ctx) => {
+      if (ctx?.prev !== undefined) qc.setQueryData(["tarmoq", "consent", user?.id], ctx.prev);
+      toast.error(e?.message ?? "Xato");
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tarmoq", "consent"] }),
-    onError: (e: any) => toast.error(e?.message ?? "Xato"),
   });
 
-  return { hasConsented: !!profile?.tarmoq_consent_at, accept };
+  return {
+    hasConsented: !!profile?.tarmoq_consent_at,
+    isReady: !user || isFetched,
+    accept,
+  };
 }
+
 
 // Admin
 export function useAdminTarmoqProfiles(status?: TarmoqStatus) {
