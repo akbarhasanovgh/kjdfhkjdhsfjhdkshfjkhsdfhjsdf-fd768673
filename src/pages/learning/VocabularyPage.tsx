@@ -504,7 +504,7 @@ function FlashcardReview({
           onClick={() => { if (Math.abs(dragX.get()) < 6) setFlipped(!flipped); }}
           className={`w-full text-left ${flipped ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
         >
-        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 md:p-14 lg:p-16 min-h-[300px] sm:min-h-[360px] md:min-h-[460px] lg:min-h-[540px] flex flex-col items-center justify-center text-center overflow-hidden">
+        <div className="relative rounded-2xl bg-card border border-border shadow-xs p-6 sm:p-10 md:p-12 lg:p-14 min-h-[300px] sm:min-h-[360px] md:min-h-[414px] lg:min-h-[486px] flex flex-col items-center justify-center text-center overflow-hidden">
           {/* Swipe hint overlays — only visible while dragging */}
           {flipped && (
             <>
