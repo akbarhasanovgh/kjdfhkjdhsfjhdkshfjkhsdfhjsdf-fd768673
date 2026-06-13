@@ -34,7 +34,7 @@ const SUGGESTED_KEYS = [
   "/home", "/explore", "/advisor", "/learning", "/learning/courses", "/learning/mock-tests",
   "/learning/vocabulary", "/learning/notebook", "/learning/board", "/learning/scroll",
   "/learning/stories", "/learning/books",
-  "/portfolio", "/interactive", "/stats",
+  "/interactive", "/stats",
   "/games", "/games/sat-battle", "/games/crossword", "/games/memory-match",
   "/profile", "/pricing",
 ];

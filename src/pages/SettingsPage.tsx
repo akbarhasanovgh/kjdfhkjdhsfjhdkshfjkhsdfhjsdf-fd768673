@@ -59,6 +59,13 @@ export default function SettingsPage() {
       iconClass: "text-indigo-500",
     },
     {
+      id: "stories",
+      label: "Hikoyalar",
+      description: "Ingliz tilidagi qisqa hikoyalar — lug'at va talaffuz bilan",
+      icon: Sparkles,
+      iconClass: "text-violet-500",
+    },
+    {
       id: "books",
       label: "Kitoblar",
       description: "Ingliz tilidagi kitoblar — lug'at va talaffuz yordami bilan o'qing",
@@ -80,6 +87,7 @@ export default function SettingsPage() {
       iconClass: "text-violet-500",
     },
   ];
+
 
   const AMBIENT_OPTIONS: {
     id: "off" | "seasonal" | "space";

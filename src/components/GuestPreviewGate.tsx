@@ -24,7 +24,7 @@ const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
   "/learning/courses": { title: "Kurslar", description: "AP, IELTS va SAT bo'yicha tematik kurslar." },
   "/learning/books": { title: "Kitoblar", description: "PDF kitoblarni o'qing va so'zlarni saqlang." },
   "/learning": { title: "O'rganish hududi", description: "Kurslar, testlar, lug'at va doska." },
-  "/portfolio": { title: "Portfolio", description: "Universitetga arziydigan onlayn portfolio." },
+  
   "/interactive": { title: "Interaktiv hub", description: "Ta'limiy o'yinlar va simulyatorlar." },
   "/stats": { title: "Statistika", description: "Faollik va taraqqiyotni kuzatish." },
   "/explore": { title: "Kashf etish", description: "Universitetlar va tanlovlar katalogi." },

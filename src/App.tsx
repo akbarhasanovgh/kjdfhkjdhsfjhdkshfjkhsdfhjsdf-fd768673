@@ -118,9 +118,8 @@ const MemoryMatchPage = lazy(() => import("./pages/games/MemoryMatchPage"));
 const FortuneWheelPage = lazy(() => import("./pages/games/FortuneWheelPage"));
 const FlagsGuessPage = lazy(() => import("./pages/games/FlagsGuessPage"));
 
-// Portfolio
-const PortfolioBuilderPage = lazy(() => import("./pages/PortfolioBuilderPage"));
-const PublicPortfolioPage = lazy(() => import("./pages/PublicPortfolioPage"));
+
+
 
 
 // Memoized protected route to prevent re-renders
@@ -265,9 +264,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/hello" element={<ProtectedRoute><SuspenseWrapper><HelloWelcome /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><SuspenseWrapper><SettingsPage /></SuspenseWrapper></ProtectedRoute>} />
 
-      {/* Portfolio */}
-      <Route path="/portfolio" element={<ProtectedRoute><SuspenseWrapper><PortfolioBuilderPage /></SuspenseWrapper></ProtectedRoute>} />
-      <Route path="/p/:username" element={<SuspenseWrapper><PublicPortfolioPage /></SuspenseWrapper>} />
+
       
       {/* Admin Routes — admin role required. Non-admins are silently redirected. */}
       <Route path="/admin" element={<AdminRoute><SuspenseWrapper><AdminDashboard /></SuspenseWrapper></AdminRoute>} />

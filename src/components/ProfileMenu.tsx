@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useResponsive } from "@/hooks/useResponsive";
-import { Settings, MessageSquare, FileText, Crown, LogOut, Send } from "lucide-react";
+import { Settings, MessageSquare, Network, Crown, LogOut, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomIcon } from "@/components/CustomIcon";
@@ -77,9 +77,10 @@ export function ProfileMenu() {
   const items: MenuItem[] = [
     { to: "/settings", icon: Settings, iconKey: "profile.settings", label: "Sozlamalar" },
     { onClick: () => setFeedbackOpen(true), icon: MessageSquare, iconKey: "profile.feedback", label: "Fikr bildirish" },
-    { to: "/portfolio", icon: FileText, iconKey: "profile.portfolio", label: "Portfolio" },
+    { to: "/tarmoq", icon: Network, iconKey: "sidebar.tarmoq", label: "Tarmoq" },
     { to: "/pricing", icon: Crown, iconKey: "profile.subscription", label: "Obuna" },
   ];
+
 
 
   const submitFeedback = async () => {
