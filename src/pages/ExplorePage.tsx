@@ -37,53 +37,35 @@ export default function ExplorePage() {
     <SidebarLayout>
       <div className="relative min-h-screen overflow-hidden">
         <SeasonalBackdrop />
-        {/* Hero header — soft, layered, Apple-style */}
-        <div className="relative">
-          {/* No ambient gradients — keep the surface clean */}
+        {/* Hero header removed per request */}
 
-          <div className="container-app relative max-w-7xl pt-[clamp(2rem,5vw,3.5rem)] pb-[clamp(1rem,2vw,1.5rem)] hidden sm:block">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <h1 className="text-display mb-3 text-foreground">
-                {pt("title", "Kashf etish")}
-              </h1>
-              <p className="text-muted-foreground max-w-xl text-body-lg leading-relaxed">
-                {pt("subtitle", "Universitetlar, grantlar va darsdan tashqari faoliyatlarni bir joyda toping.")}
-              </p>
-            </motion.div>
-          </div>
-
-          {/* Pill tab navigation — sticky, glassmorphic; centered on mobile */}
-          <div className="sticky top-0 z-30 container-app max-w-7xl pt-4 sm:pt-0 pb-4">
-            <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex justify-center sm:justify-start">
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
-                {tabConfig.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={cn(
-                        "relative inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-3 sm:px-4 rounded-full text-[12px] sm:text-[13px] font-medium tracking-tight transition-colors duration-200 shrink-0",
-                        isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {isActive && (
-                        <motion.div
-                          layoutId="exploreTabPill"
-                          className="absolute inset-0 rounded-full bg-primary shadow-sm"
-                          transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                        />
-                      )}
-                      <tab.icon className="relative h-4 w-4 hidden sm:inline-block" strokeWidth={2.2} />
-                      <span className="relative whitespace-nowrap leading-none">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+        {/* Pill tab navigation — large, centered, prominent */}
+        <div className="sticky top-0 z-30 container-app max-w-7xl pt-4 pb-4">
+          <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex justify-center">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
+              {tabConfig.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      "relative inline-flex items-center justify-center gap-2 sm:gap-2.5 h-11 sm:h-12 px-4 sm:px-6 rounded-full text-[13px] sm:text-[14px] font-semibold tracking-tight transition-colors duration-200 shrink-0",
+                      isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="exploreTabPill"
+                        className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                      />
+                    )}
+                    <tab.icon className="relative h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2.2} />
+                    <span className="relative whitespace-nowrap leading-none">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

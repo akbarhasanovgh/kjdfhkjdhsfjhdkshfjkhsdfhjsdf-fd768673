@@ -3,10 +3,8 @@ import { NavLink } from "@/components/NavLink";
 import edupathLogo from "@/assets/edupath-logo.png";
 import {
   Compass,
-  Network,
   Play,
   Target,
-
   Presentation,
   BookMarked,
   BookOpen,
@@ -83,7 +81,6 @@ export function AppSidebar() {
   const mainItems: NavItem[] = [
     { title: "Uy",          url: "/home",    icon: Home,    iconKey: "sidebar.home",    tone: "amber"  },
     { title: "Kashf etish", url: "/explore", icon: Compass, iconKey: "sidebar.explore", tone: "indigo" },
-    { title: "Tarmoq",      url: "/tarmoq",  icon: Network, iconKey: "sidebar.tarmoq",  tone: "cyan"   },
   ];
 
   const learningItems: NavItem[] = [
