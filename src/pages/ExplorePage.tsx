@@ -5,7 +5,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { SeasonalBackdrop } from "@/components/SeasonalBackdrop";
 import { motion, AnimatePresence } from "framer-motion";
-import { Building2, Award, Lightbulb, Sparkles } from "lucide-react";
+import { Building2, Award, Lightbulb, Sparkles, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const UniversitiesTab = lazy(() => import("@/components/explore/UniversitiesTab"));
