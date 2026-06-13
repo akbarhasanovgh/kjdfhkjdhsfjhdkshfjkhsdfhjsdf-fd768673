@@ -86,8 +86,8 @@ export default function SearchPage() {
     { to: "/explore/universities", icon: Building2, label: "Universitetlar" },
     { to: "/explore/scholarships", icon: Award, label: "Stipendiyalar" },
     { to: "/learning/courses", icon: FileEdit, label: "Kurslar" },
-    { to: "/portfolio", icon: FileText, label: "Portfolio" },
   ];
+
 
   return (
     <SidebarLayout>

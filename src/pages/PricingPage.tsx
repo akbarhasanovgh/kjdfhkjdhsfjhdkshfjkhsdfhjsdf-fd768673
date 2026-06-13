@@ -82,7 +82,8 @@ const PLANS: Plan[] = [
 
       "2 ta AI tavsiyalar / oy",
       "25 ta daftar yozuvi / oy",
-      "Portfolio builder — to'liq",
+
+
     ],
   },
   {
@@ -101,7 +102,7 @@ const PLANS: Plan[] = [
 
       "5 ta AI tavsiyalar / oy",
       "50 ta daftar yozuvi / oy",
-      "Portfolio builder — to'liq",
+      
       "Ustuvor qo'llab-quvvatlash",
     ],
   },
