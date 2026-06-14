@@ -373,53 +373,55 @@ export default function CoursesPage() {
           {/* No ambient gradients */}
 
 
-          <div className="container-app relative max-w-7xl pt-[clamp(2rem,4vw,3.5rem)] pb-[clamp(1.5rem,3vw,2rem)]">
-            {/* Category pills */}
+          <div className="container-app relative max-w-7xl pt-[clamp(1.25rem,3vw,2.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
+            {/* Category pills — larger, centered, horizontally scrollable on mobile */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="flex flex-wrap gap-2"
+              className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex sm:justify-center"
             >
-              {categories.map((cat) => {
-                const isActive = activeCategory === cat.key;
-                const count =
-                  cat.key === OTHER_KEY
-                    ? cinemaClips?.length ?? 0
-                    : categoryCount(cat.key);
-                return (
-                  <button
-                    key={cat.key}
-                    onClick={() => {
-                      setActiveCategory(cat.key);
-                      setSelectedCinemaId(null);
-                    }}
-                    className={cn(
-                      "relative inline-flex items-center gap-2 h-9 px-4 rounded-full text-xs font-medium tracking-tight transition-colors",
-                      isActive
-                        ? "text-primary-foreground"
-                        : "text-foreground/70 hover:text-foreground bg-card border border-border",
-                    )}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="coursesCatPill"
-                        className="absolute inset-0 rounded-full bg-primary"
-                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                      />
-                    )}
-                    <span className="relative z-10">{cat.label}</span>
-                    <span
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm mx-auto sm:mx-0">
+                {categories.map((cat) => {
+                  const isActive = activeCategory === cat.key;
+                  const count =
+                    cat.key === OTHER_KEY
+                      ? cinemaClips?.length ?? 0
+                      : categoryCount(cat.key);
+                  return (
+                    <button
+                      key={cat.key}
+                      onClick={() => {
+                        setActiveCategory(cat.key);
+                        setSelectedCinemaId(null);
+                      }}
                       className={cn(
-                        "relative z-10 tabular-nums text-[10px] font-semibold",
-                        isActive ? "text-primary-foreground/80" : "text-muted-foreground",
+                        "relative inline-flex items-center gap-1.5 sm:gap-2 h-11 sm:h-12 px-4 sm:px-5 rounded-full text-[13px] sm:text-[14px] font-semibold tracking-tight transition-colors duration-200 shrink-0",
+                        isActive
+                          ? "text-primary-foreground"
+                          : "text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
+                      {isActive && (
+                        <motion.div
+                          layoutId="coursesCatPill"
+                          className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                          transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                        />
+                      )}
+                      <span className="relative z-10 whitespace-nowrap leading-none">{cat.label}</span>
+                      <span
+                        className={cn(
+                          "relative z-10 tabular-nums text-[11px] font-semibold",
+                          isActive ? "text-primary-foreground/80" : "text-muted-foreground/80",
+                        )}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </motion.div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Compass, Target, Play } from "lucide-react";
+import { Languages, Target, BookText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
@@ -20,9 +20,9 @@ interface NavItem {
 }
 
 const navItemsConfig: NavItem[] = [
-  { icon: Compass, iconKey: "nav.explore", labelKey: "explore", defaultLabel: "Kashf etish", path: "/explore" },
+  { icon: Languages, iconKey: "nav.vocabulary", labelKey: "vocabulary", defaultLabel: "Lug'at", path: "/learning/vocabulary" },
   { icon: Target, iconKey: "nav.tests", labelKey: "tests", defaultLabel: "Testlar", path: "/learning/mock-tests" },
-  { icon: Play, iconKey: "nav.learn", labelKey: "learn", defaultLabel: "O'rganish", path: "/learning" },
+  { icon: BookText, iconKey: "nav.stories", labelKey: "stories", defaultLabel: "Hikoyalar", path: "/learning/stories" },
   { labelKey: "profile", defaultLabel: "Profil", path: "/profile", isProfile: true },
 ];
 
