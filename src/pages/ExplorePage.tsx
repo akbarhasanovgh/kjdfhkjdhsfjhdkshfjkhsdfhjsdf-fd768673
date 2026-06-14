@@ -39,10 +39,10 @@ export default function ExplorePage() {
         <SeasonalBackdrop />
         {/* Hero header removed per request */}
 
-        {/* Pill tab navigation — large, centered, prominent */}
+        {/* Pill tab navigation — fits all options on mobile (no icons), prominent on desktop */}
         <div className="sticky top-0 z-30 container-app max-w-7xl pt-4 pb-4">
-          <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex sm:justify-center">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm mx-auto sm:mx-0">
+          <div className="flex sm:justify-center">
+            <div className="flex w-full sm:w-auto sm:inline-flex items-center gap-1 sm:gap-2 p-1 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
               {tabConfig.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -50,7 +50,7 @@ export default function ExplorePage() {
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "relative inline-flex items-center justify-center gap-2 sm:gap-2.5 h-11 sm:h-12 px-4 sm:px-6 rounded-full text-[13px] sm:text-[14px] font-semibold tracking-tight transition-colors duration-200 shrink-0",
+                      "relative flex-1 sm:flex-none inline-flex items-center justify-center sm:gap-2.5 h-10 sm:h-12 px-2 sm:px-6 rounded-full text-[12px] sm:text-[14px] font-semibold tracking-tight transition-colors duration-200 min-w-0",
                       isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -61,8 +61,8 @@ export default function ExplorePage() {
                         transition={{ type: "spring", stiffness: 500, damping: 38 }}
                       />
                     )}
-                    <tab.icon className="relative h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2.2} />
-                    <span className="relative whitespace-nowrap leading-none">{tab.label}</span>
+                    <tab.icon className="relative hidden sm:block h-5 w-5" strokeWidth={2.2} />
+                    <span className="relative whitespace-nowrap leading-none truncate">{tab.label}</span>
                   </button>
                 );
               })}
