@@ -30,6 +30,8 @@ export const ICON_REGISTRY = {
   "nav.explore": "Mobil — Kashf etish",
   "nav.tests": "Mobil — Testlar",
   "nav.learn": "Mobil — O'rganish",
+  "nav.vocabulary": "Mobil — Lug'at",
+  "nav.stories": "Mobil — Hikoyalar",
   // Home page
   "home.deadlines": "Home — Yaqinlashayotgan muddatlar",
   // Vocabulary page picker cards

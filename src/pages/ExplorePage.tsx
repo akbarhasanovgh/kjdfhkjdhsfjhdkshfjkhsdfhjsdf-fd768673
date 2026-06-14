@@ -41,8 +41,8 @@ export default function ExplorePage() {
 
         {/* Pill tab navigation — large, centered, prominent */}
         <div className="sticky top-0 z-30 container-app max-w-7xl pt-4 pb-4">
-          <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex justify-center">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
+          <div className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex sm:justify-center">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm mx-auto sm:mx-0">
               {tabConfig.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
