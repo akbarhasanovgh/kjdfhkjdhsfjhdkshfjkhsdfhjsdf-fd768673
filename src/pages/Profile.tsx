@@ -164,37 +164,31 @@ export default function Profile() {
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100vh-3.5rem)] bg-background">
-        <div className="container-app max-w-3xl pt-8 sm:pt-12 pb-16">
+        <div className="container-app max-w-3xl pt-12 sm:pt-20 pb-20">
 
-          {/* ═══ Identity row — minimal, Arc-restraint ═══ */}
-          <div className="flex items-start gap-5 sm:gap-6 mb-10">
-            <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-secondary border border-border overflow-hidden flex items-center justify-center">
+          {/* ═══ Hero — name dominates, supporting details whisper ═══ */}
+          <div className="flex flex-col items-center text-center mb-16 sm:mb-20">
+            <div className="relative shrink-0 mb-6">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-secondary border border-border overflow-hidden flex items-center justify-center">
                 {profile?.avatar_url ? (
                   <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <User className="h-9 w-9 sm:h-10 sm:w-10 text-muted-foreground" />
+                  <User className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" strokeWidth={1.5} />
                 )}
               </div>
             </div>
 
-            <div className="flex-1 min-w-0 pt-1">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground truncate">
-                {profile?.full_name || "Profil"}
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1 truncate">
-                {profile?.email || user?.email}
-              </p>
-              <p className="text-xs text-muted-foreground/80 mt-2">
-                {tierLabel} reja
-                {profile?.country && <span className="mx-1.5 text-muted-foreground/40">·</span>}
-                {profile?.country}
-                {profile?.grade && <span className="mx-1.5 text-muted-foreground/40">·</span>}
-                {profile?.grade}
-              </p>
-            </div>
+            <h1 className="text-[clamp(2rem,5vw,3.25rem)] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground max-w-full break-words">
+              {profile?.full_name || "Profil"}
+            </h1>
 
-            <div className="flex items-center gap-2 shrink-0">
+            {(profile?.country || profile?.grade) && (
+              <p className="text-sm text-muted-foreground mt-3">
+                {[profile?.grade, profile?.country].filter(Boolean).join(" · ")}
+              </p>
+            )}
+
+            <div className="flex items-center gap-2 mt-6">
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
                   <Button
