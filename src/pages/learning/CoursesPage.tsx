@@ -374,20 +374,16 @@ export default function CoursesPage() {
 
 
           <div className="container-app relative max-w-7xl pt-[clamp(1.25rem,3vw,2.5rem)] pb-[clamp(1rem,2vw,1.5rem)]">
-            {/* Category pills — larger, centered, horizontally scrollable on mobile */}
+            {/* Category pills — fits all on mobile (equal width), larger on desktop */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="overflow-x-auto scrollbar-hide -mx-4 sm:mx-0 px-4 sm:px-0 flex sm:justify-center"
+              className="flex sm:justify-center"
             >
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm mx-auto sm:mx-0">
+              <div className="flex w-full sm:w-auto sm:inline-flex items-center gap-1 sm:gap-2 p-1 sm:p-2 rounded-full bg-background/70 backdrop-blur-2xl border border-border/60 shadow-sm">
                 {categories.map((cat) => {
                   const isActive = activeCategory === cat.key;
-                  const count =
-                    cat.key === OTHER_KEY
-                      ? cinemaClips?.length ?? 0
-                      : categoryCount(cat.key);
                   return (
                     <button
                       key={cat.key}
@@ -396,7 +392,7 @@ export default function CoursesPage() {
                         setSelectedCinemaId(null);
                       }}
                       className={cn(
-                        "relative inline-flex items-center gap-1.5 sm:gap-2 h-11 sm:h-12 px-4 sm:px-5 rounded-full text-[13px] sm:text-[14px] font-semibold tracking-tight transition-colors duration-200 shrink-0",
+                        "relative flex-1 sm:flex-none inline-flex items-center justify-center sm:gap-2 h-10 sm:h-12 px-2 sm:px-5 rounded-full text-[12px] sm:text-[14px] font-semibold tracking-tight transition-colors duration-200 min-w-0",
                         isActive
                           ? "text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground",
@@ -409,15 +405,7 @@ export default function CoursesPage() {
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
                         />
                       )}
-                      <span className="relative z-10 whitespace-nowrap leading-none">{cat.label}</span>
-                      <span
-                        className={cn(
-                          "relative z-10 tabular-nums text-[11px] font-semibold",
-                          isActive ? "text-primary-foreground/80" : "text-muted-foreground/80",
-                        )}
-                      >
-                        {count}
-                      </span>
+                      <span className="relative z-10 whitespace-nowrap leading-none truncate">{cat.label}</span>
                     </button>
                   );
                 })}

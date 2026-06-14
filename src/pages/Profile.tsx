@@ -147,46 +147,41 @@ export default function Profile() {
 
   const tierLabel = tier === "elite" ? "Ivy" : tier === "premium" ? "Scholar" : "Bepul";
 
-  const SCORES = [
+  const allScores = [
     { label: "SAT", value: profile?.sat_score, max: 1600 },
     { label: "IELTS", value: profile?.ielts_score, max: 9 },
     { label: "TOEFL", value: profile?.toefl_score, max: 120 },
   ];
+  const filledScores = allScores.filter((s) => s.value != null);
 
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100vh-3.5rem)] bg-background">
-        <div className="container-app max-w-3xl pt-8 sm:pt-12 pb-16">
+        <div className="container-app max-w-3xl pt-12 sm:pt-20 pb-20">
 
-          {/* ═══ Identity row — minimal, Arc-restraint ═══ */}
-          <div className="flex items-start gap-5 sm:gap-6 mb-10">
-            <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-secondary border border-border overflow-hidden flex items-center justify-center">
+          {/* ═══ Hero — name dominates, supporting details whisper ═══ */}
+          <div className="flex flex-col items-center text-center mb-16 sm:mb-20">
+            <div className="relative shrink-0 mb-6">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-secondary border border-border overflow-hidden flex items-center justify-center">
                 {profile?.avatar_url ? (
                   <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <User className="h-9 w-9 sm:h-10 sm:w-10 text-muted-foreground" />
+                  <User className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" strokeWidth={1.5} />
                 )}
               </div>
             </div>
 
-            <div className="flex-1 min-w-0 pt-1">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground truncate">
-                {profile?.full_name || "Profil"}
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1 truncate">
-                {profile?.email || user?.email}
-              </p>
-              <p className="text-xs text-muted-foreground/80 mt-2">
-                {tierLabel} reja
-                {profile?.country && <span className="mx-1.5 text-muted-foreground/40">·</span>}
-                {profile?.country}
-                {profile?.grade && <span className="mx-1.5 text-muted-foreground/40">·</span>}
-                {profile?.grade}
-              </p>
-            </div>
+            <h1 className="text-[clamp(2rem,5vw,3.25rem)] font-semibold tracking-[-0.04em] leading-[1.05] text-foreground max-w-full break-words">
+              {profile?.full_name || "Profil"}
+            </h1>
 
-            <div className="flex items-center gap-2 shrink-0">
+            {(profile?.country || profile?.grade) && (
+              <p className="text-sm text-muted-foreground mt-3">
+                {[profile?.grade, profile?.country].filter(Boolean).join(" · ")}
+              </p>
+            )}
+
+            <div className="flex items-center gap-2 mt-6">
               <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                 <SheetTrigger asChild>
                   <Button
@@ -375,37 +370,44 @@ export default function Profile() {
             </div>
           </div>
 
-          {/* ═══ Test scores — quiet grid ═══ */}
-          <section className="mb-10">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-sm font-semibold text-foreground">Test natijalari</h2>
-              <span className="text-xs text-muted-foreground">Eng yaxshi natija</span>
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {SCORES.map((s) => (
-                <div
-                  key={s.label}
-                  className="rounded-xl border border-border bg-card p-4"
-                >
-                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {s.label}
+          {/* ═══ Test scores — bold, only filled ═══ */}
+          {filledScores.length > 0 && (
+            <section className="mb-14 sm:mb-16">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-5 text-center">
+                Test natijalari
+              </h2>
+              <div
+                className={cn(
+                  "grid gap-6 sm:gap-10",
+                  filledScores.length === 1 && "grid-cols-1 max-w-xs mx-auto",
+                  filledScores.length === 2 && "grid-cols-2 max-w-md mx-auto",
+                  filledScores.length === 3 && "grid-cols-3"
+                )}
+              >
+                {filledScores.map((s) => (
+                  <div key={s.label} className="text-center">
+                    <div className="flex items-baseline justify-center gap-1.5">
+                      <span className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-foreground tabular-nums">
+                        {s.value}
+                      </span>
+                      <span className="text-sm text-muted-foreground/70 tabular-nums">/{s.max}</span>
+                    </div>
+                    <div className="mt-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      {s.label}
+                    </div>
                   </div>
-                  <div className="mt-1 flex items-baseline gap-1">
-                    <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-                      {s.value ?? "—"}
-                    </span>
-                    <span className="text-xs text-muted-foreground">/ {s.max}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* ═══ Target countries — only if present ═══ */}
           {(profile?.target_countries?.length || 0) > 0 && (
-            <section className="mb-10">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Maqsadli mamlakatlar</h2>
-              <div className="flex flex-wrap gap-1.5">
+            <section className="mb-14 sm:mb-16">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-4 text-center">
+                Maqsadli mamlakatlar
+              </h2>
+              <div className="flex flex-wrap gap-1.5 justify-center">
                 {profile?.target_countries?.map((c) => (
                   <span
                     key={c}
@@ -420,8 +422,10 @@ export default function Profile() {
 
           {/* ═══ Extracurriculars — only if present ═══ */}
           {(profile?.extracurriculars?.length || 0) > 0 && (
-            <section className="mb-10">
-              <h2 className="text-sm font-semibold text-foreground mb-4">Qo'shimcha faoliyat</h2>
+            <section className="mb-14 sm:mb-16 max-w-xl mx-auto">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-4 text-center">
+                Qo'shimcha faoliyat
+              </h2>
               <ul className="space-y-2">
                 {profile?.extracurriculars?.map((e, i) => (
                   <li key={i} className="text-sm text-foreground/85 flex items-start gap-2.5">
@@ -433,22 +437,21 @@ export default function Profile() {
             </section>
           )}
 
-          {/* ═══ Subscription row — flat list item ═══ */}
-          <section className="mb-10">
-            <h2 className="text-sm font-semibold text-foreground mb-4">Obuna</h2>
+          {/* ═══ Subscription — single quiet line item ═══ */}
+          <section className="mb-14 sm:mb-16">
             <Link
               to="/pricing"
-              className="group flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5 hover:bg-secondary transition-colors"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 hover:border-primary transition-colors"
             >
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-foreground">{tierLabel} reja</div>
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  {tier === "free" && "SAT mock testlar, Must-Know to'plamlari, 20 ta so'z / oy"}
-                  {tier === "premium" && "Doska funksiyasi va 30 ta doska / oy, 150 ta so'z, 50 ta tarjima"}
-                  {tier === "elite" && "Doska funksiyasi va 70 ta doska / oy, 300 ta so'z, 100 ta tarjima"}
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Obuna
+                </div>
+                <div className="text-base font-semibold tracking-tight text-foreground mt-1">
+                  {tierLabel}
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
             </Link>
           </section>
 
