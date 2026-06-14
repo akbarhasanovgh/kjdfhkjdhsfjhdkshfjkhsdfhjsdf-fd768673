@@ -154,13 +154,6 @@ export default function Profile() {
   ];
   const filledScores = allScores.filter((s) => s.value != null);
 
-  const tierDesc =
-    tier === "free"
-      ? "SAT mock testlar, Must-Know to'plamlari, 20 ta so'z / oy"
-      : tier === "premium"
-      ? "Doska va 30 ta doska / oy, 150 ta so'z, 50 ta tarjima"
-      : "Doska va 70 ta doska / oy, 300 ta so'z, 100 ta tarjima";
-
   return (
     <SidebarLayout>
       <div className="min-h-[calc(100vh-3.5rem)] bg-background">
