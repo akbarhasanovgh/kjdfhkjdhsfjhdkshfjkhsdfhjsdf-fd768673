@@ -147,11 +147,12 @@ export default function Profile() {
 
   const tierLabel = tier === "elite" ? "Ivy" : tier === "premium" ? "Scholar" : "Bepul";
 
-  const SCORES = [
+  const allScores = [
     { label: "SAT", value: profile?.sat_score, max: 1600 },
     { label: "IELTS", value: profile?.ielts_score, max: 9 },
     { label: "TOEFL", value: profile?.toefl_score, max: 120 },
   ];
+  const filledScores = allScores.filter((s) => s.value != null);
 
   return (
     <SidebarLayout>
