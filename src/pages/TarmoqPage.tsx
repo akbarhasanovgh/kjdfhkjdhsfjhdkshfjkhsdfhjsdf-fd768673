@@ -137,13 +137,13 @@ function TabBtn({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-[13px] font-semibold tracking-tight transition-colors",
+        "inline-flex flex-1 sm:flex-none items-center justify-center gap-2 h-10 px-5 sm:px-6 rounded-full text-[14px] font-semibold tracking-tight transition-colors",
         active
           ? "bg-primary text-primary-foreground shadow-xs"
           : "text-muted-foreground hover:text-foreground"
       )}
     >
-      <Icon className="h-3.5 w-3.5" strokeWidth={2.4} />
+      <Icon className="h-4 w-4" strokeWidth={2.4} />
       {children}
     </button>
   );
