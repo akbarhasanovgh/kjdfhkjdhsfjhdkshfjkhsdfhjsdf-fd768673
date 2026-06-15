@@ -920,12 +920,12 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                         </div>
                       )}
 
-                      {/* Check button */}
+                      {/* Check button — desktop inline; mobile uses sticky footer CTA */}
                       {selectedOption !== null && !isSolved && (
                         <Button
                           onClick={handleCheck}
                           className={cn(
-                            "mt-4 w-full rounded-full h-11 text-sm font-medium",
+                            "hidden sm:flex mt-4 w-full rounded-full h-11 text-sm font-medium",
                             accent.solid,
                             "text-white hover:opacity-90"
                           )}
@@ -934,6 +934,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                           Javobni tekshirish
                         </Button>
                       )}
+
 
                       {/* Explanation — only after correctly solved */}
                       {isSolved && current?.explanation && (
