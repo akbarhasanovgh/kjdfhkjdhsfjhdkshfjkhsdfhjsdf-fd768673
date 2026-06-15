@@ -728,12 +728,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
       {/* ── Main content area ── */}
       <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
-          <div className="max-w-6xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
-            {/* Domain breadcrumb */}
-            <div className="mb-4 flex items-center gap-2 text-xs font-medium text-foreground/80">
+        <div className="flex-1 overflow-y-auto pb-24 sm:pb-0">
+          <div className="max-w-6xl mx-auto w-full px-3 sm:px-5 py-3 sm:py-5">
+            {/* Domain breadcrumb — desktop only */}
+            <div className="hidden sm:flex mb-4 items-center gap-2 text-xs font-medium text-foreground/80">
               {domain}
             </div>
+
 
             <div data-question-capture-root className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
               {/* Passage panel */}
@@ -749,8 +750,9 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                       </span>
                     )}
                   </div>
-                  <div className="p-5 flex-1">
-                    <ScrollArea className="h-[320px] lg:h-[calc(100vh-260px)]">
+                  <div className="p-3 sm:p-5 flex-1">
+                    <ScrollArea className="h-[44vh] sm:h-[320px] lg:h-[calc(100vh-260px)]">
+
                       {current?.svg_content && (
                         <div
                           className="cb-diagram mb-4"
@@ -867,7 +869,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                                 onClick={() => handleSelectOption(idx)}
                                 disabled={disabled}
                                 className={cn(
-                                  "w-full text-left p-3.5 rounded-2xl border transition-all duration-200 min-h-[52px] flex items-center gap-3 group",
+                                  "w-full text-left p-4 sm:p-3.5 rounded-2xl border transition-all duration-200 min-h-[60px] sm:min-h-[52px] flex items-center gap-3 group active:scale-[0.99]",
                                   surface,
                                   disabled && "cursor-default"
                                 )}
@@ -875,22 +877,23 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                                 <div
                                   data-option-badge="true"
                                   className={cn(
-                                    "w-7 h-7 rounded-full border flex items-center justify-center font-semibold text-xs shrink-0 transition-all",
+                                    "w-8 h-8 sm:w-7 sm:h-7 rounded-full border flex items-center justify-center font-semibold text-sm sm:text-xs shrink-0 transition-all",
                                     badge
                                   )}
                                 >
                                   {isFinalCorrect ? (
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                    <CheckCircle2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                                   ) : wasTriedWrong ? (
-                                    <XCircle className="h-3.5 w-3.5" />
+                                    <XCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                                   ) : (
                                     String.fromCharCode(65 + idx)
                                   )}
                                 </div>
-                                <span className="text-sm text-foreground/90 leading-relaxed">
+                                <span className="text-[15px] sm:text-sm text-foreground/90 leading-relaxed">
                                   <MathRenderer text={option} />
                                 </span>
                               </button>
+
                             );
                           })}
                         </div>
@@ -917,12 +920,12 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                         </div>
                       )}
 
-                      {/* Check button */}
+                      {/* Check button — desktop inline; mobile uses sticky footer CTA */}
                       {selectedOption !== null && !isSolved && (
                         <Button
                           onClick={handleCheck}
                           className={cn(
-                            "mt-4 w-full rounded-full h-11 text-sm font-medium",
+                            "hidden sm:flex mt-4 w-full rounded-full h-11 text-sm font-medium",
                             accent.solid,
                             "text-white hover:opacity-90"
                           )}
@@ -931,6 +934,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                           Javobni tekshirish
                         </Button>
                       )}
+
 
                       {/* Explanation — only after correctly solved */}
                       {isSolved && current?.explanation && (
@@ -958,8 +962,60 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       </div>
 
       {/* ── Footer nav ── */}
-      <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background/85 backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div
+        className="sticky bottom-0 z-10 border-t border-border/60 bg-background/95 backdrop-blur-2xl"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        {/* Mobile footer: shows big Check CTA when an answer is selected; otherwise Prev / counter / Next */}
+        <div className="sm:hidden max-w-7xl mx-auto px-3 h-14 flex items-center justify-between gap-2">
+          {selectedOption !== null && !isSolved ? (
+            <Button
+              onClick={handleCheck}
+              className={cn(
+                "w-full rounded-full h-11 text-sm font-semibold text-white hover:opacity-90",
+                accent.solid
+              )}
+            >
+              <CheckCircle2 className="h-4 w-4 mr-2" />
+              Javobni tekshirish
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
+                disabled={currentIndex === 0}
+                className="rounded-full h-10 px-3 text-xs font-medium border-border/60 bg-card/60"
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" /> Oldingi
+              </Button>
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                {Object.keys(answers).length}/{totalQuestions}
+              </span>
+              {currentIndex === totalQuestions - 1 ? (
+                <Button
+                  onClick={handleSubmit}
+                  size="sm"
+                  className="rounded-full h-10 px-4 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white"
+                >
+                  Topshirish
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => setCurrentIndex((i) => i + 1)}
+                  size="sm"
+                  className="rounded-full h-10 px-4 text-xs font-semibold bg-foreground text-background hover:bg-foreground/90"
+                >
+                  Keyingi <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Desktop footer (unchanged) */}
+        <div className="hidden sm:flex max-w-7xl mx-auto px-5 h-14 items-center justify-between gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -995,6 +1051,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
           )}
         </div>
       </div>
+
 
       {/* Desmos Graphing Calculator (SAT Math) */}
       {isMath && (
