@@ -11,6 +11,7 @@ import {
   Sparkles,
   Flame,
   Home,
+  Users,
   Gamepad2,
   ArrowUpRight,
   type LucideIcon,
@@ -81,6 +82,7 @@ export function AppSidebar() {
   const mainItems: NavItem[] = [
     { title: "Uy",          url: "/home",    icon: Home,    iconKey: "sidebar.home",    tone: "amber"  },
     { title: "Kashf etish", url: "/explore", icon: Compass, iconKey: "sidebar.explore", tone: "indigo" },
+    { title: "Hamjamiyat",  url: "/tarmoq",  icon: Users,   iconKey: "sidebar.tarmoq",  tone: "cyan"   },
   ];
 
   const learningItems: NavItem[] = [
