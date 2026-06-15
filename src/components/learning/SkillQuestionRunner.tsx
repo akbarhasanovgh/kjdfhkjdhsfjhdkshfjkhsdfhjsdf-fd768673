@@ -728,12 +728,13 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
 
       {/* ── Main content area ── */}
       <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
-          <div className="max-w-6xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-5">
-            {/* Domain breadcrumb */}
-            <div className="mb-4 flex items-center gap-2 text-xs font-medium text-foreground/80">
+        <div className="flex-1 overflow-y-auto pb-24 sm:pb-0">
+          <div className="max-w-6xl mx-auto w-full px-3 sm:px-5 py-3 sm:py-5">
+            {/* Domain breadcrumb — desktop only */}
+            <div className="hidden sm:flex mb-4 items-center gap-2 text-xs font-medium text-foreground/80">
               {domain}
             </div>
+
 
             <div data-question-capture-root className={cn("grid gap-4", current?.passage_text ? "lg:grid-cols-2" : "")}>
               {/* Passage panel */}
