@@ -11,6 +11,7 @@ import {
   Sparkles,
   Flame,
   Home,
+  Users,
   Gamepad2,
   ArrowUpRight,
   type LucideIcon,
