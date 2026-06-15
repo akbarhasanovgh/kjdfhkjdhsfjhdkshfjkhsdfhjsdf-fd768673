@@ -869,7 +869,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                                 onClick={() => handleSelectOption(idx)}
                                 disabled={disabled}
                                 className={cn(
-                                  "w-full text-left p-3.5 rounded-2xl border transition-all duration-200 min-h-[52px] flex items-center gap-3 group",
+                                  "w-full text-left p-4 sm:p-3.5 rounded-2xl border transition-all duration-200 min-h-[60px] sm:min-h-[52px] flex items-center gap-3 group active:scale-[0.99]",
                                   surface,
                                   disabled && "cursor-default"
                                 )}
@@ -877,22 +877,23 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                                 <div
                                   data-option-badge="true"
                                   className={cn(
-                                    "w-7 h-7 rounded-full border flex items-center justify-center font-semibold text-xs shrink-0 transition-all",
+                                    "w-8 h-8 sm:w-7 sm:h-7 rounded-full border flex items-center justify-center font-semibold text-sm sm:text-xs shrink-0 transition-all",
                                     badge
                                   )}
                                 >
                                   {isFinalCorrect ? (
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                    <CheckCircle2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                                   ) : wasTriedWrong ? (
-                                    <XCircle className="h-3.5 w-3.5" />
+                                    <XCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                                   ) : (
                                     String.fromCharCode(65 + idx)
                                   )}
                                 </div>
-                                <span className="text-sm text-foreground/90 leading-relaxed">
+                                <span className="text-[15px] sm:text-sm text-foreground/90 leading-relaxed">
                                   <MathRenderer text={option} />
                                 </span>
                               </button>
+
                             );
                           })}
                         </div>
