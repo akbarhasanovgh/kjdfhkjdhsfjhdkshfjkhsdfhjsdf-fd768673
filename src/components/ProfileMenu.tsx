@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useResponsive } from "@/hooks/useResponsive";
-import { Settings, MessageSquare, Users, Crown, LogOut, Send } from "lucide-react";
+import { Settings, MessageSquare, Crown, LogOut, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomIcon } from "@/components/CustomIcon";
