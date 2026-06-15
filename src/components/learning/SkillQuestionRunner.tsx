@@ -750,8 +750,9 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                       </span>
                     )}
                   </div>
-                  <div className="p-5 flex-1">
-                    <ScrollArea className="h-[320px] lg:h-[calc(100vh-260px)]">
+                  <div className="p-3 sm:p-5 flex-1">
+                    <ScrollArea className="h-[44vh] sm:h-[320px] lg:h-[calc(100vh-260px)]">
+
                       {current?.svg_content && (
                         <div
                           className="cb-diagram mb-4"
