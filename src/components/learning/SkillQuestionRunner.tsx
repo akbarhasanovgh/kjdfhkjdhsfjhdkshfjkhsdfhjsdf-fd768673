@@ -961,8 +961,60 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
       </div>
 
       {/* ── Footer nav ── */}
-      <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background/85 backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div
+        className="sticky bottom-0 z-10 border-t border-border/60 bg-background/95 backdrop-blur-2xl"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        {/* Mobile footer: shows big Check CTA when an answer is selected; otherwise Prev / counter / Next */}
+        <div className="sm:hidden max-w-7xl mx-auto px-3 h-14 flex items-center justify-between gap-2">
+          {selectedOption !== null && !isSolved ? (
+            <Button
+              onClick={handleCheck}
+              className={cn(
+                "w-full rounded-full h-11 text-sm font-semibold text-white hover:opacity-90",
+                accent.solid
+              )}
+            >
+              <CheckCircle2 className="h-4 w-4 mr-2" />
+              Javobni tekshirish
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => currentIndex > 0 && setCurrentIndex((i) => i - 1)}
+                disabled={currentIndex === 0}
+                className="rounded-full h-10 px-3 text-xs font-medium border-border/60 bg-card/60"
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" /> Oldingi
+              </Button>
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                {Object.keys(answers).length}/{totalQuestions}
+              </span>
+              {currentIndex === totalQuestions - 1 ? (
+                <Button
+                  onClick={handleSubmit}
+                  size="sm"
+                  className="rounded-full h-10 px-4 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white"
+                >
+                  Topshirish
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => setCurrentIndex((i) => i + 1)}
+                  size="sm"
+                  className="rounded-full h-10 px-4 text-xs font-semibold bg-foreground text-background hover:bg-foreground/90"
+                >
+                  Keyingi <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Desktop footer (unchanged) */}
+        <div className="hidden sm:flex max-w-7xl mx-auto px-5 h-14 items-center justify-between gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -998,6 +1050,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
           )}
         </div>
       </div>
+
 
       {/* Desmos Graphing Calculator (SAT Math) */}
       {isMath && (
