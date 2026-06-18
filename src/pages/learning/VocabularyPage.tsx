@@ -1238,14 +1238,14 @@ export default function VocabularyPage() {
     return m;
   }, [userWords]);
 
-  /* Resolve admin `vocab_words.id` for each saved word by lowercased text.
+  /* Resolve admin `vocab_words.id` for each saved word by text + definition.
      Lets the flashcard runner pass `vocabWordId` to the flashcard-image
      edge function — which is required for AI image generation. Without
      it, user-saved SAT/IELTS words would only hit Wikipedia (often empty
      for abstract terms) and never show the image already generated for
      the admin word. */
   const userWordTextsKey = useMemo(
-    () => userWords.map((w) => w.word.toLowerCase()).sort().join(","),
+    () => userWords.map((w) => vocabMatchKey(w.word, w.definition)).sort().join(","),
     [userWords]
   );
   const { data: adminIdByWord } = useQuery({
@@ -1254,21 +1254,32 @@ export default function VocabularyPage() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     queryFn: async () => {
-      const lcWords = Array.from(
-        new Set(userWords.map((w) => w.word.toLowerCase()))
-      );
+      const lcWords = Array.from(new Set(userWords.map((w) => w.word.toLowerCase().trim())));
       const map = new Map<string, string>();
       // Chunk to keep URL length safe (.in() with ~200 items each).
       for (let i = 0; i < lcWords.length; i += 200) {
         const slice = lcWords.slice(i, i + 200);
         const { data, error } = await supabase
           .from("vocab_words")
-          .select("id, word")
+          .select("id, word, definition, set_id")
           .in("word", slice);
         if (error) throw error;
+        const candidateRows = (data ?? []).map((row) => ({
+          id: row.id,
+          word: (row.word || "").toLowerCase().trim(),
+          definition: row.definition || "",
+        }));
         for (const row of data ?? []) {
-          const lc = (row.word || "").toLowerCase();
+          const lc = (row.word || "").toLowerCase().trim();
           if (lc && !map.has(lc)) map.set(lc, row.id);
+        }
+        for (const saved of userWords) {
+          const savedWord = saved.word.toLowerCase().trim();
+          if (!slice.includes(savedWord)) continue;
+          const exact = candidateRows.find(
+            (row) => row.word === savedWord && vocabMatchKey(row.word, row.definition) === vocabMatchKey(saved.word, saved.definition)
+          );
+          if (exact) map.set(vocabMatchKey(saved.word, saved.definition), exact.id);
         }
       }
       return map;
