@@ -357,7 +357,8 @@ function FlashcardReview({
     currentWord && "set_id" in currentWord
       ? (currentWord.id as string)
       : (currentWord
-          ? adminVocabIdByText?.get(vocabMatchKey(currentWord.word, currentWord.definition)) ??
+          ? ("vocab_word_id" in currentWord ? currentWord.vocab_word_id : null) ??
+            adminVocabIdByText?.get(vocabMatchKey(currentWord.word, currentWord.definition)) ??
             adminVocabIdByText?.get(normalizedWordText) ??
             null
           : null);
@@ -387,7 +388,8 @@ function FlashcardReview({
         vocabWordId:
           "set_id" in next
             ? (next.id as string)
-            : adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
+            : ("vocab_word_id" in next ? next.vocab_word_id : null) ??
+              adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
               adminVocabIdByText?.get(next.word.toLowerCase().trim()) ??
               null,
       });
