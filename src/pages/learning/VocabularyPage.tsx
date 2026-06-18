@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, type PanInfo } from "framer-motion";
@@ -1507,7 +1507,7 @@ export default function VocabularyPage() {
     }
   };
 
-  const startReview = (words: (UserVocabWord | VocabWord)[]) => {
+  const startReview = useCallback((words: (UserVocabWord | VocabWord)[]) => {
     // Unlimited: full shuffled deck, no .slice cap. User can stop anytime.
     const resolvedWords = words.map((word) =>
       "user_id" in word ? adminWordByUserWordId?.get(word.id) ?? word : word
@@ -1515,7 +1515,7 @@ export default function VocabularyPage() {
     const shuffled = [...resolvedWords].sort(() => Math.random() - 0.5);
     setReviewWords(shuffled);
     setReviewMode(true);
-  };
+  }, [adminWordByUserWordId]);
 
   // Practice an entire admin set (SAT / IELTS) directly — fetches ALL words
   // for the set and feeds them into the unlimited flashcard runner.
@@ -1535,7 +1535,7 @@ export default function VocabularyPage() {
       startReview(ordered);
       setPracticeSetId(null);
     }
-  }, [practiceSetId, practiceSetWords, setProgress, reviewMode]);
+  }, [practiceSetId, practiceSetWords, setProgress, reviewMode, startReview]);
 
 
   /* Build a folder → user words index for the per-folder flashcard CTAs. */
