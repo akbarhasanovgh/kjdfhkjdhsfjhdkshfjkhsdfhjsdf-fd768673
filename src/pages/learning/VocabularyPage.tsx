@@ -1217,6 +1217,43 @@ export default function VocabularyPage() {
     return m;
   }, [userWords]);
 
+  /* Resolve admin `vocab_words.id` for each saved word by lowercased text.
+     Lets the flashcard runner pass `vocabWordId` to the flashcard-image
+     edge function — which is required for AI image generation. Without
+     it, user-saved SAT/IELTS words would only hit Wikipedia (often empty
+     for abstract terms) and never show the image already generated for
+     the admin word. */
+  const userWordTextsKey = useMemo(
+    () => userWords.map((w) => w.word.toLowerCase()).sort().join(","),
+    [userWords]
+  );
+  const { data: adminIdByWord } = useQuery({
+    queryKey: ["admin-vocab-ids-by-word", userWordTextsKey],
+    enabled: userWords.length > 0,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    queryFn: async () => {
+      const lcWords = Array.from(
+        new Set(userWords.map((w) => w.word.toLowerCase()))
+      );
+      const map = new Map<string, string>();
+      // Chunk to keep URL length safe (.in() with ~200 items each).
+      for (let i = 0; i < lcWords.length; i += 200) {
+        const slice = lcWords.slice(i, i + 200);
+        const { data, error } = await supabase
+          .from("vocab_words")
+          .select("id, word")
+          .in("word", slice);
+        if (error) throw error;
+        for (const row of data ?? []) {
+          const lc = (row.word || "").toLowerCase();
+          if (lc && !map.has(lc)) map.set(lc, row.id);
+        }
+      }
+      return map;
+    },
+  });
+
   /* Filter user words by active folder + search */
   const filteredUserWords = useMemo(() => {
     const q = searchQuery.toLowerCase();
