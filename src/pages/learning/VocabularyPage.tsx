@@ -1254,6 +1254,26 @@ export default function VocabularyPage() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     queryFn: async () => {
+      const directAdminIds = Array.from(
+        new Set(
+          userWords
+            .map((w) => w.source_context)
+            .filter((id): id is string => !!id && /^[0-9a-f-]{32,36}$/i.test(id))
+        )
+      );
+      if (directAdminIds.length > 0) {
+        const { data, error } = await supabase
+          .from("vocab_words")
+          .select("id, word, definition")
+          .in("id", directAdminIds);
+        if (error) throw error;
+        for (const row of data ?? []) {
+          const lc = (row.word || "").toLowerCase().trim();
+          if (lc) map.set(lc, row.id);
+          map.set(vocabMatchKey(row.word || "", row.definition), row.id);
+        }
+      }
+
       const lcWords = Array.from(new Set(userWords.map((w) => w.word.toLowerCase().trim())));
       const map = new Map<string, string>();
       // Chunk to keep URL length safe (.in() with ~200 items each).
