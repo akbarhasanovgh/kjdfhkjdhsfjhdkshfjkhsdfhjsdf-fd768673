@@ -1368,6 +1368,10 @@ export default function VocabularyPage() {
                 ? ((word as { audio_url: string | null }).audio_url ?? undefined)
                 : undefined,
             source: "set",
+            source_context: word.id,
+            exam_type: "set_id" in word ? undefined : undefined,
+            difficulty: word.difficulty ?? undefined,
+            skipLimit: true,
 
           });
           userWordId = (saved as { id: string }).id;
@@ -1465,6 +1469,9 @@ export default function VocabularyPage() {
             ? ((word as { audio_url: string | null }).audio_url ?? undefined)
             : undefined,
         source: "set",
+        source_context: word.id,
+        difficulty: word.difficulty ?? undefined,
+        skipLimit: true,
         
 
       });
