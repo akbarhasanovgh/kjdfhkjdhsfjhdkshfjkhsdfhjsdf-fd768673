@@ -1300,7 +1300,9 @@ export default function VocabularyPage() {
           const savedWord = saved.word.toLowerCase().trim();
           if (!slice.includes(savedWord)) continue;
           const exact = candidateRows.find(
-            (row) => row.word === savedWord && vocabMatchKey(row.word, row.definition) === vocabMatchKey(saved.word, saved.definition)
+            (row) =>
+              row.word === savedWord &&
+              vocabMatchKey(row.word, row.definition) === vocabMatchKey(saved.word, saved.definition)
           );
           if (exact) map.set(vocabMatchKey(saved.word, saved.definition), exact.id);
         }
