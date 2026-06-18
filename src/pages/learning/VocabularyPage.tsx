@@ -357,7 +357,8 @@ function FlashcardReview({
     currentWord && "set_id" in currentWord
       ? (currentWord.id as string)
       : (currentWord
-          ? adminVocabIdByText?.get(vocabMatchKey(currentWord.word, currentWord.definition)) ??
+          ? ("vocab_word_id" in currentWord ? currentWord.vocab_word_id : null) ??
+            adminVocabIdByText?.get(vocabMatchKey(currentWord.word, currentWord.definition)) ??
             adminVocabIdByText?.get(normalizedWordText) ??
             null
           : null);
@@ -387,7 +388,8 @@ function FlashcardReview({
         vocabWordId:
           "set_id" in next
             ? (next.id as string)
-            : adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
+            : ("vocab_word_id" in next ? next.vocab_word_id : null) ??
+              adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
               adminVocabIdByText?.get(next.word.toLowerCase().trim()) ??
               null,
       });
@@ -1267,21 +1269,23 @@ export default function VocabularyPage() {
       const directAdminIds = Array.from(
         new Set(
           userWords
-            .map((w) => w.source_context)
+            .map((w) => w.vocab_word_id ?? w.source_context)
             .filter((id): id is string => !!id && /^[0-9a-f-]{32,36}$/i.test(id))
         )
       );
       for (const saved of userWords) {
-        if (!saved.source_context || !/^[0-9a-f-]{32,36}$/i.test(saved.source_context)) continue;
-        const arr = savedByDirectAdminId.get(saved.source_context) ?? [];
+        const curatedId = saved.vocab_word_id ?? saved.source_context;
+        if (!curatedId || !/^[0-9a-f-]{32,36}$/i.test(curatedId)) continue;
+        const arr = savedByDirectAdminId.get(curatedId) ?? [];
         arr.push(saved);
-        savedByDirectAdminId.set(saved.source_context, arr);
+        savedByDirectAdminId.set(curatedId, arr);
       }
-      if (directAdminIds.length > 0) {
+      for (let i = 0; i < directAdminIds.length; i += 200) {
+        const slice = directAdminIds.slice(i, i + 200);
         const { data, error } = await supabase
           .from("vocab_words")
           .select("*")
-          .in("id", directAdminIds);
+          .in("id", slice);
         if (error) throw error;
         for (const row of data ?? []) {
           const lc = (row.word || "").toLowerCase().trim();
@@ -1394,6 +1398,7 @@ export default function VocabularyPage() {
                 : undefined,
             source: "set",
             source_context: word.id,
+            vocab_word_id: word.id,
             difficulty: word.difficulty ?? undefined,
             skipLimit: true,
           });
@@ -1493,6 +1498,7 @@ export default function VocabularyPage() {
             : undefined,
         source: "set",
         source_context: word.id,
+        vocab_word_id: word.id,
         difficulty: word.difficulty ?? undefined,
         skipLimit: true,
       });

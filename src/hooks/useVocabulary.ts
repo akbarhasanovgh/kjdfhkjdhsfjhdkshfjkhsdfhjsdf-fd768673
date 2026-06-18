@@ -39,6 +39,7 @@ export interface UserVocabWord {
   audio_url: string | null;
   source: string;
   source_context: string | null;
+  vocab_word_id: string | null;
   exam_type: string | null;
   difficulty: string | null;
   is_learned: boolean;
@@ -138,6 +139,7 @@ export function useSaveVocabWord() {
       audio_url?: string;
       source?: string;
       source_context?: string;
+      vocab_word_id?: string;
       exam_type?: string;
       difficulty?: string;
       /**
@@ -191,6 +193,7 @@ export function useSaveVocabWord() {
           audio_url: payload.audio_url || null,
           source: payload.source || "manual",
           source_context: payload.source_context || null,
+          vocab_word_id: payload.vocab_word_id || null,
           exam_type: payload.exam_type || null,
           difficulty: payload.difficulty || "medium",
         })
