@@ -13,7 +13,7 @@ function read(): SidebarWidgetId[] {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return DEFAULT_INSTALLED;
     return parsed.filter((x): x is SidebarWidgetId =>
-      x === "games" || x === "scroll" || x === "books" || x === "board" || x === "stories"
+      x === "games" || x === "scroll" || x === "books" || x === "board" || x === "stories" || x === "tarmoq"
     );
   } catch {
     return DEFAULT_INSTALLED;
