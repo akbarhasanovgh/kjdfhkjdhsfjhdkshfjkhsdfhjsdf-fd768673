@@ -1369,10 +1369,8 @@ export default function VocabularyPage() {
                 : undefined,
             source: "set",
             source_context: word.id,
-            exam_type: "set_id" in word ? undefined : undefined,
             difficulty: word.difficulty ?? undefined,
             skipLimit: true,
-
           });
           userWordId = (saved as { id: string }).id;
         } catch (e: unknown) {
@@ -1472,8 +1470,6 @@ export default function VocabularyPage() {
         source_context: word.id,
         difficulty: word.difficulty ?? undefined,
         skipLimit: true,
-        
-
       });
       toast.success("Mening so'zlarimga saqlandi");
     } catch (e: unknown) {
