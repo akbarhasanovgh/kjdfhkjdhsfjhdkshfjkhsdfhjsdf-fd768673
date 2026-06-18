@@ -345,11 +345,12 @@ function FlashcardReview({
     currentWord && "part_of_speech" in currentWord
       ? (currentWord.part_of_speech as string)
       : null;
+  const normalizedWordText = wordText.toLowerCase().trim();
   const adminVocabWordId =
     currentWord && "set_id" in currentWord
       ? (currentWord.id as string)
       : (currentWord
-          ? adminVocabIdByText?.get(currentWord.word.toLowerCase()) ?? null
+          ? adminVocabIdByText?.get(normalizedWordText) ?? null
           : null);
 
   const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
@@ -377,10 +378,10 @@ function FlashcardReview({
         vocabWordId:
           "set_id" in next
             ? (next.id as string)
-            : adminVocabIdByText?.get(next.word.toLowerCase()) ?? null,
+            : adminVocabIdByText?.get(next.word.toLowerCase().trim()) ?? null,
       });
     }
-  }, [safeIndex, words]);
+  }, [safeIndex, words, adminVocabIdByText]);
 
   // ---- Swipe-to-answer (motion values) ----
   const dragX = useMotionValue(0);
