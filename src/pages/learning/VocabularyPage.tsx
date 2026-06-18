@@ -1267,15 +1267,16 @@ export default function VocabularyPage() {
       const directAdminIds = Array.from(
         new Set(
           userWords
-            .map((w) => w.source_context)
+            .map((w) => w.vocab_word_id ?? w.source_context)
             .filter((id): id is string => !!id && /^[0-9a-f-]{32,36}$/i.test(id))
         )
       );
       for (const saved of userWords) {
-        if (!saved.source_context || !/^[0-9a-f-]{32,36}$/i.test(saved.source_context)) continue;
-        const arr = savedByDirectAdminId.get(saved.source_context) ?? [];
+        const curatedId = saved.vocab_word_id ?? saved.source_context;
+        if (!curatedId || !/^[0-9a-f-]{32,36}$/i.test(curatedId)) continue;
+        const arr = savedByDirectAdminId.get(curatedId) ?? [];
         arr.push(saved);
-        savedByDirectAdminId.set(saved.source_context, arr);
+        savedByDirectAdminId.set(curatedId, arr);
       }
       if (directAdminIds.length > 0) {
         const { data, error } = await supabase
@@ -1394,6 +1395,7 @@ export default function VocabularyPage() {
                 : undefined,
             source: "set",
             source_context: word.id,
+            vocab_word_id: word.id,
             difficulty: word.difficulty ?? undefined,
             skipLimit: true,
           });
@@ -1493,6 +1495,7 @@ export default function VocabularyPage() {
             : undefined,
         source: "set",
         source_context: word.id,
+        vocab_word_id: word.id,
         difficulty: word.difficulty ?? undefined,
         skipLimit: true,
       });
