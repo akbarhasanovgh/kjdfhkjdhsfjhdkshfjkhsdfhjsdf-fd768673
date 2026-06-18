@@ -21,9 +21,9 @@ export interface FlashcardImageContext {
   /**
    * Row id from `public.vocab_words` if this card comes from an admin-curated
    * "to'plam". The server uses this id to verify the word belongs to an
-   * ACTIVE admin set before allowing AI generation. Pass `null`/omit for
-   * user-added words ("Mening so'zlarim") — those will never trigger new
-   * generation, only cache + Wikipedia lookups.
+   * ACTIVE admin set before allowing image lookup. Saved SAT/IELTS words in
+   * "Mening so'zlarim" should pass the matching admin word id so they reuse
+   * the same curated image cache.
    *
    * The server NEVER trusts a client-supplied "allow" flag. Approval is
    * derived from the existence of this row id in the admin-only
@@ -196,10 +196,11 @@ export function useFlashcardImage(
       ? { term: termOrCtx as string | null | undefined }
       : termOrCtx;
 
+  const vocabWordId = ctx.vocabWordId ?? null;
   const policyBlocked = violatesSafePolicy(ctx);
   const key = policyBlocked ? "" : buildCacheKey(ctx);
 
-  const initial = key
+  const initial = key && vocabWordId
     ? MEM_CACHE.has(key)
       ? MEM_CACHE.get(key)!
       : readSessionCache(key)
@@ -211,10 +212,9 @@ export function useFlashcardImage(
       setUrl(null);
       return;
     }
-    // Images are ONLY served for admin-curated collections (vocab_words).
-    // User-added words ("Mening so'zlarim", personal folders) never get an
-    // image — no backend call at all.
-    if (!ctx.vocabWordId) {
+    // Images are only served through verified admin vocab ids. Plain manual
+    // words stay text-only, but saved SAT/IELTS words receive a resolved id.
+    if (!vocabWordId) {
       setUrl(null);
       return;
     }
@@ -248,7 +248,7 @@ export function useFlashcardImage(
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, vocabWordId]);
 
   return { url: url ?? null, loading: url === undefined };
 }
@@ -259,7 +259,7 @@ export function useFlashcardImage(
  */
 export function prefetchFlashcardImage(ctx: FlashcardImageContext) {
   if (violatesSafePolicy(ctx)) return;
-  // Same gate as the hook: never prefetch for user-added words.
+  // Same gate as the hook: only prefetch when a verified admin word id exists.
   if (!ctx.vocabWordId) return;
   const key = buildCacheKey(ctx);
   if (!key) return;
