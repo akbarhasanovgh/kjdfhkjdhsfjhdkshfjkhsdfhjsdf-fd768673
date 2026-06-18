@@ -301,6 +301,7 @@ function FlashcardReview({
   onClose,
   folders,
   savedWordIdsByText,
+  adminVocabIdByText,
   folderIdsByUserWordId,
   onQuickSaveAndAddToFolder,
   onAnswer,
