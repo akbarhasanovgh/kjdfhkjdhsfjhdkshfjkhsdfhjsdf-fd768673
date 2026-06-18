@@ -374,7 +374,10 @@ function FlashcardReview({
           "part_of_speech" in next ? (next.part_of_speech as string) : null,
         definition: next.definition || "",
         example: "example_sentence" in next ? next.example_sentence : null,
-        vocabWordId: "set_id" in next ? (next.id as string) : null,
+        vocabWordId:
+          "set_id" in next
+            ? (next.id as string)
+            : adminVocabIdByText?.get(next.word.toLowerCase()) ?? null,
       });
     }
   }, [safeIndex, words]);
