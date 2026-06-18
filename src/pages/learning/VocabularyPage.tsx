@@ -346,7 +346,11 @@ function FlashcardReview({
       ? (currentWord.part_of_speech as string)
       : null;
   const adminVocabWordId =
-    currentWord && "set_id" in currentWord ? (currentWord.id as string) : null;
+    currentWord && "set_id" in currentWord
+      ? (currentWord.id as string)
+      : (currentWord
+          ? adminVocabIdByText?.get(currentWord.word.toLowerCase()) ?? null
+          : null);
 
   const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
     term: wordText,
