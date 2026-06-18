@@ -1473,6 +1473,7 @@ export default function VocabularyPage() {
             onClose={() => setReviewMode(false)}
             folders={folders}
             savedWordIdsByText={userWordIdByWord}
+            adminVocabIdByText={adminIdByWord}
             folderIdsByUserWordId={folderIdsByWordId}
             onQuickSaveAndAddToFolder={handleQuickSaveAndAddToFolder}
             title={`${reviewWords.length} ta so'z · Cheksiz mashq`}
