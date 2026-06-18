@@ -1248,7 +1248,11 @@ export default function VocabularyPage() {
      for abstract terms) and never show the image already generated for
      the admin word. */
   const userWordTextsKey = useMemo(
-    () => userWords.map((w) => vocabMatchKey(w.word, w.definition)).sort().join(","),
+    () =>
+      userWords
+        .map((w) => `${vocabMatchKey(w.word, w.definition)}|${w.source_context ?? ""}`)
+        .sort()
+        .join(","),
     [userWords]
   );
   const { data: adminVocabMatches } = useQuery({
