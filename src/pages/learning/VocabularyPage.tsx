@@ -295,6 +295,10 @@ function BookPlus() {
   return <BookMarked className="h-4 w-4 text-primary" strokeWidth={2.2} />;
 }
 
+function vocabMatchKey(word: string, definition?: string | null) {
+  return `${word.toLowerCase().trim()}|${(definition ?? "").toLowerCase().replace(/\s+/g, " ").trim()}`;
+}
+
 /* ===================== Flashcard Review ===================== */
 function FlashcardReview({
   words,
@@ -350,7 +354,9 @@ function FlashcardReview({
     currentWord && "set_id" in currentWord
       ? (currentWord.id as string)
       : (currentWord
-          ? adminVocabIdByText?.get(normalizedWordText) ?? null
+          ? adminVocabIdByText?.get(vocabMatchKey(currentWord.word, currentWord.definition)) ??
+            adminVocabIdByText?.get(normalizedWordText) ??
+            null
           : null);
 
   const { url: imageUrl, loading: imageLoading } = useFlashcardImage({
@@ -378,7 +384,9 @@ function FlashcardReview({
         vocabWordId:
           "set_id" in next
             ? (next.id as string)
-            : adminVocabIdByText?.get(next.word.toLowerCase().trim()) ?? null,
+              : adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
+                adminVocabIdByText?.get(next.word.toLowerCase().trim()) ??
+                null,
       });
     }
   }, [safeIndex, words, adminVocabIdByText]);
