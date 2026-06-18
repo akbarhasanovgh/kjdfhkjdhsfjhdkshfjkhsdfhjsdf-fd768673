@@ -4029,6 +4029,7 @@ export type Database = {
           updated_at: string
           user_id: string
           uzbek_translation: string | null
+          vocab_word_id: string | null
           word: string
         }
         Insert: {
@@ -4047,6 +4048,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           uzbek_translation?: string | null
+          vocab_word_id?: string | null
           word: string
         }
         Update: {
@@ -4065,9 +4067,18 @@ export type Database = {
           updated_at?: string
           user_id?: string
           uzbek_translation?: string | null
+          vocab_word_id?: string | null
           word?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_vocab_words_vocab_word_id_fkey"
+            columns: ["vocab_word_id"]
+            isOneToOne: false
+            referencedRelation: "vocab_words"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       video_notes: {
         Row: {
