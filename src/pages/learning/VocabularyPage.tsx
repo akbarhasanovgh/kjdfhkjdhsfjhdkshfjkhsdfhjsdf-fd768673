@@ -1280,11 +1280,12 @@ export default function VocabularyPage() {
         arr.push(saved);
         savedByDirectAdminId.set(curatedId, arr);
       }
-      if (directAdminIds.length > 0) {
+      for (let i = 0; i < directAdminIds.length; i += 200) {
+        const slice = directAdminIds.slice(i, i + 200);
         const { data, error } = await supabase
           .from("vocab_words")
           .select("*")
-          .in("id", directAdminIds);
+          .in("id", slice);
         if (error) throw error;
         for (const row of data ?? []) {
           const lc = (row.word || "").toLowerCase().trim();
