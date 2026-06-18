@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, type PanInfo } from "framer-motion";
@@ -1248,16 +1248,22 @@ export default function VocabularyPage() {
      for abstract terms) and never show the image already generated for
      the admin word. */
   const userWordTextsKey = useMemo(
-    () => userWords.map((w) => vocabMatchKey(w.word, w.definition)).sort().join(","),
+    () =>
+      userWords
+        .map((w) => `${vocabMatchKey(w.word, w.definition)}|${w.source_context ?? ""}`)
+        .sort()
+        .join(","),
     [userWords]
   );
-  const { data: adminIdByWord } = useQuery({
+  const { data: adminVocabMatches } = useQuery({
     queryKey: ["admin-vocab-ids-by-word", userWordTextsKey],
     enabled: userWords.length > 0,
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     queryFn: async () => {
-      const map = new Map<string, string>();
+      const idByWord = new Map<string, string>();
+      const wordByUserWordId = new Map<string, VocabWord>();
+      const savedByDirectAdminId = new Map<string, UserVocabWord[]>();
       const directAdminIds = Array.from(
         new Set(
           userWords
@@ -1265,16 +1271,25 @@ export default function VocabularyPage() {
             .filter((id): id is string => !!id && /^[0-9a-f-]{32,36}$/i.test(id))
         )
       );
+      for (const saved of userWords) {
+        if (!saved.source_context || !/^[0-9a-f-]{32,36}$/i.test(saved.source_context)) continue;
+        const arr = savedByDirectAdminId.get(saved.source_context) ?? [];
+        arr.push(saved);
+        savedByDirectAdminId.set(saved.source_context, arr);
+      }
       if (directAdminIds.length > 0) {
         const { data, error } = await supabase
           .from("vocab_words")
-          .select("id, word, definition")
+          .select("*")
           .in("id", directAdminIds);
         if (error) throw error;
         for (const row of data ?? []) {
           const lc = (row.word || "").toLowerCase().trim();
-          if (lc) map.set(lc, row.id);
-          map.set(vocabMatchKey(row.word || "", row.definition), row.id);
+          if (lc) idByWord.set(lc, row.id);
+          idByWord.set(vocabMatchKey(row.word || "", row.definition), row.id);
+          for (const saved of savedByDirectAdminId.get(row.id) ?? []) {
+            wordByUserWordId.set(saved.id, row as VocabWord);
+          }
         }
       }
 
@@ -1288,13 +1303,14 @@ export default function VocabularyPage() {
           .in("word", slice);
         if (error) throw error;
         const candidateRows = (data ?? []).map((row) => ({
+          row: row as VocabWord,
           id: row.id,
           word: (row.word || "").toLowerCase().trim(),
           definition: row.definition || "",
         }));
         for (const row of data ?? []) {
           const lc = (row.word || "").toLowerCase().trim();
-          if (lc && !map.has(lc)) map.set(lc, row.id);
+          if (lc && !idByWord.has(lc)) idByWord.set(lc, row.id);
         }
         for (const saved of userWords) {
           const savedWord = saved.word.toLowerCase().trim();
@@ -1304,12 +1320,21 @@ export default function VocabularyPage() {
               row.word === savedWord &&
               vocabMatchKey(row.word, row.definition) === vocabMatchKey(saved.word, saved.definition)
           );
-          if (exact) map.set(vocabMatchKey(saved.word, saved.definition), exact.id);
+          const fallback = candidateRows.filter((row) => row.word === savedWord).length === 1
+            ? candidateRows.find((row) => row.word === savedWord)
+            : null;
+          const match = exact ?? fallback;
+          if (match) {
+            idByWord.set(vocabMatchKey(saved.word, saved.definition), match.id);
+            wordByUserWordId.set(saved.id, match.row);
+          }
         }
       }
-      return map;
+      return { idByWord, wordByUserWordId };
     },
   });
+  const adminIdByWord = adminVocabMatches?.idByWord;
+  const adminWordByUserWordId = adminVocabMatches?.wordByUserWordId;
 
   /* Filter user words by active folder + search */
   const filteredUserWords = useMemo(() => {
@@ -1482,12 +1507,15 @@ export default function VocabularyPage() {
     }
   };
 
-  const startReview = (words: (UserVocabWord | VocabWord)[]) => {
+  const startReview = useCallback((words: (UserVocabWord | VocabWord)[]) => {
     // Unlimited: full shuffled deck, no .slice cap. User can stop anytime.
-    const shuffled = [...words].sort(() => Math.random() - 0.5);
+    const resolvedWords = words.map((word) =>
+      "user_id" in word ? adminWordByUserWordId?.get(word.id) ?? word : word
+    );
+    const shuffled = [...resolvedWords].sort(() => Math.random() - 0.5);
     setReviewWords(shuffled);
     setReviewMode(true);
-  };
+  }, [adminWordByUserWordId]);
 
   // Practice an entire admin set (SAT / IELTS) directly — fetches ALL words
   // for the set and feeds them into the unlimited flashcard runner.
@@ -1507,7 +1535,7 @@ export default function VocabularyPage() {
       startReview(ordered);
       setPracticeSetId(null);
     }
-  }, [practiceSetId, practiceSetWords, setProgress, reviewMode]);
+  }, [practiceSetId, practiceSetWords, setProgress, reviewMode, startReview]);
 
 
   /* Build a folder → user words index for the per-folder flashcard CTAs. */
