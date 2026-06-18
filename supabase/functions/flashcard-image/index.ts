@@ -305,10 +305,11 @@ Deno.serve(async (req) => {
 
     // Treat admin-curated words as fully approved for AI generation.
     let isAdminCurated = false;
+    let adminDefinition: string | null = null;
     if (vocabWordId && /^[0-9a-f-]{32,36}$/i.test(vocabWordId)) {
       const { data: vw } = await admin
         .from("vocab_words")
-        .select("id, word, set_id, vocab_sets!inner(id, is_active)")
+        .select("id, word, definition, set_id, vocab_sets!inner(id, is_active)")
         .eq("id", vocabWordId)
         .maybeSingle();
 
@@ -319,6 +320,7 @@ Deno.serve(async (req) => {
         (vw as any).vocab_sets?.is_active === true
       ) {
         isAdminCurated = true;
+        adminDefinition = (vw as { definition: string | null }).definition ?? null;
       }
     }
 
@@ -331,7 +333,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    const fingerprint = definitionFingerprint(definition);
+    // Prefer the admin-curated definition so the cache key matches the
+    // pre-generated row when a user re-saves a SAT/IELTS word with a
+    // different (dictionary-API) definition.
+    const fingerprintSource = adminDefinition && adminDefinition.trim().length > 0
+      ? adminDefinition
+      : definition;
+    const fingerprint = definitionFingerprint(fingerprintSource);
     const wordLc = term.toLowerCase();
 
     // Helper: read the cached row.
