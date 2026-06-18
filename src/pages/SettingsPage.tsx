@@ -86,6 +86,13 @@ export default function SettingsPage() {
       icon: Gamepad2,
       iconClass: "text-violet-500",
     },
+    {
+      id: "tarmoq",
+      label: "Hamjamiyat",
+      description: "Boshqa o'quvchilar bilan muloqot va hamkorlik",
+      icon: Users,
+      iconClass: "text-sky-500",
+    },
   ];
 
 
