@@ -7,7 +7,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAvatarOptions } from "@/hooks/useAvatarOptions";
 import { AvatarPicker } from "@/components/profile/AvatarPicker";
 import { cn } from "@/lib/utils";
-import { Sun, Moon, Sparkles, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus, Presentation } from "lucide-react";
+import { Sun, Moon, Sparkles, Check, Snowflake, Stars, CircleOff, User as UserIcon, Gamepad2, Flame, Plus, Minus, Presentation, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSidebarWidgets, type SidebarWidgetId } from "@/hooks/useSidebarWidgets";
 
@@ -85,6 +85,13 @@ export default function SettingsPage() {
       description: "O'rganishni qiziqarli qiladigan mini o'yinlar",
       icon: Gamepad2,
       iconClass: "text-violet-500",
+    },
+    {
+      id: "tarmoq",
+      label: "Hamjamiyat",
+      description: "Boshqa o'quvchilar bilan muloqot va hamkorlik",
+      icon: Users,
+      iconClass: "text-sky-500",
     },
   ];
 
