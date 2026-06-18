@@ -136,8 +136,8 @@ function AddWordModal({ open, onClose }: { open: boolean; onClose: () => void })
       let uzbekTranslation = "";
       try {
         uzbekTranslation = await translateToUzbek(word);
-      } catch (e: any) {
-        toast.error(e?.message || "Tarjima limiti tugadi");
+      } catch (e: unknown) {
+        toast.error(e instanceof Error ? e.message : "Tarjima limiti tugadi");
       }
 
       setLooked({
