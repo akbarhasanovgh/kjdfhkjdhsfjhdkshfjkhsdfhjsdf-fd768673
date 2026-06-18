@@ -1505,7 +1505,10 @@ export default function VocabularyPage() {
 
   const startReview = (words: (UserVocabWord | VocabWord)[]) => {
     // Unlimited: full shuffled deck, no .slice cap. User can stop anytime.
-    const shuffled = [...words].sort(() => Math.random() - 0.5);
+    const resolvedWords = words.map((word) =>
+      "user_id" in word ? adminWordByUserWordId?.get(word.id) ?? word : word
+    );
+    const shuffled = [...resolvedWords].sort(() => Math.random() - 0.5);
     setReviewWords(shuffled);
     setReviewMode(true);
   };
