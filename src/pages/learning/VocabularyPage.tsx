@@ -310,6 +310,10 @@ function FlashcardReview({
   onClose: () => void;
   folders?: VocabFolder[];
   savedWordIdsByText?: Map<string, string>;
+  /** Maps lowercased word text → admin `vocab_words.id`. Used to resolve
+   *  the admin id for user-saved words so flashcard-image can serve the
+   *  cached/AI-generated image instead of falling back to no-image. */
+  adminVocabIdByText?: Map<string, string>;
   folderIdsByUserWordId?: Map<string, Set<string>>;
   onQuickSaveAndAddToFolder?: (
     word: UserVocabWord | VocabWord,
