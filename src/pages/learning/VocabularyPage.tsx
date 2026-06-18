@@ -296,7 +296,10 @@ function BookPlus() {
 }
 
 function vocabMatchKey(word: string, definition?: string | null) {
-  return `${word.toLowerCase().trim()}|${(definition ?? "").toLowerCase().replace(/\s+/g, " ").trim()}`;
+  return `${word.toLowerCase().trim()}|${(definition ?? "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()}`;
 }
 
 /* ===================== Flashcard Review ===================== */
@@ -384,9 +387,9 @@ function FlashcardReview({
         vocabWordId:
           "set_id" in next
             ? (next.id as string)
-              : adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
-                adminVocabIdByText?.get(next.word.toLowerCase().trim()) ??
-                null,
+            : adminVocabIdByText?.get(vocabMatchKey(next.word, next.definition)) ??
+              adminVocabIdByText?.get(next.word.toLowerCase().trim()) ??
+              null,
       });
     }
   }, [safeIndex, words, adminVocabIdByText]);
