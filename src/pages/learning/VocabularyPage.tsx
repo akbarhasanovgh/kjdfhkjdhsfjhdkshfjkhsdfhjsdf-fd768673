@@ -1254,6 +1254,7 @@ export default function VocabularyPage() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     queryFn: async () => {
+      const map = new Map<string, string>();
       const directAdminIds = Array.from(
         new Set(
           userWords
@@ -1275,7 +1276,6 @@ export default function VocabularyPage() {
       }
 
       const lcWords = Array.from(new Set(userWords.map((w) => w.word.toLowerCase().trim())));
-      const map = new Map<string, string>();
       // Chunk to keep URL length safe (.in() with ~200 items each).
       for (let i = 0; i < lcWords.length; i += 200) {
         const slice = lcWords.slice(i, i + 200);
