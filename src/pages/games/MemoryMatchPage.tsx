@@ -239,7 +239,9 @@ export default function MemoryMatchPage() {
   const [flipped, setFlipped] = useState<string[]>([]);
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [moves, setMoves] = useState(0);
-  const [seconds, setSeconds] = useState(0);
+  // `seconds` is intentionally not parent state — see <MatchTimer /> below.
+  // We use roundKey to reset the timer when a new round starts.
+  const [roundKey, setRoundKey] = useState(0);
   const [running, setRunning] = useState(false);
   const [wrongFlash, setWrongFlash] = useState<string[]>([]);
 
