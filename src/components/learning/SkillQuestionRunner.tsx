@@ -33,6 +33,7 @@ import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
 import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { triggerSeasonalBurst } from "@/lib/seasonalBurst";
+import { QuestionTimer } from "@/components/learning/QuestionTimer";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
