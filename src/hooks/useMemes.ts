@@ -55,7 +55,10 @@ export function useMemes(filter?: { theme?: MemeTheme | "all" }) {
         .from("memes")
         .select("*")
         .eq("is_published", true)
-        .order("published_at", { ascending: false, nullsFirst: false });
+        .order("published_at", { ascending: false, nullsFirst: false })
+        // Cap at 100 newest — protects payload size as the table grows.
+        // If we ever need older content, switch this hook to useInfiniteQuery.
+        .range(0, 99);
       if (theme !== "all") q = q.eq("theme", theme);
       const { data, error } = await q;
       if (error) throw error;
