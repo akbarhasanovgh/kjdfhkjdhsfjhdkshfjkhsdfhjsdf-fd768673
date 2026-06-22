@@ -378,9 +378,7 @@ export default function MemoryMatchPage() {
     }
   };
 
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  const timeLabel = `${minutes}:${secs.toString().padStart(2, "0")}`;
+  // Time label is rendered by <MatchTimer /> below; no parent re-render per second.
 
   return (
     <SidebarLayout>
