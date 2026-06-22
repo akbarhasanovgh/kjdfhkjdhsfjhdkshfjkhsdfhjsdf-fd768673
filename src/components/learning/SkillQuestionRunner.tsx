@@ -188,23 +188,16 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     });
   }, [savedAttempts, questions]);
 
-  // Per-question timer
+  // Per-question timer — only resets the start; live ticking happens inside
+  // <QuestionTimer /> below so the parent doesn't re-render every second.
   useEffect(() => {
     setQuestionStartTime(Date.now());
-    setQuestionElapsed(0);
   }, [currentIndex]);
 
   // Persist current index to parent (so URL/refresh keeps the user's place).
   useEffect(() => {
     onIndexChange?.(currentIndex);
   }, [currentIndex, onIndexChange]);
-
-  useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setQuestionElapsed(Math.floor((Date.now() - questionStartTime) / 1000));
-    }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, [questionStartTime]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
