@@ -799,7 +799,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                         Question {currentIndex + 1}
                       </p>
                       <span className="text-[10px] text-muted-foreground tabular-nums">
-                        {formatTime(questionElapsed)}
+                        <QuestionTimer startTime={questionStartTime} />
                       </span>
                     </div>
                     <div className="p-5 flex-1 flex flex-col">
