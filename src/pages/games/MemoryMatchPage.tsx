@@ -286,7 +286,7 @@ export default function MemoryMatchPage() {
       setFlipped([]);
       setMatched(new Set());
       setMoves(0);
-      setSeconds(0);
+      setRoundKey((k) => k + 1);
       setRunning(false);
       setWrongFlash([]);
     },
