@@ -131,14 +131,17 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
-  const [questionElapsed, setQuestionElapsed] = useState(0);
+  // NOTE: live elapsed seconds are intentionally NOT stored in parent state.
+  // A self-contained <QuestionTimer> child owns the per-second tick so the
+  // entire question UI (math renderer, options, passage) does NOT re-render
+  // every second. We compute `time_taken_seconds` from `questionStartTime`
+  // directly at save time.
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const passageLookupRef = useRef<HTMLDivElement>(null);
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
 
   const { user } = useAuth();
   const { profile } = useProfile();
