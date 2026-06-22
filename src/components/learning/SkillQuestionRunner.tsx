@@ -329,7 +329,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   }, [answers, questions, totalQuestions]);
 
   const handleSubmit = () => {
-    clearInterval(timerRef.current);
     setTestComplete(true);
     const results = calculateResults();
     saveResult(
@@ -340,7 +339,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         max_score: results.total,
         correct_answers: results.correct,
         total_questions: results.total,
-        time_taken_seconds: questionElapsed,
+        time_taken_seconds: Math.floor((Date.now() - questionStartTime) / 1000),
       },
       {
         onSuccess: () => toast.success("Natijalar saqlandi!"),
