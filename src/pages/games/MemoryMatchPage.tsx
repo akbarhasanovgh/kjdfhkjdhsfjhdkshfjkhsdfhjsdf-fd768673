@@ -309,12 +309,8 @@ export default function MemoryMatchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, difficulty.pairs]);
 
-  // Timer
-  useEffect(() => {
-    if (!running || isComplete) return;
-    const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [running, isComplete]);
+  // Timer is now isolated in <MatchTimer /> — see render below. No parent
+  // re-renders per second.
 
   // Auto-advance to next round when complete (infinite play)
   useEffect(() => {
