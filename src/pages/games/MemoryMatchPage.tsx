@@ -450,7 +450,7 @@ export default function MemoryMatchPage() {
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/60 backdrop-blur-xl border border-border/60">
             <Timer className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-[12.5px] font-semibold tabular-nums">{timeLabel}</span>
+            <span className="text-[12.5px] font-semibold tabular-nums"><MatchTimer running={running && !isComplete} resetKey={roundKey} /></span>
           </div>
           <div className="px-3 py-1.5 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-[12.5px]">
             <span className="text-muted-foreground">Raund:</span>{" "}
