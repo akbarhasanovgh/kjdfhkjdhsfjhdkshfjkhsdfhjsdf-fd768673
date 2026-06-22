@@ -222,6 +222,25 @@ function buildDeck(pool: WordPair[], pairs: number, used: Set<string>): {
   return { deck: shuffle(deck), chosen };
 }
 
+/* ───────────── Self-contained per-second timer ─────────────
+ * Owns its own state so the parent (and entire game grid) does NOT re-render
+ * every second. `resetKey` forces a reset on new rounds.
+ */
+function MatchTimer({ running, resetKey }: { running: boolean; resetKey: number }) {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    setSecs(0);
+  }, [resetKey]);
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return <>{m}:{s.toString().padStart(2, "0")}</>;
+}
+
 /* ───────────── Component ───────────── */
 
 export default function MemoryMatchPage() {
