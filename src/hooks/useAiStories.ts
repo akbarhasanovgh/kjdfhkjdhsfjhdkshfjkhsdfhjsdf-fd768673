@@ -48,7 +48,9 @@ export function useAiStories(filter?: {
         .from("ai_stories")
         .select("*")
         .eq("is_published", true)
-        .order("published_at", { ascending: false, nullsFirst: false });
+        .order("published_at", { ascending: false, nullsFirst: false })
+        // Cap at 100 newest — protects payload size as the table grows.
+        .range(0, 99);
       if (examType !== "all") q = q.eq("exam_type", examType);
       const { data, error } = await q;
       if (error) throw error;

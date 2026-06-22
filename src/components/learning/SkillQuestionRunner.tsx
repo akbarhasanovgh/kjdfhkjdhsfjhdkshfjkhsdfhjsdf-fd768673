@@ -33,6 +33,7 @@ import { MathRenderer, MathBlock } from "@/components/learning/MathRenderer";
 import { SelectableTextSurface } from "@/components/learning/SelectableTextSurface";
 import { StorySelectionLookup } from "@/components/experiments/StorySelectionLookup";
 import { triggerSeasonalBurst } from "@/lib/seasonalBurst";
+import { QuestionTimer } from "@/components/learning/QuestionTimer";
 
 // Detects if a question references "underlined" text and underlines the matching portion in the passage.
 function PassageWithUnderline({ passage, question, options }: { passage: string; question: string; options: string[] }) {
@@ -131,14 +132,17 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [testComplete, setTestComplete] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
-  const [questionElapsed, setQuestionElapsed] = useState(0);
+  // NOTE: live elapsed seconds are intentionally NOT stored in parent state.
+  // A self-contained <QuestionTimer> child owns the per-second tick so the
+  // entire question UI (math renderer, options, passage) does NOT re-render
+  // every second. We compute `time_taken_seconds` from `questionStartTime`
+  // directly at save time.
   const [showGrid, setShowGrid] = useState(false);
   const [highlightMode, setHighlightMode] = useState(false);
   const passageLookupRef = useRef<HTMLDivElement>(null);
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
 
   const { user } = useAuth();
   const { profile } = useProfile();
@@ -185,23 +189,16 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
     });
   }, [savedAttempts, questions]);
 
-  // Per-question timer
+  // Per-question timer — only resets the start; live ticking happens inside
+  // <QuestionTimer /> below so the parent doesn't re-render every second.
   useEffect(() => {
     setQuestionStartTime(Date.now());
-    setQuestionElapsed(0);
   }, [currentIndex]);
 
   // Persist current index to parent (so URL/refresh keeps the user's place).
   useEffect(() => {
     onIndexChange?.(currentIndex);
   }, [currentIndex, onIndexChange]);
-
-  useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setQuestionElapsed(Math.floor((Date.now() - questionStartTime) / 1000));
-    }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, [questionStartTime]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
@@ -333,7 +330,6 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
   }, [answers, questions, totalQuestions]);
 
   const handleSubmit = () => {
-    clearInterval(timerRef.current);
     setTestComplete(true);
     const results = calculateResults();
     saveResult(
@@ -344,7 +340,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
         max_score: results.total,
         correct_answers: results.correct,
         total_questions: results.total,
-        time_taken_seconds: questionElapsed,
+        time_taken_seconds: Math.floor((Date.now() - questionStartTime) / 1000),
       },
       {
         onSuccess: () => toast.success("Natijalar saqlandi!"),
@@ -804,7 +800,7 @@ export function SkillQuestionRunner({ examType, domain, skill, questions, onExit
                         Question {currentIndex + 1}
                       </p>
                       <span className="text-[10px] text-muted-foreground tabular-nums">
-                        {formatTime(questionElapsed)}
+                        <QuestionTimer startTime={questionStartTime} />
                       </span>
                     </div>
                     <div className="p-5 flex-1 flex flex-col">

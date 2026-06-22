@@ -222,6 +222,25 @@ function buildDeck(pool: WordPair[], pairs: number, used: Set<string>): {
   return { deck: shuffle(deck), chosen };
 }
 
+/* ───────────── Self-contained per-second timer ─────────────
+ * Owns its own state so the parent (and entire game grid) does NOT re-render
+ * every second. `resetKey` forces a reset on new rounds.
+ */
+function MatchTimer({ running, resetKey }: { running: boolean; resetKey: number }) {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    setSecs(0);
+  }, [resetKey]);
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return <>{m}:{s.toString().padStart(2, "0")}</>;
+}
+
 /* ───────────── Component ───────────── */
 
 export default function MemoryMatchPage() {
@@ -239,7 +258,9 @@ export default function MemoryMatchPage() {
   const [flipped, setFlipped] = useState<string[]>([]);
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [moves, setMoves] = useState(0);
-  const [seconds, setSeconds] = useState(0);
+  // `seconds` is intentionally not parent state — see <MatchTimer /> below.
+  // We use roundKey to reset the timer when a new round starts.
+  const [roundKey, setRoundKey] = useState(0);
   const [running, setRunning] = useState(false);
   const [wrongFlash, setWrongFlash] = useState<string[]>([]);
 
@@ -284,7 +305,7 @@ export default function MemoryMatchPage() {
       setFlipped([]);
       setMatched(new Set());
       setMoves(0);
-      setSeconds(0);
+      setRoundKey((k) => k + 1);
       setRunning(false);
       setWrongFlash([]);
     },
@@ -307,12 +328,8 @@ export default function MemoryMatchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, difficulty.pairs]);
 
-  // Timer
-  useEffect(() => {
-    if (!running || isComplete) return;
-    const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [running, isComplete]);
+  // Timer is now isolated in <MatchTimer /> — see render below. No parent
+  // re-renders per second.
 
   // Auto-advance to next round when complete (infinite play)
   useEffect(() => {
@@ -380,9 +397,7 @@ export default function MemoryMatchPage() {
     }
   };
 
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  const timeLabel = `${minutes}:${secs.toString().padStart(2, "0")}`;
+  // Time label is rendered by <MatchTimer /> below; no parent re-render per second.
 
   return (
     <SidebarLayout>
@@ -454,7 +469,7 @@ export default function MemoryMatchPage() {
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/60 backdrop-blur-xl border border-border/60">
             <Timer className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-[12.5px] font-semibold tabular-nums">{timeLabel}</span>
+            <span className="text-[12.5px] font-semibold tabular-nums"><MatchTimer running={running && !isComplete} resetKey={roundKey} /></span>
           </div>
           <div className="px-3 py-1.5 rounded-full bg-card/60 backdrop-blur-xl border border-border/60 text-[12.5px]">
             <span className="text-muted-foreground">Raund:</span>{" "}

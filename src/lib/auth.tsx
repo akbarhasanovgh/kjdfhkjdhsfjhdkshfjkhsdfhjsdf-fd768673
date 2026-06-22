@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     // Try a global sign-out first; if the server says the session is already
     // gone (403 / session_not_found), that's fine — we still want to clear
     // local state. Fall back to a local-only sign-out so the UI updates.
@@ -95,11 +95,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // even if onAuthStateChange didn't fire (e.g. session was already invalid).
     setSession(null);
     setUser(null);
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, session, loading, signOut }}>
-      {children}
-    </AuthContext.Provider>
+  // Memoize the context value so consumers only re-render when auth state
+  // actually changes (not on every parent render). Critical for scalability:
+  // useAuth() is consumed by dozens of components across the app.
+  const value = useMemo(
+    () => ({ user, session, loading, signOut }),
+    [user, session, loading, signOut]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
