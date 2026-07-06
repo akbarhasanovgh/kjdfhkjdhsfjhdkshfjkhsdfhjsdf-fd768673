@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Menu, Search, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "./PageTransition";
+import { PolicyUpdateBanner } from "./PolicyUpdateBanner";
 import { AnnouncementsBell } from "./AnnouncementsBell";
 import { ProfileMenu } from "./ProfileMenu";
 import { LimitsPopover } from "./LimitsPopover";
