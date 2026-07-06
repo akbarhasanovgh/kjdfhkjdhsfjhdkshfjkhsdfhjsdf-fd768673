@@ -454,23 +454,23 @@ export default function TermsOfServicePage() {
             </ul>
           </Section>
 
-          <Section num="13" title="Boshqa shartlar">
-            <p><strong>13.1.</strong> Ofertaning biron-bir qoidasi haqiqiy emas deb topilsa, qolgan qoidalar to'liq kuchda qoladi.</p>
-            <p><strong>13.2.</strong> Platforma operatori Platformaga va uning kontentiga bo'lgan barcha intellektual mulk huquqlarini o'zida saqlab qoladi.</p>
-            <p><strong>13.3.</strong> Tomonlardan hech biri ikkinchi tomonning yozma roziligisiz huquq va majburiyatlarini uchinchi shaxsga o'tkaza olmaydi.</p>
-            <p><strong>13.4.</strong> Ushbu Oferta o'zbek tilida tuzilgan. Boshqa tildagi tarjimalar yo'naltiruvchi xarakterga ega; ziddiyat bo'lsa, <strong>o'zbek tilidagi versiya ustuvor</strong> hisoblanadi.</p>
-            <p><strong>13.5.</strong> Ofertada ko'zda tutilmagan boshqa holatlarda O'zbekiston Respublikasi qonunchiligi qo'llaniladi.</p>
+          <Section num="14" title="Boshqa shartlar">
+            <p><strong>14.1.</strong> Ofertaning biron-bir qoidasi haqiqiy emas deb topilsa, qolgan qoidalar to'liq kuchda qoladi.</p>
+            <p><strong>14.2.</strong> Platforma operatori Platformaga va uning kontentiga bo'lgan barcha intellektual mulk huquqlarini o'zida saqlab qoladi.</p>
+            <p><strong>14.3.</strong> Tomonlardan hech biri ikkinchi tomonning yozma roziligisiz huquq va majburiyatlarini uchinchi shaxsga o'tkaza olmaydi.</p>
+            <p><strong>14.4.</strong> Ushbu Oferta o'zbek tilida tuzilgan. Boshqa tildagi tarjimalar yo'naltiruvchi xarakterga ega; ziddiyat bo'lsa, <strong>o'zbek tilidagi versiya ustuvor</strong> hisoblanadi.</p>
+            <p><strong>14.5.</strong> Ofertada ko'zda tutilmagan boshqa holatlarda O'zbekiston Respublikasi qonunchiligi qo'llaniladi.</p>
           </Section>
 
-          <Section num="14" title="Shaxsiy ma'lumotlarni qayta ishlash">
-            <p><strong>14.1.</strong> Ushbu Ofertani qabul qilish orqali Foydalanuvchi Platformaga o'z shaxsiy ma'lumotlarini (ism, elektron pochta, qurilma ma'lumotlari, ta'lim darajasi, maqsadli mamlakatlar, test ballari, progress va faoliyat ma'lumotlari) qayta ishlash, saqlash, yangilash va uzatish huquqini beradi.</p>
-            <p><strong>14.2.</strong> Platforma ma'lumotlardan Foydalanuvchini identifikatsiya qilish, xizmatlarni taqdim etish, shaxsiylashtirish, statistika va xizmat sifatini yaxshilash uchun foydalanadi.</p>
-            <p><strong>14.3.</strong> Ma'lumotlar Platforma kontragentlariga — bulutli xizmat provayderlari (Supabase), AI gateway provayderlari (Google Gemini, OpenAI GPT) — xizmat ko'rsatish maqsadida uzatilishi mumkin.</p>
-            <p><strong>14.4.</strong> Foydalanuvchi push-bildirishnoma va elektron pochta orqali Platforma yangiliklari haqidagi xabarlarni olishga rozilik beradi (istalgan vaqtda bekor qilish mumkin).</p>
-            <p><strong>14.5.</strong> To'liq tafsilotlar uchun <Link to="/privacy-policy" className="text-primary hover:underline">Maxfiylik siyosati</Link> bilan tanishib chiqing.</p>
+          <Section num="15" title="Shaxsiy ma'lumotlarni qayta ishlash">
+            <p><strong>15.1.</strong> Ushbu Ofertani qabul qilish orqali Foydalanuvchi Platformaga o'z shaxsiy ma'lumotlarini (ism, elektron pochta, qurilma ma'lumotlari, ta'lim darajasi, maqsadli mamlakatlar, test ballari, progress va faoliyat ma'lumotlari) qayta ishlash, saqlash, yangilash va uzatish huquqini beradi.</p>
+            <p><strong>15.2.</strong> Platforma ma'lumotlardan Foydalanuvchini identifikatsiya qilish, xizmatlarni taqdim etish, shaxsiylashtirish, statistika va xizmat sifatini yaxshilash uchun foydalanadi.</p>
+            <p><strong>15.3.</strong> Ma'lumotlar Platforma kontragentlariga — bulutli xizmat provayderlari va AI gateway provayderlari (Google Gemini, OpenAI GPT) — xizmat ko'rsatish maqsadida, jumladan O'zbekiston Respublikasi hududidan tashqariga uzatilishi mumkin (batafsil: Maxfiylik siyosati, 6-bo'lim).</p>
+            <p><strong>15.4.</strong> Foydalanuvchi push-bildirishnoma va elektron pochta orqali Platforma yangiliklari haqidagi xabarlarni olishga rozilik beradi (istalgan vaqtda bekor qilish mumkin).</p>
+            <p><strong>15.5.</strong> To'liq tafsilotlar uchun <Link to="/privacy-policy" className="text-primary hover:underline">Maxfiylik siyosati</Link> bilan tanishib chiqing.</p>
           </Section>
 
-          <Section num="15" title="Aloqa">
+          <Section num="16" title="Aloqa">
             <p>Oferta yoki Platforma bo'yicha barcha savollar, taklif, shikoyat va huquqiy so'rovlar uchun yagona rasmiy aloqa kanali — <strong>Telegram</strong>:</p>
             <TelegramBox />
             <p className="text-xs text-muted-foreground mt-3">Platforma elektron pochta orqali so'rovlarni qabul qilmaydi. Telegram kanali rasmiy va yagona aloqa vositasi hisoblanadi.</p>
