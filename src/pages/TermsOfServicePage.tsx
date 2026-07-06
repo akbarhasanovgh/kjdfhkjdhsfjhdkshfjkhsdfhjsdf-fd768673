@@ -82,7 +82,7 @@ export default function TermsOfServicePage() {
                 Ommaviy oferta
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                EduPath platformasi xizmatlaridan foydalanish qoidalari · Oxirgi yangilanish: 2026-yil 6-may · Versiya 4.0
+                EduPath platformasi xizmatlaridan foydalanish qoidalari · Oxirgi yangilanish: 2026-yil 15-noyabr · Versiya 5.0
               </p>
             </div>
           </div>
