@@ -158,6 +158,7 @@ function SidebarLayoutComponent({ children, hideBottomNav = false }: SidebarLayo
         </SidebarInset>
 
         {!hideBottomNav && <MobileBottomNav />}
+        <PolicyUpdateBanner />
       </div>
     </SidebarProvider>
   );
