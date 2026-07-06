@@ -211,19 +211,58 @@ export default function PrivacyPolicyPage() {
             </div>
           </Section>
 
-          <Section num="6" title="Xalqaro ma'lumot uzatish">
-            <div className="rounded-2xl bg-amber-500/5 border border-amber-500/20 p-4">
-              <p className="font-semibold text-foreground text-sm">Muhim ma'lumot:</p>
-              <p className="mt-2 text-sm">
-                Texnik infratuzilma (cloud hosting, AI gateway) sababli ma'lumotlaringiz <strong>O'zbekiston
-                hududidan tashqarida</strong> joylashgan serverlarda qayta ishlanishi mumkin (asosan EU va AQSh).
+          <Section num="6" title="Ma'lumotlarni mahalliylashtirish va xalqaro uzatish (O'RQ-547 27¹-modda)">
+            <p>
+              O'zbekiston Respublikasining "Shaxsga doir ma'lumotlar to'g'risida"gi qonuni 27<sup>1</sup>-moddasiga
+              muvofiq, O'zbekiston Respublikasi fuqarolarining shaxsga doir ma'lumotlari <strong>O'zbekiston
+              Respublikasi hududida joylashgan texnik vositalar yordamida qayta ishlanishi</strong> shart
+              (birlamchi yig'ish, tizimlashtirish va saqlash).
+            </p>
+
+            <h3 className="font-semibold text-foreground mt-4">6.1. Bizning yondashuvimiz</h3>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                Platforma <strong>Davlat Personallashtirish Markazi</strong> huzuridagi <strong>Shaxsga doir
+                ma'lumotlar bazalari Davlat Reestriga</strong> ro'yxatga olinish jarayonidadir. Ro'yxat raqami olingandan
+                so'ng ushbu bo'limda e'lon qilinadi.
+              </li>
+              <li>
+                Ma'lumotlaringizning <strong>birlamchi nusxasi</strong> (asosiy identifikatsion yozuvlar: ism, email,
+                parol xeshi, profil) O'zbekiston hududidagi serverlarga replikatsiya qilinishi rejalashtirilgan.
+              </li>
+              <li>
+                Texnik infratuzilma (bulutli hosting, AI gateway, CDN) sababli <strong>ba'zi qayta ishlash
+                operatsiyalari</strong> O'zbekiston tashqarisidagi serverlarda (asosan Yevropa Ittifoqi va AQSh)
+                amalga oshiriladi.
+              </li>
+            </ul>
+
+            <h3 className="font-semibold text-foreground mt-4">6.2. Xalqaro uzatishga aniq roziligingiz</h3>
+            <div className="rounded-2xl bg-amber-500/5 border border-amber-500/30 p-4 space-y-2">
+              <p className="text-sm">
+                Ro'yxatdan o'tish paytida "Shartlar va Maxfiylik siyosatiga roziman" belgisini qo'yish orqali
+                siz O'RQ-547 16- va 27<sup>1</sup>-moddalariga muvofiq quyidagilarga <strong>aniq va yozma
+                shakldagi rozilik</strong> bildirasiz:
               </p>
-              <ul className="list-disc pl-6 space-y-1 mt-2 text-sm">
-                <li><strong>O'zbekiston foydalanuvchilari:</strong> ro'yxatdan o'tish orqali O'RQ-547 16-moddaga muvofiq xalqaro uzatishga rozilik bildirasiz.</li>
-                <li><strong>EU/EEA foydalanuvchilari:</strong> uzatish GDPR Art. 46 bo'yicha Standart Shartnoma Qoidalari (SCCs) asosida amalga oshiriladi.</li>
-                <li>Provayderlar GDPR/SOC 2 sertifikatlariga ega bo'lishi shart qilinadi.</li>
+              <ul className="list-disc pl-6 space-y-1 text-sm">
+                <li>Shaxsga doir ma'lumotlaringizning O'zbekiston Respublikasi hududidan tashqariga (jumladan
+                    Yevropa Ittifoqi va AQSh yurisdiksiyalariga) uzatilishi va ushbu hududlarda qayta ishlanishiga;</li>
+                <li>Ma'lumotlaringizning bulutli xizmat provayderlari va AI gateway provayderlariga
+                    (Google, OpenAI) DPA (Data Processing Agreement) asosida uzatilishiga;</li>
+                <li>Xorijiy davlatlardagi ma'lumotlarni himoya qilish darajasi O'zbekiston darajasidan farq
+                    qilishi mumkinligini tushunganingizga.</li>
               </ul>
+              <p className="text-xs text-muted-foreground">
+                Roziligingizni istalgan vaqtda Telegram orqali ({TELEGRAM_HANDLE}) qaytarib olishingiz mumkin;
+                bunda hisobingiz o'chiriladi va ma'lumotlaringiz 30 kun ichida yo'q qilinadi.
+              </p>
             </div>
+
+            <h3 className="font-semibold text-foreground mt-4">6.3. EU/EEA foydalanuvchilari</h3>
+            <p>
+              GDPR Art. 46 bo'yicha uzatish <strong>Standart Shartnoma Qoidalari (SCCs)</strong> asosida amalga
+              oshiriladi. Barcha provayderlar GDPR va/yoki SOC 2 sertifikatlariga ega bo'lishi shart qilinadi.
+            </p>
           </Section>
 
           <Section num="7" title="Ma'lumotlarni almashish">
