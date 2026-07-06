@@ -100,8 +100,12 @@ export default function PrivacyPolicyPage() {
             <p className="font-medium text-foreground text-sm sm:text-[15px] leading-relaxed">
               Ushbu Maxfiylik siyosati EduPath platformasi ("Platforma", "biz", "operator") sizning shaxsiy
               ma'lumotlaringizni qanday to'plashi, ishlatishi, saqlashi, uzatishi va himoya qilishini tushuntiradi.
-              Hujjat O'zbekiston Respublikasining 02.07.2019-yildagi O'RQ-547-son "Shaxsga doir ma'lumotlar
-              to'g'risida"gi qonuni, Yevropa Ittifoqining GDPR (Reg. 2016/679), Kaliforniya CCPA/CPRA va AQShning
+              Hujjat O'zbekiston Respublikasining 02.07.2019-yildagi <strong>O'RQ-547-son "Shaxsga doir ma'lumotlar
+              to'g'risida"gi qonuni</strong> (2021-yilgi O'RQ-666 tuzatishlari, jumladan 27<sup>1</sup>-modda
+              — <em>ma'lumotlarni mahalliylashtirish</em> talabi bilan), <strong>O'RQ-792-son "Elektron tijorat
+              to'g'risida"gi qonun</strong>, <strong>"Iste'molchilarning huquqlarini himoya qilish
+              to'g'risida"gi qonun</strong>, <strong>"Axborotlashtirish to'g'risida"gi qonun</strong>,
+              shuningdek Yevropa Ittifoqining GDPR (Reg. 2016/679), Kaliforniya CCPA/CPRA va AQShning
               COPPA qoidalariga muvofiq tayyorlangan.
             </p>
             <p className="text-xs text-muted-foreground">
