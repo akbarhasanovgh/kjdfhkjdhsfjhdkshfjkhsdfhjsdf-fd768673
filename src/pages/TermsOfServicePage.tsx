@@ -82,7 +82,7 @@ export default function TermsOfServicePage() {
                 Ommaviy oferta
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                EduPath platformasi xizmatlaridan foydalanish qoidalari · Oxirgi yangilanish: 2026-yil 6-may · Versiya 4.0
+                EduPath platformasi xizmatlaridan foydalanish qoidalari · Oxirgi yangilanish: 2026-yil 15-noyabr · Versiya 5.0
               </p>
             </div>
           </div>
@@ -377,35 +377,100 @@ export default function TermsOfServicePage() {
 
           <Section num="12" title="Kelishmovchiliklarni hal qilish va qo'llaniladigan qonunchilik">
             <p><strong>12.1.</strong> Barcha kelishmovchiliklar dastlab muzokaralar yo'li bilan hal etiladi (30 kun).</p>
-            <p><strong>12.2.</strong> Muzokaralar natija bermagan taqdirda, nizolar O'zbekiston Respublikasi qonunchiligiga muvofiq Platforma operatori joylashgan joyda sud tartibida hal qilinadi.</p>
+            <p><strong>12.2.</strong> Muzokaralar natija bermagan taqdirda, nizolar O'zbekiston Respublikasi qonunchiligiga muvofiq Platforma operatori joylashgan joyda sud tartibida hal qilinadi. <strong>Iste'molchi-jismoniy shaxs</strong> "Iste'molchilarning huquqlarini himoya qilish to'g'risida"gi qonunning 24-moddasiga muvofiq da'voni o'zi yashash joyi bo'yicha sudga taqdim etish huquqiga ega.</p>
             <p><strong>12.3.</strong> Ushbu Oferta quyidagi qonun hujjatlari asosida tartibga solinadi:</p>
             <ul className="list-disc pl-6 space-y-1">
-              <li>O'zbekiston Respublikasi Fuqarolik Kodeksi;</li>
-              <li>02.07.2019-yildagi O'RQ-547-son "Shaxsga doir ma'lumotlar to'g'risida"gi qonun;</li>
-              <li>"Iste'molchilarning huquqlarini himoya qilish to'g'risida"gi qonun;</li>
+              <li>O'zbekiston Respublikasi Fuqarolik Kodeksi (369-, 370-moddalar — ommaviy oferta va aksept);</li>
+              <li>02.07.2019-yildagi O'RQ-547-son "Shaxsga doir ma'lumotlar to'g'risida"gi qonun (O'RQ-666 tuzatishlari bilan);</li>
+              <li>29.09.2022-yildagi O'RQ-792-son "Elektron tijorat to'g'risida"gi qonun;</li>
+              <li>"Iste'molchilarning huquqlarini himoya qilish to'g'risida"gi qonun (2023-yilgi tahriri);</li>
               <li>"Axborotlashtirish to'g'risida"gi qonun;</li>
+              <li>"Elektron hujjat aylanishi to'g'risida"gi qonun;</li>
+              <li>"Elektron raqamli imzo to'g'risida"gi qonun;</li>
               <li>"Mualliflik huquqi va turdosh huquqlar to'g'risida"gi qonun.</li>
             </ul>
             <p className="text-xs text-muted-foreground mt-2">EU iste'molchilari uchun: o'z davlatingizdagi iste'molchi himoya qonunlari sizga qo'shimcha huquqlar berishi mumkin va ushbu Shartlar ulardan ustun emas.</p>
           </Section>
 
-          <Section num="13" title="Boshqa shartlar">
-            <p><strong>13.1.</strong> Ofertaning biron-bir qoidasi haqiqiy emas deb topilsa, qolgan qoidalar to'liq kuchda qoladi.</p>
-            <p><strong>13.2.</strong> Platforma operatori Platformaga va uning kontentiga bo'lgan barcha intellektual mulk huquqlarini o'zida saqlab qoladi.</p>
-            <p><strong>13.3.</strong> Tomonlardan hech biri ikkinchi tomonning yozma roziligisiz huquq va majburiyatlarini uchinchi shaxsga o'tkaza olmaydi.</p>
-            <p><strong>13.4.</strong> Ushbu Oferta o'zbek tilida tuzilgan. Boshqa tildagi tarjimalar yo'naltiruvchi xarakterga ega; ziddiyat bo'lsa, <strong>o'zbek tilidagi versiya ustuvor</strong> hisoblanadi.</p>
-            <p><strong>13.5.</strong> Ofertada ko'zda tutilmagan boshqa holatlarda O'zbekiston Respublikasi qonunchiligi qo'llaniladi.</p>
+          <Section num="13" title="Iste'molchi huquqlari va elektron tijorat qoidalari">
+            <p>
+              O'zbekiston Respublikasining <strong>"Elektron tijorat to'g'risida"gi qonuni (O'RQ-792)</strong>
+              va <strong>"Iste'molchilarning huquqlarini himoya qilish to'g'risida"gi qonuni</strong> talablariga
+              muvofiq Platforma quyidagi majburiy ma'lumotlarni oshkor qiladi:
+            </p>
+
+            <h3 className="font-semibold text-foreground mt-4">13.1. Sotuvchi (xizmat ko'rsatuvchi) haqida ma'lumot</h3>
+            <ul className="list-disc pl-6 space-y-1 text-sm">
+              <li><strong>Nomi:</strong> EduPath jamoasi (edupath.uz domeni egasi).</li>
+              <li><strong>Faoliyat turi:</strong> ta'lim yo'nalishidagi elektron xizmatlar (online-tayyorgarlik va AI tutorlik).</li>
+              <li><strong>Yagona rasmiy aloqa kanali:</strong> Telegram {TELEGRAM_HANDLE}.</li>
+              <li><strong>Ro'yxatga olish holati:</strong> Elektron tijorat sub'ekti sifatida ro'yxatga olish jarayonidadir. Ro'yxat raqami olingandan so'ng ushbu sahifada e'lon qilinadi.</li>
+            </ul>
+
+            <h3 className="font-semibold text-foreground mt-4">13.2. Xizmatning asosiy iste'mol xususiyatlari</h3>
+            <ul className="list-disc pl-6 space-y-1 text-sm">
+              <li>Xizmat turi: raqamli tarkib va onlayn-obuna (SAT/IELTS/AP/DTM tayyorgarlik va AI xizmatlar).</li>
+              <li>Xizmat ko'rsatish muddati: obuna faollashtirilgan paytdan boshlab 30 kalendar kuni (oylik obuna).</li>
+              <li>Xizmat ko'rsatish shakli: to'liq masofaviy, elektron shaklda, Internet orqali.</li>
+              <li>Xizmatning to'liq narxi va soliqlar: 3-bo'limda ko'rsatilgan (narxlar YaIS/QQS bilan yakuniy).</li>
+              <li>To'lov usullari: promokod, kelajakda — Payme, Click, Uzcard, Humo, Visa, Mastercard.</li>
+            </ul>
+
+            <h3 className="font-semibold text-foreground mt-4">13.3. Distant sotuv va raqamli tarkibga oid maxsus qoida</h3>
+            <div className="rounded-2xl bg-amber-500/5 border border-amber-500/30 p-4 space-y-2 text-sm">
+              <p>
+                "Iste'molchilarning huquqlarini himoya qilish to'g'risida"gi qonunning 21-moddasiga muvofiq,
+                iste'molchi masofadan sotib olingan tovar/xizmatdan <strong>7 kalendar kuni ichida</strong>
+                asossiz voz kechish huquqiga ega. Biroq raqamli tarkib (digital content) va onlayn-xizmatlar
+                bo'yicha ushbu huquq quyidagicha qo'llaniladi:
+              </p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>
+                  Agar obunani faollashtirgandan so'ng <strong>Premium/Elite funksiyalaridan jiddiy foydalanmagan</strong>
+                  bo'lsangiz (AI so'rovlari 5 dan kam, doska yaratilmagan, IELTS/SAT test-runner ochilmagan) —
+                  <strong> 14 kun ichida</strong> to'liq pul qaytariladi (5.6-bandga qarang; bu qonunda talab qilingandan
+                  qulayroq shart).
+                </li>
+                <li>
+                  Xizmatdan jiddiy foydalanish boshlangandan so'ng, iste'molchi raqamli tarkim yetkazib berilishini
+                  boshlashga rozilik bergan hisoblanadi va shartnomadan bir tomonlama voz kechish huquqi to'xtatiladi.
+                </li>
+              </ul>
+            </div>
+
+            <h3 className="font-semibold text-foreground mt-4">13.4. Elektron shartnoma va aksept dalili</h3>
+            <ul className="list-disc pl-6 space-y-1 text-sm">
+              <li>"Elektron tijorat to'g'risida"gi qonunning 11-moddasi va "Elektron hujjat aylanishi to'g'risida"gi qonunga muvofiq, Foydalanuvchining ro'yxatdan o'tish paytida bosgan <strong>rozilik belgilari (checkboxlar)</strong>, IP manzil, sana-vaqt va User Agent aksept fakti sifatida qayd etiladi va yozma dalil kuchiga ega.</li>
+              <li>Har bir to'lov (yoki promokod faollashtirish) bo'yicha elektron chek/kvitansiya Telegram orqali so'rov bo'yicha taqdim etiladi.</li>
+              <li>Elektron aksept "Elektron raqamli imzo to'g'risida"gi qonun bo'yicha oddiy elektron imzo hisoblanadi.</li>
+            </ul>
+
+            <h3 className="font-semibold text-foreground mt-4">13.5. Iste'molchining huquqlari</h3>
+            <ul className="list-disc pl-6 space-y-1 text-sm">
+              <li>Xizmat sifati haqida to'liq va ishonchli ma'lumot olish;</li>
+              <li>Sifatsiz xizmat uchun pul qaytarish yoki qayta ko'rsatishni talab qilish;</li>
+              <li>Ma'muriy tartibda — O'zbekiston Respublikasi Antimonopoliya qo'mitasiga yoki iste'molchilar huquqlarini himoya qilish tashkilotlariga shikoyat qilish;</li>
+              <li>Sud tartibida talab qo'yish (12.2-band).</li>
+            </ul>
           </Section>
 
-          <Section num="14" title="Shaxsiy ma'lumotlarni qayta ishlash">
-            <p><strong>14.1.</strong> Ushbu Ofertani qabul qilish orqali Foydalanuvchi Platformaga o'z shaxsiy ma'lumotlarini (ism, elektron pochta, qurilma ma'lumotlari, ta'lim darajasi, maqsadli mamlakatlar, test ballari, progress va faoliyat ma'lumotlari) qayta ishlash, saqlash, yangilash va uzatish huquqini beradi.</p>
-            <p><strong>14.2.</strong> Platforma ma'lumotlardan Foydalanuvchini identifikatsiya qilish, xizmatlarni taqdim etish, shaxsiylashtirish, statistika va xizmat sifatini yaxshilash uchun foydalanadi.</p>
-            <p><strong>14.3.</strong> Ma'lumotlar Platforma kontragentlariga — bulutli xizmat provayderlari (Supabase), AI gateway provayderlari (Google Gemini, OpenAI GPT) — xizmat ko'rsatish maqsadida uzatilishi mumkin.</p>
-            <p><strong>14.4.</strong> Foydalanuvchi push-bildirishnoma va elektron pochta orqali Platforma yangiliklari haqidagi xabarlarni olishga rozilik beradi (istalgan vaqtda bekor qilish mumkin).</p>
-            <p><strong>14.5.</strong> To'liq tafsilotlar uchun <Link to="/privacy-policy" className="text-primary hover:underline">Maxfiylik siyosati</Link> bilan tanishib chiqing.</p>
+          <Section num="14" title="Boshqa shartlar">
+            <p><strong>14.1.</strong> Ofertaning biron-bir qoidasi haqiqiy emas deb topilsa, qolgan qoidalar to'liq kuchda qoladi.</p>
+            <p><strong>14.2.</strong> Platforma operatori Platformaga va uning kontentiga bo'lgan barcha intellektual mulk huquqlarini o'zida saqlab qoladi.</p>
+            <p><strong>14.3.</strong> Tomonlardan hech biri ikkinchi tomonning yozma roziligisiz huquq va majburiyatlarini uchinchi shaxsga o'tkaza olmaydi.</p>
+            <p><strong>14.4.</strong> Ushbu Oferta o'zbek tilida tuzilgan. Boshqa tildagi tarjimalar yo'naltiruvchi xarakterga ega; ziddiyat bo'lsa, <strong>o'zbek tilidagi versiya ustuvor</strong> hisoblanadi.</p>
+            <p><strong>14.5.</strong> Ofertada ko'zda tutilmagan boshqa holatlarda O'zbekiston Respublikasi qonunchiligi qo'llaniladi.</p>
           </Section>
 
-          <Section num="15" title="Aloqa">
+          <Section num="15" title="Shaxsiy ma'lumotlarni qayta ishlash">
+            <p><strong>15.1.</strong> Ushbu Ofertani qabul qilish orqali Foydalanuvchi Platformaga o'z shaxsiy ma'lumotlarini (ism, elektron pochta, qurilma ma'lumotlari, ta'lim darajasi, maqsadli mamlakatlar, test ballari, progress va faoliyat ma'lumotlari) qayta ishlash, saqlash, yangilash va uzatish huquqini beradi.</p>
+            <p><strong>15.2.</strong> Platforma ma'lumotlardan Foydalanuvchini identifikatsiya qilish, xizmatlarni taqdim etish, shaxsiylashtirish, statistika va xizmat sifatini yaxshilash uchun foydalanadi.</p>
+            <p><strong>15.3.</strong> Ma'lumotlar Platforma kontragentlariga — bulutli xizmat provayderlari va AI gateway provayderlari (Google Gemini, OpenAI GPT) — xizmat ko'rsatish maqsadida, jumladan O'zbekiston Respublikasi hududidan tashqariga uzatilishi mumkin (batafsil: Maxfiylik siyosati, 6-bo'lim).</p>
+            <p><strong>15.4.</strong> Foydalanuvchi push-bildirishnoma va elektron pochta orqali Platforma yangiliklari haqidagi xabarlarni olishga rozilik beradi (istalgan vaqtda bekor qilish mumkin).</p>
+            <p><strong>15.5.</strong> To'liq tafsilotlar uchun <Link to="/privacy-policy" className="text-primary hover:underline">Maxfiylik siyosati</Link> bilan tanishib chiqing.</p>
+          </Section>
+
+          <Section num="16" title="Aloqa">
             <p>Oferta yoki Platforma bo'yicha barcha savollar, taklif, shikoyat va huquqiy so'rovlar uchun yagona rasmiy aloqa kanali — <strong>Telegram</strong>:</p>
             <TelegramBox />
             <p className="text-xs text-muted-foreground mt-3">Platforma elektron pochta orqali so'rovlarni qabul qilmaydi. Telegram kanali rasmiy va yagona aloqa vositasi hisoblanadi.</p>
