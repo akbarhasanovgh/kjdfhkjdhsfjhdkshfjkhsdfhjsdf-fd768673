@@ -88,7 +88,7 @@ export function BoardLockedView() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center items-stretch sm:items-center mt-6 sm:mt-7 px-2">
-                <Link to="/pricing" className="w-full sm:w-auto">
+                <Link to="/home" className="w-full sm:w-auto">
                   <Button size="lg" className="w-full sm:w-auto h-11 px-6 rounded-full text-[14px] font-semibold gap-1.5">
                     <Sparkles className="w-4 h-4" />
                     Obuna olish
