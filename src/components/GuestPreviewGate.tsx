@@ -30,7 +30,7 @@ const ROUTE_FALLBACK: Record<string, { title: string; description: string }> = {
   "/explore": { title: "Kashf etish", description: "Universitetlar va tanlovlar katalogi." },
   
   "/profile": { title: "Profil", description: "Akademik ma'lumotlar va yutuqlar." },
-  "/pricing": { title: "Obuna rejalari", description: "Scholar va Ivy imkoniyatlari." },
+  
   "/games/sat-battle": { title: "SAT Battle", description: "Real SAT savollari bilan raqobat." },
   "/games/memory-match": { title: "Xotira", description: "So'zlarni juftlashtirish o'yini." },
   "/games/crossword": { title: "Krossvord", description: "AI yaratgan krossvordlar." },
