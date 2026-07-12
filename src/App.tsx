@@ -238,8 +238,7 @@ const AppRoutes = memo(function AppRoutes() {
       <Route path="/blog/:id" element={<SuspenseWrapper><BlogPostPage /></SuspenseWrapper>} />
       
       
-      {/* Pricing */}
-      <Route path="/pricing" element={<SuspenseWrapper><PricingPage /></SuspenseWrapper>} />
+
       
       {/* Interactive */}
       <Route path="/interactive" element={<ProtectedRoute><SuspenseWrapper><InteractivePage /></SuspenseWrapper></ProtectedRoute>} />
