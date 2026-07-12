@@ -221,7 +221,7 @@ export default function MockTestsPage() {
           <Button
             onClick={() => {
               setShowPremiumDialog(false);
-              navigate("/pricing");
+              navigate("/home");
             }}
             className="rounded-full h-11 bg-foreground text-background hover:bg-foreground/90 font-medium"
           >
