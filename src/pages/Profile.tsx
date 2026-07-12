@@ -437,23 +437,8 @@ export default function Profile() {
             </section>
           )}
 
-          {/* ═══ Subscription — single quiet line item ═══ */}
-          <section className="mb-14 sm:mb-16">
-            <Link
-              to="/pricing"
-              className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 hover:border-primary transition-colors"
-            >
-              <div className="min-w-0">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Obuna
-                </div>
-                <div className="text-base font-semibold tracking-tight text-foreground mt-1">
-                  {tierLabel}
-                </div>
-              </div>
-              <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-            </Link>
-          </section>
+
+
 
           {/* ═══ Referral ═══ */}
           <section>
