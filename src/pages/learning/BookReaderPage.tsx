@@ -237,7 +237,7 @@ export default function BookReaderPage() {
     if (!isPremium) {
       toast.error("Doska faqat Scholar yoki Ivy obunasi uchun", {
         description: "Obunani yangilang va kitobni doskada oching.",
-        action: { label: "Obuna", onClick: () => navigate("/pricing") },
+        action: { label: "Obuna", onClick: () => navigate("/home") },
       });
       return;
     }
@@ -262,7 +262,7 @@ export default function BookReaderPage() {
       if (!allowed) {
         toast.error("Doskalar limiti tugadi", {
           description: "Obunangizni yangilang yoki eski doskalarni o'chiring.",
-          action: { label: "Obuna", onClick: () => navigate("/pricing") },
+          action: { label: "Obuna", onClick: () => navigate("/home") },
         });
         return;
       }
