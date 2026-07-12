@@ -38,13 +38,14 @@ export interface SubscriptionLimits {
 
 const TIER_LIMITS: Record<SubscriptionTier, Record<string, number>> = {
   free: {
-    ai_recommendations: 0,
-    translation: 0,
+    ai_recommendations: 999999,
+    translation: 999999,
     vocab_word_save: 20,
     vocab_folders_created: 1,
     notes_created: 5,
-    boards_created: 0,
+    boards_created: 999999,
   },
+
   premium: {
     ai_recommendations: 2,
     translation: 50,

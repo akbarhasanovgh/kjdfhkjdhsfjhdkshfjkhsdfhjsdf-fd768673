@@ -732,13 +732,11 @@ function ProductivityPanel() {
           </div>
 
           {tasksAtLimit && (
-            <Link
-              to="/pricing"
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 hover:underline"
-            >
-              <Crown className="w-3 h-3" /> Ko'proq vazifa uchun yangilang
-            </Link>
+            <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <Crown className="w-3 h-3" /> Bugungi vazifalar limiti
+            </div>
           )}
+
 
           {/* List — Notion check-list */}
           <ul className="mt-1">

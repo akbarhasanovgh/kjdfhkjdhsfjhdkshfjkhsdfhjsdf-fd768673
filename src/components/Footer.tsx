@@ -11,8 +11,8 @@ export function Footer() {
   const footerLinks = [
     { label: "Maxfiylik", to: "/privacy-policy" },
     { label: "Shartlar", to: "/terms-of-service" },
-    { label: "Obuna", to: "/pricing" },
   ];
+
 
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-border/60 bg-background">

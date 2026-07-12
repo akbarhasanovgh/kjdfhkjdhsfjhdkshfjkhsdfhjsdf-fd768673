@@ -79,12 +79,8 @@ export function LimitsPopover() {
               {tier === "free" ? "Free" : tier === "premium" ? "Scholar" : "Ivy"}
             </div>
           </div>
-          <Link
-            to="/pricing"
-            className="text-[11px] font-semibold text-accent hover:underline"
-          >
-            Yangilash
-          </Link>
+
+
         </div>
         <div className="p-2">
           {ROWS.map(({ key, label, icon: Icon }) => {

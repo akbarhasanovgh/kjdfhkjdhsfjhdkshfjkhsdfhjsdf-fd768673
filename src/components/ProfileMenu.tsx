@@ -77,8 +77,8 @@ export function ProfileMenu() {
   const items: MenuItem[] = [
     { to: "/settings", icon: Settings, iconKey: "profile.settings", label: "Sozlamalar" },
     { onClick: () => setFeedbackOpen(true), icon: MessageSquare, iconKey: "profile.feedback", label: "Fikr bildirish" },
-    { to: "/pricing", icon: Crown, iconKey: "profile.subscription", label: "Obuna" },
   ];
+
 
 
 

@@ -252,7 +252,7 @@ export function BookDrawingPane({ storageKey, className, defaultMode = "notebook
       </div>
 
       {lockBoard && mode === "whiteboard" ? (
-        <BoardLockedPreview onUpgrade={() => navigate("/pricing")} />
+        <BoardLockedPreview onUpgrade={() => navigate("/home")} />
       ) : mode === "whiteboard" ? (
         <WhiteboardSurface storageKey={storageKey} externalCanvasRef={whiteboardCanvasRef} />
       ) : (

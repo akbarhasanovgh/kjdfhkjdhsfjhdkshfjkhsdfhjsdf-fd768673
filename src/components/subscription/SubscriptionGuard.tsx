@@ -56,11 +56,12 @@ export function SubscriptionGuard({
         </CardHeader>
         <CardContent className="text-center pb-6">
           <Button asChild className="gap-2">
-            <Link to="/pricing">
+            <Link to="/home">
               <ArrowRight className="h-4 w-4" />
-              OBUNA BO'LISH
+              BOSH SAHIFA
             </Link>
           </Button>
+
         </CardContent>
       </Card>
     );
@@ -87,12 +88,13 @@ export function SubscriptionGuard({
         <CardContent className="text-center pb-6">
           {tier !== "elite" && (
             <Button asChild className="gap-2">
-              <Link to="/pricing">
+              <Link to="/home">
                 <ArrowRight className="h-4 w-4" />
-                OBUNA OLISH
+                BOSH SAHIFA
               </Link>
             </Button>
           )}
+
           {tier === "elite" && (
             <p className="text-sm text-muted-foreground">
               Cheklov keyingi oyda qayta tiklanadi
