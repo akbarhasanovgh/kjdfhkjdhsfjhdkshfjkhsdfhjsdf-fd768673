@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 export type SidebarWidgetId = "games" | "scroll" | "books" | "board" | "stories" | "tarmoq";
 
 const STORAGE_KEY = "edupath:sidebar-widgets:v1";
-const DEFAULT_INSTALLED: SidebarWidgetId[] = []; // none by default
+const DEFAULT_INSTALLED: SidebarWidgetId[] = ["stories", "scroll", "board", "books"]; // shown by default
 
 function read(): SidebarWidgetId[] {
   if (typeof window === "undefined") return DEFAULT_INSTALLED;
