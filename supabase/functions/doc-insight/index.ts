@@ -92,28 +92,34 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const kind = String(body?.kind ?? "");
+    const levelRaw = Number(body?.level ?? 1);
+    const level = [1, 2, 3].includes(levelRaw) ? levelRaw : 1;
     const text = String(body?.text ?? "").slice(0, 4000);
     const context = String(body?.context ?? "").slice(0, 4000);
 
-    if (!text.trim() || !["explain", "example", "graph"].includes(kind)) {
+    if (!text.trim() || !["explain", "example", "graph", "diagram"].includes(kind)) {
       return new Response(JSON.stringify({ error: "Invalid request" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const isGraph = kind === "graph";
-    const system = isGraph ? GRAPH_PROMPT : PROMPTS[kind];
-    const userMsg = isGraph
+    const isJson = kind === "graph" || kind === "diagram";
+    const system = kind === "graph"
+      ? GRAPH_PROMPT
+      : kind === "diagram"
+        ? DIAGRAM_PROMPT
+        : `${PROMPTS[kind]}\n${LEVEL_RULES[level]}`;
+    const userMsg = isJson
       ? `Excerpt:\n${text}\n\nSurrounding context:\n${context}`
       : `Parcha:\n${text}\n\nAtrofdagi kontekst (faqat tushunish uchun):\n${context}`;
 
     const resp = await callAIGateway({
-      model: isGraph ? "google/gemini-2.5-flash" : "google/gemini-2.5-flash",
+      model: "google/gemini-2.5-flash",
       messages: [
         { role: "system", content: system },
         { role: "user", content: userMsg },
       ],
-      max_tokens: isGraph ? 700 : 600,
+      max_tokens: isJson ? 700 : 600,
     });
 
     if (!resp.ok) {
@@ -126,7 +132,7 @@ serve(async (req) => {
     const data = await resp.json();
     const raw: string = data?.choices?.[0]?.message?.content ?? "";
 
-    if (!isGraph) {
+    if (!isJson) {
       const clean = raw.replace(/[*#`]/g, "").trim();
       return new Response(JSON.stringify({ content: clean }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -143,10 +149,18 @@ serve(async (req) => {
       graph = null;
     }
 
-    const expressions = (graph as { expressions?: unknown[] })?.expressions;
-    if (!Array.isArray(expressions) || expressions.length === 0) {
+    const parts = kind === "graph"
+      ? (graph as { expressions?: unknown[] })?.expressions
+      : (graph as { nodes?: unknown[] })?.nodes;
+
+    if (!Array.isArray(parts) || parts.length === 0) {
       return new Response(
-        JSON.stringify({ content: "Bu parchadan grafik chiqmadi — bu yerda chiziladigan bog'liqlik yo'q.", graph: null }),
+        JSON.stringify({
+          content: kind === "graph"
+            ? "Bu parchadan grafik chiqmadi — bu yerda chiziladigan bog'liqlik yo'q."
+            : "Bu parchadan sxema chiqmadi — bu yerda bosqichlar yoki bog'lanishlar yo'q.",
+          graph: null,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -154,6 +168,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({ content: null, graph }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+
   } catch (e) {
     console.error("[doc-insight]", e);
     return new Response(JSON.stringify({ error: "Kutilmagan xatolik" }), {
