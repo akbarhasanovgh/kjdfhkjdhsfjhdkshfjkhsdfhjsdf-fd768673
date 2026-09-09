@@ -1,31 +1,23 @@
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileText, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { FileText, Loader2, PenLine, Plus, Trash2, Upload } from "lucide-react";
 import { SidebarLayout } from "@/components/SidebarLayout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useDocs, useCreateDoc, useDeleteDoc, splitIntoBlocks } from "@/hooks/useDocs";
+import { useDocs, useCreateDoc, useDeleteDoc, splitIntoBlocks, type NewBlockInput } from "@/hooks/useDocs";
+import { extractPdf } from "@/lib/pdfText";
 import { useSEO } from "@/hooks/useSEO";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
-let pdfjsLib: typeof import("pdfjs-dist") | null = null;
-async function getPdfjs() {
-  if (!pdfjsLib) {
-    pdfjsLib = await import("pdfjs-dist");
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
-  }
-  return pdfjsLib;
-}
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 export default function DocsPage() {
   useSEO({
     title: "Docs — sehrli hujjat | EduPath",
-    description: "Darslik yoki konspektni yuklang: har bir jumlani bosing, tushuntirish va interaktiv grafik oling.",
+    description: "Darslikni yuklang yoki o'zingiz yozing: har bir jumlani belgilang, tushuntirish va grafik oling.",
   });
 
   const navigate = useNavigate();
@@ -38,6 +30,7 @@ export default function DocsPage() {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [parsing, setParsing] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
 
   const openDoc = useCallback((id: string) => navigate(`/docs/${id}`), [navigate]);
 
@@ -49,30 +42,7 @@ export default function DocsPage() {
       }
       setParsing(true);
       try {
-        const pdfjs = await getPdfjs();
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: buf }).promise;
-        const pages: string[][] = [];
-
-        for (let p = 1; p <= Math.min(pdf.numPages, 80); p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          const raw = content.items
-            .map((it) => ("str" in it ? it.str : ""))
-            .join(" ")
-            .replace(/\s{2,}/g, " ");
-          const blocks = raw
-            .split(/(?<=[.!?:])\s+(?=[A-ZА-ЯO'G'\d])/)
-            .reduce<string[]>((acc, sentence) => {
-              const last = acc[acc.length - 1];
-              if (last && (last + " " + sentence).length < 420) acc[acc.length - 1] = last + " " + sentence;
-              else acc.push(sentence);
-              return acc;
-            }, [])
-            .map((b) => b.trim())
-            .filter((b) => b.length > 1);
-          if (blocks.length) pages.push(blocks);
-        }
+        const { pages, truncated } = await extractPdf(file, (p, total) => setProgress(`${p} / ${total} sahifa`));
 
         if (!pages.length) {
           toast({
@@ -86,8 +56,9 @@ export default function DocsPage() {
         const doc = await createDoc.mutateAsync({
           title: title.trim() || file.name.replace(/\.pdf$/i, ""),
           sourceType: "pdf",
-          pages,
+          pages: pages as NewBlockInput[][],
         });
+        if (truncated) toast({ title: "Dastlabki 80 sahifa yuklandi" });
         setOpen(false);
         openDoc(doc.id);
       } catch (e) {
@@ -95,6 +66,7 @@ export default function DocsPage() {
         toast({ title: "Hujjatni o'qib bo'lmadi", variant: "destructive" });
       } finally {
         setParsing(false);
+        setProgress(null);
       }
     },
     [createDoc, openDoc, title],
@@ -111,7 +83,7 @@ export default function DocsPage() {
       const doc = await createDoc.mutateAsync({
         title: title.trim() || blocks[0].slice(0, 60),
         sourceType: "text",
-        pages: [blocks],
+        pages: [blocks.map((content) => ({ content, type: "text" as const }))],
       });
       setOpen(false);
       setText("");
@@ -124,6 +96,24 @@ export default function DocsPage() {
     }
   }, [createDoc, openDoc, text, title]);
 
+  const handleBlank = useCallback(async () => {
+    setParsing(true);
+    try {
+      const doc = await createDoc.mutateAsync({
+        title: title.trim() || "Nomsiz hujjat",
+        sourceType: "blank",
+        pages: [[{ content: "", type: "text" as const }]],
+      });
+      setOpen(false);
+      setTitle("");
+      openDoc(doc.id);
+    } catch {
+      toast({ title: "Saqlab bo'lmadi", variant: "destructive" });
+    } finally {
+      setParsing(false);
+    }
+  }, [createDoc, openDoc, title]);
+
   return (
     <SidebarLayout>
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 py-6 sm:py-10">
@@ -131,7 +121,7 @@ export default function DocsPage() {
           <div>
             <h1 className="text-[26px] sm:text-[34px] font-semibold tracking-[-0.04em]">Docs</h1>
             <p className="text-[14px] text-muted-foreground mt-1">
-              Darslikni yuklang — har bir jumla tirik bo'ladi.
+              Darslikni yuklang yoki o'zingiz yozing — har bir jumla tirik bo'ladi.
             </p>
           </div>
           <Button onClick={() => setOpen(true)} className="h-10 rounded-full px-4 shrink-0">
@@ -153,8 +143,8 @@ export default function DocsPage() {
             )}
           >
             <Upload className="h-6 w-6 mx-auto text-muted-foreground mb-3" />
-            <p className="text-[15px] font-medium">Birinchi hujjatingizni yuklang</p>
-            <p className="text-[13.5px] text-muted-foreground mt-1">PDF yoki oddiy matn</p>
+            <p className="text-[15px] font-medium">Birinchi hujjatingizni yarating</p>
+            <p className="text-[13.5px] text-muted-foreground mt-1">PDF, matn yoki bo'sh varaq</p>
           </button>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -170,7 +160,11 @@ export default function DocsPage() {
                   <FileText className="h-5 w-5 text-muted-foreground mb-3" />
                   <p className="text-[15px] font-semibold tracking-tight line-clamp-2">{doc.title}</p>
                   <p className="text-[12.5px] text-muted-foreground mt-1">
-                    {doc.source_type === "pdf" ? `PDF · ${doc.page_count} sahifa` : "Matn"}
+                    {doc.source_type === "pdf"
+                      ? `PDF · ${doc.page_count} sahifa`
+                      : doc.source_type === "blank"
+                        ? "Qo'lda yozilgan"
+                        : "Matn"}
                   </p>
                 </button>
                 <button
@@ -200,30 +194,40 @@ export default function DocsPage() {
               className="h-11 rounded-xl"
             />
 
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".pdf,application/pdf"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) handlePdf(f);
-              }}
-            />
-            <Button
-              variant="outline"
-              disabled={parsing}
-              onClick={() => fileRef.current?.click()}
-              className="w-full h-11 rounded-xl"
-            >
-              {parsing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
-              PDF yuklash
-            </Button>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".pdf,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) handlePdf(f);
+                }}
+              />
+              <Button
+                variant="outline"
+                disabled={parsing}
+                onClick={() => fileRef.current?.click()}
+                className="h-11 rounded-xl"
+              >
+                {parsing && progress ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4 mr-2" />
+                )}
+                {progress ?? "PDF yuklash"}
+              </Button>
+              <Button variant="outline" disabled={parsing} onClick={handleBlank} className="h-11 rounded-xl">
+                <PenLine className="h-4 w-4 mr-2" />
+                Bo'sh varaq
+              </Button>
+            </div>
 
             <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
-              yoki
+              yoki matn joylashtiring
               <span className="h-px flex-1 bg-border" />
             </div>
 
@@ -231,7 +235,7 @@ export default function DocsPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Matnni bu yerga joylashtiring..."
-              className="min-h-[140px] rounded-xl resize-none"
+              className="min-h-[120px] rounded-xl resize-none"
             />
             <Button onClick={handleText} disabled={parsing || !text.trim()} className="w-full h-11 rounded-xl">
               {parsing && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
