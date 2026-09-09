@@ -53,10 +53,12 @@ export default function DocsPage() {
           return;
         }
 
+        setProgress("Saqlanmoqda...");
         const doc = await createDoc.mutateAsync({
           title: title.trim() || file.name.replace(/\.pdf$/i, ""),
           sourceType: "pdf",
           pages: pages as NewBlockInput[][],
+          file,
         });
         if (truncated) toast({ title: "Dastlabki 80 sahifa yuklandi" });
         setOpen(false);

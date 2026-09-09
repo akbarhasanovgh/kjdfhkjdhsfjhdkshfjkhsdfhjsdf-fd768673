@@ -8,12 +8,21 @@ export type InsightLevel = 1 | 2 | 3;
 
 export type BlockType = "text" | "heading" | "quote" | "youtube" | "divider";
 
+export interface QuizQuestion {
+  q: string;
+  options: string[];
+  answer: number;
+  why?: string;
+}
+
 export interface Doc {
   id: string;
   user_id: string;
   title: string;
   source_type: string;
   file_path: string | null;
+  summary: string | null;
+  quiz: { questions: QuizQuestion[] } | null;
   page_count: number;
   created_at: string;
   updated_at: string;
@@ -59,6 +68,8 @@ export interface DocNote {
 
 const BLOCK_COLS = "id,doc_id,page,position,content,type,data";
 const NOTE_COLS = "id,doc_id,block_id,kind,level,snippet,content,graph";
+/** Storage bucket limit for the original PDF. */
+export const MAX_PDF_BYTES = 20 * 1024 * 1024;
 
 export function useDocs() {
   const { user } = useAuth();
@@ -71,7 +82,7 @@ export function useDocs() {
         .order("updated_at", { ascending: false })
         .range(0, 99);
       if (error) throw error;
-      return data as Doc[];
+      return data as unknown as Doc[];
     },
     enabled: !!user,
   });
@@ -91,7 +102,7 @@ export function useDoc(docId?: string) {
       if (blocksRes.error) throw blocksRes.error;
       if (notesRes.error) throw notesRes.error;
       return {
-        doc: docRes.data as Doc | null,
+        doc: (docRes.data ?? null) as unknown as Doc | null,
         blocks: (blocksRes.data ?? []) as unknown as DocBlock[],
         notes: (notesRes.data ?? []) as unknown as DocNote[],
       };
@@ -129,7 +140,13 @@ export function useCreateDoc() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: { title: string; sourceType: "pdf" | "text" | "blank"; pages: NewBlockInput[][] }) => {
+    mutationFn: async (input: {
+      title: string;
+      sourceType: "pdf" | "text" | "blank";
+      pages: NewBlockInput[][];
+      /** Original PDF, kept so the reader can show the real pages. */
+      file?: File | null;
+    }) => {
       if (!user) throw new Error("Not authenticated");
 
       const { data: doc, error } = await supabase
@@ -173,7 +190,20 @@ export function useCreateDoc() {
         if (blockErr) throw blockErr;
       }
 
-      return doc as Doc;
+      // Store the original PDF privately so the left pane can show real pages.
+      let filePath: string | null = null;
+      if (input.file && input.file.size <= MAX_PDF_BYTES) {
+        const path = `${user.id}/${doc.id}.pdf`;
+        const { error: upErr } = await supabase.storage
+          .from("docs")
+          .upload(path, input.file, { contentType: "application/pdf", upsert: true });
+        if (!upErr) {
+          filePath = path;
+          await supabase.from("docs").update({ file_path: path }).eq("id", doc.id);
+        }
+      }
+
+      return { ...(doc as unknown as Doc), file_path: filePath };
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["docs"] }),
   });
@@ -338,5 +368,149 @@ export function useDocInsight(docId?: string) {
       return saved as unknown as DocNote;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["doc", docId] }),
+  });
+}
+
+/** Signed URL for the stored original PDF (private bucket). */
+export function useDocFileUrl(filePath?: string | null) {
+  return useQuery({
+    queryKey: ["doc-file", filePath],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("docs").createSignedUrl(filePath!, 60 * 60);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    enabled: !!filePath,
+    staleTime: 50 * 60 * 1000,
+  });
+}
+
+export interface ChatMessage {
+  id: string;
+  doc_id: string;
+  role: "user" | "assistant";
+  content: string;
+  snippet: string | null;
+  created_at: string;
+}
+
+export function useDocChat(docId?: string) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const messages = useQuery({
+    queryKey: ["doc-chat", docId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("doc_chat_messages")
+        .select("id,doc_id,role,content,snippet,created_at")
+        .eq("doc_id", docId!)
+        .order("created_at", { ascending: true })
+        .range(0, 199);
+      if (error) throw error;
+      return (data ?? []) as unknown as ChatMessage[];
+    },
+    enabled: !!user && !!docId,
+  });
+
+  const send = useMutation({
+    mutationFn: async (input: { question: string; snippet?: string | null }) => {
+      if (!user || !docId) throw new Error("Not authenticated");
+      const question = input.question.trim().slice(0, 1000);
+      const snippet = input.snippet?.trim() ? input.snippet.trim().slice(0, 1200) : null;
+
+      await supabase
+        .from("doc_chat_messages")
+        .insert({ doc_id: docId, user_id: user.id, role: "user", content: question, snippet });
+      qc.invalidateQueries({ queryKey: ["doc-chat", docId] });
+
+      const history = (messages.data ?? []).slice(-8).map((m) => ({ role: m.role, content: m.content }));
+      const { data, error } = await supabase.functions.invoke("doc-chat", {
+        body: { docId, mode: "chat", question, snippet, history },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      const answer = String(data?.content ?? "").trim();
+      if (!answer) throw new Error("Javob kelmadi");
+
+      await supabase
+        .from("doc_chat_messages")
+        .insert({ doc_id: docId, user_id: user.id, role: "assistant", content: answer, snippet: null });
+      return answer;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["doc-chat", docId] }),
+  });
+
+  const clear = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("doc_chat_messages").delete().eq("doc_id", docId!);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["doc-chat", docId] }),
+  });
+
+  return { messages, send, clear };
+}
+
+/** Generates the summary once and stores it on the document. */
+export function useDocSummary(docId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("doc-chat", { body: { docId, mode: "summary" } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const summary = String(data?.content ?? "").trim();
+      if (!summary) throw new Error("Konspekt tuzilmadi");
+      await supabase.from("docs").update({ summary }).eq("id", docId!);
+      return summary;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["doc", docId] });
+      qc.invalidateQueries({ queryKey: ["docs"] });
+    },
+  });
+}
+
+/** Generates the 5-question quiz once and stores it on the document. */
+export function useDocQuiz(docId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("doc-chat", { body: { docId, mode: "quiz" } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const quiz = data?.quiz as { questions: QuizQuestion[] } | undefined;
+      if (!quiz?.questions?.length) throw new Error("Test tuzilmadi");
+      await supabase.from("docs").update({ quiz: quiz as never }).eq("id", docId!);
+      return quiz;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["doc", docId] }),
+  });
+}
+
+/**
+ * Insight for a snippet that has no block behind it (original PDF pane).
+ * Result lives in component state instead of doc_notes.
+ */
+export function useAdhocInsight() {
+  return useMutation({
+    mutationFn: async (input: { kind: InsightKind; level?: InsightLevel; text: string; context?: string }) => {
+      const { data, error } = await supabase.functions.invoke("doc-insight", {
+        body: {
+          kind: input.kind,
+          level: input.level ?? 1,
+          text: input.text.slice(0, 1200),
+          context: (input.context ?? input.text).slice(0, 2000),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return {
+        content: (data?.content as string | null) ?? null,
+        graph: (data?.graph as (GraphSpec & DiagramSpec) | null) ?? null,
+      };
+    },
   });
 }
