@@ -52,12 +52,13 @@ export interface DocNote {
   block_id: string;
   kind: InsightKind;
   level: InsightLevel;
+  snippet: string | null;
   content: string | null;
   graph: (GraphSpec & Partial<DiagramSpec>) | null;
 }
 
 const BLOCK_COLS = "id,doc_id,page,position,content,type,data";
-const NOTE_COLS = "id,doc_id,block_id,kind,level,content,graph";
+const NOTE_COLS = "id,doc_id,block_id,kind,level,snippet,content,graph";
 
 export function useDocs() {
   const { user } = useAuth();
@@ -293,11 +294,14 @@ export function useDocInsight(docId?: string) {
       blockId: string;
       kind: InsightKind;
       level?: InsightLevel;
+      /** Highlighted phrase inside the block, when the user selected one. */
+      snippet?: string | null;
       text: string;
       context: string;
     }) => {
       if (!user || !docId) throw new Error("Not authenticated");
       const level = input.level ?? 1;
+      const snippet = input.snippet?.trim() ? input.snippet.trim().slice(0, 400) : null;
 
       // Cache first — a block/kind/level triple is only ever generated once.
       const { data: cached } = await supabase
@@ -306,6 +310,7 @@ export function useDocInsight(docId?: string) {
         .eq("block_id", input.blockId)
         .eq("kind", input.kind)
         .eq("level", level)
+        .eq("snippet_key", null as unknown as string)
         .maybeSingle();
       if (cached) return cached as unknown as DocNote;
 
@@ -323,6 +328,7 @@ export function useDocInsight(docId?: string) {
           user_id: user.id,
           kind: input.kind,
           level,
+          snippet,
           content: data?.content ?? null,
           graph: data?.graph ?? null,
         })
