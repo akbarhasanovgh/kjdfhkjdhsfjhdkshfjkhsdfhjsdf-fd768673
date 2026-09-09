@@ -1030,6 +1030,8 @@ export type Database = {
           id: string
           kind: string
           level: number
+          snippet: string | null
+          snippet_key: string | null
           user_id: string
         }
         Insert: {
@@ -1041,6 +1043,8 @@ export type Database = {
           id?: string
           kind: string
           level?: number
+          snippet?: string | null
+          snippet_key?: string | null
           user_id: string
         }
         Update: {
@@ -1052,6 +1056,8 @@ export type Database = {
           id?: string
           kind?: string
           level?: number
+          snippet?: string | null
+          snippet_key?: string | null
           user_id?: string
         }
         Relationships: [
