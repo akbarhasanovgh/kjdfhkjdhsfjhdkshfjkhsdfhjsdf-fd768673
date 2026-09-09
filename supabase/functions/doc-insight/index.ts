@@ -28,9 +28,15 @@ QOIDALAR:
 4. Formulalarni LaTeX bilan yoz: satr ichida \\( ... \\), alohida qatorda \\[ ... \\].
 5. Qisqa: 60-140 so'z.`;
 
+const LEVEL_RULES: Record<number, string> = {
+  1: "Darajasi: oddiy o'quvchi uchun. Aniq va tushunarli.",
+  2: "Darajasi: yanada soddaroq. Atamalarni kundalik so'zlar bilan almashtir, qisqa gaplar tuz.",
+  3: "Darajasi: 12 yoshli bolaga tushuntirayotgandek. Kundalik hayotdan o'xshatish ishlat, atamalarsiz.",
+};
+
 const PROMPTS: Record<string, string> = {
   explain: `${BASE_RULES}
-Vazifa: berilgan parchani soddaroq qilib tushuntir. Nima aytilmoqda va nega muhim.`,
+Vazifa: berilgan parchani tushuntir. Nima aytilmoqda va nega muhim.`,
   example: `${BASE_RULES}
 Vazifa: berilgan parcha bo'yicha bitta aniq, sonli misol ber va uni qadamba-qadam yech.`,
 };
@@ -43,6 +49,16 @@ Rules:
 - 1 to 3 expressions, 0 to 3 sliders. Sliders must appear in at least one expr.
 - If the excerpt has no plottable relation, return {"expressions":[]}.
 - Uzbek text in title/label/note only.`;
+
+const DIAGRAM_PROMPT = `You turn a textbook excerpt into a simple diagram spec (process, cycle, hierarchy or comparison).
+Return ONLY raw JSON, no markdown fences, matching:
+{"title":"short uzbek title","layout":"flow","nodes":[{"id":"n1","label":"short uzbek label"}],"edges":[{"from":"n1","to":"n2","label":"optional short uzbek label"}],"note":"one short uzbek sentence"}
+Rules:
+- 2 to 8 nodes. Labels max 6 words, Uzbek, plain text, no markdown.
+- layout is "flow" for steps/processes/causal chains, "columns" for comparisons or groupings.
+- edges reference existing node ids only. For "columns" edges may be empty.
+- If the excerpt cannot be drawn as a diagram, return {"nodes":[]}.`;
+
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -76,28 +92,34 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const kind = String(body?.kind ?? "");
+    const levelRaw = Number(body?.level ?? 1);
+    const level = [1, 2, 3].includes(levelRaw) ? levelRaw : 1;
     const text = String(body?.text ?? "").slice(0, 4000);
     const context = String(body?.context ?? "").slice(0, 4000);
 
-    if (!text.trim() || !["explain", "example", "graph"].includes(kind)) {
+    if (!text.trim() || !["explain", "example", "graph", "diagram"].includes(kind)) {
       return new Response(JSON.stringify({ error: "Invalid request" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const isGraph = kind === "graph";
-    const system = isGraph ? GRAPH_PROMPT : PROMPTS[kind];
-    const userMsg = isGraph
+    const isJson = kind === "graph" || kind === "diagram";
+    const system = kind === "graph"
+      ? GRAPH_PROMPT
+      : kind === "diagram"
+        ? DIAGRAM_PROMPT
+        : `${PROMPTS[kind]}\n${LEVEL_RULES[level]}`;
+    const userMsg = isJson
       ? `Excerpt:\n${text}\n\nSurrounding context:\n${context}`
       : `Parcha:\n${text}\n\nAtrofdagi kontekst (faqat tushunish uchun):\n${context}`;
 
     const resp = await callAIGateway({
-      model: isGraph ? "google/gemini-2.5-flash" : "google/gemini-2.5-flash",
+      model: "google/gemini-2.5-flash",
       messages: [
         { role: "system", content: system },
         { role: "user", content: userMsg },
       ],
-      max_tokens: isGraph ? 700 : 600,
+      max_tokens: isJson ? 700 : 600,
     });
 
     if (!resp.ok) {
@@ -110,7 +132,7 @@ serve(async (req) => {
     const data = await resp.json();
     const raw: string = data?.choices?.[0]?.message?.content ?? "";
 
-    if (!isGraph) {
+    if (!isJson) {
       const clean = raw.replace(/[*#`]/g, "").trim();
       return new Response(JSON.stringify({ content: clean }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -127,10 +149,18 @@ serve(async (req) => {
       graph = null;
     }
 
-    const expressions = (graph as { expressions?: unknown[] })?.expressions;
-    if (!Array.isArray(expressions) || expressions.length === 0) {
+    const parts = kind === "graph"
+      ? (graph as { expressions?: unknown[] })?.expressions
+      : (graph as { nodes?: unknown[] })?.nodes;
+
+    if (!Array.isArray(parts) || parts.length === 0) {
       return new Response(
-        JSON.stringify({ content: "Bu parchadan grafik chiqmadi — bu yerda chiziladigan bog'liqlik yo'q.", graph: null }),
+        JSON.stringify({
+          content: kind === "graph"
+            ? "Bu parchadan grafik chiqmadi — bu yerda chiziladigan bog'liqlik yo'q."
+            : "Bu parchadan sxema chiqmadi — bu yerda bosqichlar yoki bog'lanishlar yo'q.",
+          graph: null,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -138,6 +168,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({ content: null, graph }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+
   } catch (e) {
     console.error("[doc-insight]", e);
     return new Response(JSON.stringify({ error: "Kutilmagan xatolik" }), {

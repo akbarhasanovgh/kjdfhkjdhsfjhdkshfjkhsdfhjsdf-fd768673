@@ -977,28 +977,37 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          data: Json | null
           doc_id: string
           id: string
           page: number
           position: number
+          type: string
+          updated_at: string
           user_id: string
         }
         Insert: {
-          content: string
+          content?: string
           created_at?: string
+          data?: Json | null
           doc_id: string
           id?: string
           page?: number
           position?: number
+          type?: string
+          updated_at?: string
           user_id: string
         }
         Update: {
           content?: string
           created_at?: string
+          data?: Json | null
           doc_id?: string
           id?: string
           page?: number
           position?: number
+          type?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -1020,6 +1029,9 @@ export type Database = {
           graph: Json | null
           id: string
           kind: string
+          level: number
+          snippet: string | null
+          snippet_key: string | null
           user_id: string
         }
         Insert: {
@@ -1030,6 +1042,9 @@ export type Database = {
           graph?: Json | null
           id?: string
           kind: string
+          level?: number
+          snippet?: string | null
+          snippet_key?: string | null
           user_id: string
         }
         Update: {
@@ -1040,6 +1055,9 @@ export type Database = {
           graph?: Json | null
           id?: string
           kind?: string
+          level?: number
+          snippet?: string | null
+          snippet_key?: string | null
           user_id?: string
         }
         Relationships: [
