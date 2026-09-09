@@ -143,7 +143,15 @@ export function useCreateDoc() {
         .single();
       if (error) throw error;
 
-      const rows: Record<string, unknown>[] = [];
+      const rows: {
+        doc_id: string;
+        user_id: string;
+        page: number;
+        position: number;
+        content: string;
+        type: string;
+        data: DocBlock["data"];
+      }[] = [];
       let position = 0;
       input.pages.forEach((blocks, pageIdx) => {
         blocks.forEach((block) => {
