@@ -8,6 +8,7 @@ import { BlockRow } from "@/components/docs/BlockRow";
 import { InsertMenu } from "@/components/docs/InsertMenu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   useDeleteBlock,
   useDoc,
@@ -30,6 +31,7 @@ export default function DocViewPage() {
 
   const doc = data?.doc ?? null;
   const { data: fileUrl } = useDocFileUrl(doc?.file_path);
+  const isMobile = useIsMobile();
 
   const [editing, setEditing] = useState(false);
   const [snippet, setSnippet] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export default function DocViewPage() {
     const anchor = sel?.anchorNode instanceof Element ? sel.anchorNode : sel?.anchorNode?.parentElement;
     if (!anchor || !readerRef.current?.contains(anchor)) return;
     setSnippet(text.slice(0, 1200));
-    setPanelOpen(true);
+    if (window.innerWidth < 1024) setPanelOpen(true);
   }, [editing]);
 
   const handleInsert = useCallback(
@@ -190,6 +192,7 @@ export default function DocViewPage() {
       </div>
 
       {/* mobile AI panel */}
+      {isMobile && (
       <button
         onClick={() => setPanelOpen(true)}
         className="fixed bottom-20 right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg lg:hidden"
@@ -197,12 +200,15 @@ export default function DocViewPage() {
       >
         <MessageSquare className="h-5 w-5" />
       </button>
+      )}
 
-      <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
-        <SheetContent side="bottom" className="h-[85dvh] rounded-t-2xl p-0 lg:hidden">
-          <div className="h-full pt-2">{aiPanel}</div>
-        </SheetContent>
-      </Sheet>
+      {isMobile && (
+        <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+          <SheetContent side="bottom" className="h-[85svh] rounded-t-2xl p-0">
+            <div className="h-full pt-6">{aiPanel}</div>
+          </SheetContent>
+        </Sheet>
+      )}
 
       <InsertMenu
         open={insertAfter !== undefined}
