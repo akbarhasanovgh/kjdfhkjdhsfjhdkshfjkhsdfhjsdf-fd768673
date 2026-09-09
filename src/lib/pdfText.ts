@@ -154,9 +154,11 @@ export async function extractPdf(
     onProgress?.(p, total);
     const page = await pdf.getPage(p);
     const content = await page.getTextContent();
-    const items = content.items.filter(
-      (it): it is { str: string; transform: number[]; height: number } => "str" in it,
-    );
+    const items = content.items.filter((it) => "str" in it) as unknown as {
+      str: string;
+      transform: number[];
+      height: number;
+    }[];
     const blocks = linesToBlocks(buildLines(items));
     if (blocks.length) pages.push(blocks);
   }
