@@ -1020,6 +1020,44 @@ export type Database = {
           },
         ]
       }
+      doc_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          doc_id: string
+          id: string
+          role: string
+          snippet: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          doc_id: string
+          id?: string
+          role: string
+          snippet?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          doc_id?: string
+          id?: string
+          role?: string
+          snippet?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_chat_messages_doc_id_fkey"
+            columns: ["doc_id"]
+            isOneToOne: false
+            referencedRelation: "docs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doc_notes: {
         Row: {
           block_id: string
@@ -1083,7 +1121,9 @@ export type Database = {
           file_path: string | null
           id: string
           page_count: number
+          quiz: Json | null
           source_type: string
+          summary: string | null
           title: string
           updated_at: string
           user_id: string
@@ -1093,7 +1133,9 @@ export type Database = {
           file_path?: string | null
           id?: string
           page_count?: number
+          quiz?: Json | null
           source_type?: string
+          summary?: string | null
           title?: string
           updated_at?: string
           user_id: string
@@ -1103,7 +1145,9 @@ export type Database = {
           file_path?: string | null
           id?: string
           page_count?: number
+          quiz?: Json | null
           source_type?: string
+          summary?: string | null
           title?: string
           updated_at?: string
           user_id?: string
