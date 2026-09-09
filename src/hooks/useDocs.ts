@@ -303,19 +303,19 @@ export function useDocInsight(docId?: string) {
       const level = input.level ?? 1;
       const snippet = input.snippet?.trim() ? input.snippet.trim().slice(0, 400) : null;
 
-      // Cache first — a block/kind/level triple is only ever generated once.
-      const { data: cached } = await supabase
+      // Cache first — a block/kind/level/snippet combination is generated once, ever.
+      let cacheQuery = supabase
         .from("doc_notes")
         .select(NOTE_COLS)
         .eq("block_id", input.blockId)
         .eq("kind", input.kind)
-        .eq("level", level)
-        .eq("snippet_key", null as unknown as string)
-        .maybeSingle();
+        .eq("level", level);
+      cacheQuery = snippet ? cacheQuery.eq("snippet", snippet) : cacheQuery.is("snippet", null);
+      const { data: cached } = await cacheQuery.maybeSingle();
       if (cached) return cached as unknown as DocNote;
 
       const { data, error } = await supabase.functions.invoke("doc-insight", {
-        body: { kind: input.kind, level, text: input.text, context: input.context },
+        body: { kind: input.kind, level, text: snippet ?? input.text, context: input.context },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
