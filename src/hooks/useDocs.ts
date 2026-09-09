@@ -54,7 +54,7 @@ export interface DocNote {
   level: InsightLevel;
   snippet: string | null;
   content: string | null;
-  graph: (GraphSpec & Partial<DiagramSpec>) | null;
+  graph: (GraphSpec & DiagramSpec) | null;
 }
 
 const BLOCK_COLS = "id,doc_id,page,position,content,type,data";
