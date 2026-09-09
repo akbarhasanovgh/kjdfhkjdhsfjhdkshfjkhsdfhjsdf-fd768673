@@ -38,6 +38,8 @@ const BoardDashboard = lazy(() => import("./pages/learning/BoardDashboard"));
 const BoardViewPage = lazy(() => import("./pages/learning/BoardViewPage"));
 const VocabularyPage = lazy(() => import("./pages/learning/VocabularyPage"));
 const StoriesPage = lazy(() => import("./pages/learning/StoriesPage"));
+const DocsPage = lazy(() => import("./pages/docs/DocsPage"));
+const DocViewPage = lazy(() => import("./pages/docs/DocViewPage"));
 const StoryViewPage = lazy(() => import("./pages/learning/StoryViewPage"));
 const ScrollPage = lazy(() => import("./pages/learning/ScrollPage"));
 const BooksPage = lazy(() => import("./pages/learning/BooksPage"));
@@ -211,6 +213,8 @@ const AppRoutes = memo(function AppRoutes() {
       {/* Learning */}
       <Route path="/learning" element={<SuspenseWrapper><LearnPage /></SuspenseWrapper>} />
       <Route path="/learning/mock-tests" element={<ProtectedRoute><SuspenseWrapper><MockTestsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/docs" element={<ProtectedRoute><SuspenseWrapper><DocsPage /></SuspenseWrapper></ProtectedRoute>} />
+      <Route path="/docs/:docId" element={<ProtectedRoute><SuspenseWrapper><DocViewPage /></SuspenseWrapper></ProtectedRoute>} />
       <Route path="/learning/notebook" element={<Navigate to="/learning" replace />} />
       <Route path="/learning/notebook/:id" element={<Navigate to="/learning" replace />} />
       <Route path="/learning/productivity" element={<Navigate to="/home" replace />} />
