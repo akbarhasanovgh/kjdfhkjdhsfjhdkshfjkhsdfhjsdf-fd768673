@@ -8,6 +8,7 @@ import {
   Presentation,
   BookMarked,
   BookOpen,
+  FileText,
   Sparkles,
   Flame,
   Home,
@@ -88,6 +89,7 @@ export function AppSidebar() {
   ];
 
   const learningItems: NavItem[] = [
+    { title: "Docs",      url: "/docs",                 icon: FileText,   iconKey: "sidebar.docs",       tone: "cyan" },
     { title: "Kurslar",   url: "/learning/courses",     icon: Play,       iconKey: "sidebar.courses",    tone: "rose" },
     { title: "Testlar",   url: "/learning/mock-tests",  icon: Target,     iconKey: "sidebar.tests",      tone: "green" },
     { title: "Lug'at",    url: "/learning/vocabulary",  icon: BookMarked, iconKey: "sidebar.vocabulary", tone: "pink" },

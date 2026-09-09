@@ -973,6 +973,125 @@ export type Database = {
         }
         Relationships: []
       }
+      doc_blocks: {
+        Row: {
+          content: string
+          created_at: string
+          doc_id: string
+          id: string
+          page: number
+          position: number
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          doc_id: string
+          id?: string
+          page?: number
+          position?: number
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          doc_id?: string
+          id?: string
+          page?: number
+          position?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_blocks_doc_id_fkey"
+            columns: ["doc_id"]
+            isOneToOne: false
+            referencedRelation: "docs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doc_notes: {
+        Row: {
+          block_id: string
+          content: string | null
+          created_at: string
+          doc_id: string
+          graph: Json | null
+          id: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          block_id: string
+          content?: string | null
+          created_at?: string
+          doc_id: string
+          graph?: Json | null
+          id?: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          block_id?: string
+          content?: string | null
+          created_at?: string
+          doc_id?: string
+          graph?: Json | null
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_notes_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "doc_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doc_notes_doc_id_fkey"
+            columns: ["doc_id"]
+            isOneToOne: false
+            referencedRelation: "docs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      docs: {
+        Row: {
+          created_at: string
+          file_path: string | null
+          id: string
+          page_count: number
+          source_type: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_path?: string | null
+          id?: string
+          page_count?: number
+          source_type?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string | null
+          id?: string
+          page_count?: number
+          source_type?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       email_verifications: {
         Row: {
           code: string
