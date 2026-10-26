@@ -60,6 +60,9 @@ import {
   useDeleteVocabFolder,
   useAddWordToFolder,
   useRemoveWordFromFolder,
+  useSplitVocabFolder,
+  SPLIT_THRESHOLD,
+  SPLIT_CHUNK_SIZE,
   type VocabFolder,
 } from "@/hooks/useVocabFolders";
 import { cn } from "@/lib/utils";
@@ -789,6 +792,49 @@ function FlashcardReview({
   );
 }
 
+/* ===================== Word Thumb (lazy image) ===================== */
+function LazyThumbInner({ word, vocabWordId }: { word: UserVocabWord | VocabWord; vocabWordId: string | null }) {
+  const { url, loading } = useFlashcardImage({
+    term: word.word,
+    partOfSpeech: word.part_of_speech ?? undefined,
+    definition: word.definition ?? undefined,
+    example: ("example_sentence" in word ? word.example_sentence : null) ?? undefined,
+    vocabWordId,
+  });
+  if (loading) return <div className="h-36 w-full rounded-xl bg-secondary animate-pulse mb-3" />;
+  if (!url) return null;
+  return (
+    <img
+      src={url}
+      alt={word.word}
+      loading="lazy"
+      className="h-36 w-full object-cover rounded-xl border border-border mb-3"
+      onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
+    />
+  );
+}
+
+function WordThumb({ word, vocabWordId }: { word: UserVocabWord | VocabWord; vocabWordId: string | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible]);
+  return <div ref={ref}>{visible && <LazyThumbInner word={word} vocabWordId={vocabWordId} />}</div>;
+}
+
 /* ===================== Word Card ===================== */
 function WordCard({
   word,
@@ -799,6 +845,8 @@ function WordCard({
   folderIdsForWord,
   onToggleFolder,
   onCreateFolder,
+  showImage,
+  imageVocabId,
 }: {
   word: UserVocabWord | VocabWord;
   isUserWord?: boolean;
@@ -813,6 +861,10 @@ function WordCard({
   onToggleFolder?: (folderId: string) => void | Promise<void>;
   /** Open the "create folder" dialog (called from inside the popover). */
   onCreateFolder?: () => void;
+  /** Show a lazily loaded picture at the top of the card. */
+  showImage?: boolean;
+  /** Curated admin word id used to resolve the picture. */
+  imageVocabId?: string | null;
 }) {
   const [folderPopoverOpen, setFolderPopoverOpen] = useState(false);
 
@@ -841,6 +893,8 @@ function WordCard({
         isLearned && "opacity-70"
       )}
     >
+      {showImage && <WordThumb word={word} vocabWordId={imageVocabId ?? null} />}
+
       {isLearned && (
         <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/30 flex items-center gap-1">
           <CheckCircle2 className="h-2.5 w-2.5 text-primary" />
@@ -1192,6 +1246,8 @@ export default function VocabularyPage() {
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [showAllMyWords, setShowAllMyWords] = useState(false);
   const [myWordsOpen, setMyWordsOpen] = useState(false);
+  const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const splitFolder = useSplitVocabFolder();
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
@@ -1558,6 +1614,101 @@ export default function VocabularyPage() {
     return m;
   }, [folderLinks, userWords]);
 
+  const imageIdFor = (w: UserVocabWord) =>
+    w.vocab_word_id ??
+    adminWordByUserWordId?.get(w.id)?.id ??
+    adminIdByWord?.get(vocabMatchKey(w.word, w.definition)) ??
+    adminIdByWord?.get(w.word.toLowerCase().trim()) ??
+    null;
+
+  if (!reviewMode && openFolderId) {
+    const folder = folders.find((f) => f.id === openFolderId);
+    const folderWords = wordsByFolderId.get(openFolderId) ?? [];
+    const canSplit = folderWords.length > SPLIT_THRESHOLD;
+    const partCount = Math.ceil(folderWords.length / SPLIT_CHUNK_SIZE);
+    return (
+      <SidebarLayout>
+        <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
+          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+            <Button
+              variant="ghost"
+              onClick={() => setOpenFolderId(null)}
+              className="h-9 px-3 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/60"
+            >
+              ← Lug'at
+            </Button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {canSplit && folder && (
+                <Button
+                  variant="outline"
+                  className="h-11 px-4 rounded-full"
+                  disabled={splitFolder.isPending}
+                  onClick={() => {
+                    if (!confirm(`"${folder.name}" jildi ${partCount} ta jildga (har biri ${SPLIT_CHUNK_SIZE} so'z) bo'linadi. Asl jild saqlanib qoladi. Davom etasizmi?`)) return;
+                    splitFolder.mutate(
+                      { folder, wordIds: folderWords.map((w) => w.id) },
+                      { onSuccess: () => setOpenFolderId(null) }
+                    );
+                  }}
+                >
+                  {splitFolder.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                  ) : (
+                    <FolderPlus className="h-4 w-4 mr-1.5" />
+                  )}
+                  {partCount} ta jildga bo'lish
+                </Button>
+              )}
+              <Button
+                onClick={() => startReview(folderWords)}
+                disabled={folderWords.length === 0}
+                className="h-11 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-sm"
+              >
+                <Play className="h-4 w-4 mr-2" /> Mashqni boshlash
+              </Button>
+            </div>
+          </div>
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground">
+              {folder?.name ?? "Jild"}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1.5">{folderWords.length} ta so'z</p>
+          </div>
+          {folderWords.length === 0 ? (
+            <div className="rounded-2xl bg-card border border-border p-12 text-center text-sm text-muted-foreground">
+              Bu jildda hali so'z yo'q
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {folderWords.map((w) => {
+                const curated = adminWordByUserWordId?.get(w.id);
+                const display = curated
+                  ? { ...w, uzbek_translation: curated.uzbek_translation || w.uzbek_translation }
+                  : w;
+                return (
+                  <WordCard
+                    key={w.id}
+                    word={display}
+                    isUserWord
+                    showImage
+                    imageVocabId={imageIdFor(w)}
+                    onToggleLearned={() =>
+                      toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })
+                    }
+                    folders={folders}
+                    folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
+                    onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                    onCreateFolder={() => setCreateFolderOpen(true)}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </SidebarLayout>
+    );
+  }
+
   if (reviewMode) {
     return (
       <SidebarLayout>
@@ -1710,6 +1861,8 @@ export default function VocabularyPage() {
                   key={w.id}
                   word={w}
                   isUserWord
+                  showImage
+                  imageVocabId={imageIdFor(w)}
                   onDelete={() => deleteWord.mutate(w.id)}
                   onToggleLearned={() =>
                     toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })
@@ -1895,10 +2048,9 @@ export default function VocabularyPage() {
                       tone={tone.key}
                       icon={Folder}
                       title={f.name}
-                      desc={folderWords.length === 0 ? "Bu jildda hali so'z yo'q" : "Cheksiz mashq"}
+                      desc={folderWords.length === 0 ? "Bu jildda hali so'z yo'q" : "Ro'yxatni ochish"}
                       count={folderWords.length}
-                      onClick={() => startReview(folderWords)}
-                      disabled={folderWords.length === 0}
+                      onClick={() => setOpenFolderId(f.id)}
                     />
                   );
                 })}

@@ -209,3 +209,64 @@ export function useRemoveWordFromFolder() {
     onError: (e: Error) => toast.error(e.message),
   });
 }
+
+/* ------------------------- Split a large folder ------------------------- */
+
+export const SPLIT_THRESHOLD = 100;
+export const SPLIT_CHUNK_SIZE = 20;
+
+/** Pure helper: split unique word ids into chunks of `size` (no repeats). */
+export function chunkUniqueIds(ids: string[], size = SPLIT_CHUNK_SIZE): string[][] {
+  const unique = Array.from(new Set(ids));
+  const out: string[][] = [];
+  for (let i = 0; i < unique.length; i += size) out.push(unique.slice(i, i + size));
+  return out;
+}
+
+/**
+ * Split one folder into new folders of 20 words each, named "<name> · 1",
+ * "<name> · 2", … The original folder is kept untouched.
+ */
+export function useSplitVocabFolder() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ folder, wordIds }: { folder: VocabFolder; wordIds: string[] }) => {
+      if (!user) throw new Error("Not authenticated");
+      const chunks = chunkUniqueIds(wordIds);
+      const { data: existing } = await supabase
+        .from("vocab_folders")
+        .select("name")
+        .eq("user_id", user.id);
+      const taken = new Set((existing ?? []).map((f) => f.name));
+      let n = 1;
+      for (const chunk of chunks) {
+        let name = `${folder.name} · ${n}`;
+        while (taken.has(name)) name = `${folder.name} · ${++n}`;
+        taken.add(name);
+        n++;
+        const { data: created, error } = await supabase
+          .from("vocab_folders")
+          .insert({ user_id: user.id, name, color: folder.color })
+          .select()
+          .single();
+        if (error) throw error;
+        const { error: linkErr } = await supabase.from("user_vocab_folder_words").insert(
+          chunk.map((id) => ({ user_id: user.id, folder_id: created.id, user_vocab_word_id: id }))
+        );
+        if (linkErr) throw linkErr;
+      }
+      return chunks.length;
+    },
+    onSuccess: (count) => {
+      qc.invalidateQueries({ queryKey: FOLDERS_KEY });
+      qc.invalidateQueries({ queryKey: LINKS_KEY });
+      toast.success(`${count} ta yangi jild yaratildi`);
+    },
+    onError: (e: Error) => {
+      qc.invalidateQueries({ queryKey: FOLDERS_KEY });
+      qc.invalidateQueries({ queryKey: LINKS_KEY });
+      toast.error(e.message);
+    },
+  });
+}
