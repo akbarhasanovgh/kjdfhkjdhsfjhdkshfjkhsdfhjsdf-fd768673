@@ -60,6 +60,9 @@ import {
   useDeleteVocabFolder,
   useAddWordToFolder,
   useRemoveWordFromFolder,
+  useSplitVocabFolder,
+  SPLIT_THRESHOLD,
+  SPLIT_CHUNK_SIZE,
   type VocabFolder,
 } from "@/hooks/useVocabFolders";
 import { cn } from "@/lib/utils";
@@ -1243,6 +1246,8 @@ export default function VocabularyPage() {
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [showAllMyWords, setShowAllMyWords] = useState(false);
   const [myWordsOpen, setMyWordsOpen] = useState(false);
+  const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const splitFolder = useSplitVocabFolder();
 
   const { data: userWords = [], isLoading: userWordsLoading } = useUserVocabWords();
   const { data: vocabSets = [] } = useVocabSets();
@@ -1856,6 +1861,8 @@ export default function VocabularyPage() {
                   key={w.id}
                   word={w}
                   isUserWord
+                  showImage
+                  imageVocabId={imageIdFor(w)}
                   onDelete={() => deleteWord.mutate(w.id)}
                   onToggleLearned={() =>
                     toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })
@@ -2041,10 +2048,9 @@ export default function VocabularyPage() {
                       tone={tone.key}
                       icon={Folder}
                       title={f.name}
-                      desc={folderWords.length === 0 ? "Bu jildda hali so'z yo'q" : "Cheksiz mashq"}
+                      desc={folderWords.length === 0 ? "Bu jildda hali so'z yo'q" : "Ro'yxatni ochish"}
                       count={folderWords.length}
-                      onClick={() => startReview(folderWords)}
-                      disabled={folderWords.length === 0}
+                      onClick={() => setOpenFolderId(f.id)}
                     />
                   );
                 })}
