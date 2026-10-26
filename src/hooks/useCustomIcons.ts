@@ -9,7 +9,6 @@ export const ICON_REGISTRY = {
   // Sidebar
   "sidebar.home": "Sidebar — Uy",
   "sidebar.explore": "Sidebar — Kashf etish",
-  "sidebar.docs": "Sidebar — Docs",
   "sidebar.courses": "Sidebar — Kurslar",
   "sidebar.tests": "Sidebar — Testlar",
   "sidebar.vocabulary": "Sidebar — Lug'at",
