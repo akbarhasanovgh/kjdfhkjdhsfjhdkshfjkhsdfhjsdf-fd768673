@@ -1609,6 +1609,101 @@ export default function VocabularyPage() {
     return m;
   }, [folderLinks, userWords]);
 
+  const imageIdFor = (w: UserVocabWord) =>
+    w.vocab_word_id ??
+    adminWordByUserWordId?.get(w.id)?.id ??
+    adminIdByWord?.get(vocabMatchKey(w.word, w.definition)) ??
+    adminIdByWord?.get(w.word.toLowerCase().trim()) ??
+    null;
+
+  if (!reviewMode && openFolderId) {
+    const folder = folders.find((f) => f.id === openFolderId);
+    const folderWords = wordsByFolderId.get(openFolderId) ?? [];
+    const canSplit = folderWords.length > SPLIT_THRESHOLD;
+    const partCount = Math.ceil(folderWords.length / SPLIT_CHUNK_SIZE);
+    return (
+      <SidebarLayout>
+        <div className="max-w-5xl mx-auto p-4 md:p-8 pb-24 md:pb-12">
+          <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
+            <Button
+              variant="ghost"
+              onClick={() => setOpenFolderId(null)}
+              className="h-9 px-3 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/60"
+            >
+              ← Lug'at
+            </Button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {canSplit && folder && (
+                <Button
+                  variant="outline"
+                  className="h-11 px-4 rounded-full"
+                  disabled={splitFolder.isPending}
+                  onClick={() => {
+                    if (!confirm(`"${folder.name}" jildi ${partCount} ta jildga (har biri ${SPLIT_CHUNK_SIZE} so'z) bo'linadi. Asl jild saqlanib qoladi. Davom etasizmi?`)) return;
+                    splitFolder.mutate(
+                      { folder, wordIds: folderWords.map((w) => w.id) },
+                      { onSuccess: () => setOpenFolderId(null) }
+                    );
+                  }}
+                >
+                  {splitFolder.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                  ) : (
+                    <FolderPlus className="h-4 w-4 mr-1.5" />
+                  )}
+                  {partCount} ta jildga bo'lish
+                </Button>
+              )}
+              <Button
+                onClick={() => startReview(folderWords)}
+                disabled={folderWords.length === 0}
+                className="h-11 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-sm"
+              >
+                <Play className="h-4 w-4 mr-2" /> Mashqni boshlash
+              </Button>
+            </div>
+          </div>
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-foreground">
+              {folder?.name ?? "Jild"}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1.5">{folderWords.length} ta so'z</p>
+          </div>
+          {folderWords.length === 0 ? (
+            <div className="rounded-2xl bg-card border border-border p-12 text-center text-sm text-muted-foreground">
+              Bu jildda hali so'z yo'q
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {folderWords.map((w) => {
+                const curated = adminWordByUserWordId?.get(w.id);
+                const display = curated
+                  ? { ...w, uzbek_translation: curated.uzbek_translation || w.uzbek_translation }
+                  : w;
+                return (
+                  <WordCard
+                    key={w.id}
+                    word={display}
+                    isUserWord
+                    showImage
+                    imageVocabId={imageIdFor(w)}
+                    onToggleLearned={() =>
+                      toggleLearned.mutate({ wordId: w.id, isLearned: !w.is_learned })
+                    }
+                    folders={folders}
+                    folderIdsForWord={folderIdsByWordId.get(w.id) ?? new Set()}
+                    onToggleFolder={(folderId) => handleToggleFolder(w, folderId)}
+                    onCreateFolder={() => setCreateFolderOpen(true)}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </SidebarLayout>
+    );
+  }
+
   if (reviewMode) {
     return (
       <SidebarLayout>
