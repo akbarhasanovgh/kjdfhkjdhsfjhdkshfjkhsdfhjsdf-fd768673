@@ -789,6 +789,49 @@ function FlashcardReview({
   );
 }
 
+/* ===================== Word Thumb (lazy image) ===================== */
+function LazyThumbInner({ word, vocabWordId }: { word: UserVocabWord | VocabWord; vocabWordId: string | null }) {
+  const { url, loading } = useFlashcardImage({
+    term: word.word,
+    partOfSpeech: word.part_of_speech ?? undefined,
+    definition: word.definition ?? undefined,
+    example: ("example_sentence" in word ? word.example_sentence : null) ?? undefined,
+    vocabWordId,
+  });
+  if (loading) return <div className="h-36 w-full rounded-xl bg-secondary animate-pulse mb-3" />;
+  if (!url) return null;
+  return (
+    <img
+      src={url}
+      alt={word.word}
+      loading="lazy"
+      className="h-36 w-full object-cover rounded-xl border border-border mb-3"
+      onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
+    />
+  );
+}
+
+function WordThumb({ word, vocabWordId }: { word: UserVocabWord | VocabWord; vocabWordId: string | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible]);
+  return <div ref={ref}>{visible && <LazyThumbInner word={word} vocabWordId={vocabWordId} />}</div>;
+}
+
 /* ===================== Word Card ===================== */
 function WordCard({
   word,
@@ -799,6 +842,8 @@ function WordCard({
   folderIdsForWord,
   onToggleFolder,
   onCreateFolder,
+  showImage,
+  imageVocabId,
 }: {
   word: UserVocabWord | VocabWord;
   isUserWord?: boolean;
@@ -813,6 +858,10 @@ function WordCard({
   onToggleFolder?: (folderId: string) => void | Promise<void>;
   /** Open the "create folder" dialog (called from inside the popover). */
   onCreateFolder?: () => void;
+  /** Show a lazily loaded picture at the top of the card. */
+  showImage?: boolean;
+  /** Curated admin word id used to resolve the picture. */
+  imageVocabId?: string | null;
 }) {
   const [folderPopoverOpen, setFolderPopoverOpen] = useState(false);
 
@@ -841,6 +890,8 @@ function WordCard({
         isLearned && "opacity-70"
       )}
     >
+      {showImage && <WordThumb word={word} vocabWordId={imageVocabId ?? null} />}
+
       {isLearned && (
         <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-primary/10 ring-1 ring-inset ring-primary/30 flex items-center gap-1">
           <CheckCircle2 className="h-2.5 w-2.5 text-primary" />
